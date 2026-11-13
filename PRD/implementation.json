@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 44,
+  "revision": 45,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3070,8 +3070,8 @@
         {
           "id": "REQ-0028",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; this item's text describes the merged evo_reverified markers truthfully and stays as built; IMP-0071 makes it untrue, for the as-built pass after it."
         },
         {
           "id": "REQ-0029",
@@ -3094,8 +3094,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; this item's text describes the merged evo_reverified markers truthfully and stays as built; IMP-0071 makes it untrue, for the as-built pass after it."
         },
         {
           "id": "ARC-0019",
@@ -7351,8 +7351,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the hooks and control components are unchanged; no change needed here."
         },
         {
           "id": "IMP-0015",
@@ -10666,8 +10666,8 @@
         {
           "id": "REQ-0028",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; this test's case with evo_reverified=delete describes the merged code and stays as built; TST-0108 checks the new rule."
         },
         {
           "id": "REQ-0029",
@@ -19710,8 +19710,8 @@
         {
           "id": "REQ-0028",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Builds UserProfile's Sign out everywhere button."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; the sessions notice and Sign out everywhere are unchanged; no change needed here."
         },
         {
           "id": "REQ-0019",
@@ -19740,8 +19740,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the sessions notice and Sign out everywhere are unchanged; no change needed here."
         },
         {
           "id": "IMP-0013",
@@ -19872,8 +19872,8 @@
         {
           "id": "REQ-0028",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Checks the Sign out everywhere button."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; Sign out everywhere is unchanged; no change needed here."
         },
         {
           "id": "REQ-0019",
@@ -21263,10 +21263,10 @@
     },
     {
       "id": "IMP-0062",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 11 step 6: AdminPanel",
-      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The user list's search box has the mockup's chooser for user id, login and email and always sends searchBy with search; each row shows the avatar and name with an Admin badge from isAdmin, the login, a chip per provider id in providers, the email, the creation date and the status (review 11 section E). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; IMP-0065 is merged (54ae233) and this task merges only after it (BRN-0081 ruling 4), so the case finds the second user by searching their login. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0065 (merges after it, BRN-0081 ruling 4), IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
+      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The user list's search box has the mockup's chooser for user id, login and email and always sends searchBy with search; each row shows the avatar and name with an Admin badge from isAdmin, the login, a chip per provider id in providers, the email, the creation date and the status (review 11 section E). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and its target carried as review 11 section G rules (ARC-0047): an entry stored in this tab's sessionStorage, the return marker carrying only its nonce. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; IMP-0065 is merged (54ae233) and this task merges only after it (BRN-0081 ruling 4), so the case finds the second user by searching their login. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0065 (merges after it, BRN-0081 ruling 4), IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, packages/react/test/hooks/localization.test.tsx, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, examples/tanstack-convex/src/components/header.tsx, examples/tanstack-convex/src/styles/app.css, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092. As built (records pass 15; stage 2 at b96c8c0, review round 1 FAIL with one finding, the fix 8c0f5ce under review 11 section G with round 2 PASS, master merged into the branch as 0e22b51, merged as bb66482). The entry: packages/react/package.json exports \"./admin\" (types dist/admin/index.d.ts, default dist/admin/index.js) from packages/react/src/admin/index.ts, which exports AdminPanel and AdminPanelProps and nothing else; tests/acceptance/exports/phase-1-exports.json lists those two under \"./admin\". The panel's files under packages/react/src/admin: panel.tsx (AdminPanel, the not-available state, the views and the return from reverification), users.tsx (the list, the search with its chooser, the banned filter, and paging with previous pages kept as a list of cursors), user.tsx (one user's page with its Overview, Sessions and Events tabs, the write controls and the confirm dialogs), events.tsx (one user's or the site's events, grouped by day, 100 a page with Older), api.ts (the requests), bits.tsx, format.ts, icons.tsx, parts.ts (the panel's class-name parts), context.ts and strings.ts (the admin strings, merged over the same overrides as the main localization). AdminPanel takes appearance and localization, merged over AuthProvider's, and keeps its per-user state in an inner component keyed by the signed-in user's id, so a change of user in the tab discards what the previous one saw. Requests: each goes through the hooks' authedRequest with a token from getToken(), only in the Authorization header, to {basePath}/admin/...; each body is read field by field into the shapes the panel shows and kept only in component state; no token and no response is written to storage, a log or an error. The search always sends searchBy with search (the chooser starts on login) and sends no cursor with a search; an empty box sends neither. Not available: a 404 to the list or the site-wide events, or no token, puts the panel in the not-available state until the page loads again; a 404 on one user's reads goes back to the list. The lock: no Ban, Unban, Delete, Revoke or Revoke all is rendered for the signed-in admin or for a user whose detail says isAdmin, compared by the ids the server returned. Confirm dialogs: ban, unban and delete each open an alertdialog naming the user from the detail the server returned, with focus on Cancel and returned afterwards; the confirm click sends the action; on 403 reverification_required the panel stores {me, action, userId} with a nonce and expiresAt under the sessionStorage key evo-auth:admin-pending, and the browser goes to {basePath}/{provider}/start?intent=reverify with a relative redirect whose marker is evo_reverified=admin-<nonce>; on return a matching entry opens that user's page and the same dialog with the \"You confirmed with ...\" banner, and nothing is sent until confirm is clicked again; a second 403 shows a control to start reverification again and never navigates by itself; a ban of a user already banned or an unban of one who is not opens nothing. The entry is read before the first render and deleted with the marker once the page is mounted, matched or not; reading and deleting are separate calls because React's development mode renders twice. A marker that is not the panel's (one not starting admin-, or one with evo_profile) is left for its owner. Only the first identity the panel knew may act on a marker. The shared helpers in packages/react/src/components/reverify.ts: newNonce, storePending, readStoredPending, forgetPending and takePending, with PENDING_LIFETIME_MS (600,000) and NONCE_PATTERN, each taking the key and the entry's fields; the panel uses storePending, readStoredPending and forgetPending, with returnPathWith, reverifyProvider and reverifyUrl; takePending (read, then delete) is exported for UserProfile's change (IMP-0071). Events and the users map: each event shows its user and actor by displayName from the response's users map; a user the map lacks is shown as a shortened id (its first six and last four characters, whole when it has twelve or fewer) with a Deleted badge, and an actor the map lacks as a shortened id. Errors: 429 and 503 show the error line, any other failed load the failed state with Retry, which loads again. The stylesheet gains the panel's styles and one token, --evo-color-danger-outline, in each of its four theme blocks, as the soft danger button's only edge; the contrast tests (packages/react/test/admin/entry.test.ts, packages/react/test/components/source.test.ts) require it to meet 3:1 against --evo-color-bg and --evo-color-danger-subtle. UserProfile shows the signed-in user's id under the name in small monospace text with a copy control that writes it to the clipboard and says Copied (parts profileId and copyButton; strings userIdLabel, copyUserId and copiedUserId), tested in packages/react/test/components/profileId.test.tsx. The example: src/routes/admin.tsx mounts AdminPanel and is the only page importing @evo-auth/react/admin; the header gains an Admin link; src/styles/app.css widens the content column for the panel and keeps the pages' heading rule off the panel's heading; shared/auth-config.ts sets admins: { userIds: [] } with a comment giving an operator's steps. The browser case is tests/acceptance/app/admin.spec.ts (TST-0092); the stack's listAdmins (tests/acceptance/app/stack.ts) rewrites admins.userIds in the stack's copy of shared/auth-config.ts and deploys the copy again, an empty list putting the example's file back, so the example a user installs keeps an empty list; fixtures.ts accepts the admin routes' 404 console lines. docs/react.md has \"The admin page\" (what is stored before reverification, and that a link cannot open a confirmation) and \"Admin page strings\"; docs/configuration.md \"Admins\" gives an operator's steps. Paths: examples/tanstack-convex/src/components/header.tsx, examples/tanstack-convex/src/styles/app.css and packages/react/test/hooks/localization.test.tsx were opened by the lead and are added above; every other path the branch changed is in the list. The hole section G closed: a link an ordinary user sent an administrator opened the confirmation for a user the administrator never chose, and inside the reverification window one click carried it out; such a link now opens nothing. Known gaps, logged and not work: BRN-0086.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21337,8 +21337,8 @@
         {
           "id": "REQ-0091",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no confirmation (section G) and a deleted user is shown by a shortened id marked Deleted; this item describes both as built in r5."
         },
         {
           "id": "REQ-0102",
@@ -21355,8 +21355,8 @@
         {
           "id": "ARC-0047",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0047 r3 (records pass 13): the search chooser for user id, login and email and what a row shows, as the approved mockup has them (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0047 r4 (records pass 15): section G's stored entry and nonce in place of B8 point 3's sentence, the events' shortened id with a Deleted badge and the not-available state as merged; this item describes the build in r5."
         },
         {
           "id": "IMP-0061",
@@ -21418,6 +21418,10 @@
         {
           "revision": 4,
           "summary": "Records pass 13: the user list's search chooser and what a row shows (review 11 section E); IMP-0065 is merged and this task merges only after it, so it depends on IMP-0065 and its browser case searches by login (BRN-0081 ruling 4)."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 15: review 11 section G (the spec author's ruling of 13 November 2026, from the security review's round 1 finding) replaces carrying the pending action as UserProfile carries its pending delete; the paths the lead opened (the example's header and stylesheet, the hooks' localization test) are added; and the task is described as built and merged (bb66482)."
         }
       ]
     },
@@ -21521,8 +21525,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0062 r5 (records pass 15): section G and the admin page as built (bb66482); the shared helpers in reverify.ts are additive to this task's code, and IMP-0071 moves this task's markers onto them."
         },
         {
           "id": "IMP-0059",
@@ -21661,8 +21665,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0018 r12: SignIn, UserButton and UserProfile and their parts, which keep their behaviour and take the new look."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the look is unchanged; no change needed here."
         },
         {
           "id": "IMP-0019",
@@ -23037,10 +23041,10 @@
     },
     {
       "id": "TST-0091",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "AdminPanel: views, reverification, not-available state, keyboard and contrast",
-      "description": "Layer: React under jsdom. Proves: REQ-0091, REQ-0102 and UserProfile showing the user id (REQ-0098). How: render AdminPanel against a stubbed fetch answering the admin routes: list, page forward and back, search, filter, open a user, revoke one and all sessions, ban, unban and delete with the server answering 403 reverification_required and then 200, and with 429 and 503; render it with every route answering 404; render it with the signed-in admin and another admin in the list; follow the events views with a users map that lacks one id; drive everything by keyboard; render with a partial localization and an appearance override; render UserProfile; import @evo-auth/react's main entry and check what it reaches. Passes when: each view shows the response's data and nothing else; on 403 the browser is sent to the provider start with intent reverify and a relative redirect, and on return the confirm step for that action and user shows and nothing is sent until it is clicked; 429 and 503 show an error line; 404 shows only the not-available state; no write control shows for itself or another admin; events show names from users and the id where it is missing; focus returns after each dialog; no style attribute and the contrast calculation passes with the default tokens; overrides apply; UserProfile shows the user id; the main entry does not reach packages/react/src/admin. Written by IMP-0062.",
+      "description": "Layer: React under jsdom. Proves: REQ-0091, REQ-0102 and UserProfile showing the user id (REQ-0098). How: render AdminPanel against a stubbed fetch answering the admin routes: list, page forward and back, search, filter, open a user, revoke one and all sessions, ban, unban and delete with the server answering 403 reverification_required and then 200, and with 429 and 503; render it with every route answering 404; render it with the signed-in admin and another admin in the list; follow the events views with a users map that lacks one id; drive everything by keyboard; render with a partial localization and an appearance override; render UserProfile; import @evo-auth/react's main entry and check what it reaches. Passes when: each view shows the response's data and nothing else; on 403 the browser is sent to the provider start with intent reverify and a relative redirect, and on return the confirm step for that action and user shows and nothing is sent until it is clicked; 429 and 503 show an error line; 404 shows only the not-available state; no write control shows for itself or another admin; events show names from users, and a user missing from it as a shortened id with a Deleted badge; focus returns after each dialog; no style attribute and the contrast calculation passes with the default tokens; overrides apply; UserProfile shows the user id; the main entry does not reach packages/react/src/admin. Written by IMP-0062. Review 11 section G adds (the fix of review round 1): a well-formed nonce marker with no stored entry opens no dialog, no user page and no banner, and leaves the address; a marker whose nonce differs from the stored entry's, and a stored entry another admin made, open nothing and the entry is gone; an expired entry, an entry that does not parse or has another shape, and an entry with an action the panel does not write open nothing; the old marker shape admin-delete:<userId> opens nothing and leaves the address; when sessionStorage refuses the entry, reverification still starts and the return opens nothing; the address sent for reverification carries only the nonce, no action and no user id; a matching entry opens the confirmation for that action and user with the banner, the entry and the marker are gone afterwards, and nothing is sent until confirm is clicked. As built (records pass 15, bb66482): packages/react/test/admin/entry.test.ts (the entry and package.json's \"./admin\", the main and convex entries not reaching the admin code, the contrast pairs), panel.test.tsx (the list, a user's page, errors, the not-available state, events, keyboard, markup and overrides), reverify.test.tsx (the round trip and section G's cases), server.test.tsx (rendering on the server), strict.test.tsx (React's development double render) and fixtures.ts, and packages/react/test/components/profileId.test.tsx (UserProfile's id line and its copy control). Undone and caught, as the developer recorded: the not-available state shown with nothing else, the fresh confirm click, the write controls hidden for another admin, the main entry not reaching the admin code, and, for section G, the nonce comparison, the me comparison and deleting the entry after reading. pnpm test:react test/admin passed with 108 tests on 8c0f5ce, and the whole React suite with 1038 on 0e22b51 (git notes).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23111,8 +23115,8 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no confirmation and a deleted user's shortened id marked Deleted; this test carries both in r2."
         },
         {
           "id": "REQ-0102",
@@ -23129,8 +23133,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0062 r5 (records pass 15): section G and the build as merged (bb66482); this test carries section G's cases and its files in r2."
         }
       ],
       "evidence": [],
@@ -23138,15 +23142,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet. It carries the author's addendum B8, given after the records brief."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 15: review 11 section G's cases (a link alone opens nothing, the stored entry is bound, used once and refused storage opens nothing), a missing user in the events shown by a shortened id with a Deleted badge, and the test files as merged (bb66482)."
         }
       ]
     },
     {
       "id": "TST-0092",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Acceptance: an administrator manages users from the admin page, in three browsers",
-      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user's user id (their login once IMP-0065 has merged), open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062.",
+      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user by login, open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062. As built (records pass 15, bb66482): tests/acceptance/app/admin.spec.ts. The admin reads their own id from the profile page and, with the list still empty, sees the not-available state; the stack's listAdmins lists the id in the copy's admins.userIds and deploys the copy again; the second user is signed in in two contexts; the admin chooses Login in the search chooser and finds them; revoking one session makes that context lose access at its next refresh; the ban goes through the real reverification round trip and a second click, after which the banned user's sign-in does not finish; then unban and delete, after which a login search finds no user; the site-wide events name the admin as actor of the ban, unban and deletion, and the deleted user's event shows the short id marked Deleted; a signed-in user who is not listed, and the admin once listAdmins has put the empty list back, see only the not-available state. It passed in Chromium, Firefox and WebKit on b96c8c0, 8c0f5ce and 0e22b51 (git notes).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23223,14 +23231,14 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3 (records pass 15): section G changes no step of the browser case, which goes through the real round trip; the deleted user's shortened id marked Deleted is in r3."
         },
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0062 r5 (records pass 15): the stack's listAdmins and the case as merged (bb66482); this test is described as built in r3."
         },
         {
           "id": "IMP-0024",
@@ -23248,6 +23256,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the search is by user id until IMP-0065 merges, then by login (BRN-0080 ruling 4)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 15: the search is by login (IMP-0065 merged first), and the case is described as merged (bb66482)."
         }
       ]
     },
@@ -23560,8 +23572,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0062 r5 (records pass 15): the admin page as merged (bb66482), with section G's binding of the pending action; the owner's check is unchanged."
         },
         {
           "id": "IMP-0061",
@@ -25581,6 +25593,206 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 section 9 (master 11b2617) in records pass 14. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0071",
+      "revision": 1,
+      "kind": "task",
+      "title": "UserProfile's pending actions carried by a stored entry, as AdminPanel's are (review 11 section G point 4)",
+      "description": "Builds: review 11 section G point 4 in REQ-0028 r6 and ARC-0018 r13, the spec author's ruling within DEC-0001, with the author's further ruling on evo_linked (to be recorded as section G point 5); straight after IMP-0062, as the author asked. UserProfile's pending delete is carried the way AdminPanel's pending action is: before starting reverification the profile stores {me, action, nonce, expiresAt} in this tab's sessionStorage under its own fixed key through the shared helpers of packages/react/src/components/reverify.ts (storePending; takePending, exported for this task, or readStoredPending with forgetPending where a render can run twice), the return marker carries only the nonce, and on return the delete confirmation and its \"You confirmed with ...\" banner open only when the nonce matches an unexpired entry whose me is the signed-in user; the entry is deleted when read, the marker is removed from the address, and anything else is a plain visit. The same holds inside UserButton's menu (the evo_profile=menu marker still only reopens the profile) and for the profile's other reverified actions, Connect and Disconnect, whose markers in the merged code are evo_reverified=link.<provider> and unlink.<provider>: one mechanism for every pending action in the product. evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line takes its account from GET /me's most recently linked account, never from anything in the address. The difference this makes to the Connected line: in the merged code (packages/react/src/components/userProfile.tsx, the account-return effect and connectedAccount) the line appears when evo_linked=1 and evo_connect names a configured provider, and shows the user's account at the provider evo_connect names, so a crafted address can show a true but stale Connected line (BRN-0085's logged gap); after this task it shows only the most recently linked account, whatever the address names, which closes that gap. Reason, in the author's words: \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". Nothing on the server changes. docs/react.md says what the profile stores before reverification and that a link cannot open its confirmations; docs/security-model.md says the same of every pending action; CHANGELOG.md notes the changed return markers. Depends on: IMP-0062 (the shared helpers and the admin page's use of them) and IMP-0063 (Connect, Disconnect and the Connected line). Paths it may change: packages/react/src/components/userProfile.tsx, packages/react/src/components/userButton.tsx, packages/react/src/components/reverify.ts, packages/react/src/components/identity.ts (if the return check lives there), packages/react/test/components/**, packages/react/test/hooks/** (if a pinned list changes), tests/acceptance/app/browser.spec.ts (its case \"the reverification markers are removed from the address when the page settles signed out\" builds the old marker by hand; no other acceptance case does), docs/react.md, docs/security-model.md, CHANGELOG.md. Done when: TST-0108 passes (pnpm test:react test/components test/hooks test/admin --bail 1, test/admin because the panel uses the same helpers), then pnpm test:react --bail 1; pnpm build; node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint; pnpm docs:generate then pnpm check:docs; and pnpm test:browser passes in Chromium, Firefox and WebKit, the whole suite, since the delete and linking round trips are the paths it changes. Role: frontend. Review: the stricter security review (data loss), up to 5 rounds, covering only what this branch changes. Tests it writes: TST-0108.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6: a link alone opens no confirmation in UserProfile, and the Connected line names GET /me's most recently linked account (review 11 section G point 4 and the author's ruling on evo_linked); this task builds it."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0018 r13: the stored entry {me, action, nonce, expiresAt}, the nonce-only marker and the shared helpers for delete, Connect and Disconnect, in the page and in UserButton's menu; this task builds it."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0062 r5: the shared helpers in reverify.ts as merged (bb66482), takePending exported for this task."
+        },
+        {
+          "id": "IMP-0063",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0063 r4: Connect and Disconnect, their link.<provider> and unlink.<provider> markers and the Connected line, which this task changes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 15; the lead accepted it on the spec author's ruling in review 11 section G point 4 (13 November 2026, within DEC-0001) and the author's further ruling of the same day on evo_linked, to be recorded as section G point 5. Not built."
+        }
+      ]
+    },
+    {
+      "id": "TST-0108",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "UserProfile: a link alone opens no confirmation, and the Connected line names the most recently linked account",
+      "description": "Layer: React under jsdom, and the three-browser suite. Proves: REQ-0028's rule from review 11 section G point 4 and the author's ruling on evo_linked. How: render UserProfile on a page of its own and inside UserButton's menu, with and without a stored entry, for delete, Connect and Disconnect; start each with the server answering 403 reverification_required, with sessionStorage working and refusing the write; return with crafted markers. Passes when: a well-formed marker with no stored entry opens no confirmation and no banner, for delete, Connect and Disconnect, on the profile page and in the menu; an entry whose me differs from the signed-in user opens nothing and is gone afterwards; a matching entry opens that confirmation once, with its banner, and is gone afterwards, and nothing is sent until confirm is clicked; an expired entry opens nothing; the old marker values (delete, link.<provider>, unlink.<provider>) open nothing; when sessionStorage refuses the write, reverification still starts and the return opens nothing; the address sent for reverification carries no action; a crafted evo_linked, with and without evo_connect, shows no Connected line for an account that is not the most recently linked one; the markers are gone from the address once read; and the existing three-browser cases still pass through the real round trip (tests/acceptance/app/linking.spec.ts for linking, admin.spec.ts for the shared helpers; the suite has no case that deletes an account from UserProfile). Written by IMP-0071.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6: the check of section G point 4 for UserProfile and of the Connected line."
+        },
+        {
+          "id": "IMP-0071",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0071 r1: the task whose output this tests."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 15; the lead accepted it on the spec author's ruling in review 11 section G point 4 (13 November 2026, within DEC-0001) and the author's further ruling of the same day on evo_linked, to be recorded as section G point 5. Not built."
         }
       ]
     }

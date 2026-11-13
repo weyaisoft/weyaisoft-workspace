@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 28,
+  "revision": 29,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1990,10 +1990,10 @@
     },
     {
       "id": "REQ-0028",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "React components",
-      "description": "Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn, which sends the current path and query. Unstyled components: SignInButton with a provider, SignOutButton. Styled components: SignIn, a card listing the configured providers; UserButton, an avatar menu with profile and sign out; UserProfile, showing linked accounts, active sessions with revoke, a Sign out everywhere button that is always shown (review 10 section 19 ruling 1), and delete account. When deletion answers 403 reverification_required, UserProfile sends the user through the provider again and, back on the page, asks for one more confirm click before it sends the delete, so no link alone can delete an account (REQ-0065). The click is a safeguard against a stray link, not a defence against injected script (REQ-0082). The styled components take the appearance and string overrides of REQ-0067. Check: returning from reverification shows the confirm step and sends no delete until it is clicked.",
+      "description": "Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn, which sends the current path and query. Unstyled components: SignInButton with a provider, SignOutButton. Styled components: SignIn, a card listing the configured providers; UserButton, an avatar menu with profile and sign out; UserProfile, showing linked accounts, active sessions with revoke, a Sign out everywhere button that is always shown (review 10 section 19 ruling 1), and delete account. When deletion answers 403 reverification_required, UserProfile sends the user through the provider again and, back on the page, asks for one more confirm click before it sends the delete, so no link alone can delete an account (REQ-0065). The click is a safeguard against a stray link, not a defence against injected script (REQ-0082). The styled components take the appearance and string overrides of REQ-0067. Check: returning from reverification shows the confirm step and sends no delete until it is clicked. Review 11 section G point 4 (the spec author's ruling within DEC-0001, built by IMP-0071): no link alone opens a confirmation in UserProfile, on its own page or in UserButton's menu. Delete, Connect and Disconnect each open their confirmation, and its \"You confirmed with ...\" banner, on return from reverification only when the return matches a pending action this tab stored before it left, for the signed-in user and unexpired; anything else is a plain visit. The same mechanism carries AdminPanel's pending actions (REQ-0091), one for every pending action in the product. Reason, in the author's words (review 11 section G point 4): \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line after a link takes its account from GET /me's most recently linked account, never from anything in the address, since otherwise a crafted link could show a false Connected message (the author's ruling of 13 November 2026, to be recorded as review 11 section G point 5). Check (once IMP-0071 is built): a return address with no stored entry opens no confirmation and no banner for delete, Connect or Disconnect, on the profile page and in the menu; a matching stored entry opens its confirmation once; a crafted evo_linked, with or without evo_connect, shows no Connected line for an account that is not the most recently linked one.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2049,6 +2049,10 @@
         {
           "revision": 5,
           "summary": "Records pass 6 (BRN-0063): UserProfile has an always-shown Sign out everywhere button (review 10 section 19 ruling 1)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 15: review 11 section G point 4 (the spec author's ruling of 13 November 2026, within DEC-0001): a link alone opens no confirmation in UserProfile, for delete, Connect and Disconnect, and the Connected line names GET /me's most recently linked account (the author's further ruling of the same day, to be recorded as section G point 5); with its check. IMP-0071 builds it."
         }
       ],
       "evidence": []
@@ -3108,8 +3112,8 @@
         {
           "id": "REQ-0028",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; carried here where this item states the matter."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; no change needed here."
         },
         {
           "id": "REQ-0027",
@@ -5039,8 +5043,8 @@
         {
           "id": "REQ-0028",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; no new string is named; no change needed here."
         },
         {
           "id": "REQ-0029",
@@ -7934,10 +7938,10 @@
     },
     {
       "id": "REQ-0091",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "The admin page: AdminPanel",
-      "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the exact search and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map, and by id when the map has no entry. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
+      "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the exact search and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map; a user the map has no entry for (a deleted user) is shown by a shortened id marked Deleted. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. A link alone opens no confirmation: the pending action is bound to the click this administrator made in this tab, and a return address that does not match it is a plain visit (review 11 section G). When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, opens nothing for a crafted return address, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8016,8 +8020,8 @@
         {
           "id": "REQ-0028",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0028 r5: ban, unban and delete use REQ-0028's reverification flow."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; the admin page already uses the same mechanism (section G point 1); no further change here."
         },
         {
           "id": "REQ-0067",
@@ -8035,6 +8039,10 @@
         {
           "revision": 2,
           "summary": "Mockup approved by the owner on 2026-11-12: design B of two, after he rejected the first mockup. The mockup field is added; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 15: review 11 section G (the spec author's ruling of 13 November 2026): a link alone opens no confirmation, with its check; and a user missing from the events' users map is shown by a shortened id marked Deleted, as the merged page does (IMP-0062, bb66482), where this item said by id."
         }
       ],
       "mockup": {
@@ -8203,8 +8211,8 @@
         {
           "id": "REQ-0091",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no admin confirmation (review 11 section G), and a deleted user in the events shows a shortened id marked Deleted; goal 2 is unchanged."
         },
         {
           "id": "REQ-0099",

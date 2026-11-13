@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 28,
+  "revision": 29,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4681,6 +4681,58 @@
         {
           "revision": 1,
           "summary": "Added in records pass 14 for the lead's rulings after BRN-0081, from the build and security review of IMP-0063 (merged as 143b769); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0086",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings while building the admin page (IMP-0062)",
+      "description": "Rulings the lead made after BRN-0085, while the admin page (IMP-0062, merged as bb66482) was built, reviewed in two rounds and merged. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) Before the review, the lead compared the built page's screenshots (states 1, 2, 3, 4, 5a and 8) with the approved mockup and found differences of data only: dates in the headless browser's US locale, one provider per seeded user, empty public metadata. Reason: the owner approved the mockup, so the review is not the place to judge the look, and a difference of layout would have gone back to the developer first. (2) The review brief named the binding of the pending admin action to what the administrator started as a property to attack. Reason: the action is destructive and travels through an address another site can write; that is how round 1 found the hole review 11 section G closes. (3) The fix went to the spec's author before the developer. Reason: it replaced a mechanism the author had specified (addendum B8 point 3), so choosing its replacement was the author's call. (4) The shared helpers (the store, the read-and-delete and the nonce) were placed in packages/react/src/components/reverify.ts, taking the key and the entry's fields as arguments. Reason: UserProfile uses them next (section G point 4, IMP-0071), so the product keeps one way of carrying a pending action. (5) The conflicts with master (explicit linking had merged first) were resolved by the developer on the branch, with both sides kept whole, and the lead read the reverify.ts resolution before merging: master's returnPath signature is kept and delegates to returnPathWith with the same marker string. Reason: the developer knows the branch's code, and reverify.ts is the file both features share. (6) The full suite ran after the merge. Reason: the change adds a package entry and changes the shared stylesheet and the browser suite's stack, which is wide impact by the testing rule (DEC-0011). Known gaps from the two review rounds, logged and not work: a stored entry can be left behind on sign-out or a discarded render (it reopens only the administrator's own choice within 600 s and still needs a fresh click); newNonce throws where crypto is missing; a right-to-left override in a display name can reorder a dialog title; no test covers a list on screen when a later request answers 404, repeated parameters, a marker in the fragment, a corrupt expiresAt or left-behind entries; older() in the events view sets state without checking the component is still mounted; one lint warning in packages/react/test/admin/reverify.test.tsx.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "BRN-0085",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0085 r1: the lead's earlier rulings, from explicit linking; these follow them."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 15 for the lead's rulings after BRN-0085, from the build, the two review rounds and the merge of IMP-0062 (bb66482); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
         }
       ]
     }
