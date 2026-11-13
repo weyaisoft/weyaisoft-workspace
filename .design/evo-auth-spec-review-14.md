@@ -363,3 +363,25 @@ The developer of the chooser's passkey link (section 7 ruling 1) found a gap: a 
 One three-browser case is added: a passkey-only hub user re-confirms from a client app and gets a code with a fresh `auth_time`; a second run cancels the prompt and the client receives `login_required`.
 
 Author's rating: complexity low, confidence 84%. Author's source: OpenID Connect Core 1.0, section 3.1.2.1.
+
+## 11. Rulings after organisation storage was built (2026-11-13)
+
+The developer of organisation storage (section 5 step 8) made choices where section 4 left room. The lead put ten points to the author with the default "stands as built"; the author's reply, as given: two change, one is newly ruled, the rest stand.
+
+1. **Role escalation is closed: nobody grants beyond their own role.** As built, `org:memberships:manage` quietly equalled admin: a custom "manager" role could make itself admin. The rule: inside an organisation, a member may do the following only when the role involved holds no permission the actor's own role lacks:
+   - give that role to anyone, themselves included;
+   - create an invitation for that role (otherwise a second account gets round the rule);
+   - change or remove a member whose current role holds that permission set.
+
+   With the default roles nothing changes, because admin holds every permission. App admins in the admin routes and the server API are exempt. It is a security rule, so it lives in the storage operations, not only in the routes. It is deliberately stricter than Clerk. Confidence: 80%. It must be in storage before step 9 is briefed; the invitation case is built with invitations (step 10).
+2. **`creatorRole` must hold `org:memberships:manage`**, refused at start-up otherwise. Stands. Confidence: 90%.
+3. **A banned user can neither act in an organisation nor be added to one; a member whose user is deleted is not counted as a manager.** Stands. Confidence: 85%.
+4. **`not_found` for someone who is not a live member, `forbidden` for a member without the permission.** Stands; non-members learn nothing. Confidence: 90%.
+5. **The `organization_create` bucket counts only successful creations by members.** Stands. Confidence: 80%.
+6. **Bounds and events.** Organisation name 1 to 64 characters; `imageUrl` https only, at most 2,048 characters; a role's label 1 to 64 characters; duplicate permissions in a role refused; no `organization_updated` auth event, since auth events are for security changes. The `organization.updated` webhook still fires for receivers keeping a copy. Stands. Confidence: 85%.
+7. **`privateMetadata` is for the server API only**, as for users. Stands. Confidence: 90%.
+8. **Roles reach storage as a policy argument** built by core from the validated config on the server. On Convex it relies on component functions being unreachable from clients, which the earlier spike confirmed. Stands. Confidence: 85%.
+9. **The roles fingerprint is printed by both checks.** It is computed from config alone, so `evo-auth check` prints it as well as `evo-auth-server check`: a Convex app verifies tokens in its page-rendering code with its own copy of the config, so drift is possible there too. The role report (memberships whose role is no longer in config) needs storage and stays in `evo-auth-server check` only. Confidence: 75%. It does not block step 9.
+10. **Only deleting an organisation needs a recent reverification**, on the member's route and the admin route alike. Removing another member and changing roles do not: both are reversible, and the last-manager rule prevents the damaging case. Confidence: 80%.
+
+Author's rating: complexity low, confidence 82%.
