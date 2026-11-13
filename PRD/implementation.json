@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 43,
+  "revision": 44,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -24482,8 +24482,8 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0055",
@@ -25126,8 +25126,8 @@
         {
           "id": "REQ-0113",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0070",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 27,
+  "revision": 28,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -8871,7 +8871,7 @@
     },
     {
       "id": "REQ-0113",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Hub: the sign-in chooser page",
       "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site state; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser.",
@@ -8935,8 +8935,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the Cancel link, the refused-site state in the same look, no consent screen, a signed-in user skips the chooser, and no app-supplied name or logo (choice 11). Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Mockup made (cf034ea) and shown to the owner on 2026-11-13; approval pending. The mockup field is added; the contract is unchanged. Still draft."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0113.html",
+        "approval": {
+          "state": "pending",
+          "date": "2026-11-13",
+          "note": "Made on 13 November 2026 in the approved look (design B): the chooser with two and with four providers, a long address, a site on this computer, the refused-site state, and the app's sign-in card with the shared server's button beside the app's own provider. Shown to the owner; no answer yet."
+        }
+      }
     },
     {
       "id": "REQ-0114",
@@ -9065,8 +9077,8 @@
         {
           "id": "REQ-0113",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
