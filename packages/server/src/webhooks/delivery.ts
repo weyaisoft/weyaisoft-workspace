@@ -57,8 +57,9 @@ export function retryDelayMs(attempts: number): number {
   return RETRY_DELAYS_MS[attempts - 1] ?? RETRY_STEADY_MS;
 }
 
-/** The webhook-signature header: one v1 signature per key, space-separated. */
+/** The webhook-signature header: one v1 signature per key, space-separated. With no key it refuses: a delivery is never sent unsigned. */
 export function signatureHeader(keys: readonly Uint8Array[], id: string, timestamp: number, body: string): string {
+  if (keys.length === 0) throw new Error("webhooks: a delivery cannot be signed without a key");
   return keys.map((key) => `v1,${createHmac("sha256", key).update(`${id}.${timestamp}.${body}`, "utf8").digest("base64")}`).join(" ");
 }
 
@@ -232,6 +233,9 @@ export function createDeliveryLoop(storage: SqliteAdapter, endpoints: readonly W
 
   function start(): void {
     if (state !== "new") throw new Error("the webhook delivery loop has already been started");
+    // An endpoint read without its secrets (the command line's) can be written to but never sent to.
+    const unsigned = endpoints.find((endpoint) => endpoint.keys.length === 0);
+    if (unsigned !== undefined) throw new Error(`webhooks: endpoint ${unsigned.id} has no signing key, so the delivery loop cannot send to it`);
     state = "running";
     if (endpoints.length === 0) return;
     unsubscribe = storage.onTablesCommitted(wake);

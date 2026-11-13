@@ -4,8 +4,8 @@
 
 import { describe, expect, it } from "vitest";
 import { createMemoryClock } from "@evo-auth/core/testing";
-import { DELIVERY_EVENTS, DELIVERY_TIMEOUT_MS, GIVE_UP_AFTER_MS, RETRY_DELAYS_MS, RETRY_STEADY_MS, retryDelayMs } from "../../src/webhooks/delivery.js";
-import { redeliverWebhook } from "../../src/webhooks/index.js";
+import { DELIVERY_EVENTS, DELIVERY_TIMEOUT_MS, GIVE_UP_AFTER_MS, RETRY_DELAYS_MS, RETRY_STEADY_MS, retryDelayMs, signatureHeader } from "../../src/webhooks/delivery.js";
+import { createWebhooks, readWebhookEndpointsUnsigned, redeliverWebhook } from "../../src/webhooks/index.js";
 import { freshPath, openAdapter } from "../storage/support.js";
 import { deliveryRows, newSecret, signIn, startReceiver, webhookContext, webhooksOver, type Receiver } from "./support.js";
 
@@ -38,6 +38,27 @@ describe("the schedule", () => {
     expect(RETRY_STEADY_MS).toBe(6 * HOUR);
     expect(GIVE_UP_AFTER_MS).toBe(72 * HOUR);
     expect(DELIVERY_TIMEOUT_MS).toBe(10_000);
+  });
+});
+
+describe("an endpoint without its keys", () => {
+  it("is never sent to: its loop refuses to start, naming the endpoint and not its URL, and no header is signed without a key", async () => {
+    const receiver = await startReceiver();
+    const adapter = openAdapter(createMemoryClock(), freshPath());
+    const webhooks = createWebhooks({ storage: adapter, endpoints: readWebhookEndpointsUnsigned([{ id: "app", url: receiver.url }]), hooks: {}, logger: () => undefined });
+    await signIn(adapter.operations(webhookContext(webhooks)));
+
+    let refusal = "";
+    try {
+      webhooks.loop.start();
+    } catch (error) {
+      refusal = (error as Error).message;
+    }
+    expect(refusal).toBe("webhooks: endpoint app has no signing key, so the delivery loop cannot send to it");
+    expect(refusal).not.toContain(receiver.url);
+    expect(webhooks.loop.state).toBe("new");
+    expect(receiver.received).toEqual([]);
+    expect(() => signatureHeader([], "msg_a", 1, "{}")).toThrow("webhooks: a delivery cannot be signed without a key");
   });
 });
 
