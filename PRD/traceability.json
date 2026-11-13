@@ -611,6 +611,35 @@
       "reviewed_sha256": "4622316b7c3336bc3cd7573aa3b48d1d66673f4aed2beb48c45af5e37f02c2f5"
     },
     {
+      "path": ".design/evo-auth-spec-review-13.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0002 BRN-0003 BRN-0034 REQ-0002).",
+      "references": [
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "REQ-0002",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        }
+      ],
+      "reviewed_sha256": "9793e5dc101c30c6850c89a1e1519aa5db84981b90a7d2e4676990f47b6b8007"
+    },
+    {
       "path": ".design/evo-auth-spec-review-2.md",
       "role": "support",
       "mode": "inline",

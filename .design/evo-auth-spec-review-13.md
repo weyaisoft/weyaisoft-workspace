@@ -1,0 +1,145 @@
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
+# EVO_AUTH spec: answers to review 13
+
+The spec author's rulings of 2026-11-13 on phase 2 of `evo-auth-spec.md` (section 13): "the standalone `server` package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them." The lead opened it as TASK-0009 after the shared sign-in server closed, and asked fifteen questions; this file records the author's reply as given, with the questions summarised in the headings. The author read core's `storage/transaction.ts`, the in-memory adapter, the six places flows call `tx.schedule`, and Node's SQLite documentation.
+
+The shape: `@evo-auth/server` is a second storage adapter on SQLite, plus a thin Node HTTP host, a persisted job runner and a webhook outbox. Core stays the only path for every flow.
+
+## 1. Package and shape
+
+- **Name:** `@evo-auth/server`.
+- **Exports:**
+  - `createSqliteStorage({ path, clock? })`: the adapter.
+  - `createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? })`, returning `{ handler, listen(), close() }`. `handler` is the Fetch function, for apps that mount it in their own Node server. `listen()` runs it on `node:http`.
+  - The `evo-auth-server` command (section 11).
+- **Must not contain:** any flow, token, cookie, matcher or route logic. Only the adapter, migrations, the job runner, the outbox and its delivery, the HTTP glue (Node request to Fetch `Request` and back, with core's body cap) and the command line.
+- Reason: the Convex package already proves an adapter plus glue is enough, and it keeps one code path.
+- Author's confidence: 90%.
+
+## 2. SQLite driver
+
+- **`node:sqlite`, Node 26 only** (`engines: ">=26.3 <27"`), tested on the 26.3.0 installed here.
+- The author's reading of Node's documentation: `node:sqlite` is a Release Candidate since 25.7.0, and Node 26 is the active LTS line.
+- Two facts the author says the code must respect on 26.3:
+  - The class was renamed `DatabaseSync` to `Database` in 26.11, so import it with `Database ?? DatabaseSync`.
+  - `undefined` binds as NULL only from 26.10 and booleans bind only from 26.8, so the adapter binds `null` and `0`/`1` explicitly.
+- Keep every `node:sqlite` call in one module, so a change before Stable touches one file.
+- Reason: no native dependency to build on the owner's Ubuntu machine.
+- Author's confidence: 85%.
+- Lead's note: the release numbers above are the author's and were not checked by the lead. The first build task checks what the installed 26.3.0 does and records it (section 15).
+
+## 3. The storage adapter
+
+- **Transactions:** one connection, WAL, `busy_timeout` 5000 ms. Every operation runs as `BEGIN IMMEDIATE … COMMIT` through an in-process queue, one at a time, because core's flows `await` between reads and the driver is synchronous. A throw, a hook's included, rolls back.
+- **Ids:** 16 random bytes as 22 base64url characters, inside the 64-character contract. `_creationTime` is milliseconds.
+- **Tables:** generated from core's `TABLE_NAMES`, `INDEXES` and `UNIQUE_INDEXES`, so there is no hand-kept list. Each table is `STRICT` with `_id TEXT PRIMARY KEY`, `_creationTime INTEGER`, `doc TEXT` (the row as JSON), plus one column per indexed field written beside the JSON. SQL indexes are created over those columns with `_creationTime, _id` as the tie-breakers for `after` paging.
+- Missing fields are `NULL`, which sorts first ascending, as the contract requires. Check the descending case against the contract explicitly.
+- **Contract:** it must pass `runStorageContract` unchanged. A contract change for this adapter needs a ruling.
+- Author's confidence: 85%.
+
+## 4. Schema versions and migrations
+
+- The version lives in `PRAGMA user_version`. Migrations are an ordered list in the package.
+- At start, an older file is migrated automatically: first `VACUUM INTO <file>.pre-v<N>.bak`, then all steps in one transaction. A newer file is refused, naming both versions.
+- Because rows are JSON, the compatible kinds (optional field, widened union, new table) need no step, and a new index needs a column plus a backfill from the JSON.
+- Author's confidence: 85%.
+
+## 5. Scheduled work
+
+- A `jobs` table holds id, runAt and job. `tx.schedule` inserts into it inside the calling transaction, and `jobPending` reads it.
+- One runner per database runs each due job in its own transaction and deletes the row in that same transaction, so a job runs exactly once and survives a restart.
+- A failing job is retried with backoff and logged by name.
+- **Single runner:** a lease row (`runner_lease`: holder and expiry, renewed every 10 s, 30 s lifetime). A second server whose lease attempt fails refuses to start. Command-line commands write through SQLite normally and never run jobs.
+- Author's confidence: 85%.
+
+## 6. Signing after commit
+
+- Nothing new. Core's pipeline already calls storage and then signs. The adapter's operation must resolve only after `COMMIT` returns, and a test asserts the row is visible from a second connection before the token exists.
+- Author's confidence: 92%.
+
+## 7. Signed webhooks
+
+- **Format:** Standard Webhooks (https://www.standardwebhooks.com/), what Clerk's provider Svix uses, so receivers can use existing libraries.
+- **Events:** `user.created`, `user.updated` (this includes ban, unban and metadata) and `user.deleted`. These are the three hooks an app with its own database needs. No session events.
+- **Payload:** `{ "type", "timestamp" (ms), "data": { "user": <AuthApiUser> } }`, and for `user.deleted`, `data: { "id" }`. Receivers keep the row with the highest `user.updatedAt`.
+- **Headers:** `webhook-id` (the outbox row id, the same across retries), `webhook-timestamp` (seconds), and `webhook-signature: v1,<base64 HMAC-SHA256 of "{id}.{timestamp}.{body}">`.
+- **Secrets:** one per endpoint, `whsec_` plus 32 random bytes in base64, from `EVO_AUTH_WEBHOOK_{ID}_SECRET`. During a rotation, `…_SECRET_PREVIOUS` adds a second signature in the same header.
+- **Endpoints:** `webhooks: [{ id, url }]` on `createServer`, not in core's config. The URL must be https, or http on loopback. Every endpoint gets every event.
+- **Outbox:** webhooks are a built-in hook. Inside the operation's transaction, it writes one `webhook_deliveries` row per endpoint, so a change and its delivery commit together or not at all.
+- **Delivery:** POST with a 10 s timeout, no redirects followed, any 2xx counts as delivered. Retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h, 6 h, then every 6 h. After 72 h from the first attempt, the row is marked failed, kept, and listed by the command line. There is no ordering promise.
+- **Receiver side:** `verifyWebhook({ secrets, headers, body, now? })` on core's root, using Web Crypto, so it works in any backend. It refuses a timestamp more than 5 minutes off, compares in constant time, and accepts any listed secret. It throws `WebhookError`, also a root export. This widens the root list fixed earlier, and the author rules it in.
+- **In-process hooks:** kept. `createServer({ hooks })` runs them in the transaction, with the same contract as on Convex.
+- Author's confidence: 85%.
+
+## 8. Client address, listening, TLS
+
+- **Listen:** `127.0.0.1` by default. The port is required. A non-loopback host is refused unless `listen.public: true` is set. There is no built-in TLS: Caddy or nginx in front handles it.
+- **Address:**
+  - Through `createAuthProxy`, the proxy-secret header is used, as today.
+  - Otherwise it is the socket address, or the rightmost `X-Forwarded-For` entry only when the socket peer is in `trustedProxies`, which defaults to empty.
+  - At least one of the proxy secret or `trustedProxies` is required outside development mode, which is the Convex rule carried over.
+- Author's confidence: 85%.
+
+## 9. Hub on the server
+
+- **In scope.** The hub is core plus `authCodes`, so it comes free once the adapter passes the contract, and it is how the owner's shared server can run on his Ubuntu machine.
+- Here the server is its own public origin behind the reverse proxy, with `trustedProxies` set.
+- Author's confidence: 88%.
+
+## 10. What does not carry over unchanged
+
+- Everything in core carries over unchanged: admin, linking, buckets, reverification, the deletion chain (as jobs).
+- The one gap: Convex used `npx convex run` for bans. Here the command line's `users` commands do it, opening the database and calling `createAuthApi`.
+- Author's confidence: 90%.
+
+## 11. The command line
+
+- `evo-auth-server start | migrate | backup <dest> | check | users ban|unban|delete <id> | webhooks failed | webhooks redeliver <id>`.
+  - `backup` uses `VACUUM INTO` and is safe while the server runs.
+  - `check` covers the file version, the lease, the webhook URLs and the secrets present.
+- Core's `evo-auth` keeps `init` (gaining `--server`, which writes the server options), `keys` and `check`. `--convex` has no meaning here.
+- Author's confidence: 88%.
+
+## 12. React and the example
+
+- `@evo-auth/react` is unchanged. The app mounts `createAuthProxy` towards the server.
+- **A second example:** TanStack Start with its own `node:sqlite` users table fed by webhooks, plus a page listing it.
+- The three-browser suite runs a subset against it in all three engines: sign-in, handshake, refresh, sign-out, reuse revocation, account deletion (seeing the `user.deleted` webhook), a hub sign-in, and a restart mid-session.
+- Author's confidence: 85%.
+
+## 13. Running it for real
+
+- One process per database file. The file lives at `/var/lib/evo-auth/auth.db`, the directory with mode 0700 and the file 0600, owned by user `evo-auth`.
+- Back up by running `evo-auth-server backup` from a systemd timer.
+- The docs ship a systemd unit with `User=evo-auth`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/evo-auth`, `NoNewPrivileges=yes` and `Restart=on-failure`.
+- No container image. Logs are core's line format on stdout, which journald keeps.
+- SIGTERM stops accepting requests, finishes the current operation, releases the lease and exits.
+- Author's confidence: 88%.
+
+## 14. Out of scope for phase 2
+
+New providers or presets, passkeys, email codes or magic links, passwords, MFA, organisations, a hosted dashboard, Postgres or other databases, more than one process, high availability or replication, a container image, built-in TLS, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service.
+
+## 15. Order, review, acceptance, risks
+
+1. **T1, the adapter, schema generation and queue,** passing `runStorageContract`. Stricter review, because of data integrity. T1 records a measured operations-per-second figure.
+2. **T2, jobs, the runner and the lease,** with restart survival.
+3. **T3, migrations and `backup`.**
+4. **T4, `createServer`:** HTTP glue, listen rules and the client address. Stricter review.
+5. **T5, webhooks:** outbox, delivery, signing and `verifyWebhook` in core. Stricter review.
+6. **T6, the `evo-auth-server` command line.**
+7. **T7, the second example and the three-browser subset,** hub on the server included.
+8. **T8, docs:** the server guide, the systemd unit and the security model update.
+
+**Acceptance, in the owner's terms:** on the Ubuntu machine, start the server with its service file and open the second example app. Sign in, and see your name appear in the app's own user list, which arrived by webhook. Restart the server and still be signed in. Ban yourself with `evo-auth-server users ban`, refresh the page and be signed out. Stop the app's receiver, change your name, start the receiver again, and see the change arrive.
+
+**Largest risks:** `node:sqlite` changing before Stable; async flows running over a synchronous driver through the queue, where throughput is unmeasured; and delivery correctness across crashes.
+
+Author's rating: complexity high, confidence 78%; below 80 mainly because of the driver's release-candidate status and the queue's unmeasured throughput.
+
+## 16. The two points the author left to the owner, and the lead's defaults
+
+The author named two questions for the owner. Both have a default that follows from a rule the owner has already given ("Anything that is a server, and every VM, runs on the Ubuntu PC, not the Windows PC"), so the lead takes them and tells him, within DEC-0001:
+
+- **Where it runs.** The automated tests stay where the suite runs today: short-lived test processes on loopback, started and stopped by the suite, as the hub's test stack is. A server that stays up, and the owner's own check of section 15, run on the Ubuntu machine with Node 26 there. Whether Node 26 is installed on it is checked when the docs task reaches the service file.
+- **The shared sign-in server.** When a real shared sign-in server is deployed, it is this server on the Ubuntu machine, not a Convex deployment. No shared server is deployed today, so nothing moves.
