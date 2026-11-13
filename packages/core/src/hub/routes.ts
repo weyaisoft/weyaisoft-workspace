@@ -12,8 +12,8 @@
 // ARC-0051 gives in its order: a tripped bucket comes before every other refusal, because a refusal's own hit then
 // answers rate_limited.
 //
-// A person with no live hub session signs in at the hub: with one provider straight at its start, with more than one
-// through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
+// A person with no live hub session signs in at the hub: with one way in straight at its one provider's start, with
+// more than one (counting the passkey as one when passkeys are on) through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
 // which quotes nothing of the request.
 //
 // Nothing a response says quotes the request, except the validated redirect_uri and the state it was given, and the
@@ -265,6 +265,26 @@ function authorizePath(config: AuthConfig, request: AuthorizeRequest): string {
   return `${config.basePath}${HUB_PATHS.authorize}?${query.toString()}`;
 }
 
+/**
+ * The passkey link (ARC-0055): with passkeys on, the hub's own signInUrl, resolved against the hub's origin as a
+ * navigation refusal resolves it, with `back` (authorizePath's way back, which already passed the redirect rule) set as
+ * its redirect parameter, the name the provider starts take. For a rerun it also carries intent=reverify, as a
+ * provider's reverification start does, so the hub's React sign-in page confirms the signed-in person with their
+ * passkey instead of sending them straight back. The page runs the passkey ceremony and returns to that path, where
+ * authorize checks the request again from the start. Undefined with passkeys off, and when signInUrl is an absolute
+ * URL on another origin than the hub's: the passkeys and the hub's session live at the hub, and the authorize request
+ * is not handed to another site.
+ */
+function passkeySignInUrl(config: AuthConfig, back: string, reverify: boolean): string | undefined {
+  if (!config.passkeys.enabled) return undefined;
+  const hub = new URL(config.publicUrl).origin;
+  const url = new URL(config.signInUrl, hub);
+  if (url.origin !== hub) return undefined;
+  if (reverify) url.searchParams.set("intent", "reverify");
+  url.searchParams.set("redirect", back);
+  return url.href;
+}
+
 /** The validated redirect_uri with these parameters set in its query: the only place the hub sends a client to. */
 function clientUrl(redirectUri: string, values: Readonly<Record<string, string>>): string {
   const url = new URL(redirectUri);
@@ -306,10 +326,11 @@ async function pendingRerun(request: Request, ctx: HubRouteContext, back: string
  * valid); the authorize request as a relative redirect, which must pass the redirect rule (ARC-0033) or is refused on
  * the hub; then the hub's own session through the refresh values whose MAC verifies. With no live session (none,
  * ended, or its user banned or deleted) the person signs in at the hub with the authorize request as the redirect:
- * with one provider a 302 to its start, with more than one the hub's sign-in page (ARC-0055). With prompt=login or
- * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, with the same redirect
- * and the rerun sealed in the oauth cookie with its start time; no page is shown for a rerun. Otherwise a code bound
- * to the request and a 303 to redirect_uri with code and state. Coming back with that sealed rerun, a code is issued
+ * with one provider and passkeys off a 302 to its start, otherwise the hub's sign-in page (ARC-0055). With prompt=login or
+ * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, or, for a user with no
+ * account at a listed provider and passkeys on, to the hub's signInUrl with intent=reverify, with the same redirect
+ * and the rerun sealed in the oauth cookie with its start time; the chooser is not shown for a rerun. Otherwise a code
+ * bound to the request and a 303 to redirect_uri with code and state. Coming back with that sealed rerun, a code is issued
  * only when the hub session's sign-in time is at or after the rerun's start, and otherwise the answer is
  * login_required. With prompt=none, wherever the hub's sign-in (its page or a provider's start) would follow, the
  * answer is login_required. A superseded refresh token revokes the hub session and is refresh_reuse on the hub with
@@ -355,16 +376,19 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     url.searchParams.set("redirect", back);
     return url.href;
   };
-  // The hub's own sign-in: its one provider's start, or with more than one the sign-in page, whose links are those
-  // starts in configured order and whose Cancel returns to the site with access_denied and the state.
+  // The hub's own sign-in: with one way in, its one provider's start; with more than one, counting the passkey as one
+  // when passkeys are on, the sign-in page, whose links are those starts in configured order, then the passkey link,
+  // and whose Cancel returns to the site with access_denied and the state.
   const signIn = async (): Promise<Response> => {
     const [first, ...others] = config.providers;
     if (first === undefined) throw new Error("hubAuthorize: hub mode needs a provider");
-    if (others.length === 0) return redirectTo(302, startUrl(first.id, false));
+    const passkeyHref = passkeySignInUrl(config, back, false);
+    if (others.length === 0 && passkeyHref === undefined) return redirectTo(302, startUrl(first.id, false));
     const html = await chooserPage({
       publicUrl: config.publicUrl,
       clientId: authorize.clientId,
       providers: config.providers.map((provider) => ({ label: provider.label, href: startUrl(provider.id, false) })),
+      passkeyHref,
       cancelHref: clientUrl(authorize.redirectUri, { error: "access_denied", state: authorize.state }),
     });
     return hubPage(200, html);
@@ -384,13 +408,19 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     // The hub sends the rerun to the provider of the user's primary account, the earliest linked, chosen here, and never
     // offers another. The reverify callback accepts only an account linked to this session's user (ARC-0037), so
     // another person's account cannot satisfy it; a fresh sign-in at any provider linked to the same user does, as it
-    // would on a first sign-in.
+    // would on a first sign-in. A passkey reverification stamps this same session, as the reverify callback does, and
+    // creates none; the check on the way back below is the same for both.
     const self: { readonly outcome?: unknown; readonly accounts?: readonly { readonly provider?: unknown }[] } | null | undefined =
       await storage.getSelf(verified.sessionId);
     if (self?.outcome !== "found") return toSignIn();
-    const primary = self.accounts?.[0]?.provider;
-    const provider = config.providers.find((candidate) => candidate.id === primary);
-    if (provider === undefined) {
+    const accounts = self.accounts ?? [];
+    const listed = (account: { readonly provider?: unknown }): boolean => config.providers.some((candidate) => candidate.id === account.provider);
+    const provider = config.providers.find((candidate) => candidate.id === accounts[0]?.provider);
+    // A user with no account at any listed provider (none at all, or only at providers since removed) reverifies with a
+    // passkey when passkeys are on: the hub's sign-in page, told by intent=reverify to confirm the signed-in person
+    // rather than send them straight back. Everyone else reruns at the provider of their primary account, as before.
+    const target = provider !== undefined ? startUrl(provider.id, true) : accounts.some(listed) ? undefined : passkeySignInUrl(config, back, true);
+    if (target === undefined) {
       // The hub no longer lists the provider of the user's primary account, so no rerun can be made through it.
       const error = await counted(ctx, "authorize", new AuthError("oauth_failed"));
       logger("hub.authorize_refused", error.code);
@@ -399,7 +429,7 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     // That this request asked for a rerun, and when the rerun started, travel only sealed in the oauth cookie, bound
     // to this request's way back; the way back itself carries neither.
     const sealed = await sealRerun(await flowContext(ctx), { redirect: back, startedAt: ctx.clock() });
-    return redirectTo(302, startUrl(provider.id, true), [cookies.oauth(sealed)]);
+    return redirectTo(302, target, [cookies.oauth(sealed)]);
   }
 
   // Back from a rerun this request started: a code only when the hub session's sign-in time (the later of its

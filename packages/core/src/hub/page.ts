@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0029 REQ-0113 ARC-0051 ARC-0055 IMP-0070
 // The hub's two pages (ARC-0055, REQ-0113), rendered by core as plain HTML documents with no script: the sign-in page
-// shown at authorize when the hub has more than one provider and the person has no hub session, and the refused-site
+// shown at authorize when the hub has more than one way in (its providers, and the passkey when passkeys are on) and
+// the person has no hub session, and the refused-site
 // page shown for a refusal found before the redirect is validated. Both follow the approved mockup
 // PRD/mockups/REQ-0113.html on the product's tokens (packages/react/src/styles.css), light by default and dark under
 // prefers-color-scheme.
 //
 // What the sign-in page writes comes from two places only: the hub's own config (its origin, the providers' labels) and
 // the authorize request's values after the client rule and the parameter checks accepted them (the client's origin, the
-// links). It never shows a name, logo, colour or text the requesting site supplied. Every value is HTML-escaped where it
+// links, among them the passkey link to the hub's own signInUrl). It never shows a name, logo, colour or text the requesting site supplied. Every value is HTML-escaped where it
 // is written. The refused-site page is a constant for a given hub: it quotes nothing of the request.
 //
 // The stylesheet is one fixed string, so the page's policy allows exactly it by its SHA-256 and nothing else:
@@ -25,11 +26,16 @@ export interface HubPageProvider {
   readonly href: string;
 }
 
-/** What the sign-in page shows: the hub's publicUrl, the client's validated origin, the provider links and Cancel. */
+/**
+ * What the sign-in page shows: the hub's publicUrl, the client's validated origin, the provider links, the passkey link
+ * when passkeys are on, and Cancel.
+ */
 export interface ChooserPageInput {
   readonly publicUrl: string;
   readonly clientId: string;
   readonly providers: readonly HubPageProvider[];
+  /** Where "Sign in with a passkey" goes: the hub's signInUrl with the way back to authorize. Absent: no such link. */
+  readonly passkeyHref?: string | undefined;
   readonly cancelHref: string;
 }
 
@@ -230,6 +236,8 @@ code { font-family: var(--evo-font-family-mono); }
 .t1 { background: var(--evo-color-tile-ink); }
 .t2 { background: var(--evo-color-tile-amber); }
 .t3 { background: var(--evo-color-tile-teal); }
+.tpk { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
+.tpk .i { width: 14px; height: 14px; stroke-width: 1.6; }
 .cancel {
   margin-top: var(--evo-space-4); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px 0 2px; margin-left: -2px;
   border-radius: var(--evo-radius-sm); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm);
@@ -305,6 +313,8 @@ const ICON = Object.freeze({
   laptop: '<rect x="2.75" y="3.25" width="10.5" height="7" rx="1.25"/><path d="M1.25 12.75h13.5"/>',
   ban: '<circle cx="8" cy="8" r="5.75"/><path d="M3.95 3.95l8.1 8.1"/>',
   user: '<circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/>',
+  passkey:
+    '<circle cx="6.25" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.5 4.5 0 0 1 7.5-3.35"/><circle cx="12" cy="8.25" r="1.85"/><path d="M12 10.1v4.15"/><path d="M12 12.6h1.4"/>',
 });
 
 /** The document around a card: the title naming the hub's origin, the stylesheet, the hub's mark and its footer. */
@@ -361,8 +371,10 @@ function tileGlyph(label: string): string {
 
 /**
  * The sign-in page (ARC-0055): the hub's mark and origin, the requesting site's validated origin, one link per provider
- * in configured order to that provider's start with the authorize request as its redirect, Cancel back to the site with
- * error=access_denied and the state, and the one line of explanation.
+ * in configured order to that provider's start with the authorize request as its redirect; when passkeys are on,
+ * "Sign in with a passkey" to the hub's signInUrl with the same redirect, after the providers as the sign-in card places
+ * its passkey button (REQ-0135); Cancel back to the site with error=access_denied and the state; and the one line of
+ * explanation.
  */
 export async function chooserPage(input: ChooserPageInput): Promise<string> {
   const buttons = input.providers.map((provider, index) =>
@@ -374,6 +386,17 @@ export async function chooserPage(input: ChooserPageInput): Promise<string> {
       "</a></li>",
     ].join(""),
   );
+  if (input.passkeyHref !== undefined) {
+    buttons.push(
+      [
+        `<li><a class="pbtn" href="${escapeHtml(input.passkeyHref)}">`,
+        `<span class="ptile tpk" aria-hidden="true">${icon("i", ICON.passkey)}</span>`,
+        "<span>Sign in with a passkey</span>",
+        icon("i chev", ICON.chevronRight),
+        "</a></li>",
+      ].join(""),
+    );
+  }
   const card = [
     '<section class="card" aria-labelledby="title">',
     '<div class="card-body">',
