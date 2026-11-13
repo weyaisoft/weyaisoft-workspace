@@ -6024,7 +6024,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "75a34f1c1c267ffd9150cf488a86b929804ef2a159af02dbfeeb6ebc5298d9bc"
+      "reviewed_sha256": "db466c0d6188dfcdc7aa1b7767c8488f8c69c05aa1d30985f571300044e27400"
     },
     {
       "path": "docs/rotating-secrets.md",
@@ -71448,7 +71448,7 @@
           "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges; the outline ruling is built."
         }
       ],
-      "reviewed_sha256": "cb2b144c05ea9863a37801f21119685d6010e51fa86e036869c3830bb7dc2e2f"
+      "reviewed_sha256": "bd309d9c541aaead546a296a8c73411ac934af44f5030228c5f61ba86f50d72c"
     },
     {
       "path": "packages/react/src/admin/parts.ts",
@@ -72510,7 +72510,7 @@
           "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges; the outline ruling is built."
         }
       ],
-      "reviewed_sha256": "72fdbd84b21203a728910dcbccc433b5d2d1178334d8e10fb7639c450239d50d"
+      "reviewed_sha256": "599b422a529f4fedb40e46334acfc4fbcc35c99a47132a20b71d8575184b1897"
     },
     {
       "path": "packages/react/src/admin/users.tsx",
@@ -75236,7 +75236,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "747f3c74fcb71769e2a1fb2369f5f12355750774825ad4fc8f6af10eb497479d"
+      "reviewed_sha256": "0b556a56ac419636e1c6ca3345e0205347de1c9afc53dfce368a7be2be8e474d"
     },
     {
       "path": "packages/react/src/components/signIn.tsx",
@@ -83757,7 +83757,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "47edbc87f3e3612d24e5faa7d82e065b6b7e62e49e9c384c54620183b6865479"
+      "reviewed_sha256": "e5029b257db2d0c3ba6f35c7cb2b40da6808939578e06fba7d11a46c0405105f"
     },
     {
       "path": "packages/react/test/admin/panel.test.tsx",
@@ -84460,7 +84460,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "3b2019ff70aa9f311bde956160662bc3d10b4c7bfc0b1400e09e7b5fc9ed6f74"
+      "reviewed_sha256": "1c606642688ffaa0d0d07e3f226d5554af470d9f03916ef5a9e30e1cb26e1544"
     },
     {
       "path": "packages/react/test/admin/server.test.tsx",
@@ -85158,7 +85158,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "e0087330f020b6897301281cebe6b4aaa8a97d4be78593d30d4d83ab8ab07b8e"
+      "reviewed_sha256": "7d9d793711b15e761a1b7ea32e0b284019171e6556032bc9b4c47527b23b0d3a"
     },
     {
       "path": "packages/react/test/components/appearance.test.tsx",

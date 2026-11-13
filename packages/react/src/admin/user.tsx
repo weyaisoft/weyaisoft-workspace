@@ -6,17 +6,19 @@
 //
 // The page offers no write control on the signed-in admin or on a user the detail marks isAdmin; the server refuses
 // those writes anyway. Ban, unban and delete open a confirmation. Its confirm click sends the action; on 403
-// reverification_required the browser goes at once to the provider's reverification start (REQ-0028, ARC-0037) with a
-// redirect back to this page whose evo_reverified marker names the action and the user. Back on the page, the panel
-// opens this user's page and the same confirmation, which says the admin has confirmed, and sends nothing until it is
-// clicked again: no address alone performs an action. Revoking sessions needs no reverification.
+// reverification_required the panel stores the admin's id, the action, the user's id and a random nonce in this tab's
+// sessionStorage and the browser goes at once to the provider's reverification start (REQ-0028, ARC-0037) with a
+// redirect back to this page whose evo_reverified marker carries only that nonce. Back on the page, a marker whose nonce
+// matches a stored entry that is unexpired and the signed-in admin's opens this user's page and the same confirmation,
+// which says the admin has confirmed, and sends nothing until it is clicked again; anything else is a plain visit, so
+// no link opens a confirmation and no address alone performs an action. Revoking sessions needs no reverification.
 
 import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar, avatarHue } from "../components/avatar.js";
 import { Dialog } from "../components/dialog.js";
 import { ProviderTile } from "../components/icons.js";
-import { reverifyProvider, reverifyUrl, returnPathWith } from "../components/reverify.js";
+import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { describeUserAgent } from "../components/userAgent.js";
 import { navigation } from "../controls/navigate.js";
 import type { UserAccount } from "../hooks/index.js";
@@ -37,16 +39,46 @@ export interface PendingAction {
   readonly userId: string;
 }
 
-/** The evo_reverified value that carries an action and its target through reverification. */
-export function pendingMarker(action: WriteAction, userId: string): string {
-  return `admin-${action}:${userId}`;
+/** The sessionStorage key of the admin's pending action: the only thing the panel stores. */
+export const PENDING_KEY = "evo-auth:admin-pending";
+
+/** A user id as the panel accepts one: 1 to 64 printable ASCII characters. */
+const USER_ID = /^[\x21-\x7e]{1,64}$/;
+const NONCE_MARKER = /^admin-([A-Za-z0-9_-]{22})$/;
+
+/**
+ * Stores the admin's pending action for this tab and returns the evo_reverified value for the way back, which carries
+ * only the nonce. When the storage refuses, nothing is stored and the return opens nothing.
+ */
+export function rememberPending(me: string, action: WriteAction, userId: string): string {
+  return `admin-${storePending(PENDING_KEY, { me, action, userId })}`;
 }
 
-/** The action and target of an evo_reverified value, or null when it is not one of the panel's. */
-export function readPending(value: string | null): PendingAction | null {
-  if (value === null) return null;
-  const match = /^admin-(ban|unban|delete):([\x21-\x7e]{1,64})$/.exec(value);
-  return match === null ? null : { action: match[1] as WriteAction, userId: match[2] as string };
+/** Whether an evo_reverified value is the panel's, in any shape, so that it is removed from the address on load. */
+export function isPanelMarker(value: string | null): value is string {
+  return value !== null && value.startsWith("admin-");
+}
+
+/**
+ * The pending action a return marker stands for: the stored entry's action and user when the marker's nonce matches
+ * it exactly, it has not expired, its admin is `me` and its fields have the shape the panel writes; otherwise null.
+ * Reads only; forgetReturned deletes the entry.
+ */
+export function readReturned(value: string, me: string): PendingAction | null {
+  const nonce = NONCE_MARKER.exec(value)?.[1];
+  if (nonce === undefined) return null;
+  const entry = readStoredPending(PENDING_KEY, nonce);
+  if (entry === null) return null;
+  const { me: owner, action, userId } = entry;
+  if (typeof owner !== "string" || !USER_ID.test(owner) || owner !== me) return null;
+  if (action !== "ban" && action !== "unban" && action !== "delete") return null;
+  if (typeof userId !== "string" || !USER_ID.test(userId)) return null;
+  return { action, userId };
+}
+
+/** Deletes the stored pending action, matched or not. */
+export function forgetReturned(): void {
+  forgetPending(PENDING_KEY);
 }
 
 type Problem = "failed" | "rate-limited" | "unavailable" | "again" | "no-reverify";
@@ -92,7 +124,7 @@ interface ConfirmProps {
 }
 
 function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFocus, onClose, onDone }: ConfirmProps): ReactNode {
-  const { api, part, basePart, text, base, config, lost, backToUsers } = usePanel();
+  const { api, part, basePart, text, base, config, me, lost, backToUsers } = usePanel();
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const sendingRef = useRef(false);
@@ -113,7 +145,7 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFoc
   const startReverification = (): void => {
     const id = reverifyProvider(myAccounts, config);
     const { pathname, search } = window.location;
-    const back = id === null ? null : returnPathWith(pathname, search, pendingMarker(action, detail.id), false);
+    const back = id === null ? null : returnPathWith(pathname, search, rememberPending(me, action, detail.id), false);
     const url = id === null || back === null ? null : reverifyUrl(config, id, back);
     if (url === null) {
       setProblem("no-reverify");

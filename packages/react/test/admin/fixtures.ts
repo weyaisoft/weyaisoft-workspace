@@ -93,6 +93,7 @@ export function installAdmin(): void {
     routes.current = new Routes();
     vi.stubGlobal("fetch", routes.current.fetch);
     locate("/admin");
+    sessionStorage.clear();
   });
 }
 

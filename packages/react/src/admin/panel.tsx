@@ -26,7 +26,7 @@ import { EventList } from "./events.js";
 import { AdminIcon } from "./icons.js";
 import { useAdminPartClass } from "./parts.js";
 import { defaultAdminLocalization } from "./strings.js";
-import { type PendingAction, type UserTab, UserView, readPending } from "./user.js";
+import { type PendingAction, type UserTab, UserView, forgetReturned, isPanelMarker, readReturned } from "./user.js";
 import { FIRST_QUERY, PanelHeader, type UsersQuery, UsersView } from "./users.js";
 
 export interface AdminPanelProps {
@@ -119,13 +119,15 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const base = useLocalization();
   const text = useAdminText();
   const myAccounts = useUser().user?.accounts;
-  // Back from reverification: the marker names the action and the user. Only the first identity this panel knew may act
-  // on it, and it only opens that user's confirmation; it is read before the first render, so no list loads first.
-  const [returned] = useState<PendingAction | null>(() => {
-    if (!mayReturn) return null;
+  // Back from reverification: the panel's marker carries only a nonce. It opens that user's confirmation only when the
+  // nonce matches the pending action this tab stored before it left, unexpired and this admin's, and only for the first
+  // identity this panel knew; any other marker is a plain visit. It is read before the first render, so no list loads
+  // first, and the stored entry and the marker are both removed once the page is mounted, matched or not.
+  const [marker] = useState<string | null>(() => {
     const markers = readMarkers(window.location.search);
-    return markers.profile === null ? readPending(markers.reverified) : null;
+    return markers.profile === null && isPanelMarker(markers.reverified) ? markers.reverified : null;
   });
+  const [returned] = useState<PendingAction | null>(() => (marker !== null && mayReturn ? readReturned(marker, me) : null));
   const [available, setAvailable] = useState(true);
   const [view, setView] = useState<View>(returned === null ? { kind: "users" } : { kind: "user", userId: returned.userId, tab: "overview" });
   const [query, setQuery] = useState<UsersQuery>(FIRST_QUERY);
@@ -137,8 +139,10 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const api = useMemo(() => adminApi(getToken, publicConfig.basePath), [getToken, publicConfig.basePath]);
 
   useEffect(() => {
-    if (returned !== null) removeMarkers();
-  }, [returned]);
+    if (marker === null) return;
+    forgetReturned();
+    removeMarkers();
+  }, [marker]);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
