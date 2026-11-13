@@ -29,7 +29,10 @@ import {
   type Transaction,
 } from "@evo-auth/core/storage";
 import { SQLITE_CONSTRAINT_UNIQUE, SqliteFailure, openConnection, type Bindable, type Connection, type Row, type SqlValue } from "./driver.js";
-import { JOBS_TABLE, SCHEMA_VERSION, TABLES, quoted, schemaStatements, type IndexedColumn, type TableShape } from "./schema.js";
+import { JOBS_TABLE, TABLES, quoted, schemaStatements, type IndexedColumn, type TableShape } from "./schema.js";
+// trace: REQ-0116 ARC-0061 IMP-0075
+import { backupTo } from "./backup.js";
+import { SCHEMA_PLAN, SchemaVersionRefusal, settleVersion, type MigrationSeams, type SchemaPlan, type Settled } from "./migrations.js";
 
 /** The adapter's time source: the time of each operation is read from it once, when the operation starts. */
 export interface SqliteClock {
@@ -72,6 +75,19 @@ export interface SqliteAdapter extends SqliteStorage {
   onJobCommitted(listener: () => void): () => void;
   /** The connection's journal mode, synchronous level and busy timeout, as SQLite reports them. */
   pragmas(): { readonly journalMode: SqlValue; readonly synchronous: SqlValue; readonly busyTimeout: SqlValue };
+  // trace: REQ-0116 ARC-0061 IMP-0075
+  /** What opening did to the file's schema: created it, found it current, or migrated it. */
+  readonly opened: Settled;
+  /**
+   * Writes a consistent copy of the committed rows to `dest`, which must not exist, in a folder that does (ARC-0061). It
+   * runs in turn with the operations, so never inside one's transaction; operations before and after it are unaffected.
+   */
+  backup(dest: string): Promise<void>;
+}
+
+/** What only the package's own tests give when opening: another migration plan, and a point inside a migration. */
+export interface OpenInternals extends MigrationSeams {
+  readonly plan?: SchemaPlan;
 }
 
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["path", "clock"]);
@@ -324,39 +340,40 @@ class SqliteTransaction implements Transaction {
   }
 }
 
-/** What the file holds: nothing yet, version 1's tables, or anything else, which is refused. */
-function fileState(connection: Connection): "fresh" | "current" {
-  const version = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
+/** What the file holds: nothing yet, the tables of `version`, or anything else, which is refused. */
+function fileState(connection: Connection, version: number): "fresh" | "current" {
+  const found = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
   const objects = Number(connection.get(`SELECT count(*) AS "count" FROM "sqlite_schema"`, [])?.["count"]);
-  if (version === 0 && objects === 0) return "fresh";
-  if (version === SCHEMA_VERSION) return "current";
-  throw new Error(`the database file is at schema version ${version}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`);
+  if (found === 0 && objects === 0) return "fresh";
+  if (found === version) return "current";
+  throw new SchemaVersionRefusal(found, version);
 }
 
 /**
- * Opens the file for use: it decides from reads alone whether the file is new, ours or refused, so a file that is not
- * ours is refused before anything is written to it. Only then does it set WAL and synchronous=FULL and, in a new file,
- * create version 1's tables.
+ * Opens the file for use: it decides from reads alone whether the file is new, ours, older or refused, so a file that
+ * is not ours, or is newer, is refused before anything is written to it; an older one is copied and migrated
+ * (ARC-0061). Only then does it set WAL and synchronous=FULL and, in a new file, create the tables.
  */
-function prepare(connection: Connection): void {
+function prepare(connection: Connection, path: string, plan: SchemaPlan, at: () => number, seams: MigrationSeams): Settled {
   connection.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
-  const state = fileState(connection);
+  const settled = settleVersion(connection, path, plan, at, seams);
   const mode = connection.get("PRAGMA journal_mode = WAL", [])?.["journal_mode"];
   if (mode !== "wal") throw new Error("the database could not be put in WAL mode");
   connection.exec("PRAGMA synchronous = FULL");
-  if (state === "current") return;
+  if (settled.kind !== "fresh") return settled;
   connection.exec("BEGIN IMMEDIATE");
   try {
     // Another process may have created the tables since the first read; the write lock settles it.
-    if (fileState(connection) === "fresh") {
+    if (fileState(connection, plan.version) === "fresh") {
       for (const statement of schemaStatements()) connection.exec(statement);
-      connection.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+      connection.exec(`PRAGMA user_version = ${plan.version}`);
     }
     connection.exec("COMMIT");
   } catch (error) {
     if (connection.inTransaction) connection.exec("ROLLBACK");
     throw error;
   }
+  return settled;
 }
 
 type AnyFlow = (tx: Transaction, ...args: unknown[]) => Promise<unknown>;
@@ -400,11 +417,12 @@ export function readContext(context: unknown): OperationContext {
 }
 
 /** Opens the adapter with what the package's own modules and tests use; createSqliteStorage gives the public part. */
-export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter {
+export function openSqliteStorage(options: SqliteStorageOptions, internals: OpenInternals = {}): SqliteAdapter {
   const { path, clock } = readOptions(options);
   const connection = openConnection(path);
+  let opened: Settled;
   try {
-    prepare(connection);
+    opened = prepare(connection, path, internals.plan ?? SCHEMA_PLAN, () => clock.now(), internals);
   } catch (error) {
     connection.close();
     throw error;
@@ -509,6 +527,8 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   return Object.freeze({
     operations,
     transact,
+    opened,
+    backup: (dest: string) => enqueue(async () => backupTo(connection, path, dest)),
     pendingJobs(): PendingJob[] {
       if (closing !== null) throw new Error("the SQLite storage is closed");
       if (running) throw new Error("the job list is read between operations, and an operation is running");
