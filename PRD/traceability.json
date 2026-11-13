@@ -112659,8 +112659,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "5d2af33ff7df060b5fc1a8a48f80ddeeb818100745821e0c10db02b9c5e4a501"
@@ -113028,8 +113028,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "c6c11d4d9b7e37236318bc002fd267e72860dd9859ecb3f250fcde3acd2331a3"
@@ -113397,8 +113397,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "ec4f9905a5ddf5b2c1e4149fea3edeec6fb454fff4f27a9a7066b66ac1d29d78"
@@ -113766,8 +113766,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "46f834a1c81f883aeab0f30353ba14bad1f991c3b744ff42058f46e7fb281079"
@@ -114135,8 +114135,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "044c0bc31c2daef8e0c59d2903a242c67c5e1bfaeade300462ea3f217ef92003"
@@ -117307,13 +117307,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "8db4f9d1cad29de97f639000d1b75b87d94779c7973b4a2eb514ef82dc7e656c"
@@ -117701,13 +117701,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f1e8b5b5a010d2870c329d2c43008e3b27aff60e9f3ff516271df8f916461917"
@@ -118095,13 +118095,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "b54ba57b556a5f88bb7a9cc02f953d55a05ac20e6407887020956305f1cccc6b"
@@ -118489,13 +118489,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "6927d8b6ecb435309b9a6f748802ae5a94b1546102c63a0261f69f985db61b93"
@@ -320058,11 +320058,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 64,
-          "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
+          "reviewed_revision": 65,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "bf3c012fa41d017f079d455959044c227d7bd5cfb2fbbb6abee311c5d14c4c33"
+      "reviewed_sha256": "05b0281143457c4ba67a338e6abc8f88276fd1e3a7f18a81614de75ebf0a7b52"
     },
     {
       "path": "PRD/prd.json",
@@ -405605,13 +405605,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "14537765c4699c0e1a8469028bf49d979eb15fdf9f1a160879898d4f7753ffb4"
@@ -405979,8 +405979,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "3d318e1e35a7a3145ee3b7b2bacbbc379eafb035781dccfdca6ae8b246eade3e"
@@ -406348,8 +406348,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "fb2570487e1b74789a27bc1dcdd19763a792fd6d5ee20bc374b3686fcc0fb1cc"
@@ -406717,8 +406717,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "66dc7a1cb764e28a5e4ea054d55f3ba40966d9a216437acd944bf86c6cee7395"
@@ -407086,8 +407086,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f578ab570dea21165813fe6418f82882422078de165fca6045b1d93894389cfd"
@@ -407455,8 +407455,8 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "cd58931440b40a2e0d97cb16774f44e997768b219b04ad6e5f019c9f8129fe8a"
@@ -407844,13 +407844,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "9ebfdbce475d5d9a6aa9ae145a44959dabb514f6a5f680ffae668775ac761024"
@@ -408238,13 +408238,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "416652854569752aff00a9f7db06717b202062eba87b175d9ac7243b5552fc2a"
@@ -408632,13 +408632,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "3fcbcbaa21d29c3a12e40b457c988c0c6a6f0272ce8feffc13b8a4f8f35e41d4"
@@ -409026,13 +409026,13 @@
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "7440f66278fe5e06dfb2fd3b7ca6a930976bdc3e4c2a63538b2ca78f9636821d"
