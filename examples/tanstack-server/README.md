@@ -58,14 +58,15 @@ You need Node 26.3 or later and pnpm 10.
 5. **Start the server and the app**, each in its own terminal, in this folder:
 
    ```
-   pnpm server
+   pnpm run server
    ```
 
    ```
    pnpm dev
    ```
 
-   `pnpm server` runs `evo-auth-server start`, which loads `.env.server.local` through `evo-auth.server.mjs` and prints
+   Write `run` in the first: `pnpm server` is one of pnpm's own commands. `pnpm run server` runs
+   `evo-auth-server start`, which loads `.env.server.local` through `evo-auth.server.mjs` and prints
    `evo-auth-server is listening on http://127.0.0.1:3011` once it is up. `pnpm dev` gives Node `.env.local` with
    `--env-file-if-exists` and serves the app on `http://127.0.0.1:3010/`.
 
