@@ -182,6 +182,9 @@ describe("component boundary", () => {
         "leaveOrganization",
         "setOrganizationPublicMetadata",
         "setOrganizationPrivateMetadata",
+        "createInvitation",
+        "revokeInvitation",
+        "acceptInvitation",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -203,12 +206,14 @@ describe("component boundary", () => {
         "listMyOrganizations",
         "getMembership",
         "adminListOrganizations",
+        "listInvitations",
+        "previewInvitation",
       ].map(
         (name) => [name, "public query" as const],
       ),
     ),
     jobs: Object.fromEntries(
-      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch"].map((name) => [
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations"].map((name) => [
         name,
         "internal mutation" as const,
       ]),
@@ -361,8 +366,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(32);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(17);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(35);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(19);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

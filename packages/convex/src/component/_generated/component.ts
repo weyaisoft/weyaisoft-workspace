@@ -24,6 +24,139 @@ import type { FunctionReference } from "convex/server";
 export type ComponentApi<Name extends string | undefined = string | undefined> =
   {
     mutations: {
+      acceptInvitation: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          tokenHash: string;
+          userId: string;
+        },
+        any,
+        Name
+      >;
       addMember: FunctionReference<
         "mutation",
         "internal",
@@ -33,6 +166,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "admin"; userId: string }
             | { kind: "app" };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -145,6 +300,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -261,6 +438,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           actorUserId?: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -365,6 +564,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           accountSubject: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -478,6 +699,149 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      createInvitation: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          input: {
+            expiresInSeconds: number;
+            invitedBy: string;
+            organizationId: string;
+            role: string;
+            tokenHash: string;
+            url: string;
+          };
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
       createOrganization: FunctionReference<
         "mutation",
         "internal",
@@ -488,6 +852,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "app" };
           createdBy: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -602,6 +988,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "admin"; userId: string }
             | { kind: "app" };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -713,6 +1121,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           actorUserId?: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -817,6 +1247,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           candidates: Array<{ generation: number; nonceHash: string }>;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -921,6 +1373,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1035,6 +1509,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             redirectUri: string;
           };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1138,6 +1634,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1249,6 +1767,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1369,6 +1909,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             userHandle: string | null;
           };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1479,6 +2041,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           event: { type: "redirect_fallback" };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1582,6 +2166,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           codeHash: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1688,6 +2294,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "admin"; userId: string }
             | { kind: "app" };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1799,6 +2427,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -1905,6 +2555,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2011,6 +2683,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           account: { provider: string; providerUserId: string };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2115,6 +2809,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           candidates: Array<{ generation: number; nonceHash: string }>;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2225,6 +2941,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             userHandle: string | null;
           };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2329,6 +3067,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           actorUserId?: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2427,12 +3187,171 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      revokeInvitation: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          invitationId: string;
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
       revokeSession: FunctionReference<
         "mutation",
         "internal",
         {
           actorUserId?: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2550,6 +3469,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "admin"; userId: string }
             | { kind: "app" };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2662,6 +3603,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2766,6 +3729,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2870,6 +3855,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -2974,6 +3981,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         {
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -3079,6 +4108,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           candidates: Array<{ generation: number; nonceHash: string }>;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -3183,6 +4234,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           actorUserId?: string;
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -3287,6 +4360,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           account: { provider: string; providerUserId: string };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -3395,6 +4490,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | { kind: "app" };
           changes: { imageUrl?: string | null; name?: string; slug?: string };
           hooks: {
+            onInvitationCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                invitedBy: string;
+                organization: {
+                  _creationTime: number;
+                  _id: string;
+                  createdAt: number;
+                  createdBy: string;
+                  imageUrl: string | null;
+                  memberCount: number;
+                  name: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  slug: string;
+                  updatedAt: number;
+                };
+                role: string;
+                url: string;
+              },
+              any
+            >;
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
               {
@@ -3606,6 +4723,26 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      listInvitations: FunctionReference<
+        "query",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+        },
+        any,
+        Name
+      >;
       listMembers: FunctionReference<
         "query",
         "internal",
@@ -3668,6 +4805,15 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { cursor: string | null; limit: number },
+        any,
+        Name
+      >;
+      previewInvitation: FunctionReference<
+        "query",
+        "internal",
+        {
+          tokenHash: string;
+        },
         any,
         Name
       >;

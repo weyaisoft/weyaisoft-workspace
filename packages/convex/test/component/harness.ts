@@ -162,7 +162,7 @@ class Harness {
   private hookHandles(): Promise<HookHandles> {
     this.handles ??= this.t.query(async () => {
       const made: Record<string, string> = {};
-      for (const name of ["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"] as const) {
+      for (const name of ["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"] as const) {
         if (this.hooks[name] !== undefined) made[name] = await createFunctionHandle(internal.hooks[name] as Any);
       }
       return made;
@@ -393,6 +393,13 @@ class Harness {
       setOrganizationPrivateMetadata: (organizationId, metadata) => m("mutations.setOrganizationPrivateMetadata")({ organizationId, metadata }),
       adminListOrganizations: (cursor) => q("adminListOrganizations")({ cursor }),
       organizationCleanupBatch: (organizationId) => m("jobs.organizationCleanupBatch")({ organizationId }),
+      createInvitation: (actor, input, policy) => m("mutations.createInvitation")({ actor: plain(actor), input: plain(input), policy: plain(policy) }),
+      revokeInvitation: (actor, organizationId, invitationId, policy) =>
+        m("mutations.revokeInvitation")({ actor: plain(actor), organizationId, invitationId, policy: plain(policy) }),
+      listInvitations: (actor, organizationId, policy) => q("listInvitations")({ actor: plain(actor), organizationId, policy: plain(policy) }),
+      previewInvitation: (tokenHash) => q("previewInvitation")({ tokenHash }),
+      acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
+      sweepInvitations: () => m("jobs.sweepInvitations")({}),
     };
     return adapter;
   }

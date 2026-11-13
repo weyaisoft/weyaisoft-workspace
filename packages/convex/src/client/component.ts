@@ -39,6 +39,11 @@ export interface HookReferences {
   readonly onUserUpdated?: AnyMutation;
   readonly onUserDeleted?: AnyMutation;
   readonly onSignIn?: AnyMutation;
+  /**
+   * Receives { organization, role, url, invitedBy } when an invitation is created, to send the link however the app
+   * likes; `organization` is the stored organisation row. The link grants membership: do not log it.
+   */
+  readonly onInvitationCreated?: AnyMutation;
 }
 
 /** The third argument of registerRoutes and the second of createAuthApi. */
@@ -51,7 +56,7 @@ export interface EvoAuthOptions {
 /** The hooks as the component's functions take them: function handle strings. */
 type HookHandles = { readonly [K in keyof Hooks]?: string };
 
-const HOOK_NAMES = Object.freeze(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"] as const satisfies readonly (keyof Hooks)[]);
+const HOOK_NAMES = Object.freeze(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"] as const satisfies readonly (keyof Hooks)[]);
 const HOOK_NAME_SET: ReadonlySet<PropertyKey> = new Set(HOOK_NAMES);
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "hooks"]);
 
@@ -241,5 +246,20 @@ export function serverOperations(component: EvoAuthComponent, binding: Binding):
       binding.mutate("setOrganizationPublicMetadata", mutations.setOrganizationPublicMetadata, { organizationId, metadata }),
     setOrganizationPrivateMetadata: (organizationId, metadata) =>
       binding.mutate("setOrganizationPrivateMetadata", mutations.setOrganizationPrivateMetadata, { organizationId, metadata }),
+    createInvitation: (actor, input, policy) =>
+      binding.mutate("createInvitation", mutations.createInvitation, {
+        actor: plainActor(actor),
+        input: {
+          organizationId: input.organizationId,
+          role: input.role,
+          expiresInSeconds: input.expiresInSeconds,
+          invitedBy: input.invitedBy,
+          tokenHash: input.tokenHash,
+          url: input.url,
+        },
+        policy: plainPolicy(policy),
+      }),
+    revokeInvitation: (actor, organizationId, invitationId, policy) =>
+      binding.mutate("revokeInvitation", mutations.revokeInvitation, { actor: plainActor(actor), organizationId, invitationId, policy: plainPolicy(policy) }),
   } satisfies AuthApiStorage);
 }

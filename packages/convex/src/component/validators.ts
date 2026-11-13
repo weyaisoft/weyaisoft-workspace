@@ -167,6 +167,9 @@ export const tableFields = {
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
 export const userDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.users });
 
+/** An organisation row as onInvitationCreated receives it: the stored fields with the document id and creation time. */
+export const organizationDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.organizations });
+
 const rateLimitSetting = v.object({ limit: v.number(), windowSeconds: v.number() });
 
 /** The storage settings each mutation receives as an argument (ARC-0005). The component reads no environment. */
@@ -186,6 +189,9 @@ export const hooks = v.object({
   onUserUpdated: v.optional(userEvent),
   onUserDeleted: v.optional(userEvent),
   onSignIn: v.optional(v.function({ fnType: "mutation", args: { user: userDoc, sessionId: v.string() } })),
+  onInvitationCreated: v.optional(
+    v.function({ fnType: "mutation", args: { organization: organizationDoc, role: v.string(), url: v.string(), invitedBy: v.string() } }),
+  ),
 });
 
 /** What every mutation receives besides its own arguments. */
@@ -273,6 +279,19 @@ export const organizationActor = v.union(
 
 /** An organisation's profile as creation takes it. */
 export const organizationInput = v.object({ name: v.string(), slug: v.string(), imageUrl: v.union(v.string(), v.null()) });
+
+/**
+ * createInvitation's input (ARC-0084): the token's hash, which the row keeps, and the link, which only
+ * onInvitationCreated receives inside the mutation; the component stores and logs neither the token nor the link.
+ */
+export const invitationInput = v.object({
+  organizationId: v.string(),
+  role: v.string(),
+  expiresInSeconds: v.number(),
+  invitedBy: v.string(),
+  tokenHash: v.string(),
+  url: v.string(),
+});
 
 /** A profile change: one or more of the three fields, which the flow checks. */
 export const organizationChanges = v.object({

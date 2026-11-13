@@ -295,6 +295,11 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "organizationSetRole":
       case "organizationRemoveMember":
       case "organizationLeave":
+      case "organizationInvitations":
+      case "organizationInvitationCreate":
+      case "organizationInvitationRevoke":
+      case "invitationPreview":
+      case "invitationAccept":
         return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());

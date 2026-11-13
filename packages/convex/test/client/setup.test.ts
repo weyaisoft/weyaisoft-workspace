@@ -13,8 +13,8 @@ import { v } from "convex/values";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAuth, fromEnv } from "@evo-auth/core";
 import { OPERATION_NAMES, type Storage } from "@evo-auth/core/storage";
-import { evoSessionIdValidator, evoUserValidator, registerRoutes } from "../../src/client/index.js";
-import { hooks as componentHooks, userDoc } from "../../src/component/validators.js";
+import { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator, registerRoutes } from "../../src/client/index.js";
+import { hooks as componentHooks, organizationDoc, userDoc } from "../../src/component/validators.js";
 import { components } from "./app/_generated/api.js";
 import { randomText } from "./encoding.js";
 import { createFakeGithub } from "./fake-github.js";
@@ -328,9 +328,13 @@ describe("what the app sends the component, across a changed environment", () =>
 describe("the hook validators", () => {
   it("are the component's own: evoUserValidator is its userDoc, and every hook validator takes exactly them", () => {
     expect(evoUserValidator).toBe(userDoc);
+    expect(evoOrganizationValidator).toBe(organizationDoc);
     expect(evoSessionIdValidator.isConvexValidator).toBe(true);
     const fields = componentHooks.fields as Record<string, Any>;
-    expect(Object.keys(fields).sort()).toEqual(["onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
+    expect(Object.keys(fields).sort()).toEqual(["onInvitationCreated", "onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
+    const onInvitationCreated = fields["onInvitationCreated"].args;
+    expect(Object.keys(onInvitationCreated.fields).sort()).toEqual(["invitedBy", "organization", "role", "url"]);
+    expect(onInvitationCreated.fields.organization).toBe(evoOrganizationValidator);
     const onSignIn = fields["onSignIn"].args;
     expect(Object.keys(onSignIn.fields).sort()).toEqual(["sessionId", "user"]);
     expect(onSignIn.fields.user).toBe(evoUserValidator);

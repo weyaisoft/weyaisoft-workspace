@@ -105,3 +105,14 @@ export const adminListOrganizations = query({
   args: { cursor: v.union(v.string(), v.null()) },
   handler: (ctx, { cursor }) => flows.adminListOrganizations(queryTransaction(ctx), cursor),
 });
+
+// Invitations (ARC-0084): the open invitations without tokens or hashes, and the preview by the token's hash.
+export const listInvitations = query({
+  args: { actor: organizationActor, organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { actor, organizationId, policy }) => flows.listInvitations(queryTransaction(ctx), actor, organizationId, policy),
+});
+
+export const previewInvitation = query({
+  args: { tokenHash: v.string() },
+  handler: (ctx, { tokenHash }) => flows.previewInvitation(queryTransaction(ctx), tokenHash),
+});

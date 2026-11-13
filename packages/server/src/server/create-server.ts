@@ -93,7 +93,7 @@ export interface AuthServer {
 
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "secrets", "storage", "listen", "trustedProxies", "hooks", "webhooks", "logger"]);
 const LISTEN_KEYS: ReadonlySet<PropertyKey> = new Set(["host", "port", "public"]);
-const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"]);
+const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"]);
 const DEFAULT_HOST = "127.0.0.1";
 
 /** The same line core's default logger writes, for the runner's events when no logger is given. */
@@ -215,10 +215,12 @@ export function createServer(options: ServerOptions): AuthServer {
     );
   }
 
-  // The context every operation runs with: the app's hooks with the webhook writer around them, and its slot.
+  // The context every operation runs with: the app's hooks with the webhook writer around them, and its slot. The webhook
+  // writer wraps only the user hooks, so onInvitationCreated (ARC-0084) is passed on beside them, unchanged.
+  const { onInvitationCreated } = hooks;
   const context: OperationContext = Object.freeze({
     settings: storageSettings(config),
-    hooks: webhooks.hooks,
+    hooks: Object.freeze({ ...webhooks.hooks, ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }) }),
     ...(webhooks.webhookSlot === undefined ? {} : { webhookSlot: webhooks.webhookSlot }),
   });
   const storage = adapter.operations(context);

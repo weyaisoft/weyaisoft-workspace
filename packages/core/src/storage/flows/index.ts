@@ -64,6 +64,12 @@ export const FLOW_FAMILIES = Object.freeze({
     "setOrganizationPrivateMetadata",
     "adminListOrganizations",
     "organizationCleanupBatch",
+    "createInvitation",
+    "revokeInvitation",
+    "listInvitations",
+    "previewInvitation",
+    "acceptInvitation",
+    "sweepInvitations",
   ] as const),
 });
 
@@ -131,6 +137,12 @@ export const flows: Operations = Object.freeze({
   setOrganizationPrivateMetadata: organizations.setOrganizationPrivateMetadata,
   adminListOrganizations: organizations.adminListOrganizations,
   organizationCleanupBatch: organizations.organizationCleanupBatch,
+  createInvitation: organizations.createInvitation,
+  revokeInvitation: organizations.revokeInvitation,
+  listInvitations: organizations.listInvitations,
+  previewInvitation: organizations.previewInvitation,
+  acceptInvitation: organizations.acceptInvitation,
+  sweepInvitations: organizations.sweepInvitations,
 });
 
 /** True when the operation's flow function is no longer a stub. */

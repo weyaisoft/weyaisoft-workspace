@@ -61,12 +61,20 @@ With `organizations.enabled` set to `true` in the config, the server API also ac
 | `listMembers(organizationId, { cursor? })` | One page of up to 100 members, oldest first, each with the user's `displayName` and `avatarUrl`. |
 | `setOrganizationPublicMetadata(organizationId, metadata)` | Replaces the organisation's `publicMetadata`, under the rules for a user's. |
 | `setOrganizationPrivateMetadata(organizationId, metadata)` | Replaces the organisation's `privateMetadata`. |
+| `createInvitation({ organizationId, role, invitedBy, expiresInSeconds? })` | Creates an invitation to join with `role`, from `invitedBy`, an existing user who is neither banned nor deleted. It expires after `expiresInSeconds`: 604,800 (7 days) when left out, a whole number from 1 to 2,592,000 (30 days). Answers `{ outcome: "created", invitation, url }`: `url` is the link, `{organizations.invitationUrl}?evo_invitation={token}`, returned here once and kept nowhere. A role that is not in `organizations.roles` is `unknown_role`, a missing organisation `not_found`, a missing, banned or deleted `invitedBy` `user_not_found`. |
+| `revokeInvitation(organizationId, invitationId)` | Deletes an open invitation, so its link no longer works. `not_found` for no such organisation or invitation of it. |
 
 The server API acts as the app, so it checks no organisation role. One rule holds for it as for everyone: every organisation keeps at least one member whose role holds `org:memberships:manage`. A role change or removal that would leave none is refused as `last_manager`, with nothing written. Deleting a user is not stopped by it: their memberships are removed with their other rows, and an organisation left with no such member is repaired with `setMemberRole` or `addMember`.
 
 `AuthApiOrganization` has `id`, `name`, `slug`, `imageUrl` (an https URL or `null`), `createdBy`, `createdAt`, `updatedAt`, `memberCount` (the exact number of its memberships), `publicMetadata` and `privateMetadata`. A slug is 1 to 40 characters, each `a` to `z`, `0` to `9` or `-`; a name is 1 to 64 characters with no control character. Anything else is a `TypeError` that names the argument. `AuthApiMembership`, a row of `listMembers`, has `organizationId`, `userId`, `role`, `createdAt` (when the user joined), `updatedAt`, `displayName` and `avatarUrl`. A member whose role is no longer in `organizations.roles` keeps the role as stored and holds no permissions; `evo-auth-server check` reports such memberships.
 
-Creating, deleting, adding, removing and changing a role record the auth events `organization_created`, `organization_deleted`, `member_added`, `member_removed` and `member_role_changed`, each with the organisation's id. No webhook is sent for them yet.
+`AuthApiInvitation` has `id`, `organizationId`, `role`, `invitedBy`, `createdAt` and `expiresAt`, never the token or its hash.
+
+Creating, deleting, adding, removing and changing a role record the auth events `organization_created`, `organization_deleted`, `member_added`, `member_removed` and `member_role_changed`; creating, revoking and accepting an invitation record `invitation_created`, `invitation_revoked` and `invitation_accepted`. Each carries the organisation's id, and none carries an invitation's token or link. No webhook is sent for them yet.
+
+### Invitations
+
+An invitation is a single-use link. Storage keeps only the SHA-256 of its token, so the link is shown once: in the answer that created it, and to `onInvitationCreated`, the hook an app uses to send it however it likes (an email of your own, a chat message). Whoever opens the link while signed in joins with the invitation's role, and the link then stops working. It is never tied to an email address. Expired invitations are removed by a sweep, at most 1,000 a run. Treat the link as a secret until it is accepted: do not log it.
 
 ## Metadata
 
@@ -95,6 +103,7 @@ A hook is one of your own internal mutations. The component calls it inside its 
 | `onUserUpdated` | `{ user }` |
 | `onUserDeleted` | `{ user }` |
 | `onSignIn` | `{ user, sessionId }` |
+| `onInvitationCreated` | `{ organization, role, url, invitedBy }` |
 
 Pass them to `registerRoutes` and `createAuthApi` as references: `hooks: { onUserCreated: internal.hooks.onUserCreated }`. Use `internalMutation`, so no client can call them. Validate the arguments with the two validators `@evo-auth/convex` exports:
 
@@ -112,7 +121,9 @@ export const onSignIn = internalMutation({
 
 > A hook receives the stored document, so the user's id is `user._id`. The server API returns the API's view of a user, whose id is `user.id`. They are the same value under two names.
 
-`evoUserValidator` is the component's stored user document, and `evoSessionIdValidator` is a string.
+`evoUserValidator` is the component's stored user document, and `evoSessionIdValidator` is a string. For `onInvitationCreated`, `evoOrganizationValidator` is the stored organisation document; `role`, `url` and `invitedBy` are strings (`v.string()`). `url` is the invitation's link, which grants membership: send it, and do not log it.
+
+On the SQLite server, pass the same hooks as functions to `createServer({ hooks })`; `onInvitationCreated` receives `{ organization, role, url, invitedBy }` there too.
 
 ## Two copies of core
 
@@ -145,14 +156,22 @@ With `organizations.enabled` set to `true`, the handler also serves these routes
 | `POST {basePath}/organizations/members/role` | body `{ organizationId, userId, role }` | `{ done: true }` | `org:memberships:manage` |
 | `POST {basePath}/organizations/members/remove` | body `{ organizationId, userId }` | `{ done: true }` | `org:memberships:manage`, none for yourself |
 | `POST {basePath}/organizations/leave` | body `{ organizationId }` | `{ done: true }` | membership |
+| `GET {basePath}/organizations/invitations` | query `organizationId` | `{ invitations, truncated }` | `org:invitations:manage` |
+| `POST {basePath}/organizations/invitations/create` | body `{ organizationId, role, expiresInSeconds? }` | `{ invitation, url }` | `org:invitations:manage`, and a role within your own |
+| `POST {basePath}/organizations/invitations/revoke` | body `{ organizationId, invitationId }` | `{ done: true }` | `org:invitations:manage` |
+| `POST {basePath}/invitations/preview` | body `{ token }` | `{ organizationName, role }` | no session |
+| `POST {basePath}/invitations/accept` | body `{ token }` | `{ organization, role }` | signed in |
 
 - `organizations` lists the caller's own memberships, oldest first and at most 100, each `{ id, name, slug, imageUrl, memberCount, role }`. `canCreate` is `true` when `organizations.creation` is `"anyone"`, or when it is `"admins"` and the caller is in `admins.userIds`; creating still checks the rule itself.
 - An `organization` in an answer is `{ id, name, slug, imageUrl, createdAt, memberCount }`. Metadata is not sent to members. `permissions` are those `organizations.roles` gives the caller's role now.
 - A member is `{ userId, displayName, avatarUrl, role, createdAt }`, 100 a page; `createdAt` is when they joined.
 - Removing yourself is leaving. Deleting needs the session to have confirmed within `reverification.maxAgeSeconds` (`403 reverification_required`); the permission is checked first, so a member who may not delete is never asked to confirm.
 - Someone who is not a member of the organisation gets `404 not_found` on every route about it, the same answer as for an organisation that does not exist.
-- The refusals a screen tells apart are `400` with `{ error: "invalid_request", reason }`: `forbidden` (the caller's role lacks the permission), `role_above_own` (the role given, or the member's current role, holds a permission the caller's own role lacks), `last_manager`, `unknown_role`, `not_member`, `slug_taken` and `creation_not_allowed`. A full `organization_create` bucket is `429 rate_limited`.
-- Reads count in `self_read` per address, writes in `self_service` per session, and a creation also in `organization_create`.
+- The refusals a screen tells apart are `400` with `{ error: "invalid_request", reason }`: `forbidden` (the caller's role lacks the permission), `role_above_own` (the role given, or the member's current role, holds a permission the caller's own role lacks), `last_manager`, `unknown_role`, `not_member`, `already_member`, `slug_taken` and `creation_not_allowed`. A full `organization_create` bucket is `429 rate_limited`.
+- An invitation is `{ id, role, invitedBy, createdAt, expiresAt }`, never its token or hash. `url` in the creation answer is the link, `{organizations.invitationUrl}?evo_invitation={token}`, given there once. `expiresInSeconds` is 604,800 (7 days) when left out, at most 2,592,000 (30 days). The list holds at most 100 open invitations, oldest first; `truncated` says more exist.
+- The invitation token is never in a request address: preview and accept take it in the JSON body, so it stays out of server logs and the Referer header. The preview needs no session and answers only the organisation's name and the role's key. A missing, expired, revoked or used link is the same `404 not_found`, for the preview and the accept alike.
+- Accepting adds the caller with the invitation's role and deletes the invitation in one operation, so a link works once. A member already is `already_member`; a role no longer in `organizations.roles` is `unknown_role`.
+- Reads count in `self_read` per address, writes in `self_service` per session, and a creation also in `organization_create`. The preview counts `self_read` per address.
 
 ## The admin routes
 
@@ -184,14 +203,17 @@ With `organizations.enabled` also `true`, the admin acts on any organisation, wh
 | Method and path | Input | Answer |
 | --- | --- | --- |
 | `GET {basePath}/admin/organizations` | query `cursor` | `{ organizations, nextCursor }` |
-| `GET {basePath}/admin/organization` | query `organizationId`, `cursor` | `{ organization, members, nextCursor }` |
+| `GET {basePath}/admin/organization` | query `organizationId`, `cursor` | `{ organization, members, nextCursor, invitations, invitationsTruncated }` |
 | `POST {basePath}/admin/organization/update` | body `{ organizationId, name?, slug?, imageUrl? }` | `{ done: true }` |
 | `POST {basePath}/admin/organization/delete` | body `{ organizationId }` | `{ done: true }` |
 | `POST {basePath}/admin/organization/members/add` | body `{ organizationId, userId, role }` | `{ done: true }` |
 | `POST {basePath}/admin/organization/members/role` | body `{ organizationId, userId, role }` | `{ done: true }` |
 | `POST {basePath}/admin/organization/members/remove` | body `{ organizationId, userId }` | `{ done: true }` |
+| `POST {basePath}/admin/organization/invitations/create` | body `{ organizationId, role, expiresInSeconds? }` | `{ invitation, url }` |
+| `POST {basePath}/admin/organization/invitations/revoke` | body `{ organizationId, invitationId }` | `{ done: true }` |
 
-- The list pages 100 organisations in creation order, each `{ id, name, slug, imageUrl, createdAt, memberCount }`. One organisation adds `createdBy`, `updatedAt` and `publicMetadata`, with a page of its members as on the member's route. `privateMetadata` is never sent.
+- The list pages 100 organisations in creation order, each `{ id, name, slug, imageUrl, createdAt, memberCount }`. One organisation adds `createdBy`, `updatedAt` and `publicMetadata`, with a page of its members as on the member's route and up to 100 open invitations. `privateMetadata` is never sent, nor any invitation's token or hash.
+- An admin's invitation is from the admin (`invitedBy`), for any role, and its link is answered once, as on the member's route.
 - `GET /admin/user` adds `memberships`, each `{ organizationId, name, slug, imageUrl, role }`.
 - The admin may give any role, but the last-manager rule holds for them too. An admin may add themselves or another admin to an organisation, to repair it.
 - Delete needs a recent confirmation, asked only once the organisation is known to exist.

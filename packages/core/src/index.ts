@@ -68,6 +68,7 @@ export type { AuthProxy, AuthProxyExtras, AuthProxyOptions, ClientAddress } from
 export { LIST_USERS_PAGE_LIMIT, createAuthApi } from "./api/index.js";
 export type {
   AuthApi,
+  AuthApiInvitation,
   AuthApiMembership,
   AuthApiOrganization,
   AuthApiStorage,

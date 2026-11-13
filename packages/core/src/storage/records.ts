@@ -45,6 +45,9 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "member_added",
   "member_removed",
   "member_role_changed",
+  "invitation_created",
+  "invitation_revoked",
+  "invitation_accepted",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -55,6 +58,9 @@ export const ORGANIZATION_EVENT_TYPES = Object.freeze([
   "member_added",
   "member_removed",
   "member_role_changed",
+  "invitation_created",
+  "invitation_revoked",
+  "invitation_accepted",
 ] as const satisfies readonly AuthEventType[]);
 
 /** users. The document id (`_id`) is the user's id. */
@@ -263,8 +269,9 @@ export interface MembershipFields {
 }
 
 /**
- * invitations: a single-use link to join an organisation with a role (ARC-0081). `tokenHash` is the SHA-256 of the
- * token in base64url, never the token. A row is deleted when it is accepted or revoked, and a sweep removes expired ones.
+ * invitations: a single-use link to join an organisation with a role (ARC-0081, ARC-0084). `tokenHash` is the SHA-256 of
+ * the token in base64url, never the token. `invitedBy` is the user it is from. A row is deleted when it is accepted or
+ * revoked, and a sweep removes expired ones.
  */
 export interface InvitationFields {
   organizationId: string;

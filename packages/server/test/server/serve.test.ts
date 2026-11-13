@@ -68,4 +68,32 @@ describe("the server over HTTP", () => {
     for (const [name] of browser.jar) if (name.endsWith("refresh")) again.jar.set(name, refreshCookie);
     expect((await again.send("/auth/token", { method: "POST" })).status).toBe(401);
   });
+
+  it("TST-0131: passes onInvitationCreated through to the operations, which give it the link a member creates; nothing logs the token", async () => {
+    const setup = await makeSetup({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
+    const links: string[] = [];
+    const lines: string[] = [];
+    const { server } = serverOver(setup, {
+      trustedProxies: ["127.0.0.1"],
+      hooks: { onInvitationCreated: ({ url, organization, role }) => void links.push(`${organization.name} ${role} ${url}`) },
+      logger: (event, code) => void lines.push(`${event} ${String(code)}`),
+    });
+    const { port } = await server.listen();
+    const browser = new Browser(port);
+    const started = await browser.send("/auth/github/start");
+    await browser.send(setup.fake.authorize(started.headers["location"] as string));
+    const bearer = (JSON.parse((await browser.send("/auth/token", { method: "POST" })).body) as { accessToken: string }).accessToken;
+
+    const created = await browser.send("/auth/organizations", { method: "POST", bearer, body: JSON.stringify({ name: "Acme", slug: "acme" }) });
+    expect(created.status).toBe(200);
+    const organizationId = (JSON.parse(created.body) as { organization: { id: string } }).organization.id;
+    const invited = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
+    expect(invited.status).toBe(200);
+    const { url } = JSON.parse(invited.body) as { url: string };
+    expect(links).toEqual([`Acme member ${url}`]);
+    const token = url.slice(url.indexOf("=") + 1);
+    const preview = await new Browser(port).send("/auth/invitations/preview", { method: "POST", body: JSON.stringify({ token }) });
+    expect(JSON.parse(preview.body)).toEqual({ organizationName: "Acme", role: "member" });
+    for (const line of lines) expect(line).not.toContain(token);
+  });
 });

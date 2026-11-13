@@ -5,7 +5,8 @@
 // running case names it.
 
 import { internalMutationGeneric as internalMutation, type GenericMutationCtx, type GenericDataModel } from "convex/server";
-import { evoSessionIdValidator, evoUserValidator } from "../../../src/client/index.js";
+import { v } from "convex/values";
+import { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "../../../src/client/index.js";
 import { control } from "../control.js";
 
 async function record(ctx: GenericMutationCtx<GenericDataModel>, hook: string, userId: string): Promise<void> {
@@ -31,4 +32,9 @@ export const onUserDeleted = internalMutation({
 export const onSignIn = internalMutation({
   args: { user: evoUserValidator, sessionId: evoSessionIdValidator },
   handler: (ctx, { user }) => record(ctx, "onSignIn", user._id),
+});
+
+export const onInvitationCreated = internalMutation({
+  args: { organization: evoOrganizationValidator, role: v.string(), url: v.string(), invitedBy: v.string() },
+  handler: (ctx, { invitedBy }) => record(ctx, "onInvitationCreated", invitedBy),
 });

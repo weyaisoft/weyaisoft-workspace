@@ -99,8 +99,9 @@ const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
 ]);
 
 /**
- * The organisation paths (ARC-0085), each relative to basePath: /organizations lists (GET) and creates (POST); the two
+ * The organisation paths (ARC-0085), each relative to basePath: /organizations lists (GET) and creates (POST); the
  * other GETs read organizationId (and, for members, cursor) from their query; the POSTs read a JSON body and no query.
+ * The invitation preview and accept (ARC-0084) take the token in the body, never in the path or the query.
  */
 const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/organizations", entry("organizations", Object.freeze(["GET", "POST"]), false)],
@@ -111,6 +112,11 @@ const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/organizations/members/role", entry("organizationSetRole", POST, false)],
   ["/organizations/members/remove", entry("organizationRemoveMember", POST, false)],
   ["/organizations/leave", entry("organizationLeave", POST, false)],
+  ["/organizations/invitations", entry("organizationInvitations", GET, true)],
+  ["/organizations/invitations/create", entry("organizationInvitationCreate", POST, false)],
+  ["/organizations/invitations/revoke", entry("organizationInvitationRevoke", POST, false)],
+  ["/invitations/preview", entry("invitationPreview", POST, false)],
+  ["/invitations/accept", entry("invitationAccept", POST, false)],
 ]);
 
 /**
@@ -125,6 +131,8 @@ const ADMIN_ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/admin/organization/members/add", entry("adminOrganizationAddMember", POST, false)],
   ["/admin/organization/members/role", entry("adminOrganizationSetRole", POST, false)],
   ["/admin/organization/members/remove", entry("adminOrganizationRemoveMember", POST, false)],
+  ["/admin/organization/invitations/create", entry("adminOrganizationCreateInvitation", POST, false)],
+  ["/admin/organization/invitations/revoke", entry("adminOrganizationRevokeInvitation", POST, false)],
 ]);
 
 /**

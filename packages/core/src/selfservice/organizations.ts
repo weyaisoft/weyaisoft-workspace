@@ -12,6 +12,15 @@
 //   POST /organizations/members/role       { organizationId, userId, role }                   org:memberships:manage
 //   POST /organizations/members/remove     { organizationId, userId }; yourself is leaving    org:memberships:manage
 //   POST /organizations/leave              { organizationId }                                 none
+//   GET  /organizations/invitations        ?organizationId: the open invitations               org:invitations:manage
+//   POST /organizations/invitations/create { organizationId, role, expiresInSeconds? }         org:invitations:manage
+//   POST /organizations/invitations/revoke { organizationId, invitationId }                    org:invitations:manage
+//   POST /invitations/preview              { token }: the organisation's name and the role     no session
+//   POST /invitations/accept               { token }: joins with the invitation's role         signed in
+//
+// An invitation's token never appears in a request address (review 14 section 7 ruling 3): preview and accept take it
+// in the JSON body, so it stays out of server logs and the Referer header. The link a creation answers is built by
+// newInvitationLink; storage keeps only the token's hash. No log line, refusal or event carries the token or the link.
 //
 // The fetch handler has already matched the method and path and, for a POST, refused a missing, null or unlisted
 // Origin. Each route then verifies the Bearer token and reads the session with checkSession, exactly as the other
@@ -27,19 +36,22 @@
 // own role lacks: section 11 ruling 1), last_manager, unknown_role, not_member, slug_taken and creation_not_allowed.
 // No refusal carries a value from the request or from storage, and the log names the reason alone.
 //
-// Buckets (ARC-0011): the two GETs of one organisation's data and the list count self_read per client address once the
-// token verifies, as GET /me does; every POST counts self_service per session after checkSession and the body, as the
-// other self-service POSTs do; creation is also counted, on success, in organization_create by the operation.
+// Buckets (ARC-0011): the GETs of one organisation's data and the list count self_read per client address once the
+// token verifies, as GET /me does; every signed-in POST counts self_service per session after checkSession and the
+// body, as the other self-service POSTs do; creation is also counted, on success, in organization_create by the
+// operation. The preview, which needs no session, counts self_read per client address before it reads storage.
 //
 // Deleting is the one organisation action that needs a recent reverification (section 11 ruling 10). The caller's
 // permission is checked before it, so a member who may not delete is never sent to confirm first; it is not used up.
 //
 // Answers are built field by field: never privateMetadata, publicMetadata, createdBy or an email.
 
+import { invitationTokenHash, isInvitationToken, newInvitationLink } from "../api/invitation.js";
 import { type AuthConfig, isUserIdText } from "../config/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import type { Storage } from "../storage/index.js";
-import type { MemberEntry, OrganizationPolicy, OrganizationView } from "../storage/operations.js";
+import { DEFAULT_INVITATION_EXPIRY_SECONDS, MAX_INVITATION_EXPIRY_SECONDS } from "../storage/flows/organizations.js";
+import type { InvitationEntry, MemberEntry, OrganizationPolicy, OrganizationView } from "../storage/operations.js";
 import { ROLE_KEY_PATTERN, isOrganizationImageUrl, isOrganizationName, isOrganizationSlug } from "../storage/records.js";
 import {
   type Caller,
@@ -72,6 +84,11 @@ export const ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
   "setMemberRole",
   "removeMember",
   "leaveOrganization",
+  "listInvitations",
+  "createInvitation",
+  "revokeInvitation",
+  "previewInvitation",
+  "acceptInvitation",
 ] as const satisfies readonly (keyof Storage)[]);
 
 export type OrganizationStorage = SelfServiceStorage & Pick<Storage, (typeof ORGANIZATION_STORAGE_OPERATIONS)[number]>;
@@ -86,6 +103,11 @@ export const ORGANIZATION_ROUTES = Object.freeze([
   "organizationSetRole",
   "organizationRemoveMember",
   "organizationLeave",
+  "organizationInvitations",
+  "organizationInvitationCreate",
+  "organizationInvitationRevoke",
+  "invitationPreview",
+  "invitationAccept",
 ] as const);
 
 export type OrganizationRouteName = (typeof ORGANIZATION_ROUTES)[number];
@@ -113,6 +135,7 @@ export const MAX_ORGANIZATION_CURSOR_LENGTH = 512;
 
 const CURSOR = /^[A-Za-z0-9._-]+$/;
 const MANAGE_MEMBERSHIPS = "org:memberships:manage";
+const MANAGE_INVITATIONS = "org:invitations:manage";
 const DELETE_PROFILE = "org:profile:delete";
 
 interface OrganizationRun {
@@ -230,6 +253,21 @@ export function memberView(entry: MemberEntry): { userId: string; displayName: s
   return { userId: entry.userId, displayName: entry.displayName, avatarUrl: entry.avatarUrl, role: entry.role, createdAt: entry.createdAt };
 }
 
+/** One open invitation as a list or a creation shows it: never its token or its hash. */
+export function invitationView(entry: InvitationEntry): { id: string; role: string; invitedBy: string; createdAt: number; expiresAt: number } {
+  return { id: entry.id, role: entry.role, invitedBy: entry.invitedBy, createdAt: entry.createdAt, expiresAt: entry.expiresAt };
+}
+
+/**
+ * An invitation's expiry from a body: DEFAULT_INVITATION_EXPIRY_SECONDS when absent, a whole number from 1 to
+ * MAX_INVITATION_EXPIRY_SECONDS when given; null for anything else.
+ */
+export function readExpiry(record: Record<string, unknown>): number | null {
+  if (!Object.hasOwn(record, "expiresInSeconds")) return DEFAULT_INVITATION_EXPIRY_SECONDS;
+  const value = record.expiresInSeconds;
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_INVITATION_EXPIRY_SECONDS ? value : null;
+}
+
 /** True when `userId` is in admins.userIds, the one source of who an app admin is. */
 function isAppAdmin(config: AuthConfig, userId: string): boolean {
   return config.admins.userIds.includes(userId);
@@ -260,10 +298,10 @@ async function signedInRead(run: OrganizationRun, request: Request): Promise<Cal
  * org:memberships:manage and for a role or member above the caller's own. The caller's membership, read again, tells
  * the two apart; nothing was written either way.
  */
-async function forbiddenMembership(run: OrganizationRun, organizationId: string, caller: Caller): Promise<Response> {
+async function forbiddenMembership(run: OrganizationRun, organizationId: string, caller: Caller, permission = MANAGE_MEMBERSHIPS): Promise<Response> {
   const membership = await run.storage.getMembership(organizationId, caller.userId, run.policy);
   if (membership === null) return refuse(run.c, "not_found");
-  return refuseFor(run, membership.permissions.includes(MANAGE_MEMBERSHIPS) ? "role_above_own" : "forbidden");
+  return refuseFor(run, membership.permissions.includes(permission) ? "role_above_own" : "forbidden");
 }
 
 function unnamed(operation: string): Error {
@@ -523,6 +561,152 @@ async function leave(run: OrganizationRun, request: Request): Promise<Response> 
 }
 
 /**
+ * GET {basePath}/organizations/invitations?organizationId: listInvitations as the caller (org:invitations:manage). 200
+ * { invitations: [{ id, role, invitedBy, createdAt, expiresAt }], truncated }, at most 100 open invitations, oldest
+ * first. Refusals: 404 not_found, forbidden, 400 invalid_request for a malformed query.
+ */
+async function invitations(run: OrganizationRun, request: Request): Promise<Response> {
+  const caller = await signedInRead(run, request);
+  if (caller instanceof Response) return caller;
+  const query = readOrganizationIdQuery(new URL(request.url), false);
+  if (query === null) return refuse(run.c, "invalid_request");
+  const found = await run.storage.listInvitations({ kind: "member", userId: caller.userId }, query.organizationId, run.policy);
+  switch (found?.outcome) {
+    case "found":
+      return success({ invitations: found.invitations.map(invitationView), truncated: found.truncated });
+    case "not_found":
+      return refuse(run.c, "not_found");
+    case "forbidden":
+      return refuseFor(run, "forbidden");
+    default:
+      throw unnamed("listInvitations");
+  }
+}
+
+/**
+ * POST {basePath}/organizations/invitations/create with { organizationId, role, expiresInSeconds? }: createInvitation as
+ * the caller (org:invitations:manage, and a role holding no permission the caller's own role lacks), expiring after
+ * expiresInSeconds (604,800 when left out; 1 to 2,592,000). 200 { invitation: { id, role, invitedBy, createdAt,
+ * expiresAt }, url }: the link, given here once and never again. Refusals: 404 not_found, forbidden, role_above_own,
+ * unknown_role.
+ */
+async function createInvitation(run: OrganizationRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds"]);
+  const expiresInSeconds = body === null ? null : readExpiry(body);
+  if (body === null || expiresInSeconds === null || !areIds(body, ["organizationId"]) || !isRoleText(body.role)) return refuse(run.c, "invalid_request");
+  const organizationId = body.organizationId as string;
+  const limited = await countSelfService(run.c, caller);
+  if (limited !== null) return limited;
+  const link = await newInvitationLink(run.c.config.organizations.invitationUrl as string);
+  const created = await run.storage.createInvitation(
+    { kind: "member", userId: caller.userId },
+    { organizationId, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash, url: link.url },
+    run.policy,
+  );
+  switch (created?.outcome) {
+    case "created":
+      return success({ invitation: invitationView(created.invitation), url: link.url });
+    case "not_found":
+      return refuse(run.c, "not_found");
+    case "forbidden":
+      return forbiddenMembership(run, organizationId, caller, MANAGE_INVITATIONS);
+    case "unknown_role":
+      return refuseFor(run, "unknown_role");
+    case "user_not_found":
+      // The caller was banned or deleted since checkSession.
+      return refuse(run.c, "session_ended");
+    default:
+      throw unnamed("createInvitation");
+  }
+}
+
+/**
+ * POST {basePath}/organizations/invitations/revoke with { organizationId, invitationId }: revokeInvitation as the caller
+ * (org:invitations:manage). 200 { done: true }. Refusals: 404 not_found (no such organisation or invitation of it),
+ * forbidden.
+ */
+async function revokeInvitation(run: OrganizationRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  const body = await readOrganizationBody(request, ["organizationId", "invitationId"]);
+  if (body === null || !areIds(body, ["organizationId", "invitationId"])) return refuse(run.c, "invalid_request");
+  const limited = await countSelfService(run.c, caller);
+  if (limited !== null) return limited;
+  const revoked = await run.storage.revokeInvitation({ kind: "member", userId: caller.userId }, body.organizationId as string, body.invitationId as string, run.policy);
+  switch (revoked?.outcome) {
+    case "revoked":
+      return success({ done: true });
+    case "not_found":
+      return refuse(run.c, "not_found");
+    case "forbidden":
+      return refuseFor(run, "forbidden");
+    default:
+      throw unnamed("revokeInvitation");
+  }
+}
+
+/** A body of exactly { token } with a string; null otherwise. The token's shape is judged by the caller. */
+async function readTokenBody(request: Request): Promise<string | null> {
+  const body = await readOrganizationBody(request, ["token"]);
+  return body === null || typeof body.token !== "string" ? null : body.token;
+}
+
+/**
+ * POST {basePath}/invitations/preview with { token }, no session needed: one self_read hit for the client address (429),
+ * then previewInvitation by the token's hash. 200 { organizationName, role }, nothing more. A missing, expired, revoked
+ * or used link, and text that is not a token, are the one 404 not_found. 400 invalid_request for a malformed body.
+ */
+async function previewInvitation(run: OrganizationRun, request: Request): Promise<Response> {
+  const token = await readTokenBody(request);
+  if (token === null) return refuse(run.c, "invalid_request");
+  const limited = await countSelfRead(run.c);
+  if (limited !== null) return limited;
+  if (!isInvitationToken(token)) return refuse(run.c, "not_found");
+  const found = await run.storage.previewInvitation(await invitationTokenHash(token));
+  switch (found?.outcome) {
+    case "found":
+      return success({ organizationName: found.organizationName, role: found.role });
+    case "not_found":
+      return refuse(run.c, "not_found");
+    default:
+      throw unnamed("previewInvitation");
+  }
+}
+
+/**
+ * POST {basePath}/invitations/accept with { token }: the token and checkSession (401), the body (400), one self_service
+ * hit (429), then acceptInvitation for the caller, which adds the membership with the invitation's role and deletes the
+ * invitation, so the link works once. 200 { organization: { id, name, slug, imageUrl, createdAt, memberCount }, role }.
+ * Refusals: 404 not_found for a missing, expired, revoked or used link, already_member, unknown_role.
+ */
+async function acceptInvitation(run: OrganizationRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  const token = await readTokenBody(request);
+  if (token === null) return refuse(run.c, "invalid_request");
+  const limited = await countSelfService(run.c, caller);
+  if (limited !== null) return limited;
+  if (!isInvitationToken(token)) return refuse(run.c, "not_found");
+  const accepted = await run.storage.acceptInvitation(caller.userId, await invitationTokenHash(token), run.policy);
+  switch (accepted?.outcome) {
+    case "accepted":
+      return success({ organization: organizationProfile(accepted.organization), role: accepted.role });
+    case "not_found":
+      return refuse(run.c, "not_found");
+    case "already_member":
+    case "unknown_role":
+      return refuseFor(run, accepted.outcome);
+    case "user_not_found":
+      // The caller was banned or deleted since checkSession.
+      return refuse(run.c, "session_ended");
+    default:
+      throw unnamed("acceptInvitation");
+  }
+}
+
+/**
  * Runs one organisation route. The context is checked first (a fault in the calling code is a TypeError, and
  * organisations must be on); a throw past it is 503 unavailable, as for every self-service route.
  */
@@ -549,6 +733,16 @@ export async function handleOrganizations(route: OrganizationRouteName, request:
         return removeMember(run, request);
       case "organizationLeave":
         return leave(run, request);
+      case "organizationInvitations":
+        return invitations(run, request);
+      case "organizationInvitationCreate":
+        return createInvitation(run, request);
+      case "organizationInvitationRevoke":
+        return revokeInvitation(run, request);
+      case "invitationPreview":
+        return previewInvitation(run, request);
+      case "invitationAccept":
+        return acceptInvitation(run, request);
     }
   });
 }

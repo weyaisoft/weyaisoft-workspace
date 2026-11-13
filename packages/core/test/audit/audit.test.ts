@@ -116,11 +116,14 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the nineteen event types and the nine revoke reasons the records name", () => {
+  it("has the twenty-two event types and the nine revoke reasons the records name", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
         "account_linked",
         "account_unlinked",
+        "invitation_accepted",
+        "invitation_created",
+        "invitation_revoked",
         "member_added",
         "member_removed",
         "member_role_changed",
@@ -144,7 +147,16 @@ describe("every event type is written once with only the allowed fields", () => 
   });
 
   const ACCOUNT_EVENTS: readonly string[] = ["account_linked", "account_unlinked"];
-  const ORGANIZATION_EVENTS: readonly string[] = ["organization_created", "organization_deleted", "member_added", "member_removed", "member_role_changed"];
+  const ORGANIZATION_EVENTS: readonly string[] = [
+    "organization_created",
+    "organization_deleted",
+    "member_added",
+    "member_removed",
+    "member_role_changed",
+    "invitation_created",
+    "invitation_revoked",
+    "invitation_accepted",
+  ];
 
   it.each(ORGANIZATION_EVENTS)("%s: needs organizationId, and keeps it beside the user", async (type) => {
     const adapter = makeAdapter();

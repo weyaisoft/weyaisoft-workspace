@@ -5,7 +5,7 @@
 // inside one of its own transactions, so the protocol has one code path. The time comes from the transaction, never
 // from Date.now(), so an adapter's clock is the one source in tests and a Convex mutation supplies its own.
 
-import type { Doc, IndexName, TableFields, TableName, UserDoc } from "./records.js";
+import type { Doc, IndexName, OrganizationDoc, TableFields, TableName, UserDoc } from "./records.js";
 
 /** A value an index can hold. A missing optional field sorts before every other value. */
 export type IndexValue = string | number | boolean | undefined;
@@ -38,7 +38,8 @@ export type ScheduledJob =
   | { readonly operation: "sweepAuthEvents" }
   | { readonly operation: "sweepSessions" }
   | { readonly operation: "sweepAuthCodes" }
-  | { readonly operation: "organizationCleanupBatch"; readonly organizationId: string };
+  | { readonly operation: "organizationCleanupBatch"; readonly organizationId: string }
+  | { readonly operation: "sweepInvitations" };
 
 export interface Transaction extends OperationContext {
   /** The time, in milliseconds since the epoch, for the whole operation. */
@@ -72,6 +73,20 @@ export interface Hooks {
   readonly onUserUpdated?: Hook<{ readonly user: UserDoc }>;
   readonly onUserDeleted?: Hook<{ readonly user: UserDoc }>;
   readonly onSignIn?: Hook<{ readonly user: UserDoc; readonly sessionId: string }>;
+  /**
+   * After an invitation is created (ARC-0084), so the app can send its link however it likes: the organisation's stored
+   * row, the role key, the link itself (shown nowhere else but in the creator's answer) and the id of the user it is
+   * from. The link is a secret that grants membership: the hook must not log it.
+   */
+  readonly onInvitationCreated?: Hook<InvitationCreatedEvent>;
+}
+
+/** What onInvitationCreated receives. */
+export interface InvitationCreatedEvent {
+  readonly organization: OrganizationDoc;
+  readonly role: string;
+  readonly url: string;
+  readonly invitedBy: string;
 }
 
 /** The fixed window of one rate-limit bucket. */

@@ -16,6 +16,7 @@ import { mutationTransaction } from "./transaction.js";
 import {
   authCodeGrant,
   candidate,
+  invitationInput,
   metadata,
   operationContext,
   organizationActor,
@@ -259,4 +260,22 @@ export const setOrganizationPrivateMetadata = mutation({
   args: { ...operationContext, organizationId: v.string(), metadata },
   handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>
     flows.setOrganizationPrivateMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
+});
+
+// Invitations (ARC-0084). createInvitation receives the token's hash and the link; the row keeps the hash, and the link
+// goes only to onInvitationCreated. acceptInvitation takes the hash of the token, never the token.
+export const createInvitation = mutation({
+  args: { ...operationContext, actor: organizationActor, input: invitationInput, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, input, policy }) => flows.createInvitation(mutationTransaction(ctx, settings, hooks), actor, input, policy),
+});
+
+export const revokeInvitation = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), invitationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, invitationId, policy }) =>
+    flows.revokeInvitation(mutationTransaction(ctx, settings, hooks), actor, organizationId, invitationId, policy),
+});
+
+export const acceptInvitation = mutation({
+  args: { ...operationContext, userId: v.string(), tokenHash: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, userId, tokenHash, policy }) => flows.acceptInvitation(mutationTransaction(ctx, settings, hooks), userId, tokenHash, policy),
 });

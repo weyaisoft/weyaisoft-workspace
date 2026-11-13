@@ -11,7 +11,9 @@
 // /admin/organization (one, with a page of its members and its publicMetadata), and POST /admin/organization/update,
 // /admin/organization/delete (after a recent reverification), /admin/organization/members/add, /role and /remove, each
 // with a JSON body naming the organisation by organizationId and a member by userId; GET /admin/user's answer also lists
-// the user's memberships. The admin is exempt from the rule that nobody grants beyond their own role, but not from the
+// the user's memberships. POST /admin/organization/invitations/create and /revoke (ARC-0084) create an invitation, with
+// the admin as invitedBy, answering its link once, and revoke one; GET /admin/organization also lists the open
+// invitations, never with a token or a hash. The admin is exempt from the rule that nobody grants beyond their own role, but not from the
 // last-manager rule, which the operations keep for everyone. The rule that an admin does not act on themselves or on
 // another admin is for the user routes; a membership is not the user, so an admin may add or remove any user, an admin
 // included, to repair an organisation. The plain refusals the screens tell apart (slug_taken, unknown_role, not_member,
@@ -54,6 +56,7 @@ import { type AuthConfig, isUserIdText, isValidatedConfig } from "../config/inde
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
+import { newInvitationLink } from "../api/invitation.js";
 import { bucketKey } from "../ratelimit/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import {
@@ -61,9 +64,11 @@ import {
   areIds,
   isCursor as isOrganizationCursor,
   isRoleText,
+  invitationView,
   memberView,
   organizationRefusal,
   readChanges,
+  readExpiry,
   readOrganizationBody,
   readOrganizationIdQuery,
   readOrganizationQuery,
@@ -75,7 +80,7 @@ import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
 /**
- * The admin routes, by the function each one runs: nine, the passkey removal while passkeys are on, and seven
+ * The admin routes, by the function each one runs: nine, the passkey removal while passkeys are on, and nine
  * organisation routes while organisations are.
  */
 export const ADMIN_ROUTES = Object.freeze([
@@ -96,6 +101,8 @@ export const ADMIN_ROUTES = Object.freeze([
   "adminOrganizationAddMember",
   "adminOrganizationSetRole",
   "adminOrganizationRemoveMember",
+  "adminOrganizationCreateInvitation",
+  "adminOrganizationRevokeInvitation",
 ] as const);
 
 export type AdminRouteName = (typeof ADMIN_ROUTES)[number];
@@ -129,6 +136,9 @@ export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
   "setMemberRole",
   "removeMember",
   "listMyOrganizations",
+  "listInvitations",
+  "createInvitation",
+  "revokeInvitation",
 ] as const satisfies readonly (keyof Storage)[]);
 
 export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]> &
@@ -170,6 +180,8 @@ const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set([
   "adminOrganizationAddMember",
   "adminOrganizationSetRole",
   "adminOrganizationRemoveMember",
+  "adminOrganizationCreateInvitation",
+  "adminOrganizationRevokeInvitation",
 ]);
 const ORGANIZATION_ROUTES: ReadonlySet<AdminRouteName> = new Set([
   "adminOrganizations",
@@ -179,6 +191,8 @@ const ORGANIZATION_ROUTES: ReadonlySet<AdminRouteName> = new Set([
   "adminOrganizationAddMember",
   "adminOrganizationSetRole",
   "adminOrganizationRemoveMember",
+  "adminOrganizationCreateInvitation",
+  "adminOrganizationRevokeInvitation",
 ]);
 const ROUTE_NAMES: ReadonlySet<string> = new Set(ADMIN_ROUTES);
 
@@ -723,8 +737,9 @@ async function organizations(c: Context, url: URL): Promise<Response> {
 }
 
 /**
- * GET /admin/organization?organizationId&cursor: the organisation with its publicMetadata (never privateMetadata) and
- * one page of its members, at most 100, oldest first. 404 not_found for an organisation that does not exist.
+ * GET /admin/organization?organizationId&cursor: the organisation with its publicMetadata (never privateMetadata), one
+ * page of its members, at most 100, oldest first, and its open invitations, at most 100, oldest first, with
+ * invitationsTruncated when more may exist. 404 not_found for an organisation that does not exist.
  */
 async function organization(c: Context, url: URL, caller: Caller): Promise<Response> {
   const query = readOrganizationIdQuery(url, true);
@@ -737,6 +752,9 @@ async function organization(c: Context, url: URL, caller: Caller): Promise<Respo
   const page = await storage.listMembers(actor, found.organization.id, query.cursor, policy);
   switch (page?.outcome) {
     case "page": {
+      const open = await storage.listInvitations(actor, found.organization.id, policy);
+      if (open?.outcome === "not_found") return refuse(c, "not_found");
+      if (open?.outcome !== "found") throw unnamed("listInvitations");
       const view = found.organization;
       return success({
         organization: {
@@ -752,6 +770,8 @@ async function organization(c: Context, url: URL, caller: Caller): Promise<Respo
         },
         members: page.members.map(memberView),
         nextCursor: page.nextCursor,
+        invitations: open.invitations.map(invitationView),
+        invitationsTruncated: open.truncated,
       });
     }
     case "not_found":
@@ -870,10 +890,56 @@ async function organizationMember(c: Context, route: AdminRouteName, request: Re
 }
 
 /**
+ * POST /admin/organization/invitations/create with { organizationId, role, expiresInSeconds? }: createInvitation as the
+ * admin, who is invitedBy and is exempt from the rule that nobody invites beyond their own role. 200 { invitation: { id,
+ * role, invitedBy, createdAt, expiresAt }, url }, the link given once. Refusals: 404 not_found, unknown_role.
+ *
+ * POST /admin/organization/invitations/revoke with { organizationId, invitationId }: revokeInvitation as the admin.
+ * 200 { done: true }; 404 not_found for no such organisation or invitation of it.
+ */
+async function organizationInvitation(c: Context, route: AdminRouteName, request: Request, caller: Caller): Promise<Response> {
+  const { storage, policy } = organizationStorage(c);
+  const actor = { kind: "admin", userId: caller.userId } as const;
+  if (route === "adminOrganizationRevokeInvitation") {
+    const body = await readOrganizationBody(request, ["organizationId", "invitationId"]);
+    if (body === null || !areIds(body, ["organizationId", "invitationId"])) return refuse(c, "invalid_request");
+    const revoked = await storage.revokeInvitation(actor, body.organizationId as string, body.invitationId as string, policy);
+    switch (revoked?.outcome) {
+      case "revoked":
+        return success(DONE);
+      case "not_found":
+        return refuse(c, "not_found");
+      default:
+        throw unnamed("revokeInvitation");
+    }
+  }
+  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds"]);
+  const expiresInSeconds = body === null ? null : readExpiry(body);
+  if (body === null || expiresInSeconds === null || !areIds(body, ["organizationId"]) || !isRoleText(body.role)) return refuse(c, "invalid_request");
+  const link = await newInvitationLink(c.config.organizations.invitationUrl as string);
+  const created = await storage.createInvitation(
+    actor,
+    { organizationId: body.organizationId as string, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash, url: link.url },
+    policy,
+  );
+  switch (created?.outcome) {
+    case "created":
+      return success({ invitation: invitationView(created.invitation), url: link.url });
+    case "not_found":
+    case "user_not_found":
+      return refuse(c, "not_found");
+    case "unknown_role":
+      return refuseFor(c, "unknown_role");
+    default:
+      throw unnamed("createInvitation");
+  }
+}
+
+/**
  * Runs one admin route. The handler has already matched the path and method and, for a POST, passed the Origin check.
  * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin}, with
  * passkeys while they are on and memberships while organisations are; {organizations, nextCursor}; {organization,
- * members, nextCursor};
+ * members, nextCursor, invitations, invitationsTruncated};
  * {sessions, truncated}; {events, users, nextCursor}), the writes 200 {done: true}; 404 not_found for a failed admin
  * check, a missing target user or a session that is not the target's; 400 invalid_request for malformed input or a
  * write on the caller or another admin; 403 reverification_required; 429 rate_limited; 503 unavailable for a throw.
@@ -910,6 +976,9 @@ export async function handleAdmin(route: AdminRouteName, request: Request, ctx: 
       case "adminOrganizationSetRole":
       case "adminOrganizationRemoveMember":
         return await organizationMember(c, route, request, caller);
+      case "adminOrganizationCreateInvitation":
+      case "adminOrganizationRevokeInvitation":
+        return await organizationInvitation(c, route, request, caller);
       default:
         return await write(c, route, request, caller);
     }

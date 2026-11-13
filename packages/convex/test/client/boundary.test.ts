@@ -1,7 +1,7 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0026 REQ-0045 REQ-0051 REQ-0072 TST-0049
 // The boundary cases of TST-0049 (ARC-0015 condition 2): nothing exported from the package's entries gives a caller the
 // convex storage adapter or any of exchangeRefresh, signOut, reverifyStart or completeSignIn, at run time and by type
-// (the TypeScript compiler, hidden, over two fixtures); the entry's exact export list, its two hook validators Convex
+// (the TypeScript compiler, hidden, over two fixtures); the entry's exact export list, its three hook validators Convex
 // validators and evoUserValidator typed as core's UserDoc (a third fixture); the package's exports map names only its two entries; the lint
 // rule that keeps the four and the adapter inside http-actions.ts and storage-adapter.ts covers those two files and the
 // client sources pass it; and request metadata is read only by the HTTP action and interpreted only by
@@ -23,7 +23,7 @@ const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
 const require = createRequire(import.meta.url);
 
 const PUBLIC_FUNCTIONS = ["authConfigProvider", "convexClientAddress", "createAuthApi", "getEvoIdentity", "registerRoutes"];
-const PUBLIC_VALIDATORS = ["evoSessionIdValidator", "evoUserValidator"];
+const PUBLIC_VALIDATORS = ["evoOrganizationValidator", "evoSessionIdValidator", "evoUserValidator"];
 const FOUR = ["exchangeRefresh", "signOut", "reverifyStart", "completeSignIn"];
 
 function clientSources(): Map<string, string> {
@@ -62,7 +62,7 @@ function typecheck(file: string): { status: number | null; output: string } {
 }
 
 describe("the package's public surface", () => {
-  it("exports from the client entry exactly the five public functions and the two hook validators, and no storage adapter", async () => {
+  it("exports from the client entry exactly the five public functions and the three hook validators, and no storage adapter", async () => {
     const entry = (await import("../../src/client/index.js")) as Record<string, unknown>;
     expect(Object.keys(entry).sort()).toEqual([...PUBLIC_FUNCTIONS, ...PUBLIC_VALIDATORS].sort());
     for (const name of PUBLIC_FUNCTIONS) expect(typeof entry[name]).toBe("function");
