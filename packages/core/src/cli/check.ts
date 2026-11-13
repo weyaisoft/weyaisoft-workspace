@@ -25,9 +25,16 @@
 // host sign in through the hub (review 12 section 10). A warning is a note: it is not a problem and leaves the exit
 // code as it was.
 //
+// Under the config, check prints the fingerprint of organizations.roles (ARC-0082, review 14 section 11 ruling 9): the
+// SHA-256 of their canonical JSON (object keys sorted at every level, lists in their order) in base64url, computed from
+// the config alone exactly as evo-auth-server check computes it, so an app that verifies tokens with its own copy of the
+// config can be compared with the auth server. The report of memberships whose role is gone needs storage and stays in
+// evo-auth-server check.
+//
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
 
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -472,6 +479,23 @@ export function wildcardWarnings(config: AuthConfig): string[] {
   });
 }
 
+/** JSON with every object's keys sorted, at every level; lists keep their order. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`);
+    return `{${entries.join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** The fingerprint of the roles: the SHA-256 of their canonical JSON, in base64url, as evo-auth-server check prints it. */
+export function rolesFingerprint(roles: unknown): string {
+  return createHash("sha256").update(canonicalJson(roles)).digest("base64url");
+}
+
 /** The client-address mode the deployment runs in: proxy with a proxy secret, otherwise by host and cookie mode. */
 function addressMode(proxySecretSet: boolean, convex: boolean, devMode: boolean): ClientAddressMode | null {
   if (proxySecretSet) return PROXY_MODE;
@@ -499,7 +523,10 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   report.heading("Config");
   const { config, problems: configProblems } = await loadConfig(io.cwd);
   for (const problem of configProblems) report.problem(problem);
-  if (config !== null) report.note(`${CONFIG_FILE} is valid.`);
+  if (config !== null) {
+    report.note(`${CONFIG_FILE} is valid.`);
+    report.note(`Organisation roles: fingerprint ${rolesFingerprint(config.organizations.roles)}`);
+  }
 
   report.heading(`Environment (${file.shown})`);
   if (text === null) report.note(`${file.shown} does not exist, so every variable is read as not set.`);

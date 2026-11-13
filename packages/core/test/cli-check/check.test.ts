@@ -9,6 +9,7 @@
 // at the end, in everything any case printed or logged.
 import type * as Fs from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -191,6 +192,32 @@ describe("evo-auth check", () => {
     jwks.serve([active.publicJwk]);
     const result = await expectProblem(app, env, ["check"], "problem: publicUrl: is required");
     expect(result.out).toContain("The published JWKS is not compared: the config did not load");
+  });
+
+  it("prints the roles fingerprint from the config alone: the SHA-256 of the roles' canonical JSON in base64url", async () => {
+    const { env, active } = await completeEnv();
+    const permissions = ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"];
+    const roles = { member: { permissions: ["org:memberships:read", "notes:read"], label: "Member" }, admin: { label: "Admin", permissions } };
+    const config = [
+      `import { github, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};`,
+      `export default validateConfig({ publicUrl: "http://127.0.0.1:${jwks.port}/auth", cookies: { devMode: true }, providers: [github()],`,
+      `  organizations: { enabled: true, invitationUrl: "/join", roles: ${JSON.stringify(roles)} } });`,
+    ].join("\n");
+    const app = project(env, { config });
+    jwks.serve([active.publicJwk]);
+    const result = await run(app, ["check"]);
+    expect(result.code).toBe(0);
+    // Keys sorted at every level, lists in their order, no whitespace: the form evo-auth-server check hashes.
+    const canonical = `{"admin":{"label":"Admin","permissions":${JSON.stringify(permissions)}},"member":{"label":"Member","permissions":["org:memberships:read","notes:read"]}}`;
+    const expected = createHash("sha256").update(canonical).digest("base64url");
+    expect(result.out).toContain(`Organisation roles: fingerprint ${expected}`);
+    expectNoValue(result.all, env);
+
+    // The default roles have a fingerprint too, printed whether organisations are on or off.
+    const plain = project(env);
+    const defaults = await run(plain, ["check"]);
+    expect(defaults.out).toMatch(/Organisation roles: fingerprint [A-Za-z0-9_-]{43}$/m);
+    expect(defaults.out).not.toContain(expected);
   });
 
   it("reports every missing setting by name when there is no env file", async () => {

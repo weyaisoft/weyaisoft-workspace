@@ -89,6 +89,19 @@ With `passkeys.enabled` on, a signed-in user can add a passkey and then sign in 
 - **Every passkey sign-in completion counts toward `passkey_signin`**, per client address, before the passkey is looked at.
 - **`passkeys.rpId`** may name a parent domain of `publicUrl`'s host. There is no public-suffix check: a wrong value fails safe, because the browser refuses the ceremony.
 
+## Organisations
+
+With `organizations.enabled` on, the routes under `{basePath}/organizations` follow the self-service rules: the Origin check on every POST, the Bearer access token and a live session. With it off the paths do not exist.
+
+- **Permissions come from storage, never from the token.** Each route calls one storage operation with the caller as the member, and the operation reads the membership and maps its role through `organizations.roles` in the same transaction. A member removed a moment ago is refused at once, even with a token that still has time left. The roles reach storage from the server's validated config, built by the same function the server API uses.
+- **A non-member learns nothing.** Someone who is not a live member gets the same `404 not_found` as for an organisation that does not exist, on every route about it. A member whose role lacks the permission gets `forbidden`.
+- **Nobody grants beyond their own role.** A member may give a role, or change or remove a member, only when that role holds no permission the member's own role lacks (`role_above_own`). App admins on the admin routes, and the server API, are exempt.
+- **Every organisation keeps a manager.** A role change, removal or leaving that would leave no member holding `org:memberships:manage` is refused as `last_manager`, for members and admins alike.
+- **Deleting needs a recent confirmation**, on the member's route and the admin's. Changing roles and removing members do not: both can be undone, and the last-manager rule prevents the damaging case.
+- **What is sent.** Members see an organisation's name, slug, image and creation time, and members' names, pictures and roles. Admins also see `publicMetadata` and the creator's id. `privateMetadata` is never sent, and no refusal or log line carries a value.
+- **The admin routes** follow the order of checks above, with the admin recorded as `actorUserId` on every event.
+- **`evo-auth check` prints the roles fingerprint**, computed from the config alone as `evo-auth-server check` computes it. An app that checks permissions with its own copy of the config can compare the two.
+
 ## Pending actions and the way back from the provider
 
 Every action that needs a recent confirmation with the provider and is started from the React components (deleting the account, connecting or disconnecting an account in `UserProfile`, and banning, unbanning or deleting a user in `AdminPanel`) is carried across the round trip the same way. Before the browser leaves, the page stores the signed-in user's id, the action (and for the admin page the target user's id), a random 16-byte nonce and an expiry ten minutes on in this tab's `sessionStorage`, and the address back carries only the nonce. On return, the confirmation opens only when the nonce matches the stored entry exactly, the entry has not expired and it is the signed-in user's; the entry is deleted and the marker removed from the address either way, and the action itself still waits for a click.

@@ -6,6 +6,17 @@
 // (ARC-0078), GET /admin/user's answer also lists the user's passkeys and POST /admin/user/passkeys/remove removes one,
 // a write like the session revokes: no reverification, the admin recorded as actor.
 //
+// With organisations on (ARC-0086), the admin acts on any organisation whatever their own role in it, as the actor
+// "admin", so each event records the admin as actorUserId: GET /admin/organizations (a page of organisations), GET
+// /admin/organization (one, with a page of its members and its publicMetadata), and POST /admin/organization/update,
+// /admin/organization/delete (after a recent reverification), /admin/organization/members/add, /role and /remove, each
+// with a JSON body naming the organisation by organizationId and a member by userId; GET /admin/user's answer also lists
+// the user's memberships. The admin is exempt from the rule that nobody grants beyond their own role, but not from the
+// last-manager rule, which the operations keep for everyone. The rule that an admin does not act on themselves or on
+// another admin is for the user routes; a membership is not the user, so an admin may add or remove any user, an admin
+// included, to repair an organisation. The plain refusals the screens tell apart (slug_taken, unknown_role, not_member,
+// already_member, last_manager) are 400 invalid_request with a `reason`, as on the member's routes.
+//
 // The fetch handler puts these paths in its route table only when admins.userIds is not empty, so with no admins every
 // method on them is the handler's own 404; it matches the method (405 with Allow) and, for a POST, refuses a missing,
 // null or unlisted Origin before any of this runs. Then, in this order:
@@ -44,12 +55,29 @@ import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
 import { bucketKey } from "../ratelimit/index.js";
+import { organizationPolicy } from "../config/organizations.js";
+import {
+  type OrganizationRefusalReason,
+  areIds,
+  isCursor as isOrganizationCursor,
+  isRoleText,
+  memberView,
+  organizationRefusal,
+  readChanges,
+  readOrganizationBody,
+  readOrganizationIdQuery,
+  readOrganizationQuery,
+} from "../selfservice/organizations.js";
 import { passkeyView } from "../selfservice/passkeys.js";
 import type { AdminEventEntry, AdminListUsersInput, AdminUserEntry, AdminUserView, SessionDoc, Storage } from "../storage/index.js";
+import type { OrganizationPolicy } from "../storage/operations.js";
 import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
-/** The admin routes, by the function each one runs: nine, and the passkey removal while passkeys are on. */
+/**
+ * The admin routes, by the function each one runs: nine, the passkey removal while passkeys are on, and seven
+ * organisation routes while organisations are.
+ */
 export const ADMIN_ROUTES = Object.freeze([
   "adminUsers",
   "adminUser",
@@ -61,6 +89,13 @@ export const ADMIN_ROUTES = Object.freeze([
   "adminRevoke",
   "adminRevokeAll",
   "adminRemovePasskey",
+  "adminOrganizations",
+  "adminOrganization",
+  "adminOrganizationUpdate",
+  "adminOrganizationDelete",
+  "adminOrganizationAddMember",
+  "adminOrganizationSetRole",
+  "adminOrganizationRemoveMember",
 ] as const);
 
 export type AdminRouteName = (typeof ADMIN_ROUTES)[number];
@@ -83,8 +118,24 @@ export const ADMIN_STORAGE_OPERATIONS = Object.freeze([
 /** The storage operations the admin routes call besides those while passkeys are on. */
 export const ADMIN_PASSKEY_STORAGE_OPERATIONS = Object.freeze(["listPasskeys", "removePasskey"] as const satisfies readonly (keyof Storage)[]);
 
+/** The storage operations the admin routes call besides those while organisations are on. */
+export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
+  "adminListOrganizations",
+  "getOrganization",
+  "listMembers",
+  "updateOrganization",
+  "deleteOrganization",
+  "addMember",
+  "setMemberRole",
+  "removeMember",
+  "listMyOrganizations",
+] as const satisfies readonly (keyof Storage)[]);
+
 export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]> &
-  Partial<Pick<Storage, (typeof ADMIN_PASSKEY_STORAGE_OPERATIONS)[number]>>;
+  Partial<Pick<Storage, (typeof ADMIN_PASSKEY_STORAGE_OPERATIONS)[number]>> &
+  Partial<Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>>;
+
+type OrganizationStorage = Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>;
 
 /** What an admin route is given besides the request: pieces the fetch handler built. */
 export interface AdminContext {
@@ -107,7 +158,28 @@ export const MAX_CURSOR_LENGTH = 512;
 /** The Cache-Control value of every admin response. */
 export const ADMIN_CACHE_CONTROL = "private, no-store";
 
-const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set(["adminBan", "adminUnban", "adminDelete", "adminRevoke", "adminRevokeAll", "adminRemovePasskey"]);
+const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set([
+  "adminBan",
+  "adminUnban",
+  "adminDelete",
+  "adminRevoke",
+  "adminRevokeAll",
+  "adminRemovePasskey",
+  "adminOrganizationUpdate",
+  "adminOrganizationDelete",
+  "adminOrganizationAddMember",
+  "adminOrganizationSetRole",
+  "adminOrganizationRemoveMember",
+]);
+const ORGANIZATION_ROUTES: ReadonlySet<AdminRouteName> = new Set([
+  "adminOrganizations",
+  "adminOrganization",
+  "adminOrganizationUpdate",
+  "adminOrganizationDelete",
+  "adminOrganizationAddMember",
+  "adminOrganizationSetRole",
+  "adminOrganizationRemoveMember",
+]);
 const ROUTE_NAMES: ReadonlySet<string> = new Set(ADMIN_ROUTES);
 
 // RFC 6750 section 2.1: the scheme (any case), one or more spaces, then one b64token.
@@ -122,6 +194,8 @@ interface Context {
   readonly storage: AdminStorage;
   readonly clock: () => number;
   readonly logger: Logger;
+  /** organizationPolicy(config) while organisations are on, otherwise null. */
+  readonly policy: OrganizationPolicy | null;
 }
 
 /** The caller once the admin check has passed: ids and the session row, all from storage. */
@@ -157,6 +231,11 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   if (config.passkeys.enabled) {
     for (const name of ADMIN_PASSKEY_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   }
+  if (config.organizations.enabled) {
+    for (const name of ADMIN_ORGANIZATION_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  } else if (ORGANIZATION_ROUTES.has(route as AdminRouteName)) {
+    throw fault("ctx.config", "a config with organizations.enabled set to true for an organisation route");
+  }
   requireFunction(clock, "ctx.clock");
   requireFunction(logger, "ctx.logger");
   return Object.freeze({
@@ -166,6 +245,7 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
     storage: storage as AdminStorage,
     clock: clock as () => number,
     logger: logger as Logger,
+    policy: config.organizations.enabled ? organizationPolicy(config) : null,
   });
 }
 
@@ -445,6 +525,22 @@ async function user(c: Context, url: URL): Promise<Response> {
     if (entries === null) return refuse(c, "not_found");
     passkeys = { passkeys: entries.map(passkeyView) };
   }
+  // With organisations on, the user's memberships: each organisation's profile and the role, never metadata.
+  let memberships: { readonly memberships: { organizationId: string; name: string; slug: string; imageUrl: string | null; role: string }[] } | null = null;
+  if (c.policy !== null) {
+    const mine = await (c.storage.listMyOrganizations as Storage["listMyOrganizations"])(found.id, c.policy);
+    if (mine?.outcome === "not_found") return refuse(c, "not_found");
+    if (mine?.outcome !== "found") throw new Error("listMyOrganizations gave an outcome the storage interface does not name");
+    memberships = {
+      memberships: mine.organizations.map((entry) => ({
+        organizationId: entry.organization.id,
+        name: entry.organization.name,
+        slug: entry.organization.slug,
+        imageUrl: entry.organization.imageUrl,
+        role: entry.role,
+      })),
+    };
+  }
   return success({
     user: {
       id: found.id,
@@ -464,6 +560,7 @@ async function user(c: Context, url: URL): Promise<Response> {
     })),
     isAdmin: c.admins.has(found.id),
     ...passkeys,
+    ...memberships,
   });
 }
 
@@ -584,10 +681,191 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
   }
 }
 
+// ---- organisations ----
+
+function refuseFor(c: Context, reason: OrganizationRefusalReason): Response {
+  return organizationRefusal(c.logger, reason, ADMIN_CACHE_CONTROL);
+}
+
+function organizationStorage(c: Context): { readonly storage: OrganizationStorage; readonly policy: OrganizationPolicy } {
+  if (c.policy === null) throw new Error("handleAdmin: an organisation route while organisations are off");
+  return { storage: c.storage as OrganizationStorage, policy: c.policy };
+}
+
+function unnamed(operation: string): Error {
+  return new Error(`${operation} gave an outcome the storage interface does not name`);
+}
+
+/** GET /admin/organizations?cursor: a page of 100 organisations in creation order, profile fields only. */
+async function organizations(c: Context, url: URL): Promise<Response> {
+  const query = readOrganizationQuery(url, ["cursor"]);
+  const cursor = query?.get("cursor") ?? null;
+  if (query === null || (cursor !== null && !isOrganizationCursor(cursor))) return refuse(c, "invalid_request");
+  const result = await organizationStorage(c).storage.adminListOrganizations(cursor);
+  switch (result?.outcome) {
+    case "page":
+      return success({
+        organizations: result.organizations.map((entry) => ({ id: entry.id, name: entry.name, slug: entry.slug, imageUrl: entry.imageUrl, createdAt: entry.createdAt })),
+        nextCursor: result.nextCursor,
+      });
+    case "invalid_cursor":
+      return refuse(c, "invalid_request");
+    default:
+      throw unnamed("adminListOrganizations");
+  }
+}
+
+/**
+ * GET /admin/organization?organizationId&cursor: the organisation with its publicMetadata (never privateMetadata) and
+ * one page of its members, at most 100, oldest first. 404 not_found for an organisation that does not exist.
+ */
+async function organization(c: Context, url: URL, caller: Caller): Promise<Response> {
+  const query = readOrganizationIdQuery(url, true);
+  if (query === null) return refuse(c, "invalid_request");
+  const { storage, policy } = organizationStorage(c);
+  const actor = { kind: "admin", userId: caller.userId } as const;
+  const found = await storage.getOrganization(actor, query.organizationId, policy);
+  if (found?.outcome === "not_found") return refuse(c, "not_found");
+  if (found?.outcome !== "found") throw unnamed("getOrganization");
+  const page = await storage.listMembers(actor, found.organization.id, query.cursor, policy);
+  switch (page?.outcome) {
+    case "page": {
+      const view = found.organization;
+      return success({
+        organization: {
+          id: view.id,
+          name: view.name,
+          slug: view.slug,
+          imageUrl: view.imageUrl,
+          createdBy: view.createdBy,
+          createdAt: view.createdAt,
+          updatedAt: view.updatedAt,
+          publicMetadata: view.publicMetadata,
+        },
+        members: page.members.map(memberView),
+        nextCursor: page.nextCursor,
+      });
+    }
+    case "not_found":
+      return refuse(c, "not_found");
+    case "invalid_cursor":
+      return refuse(c, "invalid_request");
+    default:
+      throw unnamed("listMembers");
+  }
+}
+
+/** POST /admin/organization/update with { organizationId, name?, slug?, imageUrl? }: 404 not_found, or slug_taken. */
+async function organizationUpdate(c: Context, request: Request, caller: Caller): Promise<Response> {
+  const { storage, policy } = organizationStorage(c);
+  const body = await readOrganizationBody(request, ["organizationId"], ["name", "slug", "imageUrl"]);
+  const changes = body === null ? null : readChanges(body);
+  if (body === null || changes === null || !areIds(body, ["organizationId"])) return refuse(c, "invalid_request");
+  const updated = await storage.updateOrganization({ kind: "admin", userId: caller.userId }, body.organizationId as string, changes, policy);
+  switch (updated?.outcome) {
+    case "updated":
+      return success(DONE);
+    case "not_found":
+      return refuse(c, "not_found");
+    case "slug_taken":
+      return refuseFor(c, "slug_taken");
+    default:
+      throw unnamed("updateOrganization");
+  }
+}
+
+/**
+ * POST /admin/organization/delete with { organizationId }: 404 not_found for one that does not exist, and only then the
+ * recent reverification (403 reverification_required), so an admin is never sent to confirm for an organisation that
+ * is not there.
+ */
+async function organizationDelete(c: Context, request: Request, caller: Caller): Promise<Response> {
+  const { storage, policy } = organizationStorage(c);
+  const actor = { kind: "admin", userId: caller.userId } as const;
+  const body = await readOrganizationBody(request, ["organizationId"]);
+  if (body === null || !areIds(body, ["organizationId"])) return refuse(c, "invalid_request");
+  const found = await storage.getOrganization(actor, body.organizationId as string, policy);
+  if (found?.outcome === "not_found") return refuse(c, "not_found");
+  if (found?.outcome !== "found") throw unnamed("getOrganization");
+  if (!recentlyVerified(c, caller)) return refuse(c, "reverification_required");
+  const deleted = await storage.deleteOrganization(actor, found.organization.id, policy);
+  switch (deleted?.outcome) {
+    case "deleted":
+      return success(DONE);
+    case "not_found":
+      return refuse(c, "not_found");
+    default:
+      throw unnamed("deleteOrganization");
+  }
+}
+
+/**
+ * POST /admin/organization/members/add, /role and /remove, with { organizationId, userId, role } (remove: no role).
+ * The userId is resolved by storage first, as on the user routes: 404 not_found for no such user, 400 invalid_request
+ * for another spelling of a stored id, and the operation is given the stored id. Refusals: 404 not_found for the
+ * organisation, already_member and unknown_role (add), unknown_role, not_member and last_manager (role), not_member and
+ * last_manager (remove).
+ */
+async function organizationMember(c: Context, route: AdminRouteName, request: Request, caller: Caller): Promise<Response> {
+  const { storage, policy } = organizationStorage(c);
+  const actor = { kind: "admin", userId: caller.userId } as const;
+  const withRole = route !== "adminOrganizationRemoveMember";
+  const body = await readOrganizationBody(request, withRole ? ["organizationId", "userId", "role"] : ["organizationId", "userId"]);
+  if (body === null || !areIds(body, ["organizationId", "userId"]) || (withRole && !isRoleText(body.role))) return refuse(c, "invalid_request");
+  const organizationId = body.organizationId as string;
+  const view = await resolveUser(c, body.userId as string);
+  if (view instanceof Response) return view;
+  const target = view.user.id;
+
+  if (route === "adminOrganizationAddMember") {
+    const added = await storage.addMember(actor, organizationId, target, body.role as string, policy);
+    switch (added?.outcome) {
+      case "added":
+        return success(DONE);
+      case "not_found":
+      case "user_not_found":
+        return refuse(c, "not_found");
+      case "already_member":
+      case "unknown_role":
+        return refuseFor(c, added.outcome);
+      default:
+        throw unnamed("addMember");
+    }
+  }
+  if (route === "adminOrganizationSetRole") {
+    const changed = await storage.setMemberRole(actor, organizationId, target, body.role as string, policy);
+    switch (changed?.outcome) {
+      case "updated":
+        return success(DONE);
+      case "not_found":
+        return refuse(c, "not_found");
+      case "unknown_role":
+      case "not_member":
+      case "last_manager":
+        return refuseFor(c, changed.outcome);
+      default:
+        throw unnamed("setMemberRole");
+    }
+  }
+  const removed = await storage.removeMember(actor, organizationId, target, policy);
+  switch (removed?.outcome) {
+    case "removed":
+      return success(DONE);
+    case "not_found":
+      return refuse(c, "not_found");
+    case "not_member":
+    case "last_manager":
+      return refuseFor(c, removed.outcome);
+    default:
+      throw unnamed("removeMember");
+  }
+}
+
 /**
  * Runs one admin route. The handler has already matched the path and method and, for a POST, passed the Origin check.
  * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin}, with
- * passkeys while they are on;
+ * passkeys while they are on and memberships while organisations are; {organizations, nextCursor}; {organization,
+ * members, nextCursor};
  * {sessions, truncated}; {events, users, nextCursor}), the writes 200 {done: true}; 404 not_found for a failed admin
  * check, a missing target user or a session that is not the target's; 400 invalid_request for malformed input or a
  * write on the caller or another admin; 403 reverification_required; 429 rate_limited; 503 unavailable for a throw.
@@ -612,6 +890,18 @@ export async function handleAdmin(route: AdminRouteName, request: Request, ctx: 
         return await userSessions(c, url);
       case "adminEvents":
         return await events(c, url);
+      case "adminOrganizations":
+        return await organizations(c, url);
+      case "adminOrganization":
+        return await organization(c, url, caller);
+      case "adminOrganizationUpdate":
+        return await organizationUpdate(c, request, caller);
+      case "adminOrganizationDelete":
+        return await organizationDelete(c, request, caller);
+      case "adminOrganizationAddMember":
+      case "adminOrganizationSetRole":
+      case "adminOrganizationRemoveMember":
+        return await organizationMember(c, route, request, caller);
       default:
         return await write(c, route, request, caller);
     }

@@ -33,7 +33,8 @@
 // failures are the one refusal of ARC-0026. Nothing logs a token, a session id or a profile value: only event names
 // and reason codes.
 //
-// The passkey routes (ARC-0078) follow the same rules and live in ./passkeys.ts, which shares the pieces below.
+// The passkey routes (ARC-0078) follow the same rules and live in ./passkeys.ts, which shares the pieces below; so do
+// the organisation routes (ARC-0085), in ./organizations.ts.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
