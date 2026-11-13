@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.plus_one",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.plus_one.title",
+    "help_key": "cas.pages.tally.tally_script.plus_one.help",
+    "intent": "Add one to the count.",
+    "description": "The count plus one, for a guest checked in."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "math",
+      "fn": "add"
+    }
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "b",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "a",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.tally.tonight.count"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

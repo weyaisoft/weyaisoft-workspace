@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.none",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.none.title",
+    "help_key": "cas.pages.tally.tally_script.none.help",
+    "intent": "Give the number zero.",
+    "description": "The number zero, the lowest the count goes."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      },
+      "value": "0"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

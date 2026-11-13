@@ -285,10 +285,10 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in rows an
     })
     expect(layout.edge).toBe('bottom')
     expect(layout.styled).toBe('')
-    // Home, Settings, Help, Gallery (ticket 2682), Map (ticket 2707) and History (ticket 2759). Ticket 2707: the tabs
-    // don't fit one row at 375 px, so they wrap to a second row rather than run past the bar's side; they still lie in
-    // rows, not a column.
-    expect(layout.tops).toHaveLength(6)
+    // Home, Settings, Help, Gallery (ticket 2682), Map (ticket 2707), History (ticket 2759) and Door (goal 28b). Ticket
+    // 2707: the tabs don't fit one row at 375 px, so they wrap to a second row rather than run past the bar's side; they
+    // still lie in rows, not a column.
+    expect(layout.tops).toHaveLength(7)
     expect(new Set(layout.tops).size).toBeLessThanOrEqual(2)
     expect(layout.inside).toBe(true)
     expect(layout.overflow).toBe(0)

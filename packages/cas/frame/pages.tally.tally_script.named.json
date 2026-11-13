@@ -1,0 +1,41 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.named",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.named.title",
+    "help_key": "cas.pages.tally.tally_script.named.help",
+    "intent": "Start on a guest's name.",
+    "description": "The input.text trigger, with the name typed on its value port."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "event",
+      "ref": "input.text"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

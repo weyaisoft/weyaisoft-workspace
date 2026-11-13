@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import { LastingHost } from './lasting'
-import { loadRuntime, type Effect, type Trace } from './runtime'
+import { loadRuntime, type Effect, type RuntimeValue, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
 import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
@@ -42,6 +42,12 @@ export interface BarRuntime {
   // new and hasn't been told anything yet.
   // fresh: an independent input (a window resize) came since the last raise, so no run before it caused this one.
   raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
+  // Goal 28b: a button control pressed runs the scripts whose button triggers name it; false when no session is open.
+  press?(id: string): boolean
+  // A shared variable's value now, which a switch, value field or chip shows, or undefined while no session is open.
+  variable?(id: string): RuntimeValue | undefined
+  // A switch flipped or a value field changed sets its variable: the reason it was refused, or undefined once it is set.
+  setVariable?(id: string, value: unknown): string | undefined
   // Goal 15: a capsule's token, worked out by the session on screen against the stored values the image's layers take
   // (decision capsule_signals), or undefined while no session is open or the runtime refuses it. A new session or new
   // stored values give a new function, so a caller holding tokens knows to work them out again (src/signals.ts).
@@ -153,6 +159,18 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     if (machines.raise(event, payload, fresh) > 0) redraw(previous => previous + 1)
     return true
   }, [machines])
+  // A press or a set changes what the page shows (a script's outputs, a variable a chip reads), so the frame draws again.
+  const press = useCallback((id: string) => {
+    if (!machines) return false
+    machines.pressed(id)
+    redraw(previous => previous + 1)
+    return true
+  }, [machines])
+  const setVariable = useCallback((id: string, value: unknown) => {
+    if (!machines) return 'No logic session is open yet.'
+    try { machines.setVariable(id, value); return undefined } catch (cause) { return (cause as Error).message }
+    finally { redraw(previous => previous + 1) }
+  }, [machines])
   const rows = useMemo(() => store?.values ? storedRows(store.values, store.address.profile, locale) : [], [store, locale])
   const token = useCallback((capsule: string) => machines?.token(capsule, rows), [machines, rows])
   // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an
@@ -185,6 +203,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       return [...new Set(said.filter(Boolean))].join(' ') || undefined
     },
     raise,
+    press,
+    variable: id => machines?.variable(id),
+    setVariable,
     token,
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
     popOut: id => machines?.state(id, 'pop_out'),
@@ -200,7 +221,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     lastingErrors,
     onEffect,
     hand,
-  }), [bindings, bound, machines, error, draw, watch, raise, token, version, lastingErrors, onEffect, hand])
+  }), [bindings, bound, machines, error, draw, watch, raise, press, setVariable, token, version, lastingErrors, onEffect, hand])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tonight.last_guest",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tonight.last_guest.title",
+    "help_key": "cas.pages.tally.tonight.last_guest.help",
+    "intent": "Keep the last guest's name.",
+    "description": "The name of the last guest added by name, kept on this device."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tonight",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      },
+      "value": "",
+      "audience": "shared",
+      "lifetime": "device"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

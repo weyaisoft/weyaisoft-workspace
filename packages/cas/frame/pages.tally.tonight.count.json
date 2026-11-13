@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tonight.count",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tonight.count.title",
+    "help_key": "cas.pages.tally.tonight.count.help",
+    "intent": "Keep how many guests are in.",
+    "description": "How many guests are checked in, kept on this device."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tonight",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      },
+      "value": "0",
+      "audience": "shared",
+      "lifetime": "device"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

@@ -42,6 +42,7 @@ import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
+import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
 import './style.css'
 import { MachineTrace } from './machine-trace'
@@ -868,6 +869,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
+        act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

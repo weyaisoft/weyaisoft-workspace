@@ -1,0 +1,185 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.title",
+    "help_key": "cas.pages.tally.tally_script.help",
+    "intent": "Keep the count.",
+    "description": "Starts on Check one in, Undo one, a guest's name or a group's size, and sets the count (and the last guest's name) to match."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.tally.tally_script.pressed_in",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.set_in"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.set_in",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.end"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.pressed_out",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.set_out"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.set_out",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.end"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.named",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.set_name"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.set_name",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.set_named"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.set_named",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.end"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.grouped",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.set_group"
+    },
+    {
+      "from": "cas.pages.tally.tally_script.set_group",
+      "exit": "next",
+      "to": "cas.pages.tally.tally_script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.plus_one",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.plus_one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.set_in",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.minus_one",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.minus_one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.floor",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.none",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.floor",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.floor",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.set_out",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.named",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.set_name",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.plus_one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.set_named",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.grouped",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.plus_group",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.tally_script.plus_group",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.tally_script.set_group",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

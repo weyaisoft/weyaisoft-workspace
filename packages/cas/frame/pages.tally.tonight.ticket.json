@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tonight.ticket",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tonight.ticket.title",
+    "help_key": "cas.pages.tally.tonight.ticket.help",
+    "intent": "Keep the ticket type picked.",
+    "description": "The ticket type picked for the next guest, kept on this device."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tonight",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+      },
+      "value": "standard",
+      "audience": "shared",
+      "lifetime": "device"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

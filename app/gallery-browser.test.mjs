@@ -170,9 +170,11 @@ for (const width of [1440, 375]) {
       expect(drawn[by('inline')].flowed).toBe(true)
       expect(drawn[by('control')].lines).toBe(1)
       const control = page.locator(`[data-capsule-id="${by('control')}"]`)
-      // Nothing inside it is a control of its own, apart from the move grip every docked capsule has.
+      // Goal 28b (control v2): its one control of its own is the button its kind draws, named by its title, apart from the
+      // move grip every docked capsule has.
       expect(await control.evaluate(element => [...element.querySelectorAll('button, input, select, textarea, a[href], [tabindex], [data-capsule-id]')]
-        .filter(inner => !inner.classList.contains('move-grip')).length)).toBe(0)
+        .filter(inner => !inner.classList.contains('move-grip')).map(inner => [inner.tagName, inner.textContent])))
+        .toEqual([['BUTTON', titleOf(by('control'))]])
       expect(await control.getAttribute('tabindex')).toBe('0')
       // Floating sits over the page; the pop-out capsule is docked until its menu pops it out.
       expect(drawn[floating[0]].floating).toBe(true)

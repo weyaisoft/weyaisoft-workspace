@@ -1,0 +1,89 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.add.ticket_type",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.add.ticket_type.title",
+    "help_key": "cas.pages.tally.add.ticket_type.help",
+    "intent": "Pick the next guest's ticket type.",
+    "description": "A choice input that sends the ticket type picked."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.add",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "choice",
+      "choices": [
+        {
+          "value": "standard",
+          "label_key": "cas.pages.tally.add.ticket.standard"
+        },
+        {
+          "value": "concession",
+          "label_key": "cas.pages.tally.add.ticket.concession"
+        },
+        {
+          "value": "guest",
+          "label_key": "cas.pages.tally.add.ticket.guest"
+        }
+      ]
+    }
+  },
+  "values": {
+    "placement.order": 1,
+    "placement.display": "inline",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            5,
+            10,
+            5,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

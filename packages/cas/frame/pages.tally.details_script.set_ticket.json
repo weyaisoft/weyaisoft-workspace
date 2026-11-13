@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.details_script.set_ticket",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.details_script.set_ticket.title",
+    "help_key": "cas.pages.tally.details_script.set_ticket.help",
+    "intent": "Keep the ticket type.",
+    "description": "Sets the ticket type to the one picked."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.details_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.tally.tonight.ticket"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

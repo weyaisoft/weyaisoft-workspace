@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.floor",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.floor.title",
+    "help_key": "cas.pages.tally.tally_script.floor.help",
+    "intent": "Keep the count at zero or more.",
+    "description": "The count less one, or zero if that is lower."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "math",
+      "fn": "max"
+    }
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "b",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

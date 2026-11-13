@@ -187,7 +187,15 @@ function fits(type: Fields, value: unknown): boolean {
     case 'int': return typeof value === 'number' && Number.isSafeInteger(value) &&
       (typeof type.min !== 'number' || value >= type.min) && (typeof type.max !== 'number' || value <= type.max)
     case 'choice': return Array.isArray(type.values) && type.values.includes(value)
-    // No current catalogue renderer declares inputs. New input kinds must get a reader before use.
+    // An input's choices (goal 28b): a list of records, each item and field checked by its own type.
+    case 'list': return Array.isArray(value) && (typeof type.max_items !== 'number' || value.length <= type.max_items) &&
+      (typeof type.min_items !== 'number' || value.length >= type.min_items) && value.every(item => fits(type.item as Fields, item))
+    case 'object': {
+      const fields = (type.fields ?? {}) as Record<string, Fields>, required = (type.required ?? []) as string[]
+      return object(value) && Object.keys(value).every(key => Object.hasOwn(fields, key) && fits(fields[key], value[key])) &&
+        required.every(key => Object.hasOwn(value, key))
+    }
+    // A kind no catalogue renderer's contract declares has no reader; one must be added before a contract uses it.
     default: throw Error(`Unsupported renderer input kind: ${String(type.kind)}.`)
   }
 }
