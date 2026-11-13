@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 33,
+  "revision": 34,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5105,6 +5105,149 @@
         {
           "revision": 1,
           "summary": "Added in records pass 19 for the lead's rulings after BRN-0092, from the browser guard's fix (merged as 0f3ed4e) and the review and merge of IMP-0070 (merged as 5acbfdc); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0094",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Phase 2, the standalone server, opened as the next piece of the build spec (13 November 2026)",
+      "description": "The build spec's phase 2 (.design/evo-auth-spec.md section 13): \"the standalone `server` package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them.\" The lead opened it on 13 November 2026 as TASK-0009, the next piece in the spec's order after the shared sign-in server closed (TASK-0008). The lead had first held it back for the owner's go-ahead; the owner's words that day: \"is there a fucking reason you have stopped klnowing what needs done next?\" The design went to the spec's author, who answered in review 13 (BRN-0095); the lead's further rulings are BRN-0096.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0017",
+        "BRN-0094"
+      ],
+      "links": [
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: BRN-0017 lists phase 2 as the spec gives it: the standalone server and signed webhooks; this item opens it."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built. The quoted words are the owner's, recorded as he wrote them."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0095",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 13: the spec author's design of phase 2, the standalone server and signed webhooks",
+      "description": "Source: .design/evo-auth-spec-review-13.md, the spec author's rulings of 13 November 2026 (DEC-0001). Nothing of it is built. Shape: @evo-auth/server is a second storage adapter on SQLite plus a thin Node HTTP host, a persisted job runner and a webhook outbox; core stays the only path for every flow. (1) Package (90%): exports createSqliteStorage({ path, clock? }), createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }) returning { handler, listen(), close() } (handler is the Fetch function for apps that mount it in their own Node server; listen() runs it on node:http), and the evo-auth-server command. It contains no flow, token, cookie, matcher or route logic: only the adapter, migrations, the job runner, the outbox and its delivery, the HTTP glue (Node request to Fetch Request and back, with core's body cap) and the command line. Reason: the Convex package already proves an adapter plus glue is enough. (2) Driver (85%): node:sqlite, Node 26 only (engines \">=26.3 <27\"), tested on the installed 26.3.0; every node:sqlite call in one module; import the class as Database ?? DatabaseSync and bind null and 0/1 explicitly. Reason: no native dependency to build on the owner's Ubuntu machine. (3) Adapter (85%): one connection, WAL, busy_timeout 5000 ms; every operation runs as BEGIN IMMEDIATE ... COMMIT through an in-process queue, one at a time, because core's flows await between reads and the driver is synchronous; a throw, a hook's included, rolls back. Ids are 16 random bytes as 22 base64url characters; _creationTime is milliseconds. Tables are generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES: each STRICT with _id TEXT PRIMARY KEY, _creationTime INTEGER, doc TEXT (the row as JSON) and one column per indexed field, with SQL indexes over those columns and _creationTime, _id as tie-breakers for after paging (replaced by section 17 A). A missing field is NULL, which sorts first ascending; the descending case is checked against the contract. It passes runStorageContract unchanged; a contract change for it needs a ruling. (4) Migrations (85%): the version is PRAGMA user_version; an older file is migrated at start after VACUUM INTO <file>.pre-v<N>.bak, all steps in one transaction (the order refined by section 17 D); a newer file is refused naming both versions; compatible changes need no step, a new index needs a column and a backfill from the JSON. (5) Jobs (85%): a jobs table (id, runAt, job); tx.schedule inserts in the calling transaction and jobPending reads it; one runner per database runs each due job in its own transaction and deletes the row in it, so a job runs once and survives a restart; a failing job is retried with backoff and logged by name; a runner_lease row (holder and expiry, renewed every 10 s, 30 s lifetime); a second server whose lease attempt fails refuses to start; command-line commands write through SQLite and never run jobs. (6) Signing after commit (92%): nothing new; the adapter's operation resolves only after COMMIT returns, and a test asserts the row is visible from a second connection before the token exists. (7) Webhooks (85%): Standard Webhooks (https://www.standardwebhooks.com/), what Clerk's provider Svix uses. Events user.created, user.updated (ban, unban and metadata included) and user.deleted; no session events. Payload { type, timestamp (ms), data: { user: <AuthApiUser> } }, for user.deleted data: { id }; receivers keep the row with the highest user.updatedAt. Headers webhook-id (the outbox row id, the same across retries), webhook-timestamp (seconds), webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. One secret per endpoint, whsec_ plus 32 random bytes in base64, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation ..._SECRET_PREVIOUS adds a second signature in the same header. Endpoints webhooks: [{ id, url }] on createServer, not in core's config; https, or http on loopback; every endpoint gets every event. Webhooks are a built-in hook that writes one webhook_deliveries row per endpoint inside the operation's transaction. Delivery: POST, 10 s timeout, no redirects, any 2xx delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h, 6 h, then every 6 h; 72 h after the first attempt the row is marked failed, kept and listed by the command line; no ordering promise. Receiver: verifyWebhook({ secrets, headers, body, now? }) on core's root, Web Crypto only, refusing a timestamp more than 5 minutes off, comparing in constant time, accepting any listed secret, throwing WebhookError, also a root export; this widens the root list, which the author rules in. In-process hooks are kept: createServer({ hooks }) runs them in the transaction with the Convex contract. (8) Listening and address (85%): 127.0.0.1 by default, the port required, a non-loopback host refused without listen.public: true, no built-in TLS (Caddy or nginx in front). Address: through createAuthProxy the proxy-secret header as today; otherwise the socket address, or the rightmost X-Forwarded-For entry only when the socket peer is in trustedProxies (default empty); outside development mode at least one of the proxy secret or trustedProxies is required, the Convex rule carried over. (9) Hub on the server (88%): in scope, free once the adapter passes the contract; the server is its own public origin behind the reverse proxy, with trustedProxies set. (10) What carries over (90%): everything in core; the one gap, Convex's npx convex run for bans, is the command line's users commands, opening the database and calling createAuthApi. (11) Command line (88%): evo-auth-server start | migrate | backup <dest> | check | users ban|unban|delete <id> | webhooks failed | webhooks redeliver <id>; backup uses VACUUM INTO and is safe while the server runs; check covers the file version, the lease, the webhook URLs and the secrets present. Core's evo-auth keeps init (gaining --server, which writes the server options), keys and check; --convex has no meaning here. (12) React and the example (85%): @evo-auth/react unchanged, the app mounts createAuthProxy towards the server; a second example, TanStack Start with its own node:sqlite users table fed by webhooks and a page listing it; the three-browser suite runs a subset against it in all three engines: sign-in, handshake, refresh, sign-out, reuse revocation, account deletion (seeing the user.deleted webhook), a hub sign-in and a restart mid-session. (13) Running it for real (88%): one process per database file at /var/lib/evo-auth/auth.db, directory 0700, file 0600, owned by user evo-auth; backups by evo-auth-server backup from a systemd timer; the docs ship a systemd unit with User=evo-auth, ProtectSystem=strict, ReadWritePaths=/var/lib/evo-auth, NoNewPrivileges=yes and Restart=on-failure; no container image; logs are core's line format on stdout, kept by journald; SIGTERM stops accepting requests, finishes the current operation, releases the lease and exits. (14) Out of scope for phase 2: new providers or presets, passkeys, email codes or magic links, passwords, MFA, organisations, a hosted dashboard, Postgres or other databases, more than one process, high availability or replication, a container image, built-in TLS, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service. (15) Order and acceptance: T1 the adapter, schema generation and queue, passing runStorageContract, with the stricter review for data integrity and a measured operations-per-second figure; T2 jobs, the runner and the lease; T3 migrations and backup; T4 createServer, stricter review; T5 webhooks, stricter review; T6 the command line; T7 the second example and the three-browser subset, hub included; T8 docs. The owner's acceptance check: on the Ubuntu machine, start the server with its service file, open the second example, sign in and see his name in the app's own user list, which arrived by webhook; restart the server and still be signed in; ban himself with evo-auth-server users ban, refresh and be signed out; stop the app's receiver, change his name, start the receiver and see the change arrive. The three largest risks: node:sqlite changing before Stable; async flows over a synchronous driver through the queue, with throughput unmeasured; and delivery correctness across crashes. The author's rating: complexity high, confidence 78%, below 80 mainly for the driver's release-candidate status and the queue's unmeasured throughput. (16) The author left two points to the owner; the lead takes the default for each within DEC-0001, from the owner's rule that anything that is a server, and every VM, runs on the Ubuntu PC, and tells him. Where it runs: the automated tests stay where the suite runs today, short-lived processes on loopback started and stopped by the suite, as the hub's stack is; a server that stays up, and the owner's own check, run on the Ubuntu machine with Node 26 there, which is checked when the docs task reaches the service file. Reason: the owner's rule, and the suite already runs its stacks that way. The shared sign-in server: when a real one is deployed, it is this server on the Ubuntu machine, not a Convex deployment; none is deployed today, so nothing moves. Reason: the same rule. (17) Additions after the driver spike (the author's, 13 November 2026, master 6b0177d; where they differ from sections 2 to 5 they win). A spike the lead ran measured node:sqlite on the installed Node 26.3.0 (bundled SQLite 3.53.1); its figures are measurements on the lead's machine (an NVMe disk), not guarantees. Measured: the only class exported is DatabaseSync and importing prints no warning; undefined and booleans throw when bound; a number binds as REAL (a STRICT INTEGER column converts it back, a STRICT TEXT column given 5 stores '5.0'); an integer above 2^53 throws on read; NULL sorts first ascending and last descending; ordering by _creationTime, _id with random ids does not keep insertion order; a row-value comparison returns an empty page when the cursor row's indexed field is NULL; a unique refusal is errcode 2067 and a writer waiting past busy_timeout gets errcode 5; VACUUM INTO needs a target that does not exist, runs only outside a transaction, and its copy is in delete journal mode with the same user_version; through the one-at-a-time queue a small read-and-write operation ran at about 450 a second with synchronous=FULL and 7,900 to 32,000 with NORMAL; killing the process mid-commit lost no committed row under either; power loss was not tested. Rulings: (A, 92%) section 3's _creationTime, _id tie-breaker was the author's own mistake, found by the spike: random ids cannot keep the insertion order the contract requires. Each table gets seq INTEGER PRIMARY KEY AUTOINCREMENT and _id TEXT UNIQUE; indexes are (field..., _creationTime, seq); IndexRange.after stays an _id and the adapter looks up that row's seq and index values; seq never leaves the adapter; AUTOINCREMENT so a deleted highest row's number is never reused; not sortable ids. (B, 90%) synchronous=FULL, fixed, not a setting: a lost last commit can bring a revoked session back, undo a ban or drop a revoke-all made after a compromise; about 450 a second is ample since sign-ins and refreshes are the only writes; a setting would only invite turning safety off; reconsider only with a measured need. (C, 93%) the adapter builds NULL-aware paging conditions itself, with IS ? for equality on a missing field, and a case is added to the shared storage contract that pages in both directions over rows whose indexed field is missing, so the Convex adapter is held to it too; run it against Convex before T1 is built, and if Convex fails it, fix the merged adapter rather than work around it. (D, 90%) engines stays >=26.3 <27, import sqlite.Database ?? sqlite.DatabaseSync; index columns typed from each field's declared type (INTEGER for times and counts, TEXT for strings, INTEGER 0/1 for booleans), so a bad value fails STRICT at the write; setReadBigInts not enabled, since no field exceeds 2^53 and a read that throws means corruption; errcode 2067 maps to core's unique refusal; migration runs VACUUM INTO <file>.pre-v<N>-<timestamp>.bak first, outside any transaction, then BEGIN EXCLUSIVE, rechecks user_version inside it and applies the steps, closing the window for a command-line write between backup and migration; backup refuses an existing target; a backup is restored only while the server is stopped, and the server sets WAL again on opening it. Busy past busy_timeout (errcode 5, 92%): core's unavailable 503 with Retry-After: 1, logged by event name. The lead's note: the contract case of C is its own task ahead of T1, so the order is that task, then T1 to T8.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0094",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0094 r1: BRN-0094 opens phase 2; review 13 is the author's design of it."
+        },
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: BRN-0083 is the hub's design; review 13 section 9 runs the hub on this server and section 16 places a real shared server here."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0096",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings for building phase 2 (records pass 20)",
+      "description": "Rulings the lead made when review 13 was turned into records. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) The release numbers review 13 section 2 gives for later Node 26 versions (the class renamed DatabaseSync to Database in 26.11, undefined binding as NULL from 26.10, booleans from 26.8) are the author's and unchecked. What the installed 26.3.0 does is now recorded by the driver spike (review 13 section 17): DatabaseSync is the only class, and undefined and booleans throw when bound. The adapter is written to those recorded facts, and T1, the adapter task, checks that it matches them rather than measuring them again. Reason: the facts the code depends on are checked on the version it runs on, not taken from release numbers nobody here has verified. (2) The operations-per-second figure of section 15 is measured by T1, the adapter task, and recorded in its report and in the server guide. It is a measurement, not a pass mark, and no threshold is invented. Reason: the author names the queue's throughput as unmeasured and a risk; a number shows it, and a threshold nobody chose would be a rule the owner did not set. (3) The owner's acceptance check of section 15 needs the Ubuntu machine and is the owner's own check (a user_check), as TST-0106 is for the hub; the automated tests cover the same path on loopback. Reason: section 16 puts a server that stays up and the owner's check on the Ubuntu machine, and the suite's stacks run on loopback. The spike's own figure, about 450 operations a second with synchronous=FULL, is likewise a measurement. (4) The second example's page that lists the users received by webhook is a new screen in the look the owner has already approved (BRN-0079): its mockup is made and shown to him, then built; it is not put to him as a question. Reason: the owner's rule that a screen in an approved look is shown and built, not asked about.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13; these rulings settle how its first task, its acceptance check and its new page are handled."
+        },
+        {
+          "id": "BRN-0079",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0079 r1: BRN-0079 is the approved look that the second example's users page takes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
         }
       ]
     }
