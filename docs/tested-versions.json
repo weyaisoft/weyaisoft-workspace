@@ -266,6 +266,20 @@
         "firefox": "159.0",
         "webkit": "27.2"
       }
+    },
+    {
+      "commit": "7f6bafe701bf9842133ebb672956078d2993ee8b",
+      "date": "2026-11-13",
+      "versions": {
+        "node": "26.3.0",
+        "pnpm": "10.16.0",
+        "convex": "1.49.0",
+        "react": "19.3.1",
+        "tanstack-start": "1.169.5",
+        "chromium": "158.0.8127.18",
+        "firefox": "159.0",
+        "webkit": "27.2"
+      }
     }
   ]
 }
