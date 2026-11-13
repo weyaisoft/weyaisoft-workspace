@@ -1,0 +1,289 @@
+"""Check the outcome of an agent turn before it ends: no unmentioned uncommitted changes, no test
+claims without a test run this turn, no promised work left undone.
+
+It never asks for a review format. It blocks a given problem once; a repeated Stop, or any failure
+of this check itself, lets the turn end and is logged.
+"""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+
+MARKER = 'Fleet completion check:'
+PROMISE = re.compile(r"(?:^|(?<=[.!?])\s+|\n)\s*(?:[-*]\s+)?(?:Next[, :]\s*)?I(?:['’]ll| will| am going to|['’]m going to)"
+                     r"(?!\s+(?:not|never)\b)\s+[^\n.!?]+[.!?]?", re.I)
+TEST_CLAIM = re.compile(r'\b(?:tests?|suite|specs?)\b[^.\n]{0,40}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)\b|'
+                        r'\b\d+\s+(?:tests?\s+)?passed\b|\ball\s+(?:\d+\s+)?tests?\b[^.\n]{0,20}\bpass', re.I)
+NOT_RUN = re.compile(r"\b(?:not|never|didn['’]t|did not|couldn['’]t|could not|unable to|without)\s+(?:yet\s+)?(?:be(?:en)?\s+)?"
+                     r"(?:run|ran|running|tested|execute|executed)\b|\bun(?:tested|run)\b", re.I)
+TEST_RUN = re.compile(r'\b(?:pytest|unittest|vitest|jest|mocha|go test|cargo test|dotnet test|ctest|phpunit|rspec|tox|nox|'
+                      r'(?:npm|pnpm|yarn|bun)(?: run)? test|(?:vp|make|just|deno|swift|mix|mvn|bazel|gradlew?|node) -?-?test|'
+                      r'verify\.py|playwright test|Invoke-Pester|gh pr checks|gh run (?:view|watch)|'
+                      r'(?:python[0-9.]*(?:\.exe)?|py)\s+(?:-\S+\s+)*\S*test_\w+\.py)\b', re.I)
+SHELL_TOOLS = ('Bash', 'PowerShell', 'shell', 'shell_command', 'exec_command', 'local_shell', 'local_shell_call')
+WRITE_TOOLS = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+PATCHED = re.compile(r'^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$', re.M)
+UNCOMMITTED_WORDS = re.compile(r'\buncommitted\b|\bnot (?:yet )?committed\b|\bunstaged\b|\bworking tree\b|\bnot staged\b', re.I)
+INJECTED = ('# AGENTS.md', '<environment_context>', '<external_codex_apps_open_page>', '<hook_prompt',
+            '<subagent_notification>', '<system-reminder>', '<command-', '<local-command', '<task-notification>', MARKER)
+HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+
+def text(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return '\n'.join(filter(None, (text(item) for item in value)))
+    if isinstance(value, dict):
+        for key in ('text', 'content', 'output', 'message'):
+            if key in value:
+                return text(value[key])
+    return ''
+
+
+def genuine(message):
+    stripped = message.strip()
+    return bool(stripped) and not stripped.startswith(INJECTED)
+
+
+def written_paths(name, value):
+    """Paths a file-writing tool call names: Claude's edit tools, or a Codex apply_patch body."""
+    if name in WRITE_TOOLS and isinstance(value, dict):
+        return [value[key] for key in ('file_path', 'notebook_path') if isinstance(value.get(key), str)]
+    if name == 'apply_patch':
+        body = value if isinstance(value, str) else json.dumps(value)
+        return [a or b for a, b in PATCHED.findall(body)]
+    return []
+
+
+def last_turn(path):
+    """Shell commands and the last assistant message since the latest genuine user message, the turn
+    number, and every path the session's edit tools wrote.
+    Lines that do not parse (a torn tail, damaged bytes) are skipped."""
+    calls, final, turn, written = [], '', 0, set()
+    with Path(path).open(encoding='utf-8', errors='replace') as stream:
+        for line in stream:
+            try:
+                record = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(record, dict) or record.get('isCompactSummary') or record.get('isVisibleInTranscriptOnly'):
+                continue  # A compaction summary continues the turn; it is not a new request.
+            if record.get('type') == 'response_item':
+                payload = record.get('payload') or {}
+            elif record.get('type') in ('user', 'assistant'):
+                payload = record.get('message') or {}
+            else:
+                continue
+            if not isinstance(payload, dict):
+                continue
+            kind = payload.get('type')
+            if kind in ('function_call', 'custom_tool_call', 'local_shell_call'):
+                name = payload.get('name') or kind
+                value = payload.get('arguments') or payload.get('input') or payload.get('action')
+                if isinstance(value, str) and name != 'apply_patch':
+                    try:
+                        value = json.loads(value)
+                    except ValueError:
+                        pass
+                written.update(written_paths(name, value))
+                if name in SHELL_TOOLS:
+                    calls.append(json.dumps(value, ensure_ascii=False))
+                continue
+            role = payload.get('role', record.get('type'))
+            blocks = payload.get('content', [])
+            if isinstance(blocks, str):
+                blocks = [{'type': 'text', 'text': blocks}]
+            if not isinstance(blocks, list):
+                continue
+            prose = []
+            for block in blocks:
+                if not isinstance(block, dict):
+                    continue
+                if block.get('type') == 'tool_use':
+                    name = str(block.get('name') or '').rsplit('__', 1)[-1]
+                    written.update(written_paths(name, block.get('input')))
+                    if name in SHELL_TOOLS:
+                        calls.append(json.dumps(block.get('input'), ensure_ascii=False))
+                elif block.get('type') in ('text', 'input_text', 'output_text'):
+                    prose.append(text(block))
+            message = '\n'.join(prose)
+            if role == 'user' and genuine(message) and not record.get('isMeta'):
+                calls, final, turn = [], '', turn + 1
+            elif role == 'assistant' and message.strip():
+                final = message
+    return calls, final, turn, written
+
+
+def git(root, *args):
+    result = subprocess.run(['git', *args], cwd=root, capture_output=True, shell=False, creationflags=HIDDEN, timeout=8)
+    if result.returncode != 0:
+        raise OSError('git ' + args[0] + ' failed')
+    return result.stdout
+
+
+def dirty(root):
+    """{path: content hash} for every changed, added, deleted or untracked file Git can see."""
+    entries = git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all').decode('utf-8', 'replace').split('\0')
+    found, skip = {}, False
+    for entry in entries:
+        if skip:
+            skip = False
+            continue
+        if len(entry) < 4:
+            continue
+        status, name = entry[:2], entry[3:]
+        if 'R' in status or 'C' in status:
+            skip = True  # The next field is the old name.
+        path = Path(root) / name
+        try:
+            found[name] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else 'deleted'
+        except OSError:
+            found[name] = 'unreadable'
+    return found
+
+
+def session_changes(root, baseline, written):
+    """Uncommitted files changed since the baseline that this session's edit tools wrote. Other agents'
+    or the user's edits in the same checkout are not this session's to commit."""
+    def key(path):
+        return os.path.normcase(os.path.abspath(path))
+    ours = {key(Path(root) / path) for path in written}
+    return sorted(name for name, value in dirty(root).items()
+                  if baseline.get(name) != value and key(Path(root) / name) in ours)
+
+
+def mentioned(name, final):
+    lowered = final.lower().replace('\\', '/')
+    return name.lower() in lowered or Path(name).name.lower() in lowered
+
+
+def problems(root, calls, final, baseline, written=(), known=True):
+    found = []
+    prose = '\n'.join(line for line in re.sub(r'`{3}.*?`{3}', '', final, flags=re.S).splitlines()
+                      if not line.lstrip().startswith('>') and not line.startswith(('    ', '\t')))
+    promise = PROMISE.search(prose)
+    if promise:
+        found.append(('promise', 'the reply promises future work ("' + promise.group().strip()[:120] +
+                      '"); do it now, or say what blocks it'))
+    claim = TEST_CLAIM.search(prose)
+    if known and claim and not NOT_RUN.search(prose) and not any(TEST_RUN.search(call) for call in calls):
+        found.append(('tests_unproven', 'the reply says tests pass ("' + claim.group().strip()[:80] +
+                      '") but no test ran this turn; run them, or drop the claim'))
+    if baseline is not None and written and not UNCOMMITTED_WORDS.search(prose):
+        unmentioned = [name for name in session_changes(root, baseline, written) if not mentioned(name, prose)]
+        if unmentioned:
+            found.append(('uncommitted_unmentioned', 'files changed this session are uncommitted and the reply does '
+                          'not mention them: ' + ', '.join(unmentioned[:8]) + ('' if len(unmentioned) <= 8 else
+                          ' and ' + str(len(unmentioned) - 8) + ' more') + '; commit them or say they are left uncommitted'))
+    return found
+
+
+def state_path(root, session, directory=None):
+    if not isinstance(session, str) or not session:
+        raise ValueError('A nonempty session_id is required')
+    key = hashlib.sha256((os.path.normcase(str(Path(root).resolve())) + '\0' + session).encode()).hexdigest()
+    parent = Path(directory or os.environ.get('FLEET_COMPLETION_STATE_DIR') or Path.home() / '.fleet' / 'completion')
+    return parent / (key + '.json')
+
+
+def save(path, state):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix='.completion-', dir=path.parent)
+    try:
+        with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+            json.dump(state, stream, ensure_ascii=False)
+            stream.write('\n')
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def log_check(path, root, outcome, reason=None):
+    """Append this Stop check to <state dir>/events/YYYY-MM.jsonl (no reply text). Never changes the answer."""
+    try:
+        utc = datetime.now(timezone.utc).isoformat()
+        folder = path.parent / 'events'
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(folder / (utc[:7] + '.jsonl'), 'a', encoding='utf-8') as stream:
+            stream.write(json.dumps({'utc': utc, 'root': str(root), 'session': path.stem[:24],
+                                     'outcome': outcome, 'reason_code': reason}) + '\n')
+    except OSError:
+        pass
+
+
+def handle(root, event, directory=None):
+    kind = event.get('hook_event_name')
+    path = state_path(root, event.get('session_id'), directory)
+    try:
+        state = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+    except ValueError:
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+    if kind == 'SessionStart':
+        if 'baseline' not in state:
+            try:
+                state['baseline'] = dirty(root)
+            except (OSError, subprocess.SubprocessError):
+                state['baseline'] = None  # Not a Git checkout: the uncommitted check is skipped.
+            state['root'] = str(root)
+            save(path, state)
+        return {}
+    if kind != 'Stop':
+        raise ValueError('Unsupported completion event: ' + str(kind))
+    try:
+        transcript = event.get('transcript_path')
+        known = bool(transcript) and Path(transcript).is_file()
+        calls, final, turn, written = last_turn(transcript) if known else ([], '', 0, set())
+        final = event.get('last_assistant_message') or final
+        # Without a transcript the turn's commands are unknown, so only the promise check runs.
+        found = problems(root, calls, final, state.get('baseline'), written, known)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        log_check(path, root, 'error', type(error).__name__)
+        return {}  # A broken check never holds the agent.
+    if not found:
+        state.pop('blocked', None)
+        save(path, state)
+        log_check(path, root, 'pass')
+        return {}
+    codes = sorted(code for code, _ in found)
+    blocked = state.get('blocked') if isinstance(state.get('blocked'), dict) else {}
+    earlier = blocked.get('codes', []) if blocked.get('turn') == turn else []
+    fresh = [(code, reason) for code, reason in found if code not in earlier]
+    if event.get('stop_hook_active') or not fresh:
+        log_check(path, root, 'repeat', ','.join(codes))
+        return {}  # Raised once already; the agent's answer stands.
+    state['blocked'] = {'turn': turn, 'codes': sorted(set(earlier) | set(codes))}
+    save(path, state)
+    log_check(path, root, 'block', ','.join(code for code, _ in fresh))
+    return {'decision': 'block', 'reason': MARKER + ' ' + '; '.join(reason for _, reason in fresh) + '.'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', default=os.getcwd())
+    parser.add_argument('--state-dir')
+    arguments = parser.parse_args()
+    sys.stdout.reconfigure(encoding='utf-8')
+    try:
+        event = json.load(sys.stdin)
+        root = Path(event.get('cwd') or arguments.root).resolve()
+        result = handle(root, event, arguments.state_dir)
+    except Exception:  # Fail open: a broken check never holds the agent.
+        result = {}
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

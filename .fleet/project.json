@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "format": "json",
+  "runtime": "portable",
+  "python_search": [
+    "FLEET_PYTHON",
+    ".fleet/python",
+    "temp/fleet-venv",
+    "temp/traceability-venv",
+    "python3",
+    "python"
+  ],
+  "source": "D:\\Projects\\fleet-source",
+  "adoption": "not_needed",
+  "rules": "light",
+  "rules_sha256": {
+    "AGENTS.md": "4f540df375de4017fc9cc0afc0a1be84afa2d7b8836b45296abd433656ec125e",
+    "CLAUDE.md": "4f540df375de4017fc9cc0afc0a1be84afa2d7b8836b45296abd433656ec125e"
+  },
+  "runtime_sha256": {
+    ".agents/skills/audit/SKILL.md": "13a1520b9f4e761741eff86e2ed6a934c151928761fe57e5e6cdd93ac261cc11",
+    ".agents/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
+    ".agents/skills/testing/SKILL.md": "7c0e68d489d423cdf6b36e727dede377f41e776878574d7931ab0371762e56b3",
+    ".agents/skills/workflow/SKILL.md": "1e5ba3d639155f874e25b5dc2d98fd7313ecd6ba3d80bc6e6224eeaccb0c23c1",
+    ".claude/skills/audit/SKILL.md": "13a1520b9f4e761741eff86e2ed6a934c151928761fe57e5e6cdd93ac261cc11",
+    ".claude/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
+    ".claude/skills/testing/SKILL.md": "7c0e68d489d423cdf6b36e727dede377f41e776878574d7931ab0371762e56b3",
+    ".claude/skills/workflow/SKILL.md": "1e5ba3d639155f874e25b5dc2d98fd7313ecd6ba3d80bc6e6224eeaccb0c23c1",
+    "scripts/fleet_completion.py": "c39981c405d8bea390de7da52dbe4579ae7db30003cb3ad225429fd4fe69afc0",
+    "scripts/fleet_hard_lines.py": "94c874ac63f3fc842ed93385b5a6e6e23886d7388a0832e0839dbe10e1c30c2f",
+    "scripts/fleet_prose.py": "840db0079e99b00da2ef481df1cc78e13af5246b7b2c7f5e15d877c259754efc",
+    "scripts/fleet_hook.sh": "eae3ec7df3d913ba09a08e2143dfef7fe0f81d255f985d4fa5568a34904e618b",
+    "scripts/fleet_hook.ps1": "37dbd0ae55582db0b29a84dd8a4d64e4cc5916e29b4a278b24e64c5372d8fb77",
+    ".githooks/pre-commit": "6a284848d1adf2e9768de981baaa9d8449b39ebcb86c776c7f6b366b76079b73"
+  }
+}

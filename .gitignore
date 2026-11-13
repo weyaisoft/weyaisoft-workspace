@@ -96,3 +96,10 @@ $RECYCLE.BIN/
 .unslop/
 /.cargo-home/
 fork/capsule-store/target/
+/.fleet/codemap.md
+/.fleet/last-session.md
+/.fleet/sessions/
+*.pyc
+!.env.sample
+!.env.template
+/.fleet/python

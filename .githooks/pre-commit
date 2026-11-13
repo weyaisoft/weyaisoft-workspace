@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fleet secret scan for the repository this hook runs in. No checkout paths are stored.
+root=$(git rev-parse --show-toplevel) || exit 1
+exec sh "$root/scripts/fleet_hook.sh" pre-commit
