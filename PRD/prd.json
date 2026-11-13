@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0002",
+  "revision": 1,
+  "document": "product_requirements",
+  "status": "draft",
+  "title": "Product Requirements",
+  "items": [
+    {
+      "id": "REQ-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Maintain project planning and records",
+      "description": "Keep permanent planning IDs, explicit upstream reviews, complete file coverage and truthful durable records.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "BRN-0001",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

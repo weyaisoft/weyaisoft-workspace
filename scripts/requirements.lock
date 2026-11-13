@@ -1,4 +1,3 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 attrs==26.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
