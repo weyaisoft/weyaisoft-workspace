@@ -4,6 +4,10 @@
 // people here with redirect set to the page they wanted, and SignIn passes it on, so they land there after signing in;
 // the server applies its redirect rule and falls back to afterSignInUrl for anything it refuses. A sign-in that did not
 // finish (for example, cancelled at GitHub) comes back here with error set.
+//
+// When this app is a shared sign-in server, its chooser links here for a passkey, and for a re-confirmation with
+// intent=reverify. SignIn reads that link itself: a signed-in person asked to confirm sees its passkey confirmation and
+// not this page's signed-in text.
 
 import { SignIn, SignedIn, SignedOut } from "@evo-auth/react";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -12,18 +16,20 @@ import type { ReactNode } from "react";
 interface SignInSearch {
   readonly redirect?: string;
   readonly error?: string;
+  readonly intent?: string;
 }
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search: Record<string, unknown>): SignInSearch => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
     error: typeof search.error === "string" ? search.error : undefined,
+    intent: typeof search.intent === "string" ? search.intent : undefined,
   }),
   component: SignInPage,
 });
 
 function SignInPage(): ReactNode {
-  const { redirect, error } = Route.useSearch();
+  const { redirect, error, intent } = Route.useSearch();
   return (
     <>
       <SignedOut>
@@ -32,15 +38,17 @@ function SignInPage(): ReactNode {
             Sign-in did not finish. Try again.
           </p>
         ) : null}
-        <SignIn redirect={redirect} />
       </SignedOut>
-      <SignedIn>
-        <h1>Sign in</h1>
-        <p>You are signed in.</p>
-        <p>
-          Go to your <Link to="/profile">profile</Link>.
-        </p>
-      </SignedIn>
+      <SignIn redirect={redirect} />
+      {intent === "reverify" ? null : (
+        <SignedIn>
+          <h1>Sign in</h1>
+          <p>You are signed in.</p>
+          <p>
+            Go to your <Link to="/profile">profile</Link>.
+          </p>
+        </SignedIn>
+      )}
     </>
   );
 }

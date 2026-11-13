@@ -6,9 +6,29 @@ A passkey is never a way to sign up. A user first signs in with a provider, then
 
 ## Turning them on
 
-Set [`passkeys.enabled`](reference/configuration.md#passkeysenabled) to `true` in the server config. `publicConfig` then carries `passkeys: true`, and the components show passkeys with no change to your React code. Leave [`passkeys.rpId`](reference/configuration.md#passkeysrpid) out unless several hosts under one parent domain must share passkeys: by default it is `publicUrl`'s host name. A wrong value fails safe, because the browser refuses the ceremony.
+Set [`passkeys.enabled`](reference/configuration.md#passkeysenabled) to `true` in the server config:
+
+```ts
+export const authConfig = validateConfig({
+  publicUrl: "https://example.com/auth",
+  providers,
+  passkeys: { enabled: true },
+});
+```
+
+`publicConfig` then carries `passkeys: true`, and the components show passkeys with no change to your React code. Both examples in this repository run with passkeys on.
+
+**`rpId`.** A passkey is bound to its relying party id, a host name. Leave [`passkeys.rpId`](reference/configuration.md#passkeysrpid) out and it is `publicUrl`'s host name, which is right for almost every app. Set it only when several hosts under one parent domain must share passkeys, and then to that parent: for a `publicUrl` at `https://auth.example.com/auth`, `rpId: "example.com"` lets the same passkeys work on `app.example.com`. At start-up it must equal `publicUrl`'s host name or be a parent domain of it with at least two labels, and it cannot be set when the host is an IP address. There is no public-suffix check, so a value such as `co.uk` passes start-up; it still fails safe, because the browser refuses any ceremony whose `rpId` is not the page's host or a registrable parent of it, and the user sees a refusal line. Changing `rpId` later makes every passkey already added unusable. Browsers accept `localhost` over plain http, which is how the examples run.
 
 With passkeys off, nothing on any screen changes and the passkey routes do not exist.
+
+## Trying it
+
+In either example (`examples/tanstack-convex` or `examples/tanstack-server`, each with its own README steps), sign in with GitHub, open Profile and choose "Add a passkey". The browser asks you to confirm with GitHub first if your last confirmation is not recent, then to name the passkey, then shows its own prompt (Windows Hello, Touch ID, a phone or a security key). Sign out, and "Sign in with a passkey" on the sign-in page signs you back in with the passkey alone.
+
+## At a shared sign-in server
+
+With passkeys on at a hub, its chooser counts the passkey as a way in and links to the hub's own sign-in page, so a person whose only way in is a passkey can sign in to an app through the hub, and confirm their identity when an app asks for a fresh sign-in. The apps themselves need nothing new. See [Passkeys at the hub](hub.md).
 
 ## What the user sees
 
@@ -32,6 +52,17 @@ The last way to sign in, accounts and passkeys counted together, cannot be remov
 ## Your own screens
 
 [`usePasskeys()`](react.md#usepasskeys) gives the same list and actions for a screen of your own. The package converts every byte string by hand and never calls `PublicKeyCredential.parseCreationOptionsFromJSON`, `parseRequestOptionsFromJSON` or `toJSON`, which WebKit lacks.
+
+## What the tests prove, and what only a real device does
+
+The three-browser suite (`tests/acceptance/app/passkeys.spec.ts` and `hub-passkeys.spec.ts`) runs the example in headless Chromium, Firefox and WebKit with Playwright's virtual authenticator, which stands in for `navigator.credentials` in the page. It proves, in all three:
+
+- adding a passkey from the profile, signing out, and signing in with the passkey alone;
+- confirming identity with it before removing a passkey and before deleting the account; renaming; removing, after which the server refuses that passkey at sign-in;
+- refusal of a passkey made for another `rpId`, of a signature counter that went backwards, and of a banned or deleted user;
+- at a hub, a person whose only way in is a passkey signing in to an app through the chooser, and confirming their identity for an app with a fresh `auth_time`, or cancelling and the app receiving `login_required`.
+
+The virtual authenticator always makes ES256 keys, always reports the user present and verified, never reports a backed-up (synced) passkey, and shows no account chooser. So these need a real device: Windows Hello, iCloud Keychain, Google Password Manager and security keys, signing in with a phone by QR code, the real user-verification prompts, an RS256 passkey (Windows Hello on many machines; the server's RS256 check is tested in core), the "Synced" label, and the refusal of a response without user verification (tested in core).
 
 ## Limits
 

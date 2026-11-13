@@ -88,6 +88,7 @@ With `passkeys.enabled` on, a signed-in user can add a passkey and then sign in 
 - **Adding a passkey uses up a recent confirmation**, exactly as linking an account does, and removing one needs a recent confirmation without using it up. A user holds at most 20 passkeys. The last way to sign in, accounts and passkeys counted together, cannot be removed by the user or by an admin; an admin removal is recorded with the admin as actor.
 - **Every passkey sign-in completion counts toward `passkey_signin`**, per client address, before the passkey is looked at.
 - **`passkeys.rpId`** may name a parent domain of `publicUrl`'s host. There is no public-suffix check: a wrong value fails safe, because the browser refuses the ceremony.
+- **The sign-in page follows only a relative way back.** On a shared sign-in server the chooser links to the hub's sign-in page with `redirect` set to the way back to its authorize request. `SignIn` follows that value only when it is a single relative path the redirect rule accepts, never an absolute address, so the link cannot send a person off the hub; anything else is ignored. With `intent=reverify` it confirms the signed-in person with their own passkey and never starts a sign-in, so the link cannot swap the hub session for another person's.
 
 ## Pending actions and the way back from the provider
 

@@ -130,6 +130,8 @@ describe("defaultLocalization", () => {
       confirmWith: "Confirm with",
       usePasskey: "Use a passkey",
       passkeyReverifyFailed: "Couldn't confirm it's you with a passkey. Try again.",
+      passkeyReverifyTitle: "Confirm it's you",
+      passkeyTryAgain: "Try again",
       removePasskeyTitle: "Remove “{name}”?",
       removePasskeyBody: "This passkey will stop working for sign-in. Your device may still list it until you delete it there.",
       passkeySummary: "{kind}, added {date}",

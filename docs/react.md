@@ -93,7 +93,7 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 
 | Component | What it does |
 | --- | --- |
-| `SignIn` | A card with one button per provider, and "Sign in with a passkey" while passkeys are on and the browser can use one. Takes `redirect?`. Renders nothing while loading or signed in. |
+| `SignIn` | A card with one button per provider, and "Sign in with a passkey" while passkeys are on and the browser can use one. Takes `redirect?`; without it, a `redirect` in the page's own address that is a safe relative path is used. Renders nothing while loading or signed in, except on a shared sign-in server asked to confirm someone (`intent=reverify`, see [the hub guide](hub.md)). |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
 | `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, while passkeys are on a Passkeys section with add, rename and remove, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
 
@@ -281,6 +281,8 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `confirmWith` | Confirm with |
 | `usePasskey` | Use a passkey |
 | `passkeyReverifyFailed` | Couldn't confirm it's you with a passkey. Try again. |
+| `passkeyReverifyTitle` | Confirm it's you |
+| `passkeyTryAgain` | Try again |
 | `removePasskeyTitle` | Remove “{name}”? |
 | `removePasskeyBody` | This passkey will stop working for sign-in. Your device may still list it until you delete it there. |
 | `passkeySummary` | {kind}, added {date} |

@@ -19,7 +19,7 @@ command -v node
 
 The last line must print `v26.3.0` or later, and nothing from `v27`. A machine's `node` on the path is often older, so section 10 names the Node binary by its full path.
 
-What this version does not have: new providers, passkeys, email codes, passwords, MFA, organisations, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service.
+What this version does not have: new providers, email codes, passwords, MFA, organisations, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service.
 
 ## 2. Install and set up
 
