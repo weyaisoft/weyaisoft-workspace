@@ -18,6 +18,10 @@ import {
   candidate,
   metadata,
   operationContext,
+  organizationActor,
+  organizationChanges,
+  organizationInput,
+  organizationPolicy,
   passkeyAssertion,
   passkeyRegistration,
   passkeyRemover,
@@ -199,4 +203,60 @@ export const reverifyWithPasskey = mutation({
   args: { ...operationContext, sessionId: v.string(), assertion: passkeyAssertion },
   handler: (ctx, { settings, hooks, sessionId, assertion }) =>
     flows.reverifyWithPasskey(mutationTransaction(ctx, settings, hooks), sessionId, assertion),
+});
+
+// Organisations (ARC-0086, ARC-0087). The route or the server API passes who acts and the policy it built from the
+// validated config; each flow checks the actor's membership and role from storage, and the last-manager rule, itself.
+export const createOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, createdBy: v.string(), input: organizationInput, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, createdBy, input, policy }) =>
+    flows.createOrganization(mutationTransaction(ctx, settings, hooks), actor, createdBy, input, policy),
+});
+
+export const updateOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), changes: organizationChanges, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, changes, policy }) =>
+    flows.updateOrganization(mutationTransaction(ctx, settings, hooks), actor, organizationId, changes, policy),
+});
+
+export const deleteOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, policy }) =>
+    flows.deleteOrganization(mutationTransaction(ctx, settings, hooks), actor, organizationId, policy),
+});
+
+export const addMember = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), role: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, role, policy }) =>
+    flows.addMember(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, role, policy),
+});
+
+export const setMemberRole = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), role: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, role, policy }) =>
+    flows.setMemberRole(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, role, policy),
+});
+
+export const removeMember = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, policy }) =>
+    flows.removeMember(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, policy),
+});
+
+export const leaveOrganization = mutation({
+  args: { ...operationContext, userId: v.string(), organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, userId, organizationId, policy }) =>
+    flows.leaveOrganization(mutationTransaction(ctx, settings, hooks), userId, organizationId, policy),
+});
+
+export const setOrganizationPublicMetadata = mutation({
+  args: { ...operationContext, organizationId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>
+    flows.setOrganizationPublicMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
+});
+
+export const setOrganizationPrivateMetadata = mutation({
+  args: { ...operationContext, organizationId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>
+    flows.setOrganizationPrivateMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
 });

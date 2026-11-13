@@ -3,7 +3,10 @@
 // reads, the runner lease, each webhook endpoint's URL and each secret the server needs, by name, and exits 0 for a
 // good setup. A missing webhook secret, a bad URL, a missing secret and a file from another release are each named and
 // exit 1. It reads only: the file is unchanged, no lease is taken, and no value of the environment is printed.
+// TST-0129 (check): it prints the fingerprint of organizations.roles and names a role memberships hold that left the
+// config.
 
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -13,6 +16,17 @@ import { liveProject, runWith, start } from "./support.js";
 
 /** A version only a newer release would write. */
 const NEWER = SCHEMA_VERSION + 1;
+
+/**
+ * The fingerprint of the default roles, worked out here from their canonical JSON written by hand: keys sorted at every
+ * level, lists in their order, then SHA-256 in base64url.
+ */
+const DEFAULT_ROLES_FINGERPRINT = createHash("sha256")
+  .update(
+    '{"admin":{"label":"Admin","permissions":["org:profile:manage","org:profile:delete","org:memberships:read","org:memberships:manage","org:invitations:manage"]},' +
+      '"member":{"label":"Member","permissions":["org:memberships:read"]}}',
+  )
+  .digest("base64url");
 
 function setVersion(path: string, version: number): void {
   const database = new DatabaseSync(path);
@@ -33,9 +47,11 @@ describe("evo-auth-server check", () => {
     expect(result.code).toBe(0);
     expect(result.out.split("\n")).toEqual([
       "Server options: evo-auth.server.mjs",
+      `Organisation roles: fingerprint ${DEFAULT_ROLES_FINGERPRINT}`,
       `Database: ${live.database}`,
       `  Schema version ${SCHEMA_VERSION}; this release reads ${SCHEMA_VERSION}.`,
       "  Runner lease: free; no server is running the background work on this file.",
+      "  Memberships: every role they hold is in organizations.roles.",
       "Webhook endpoints:",
       "  app: http://127.0.0.1:9/hook",
       "    EVO_AUTH_WEBHOOK_APP_SECRET: present",
@@ -89,6 +105,27 @@ describe("evo-auth-server check", () => {
     expect(result.code).toBe(1);
     expect(result.out).toContain(`  Schema version ${NEWER}; this release reads ${SCHEMA_VERSION}.`);
     expect(result.out).toContain("PROBLEM: the file was written by a newer release, which this release does not read.");
+  });
+
+  it("names a role memberships hold that is not in organizations.roles, with how many, and exits 1", async () => {
+    const live = await liveProject();
+    const connection = secondConnection(live.database);
+    const insert = (id: string, role: string): void => {
+      const doc = JSON.stringify({ organizationId: "organizations-1", userId: id, role, createdAt: 1, updatedAt: 1 });
+      connection.run(`INSERT INTO "memberships" ("_id", "_creationTime", "doc", "organizationId", "userId") VALUES (?, ?, ?, ?, ?)`, [id, 1, doc, "organizations-1", id]);
+    };
+    insert("m1", "owner");
+    insert("m2", "owner");
+    insert("m3", "member");
+    insert("m4", "Not A Role!");
+    const result = await runWith(live.dir, { env: live.env }, "check");
+    expect(result.code).toBe(1);
+    expect(result.out).toContain(`Organisation roles: fingerprint ${DEFAULT_ROLES_FINGERPRINT}`);
+    expect(result.out).toContain("  PROBLEM: 2 memberships hold the role owner, which is not in organizations.roles, so they have no permissions.");
+    expect(result.out).toContain("  PROBLEM: 1 membership holds a role that is not a role key, which is not in organizations.roles, so it has no permissions.");
+    expect(result.out).not.toContain("Not A Role!");
+    expect(result.out).not.toContain("role member");
+    expect(result.out.endsWith("2 problems found.")).toBe(true);
   });
 
   it("says a missing database file is made by start, and creates nothing", async () => {

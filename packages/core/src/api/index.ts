@@ -10,43 +10,38 @@
 // revokeAllSessions, banUser and deleteUser are flag-first (ARC-0036), and deleteUser asks for no reverification,
 // because server code is trusted. No HTTP route calls these methods (REQ-0022).
 //
+// The organisation methods (ARC-0086) act as the app: they check no organisation role, but the last-manager rule
+// holds in the operation as for anyone (ARC-0082). They need the validated config, passed as createAuthApi's second
+// argument, for the roles, and organizations.enabled set; without either they refuse with a TypeError naming the setting.
+// Invitations are not here yet.
+//
 // The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
 // (REQ-0068). An app passes its two metadata shapes once, as the type arguments of createAuthApi.
 
+import { isValidatedConfig, type AuthConfig } from "../config/validate.js";
+import { organizationPolicy } from "../config/organizations.js";
 import { LIST_USERS_PAGE_LIMIT } from "../storage/flows/admin.js";
+import { ORGANIZATIONS_PAGE_LIMIT } from "../storage/flows/organizations.js";
 import type {
+  AddMemberOutcome,
   BanUserOutcome,
+  DeleteOrganizationOutcome,
   DeleteUserStartOutcome,
   Metadata,
+  RemoveMemberOutcome,
   RevokeAllSessionsOutcome,
   RevokeSessionOutcome,
+  SetMemberRoleOutcome,
   SetMetadataOutcome,
   Storage,
   UnbanUserOutcome,
-  UserDoc,
 } from "../storage/index.js";
+import type { OrganizationPolicy, OrganizationView } from "../storage/operations.js";
+import { toAuthApiUser, type AuthApiUser } from "./user.js";
 
 export { LIST_USERS_PAGE_LIMIT };
-
-/** A user as the server API returns them: both metadata objects, typed by the app. Times are milliseconds since the epoch. */
-export interface AuthApiUser<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
-  readonly id: string;
-  readonly displayName: string;
-  readonly avatarUrl: string | null;
-  readonly createdAt: number;
-  readonly updatedAt: number;
-  readonly bannedAt?: number;
-  readonly deletedAt?: number;
-  readonly revokedAllAt?: number;
-  readonly publicMetadata: PublicMeta;
-  readonly privateMetadata: PrivateMeta;
-  /**
-   * The email of the user's primary account, the earliest linked, or null when it has none. Display data only: no
-   * decision about identity or access reads it, and two users may show the same address (REQ-0095).
-   */
-  readonly email: string | null;
-}
+export { toAuthApiUser, type AuthApiUser } from "./user.js";
 
 /**
  * A user as the React package sees them: the fields GET /me returns (ARC-0022), with publicMetadata typed by the app
@@ -73,6 +68,79 @@ export interface ListUsersOptions {
   readonly limit?: number;
 }
 
+/** An organisation as the server API returns it: both metadata objects. Times are milliseconds since the epoch. */
+export interface AuthApiOrganization {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  /** The user who created it; kept after that user leaves or is deleted. */
+  readonly createdBy: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly publicMetadata: Metadata;
+  readonly privateMetadata: Metadata;
+}
+
+/** One member of an organisation as listMembers returns it, with the user's name and picture. */
+export interface AuthApiMembership {
+  readonly organizationId: string;
+  readonly userId: string;
+  /** A key of organizations.roles when it was written; a role no longer there holds no permissions. */
+  readonly role: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+}
+
+/** createOrganization's input: the profile and the user who becomes its first member, with organizations.creatorRole. */
+export interface CreateOrganizationInput {
+  /** 1 to 64 characters with no control character. */
+  readonly name: string;
+  /** 1 to 40 characters, each a-z, 0-9 or -; unique. */
+  readonly slug: string;
+  /** An https URL of at most 2,048 characters, or null; null when left out. */
+  readonly imageUrl?: string | null;
+  /** An existing user who is neither banned nor deleted. */
+  readonly createdBy: string;
+}
+
+/** updateOrganization's changes: one or more of the profile fields, under createOrganization's rules. */
+export interface UpdateOrganizationInput {
+  readonly name?: string;
+  readonly slug?: string;
+  readonly imageUrl?: string | null;
+}
+
+export type CreateOrganizationResult =
+  | { readonly outcome: "created"; readonly organization: AuthApiOrganization }
+  | { readonly outcome: "slug_taken" }
+  | { readonly outcome: "user_not_found" };
+
+export type UpdateOrganizationResult =
+  | { readonly outcome: "updated"; readonly organization: AuthApiOrganization }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "slug_taken" };
+
+/** One page of organisations. `nextCursor` is null when none follows. */
+export interface AuthOrganizationPage {
+  readonly organizations: readonly AuthApiOrganization[];
+  readonly nextCursor: string | null;
+}
+
+/** One page of an organisation's members, oldest first; `nextCursor` is null when none follows. */
+export type ListMembersResult =
+  | { readonly outcome: "page"; readonly members: readonly AuthApiMembership[]; readonly nextCursor: string | null }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "invalid_cursor" };
+
+/** listOrganizations' options, as listUsers': `limit` from 1 to 100. */
+export interface ListOrganizationsOptions {
+  readonly cursor?: string | null;
+  readonly limit?: number;
+}
+
 export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
   /** The user, or null when no user has that id. */
   getUser(userId: string): Promise<AuthApiUser<PublicMeta, PrivateMeta> | null>;
@@ -95,6 +163,31 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
   setPrivateMetadata(userId: string, metadata: PrivateMeta): Promise<SetMetadataOutcome>;
   /** Starts deleting the user: access ends at once and the rows are removed in batches. No reverification. */
   deleteUser(userId: string): Promise<DeleteUserStartOutcome>;
+  /**
+   * Creates an organisation for any user, whatever organizations.creation says, with createdBy as its first member in
+   * organizations.creatorRole. A slug already taken is `slug_taken`.
+   */
+  createOrganization(input: CreateOrganizationInput): Promise<CreateOrganizationResult>;
+  /** The organisation, or null when none has that id. */
+  getOrganization(organizationId: string): Promise<AuthApiOrganization | null>;
+  /** One page of organisations in creation order. */
+  listOrganizations(options?: ListOrganizationsOptions): Promise<AuthOrganizationPage>;
+  /** Changes the name, slug or image. */
+  updateOrganization(organizationId: string, changes: UpdateOrganizationInput): Promise<UpdateOrganizationResult>;
+  /** Deletes the organisation at once; its memberships and invitations are removed in batches. */
+  deleteOrganization(organizationId: string): Promise<DeleteOrganizationOutcome>;
+  /** Adds an existing user with a role from organizations.roles. */
+  addMember(organizationId: string, userId: string, role: string): Promise<AddMemberOutcome>;
+  /** Changes a member's role; refused as `last_manager` when it would leave no member who can manage members. */
+  setMemberRole(organizationId: string, userId: string, role: string): Promise<SetMemberRoleOutcome>;
+  /** Removes a member; refused as `last_manager` when it would leave no member who can manage members. */
+  removeMember(organizationId: string, userId: string): Promise<RemoveMemberOutcome>;
+  /** One page of the organisation's members, oldest first; `cursor` is the nextCursor of the page before. */
+  listMembers(organizationId: string, options?: { readonly cursor?: string | null }): Promise<ListMembersResult>;
+  /** Replaces the organisation's publicMetadata. */
+  setOrganizationPublicMetadata(organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /** Replaces the organisation's privateMetadata. */
+  setOrganizationPrivateMetadata(organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
 }
 
 /** The storage operations the server API calls; any adapter's Storage has them. */
@@ -109,6 +202,17 @@ export type AuthApiStorage = Pick<
   | "setPublicMetadata"
   | "setPrivateMetadata"
   | "deleteUserStart"
+  | "createOrganization"
+  | "getOrganization"
+  | "listOrganizations"
+  | "updateOrganization"
+  | "deleteOrganization"
+  | "addMember"
+  | "setMemberRole"
+  | "removeMember"
+  | "listMembers"
+  | "setOrganizationPublicMetadata"
+  | "setOrganizationPrivateMetadata"
 >;
 
 const STORAGE_OPERATIONS = Object.freeze([
@@ -121,54 +225,91 @@ const STORAGE_OPERATIONS = Object.freeze([
   "setPublicMetadata",
   "setPrivateMetadata",
   "deleteUserStart",
+  "createOrganization",
+  "getOrganization",
+  "listOrganizations",
+  "updateOrganization",
+  "deleteOrganization",
+  "addMember",
+  "setMemberRole",
+  "removeMember",
+  "listMembers",
+  "setOrganizationPublicMetadata",
+  "setOrganizationPrivateMetadata",
 ] as const satisfies readonly (keyof AuthApiStorage)[]);
+
+const APP = Object.freeze({ kind: "app" } as const);
 
 const LIST_OPTION_KEYS: ReadonlySet<string | symbol> = new Set(["cursor", "limit"]);
 
-/**
- * The user row as the server API returns it: every field by name, the row's own document id as `id`. Also reached
- * through @evo-auth/core/storage, so an adapter that sends a user to another system sends this same view (ARC-0064).
- */
-export function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends Metadata>(row: UserDoc): AuthApiUser<PublicMeta, PrivateMeta> {
-  return {
-    id: row._id,
-    displayName: row.displayName,
-    avatarUrl: row.avatarUrl,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    ...(row.bannedAt === undefined ? {} : { bannedAt: row.bannedAt }),
-    ...(row.deletedAt === undefined ? {} : { deletedAt: row.deletedAt }),
-    ...(row.revokedAllAt === undefined ? {} : { revokedAllAt: row.revokedAllAt }),
-    // The stored objects were written through the typed setters below, so they have the app's shapes.
-    publicMetadata: row.publicMetadata as PublicMeta,
-    privateMetadata: row.privateMetadata as PrivateMeta,
-    email: row.email ?? null,
-  };
-}
-
-/** Reads listUsers' options once into locals: an object holding only cursor and limit, or nothing. */
-function listOptions(options: unknown): { cursor: string | null; limit: number } {
-  if (options === undefined) return { cursor: null, limit: LIST_USERS_PAGE_LIMIT };
+/** Reads a list method's options once into locals: an object holding only cursor and limit, or nothing. */
+function listOptions(options: unknown, caller = "listUsers", defaultLimit = LIST_USERS_PAGE_LIMIT): { cursor: string | null; limit: number } {
+  if (options === undefined) return { cursor: null, limit: defaultLimit };
   if (options === null || typeof options !== "object" || Array.isArray(options)) {
-    throw new TypeError("listUsers: options must be an object holding cursor and limit, or left out");
+    throw new TypeError(`${caller}: options must be an object holding cursor and limit, or left out`);
   }
   for (const key of Reflect.ownKeys(options)) {
-    if (!LIST_OPTION_KEYS.has(key)) throw new TypeError("listUsers: options may hold only cursor and limit");
+    if (!LIST_OPTION_KEYS.has(key)) throw new TypeError(`${caller}: options may hold only cursor and limit`);
   }
   const { cursor, limit } = options as ListUsersOptions;
-  return { cursor: cursor ?? null, limit: limit ?? LIST_USERS_PAGE_LIMIT };
+  return { cursor: cursor ?? null, limit: limit ?? defaultLimit };
+}
+
+/** listMembers' options: an object holding only cursor, or nothing. */
+function memberListCursor(options: unknown): string | null {
+  if (options === undefined) return null;
+  if (options === null || typeof options !== "object" || Array.isArray(options) || Reflect.ownKeys(options).some((key) => key !== "cursor")) {
+    throw new TypeError("listMembers: options must be an object holding only cursor, or left out");
+  }
+  return (options as { readonly cursor?: string | null }).cursor ?? null;
+}
+
+/** createOrganization's input read once: exactly name, slug, createdBy and an optional imageUrl. */
+function createInput(input: unknown): { name: string; slug: string; imageUrl: string | null; createdBy: string } {
+  const rule = "createOrganization: input must be an object holding name, slug, createdBy and optionally imageUrl";
+  if (input === null || typeof input !== "object" || Array.isArray(input)) throw new TypeError(rule);
+  for (const key of Reflect.ownKeys(input)) if (key !== "name" && key !== "slug" && key !== "imageUrl" && key !== "createdBy") throw new TypeError(rule);
+  const { name, slug, imageUrl, createdBy } = input as CreateOrganizationInput;
+  return { name, slug, imageUrl: imageUrl ?? null, createdBy };
+}
+
+/** The organisation view as the server API returns it; the operations give the server API privateMetadata. */
+function toAuthApiOrganization(view: OrganizationView): AuthApiOrganization {
+  return {
+    id: view.id,
+    name: view.name,
+    slug: view.slug,
+    imageUrl: view.imageUrl,
+    createdBy: view.createdBy,
+    createdAt: view.createdAt,
+    updatedAt: view.updatedAt,
+    publicMetadata: view.publicMetadata,
+    privateMetadata: view.privateMetadata ?? {},
+  };
 }
 
 /**
  * Makes the server API over a storage adapter. `storage` must have every operation of AuthApiStorage as a function;
- * anything else is a TypeError naming the missing operation, thrown here at start-up.
+ * anything else is a TypeError naming the missing operation, thrown here at start-up. `config`, the object
+ * validateConfig returned, is needed only by the organisation methods.
  */
 export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata>(
   storage: AuthApiStorage,
+  config?: AuthConfig,
 ): AuthApi<PublicMeta, PrivateMeta> {
   if (storage === null || typeof storage !== "object") throw new TypeError("createAuthApi: storage must be a storage adapter");
   for (const name of STORAGE_OPERATIONS) {
     if (typeof storage[name] !== "function") throw new TypeError(`createAuthApi: storage has no ${name} operation`);
+  }
+  if (config !== undefined && !isValidatedConfig(config)) throw new TypeError("createAuthApi: config must be the object validateConfig returns, or left out");
+
+  let policy: OrganizationPolicy | undefined;
+  /** The organisation policy, made on first use; refused without the config or while organisations are off. */
+  function organizations(caller: string): OrganizationPolicy {
+    if (config === undefined) throw new TypeError(`${caller}: pass the validated config as createAuthApi's second argument to use organisations`);
+    if (!config.organizations.enabled) throw new TypeError(`${caller}: organisations are off; set organizations.enabled to true`);
+    policy ??= organizationPolicy(config);
+    return policy;
   }
 
   return Object.freeze({
@@ -188,5 +329,54 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
     setPublicMetadata: (userId: string, metadata: PublicMeta) => storage.setPublicMetadata(userId, metadata),
     setPrivateMetadata: (userId: string, metadata: PrivateMeta) => storage.setPrivateMetadata(userId, metadata),
     deleteUser: (userId: string) => storage.deleteUserStart(userId),
+    async createOrganization(input: CreateOrganizationInput): Promise<CreateOrganizationResult> {
+      const rules = organizations("createOrganization");
+      const { createdBy, ...profile } = createInput(input);
+      const result = await storage.createOrganization(APP, createdBy, profile, rules);
+      if (result.outcome === "created") return { outcome: "created", organization: toAuthApiOrganization(result.organization) };
+      // An app's creation is never not_allowed or rate_limited: those are the member's rules.
+      if (result.outcome === "slug_taken" || result.outcome === "user_not_found") return result;
+      throw new Error("createOrganization: the operation answered an outcome the server API never gets");
+    },
+    async getOrganization(organizationId: string) {
+      const result = await storage.getOrganization(APP, organizationId, organizations("getOrganization"));
+      return result.outcome === "found" ? toAuthApiOrganization(result.organization) : null;
+    },
+    async listOrganizations(options?: ListOrganizationsOptions) {
+      organizations("listOrganizations");
+      const { cursor, limit } = listOptions(options, "listOrganizations", ORGANIZATIONS_PAGE_LIMIT);
+      const page = await storage.listOrganizations(cursor, limit);
+      return { organizations: page.organizations.map(toAuthApiOrganization), nextCursor: page.nextCursor };
+    },
+    async updateOrganization(organizationId: string, changes: UpdateOrganizationInput): Promise<UpdateOrganizationResult> {
+      const result = await storage.updateOrganization(APP, organizationId, changes, organizations("updateOrganization"));
+      if (result.outcome === "updated") return { outcome: "updated", organization: toAuthApiOrganization(result.organization) };
+      if (result.outcome === "forbidden") throw new Error("updateOrganization: the operation answered an outcome the server API never gets");
+      return result;
+    },
+    deleteOrganization: async (organizationId: string) => storage.deleteOrganization(APP, organizationId, organizations("deleteOrganization")),
+    addMember: async (organizationId: string, userId: string, role: string) => storage.addMember(APP, organizationId, userId, role, organizations("addMember")),
+    setMemberRole: async (organizationId: string, userId: string, role: string) =>
+      storage.setMemberRole(APP, organizationId, userId, role, organizations("setMemberRole")),
+    removeMember: async (organizationId: string, userId: string) => storage.removeMember(APP, organizationId, userId, organizations("removeMember")),
+    async listMembers(organizationId: string, options?: { readonly cursor?: string | null }): Promise<ListMembersResult> {
+      const rules = organizations("listMembers");
+      const result = await storage.listMembers(APP, organizationId, memberListCursor(options), rules);
+      if (result.outcome === "forbidden") throw new Error("listMembers: the operation answered an outcome the server API never gets");
+      if (result.outcome !== "page") return result;
+      return {
+        outcome: "page",
+        members: result.members.map((entry) => ({ organizationId, ...entry })),
+        nextCursor: result.nextCursor,
+      };
+    },
+    setOrganizationPublicMetadata: async (organizationId: string, metadata: Metadata) => {
+      organizations("setOrganizationPublicMetadata");
+      return storage.setOrganizationPublicMetadata(organizationId, metadata);
+    },
+    setOrganizationPrivateMetadata: async (organizationId: string, metadata: Metadata) => {
+      organizations("setOrganizationPrivateMetadata");
+      return storage.setOrganizationPrivateMetadata(organizationId, metadata);
+    },
   });
 }

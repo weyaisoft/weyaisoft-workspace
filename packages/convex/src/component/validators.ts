@@ -13,6 +13,8 @@ import {
   AUTH_EVENT_TYPES,
   REVOKE_REASONS,
   type Hooks,
+  type OrganizationActor,
+  type OrganizationPolicy,
   type StorageSettings,
   type TableFields,
   type TableName,
@@ -46,6 +48,8 @@ export const tableFields = {
     privateMetadata: metadata,
     // The primary account's email, display data only (ARC-0044). Optional, so rows written before it need no backfill.
     email: v.optional(v.string()),
+    // Where a new session starts its active organisation (ARC-0081). Optional, so rows written before it need no backfill.
+    lastActiveOrganizationId: v.optional(v.string()),
   },
   accounts: {
     userId: v.string(),
@@ -76,6 +80,8 @@ export const tableFields = {
     currentNonceHashes: v.array(v.string()),
     previousNonceHash: v.optional(v.string()),
     previousUsedAt: v.optional(v.number()),
+    // The session's active organisation (ARC-0081). Optional, so rows written before it need no backfill.
+    activeOrganizationId: v.optional(v.string()),
   },
   rateLimits: {
     key: v.string(),
@@ -97,6 +103,8 @@ export const tableFields = {
     // need no backfill.
     provider: v.optional(v.string()),
     providerUserId: v.optional(v.string()),
+    // The organisation of an organisation event (ARC-0087). Optional, so rows written before it need no backfill.
+    organizationId: v.optional(v.string()),
     at: v.number(),
     expiresAt: v.number(),
   },
@@ -125,6 +133,33 @@ export const tableFields = {
     name: v.string(),
     createdAt: v.number(),
     lastUsedAt: v.optional(v.number()),
+  },
+  // Organisations, their memberships and invitations (ARC-0081): new tables, so a deployment written before them needs
+  // no backfill.
+  organizations: {
+    name: v.string(),
+    slug: v.string(),
+    imageUrl: v.union(v.string(), v.null()),
+    createdBy: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    publicMetadata: metadata,
+    privateMetadata: metadata,
+  },
+  memberships: {
+    organizationId: v.string(),
+    userId: v.string(),
+    role: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  },
+  invitations: {
+    organizationId: v.string(),
+    role: v.string(),
+    tokenHash: v.string(),
+    invitedBy: v.string(),
+    createdAt: v.number(),
+    expiresAt: v.number(),
   },
 } as const;
 
@@ -216,6 +251,35 @@ export const passkeyRemover = v.union(
   v.object({ userId: v.string(), actorUserId: v.string() }),
 );
 
+/**
+ * The organisation policy each organisation function receives (ARC-0082): each role key with its permissions, the
+ * creator's role, who may create, the admins' ids and the creation bucket. The component reads no config.
+ */
+export const organizationPolicy = v.object({
+  roles: v.record(v.string(), v.array(v.string())),
+  creatorRole: v.string(),
+  creation: v.union(v.literal("anyone"), v.literal("admins")),
+  adminUserIds: v.array(v.string()),
+  createLimit: rateLimitSetting,
+});
+
+/** Who calls an organisation function: a member by the id a route verified, an app admin, or the server API. */
+export const organizationActor = v.union(
+  v.object({ kind: v.literal("member"), userId: v.string() }),
+  v.object({ kind: v.literal("admin"), userId: v.string() }),
+  v.object({ kind: v.literal("app") }),
+);
+
+/** An organisation's profile as creation takes it. */
+export const organizationInput = v.object({ name: v.string(), slug: v.string(), imageUrl: v.union(v.string(), v.null()) });
+
+/** A profile change: one or more of the three fields, which the flow checks. */
+export const organizationChanges = v.object({
+  name: v.optional(v.string()),
+  slug: v.optional(v.string()),
+  imageUrl: v.optional(v.union(v.string(), v.null())),
+});
+
 /** The session named in uat, with its verified candidates, for sign-in to replace. */
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
@@ -244,7 +308,13 @@ export type TablesAgreeWithCore = Assert<
             ? Agrees<FieldsOf<"authEvents">, TableFields["authEvents"]> extends true
               ? Agrees<FieldsOf<"authCodes">, TableFields["authCodes"]> extends true
                 ? Agrees<FieldsOf<"passkeys">, TableFields["passkeys"]> extends true
-                  ? Equal<keyof typeof tableFields, TableName>
+                  ? Agrees<FieldsOf<"organizations">, TableFields["organizations"]> extends true
+                    ? Agrees<FieldsOf<"memberships">, TableFields["memberships"]> extends true
+                      ? Agrees<FieldsOf<"invitations">, TableFields["invitations"]> extends true
+                        ? Equal<keyof typeof tableFields, TableName>
+                        : false
+                      : false
+                    : false
                   : false
                 : false
               : false
@@ -256,3 +326,13 @@ export type TablesAgreeWithCore = Assert<
 >;
 export type SettingsAgreeWithCore = Assert<Agrees<Infer<typeof settings>, StorageSettings>>;
 export type HooksAgreeWithCore = Assert<Equal<keyof Infer<typeof hooks>, keyof Hooks>>;
+// The roles are a record of lists on both sides; readonly differs, so the members are compared by name and the rest by
+// assignment from the validator to core.
+export type PolicyAgreesWithCore = Assert<
+  Equal<keyof Infer<typeof organizationPolicy>, keyof OrganizationPolicy> extends true
+    ? Infer<typeof organizationPolicy> extends OrganizationPolicy
+      ? true
+      : false
+    : false
+>;
+export type ActorAgreesWithCore = Assert<Equal<Infer<typeof organizationActor>["kind"], OrganizationActor["kind"]>>;

@@ -39,9 +39,21 @@ export interface Migration {
 
 /**
  * The steps from each earlier version to SCHEMA_VERSION, in order. Version 2 adds the passkeys table and its indexes
- * (ARC-0076); every other table belongs to version 1.
+ * (ARC-0076); version 3 adds the organizations, memberships and invitations tables and their indexes (ARC-0081). The two
+ * fields version 3 adds to existing tables, sessions.activeOrganizationId and users.lastActiveOrganizationId, are
+ * optional, unindexed and in the JSON, so they need no step. Every other table belongs to version 1.
  */
-export const MIGRATIONS: readonly Migration[] = Object.freeze([Object.freeze({ version: 2, step: newTableStep("passkeys") })]);
+export const MIGRATIONS: readonly Migration[] = Object.freeze([
+  Object.freeze({ version: 2, step: newTableStep("passkeys") }),
+  Object.freeze({ version: 3, step: steps(newTableStep("organizations"), newTableStep("memberships"), newTableStep("invitations")) }),
+]);
+
+/** One step that runs the given steps in order, in the migration's one transaction. */
+function steps(...each: readonly MigrationStep[]): MigrationStep {
+  return (connection) => {
+    for (const step of each) step(connection);
+  };
+}
 
 /** The version a file is brought to and the steps that bring it there. */
 export interface SchemaPlan {

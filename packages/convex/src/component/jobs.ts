@@ -34,3 +34,8 @@ export const sweepAuthCodes = internalMutation({
   args: operationContext,
   handler: (ctx, { settings, hooks }) => flows.sweepAuthCodes(mutationTransaction(ctx, settings, hooks)),
 });
+
+export const organizationCleanupBatch = internalMutation({
+  args: { ...operationContext, organizationId: v.string() },
+  handler: (ctx, { settings, hooks, organizationId }) => flows.organizationCleanupBatch(mutationTransaction(ctx, settings, hooks), organizationId),
+});

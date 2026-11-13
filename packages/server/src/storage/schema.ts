@@ -2,7 +2,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 REQ-0117 ARC-0058 ARC-0060 ARC-0062 IMP-0073 IMP-0074
 // The SQLite schema, generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES (ARC-0060): there is no hand-kept
 // list of tables, columns or indexes. A new file is created at SCHEMA_VERSION; an older one is brought to it by the
-// steps in migrations.ts. Version 2 added the passkeys table (ARC-0076). Each core table is STRICT with
+// steps in migrations.ts. Version 2 added the passkeys table (ARC-0076); version 3 the organizations, memberships and
+// invitations tables (ARC-0081). Each core table is STRICT with
 //   seq INTEGER PRIMARY KEY AUTOINCREMENT   the insertion order, the last tie-break; it never leaves the adapter
 //   _id TEXT UNIQUE, _creationTime INTEGER  the document id and the insertion time in milliseconds
 //   doc TEXT                                the row's fields as JSON
@@ -22,7 +23,7 @@
 import { INDEXES, TABLE_NAMES, UNIQUE_INDEXES, type TableFields, type TableName } from "@evo-auth/core/storage";
 
 /** The schema version this package writes and reads, kept in PRAGMA user_version. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const JOBS_TABLE = "jobs";
 export const LEASE_TABLE = "runner_lease";
@@ -51,6 +52,9 @@ export const INDEXED_COLUMN_TYPES = Object.freeze({
   authEvents: { at: "INTEGER", userId: "TEXT", actorUserId: "TEXT", expiresAt: "INTEGER" },
   authCodes: { codeHash: "TEXT", expiresAt: "INTEGER" },
   passkeys: { userId: "TEXT", credentialIdHash: "TEXT" },
+  organizations: { slug: "TEXT" },
+  memberships: { organizationId: "TEXT", userId: "TEXT" },
+  invitations: { tokenHash: "TEXT", organizationId: "TEXT", expiresAt: "INTEGER" },
 } as const satisfies IndexedColumnTypes);
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;

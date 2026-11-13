@@ -320,7 +320,7 @@ const limits: Limit[] = [
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
   { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
-  // Each of the twelve buckets by name.
+  // Each of the thirteen buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -334,6 +334,7 @@ const limits: Limit[] = [
     "authorize",
     "token",
     "passkey_signin",
+    "organization_create",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
     { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
@@ -437,11 +438,25 @@ describe("TST-0057 configuration validator", () => {
         authorize: { limit: 20, windowSeconds: 600 },
         token: { limit: 20, windowSeconds: 600 },
         passkey_signin: { limit: 20, windowSeconds: 600 },
+        organization_create: { limit: 10, windowSeconds: 600 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
       hub: { enabled: false, allowedClients: [] },
       passkeys: { enabled: false, rpId: "app.example.com" },
+      organizations: {
+        enabled: false,
+        roles: {
+          admin: {
+            label: "Admin",
+            permissions: ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"],
+          },
+          member: { label: "Member", permissions: ["org:memberships:read"] },
+        },
+        creatorRole: "admin",
+        creation: "anyone",
+        invitationUrl: null,
+      },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

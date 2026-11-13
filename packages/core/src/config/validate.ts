@@ -5,12 +5,18 @@
 // is a new, deeply frozen object; the caller's object is not changed.
 import {
   BASE_PATH_PATTERN,
+  DEFAULT_ORGANIZATION_ROLES,
+  MAX_APP_PERMISSION_LENGTH,
+  MAX_ROLE_LABEL_LENGTH,
+  MAX_ROLE_PERMISSIONS,
+  ORGANIZATION_CREATION_MODES,
   PROVIDER_FUNCTIONS,
   PROVIDER_ID_PATTERN,
   PROVIDER_KINDS,
   PROVIDER_MEMBERS,
   SETTINGS,
   isUserIdText,
+  type OrganizationRole,
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
@@ -18,6 +24,7 @@ import { hubWildcardDomain, parseClientEntry } from "../hub/clients.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
+import { ROLE_KEY_PATTERN, SYSTEM_PERMISSIONS } from "../storage/records.js";
 
 /** A provider as the configuration holds it: the public Provider type (ARC-0040), under the name config exports. */
 export type ConfigProvider = Provider;
@@ -51,6 +58,13 @@ export interface AuthConfigInput {
   readonly admins?: { readonly userIds?: readonly string[] };
   readonly hub?: { readonly enabled?: boolean; readonly allowedClients?: readonly string[] };
   readonly passkeys?: { readonly enabled?: boolean; readonly rpId?: string };
+  readonly organizations?: {
+    readonly enabled?: boolean;
+    readonly roles?: { readonly [role: string]: OrganizationRole };
+    readonly creatorRole?: string;
+    readonly creation?: "anyone" | "admins";
+    readonly invitationUrl?: string;
+  };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -76,6 +90,17 @@ export interface AuthConfig {
   readonly hub: { readonly enabled: boolean; readonly allowedClients: readonly string[] };
   /** Passkeys (ARC-0073): off by default; rpId is always set, to publicUrl's host name unless the config gave one. */
   readonly passkeys: { readonly enabled: boolean; readonly rpId: string };
+  /**
+   * Organisations (ARC-0082): off by default. `roles` holds each role key with its label and permissions;
+   * `invitationUrl` is null until it is given, and must be given while organisations are on.
+   */
+  readonly organizations: {
+    readonly enabled: boolean;
+    readonly roles: { readonly [role: string]: OrganizationRole };
+    readonly creatorRole: string;
+    readonly creation: "anyone" | "admins";
+    readonly invitationUrl: string | null;
+  };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -260,6 +285,10 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return parseClientEntry(value) === undefined ? HUB_CLIENT_RULE : undefined;
     case "rpId":
       return isHostName(value) ? undefined : RP_ID_RULE;
+    case "roleKey":
+      return ROLE_KEY_PATTERN.test(value) ? undefined : ROLE_KEY_RULE;
+    case "organizationCreation":
+      return (ORGANIZATION_CREATION_MODES as readonly string[]).includes(value) ? undefined : `must be ${setting.limitsText}`;
     default:
       return undefined;
   }
@@ -286,6 +315,91 @@ const HUB_CLIENT_RULE =
 /** Where a wildcard entry may point, in words that quote no setting's value. */
 const HUB_WILDCARD_RULE =
   "may use a wildcard only over the hub's own parent domain, the host of publicUrl without its first label, and only when publicUrl is https on a host whose parent has two labels or more (for a hub at https://auth.example.com, https://*.example.com); list any other site as an exact origin";
+
+const ROLE_KEY_RULE = "must be a role key: a lower-case letter, then lower-case letters, digits, - and _, at most 32 characters";
+const ROLE_LABEL_RULE = `must be text of 1 to ${MAX_ROLE_LABEL_LENGTH} characters with no control character`;
+const PERMISSIONS_RULE = `must be a list of at most ${MAX_ROLE_PERMISSIONS} different permissions`;
+const PERMISSION_RULE = `must be one of the five system permissions or an app permission feature:action of at most ${MAX_APP_PERMISSION_LENGTH} characters, each part a lower-case letter followed by lower-case letters, digits, - and _, and neither part org`;
+/** An app permission (ARC-0082): feature:action, each part a lower-case letter then lower-case letters, digits, - and _. */
+const APP_PERMISSION = /^([a-z][a-z0-9_-]*):([a-z][a-z0-9_-]*)$/;
+const SYSTEM_PERMISSION_SET: ReadonlySet<string> = new Set(SYSTEM_PERMISSIONS);
+
+/** True for a permission a role may hold: a system permission, or an app permission whose parts are not org. */
+function isPermission(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  if (SYSTEM_PERMISSION_SET.has(value)) return true;
+  if (value.length > MAX_APP_PERMISSION_LENGTH) return false;
+  const parts = APP_PERMISSION.exec(value);
+  return parts !== null && parts[1] !== "org" && parts[2] !== "org";
+}
+
+/** True for a role label: 1 to 64 code points with no control character and no unpaired surrogate. */
+function isRoleLabel(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0) return false;
+  let count = 0;
+  for (const character of value) {
+    count += 1;
+    const point = character.codePointAt(0) as number;
+    if (count > MAX_ROLE_LABEL_LENGTH || point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+  }
+  return true;
+}
+
+/** A fresh, unfrozen copy of the roles, built with defineProperty so no key reaches a prototype setter. */
+function copyRoles(roles: { readonly [role: string]: OrganizationRole }): Record<string, OrganizationRole> {
+  const copy: Record<string, OrganizationRole> = {};
+  for (const key of Object.keys(roles)) {
+    const role = roles[key] as OrganizationRole;
+    Object.defineProperty(copy, key, { value: { label: role.label, permissions: [...role.permissions] }, enumerable: true, writable: true, configurable: true });
+  }
+  return copy;
+}
+
+/**
+ * organizations.roles (ARC-0082): a plain object of at least one role, each key a role key and each value a plain
+ * object of exactly label and permissions, its own data properties. Returns a new object holding new role objects, or
+ * INVALID with every problem named by the role's key, which the grammar keeps to safe characters.
+ */
+function checkRoles(setting: SettingDefinition, value: unknown, issues: ConfigIssue[]): unknown {
+  const record = readProvider(value);
+  if (record === undefined) {
+    issues.push({ setting: setting.name, problem: "must be a plain object mapping role keys to { label, permissions }" });
+    return INVALID;
+  }
+  const before = issues.length;
+  const keys = Object.keys(record);
+  if (keys.length === 0) issues.push({ setting: setting.name, problem: "must hold at least one role" });
+  const roles: Record<string, OrganizationRole> = {};
+  for (const key of keys) {
+    if (!ROLE_KEY_PATTERN.test(key)) {
+      issues.push({ setting: `${setting.name}.${displayKey(key)}`, problem: ROLE_KEY_RULE });
+      continue;
+    }
+    const at = `${setting.name}.${key}`;
+    const role = readProvider(record[key]);
+    if (role === undefined) {
+      issues.push({ setting: at, problem: "must be a plain object holding label and permissions as data properties" });
+      continue;
+    }
+    for (const member of Object.keys(role)) {
+      if (member !== "label" && member !== "permissions") issues.push({ setting: `${at}.${displayKey(member)}`, problem: "is not a member of a role" });
+    }
+    const label = role["label"];
+    if (!isRoleLabel(label)) issues.push({ setting: `${at}.label`, problem: ROLE_LABEL_RULE });
+    const permissions = copyList(role["permissions"]);
+    if (permissions === undefined || permissions.length > MAX_ROLE_PERMISSIONS || new Set(permissions).size !== permissions.length) {
+      issues.push({ setting: `${at}.permissions`, problem: PERMISSIONS_RULE });
+    } else {
+      permissions.forEach((permission, index) => {
+        if (!isPermission(permission)) issues.push({ setting: `${at}.permissions[${index}]`, problem: PERMISSION_RULE });
+      });
+    }
+    if (isRoleLabel(label) && permissions !== undefined) {
+      Object.defineProperty(roles, key, { value: { label, permissions: permissions as string[] }, enumerable: true, writable: true, configurable: true });
+    }
+  }
+  return issues.length === before ? roles : INVALID;
+}
 
 /** What checkLeaf returns for a value it refused. */
 const INVALID: unique symbol = Symbol("invalid");
@@ -423,6 +537,8 @@ function checkLeaf(setting: SettingDefinition, value: unknown, issues: ConfigIss
     }
     case "Provider[]":
       return checkProviders(value, issues);
+    case "Record<string, Role>":
+      return checkRoles(setting, value, issues);
   }
 }
 
@@ -431,8 +547,11 @@ function walk(input: Record<string, unknown>, prefix: string, given: Map<string,
   for (const key of Object.keys(input)) {
     const path = prefix === "" ? key : `${prefix}.${key}`;
     const value = input[key];
-    if (LEAVES.has(path)) {
-      if (value !== undefined) given.set(path, value);
+    const leaf = LEAVES.get(path);
+    if (leaf !== undefined) {
+      // A setting whose default is no value holds null until it is given, so a validated config checked again reads
+      // its null as not given.
+      if (value !== undefined && !(value === null && leaf.derivedDefault === "none")) given.set(path, value);
     } else if (GROUPS.has(path)) {
       if (value === undefined) continue;
       if (isPlainObject(value)) walk(value, path, given, issues);
@@ -508,6 +627,8 @@ export function checkConfig(input: unknown): ConfigCheck {
     else if (given.has(setting.name)) continue;
     else if (setting.default !== undefined) resolved.set(setting.name, setting.default);
     else if (setting.derivedDefault === "emptyList") resolved.set(setting.name, []);
+    else if (setting.derivedDefault === "defaultRoles") resolved.set(setting.name, copyRoles(DEFAULT_ORGANIZATION_ROLES));
+    else if (setting.derivedDefault === "none") resolved.set(setting.name, null);
     else if (setting.derivedDefault === "publicUrlHostname" && publicUrl !== undefined) resolved.set(setting.name, publicUrl.hostname);
     else if (setting.derivedDefault !== undefined && publicUrl !== undefined) {
       resolved.set(
@@ -550,7 +671,7 @@ export function checkConfig(input: unknown): ConfigCheck {
   }
   const redirectOrigins = resolved.get("allowedRedirectOrigins");
   if (Array.isArray(redirectOrigins)) {
-    for (const name of ["afterSignInUrl", "afterSignOutUrl", "signInUrl"]) {
+    for (const name of ["afterSignInUrl", "afterSignOutUrl", "signInUrl", "organizations.invitationUrl"]) {
       const target = resolved.get(name);
       if (typeof target === "string" && !target.startsWith("/")) {
         if (!redirectOrigins.includes(new URL(target).origin)) {
@@ -598,6 +719,22 @@ export function checkConfig(input: unknown): ConfigCheck {
     if (rpId !== host && !parent) {
       issues.push({ setting: "passkeys.rpId", problem: "must equal the host name of publicUrl or be a parent domain of it with at least two labels" });
     }
+  }
+
+  // Organisations (ARC-0082): the creator's role must be one of the roles, and invitation links need a page to open,
+  // whichever of the two is given.
+  const roles = resolved.get("organizations.roles");
+  const creatorRole = resolved.get("organizations.creatorRole");
+  if (isPlainObject(roles) && typeof creatorRole === "string") {
+    if (!Object.prototype.hasOwnProperty.call(roles, creatorRole)) {
+      issues.push({ setting: "organizations.creatorRole", problem: "must be a key of organizations.roles" });
+    } else if (!(roles[creatorRole] as OrganizationRole).permissions.includes("org:memberships:manage")) {
+      // Every organisation keeps a member who can manage its members, from the moment it is created.
+      issues.push({ setting: "organizations.creatorRole", problem: "must name a role that holds org:memberships:manage" });
+    }
+  }
+  if (resolved.get("organizations.enabled") === true && resolved.get("organizations.invitationUrl") === null) {
+    issues.push({ setting: "organizations.invitationUrl", problem: "is required while organizations.enabled is true" });
   }
 
   if (issues.length > 0) return { ok: false, issues };

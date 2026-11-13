@@ -373,9 +373,34 @@ class Harness {
       renamePasskey: (userId, passkeyId, name) => m("mutations.renamePasskey")({ userId, passkeyId, name }),
       removePasskey: (remover, passkeyId) => m("mutations.removePasskey")({ remover: { ...remover }, passkeyId }),
       reverifyWithPasskey: (sessionId, assertion) => m("mutations.reverifyWithPasskey")({ sessionId, assertion: { ...assertion } }),
+      createOrganization: (actor, createdBy, input, policy) =>
+        m("mutations.createOrganization")({ actor: plain(actor), createdBy, input: plain(input), policy: plain(policy) }),
+      getOrganization: (actor, organizationId, policy) => q("getOrganization")({ actor: plain(actor), organizationId, policy: plain(policy) }),
+      listOrganizations: (cursor, limit) => q("listOrganizations")({ cursor, limit }),
+      updateOrganization: (actor, organizationId, changes, policy) =>
+        m("mutations.updateOrganization")({ actor: plain(actor), organizationId, changes: plain(changes), policy: plain(policy) }),
+      deleteOrganization: (actor, organizationId, policy) => m("mutations.deleteOrganization")({ actor: plain(actor), organizationId, policy: plain(policy) }),
+      addMember: (actor, organizationId, userId, role, policy) =>
+        m("mutations.addMember")({ actor: plain(actor), organizationId, userId, role, policy: plain(policy) }),
+      setMemberRole: (actor, organizationId, userId, role, policy) =>
+        m("mutations.setMemberRole")({ actor: plain(actor), organizationId, userId, role, policy: plain(policy) }),
+      removeMember: (actor, organizationId, userId, policy) => m("mutations.removeMember")({ actor: plain(actor), organizationId, userId, policy: plain(policy) }),
+      leaveOrganization: (userId, organizationId, policy) => m("mutations.leaveOrganization")({ userId, organizationId, policy: plain(policy) }),
+      listMembers: (actor, organizationId, cursor, policy) => q("listMembers")({ actor: plain(actor), organizationId, cursor, policy: plain(policy) }),
+      listMyOrganizations: (userId, policy) => q("listMyOrganizations")({ userId, policy: plain(policy) }),
+      getMembership: (organizationId, userId, policy) => q("getMembership")({ organizationId, userId, policy: plain(policy) }),
+      setOrganizationPublicMetadata: (organizationId, metadata) => m("mutations.setOrganizationPublicMetadata")({ organizationId, metadata }),
+      setOrganizationPrivateMetadata: (organizationId, metadata) => m("mutations.setOrganizationPrivateMetadata")({ organizationId, metadata }),
+      adminListOrganizations: (cursor) => q("adminListOrganizations")({ cursor }),
+      organizationCleanupBatch: (organizationId) => m("jobs.organizationCleanupBatch")({ organizationId }),
     };
     return adapter;
   }
+}
+
+/** A JSON copy of an argument, so a frozen or readonly value reaches convex-test as plain data. */
+function plain<T>(value: T): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
 }
 
 /** A fresh component deployment as a storage contract adapter. */

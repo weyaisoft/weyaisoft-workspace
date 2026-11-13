@@ -32,6 +32,8 @@ import {
   type Doc,
   type Hooks,
   type OperationName,
+  type OrganizationActor,
+  type OrganizationPolicy,
   type SignInProfile,
   type Storage,
   type StorageSettings,
@@ -321,6 +323,27 @@ function sessionRow(userId: string, purgeAt: number, now: number) {
   };
 }
 
+function organizationRow(slug: string, now: number) {
+  return {
+    name: "Contract Organisation",
+    slug,
+    imageUrl: null,
+    createdBy: "users:1",
+    createdAt: now,
+    updatedAt: now,
+    publicMetadata: {},
+    privateMetadata: {},
+  };
+}
+
+function membershipRow(organizationId: string, userId: string, now: number, role = "admin") {
+  return { organizationId, userId, role, createdAt: now, updatedAt: now };
+}
+
+function invitationRow(organizationId: string, tokenHash: string, now: number) {
+  return { organizationId, role: "member", tokenHash, invitedBy: "users:1", createdAt: now, expiresAt: now + 1 };
+}
+
 /**
  * Runs the contract against the adapters `createAdapter` makes, a fresh one for each case. Returns which cases are
  * registered and which are pending.
@@ -381,6 +404,9 @@ export function runStorageContract(
         authEvents: await tx.insert("authEvents", { type: "redirect_fallback", at: now, expiresAt: now + 1 }),
         authCodes: await tx.insert("authCodes", codeRow("i".repeat(43), now + 1)),
         passkeys: await tx.insert("passkeys", passkeyRow("users:1", "k".repeat(43), now)),
+        organizations: await tx.insert("organizations", organizationRow("id-rule", now)),
+        memberships: await tx.insert("memberships", membershipRow("organizations:1", "users:1", now)),
+        invitations: await tx.insert("invitations", invitationRow("organizations:1", "t".repeat(43), now)),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -1288,6 +1314,373 @@ export function runStorageContract(
       same((await adapter.deleteUserStart(a.userId)).outcome, "started", "the deletion");
       same((await adapter.cleanupBatch(a.userId)).outcome, "done", "the cleanup");
       same((await rows(adapter, "passkeys")).map((row) => row._id), [kept.id], "the passkeys after the cleanup");
+    });
+
+    // Organisations (ARC-0081, ARC-0082, ARC-0086, ARC-0087, TST-0129): the three tables on every adapter, and the
+    // flows with their permission checks and the last-manager rule.
+    const ORG_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "createOrganization", "getMembership"];
+    const APP: OrganizationActor = { kind: "app" };
+    const memberOf = (signed: SignedIn): OrganizationActor => ({ kind: "member", userId: signed.userId });
+    const adminOf = (signed: SignedIn): OrganizationActor => ({ kind: "admin", userId: signed.userId });
+
+    /** The default roles, a viewer who may read nothing and a moderator who may manage members only. */
+    function orgPolicy(overrides: Partial<OrganizationPolicy> = {}): OrganizationPolicy {
+      return {
+        roles: {
+          admin: ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"],
+          member: ["org:memberships:read"],
+          viewer: [],
+          moderator: ["org:memberships:manage"],
+        },
+        creatorRole: "admin",
+        creation: "anyone",
+        adminUserIds: [],
+        createLimit: { limit: 10, windowSeconds: 600 },
+        ...overrides,
+      };
+    }
+
+    let slugs = 0;
+    /** Creates an organisation through the server API for `owner`, who becomes its admin, and returns its id. */
+    async function organizationFor(adapter: StorageContractAdapter, owner: SignedIn, policy: OrganizationPolicy = orgPolicy()): Promise<string> {
+      slugs += 1;
+      const created = await adapter.createOrganization(APP, owner.userId, { name: "Acme", slug: `acme-${slugs}`, imageUrl: null }, policy);
+      check(created.outcome === "created", `createOrganization: expected created, got ${created.outcome}`);
+      return created.organization.id;
+    }
+
+    async function joined(adapter: StorageContractAdapter, organizationId: string, role: string): Promise<SignedIn> {
+      const signed = await signIn(adapter);
+      same(await adapter.addMember(APP, organizationId, signed.userId, role, orgPolicy()), { outcome: "added" }, `adding a ${role}`);
+      return signed;
+    }
+
+    always("keeps the unique indexes of an organisation's slug, a membership and an invitation's token hash", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact((tx) => tx.insert("organizations", organizationRow("taken", now)));
+      await refused(adapter.transact((tx) => tx.insert("organizations", organizationRow("taken", now))), "a second organisation with the same slug");
+      await adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:1", now)));
+      await refused(adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:1", now, "member"))), "a second membership of one user");
+      await adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:2", now)));
+      await adapter.transact((tx) => tx.insert("invitations", invitationRow("organizations:9", "t".repeat(43), now)));
+      await refused(adapter.transact((tx) => tx.insert("invitations", invitationRow("organizations:8", "t".repeat(43), now))), "a second invitation with the same hash");
+      same(
+        [(await rows(adapter, "organizations")).length, (await rows(adapter, "memberships")).length, (await rows(adapter, "invitations")).length],
+        [1, 2, 1],
+        "the rows after the refused inserts",
+      );
+      const byUser = await adapter.transact((tx) => tx.query("memberships", "by_userId", { eq: ["users:2"] }));
+      same(byUser.map((row) => row.userId), ["users:2"], "a membership read through by_userId");
+      const bySlug = await adapter.transact((tx) => tx.query("organizations", "by_slug", { eq: ["taken"] }));
+      same(bySlug.length, 1, "an organisation read through by_slug");
+    });
+
+    contractCase("createOrganization makes the creator a member in creatorRole, records organization_created, and answers a taken slug plainly", ORG_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const created = await adapter.createOrganization(memberOf(owner), owner.userId, { name: "Acme", slug: "acme", imageUrl: "https://img.example.com/a.png" }, orgPolicy());
+      check(created.outcome === "created", `createOrganization: expected created, got ${created.outcome}`);
+      same([created.organization.slug, created.organization.createdBy, "privateMetadata" in created.organization], ["acme", owner.userId, false], "the organisation a member sees");
+      const membership = await adapter.getMembership(created.organization.id, owner.userId, orgPolicy());
+      same([membership?.role, membership?.permissions.includes("org:memberships:manage")], ["admin", true], "the creator's membership");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "organization_created");
+      same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[owner.userId, created.organization.id, undefined]], "the creation event");
+      const snapshot = await everything(adapter);
+      same(await adapter.createOrganization(APP, owner.userId, { name: "Other", slug: "acme", imageUrl: null }, orgPolicy()), { outcome: "slug_taken" }, "a taken slug");
+      same(await everything(adapter), snapshot, "the tables after the refusal");
+    });
+
+    contractCase("createOrganization refuses a banned or deleted creator, and a member naming someone else is a fault", [...ORG_FLOWS, "banUser", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const banned = await signIn(adapter);
+      const deleted = await signIn(adapter);
+      await adapter.banUser(banned.userId);
+      await adapter.deleteUserStart(deleted.userId);
+      for (const who of [banned, deleted]) {
+        same(await adapter.createOrganization(APP, who.userId, { name: "Acme", slug: "acme", imageUrl: null }, orgPolicy()), { outcome: "user_not_found" }, "an ended creator");
+      }
+      const other = await signIn(adapter);
+      await refused(adapter.createOrganization(memberOf(other), banned.userId, { name: "Acme", slug: "acme", imageUrl: null }, orgPolicy()), "a member creating for another user");
+      same((await rows(adapter, "organizations")).length, 0, "organisations after the refusals");
+    });
+
+    contractCase("creation 'admins' lets only listed admins create through the member's path, and the server API create for anyone", ORG_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const admin = await signIn(adapter);
+      const user = await signIn(adapter);
+      const policy = orgPolicy({ creation: "admins", adminUserIds: [admin.userId] });
+      same(await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "a", imageUrl: null }, policy), { outcome: "not_allowed" }, "a member who is not an admin");
+      same((await adapter.createOrganization(memberOf(admin), admin.userId, { name: "B", slug: "b", imageUrl: null }, policy)).outcome, "created", "an admin");
+      same((await adapter.createOrganization(APP, user.userId, { name: "C", slug: "c", imageUrl: null }, policy)).outcome, "created", "the server API for a user");
+    });
+
+    contractCase("the organization_create bucket counts a member's creations, not the server API's", [...ORG_FLOWS, "hitRateLimit"], async () => {
+      const adapter = createAdapter({});
+      const user = await signIn(adapter);
+      const policy = orgPolicy({ createLimit: { limit: 2, windowSeconds: 600 } });
+      for (const slug of ["a", "b"]) same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug, imageUrl: null }, policy)).outcome, "created", `creation ${slug}`);
+      same(await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "a", imageUrl: null }, policy), { outcome: "rate_limited", retryAfterSeconds: 600 }, "a third creation, its slug taken as well");
+      same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "c", imageUrl: null }, policy)).outcome, "rate_limited", "a third creation");
+      same((await adapter.createOrganization(APP, user.userId, { name: "A", slug: "d", imageUrl: null }, policy)).outcome, "created", "the server API past the limit");
+      adapter.clock.advance(600_000);
+      same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "e", imageUrl: null }, policy)).outcome, "created", "a creation in the next window");
+    });
+
+    contractCase("a member acts only with a role that holds the permission; someone outside the organisation learns nothing", [...ORG_FLOWS, "addMember", "getOrganization", "listMembers", "updateOrganization", "deleteOrganization", "setMemberRole", "removeMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const viewer = await joined(adapter, id, "viewer");
+      const member = await joined(adapter, id, "member");
+      const outsider = await signIn(adapter);
+      const policy = orgPolicy();
+      const snapshot = await everything(adapter);
+      same(await adapter.addMember(memberOf(member), id, outsider.userId, "member", policy), { outcome: "forbidden" }, "adding without org:memberships:manage");
+      same(await adapter.setMemberRole(memberOf(member), id, viewer.userId, "admin", policy), { outcome: "forbidden" }, "changing a role without it");
+      same(await adapter.removeMember(memberOf(member), id, viewer.userId, policy), { outcome: "forbidden" }, "removing someone without it");
+      same(await adapter.updateOrganization(memberOf(member), id, { name: "Mine" }, policy), { outcome: "forbidden" }, "renaming without org:profile:manage");
+      same(await adapter.deleteOrganization(memberOf(member), id, policy), { outcome: "forbidden" }, "deleting without org:profile:delete");
+      same(await adapter.listMembers(memberOf(viewer), id, null, policy), { outcome: "forbidden" }, "listing without org:memberships:read");
+      same((await adapter.listMembers(memberOf(member), id, null, policy)).outcome, "page", "listing with it");
+      same((await adapter.getOrganization(memberOf(viewer), id, policy)).outcome, "found", "any member reads the organisation");
+      for (const [what, call] of [
+        ["reading", adapter.getOrganization(memberOf(outsider), id, policy)],
+        ["listing", adapter.listMembers(memberOf(outsider), id, null, policy)],
+        ["adding", adapter.addMember(memberOf(outsider), id, outsider.userId, "admin", policy)],
+        ["deleting", adapter.deleteOrganization(memberOf(outsider), id, policy)],
+      ] as const) {
+        same(await call, { outcome: "not_found" }, `an outsider ${what}`);
+      }
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+    });
+
+    contractCase("a role that is not in the policy holds no permission, and a banned member can do nothing", [...ORG_FLOWS, "addMember", "listMembers", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const member = await joined(adapter, id, "member");
+      const withoutMember = orgPolicy({ roles: { admin: ["org:memberships:manage"] } });
+      same(await adapter.listMembers(memberOf(member), id, null, withoutMember), { outcome: "forbidden" }, "listing with a role the policy no longer has");
+      same((await adapter.getMembership(id, member.userId, withoutMember))?.permissions, [], "that membership's permissions");
+      await adapter.banUser(owner.userId);
+      same(await adapter.addMember(memberOf(owner), id, member.userId, "admin", orgPolicy()), { outcome: "not_found" }, "a banned manager adding");
+      same(await adapter.getMembership(id, owner.userId, orgPolicy()), null, "a banned user's membership");
+    });
+
+    contractCase("addMember adds an existing user with a role and records member_added; it refuses an unknown role, a missing user and a member", [...ORG_FLOWS, "addMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const user = await signIn(adapter);
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "owner", orgPolicy()), { outcome: "unknown_role" }, "a role not in the policy");
+      same(await adapter.addMember(memberOf(owner), id, "users:missing", "member", orgPolicy()), { outcome: "user_not_found" }, "a user who does not exist");
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "member", orgPolicy()), { outcome: "added" }, "the addition");
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "admin", orgPolicy()), { outcome: "already_member" }, "adding them again");
+      same((await adapter.getMembership(id, user.userId, orgPolicy()))?.role, "member", "the member's role");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "member_added");
+      same(events.map((row) => [row.userId, row.organizationId]), [[user.userId, id]], "the event");
+    });
+
+    contractCase("the last-manager rule refuses demoting, removing and leaving by the last manager, for a member, an admin and the server API", [...ORG_FLOWS, "addMember", "setMemberRole", "removeMember", "leaveOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const appAdmin = await signIn(adapter);
+      const policy = orgPolicy({ adminUserIds: [appAdmin.userId] });
+      const snapshot = await everything(adapter);
+      for (const actor of [memberOf(owner), adminOf(appAdmin), APP]) {
+        same(await adapter.setMemberRole(actor, id, owner.userId, "member", policy), { outcome: "last_manager" }, `demoting the last manager (${actor.kind})`);
+        same(await adapter.removeMember(actor, id, owner.userId, policy), { outcome: "last_manager" }, `removing the last manager (${actor.kind})`);
+      }
+      same(await adapter.leaveOrganization(owner.userId, id, policy), { outcome: "last_manager" }, "the last manager leaving");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      const moderator = await joined(adapter, id, "moderator");
+      same(await adapter.setMemberRole(memberOf(owner), id, owner.userId, "member", policy), { outcome: "updated" }, "demoting once another member can manage members");
+      same(await adapter.removeMember(memberOf(moderator), id, moderator.userId, policy), { outcome: "last_manager" }, "the moderator, now the last manager, removing themselves");
+      same(await adapter.setMemberRole(adminOf(appAdmin), id, owner.userId, "admin", policy), { outcome: "updated" }, "an app admin repairing the organisation");
+      same(await adapter.leaveOrganization(moderator.userId, id, policy), { outcome: "left" }, "the moderator leaving");
+      same(await adapter.getMembership(id, moderator.userId, policy), null, "the moderator's membership after leaving");
+      const changes = (await rows(adapter, "authEvents")).filter((row) => row.type === "member_role_changed" || row.type === "member_removed");
+      same(
+        changes.map((row) => [row.type, row.userId, row.actorUserId]),
+        [
+          ["member_role_changed", owner.userId, undefined],
+          ["member_role_changed", owner.userId, appAdmin.userId],
+          ["member_removed", moderator.userId, undefined],
+        ],
+        "the events, the app admin as actor on its own",
+      );
+    });
+
+    contractCase("a member grants no role beyond their own, and changes or removes no member above it; app admins and the server API are exempt", [...ORG_FLOWS, "addMember", "setMemberRole", "removeMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const appAdmin = await signIn(adapter);
+      const policy = orgPolicy({
+        adminUserIds: [appAdmin.userId],
+        roles: { ...orgPolicy().roles, manager: ["org:memberships:read", "org:memberships:manage"] },
+      });
+      const id = await organizationFor(adapter, owner, policy);
+      const add = async (role: string): Promise<SignedIn> => {
+        const signed = await signIn(adapter);
+        same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+        return signed;
+      };
+      const manager = await add("manager");
+      const member = await add("member");
+      const viewer = await add("viewer");
+      const outsider = await signIn(adapter);
+      const by = memberOf(manager);
+
+      const snapshot = await everything(adapter);
+      same(await adapter.setMemberRole(by, id, manager.userId, "admin", policy), { outcome: "forbidden" }, "a manager promoting themselves to admin");
+      same(await adapter.addMember(by, id, outsider.userId, "admin", policy), { outcome: "forbidden" }, "a manager adding someone as admin");
+      same(await adapter.setMemberRole(by, id, member.userId, "admin", policy), { outcome: "forbidden" }, "a manager giving a member a role above their own");
+      same(await adapter.setMemberRole(by, id, owner.userId, "member", policy), { outcome: "forbidden" }, "a manager demoting an admin");
+      same(await adapter.setMemberRole(by, id, owner.userId, "admin", policy), { outcome: "forbidden" }, "a manager setting an admin's role again");
+      same(await adapter.removeMember(by, id, owner.userId, policy), { outcome: "forbidden" }, "a manager removing an admin");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      same(await adapter.addMember(by, id, outsider.userId, "member", policy), { outcome: "added" }, "a manager adding a member");
+      same(await adapter.setMemberRole(by, id, member.userId, "manager", policy), { outcome: "updated" }, "a manager giving their own role");
+      same(await adapter.setMemberRole(by, id, member.userId, "viewer", policy), { outcome: "updated" }, "a manager demoting another manager");
+      same(await adapter.removeMember(by, id, viewer.userId, policy), { outcome: "removed" }, "a manager removing a viewer");
+      same(await adapter.setMemberRole(by, id, owner.userId, "manager", policy), { outcome: "forbidden" }, "still no change to an admin");
+
+      same(await adapter.setMemberRole(adminOf(appAdmin), id, manager.userId, "admin", policy), { outcome: "updated" }, "an app admin promoting the manager");
+      same(await adapter.setMemberRole(APP, id, member.userId, "admin", policy), { outcome: "updated" }, "the server API promoting a member");
+      same(await adapter.removeMember(memberOf(outsider), id, outsider.userId, policy), { outcome: "removed" }, "a member leaving needs no rank");
+    });
+
+    contractCase("a manager whose user was deleted does not count toward the last-manager rule", [...ORG_FLOWS, "addMember", "setMemberRole", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const second = await joined(adapter, id, "admin");
+      await adapter.deleteUserStart(second.userId);
+      same(await adapter.setMemberRole(APP, id, owner.userId, "member", orgPolicy()), { outcome: "last_manager" }, "demoting beside a deleted manager");
+    });
+
+    contractCase("updateOrganization changes the profile with org:profile:manage and refuses a slug another organisation holds", [...ORG_FLOWS, "updateOrganization", "getOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const otherId = await organizationFor(adapter, owner);
+      const other = await adapter.getOrganization(APP, otherId, orgPolicy());
+      check(other.outcome === "found", "the other organisation");
+      same(await adapter.updateOrganization(memberOf(owner), id, { slug: other.organization.slug }, orgPolicy()), { outcome: "slug_taken" }, "a taken slug");
+      adapter.clock.advance(1_000);
+      const updated = await adapter.updateOrganization(memberOf(owner), id, { name: "Renamed", slug: "renamed", imageUrl: "https://img.example.com/r.png" }, orgPolicy());
+      check(updated.outcome === "updated", `updateOrganization: expected updated, got ${updated.outcome}`);
+      same([updated.organization.name, updated.organization.slug, updated.organization.imageUrl], ["Renamed", "renamed", "https://img.example.com/r.png"], "the new profile");
+      check(updated.organization.updatedAt > updated.organization.createdAt, "updatedAt moves with a change");
+    });
+
+    contractCase("the server API sets the metadata and sees privateMetadata; a member sees publicMetadata only", [...ORG_FLOWS, "getOrganization", "setOrganizationPublicMetadata", "setOrganizationPrivateMetadata"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      same(await adapter.setOrganizationPublicMetadata(id, { plan: "pro" }), { outcome: "updated" }, "setting publicMetadata");
+      same(await adapter.setOrganizationPrivateMetadata(id, { stripe: "cus_1" }), { outcome: "updated" }, "setting privateMetadata");
+      same(await adapter.setOrganizationPublicMetadata("organizations:missing", {}), { outcome: "not_found" }, "a missing organisation");
+      const asApp = await adapter.getOrganization(APP, id, orgPolicy());
+      const asMember = await adapter.getOrganization(memberOf(owner), id, orgPolicy());
+      check(asApp.outcome === "found" && asMember.outcome === "found", "both reads find it");
+      same([asApp.organization.publicMetadata, asApp.organization.privateMetadata], [{ plan: "pro" }, { stripe: "cus_1" }], "the server API's view");
+      same([asMember.organization.publicMetadata, "privateMetadata" in asMember.organization], [{ plan: "pro" }, false], "the member's view");
+    });
+
+    contractCase("deleteOrganization needs org:profile:delete, removes the row at once and the memberships and invitations in batches of 1,000", [...ORG_FLOWS, "deleteOrganization", "organizationCleanupBatch", "getOrganization", "listMyOrganizations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const keptId = await organizationFor(adapter, owner);
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_000; i += 1) await tx.insert("memberships", membershipRow(id, `users:extra-${i}`, now, "member"));
+        await tx.insert("invitations", invitationRow(id, "i".repeat(43), now));
+        await tx.insert("invitations", invitationRow(keptId, "j".repeat(43), now));
+      });
+      same(await adapter.deleteOrganization(memberOf(owner), id, orgPolicy()), { outcome: "deleted" }, "the deletion");
+      same(await adapter.getOrganization(APP, id, orgPolicy()), { outcome: "not_found" }, "the organisation after the deletion");
+      const mine = await adapter.listMyOrganizations(owner.userId, orgPolicy());
+      same(mine.outcome === "found" ? mine.organizations.map((entry) => entry.organization.id) : null, [keptId], "the creator's organisations before the cleanup ran");
+      same(await adapter.getMembership(id, owner.userId, orgPolicy()), null, "a membership of the deleted organisation");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "organization_deleted");
+      same(events.map((row) => [row.userId, row.organizationId]), [[owner.userId, id]], "the deletion event");
+      const batch = async () => {
+        const result = await adapter.organizationCleanupBatch(id);
+        return [result.outcome, result.deleted];
+      };
+      same(await batch(), ["more", 1_000], "the first batch");
+      same(await batch(), ["done", 2], "the second batch");
+      same((await rows(adapter, "memberships")).map((row) => row.organizationId), [keptId], "the memberships left");
+      same((await rows(adapter, "invitations")).map((row) => row.organizationId), [keptId], "the invitations left");
+      await refused(adapter.organizationCleanupBatch(keptId), "a cleanup of an organisation that still exists");
+    });
+
+    contractCase("deleting a user removes their memberships in the cleanup, whatever the last-manager rule", [...ORG_FLOWS, "deleteUserStart", "cleanupBatch"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const other = await signIn(adapter);
+      const keptId = await organizationFor(adapter, other);
+      same((await adapter.deleteUserStart(owner.userId)).outcome, "started", "the deletion");
+      same((await adapter.cleanupBatch(owner.userId)).outcome, "done", "the cleanup");
+      same((await rows(adapter, "memberships")).map((row) => [row.organizationId, row.userId]), [[keptId, other.userId]], "the memberships left");
+      same((await rows(adapter, "organizations")).map((row) => row._id), [id, keptId], "the organisations, kept");
+    });
+
+    contractCase("listMembers pages through an organisation's members with their names, and listMyOrganizations gives each role's permissions", [...ORG_FLOWS, "addMember", "listMembers", "listMyOrganizations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const now = adapter.clock.now();
+      const users = await adapter.transact(async (tx) => {
+        const ids: string[] = [];
+        for (let i = 0; i < 100; i += 1) {
+          const userId = await tx.insert("users", { displayName: `User ${i}`, avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+          await tx.insert("memberships", membershipRow(id, userId, now, "member"));
+          ids.push(userId);
+        }
+        return ids;
+      });
+      const first = await adapter.listMembers(APP, id, null, orgPolicy());
+      check(first.outcome === "page", `listMembers: expected page, got ${first.outcome}`);
+      same([first.members.length, first.members[0]?.userId, first.members[0]?.role, first.members[0]?.displayName], [100, owner.userId, "admin", "Contract User"], "the first page");
+      check(first.nextCursor !== null, "a cursor while members remain");
+      const second = await adapter.listMembers(APP, id, first.nextCursor, orgPolicy());
+      same(second.outcome === "page" ? [second.members.map((entry) => entry.userId), second.nextCursor] : null, [[users[99]], null], "the second page");
+      same(await adapter.listMembers(APP, id, "members.bm90LWEtcm93", orgPolicy()), { outcome: "invalid_cursor" }, "a cursor no page gave");
+      const mine = await adapter.listMyOrganizations(owner.userId, orgPolicy());
+      same(
+        mine.outcome === "found" ? [mine.organizations.length, mine.organizations[0]?.role, mine.organizations[0]?.permissions.length, mine.truncated] : null,
+        [1, "admin", 5, false],
+        "the owner's organisations",
+      );
+      same(await adapter.listMyOrganizations("users:missing", orgPolicy()), { outcome: "not_found" }, "a missing user");
+    });
+
+    contractCase("listOrganizations and adminListOrganizations page in creation order, and a page goes on after its last organisation is deleted", [...ORG_FLOWS, "listOrganizations", "adminListOrganizations", "deleteOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const ids: string[] = [];
+      for (let i = 0; i < 101; i += 1) {
+        adapter.clock.advance(1);
+        ids.push(await organizationFor(adapter, owner));
+      }
+      const first = await adapter.listOrganizations(null, 100);
+      same([first.organizations.length, first.organizations[0]?.id, "privateMetadata" in (first.organizations[0] ?? {})], [100, ids[0], true], "the server API's first page");
+      check(first.nextCursor !== null, "a cursor while organisations remain");
+      const admin = await adapter.adminListOrganizations(null);
+      check(admin.outcome === "page", "the admin's first page");
+      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "name", "slug"]], "the admin's entries");
+      same(await adapter.deleteOrganization(APP, ids[99] as string, orgPolicy()), { outcome: "deleted" }, "deleting the page's last organisation");
+      same((await adapter.listOrganizations(first.nextCursor, 100)).organizations.map((entry) => entry.id), [ids[100]], "the page after it");
+      same(await adapter.adminListOrganizations("organizations.x"), { outcome: "invalid_cursor" }, "a cursor no page gave");
+      await refused(adapter.listOrganizations("organizations.x", 10), "the server API's list with a cursor no page gave");
     });
 
     contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {

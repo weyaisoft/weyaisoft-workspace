@@ -10,6 +10,7 @@ import * as admin from "./admin.js";
 import * as audit from "./audit.js";
 import * as hub from "./hub.js";
 import * as link from "./link.js";
+import * as organizations from "./organizations.js";
 import * as passkey from "./passkey.js";
 import * as purge from "./purge.js";
 import * as ratelimit from "./ratelimit.js";
@@ -46,6 +47,24 @@ export const FLOW_FAMILIES = Object.freeze({
   link: Object.freeze(["linkAccount", "unlinkAccount"] as const),
   hub: Object.freeze(["issueAuthCode", "redeemAuthCode", "sweepAuthCodes"] as const),
   passkey: Object.freeze(["listPasskeys", "getPasskeyByCredentialHash", "addPasskey", "passkeySignIn", "renamePasskey", "removePasskey"] as const),
+  organizations: Object.freeze([
+    "createOrganization",
+    "getOrganization",
+    "listOrganizations",
+    "updateOrganization",
+    "deleteOrganization",
+    "addMember",
+    "setMemberRole",
+    "removeMember",
+    "leaveOrganization",
+    "listMembers",
+    "listMyOrganizations",
+    "getMembership",
+    "setOrganizationPublicMetadata",
+    "setOrganizationPrivateMetadata",
+    "adminListOrganizations",
+    "organizationCleanupBatch",
+  ] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -96,6 +115,22 @@ export const flows: Operations = Object.freeze({
   passkeySignIn: passkey.passkeySignIn,
   renamePasskey: passkey.renamePasskey,
   removePasskey: passkey.removePasskey,
+  createOrganization: organizations.createOrganization,
+  getOrganization: organizations.getOrganization,
+  listOrganizations: organizations.listOrganizations,
+  updateOrganization: organizations.updateOrganization,
+  deleteOrganization: organizations.deleteOrganization,
+  addMember: organizations.addMember,
+  setMemberRole: organizations.setMemberRole,
+  removeMember: organizations.removeMember,
+  leaveOrganization: organizations.leaveOrganization,
+  listMembers: organizations.listMembers,
+  listMyOrganizations: organizations.listMyOrganizations,
+  getMembership: organizations.getMembership,
+  setOrganizationPublicMetadata: organizations.setOrganizationPublicMetadata,
+  setOrganizationPrivateMetadata: organizations.setOrganizationPrivateMetadata,
+  adminListOrganizations: organizations.adminListOrganizations,
+  organizationCleanupBatch: organizations.organizationCleanupBatch,
 });
 
 /** True when the operation's flow function is no longer a stub. */

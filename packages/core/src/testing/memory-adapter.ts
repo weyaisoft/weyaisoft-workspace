@@ -399,6 +399,8 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
               return flow.sweepSessions(tx);
             case "sweepAuthCodes":
               return flow.sweepAuthCodes(tx);
+            case "organizationCleanupBatch":
+              return flow.organizationCleanupBatch(tx, next.job.organizationId);
           }
         });
         return next;

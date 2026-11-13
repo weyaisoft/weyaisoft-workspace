@@ -13,7 +13,7 @@
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
-// with a TypeError naming it. cleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes are the component's
+// with a TypeError naming it. cleanupBatch, organizationCleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes are the component's
 // internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
 // operation.
 //
@@ -25,7 +25,7 @@ import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/st
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
-import { serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
+import { plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
@@ -162,6 +162,12 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       }),
     reverifyWithPasskey: (sessionId, assertion) =>
       binding.mutate("reverifyWithPasskey", mutations.reverifyWithPasskey, { sessionId, assertion: plainAssertion(assertion) }),
+    leaveOrganization: (userId, organizationId, policy) =>
+      binding.mutate("leaveOrganization", mutations.leaveOrganization, { userId, organizationId, policy: plainPolicy(policy) }),
+    listMyOrganizations: (userId, policy) => binding.query(queries.listMyOrganizations, { userId, policy: plainPolicy(policy) }),
+    getMembership: (organizationId, userId, policy) => binding.query(queries.getMembership, { organizationId, userId, policy: plainPolicy(policy) }),
+    adminListOrganizations: (cursor) => binding.query(queries.adminListOrganizations, { cursor }),
+    organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),

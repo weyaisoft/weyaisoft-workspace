@@ -7,7 +7,7 @@
 // providerCredentialNames(id) makes each provider's names.
 
 /** How the validator checks a setting. `type` is what the reference shows. */
-export type SettingType = "string" | "boolean" | "integer" | "string[]" | "Provider[]";
+export type SettingType = "string" | "boolean" | "integer" | "string[]" | "Provider[]" | "Record<string, Role>";
 
 export type SettingFormat =
   | "publicUrl"
@@ -18,7 +18,9 @@ export type SettingFormat =
   | "origin"
   | "userId"
   | "hubClient"
-  | "rpId";
+  | "rpId"
+  | "roleKey"
+  | "organizationCreation";
 
 /**
  * basePath, and therefore the path of publicUrl: one or more segments of unreserved URL characters (RFC 3986), no
@@ -27,8 +29,11 @@ export type SettingFormat =
  */
 export const BASE_PATH_PATTERN = /^(\/[A-Za-z0-9._~-]+)+$/;
 
-/** A default computed from the validated publicUrl, or a fresh empty list. */
-export type DerivedDefault = "publicUrlOrigin" | "publicUrlOriginList" | "publicUrlHostname" | "emptyList";
+/**
+ * A default computed from the validated publicUrl, a fresh empty list, a fresh copy of DEFAULT_ORGANIZATION_ROLES, or
+ * null for a setting with no value until it is given.
+ */
+export type DerivedDefault = "publicUrlOrigin" | "publicUrlOriginList" | "publicUrlHostname" | "emptyList" | "defaultRoles" | "none";
 
 /**
  * The longest user id, in characters: the storage contract's id rule (ARC-0005), so an admins.userIds entry is an id an
@@ -70,7 +75,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The twelve rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078). Each name is the setting
+ * The thirteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -153,11 +158,45 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     windowSeconds: 600,
     doc: "Passkey sign-in completions (`POST {basePath}/passkeys/signin/verify`) per client address, each one counted before the passkey is checked, so a run of guesses from one address is stopped; only while `passkeys.enabled` is true.",
   }),
+  Object.freeze({
+    bucket: "organization_create",
+    limit: 10,
+    windowSeconds: 600,
+    doc: "Organisations a signed-in user creates, per user, counted once a creation succeeds. The server API's creations are not counted.",
+  }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
 export type RateLimitBucket = (typeof RATE_LIMIT_BUCKETS)[number]["bucket"];
 
 const DAY = 86_400;
+
+/** A role as organizations.roles holds it (ARC-0082): a label for people and the permissions it grants. */
+export interface OrganizationRole {
+  readonly label: string;
+  readonly permissions: readonly string[];
+}
+
+/** The most permissions one role holds. */
+export const MAX_ROLE_PERMISSIONS = 32;
+/** The longest app permission, in characters. */
+export const MAX_APP_PERMISSION_LENGTH = 48;
+/** The longest role label, in characters (code points). */
+export const MAX_ROLE_LABEL_LENGTH = 64;
+
+/**
+ * The default organizations.roles (ARC-0082): admin holds the five system permissions, member may read the
+ * memberships. A fresh copy is made for each validated config.
+ */
+export const DEFAULT_ORGANIZATION_ROLES: { readonly [role: string]: OrganizationRole } = Object.freeze({
+  admin: Object.freeze({
+    label: "Admin",
+    permissions: Object.freeze(["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"]),
+  }),
+  member: Object.freeze({ label: "Member", permissions: Object.freeze(["org:memberships:read"]) }),
+});
+
+/** organizations.creation's values. */
+export const ORGANIZATION_CREATION_MODES = Object.freeze(["anyone", "admins"] as const);
 
 /**
  * The format of every redirectTarget setting in words: the redirect module's rule (checkRedirectTarget, ARC-0033)
@@ -435,6 +474,61 @@ const SETTING_LIST: readonly SettingDefinition[] = [
       "a lower-case host name that equals the host name of publicUrl or is a parent domain of it (a suffix after a dot) with at least two labels; a parent domain only when the host of publicUrl is a name, not an IP address; at most 253 characters",
     doc: "The relying party id passkeys are bound to. The browser lets a passkey be used only on this host name and the ones under it, so set it to a parent domain, such as `example.com` for a `publicUrl` at `https://auth.example.com/auth`, only when passkeys made here must also work on its other subdomains. Changing it later makes every passkey already added unusable. Checked at start-up whenever it is set, and used only when `passkeys.enabled` is true.",
     sources: ["ARC-0073", "REQ-0128"],
+  },
+  {
+    name: "organizations.enabled",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs organizations.invitationUrl",
+    doc: "Organisations: groups of the app's users, each member with a role from `organizations.roles`. Off by default, and with it off nothing changes. Every organisation keeps at least one member whose role holds `org:memberships:manage`, so a change of role, a removal or a leaving that would leave none is refused, whoever asks.",
+    sources: ["ARC-0082", "REQ-0137"],
+  },
+  {
+    name: "organizations.roles",
+    type: "Record<string, Role>",
+    required: false,
+    derivedDefault: "defaultRoles",
+    defaultText:
+      "{ admin: { label: \"Admin\", permissions: the five system permissions }, member: { label: \"Member\", permissions: [\"org:memberships:read\"] } }",
+    limitsText:
+      "an object mapping each role key (a lower-case letter, then lower-case letters, digits, - and _, at most 32 characters) to { label, permissions }: a label of 1 to 64 characters with no control character, and a list of at most 32 different permissions, each one of the five system permissions (org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage, org:invitations:manage) or an app permission feature:action in lower-case letters, digits, - and _, each part starting with a letter, neither part org, at most 48 characters; at least one role",
+    doc: "The roles a member of an organisation can have and what each may do. Core checks the five system permissions; an app checks its own `feature:action` permissions. Roles live here, not in the database, so a change takes effect at the next deploy: a membership whose role is no longer listed holds no permissions until it is given another, and `evo-auth-server check` reports such memberships. It also prints a fingerprint of the roles, so two configs can be compared by it.",
+    sources: ["ARC-0082", "REQ-0139"],
+  },
+  {
+    name: "organizations.creatorRole",
+    type: "string",
+    format: "roleKey",
+    required: false,
+    default: "admin",
+    defaultText: "admin",
+    limitsText: "a key of organizations.roles whose role holds org:memberships:manage",
+    doc: "The role the user who creates an organisation is given. It must hold `org:memberships:manage`, so every organisation starts with a member who can manage its members.",
+    sources: ["ARC-0082", "REQ-0138"],
+  },
+  {
+    name: "organizations.creation",
+    type: "string",
+    format: "organizationCreation",
+    required: false,
+    default: "anyone",
+    defaultText: "anyone",
+    limitsText: "anyone or admins",
+    doc: "Who may create an organisation: `anyone` signed in, or `admins`, the users in `admins.userIds`. The server API may create one for any user either way. Creations are counted per user in the `organization_create` rate-limit bucket.",
+    sources: ["ARC-0082", "REQ-0138"],
+  },
+  {
+    name: "organizations.invitationUrl",
+    type: "string",
+    format: "redirectTarget",
+    required: false,
+    derivedDefault: "none",
+    defaultText: "none (required while organizations.enabled is true)",
+    limitsText: REDIRECT_TARGET_LIMITS,
+    doc: "The page of the app where a person opens an invitation link to join an organisation: an invitation's link is this address with the invitation token added. Required while `organizations.enabled` is true.",
+    sources: ["ARC-0082", "REQ-0143"],
   },
   {
     name: "providers",

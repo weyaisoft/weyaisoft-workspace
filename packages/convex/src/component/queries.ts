@@ -10,6 +10,7 @@ import { v } from "convex/values";
 import { flows } from "@evo-auth/core/storage";
 import { query } from "./_generated/server.js";
 import { queryTransaction } from "./transaction.js";
+import { organizationActor, organizationPolicy } from "./validators.js";
 
 export const getUser = query({
   args: { userId: v.string() },
@@ -71,4 +72,36 @@ export const getPasskeyByCredentialHash = query({
 export const checkSession = query({
   args: { sessionId: v.string() },
   handler: (ctx, { sessionId }) => flows.checkSession(queryTransaction(ctx), sessionId),
+});
+
+// Organisations (ARC-0086, ARC-0087). A read a member asks for checks the member's role from storage in the flow; only
+// the server API's reads carry privateMetadata.
+export const getOrganization = query({
+  args: { actor: organizationActor, organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { actor, organizationId, policy }) => flows.getOrganization(queryTransaction(ctx), actor, organizationId, policy),
+});
+
+export const listOrganizations = query({
+  args: { cursor: v.union(v.string(), v.null()), limit: v.number() },
+  handler: (ctx, { cursor, limit }) => flows.listOrganizations(queryTransaction(ctx), cursor, limit),
+});
+
+export const listMembers = query({
+  args: { actor: organizationActor, organizationId: v.string(), cursor: v.union(v.string(), v.null()), policy: organizationPolicy },
+  handler: (ctx, { actor, organizationId, cursor, policy }) => flows.listMembers(queryTransaction(ctx), actor, organizationId, cursor, policy),
+});
+
+export const listMyOrganizations = query({
+  args: { userId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { userId, policy }) => flows.listMyOrganizations(queryTransaction(ctx), userId, policy),
+});
+
+export const getMembership = query({
+  args: { organizationId: v.string(), userId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { organizationId, userId, policy }) => flows.getMembership(queryTransaction(ctx), organizationId, userId, policy),
+});
+
+export const adminListOrganizations = query({
+  args: { cursor: v.union(v.string(), v.null()) },
+  handler: (ctx, { cursor }) => flows.adminListOrganizations(queryTransaction(ctx), cursor),
 });

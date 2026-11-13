@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0019 ARC-0011 ARC-0012 IMP-0012
 // What route code calls to use the rate limiter (ARC-0011): the storage key of a bucket, the two per-address helpers,
-// the hash of a provider account and the hash of a hub client and address. The bucket names are the twelve of the configuration definition and the limits
+// the hash of a provider account and the hash of a hub client and address. The bucket names are the thirteen of the configuration definition and the limits
 // and windows come from the validated config's rateLimits, never from a table of their own. The helpers take the
 // storage adapter the routes hold (the `Storage` of @evo-auth/core/storage); the storage flows hash nothing, so the
 // subject of a key arrives here already hashed or as plain text the caller has (the client-address HMAC, a session
@@ -14,7 +14,7 @@ import type { HitRateLimitOutcome, Storage } from "../storage/index.js";
 /** The slice of the adapter the helpers use. */
 export type RateLimitStorage = Pick<Storage, "hitRateLimit">;
 
-/** The `rateLimits` of the validated config: limit and windowSeconds of each of the twelve buckets. */
+/** The `rateLimits` of the validated config: limit and windowSeconds of each of the thirteen buckets. */
 export type RateLimitSettings = AuthConfig["rateLimits"];
 
 /** The buckets whose subject is the client-address HMAC. */
@@ -29,7 +29,7 @@ const BUCKET_NAMES: ReadonlySet<string> = new Set(RATE_LIMIT_BUCKETS.map((defini
 const ADDRESS_BUCKET_NAMES: ReadonlySet<string> = new Set(ADDRESS_BUCKETS);
 
 function requireBucket(name: unknown, caller: string): asserts name is RateLimitBucket {
-  if (typeof name !== "string" || !BUCKET_NAMES.has(name)) throw new TypeError(`${caller}: bucket must be one of the twelve rate-limit bucket names`);
+  if (typeof name !== "string" || !BUCKET_NAMES.has(name)) throw new TypeError(`${caller}: bucket must be one of the thirteen rate-limit bucket names`);
 }
 
 function requireSubject(subject: unknown, caller: string, what: string): asserts subject is string {
@@ -57,7 +57,7 @@ function settingOf(rateLimits: RateLimitSettings, bucket: RateLimitBucket, calle
 }
 
 /**
- * The storage key of a bucket's row: `<bucket>:<subject>`. The bucket is checked against the twelve names; the subject
+ * The storage key of a bucket's row: `<bucket>:<subject>`. The bucket is checked against the thirteen names; the subject
  * is a non-empty string the caller already has (the client-address HMAC, the session id, the hash from
  * accountSubject, or `all`). A wrong argument is a TypeError that names the argument and never its value.
  */
