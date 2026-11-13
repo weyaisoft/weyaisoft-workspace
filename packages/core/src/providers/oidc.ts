@@ -4,17 +4,27 @@
 // endpoints are explicit and nothing is discovered when it is made or when it runs; evo-auth check compares them with
 // the issuer's discovery document. The authorize request is the oauth2() one plus the nonce core sealed in the sign-in
 // cookie, and a reverification adds prompt=login and max_age=0 (REQ-0097). The client authenticates at the token
-// endpoint by HTTP Basic only (client_secret_basic), and the token response must carry an id_token, which fetchProfile
-// checks with verifyIdToken (ARC-0041) before anything of it is read. The account id is always the id_token's sub;
-// with a user-info endpoint configured, its sub must equal the id_token's and its fields take priority. Every request
-// follows the shared rule of request.ts, every failure is the one oauth_failed carrying nothing an endpoint said, and
-// nothing is logged or kept between calls.
+// endpoint by HTTP Basic (client_secret_basic, tokenAuth "basic"), and the token response must carry an id_token,
+// which fetchProfile checks with verifyIdToken (ARC-0041) before anything of it is read. The account id is always the
+// id_token's sub; with a user-info endpoint configured, its sub must equal the id_token's and its fields take
+// priority. Every request follows the shared rule of request.ts, every failure is the one oauth_failed carrying
+// nothing an endpoint said, and nothing is logged or kept between calls.
+//
+// evoHub() (ARC-0054, REQ-0107) is the one preset over oidc(): the shared sign-in server's fixed endpoints under its
+// publicUrl, and a token exchange as a public client (tokenAuth "none": client_id in the body, no secret and no
+// Authorization header). oidc() refuses tokenAuth "none" from its options, so app code cannot ask for it. The builder
+// that can make it is private to this module and evoHub() is its only caller with "none", so an exchange without a
+// secret exists only inside a provider evoHub() made, bound to the hub's own token endpoint by its closure. Copying or
+// spreading that provider copies its functions, and with them only that same exchange to that same endpoint. Which
+// providers evoHub() made is kept in a module-private WeakMap keyed by their fetchProfile, so the credentials
+// exemption (isEvoHubProvider) is decided by function identity, which no option, id or copied property can forge.
 
 import { verifyIdToken } from "./id-token.js";
-import { basicAuthorization, optionChecks, readClaim } from "./options.js";
+import { type OptionChecks, basicAuthorization, optionChecks, readClaim } from "./options.js";
 import {
   USER_AGENT,
   bearerAccessToken,
+  checkEndpoint,
   isRecord,
   oauthFailed,
   optionalText,
@@ -68,7 +78,15 @@ export interface OidcOptions {
   /** Sent space-joined as scope; must include openid. openid, profile and email by default. */
   readonly scopes?: readonly string[];
   readonly profile?: OidcProfileMapping;
+  /**
+   * How the client authenticates at the token endpoint. "basic", the default and the only value accepted here, is
+   * client_secret_basic. "none", an exchange without a client secret, is refused: only the evoHub() preset makes it.
+   */
+  readonly tokenAuth?: OidcTokenAuth;
 }
+
+/** "basic": client_secret_basic. "none": a public client with no secret, which only evoHub() makes. */
+export type OidcTokenAuth = "basic" | "none";
 
 /** The issuer and endpoints an oidc() provider was made with, by option name, as evo-auth check compares them. */
 export interface OidcSettings {
@@ -77,9 +95,22 @@ export interface OidcSettings {
   readonly tokenEndpoint: string;
   readonly jwksUri: string;
   readonly userinfoEndpoint: string | null;
+  /** How the provider authenticates at the token endpoint: "none" only for a provider evoHub() made. */
+  readonly tokenAuth: OidcTokenAuth;
 }
 
-const OPTIONS = ["id", "label", "issuer", "authorizationEndpoint", "tokenEndpoint", "jwksUri", "userinfoEndpoint", "scopes", "profile"] as const;
+const OPTIONS = [
+  "id",
+  "label",
+  "issuer",
+  "authorizationEndpoint",
+  "tokenEndpoint",
+  "jwksUri",
+  "userinfoEndpoint",
+  "scopes",
+  "profile",
+  "tokenAuth",
+] as const;
 const PROFILE_FIELDS = ["login", "name", "avatarUrl", "email", "emailVerified"] as const;
 const TEXT_FIELDS = ["login", "name", "avatarUrl"] as const;
 const DEFAULT_SCOPES: readonly string[] = Object.freeze(["openid", "profile", "email"]);
@@ -141,6 +172,18 @@ function readContext(context: unknown): FetchProfileContext {
 /** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oidc(options: OidcOptions): OidcProvider {
   const given = checks.readPlain("options", options, OPTIONS);
+  // "none" is refused whatever else the options say: an exchange without a client secret is evoHub()'s alone.
+  if (given["tokenAuth"] !== undefined && given["tokenAuth"] !== "basic") {
+    throw checks.fault("tokenAuth", "must be basic; a token exchange without a client secret is made only by evoHub()");
+  }
+  return buildOidc(checks, given, "basic");
+}
+
+/**
+ * The provider for options already read into `given`, authenticating at the token endpoint by `tokenAuth`. Private
+ * to this module: oidc() passes "basic" only, and evoHub() is the one caller that passes "none".
+ */
+function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAuth: OidcTokenAuth): OidcProvider {
   const id = checks.id(given["id"]);
   const label = checks.label(given["label"]);
   const issuer = checks.endpoint("issuer", given["issuer"]);
@@ -182,24 +225,29 @@ export function oidc(options: OidcOptions): OidcProvider {
     const args = requireObject("exchangeCode: input", input);
     const credentials = requireObject("exchangeCode: credentials", args["credentials"]);
     const clientId = requireText("exchangeCode: credentials.clientId", credentials["clientId"]);
-    const clientSecret = requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]);
+    // A public client never reads a secret, so none can be sent, whatever the credentials hold.
+    const clientSecret = tokenAuth === "basic" ? requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]) : null;
     const redirectUri = requireText("exchangeCode: redirectUri", args["redirectUri"]);
     const codeVerifier = requireText("exchangeCode: codeVerifier", args["codeVerifier"]);
     // The code comes from the callback's query string, which anyone can send: a missing or empty one is a refused
     // sign-in, not a caller bug, and no request is made for it.
     const code = args["code"];
     if (typeof code !== "string" || code === "") return oauthFailed();
-    const body = await requestJsonObject(tokenEndpoint, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": USER_AGENT,
-        // client_secret_basic, the one method oidc() uses: the secret goes in this header and nowhere else.
-        Authorization: basicAuthorization(clientId, clientSecret),
-      },
-      body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: codeVerifier }),
-    });
+    const form = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: codeVerifier });
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": USER_AGENT,
+    };
+    if (clientSecret !== null) {
+      // client_secret_basic, the one method oidc() accepts: the secret goes in this header and nowhere else.
+      headers["Authorization"] = basicAuthorization(clientId, clientSecret);
+    } else {
+      // A public client (RFC 6749 section 2.3.1; OpenID Connect Core section 9, "none"): client_id in the body, no
+      // Authorization header and no secret. PKCE S256 and the id_token checks bind the code to this attempt.
+      form.set("client_id", clientId);
+    }
+    const body = await requestJsonObject(tokenEndpoint, { method: "POST", headers, body: form });
     const accessToken = bearerAccessToken(body);
     const idToken = body === undefined ? undefined : optionalText(body["id_token"]);
     if (accessToken === undefined || idToken === undefined) return oauthFailed();
@@ -254,7 +302,7 @@ export function oidc(options: OidcOptions): OidcProvider {
     return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
   };
 
-  SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint }));
+  SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint, tokenAuth }));
   Object.defineProperty(fetchProfile, OIDC_MARK, { value: true });
 
   return Object.freeze({
@@ -270,4 +318,99 @@ export function oidc(options: OidcOptions): OidcProvider {
         : [issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint],
     ),
   });
+}
+
+/** The options of evoHub(). */
+export interface EvoHubOptions {
+  /** The shared sign-in server's publicUrl: its origin followed by its basePath, such as https://auth.example.com/auth. */
+  readonly url: string;
+  /** A lower-case letter, then 1 to 31 lower-case letters or digits; evo by default. Names the callback path. */
+  readonly id?: string;
+  /** The text on the sign-in button, Evo by default, so the button reads "Sign in with Evo". */
+  readonly label?: string;
+}
+
+/** The provider id evoHub() uses unless given one. */
+export const EVO_HUB_DEFAULT_ID = "evo";
+/** The label evoHub() uses unless given one. */
+export const EVO_HUB_DEFAULT_LABEL = "Evo";
+/** The hub's fixed endpoint paths under its publicUrl (ARC-0054). */
+export const EVO_HUB_PATHS = Object.freeze({ authorize: "/oidc/authorize", token: "/oidc/token", jwks: "/.well-known/jwks.json" });
+
+const HUB_OPTIONS = ["url", "id", "label"] as const;
+const hubChecks = optionChecks("evoHub");
+
+/**
+ * Why text is not a hub's publicUrl, or undefined when it is one: an absolute https URL, or http on a loopback host,
+ * with no user name, password, query, fragment or whitespace; a path (the hub's basePath) other than "/" and with no
+ * trailing slash; written as a URL parser writes it back (lower-case scheme and host, no default port, no dot
+ * segment). The reason never holds the text. evoHub() and evo-auth init --hub both use it.
+ */
+export function hubUrlProblem(text: unknown): string | undefined {
+  const endpoint = checkEndpoint(text);
+  if (!endpoint.ok) return "must be an absolute https URL, or http on a loopback host, with no user name, password, query or fragment";
+  const { url } = endpoint;
+  if (url.pathname === "/" || url.pathname.endsWith("/")) {
+    return "must be the hub's publicUrl: its origin followed by its basePath (such as /auth), with no trailing slash";
+  }
+  if (text !== url.origin + url.pathname) {
+    return "must be written in its normal form: lower-case scheme and host, no default port, no dot segments, the origin followed by the path";
+  }
+  return undefined;
+}
+
+/** What one evoHub() call made, keyed by its provider's fetchProfile: the id and the other two functions. */
+interface HubRecord {
+  readonly id: string;
+  readonly authorizationUrl: unknown;
+  readonly exchangeCode: unknown;
+}
+
+const HUB_PROVIDERS = new WeakMap<object, HubRecord>();
+
+/**
+ * Whether the provider is one evoHub() of this copy made (ARC-0054): kind oidc, and its id and its three functions
+ * those of one evoHub() call, which validateConfig keeps by reference. A provider an app wrote, an oidc() provider
+ * given the hub's endpoints or the id evo, and a provider holding only some of the preset's functions are not. The
+ * test is function identity against a module-private map, so nothing an app can set, spread or copy makes it true for
+ * a provider other than one whose exchange goes, without a secret, to the hub's own token endpoint.
+ */
+export function isEvoHubProvider(provider: unknown): boolean {
+  if (!isRecord(provider) || provider["kind"] !== "oidc") return false;
+  const fetchProfile = provider["fetchProfile"];
+  if (typeof fetchProfile !== "function") return false;
+  const made = HUB_PROVIDERS.get(fetchProfile);
+  return (
+    made !== undefined &&
+    provider["id"] === made.id &&
+    provider["authorizationUrl"] === made.authorizationUrl &&
+    provider["exchangeCode"] === made.exchangeCode
+  );
+}
+
+/**
+ * The provider for the shared sign-in server (ARC-0054, REQ-0107): oidc() over the hub's issuer, its publicUrl, with
+ * the endpoints at fixed paths under it, no user-info endpoint, the scopes openid, profile and email, PKCE S256 and
+ * the nonce always, every id_token check of oidc(), and a token exchange without a client secret. The client id is
+ * this app's own origin, which the handler gives it from publicUrl; no EVO_AUTH_* variable is read for it. Nothing is
+ * fetched when it is made. Throws a TypeError naming the first bad option, never its value.
+ */
+export function evoHub(options: EvoHubOptions): OidcProvider {
+  const given = hubChecks.readPlain("options", options, HUB_OPTIONS);
+  const problem = hubUrlProblem(given["url"]);
+  if (problem !== undefined) throw hubChecks.fault("url", problem);
+  const url = given["url"] as string;
+  const settings = Object.create(null) as Record<string, unknown>;
+  settings["id"] = given["id"] ?? EVO_HUB_DEFAULT_ID;
+  settings["label"] = given["label"] ?? EVO_HUB_DEFAULT_LABEL;
+  settings["issuer"] = url;
+  settings["authorizationEndpoint"] = url + EVO_HUB_PATHS.authorize;
+  settings["tokenEndpoint"] = url + EVO_HUB_PATHS.token;
+  settings["jwksUri"] = url + EVO_HUB_PATHS.jwks;
+  const provider = buildOidc(hubChecks, settings, "none");
+  HUB_PROVIDERS.set(
+    provider.fetchProfile,
+    Object.freeze({ id: provider.id, authorizationUrl: provider.authorizationUrl, exchangeCode: provider.exchangeCode }),
+  );
+  return provider;
 }

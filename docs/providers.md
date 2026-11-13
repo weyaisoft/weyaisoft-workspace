@@ -1,7 +1,7 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0094 ARC-0040 ARC-0043 IMP-0057 -->
 # Sign-in providers
 
-A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). `evoHub()` makes one for the shared sign-in server, an EVO_AUTH deployment that several of your apps sign in through: see [evoHub()](#evohub-the-shared-sign-in-server). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
 
 ## oauth2()
 
@@ -89,8 +89,9 @@ As with `oauth2()`, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECR
 | `userinfoEndpoint` | no | When set, the profile is read from it as well, and its fields win over the id_token's. |
 | `scopes` | no | A list of scope names, sent joined by spaces. It must include `openid`. Default: `openid`, `profile` and `email`. |
 | `profile` | no | Where `login`, `name`, `avatarUrl`, `email` and `emailVerified` are read, as claim paths. Defaults: `preferred_username`, `name`, `picture`, `email` and `email_verified`. |
+| `tokenAuth` | no | `"basic"`, the default and the only value `oidc()` takes: the client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`). |
 
-`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, a `profile` entry for `providerUserId`, which is always `sub`, and `emailVerified: true` in place of a claim path. The client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`); `oidc()` has no other way, so a service must accept that one.
+`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, a `profile` entry for `providerUserId`, which is always `sub`, and `emailVerified: true` in place of a claim path. `oidc()` has no other way to authenticate than `client_secret_basic`, so a service must accept that one. It refuses `tokenAuth: "none"`, a token exchange without a client secret: only [`evoHub()`](#evohub-the-shared-sign-in-server) makes a provider that exchanges that way, and only with the shared sign-in server.
 
 The authorize request is the one `oauth2()` sends, plus a `nonce`: 32 random bytes EVO_AUTH makes for each sign-in and seals in the sign-in cookie beside the state. The token answer must carry an `id_token`, and EVO_AUTH checks it before it reads anything in it: the algorithm (`RS256` or `ES256` only), the signature against the service's JWKS (fetched at every sign-in, never kept), the issuer, the audience, the times and the nonce. [The security model](security-model.md#openid-connect-id_tokens) lists every check. Any failure ends the sign-in with `oauth_failed`, no session and nothing the token or the service said. When `userinfoEndpoint` is set, its `sub` must equal the id_token's. The email and its verified flag are read from the same answer: the user-info answer when it has an email, the id_token otherwise. As with `oauth2()`, the email is display data only and never finds or links a user.
 
@@ -98,7 +99,51 @@ When a user confirms who they are before a sensitive action, `oidc()` sends `pro
 
 ### What evo-auth check compares
 
-For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. See [the command line](command-line.md#evo-auth-check).
+For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
+
+## evoHub(): the shared sign-in server
+
+`evoHub()` points an app at the shared sign-in server: an EVO_AUTH deployment, run once for all your apps, that holds the GitHub and Google registrations so the apps do not. The app's config needs one line and no provider variable.
+
+```ts mount=node
+import { evoHub, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [evoHub({ url: "https://auth.example.com/auth" })],
+});
+```
+
+`url` is the server's own `publicUrl`: its origin followed by its `basePath`. There is no client id or secret to register or set. The app's client id is its own origin, here `https://app.example.com`, and the server must list that origin in its `hub.allowedClients`; `evo-auth check` prints it. There is no callback URL to register either: once the server lists the origin, it accepts a callback on that origin. `evo-auth init --hub https://auth.example.com/auth` writes a config with this line and an `.env.example` with no provider variable.
+
+| Option | Required | What it is |
+| --- | --- | --- |
+| `url` | yes | The server's `publicUrl`. An absolute `https:` URL, or `http:` on a loopback host for development, written as a URL parser writes it back, with a path (its `basePath`), no trailing slash, and no user name, query string or fragment. |
+| `id` | no | See [The id](#the-id). Default: `evo`. |
+| `label` | no | The text on the sign-in button. Default: `Evo`, so the button reads "Sign in with Evo". |
+
+It is `oidc()` over the server: the issuer is `url`, and the endpoints are `{url}/oidc/authorize`, `{url}/oidc/token` and `{url}/.well-known/jwks.json`, with no user-info endpoint. The scopes are `openid`, `profile` and `email`, and the authorize request carries PKCE with S256 and the nonce, as for `oidc()`. Nothing is looked up when it is made or when it runs. The token request is a public client's: `client_id` in the body, no client secret and no `Authorization` header. Every id_token check of `oidc()` applies unchanged, with the audience being the app's origin. `evoHub()` throws a `TypeError` naming the option, never its value, for a `url` that breaks the rule above, an id or label `oidc()` would refuse, or an option it does not take.
+
+For an `evoHub()` provider, `evo-auth check` compares the server's discovery document as for any `oidc()` provider, except that `token_endpoint_auth_methods_supported` must list `none`, the method `evoHub()` uses. It asks no `EVO_AUTH_EVO_*` variable, prints the origin the server must list in `hub.allowedClients`, and says no client secret is needed. A server that does not answer is a problem, as for any `oidc()` provider, whether or not another provider is listed beside it.
+
+### Fallback beside the server
+
+Fallback is configuration only. List `evoHub()` beside a provider of the app's own, and the sign-in page shows two buttons:
+
+```ts mount=node
+import { evoHub, github, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [evoHub({ url: "https://auth.example.com/auth" }), github()],
+});
+```
+
+`github()` here needs its own two variables, as always. When the server is down, its button ends the sign-in with `oauth_failed` and the GitHub button still works. Nothing switches between them on its own: there is no health check, no automatic failover and no copy of the server's users in the app.
+
+### Moving existing users over
+
+A user who signs in through the server for the first time is a new user in the app, even when an existing user has the same email: users are found by provider account, never by email. To move an existing user over, they sign in the old way, then Connect the server's account in `UserProfile` (see [Linking a second provider to a user](#linking-a-second-provider-to-a-user)). From then on, signing in through the server reaches the same user, and once every user who needs it has linked, the old provider can be removed from the config.
 
 ## What a provider object is
 
@@ -120,7 +165,7 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 
 `authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
-`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
+`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. `clientSecret` is left out only for a provider `evoHub()` made, so a provider of your own always has one. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
 `fetchProfile` receives those tokens and a context, `{ clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter }`: what an OpenID Connect provider needs to check the id_token. `nonce` is the one sealed at the start, `nowSeconds` the current time in seconds, and `reauthenticatedAfter` the time in seconds the confirmation before a sensitive action started, or `null` for a plain sign-in. A provider that is not OpenID Connect ignores the context. Return `{ ok: true, profile }` or the same failure. `profile` is:
 
@@ -160,6 +205,8 @@ Each provider's credentials are two environment variables, named from its id in 
 `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`. A provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`.
 
 Set both where the auth endpoints run, and nowhere else. On Convex that is the deployment's environment (see [Variables](convex.md#variables)); on another host it is the environment of the process that calls `createAuth`. The app server's render and proxy roles never read them. Locally, keep them in `.env.local`, which `evo-auth init` makes sure git ignores.
+
+An `evoHub()` provider has no variables: its client id is the origin of the app's `publicUrl`, and it has no secret. Neither `createAuth` nor `evo-auth check` asks for `EVO_AUTH_EVO_*`. That holds only for a provider `evoHub()` made: a provider you write yourself with the id `evo`, or an `oidc()` provider given the server's addresses, reads its two variables like any other.
 
 Only the auth role reads them: `fromEnv(env, "auth")` gives an object whose `providerCredentials(id)` reads the two variables the first time it is asked for that id. `createAuth` asks for every provider in `providers` and refuses to start when both variables of one are missing, naming both, or when only one is set or one is empty, naming that one. No value is ever printed. `evo-auth init` writes both variables, empty, into `.env.example` for each provider of the config it writes, and `evo-auth check` reports any that is missing by name.
 
@@ -205,6 +252,8 @@ export const acme: Provider = {
     return url.href;
   },
   async exchangeCode({ code, codeVerifier, redirectUri, credentials }) {
+    // Only a provider evoHub() made is given no secret.
+    if (credentials.clientSecret === undefined) return failed;
     const body = await jsonObject(TOKEN_URL, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },

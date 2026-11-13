@@ -209,7 +209,7 @@ describe("oidc() refuses its own options at the call, naming the option and neve
     ["a scope with a space", { scopes: ["openid", "pro file"] }, "scopes[1]"],
     ["a claim path that is not identifiers joined by dots", { profile: { login: "a..b" } }, "profile.login"],
     ["a profile mapping for providerUserId, which is always sub", { profile: { providerUserId: "id" } }, "profile"],
-    ["tokenAuth, which oidc() does not take", { tokenAuth: "client_secret_post" }, "options"],
+    ["a tokenAuth other than basic or none", { tokenAuth: "client_secret_post" }, "tokenAuth"],
   ];
   for (const [name, change, option] of refusals) {
     it(name, () => {

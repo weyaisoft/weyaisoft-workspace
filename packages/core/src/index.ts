@@ -3,7 +3,8 @@
 // The entry point @evo-auth/core (ARC-0002): the factories an app calls, the types it needs to call them, the two
 // public-key functions (publicSetOf reads only the public set), the error table and class, the listUsers page
 // bound, publicConfig(), which gives the browser its six config fields, github(), which takes no options, oauth2() and
-// oidc(), which make a provider from configuration, and the public Provider type with the input and result types it names,
+// oidc(), which make a provider from configuration, evoHub(), the preset for the shared sign-in server (ARC-0054), and
+// the public Provider type with the input and result types it names,
 // so an app can write a provider of its own (ARC-0040).
 // No route function, no secret helper, no client-address recipe, nothing host-specific and nothing from the
 // rate limiter is exported here; route code inside core imports those by path.
@@ -14,7 +15,7 @@ export type { ConnectionAddress } from "./address/index.js";
 
 export { github } from "./providers/github.js";
 export { oauth2 } from "./providers/oauth2.js";
-export { oidc } from "./providers/oidc.js";
+export { evoHub, oidc } from "./providers/oidc.js";
 export type {
   AuthorizationUrlInput,
   ExchangeCodeInput,

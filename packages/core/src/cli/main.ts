@@ -27,6 +27,8 @@ Commands:
                         and print the command that installs the release tarballs.
     --from <where>      Where the tarballs are: an http or https URL prefix, or a folder. Default: this folder.
     --file <file>       The env file for the master secret. Default: .env.local
+    --hub <url>         Sign in through the shared sign-in server at <url>, its publicUrl: the config lists
+                        evoHub({ url }) instead of github(), and .env.example has no provider variable.
   keys generate         Make a P-256 signing key and write EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the
                         env file. Refused when the file already holds keys.
   keys rotate           Stage a new signing key: add its public key to EVO_AUTH_PUBLIC_KEYS and keep its private
@@ -90,8 +92,8 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   }
   switch (command) {
     case "init": {
-      const options = parseOptions(rest, ["--from", "--file"], []);
-      init(io, { from: options.values.get("--from"), envFile: options.values.get("--file") });
+      const options = parseOptions(rest, ["--from", "--file", "--hub"], []);
+      init(io, { from: options.values.get("--from"), envFile: options.values.get("--file"), hub: options.values.get("--hub") });
       return EXIT_OK;
     }
     case "keys": {

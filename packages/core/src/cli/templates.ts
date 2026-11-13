@@ -7,6 +7,9 @@
 // refuses a variable that is set but empty (ARC-0031). The definition's two provider credential patterns are written
 // out by the naming rule (ARC-0043) as both variables, empty, for each provider the skeleton configures. A variable
 // the command line owns (EVO_AUTH_STAGED_SIGNING_KEY) is left out: the command line writes it.
+//
+// With --hub <url> (ARC-0054) the skeleton enables the shared sign-in server instead, providers: [evoHub({ url })],
+// and .env.example holds no provider variable: the hub provider has none.
 
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize, resolve } from "node:path";
@@ -14,18 +17,45 @@ import { isAbsolute, join, normalize, resolve } from "node:path";
 import { Refusal } from "./key-file.js";
 import { ENV_VARIABLES, providerCredentialNames, type EnvVariableDefinition } from "../config/definition.js";
 import { github } from "../providers/github.js";
+import { evoHub } from "../providers/oidc.js";
 
 export const CONFIG_FILE = "evo-auth.config.ts";
 export const ENV_EXAMPLE_FILE = ".env.example";
 
-/** The ids of the providers the skeleton configures, read from the providers themselves. */
-const SKELETON_PROVIDERS: readonly string[] = [github().id];
+/**
+ * The ids of the providers the skeleton configures that take credential variables, read from the providers
+ * themselves: GitHub's, or none for the hub skeleton, whose one provider has no variables (ARC-0054).
+ */
+function skeletonProviders(hub: boolean): readonly string[] {
+  return hub ? [] : [github().id];
+}
 
 /**
  * The config skeleton: valid as written for local development. It enables GitHub, so the auth deployment refuses to
- * start until GitHub's client id and secret are set, rather than starting with no way to sign in.
+ * start until GitHub's client id and secret are set, rather than starting with no way to sign in. Given the hub's
+ * publicUrl, which the caller has checked with hubUrlProblem, it enables the shared sign-in server instead.
  */
-export function configSkeleton(): string {
+export function configSkeleton(hubUrl?: string): string {
+  if (hubUrl !== undefined) {
+    // The provider is made here, so a URL evoHub() would refuse never reaches the file.
+    evoHub({ url: hubUrl });
+    return [
+      "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
+      "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
+      'import { evoHub, validateConfig } from "@evo-auth/core";',
+      "",
+      "export default validateConfig({",
+      "  // The absolute URL of the auth endpoints: your site's origin followed by basePath (default /auth).",
+      '  publicUrl: "http://localhost:3000/auth",',
+      "  // Development cookie mode, for http on localhost only. Remove it, and use an https publicUrl, in production.",
+      "  cookies: { devMode: true },",
+      "  // The shared sign-in server. It needs no client id or secret here: this app's origin is its client id, and the",
+      "  // server must list that origin in hub.allowedClients. evo-auth check prints it.",
+      `  providers: [evoHub({ url: ${JSON.stringify(hubUrl)} })],`,
+      "});",
+      "",
+    ].join("\n");
+  }
   const credentials = providerCredentialNames(github().id);
   return [
     "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
@@ -48,17 +78,18 @@ export function configSkeleton(): string {
  * The variable names one definition row stands for: its own name, or for a provider credential pattern the name the
  * naming rule gives for each provider the skeleton configures.
  */
-function namesOf(variable: EnvVariableDefinition): readonly string[] {
+function namesOf(variable: EnvVariableDefinition, hub: boolean): readonly string[] {
   if (variable.provider === undefined) return [variable.name];
   const part = variable.secret ? "clientSecret" : "clientId";
-  return SKELETON_PROVIDERS.map((id) => providerCredentialNames(id)[part]);
+  return skeletonProviders(hub).map((id) => providerCredentialNames(id)[part]);
 }
 
 /**
  * .env.example: every EVO_AUTH_* name of the config definition, the ones the auth role requires empty, the rest
- * commented out; both credential variables of each provider the skeleton configures, empty.
+ * commented out; both credential variables of each provider the skeleton configures, empty. For the hub skeleton
+ * there is no provider variable, and a provider credential row whose names would be none is left out whole.
  */
-export function envExample(): string {
+export function envExample(hub = false): string {
   const lines = [
     "# evo-auth environment variables. Copy this file to a git-ignored env file and fill in the empty values.",
     "# evo-auth init writes EVO_AUTH_SECRET and evo-auth keys generate writes the two key variables into .env.local.",
@@ -67,10 +98,12 @@ export function envExample(): string {
   ];
   // A variable the command line owns is written by the command line, so it is not in the template.
   for (const variable of ENV_VARIABLES.filter((candidate) => candidate.ownedBy === undefined)) {
+    const names = namesOf(variable, hub);
+    if (names.length === 0) continue;
     lines.push("", `# ${variable.purpose}`);
     if (variable.strength !== null) lines.push(`# Format: ${variable.strength}.`);
     const required = variable.requiredIn.includes("auth");
-    for (const name of namesOf(variable)) lines.push(required ? `${name}=` : `# ${name}=`);
+    for (const name of names) lines.push(required ? `${name}=` : `# ${name}=`);
   }
   return `${lines.join("\n")}\n`;
 }

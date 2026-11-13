@@ -14,6 +14,12 @@
 // without a word. A provider without the mark, which the app wrote itself whatever its kind, is not compared and not
 // reported. Nothing the document says is printed.
 //
+// A provider the evoHub() preset made (ARC-0054) is compared the same way, expecting none in place of
+// client_secret_basic among token_endpoint_auth_methods_supported, since it exchanges a code without a secret; a
+// document that cannot be read is the same problem as for any oidc() provider, whatever else the config lists. For it
+// check asks no EVO_AUTH_{ID}_* variable, prints the origin the hub must list in hub.allowedClients (this app's
+// own) and says no client secret is needed; it names no callback URL to register, since the hub has no registration.
+//
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
 
@@ -31,7 +37,7 @@ import { type AuthConfig, checkConfig } from "../config/validate.js";
 import { type Es256PrivateJwk, importSigningKey, importVerifyKey, jwkThumbprintSync, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
-import { type OidcSettings, oidcMarked, oidcSettingsOf } from "../providers/oidc.js";
+import { type OidcSettings, isEvoHubProvider, oidcMarked, oidcSettingsOf } from "../providers/oidc.js";
 import { USER_AGENT, requestJsonObject } from "../providers/request.js";
 import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues } from "../secrets/index.js";
 
@@ -397,7 +403,9 @@ export function discoveryUrl(issuer: string): string {
  * the provider request rule (no redirect followed, the 10-second timeout, the 1 MiB cap). Each member that differs
  * from the configured value is a problem naming both; userinfo_endpoint only when the config sets one. A
  * token_endpoint_auth_methods_supported list that is present without client_secret_basic is a problem; an absent one
- * means client_secret_basic, the specification's default. Returns the problems, empty when the document matches.
+ * means client_secret_basic, the specification's default. For a provider that exchanges without a secret
+ * (tokenAuth none, the evoHub() preset, ARC-0054) the list must be present and list none. Returns the problems,
+ * empty when the document matches.
  */
 export async function compareDiscovery(providerId: string, settings: OidcSettings): Promise<Problem[]> {
   const url = discoveryUrl(settings.issuer);
@@ -416,7 +424,15 @@ export async function compareDiscovery(providerId: string, settings: OidcSetting
     }
   }
   const methods = Object.hasOwn(document, "token_endpoint_auth_methods_supported") ? document["token_endpoint_auth_methods_supported"] : undefined;
-  if (methods !== undefined && !(Array.isArray(methods) && methods.includes("client_secret_basic"))) {
+  if (settings.tokenAuth === "none") {
+    // The specification's default for an absent list is client_secret_basic, which a public client cannot use.
+    if (!(Array.isArray(methods) && methods.includes("none"))) {
+      problems.push({
+        subject,
+        problem: "token_endpoint_auth_methods_supported does not list none, the method evoHub() uses (no client secret), so sign-in through this provider cannot work",
+      });
+    }
+  } else if (methods !== undefined && !(Array.isArray(methods) && methods.includes("client_secret_basic"))) {
     problems.push({
       subject,
       problem: "token_endpoint_auth_methods_supported does not list client_secret_basic, the only method oidc() uses, so sign-in through this provider cannot work",
@@ -476,6 +492,8 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   }
   // Each configured provider's two variables, by the naming rule (ARC-0043): both missing, or one missing or empty.
   for (const provider of config?.providers ?? []) {
+    // The evoHub() preset has no credential variables (ARC-0054): its client id is this app's origin.
+    if (isEvoHubProvider(provider)) continue;
     const names = providerCredentialNames(provider.id);
     if (!values.has(names.clientId) && !values.has(names.clientSecret)) {
       report.problem({ subject: `${names.clientId} and ${names.clientSecret}`, problem: `are not set, and the config enables ${provider.id}` });
@@ -566,11 +584,11 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
 
   const oidcProviders = (config?.providers ?? []).flatMap((provider) => {
     const settings = oidcSettingsOf(provider);
-    return settings === null && !oidcMarked(provider) ? [] : [{ id: provider.id, settings }];
+    return settings === null && !oidcMarked(provider) ? [] : [{ id: provider.id, settings, hub: isEvoHubProvider(provider) }];
   });
   if (oidcProviders.length > 0) {
     report.heading("OpenID Connect discovery");
-    for (const { id, settings } of oidcProviders) {
+    for (const { id, settings, hub } of oidcProviders) {
       if (settings === null) {
         report.problem({
           subject: `provider ${id}`,
@@ -582,12 +600,19 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
       const problems = await compareDiscovery(id, settings);
       for (const problem of problems) report.problem(problem);
       if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);
+      // These two hold whether or not the hub answered: they come from the config alone (ARC-0054).
+      if (hub && config !== null) {
+        report.note(`Provider ${id} is the shared sign-in server: it must list this app's origin in hub.allowedClients: ${new URL(config.publicUrl).origin}`);
+        report.note(`Provider ${id} needs no client secret: this app signs in to it as a public client, with its origin as the client id.`);
+      }
     }
   }
 
   report.heading("Deployment");
   if (config !== null) {
     for (const provider of config.providers) {
+      // The shared sign-in server has nothing to register: it accepts any callback on an origin it allows.
+      if (isEvoHubProvider(provider)) continue;
       report.note(`Register this callback URL with ${provider.label}: ${config.publicUrl}/${provider.id}/callback`);
       if (provider.id === "github") {
         report.note("WARNING: wildcard redirect matching must be off on the GitHub OAuth app. Register exactly the callback URL above.");

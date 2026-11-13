@@ -68,6 +68,7 @@
         "createAuthApi",
         "createAuthProxy",
         "createGetAuth",
+        "evoHub",
         "fromEnv",
         "github",
         "isValidatedConfig",

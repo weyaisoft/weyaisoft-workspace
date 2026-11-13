@@ -1,13 +1,17 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0007 REQ-0015 REQ-0019 REQ-0055 REQ-0056 REQ-0057 REQ-0065 REQ-0090 TST-0036
 // TST-0036, the createAuth part: the config and secrets it refuses at the call, the client-address key it derives
 // from the decoded master secret, the keys derived once and shared, and the package root's exact runtime exports.
+// TST-0102, the createAuth part: a provider the evoHub() preset made needs no credential variable, while an
+// app-written provider with id evo and an oidc() provider dressed as the preset are each still asked for both and
+// refused without them, and the dressed one is refused tokenAuth "none".
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addressHashInput, parseIpLiteral } from "../../src/address/literal.js";
 import { isValidatedConfig, validateConfig } from "../../src/config/index.js";
 import { createAuth } from "../../src/create-auth.js";
 import { base64urlDecode, base64urlEncode, deriveClientAddressKey, exportPublicJwk, hmacSha256 } from "../../src/crypto/index.js";
-import { github } from "../../src/providers/index.js";
+import { evoHub, github, oidc } from "../../src/providers/index.js";
+import type { Provider } from "../../src/providers/types.js";
 import { LIST_USERS_PAGE_LIMIT } from "../../src/api/index.js";
 import { AuthError, ERROR_CODES } from "../../src/errors/index.js";
 import { SecretsError, fromEnv } from "../../src/secrets/index.js";
@@ -58,6 +62,69 @@ describe("createAuth refuses at the call", () => {
     expect(message).toContain("EVO_AUTH_GITHUB_CLIENT_SECRET");
     for (const value of Object.values(env)) expect(message).not.toContain(value);
     expect((thrown as SecretsError).issues.map((issue) => issue.variable)).toEqual(["EVO_AUTH_GITHUB_CLIENT_ID", "EVO_AUTH_GITHUB_CLIENT_SECRET"]);
+  });
+
+  /** createAuth's SecretsError for the config, or a failure when it starts. */
+  function refusal(providers: readonly Provider[], env: Readonly<Record<string, string>>): SecretsError {
+    const config = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [...providers] });
+    try {
+      createAuth(config, fromEnv(env, "auth"));
+    } catch (error) {
+      expect(error).toBeInstanceOf(SecretsError);
+      return error as SecretsError;
+    }
+    throw new Error("expected createAuth to refuse");
+  }
+
+  const HUB = "https://auth.example.com/auth";
+
+  it("starts with an evoHub() provider and no EVO_AUTH_EVO_* variable", async () => {
+    const { env } = await createTestConfig();
+    expect(Object.keys(env).some((name) => name.startsWith("EVO_AUTH_EVO_"))).toBe(false);
+    const config = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [evoHub({ url: HUB }), github()] });
+    expect(() => createAuth(config, fromEnv(env, "auth"))).not.toThrow();
+  });
+
+  it("still asks an app-written provider with id evo for both variables, and refuses it without them", async () => {
+    const { env } = await createTestConfig();
+    const appWritten: Provider = {
+      id: "evo",
+      kind: "oidc",
+      label: "Evo",
+      authorizationUrl: () => `${HUB}/oidc/authorize`,
+      exchangeCode: async () => ({ ok: false, error: new AuthError("oauth_failed") }),
+      fetchProfile: async () => ({ ok: false, error: new AuthError("oauth_failed") }),
+    };
+    // With the preset's functions grafted on, short of all three under the preset's id, it is still app-written.
+    const preset = evoHub({ url: HUB });
+    for (const provider of [appWritten, { ...appWritten, fetchProfile: preset.fetchProfile }, { ...preset, exchangeCode: appWritten.exchangeCode }]) {
+      const error = refusal([provider], env);
+      expect(error.issues.map((issue) => issue.variable)).toEqual(["EVO_AUTH_EVO_CLIENT_ID", "EVO_AUTH_EVO_CLIENT_SECRET"]);
+      for (const value of Object.values(env)) expect(error.message).not.toContain(value);
+    }
+  });
+
+  it("still asks an oidc() provider dressed as the preset for both variables, and refuses it tokenAuth none", async () => {
+    const { env } = await createTestConfig();
+    const hubSettings = {
+      id: "evo",
+      label: "Evo",
+      issuer: HUB,
+      authorizationEndpoint: `${HUB}/oidc/authorize`,
+      tokenEndpoint: `${HUB}/oidc/token`,
+      jwksUri: `${HUB}/.well-known/jwks.json`,
+    };
+    expect(() => oidc({ ...hubSettings, tokenAuth: "none" })).toThrow(
+      new TypeError("oidc(): tokenAuth must be basic; a token exchange without a client secret is made only by evoHub()"),
+    );
+    const dressed = oidc(hubSettings);
+    // The mark every oidc() provider carries, copied as an app could, is not the preset's.
+    const wrapper = (...args: Parameters<Provider["fetchProfile"]>) => dressed.fetchProfile(...args);
+    Object.defineProperty(wrapper, Symbol.for("evo-auth.oidc"), { value: true });
+    const marked = { ...dressed, fetchProfile: wrapper };
+    for (const provider of [dressed, marked]) {
+      expect(refusal([provider], env).issues.map((issue) => issue.variable)).toEqual(["EVO_AUTH_EVO_CLIENT_ID", "EVO_AUTH_EVO_CLIENT_SECRET"]);
+    }
   });
 
   it("refuses a secrets object of another role", async () => {
@@ -143,6 +210,7 @@ describe("the package root", () => {
         "github",
         "oauth2",
         "oidc",
+        "evoHub",
       ].sort(),
     );
     expect(root.github).toBe(github);
