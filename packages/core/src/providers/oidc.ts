@@ -18,6 +18,13 @@
 // spreading that provider copies its functions, and with them only that same exchange to that same endpoint. Which
 // providers evoHub() made is kept in a module-private WeakMap keyed by their fetchProfile, so the credentials
 // exemption (isEvoHubProvider) is decided by function identity, which no option, id or copied property can forge.
+//
+// google() (ARC-0072, in google.ts) is made by the same private builder through oidcPreset(), which takes three rules
+// no option of oidc() can set: further accepted issuer forms, prompt=select_account in place of prompt=login and
+// max_age=0 for a reverification, and a hosted domain the id_token's hd claim must equal. oidcPreset() always
+// authenticates with client_secret_basic, and it is exported from this module only, not from the provider module's
+// index or the package, so only a preset inside the package reaches the rules. They live in the closures of the
+// provider's functions, bound to the preset's own endpoints: a copy of the provider carries them only to those.
 
 import { verifyIdToken } from "./id-token.js";
 import { type OptionChecks, basicAuthorization, optionChecks, readClaim } from "./options.js";
@@ -169,6 +176,22 @@ function readContext(context: unknown): FetchProfileContext {
   return { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter };
 }
 
+/**
+ * What a preset inside this package may set beyond oidc()'s options (ARC-0072). Never read from an option: oidc()
+ * passes the plain rules, and only oidcPreset() passes others.
+ */
+export interface OidcPresetRules {
+  /** Further exact values the id_token's iss may take beside the issuer. */
+  readonly otherIssuers: readonly string[];
+  /** What a reverification sends: prompt=login and max_age=0, or prompt=select_account alone. */
+  readonly reauthenticate: "login" | "select_account";
+  /** When not null, sent as hd on the authorize request, and the id_token's hd claim must equal it exactly. */
+  readonly hostedDomain: string | null;
+}
+
+/** The rules every oidc() and evoHub() provider has. */
+const PLAIN_RULES: OidcPresetRules = Object.freeze({ otherIssuers: Object.freeze([]), reauthenticate: "login", hostedDomain: null });
+
 /** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oidc(options: OidcOptions): OidcProvider {
   const given = checks.readPlain("options", options, OPTIONS);
@@ -176,14 +199,23 @@ export function oidc(options: OidcOptions): OidcProvider {
   if (given["tokenAuth"] !== undefined && given["tokenAuth"] !== "basic") {
     throw checks.fault("tokenAuth", "must be basic; a token exchange without a client secret is made only by evoHub()");
   }
-  return buildOidc(checks, given, "basic");
+  return buildOidc(checks, given, "basic", PLAIN_RULES);
 }
 
 /**
- * The provider for options already read into `given`, authenticating at the token endpoint by `tokenAuth`. Private
- * to this module: oidc() passes "basic" only, and evoHub() is the one caller that passes "none".
+ * The provider a preset inside this package makes (ARC-0072): oidc() over options already read into `given`, with
+ * client_secret_basic and the preset's rules. Not exported from the provider module's index or the package.
  */
-function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAuth: OidcTokenAuth): OidcProvider {
+export function oidcPreset(presetChecks: OptionChecks, given: Record<string, unknown>, rules: OidcPresetRules): OidcProvider {
+  return buildOidc(presetChecks, given, "basic", rules);
+}
+
+/**
+ * The provider for options already read into `given`, authenticating at the token endpoint by `tokenAuth`, with the
+ * given rules. Private to this module: oidc() passes "basic" and the plain rules, oidcPreset() "basic" and a preset's
+ * rules, and evoHub() is the one caller that passes "none".
+ */
+function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAuth: OidcTokenAuth, rules: OidcPresetRules): OidcProvider {
   const id = checks.id(given["id"]);
   const label = checks.label(given["label"]);
   const issuer = checks.endpoint("issuer", given["issuer"]);
@@ -201,6 +233,8 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
       field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, mapping[field]) : checks.claimPath(`profile.${field}`, mapping[field]);
   }
   const scope = scopes.join(" ");
+  const otherIssuers = Object.freeze([...rules.otherIssuers]);
+  const { reauthenticate, hostedDomain } = rules;
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -213,10 +247,17 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
     url.searchParams.set("nonce", requireText("authorizationUrl: nonce", args["nonce"]));
-    // OpenID Connect's way of asking for a fresh login: prompt=login, and max_age=0 so auth_time can show it (REQ-0097).
+    // A hint for the service's account chooser only; the hd claim is what fetchProfile checks (ARC-0072).
+    if (hostedDomain !== null) url.searchParams.set("hd", hostedDomain);
     if (readReauthenticate(args["reauthenticate"])) {
-      url.searchParams.set("prompt", "login");
-      url.searchParams.set("max_age", "0");
+      if (reauthenticate === "select_account") {
+        // A service that documents no prompt=login (Google): its account chooser, as github() asks (ARC-0072).
+        url.searchParams.set("prompt", "select_account");
+      } else {
+        // OpenID Connect's way of asking for a fresh login: prompt=login, and max_age=0 so auth_time can show it (REQ-0097).
+        url.searchParams.set("prompt", "login");
+        url.searchParams.set("max_age", "0");
+      }
     }
     return url.href;
   };
@@ -262,6 +303,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     if (typeof idToken !== "string" || idToken === "") return oauthFailed();
     const verified = await verifyIdToken(idToken, {
       issuer,
+      otherIssuers,
       clientId,
       jwksUri,
       nonce,
@@ -271,6 +313,9 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     });
     if (!verified.ok) return oauthFailed();
     const claims = verified.claims;
+    // The hosted domain is the signed hd claim, exactly; an absent claim is refused, and the email's domain is never
+    // read for it (ARC-0072).
+    if (hostedDomain !== null && readClaim(claims, ["hd"]) !== hostedDomain) return oauthFailed();
     const providerUserId = claims["sub"] as string;
 
     let userinfo: Record<string, unknown> | undefined;
@@ -407,7 +452,7 @@ export function evoHub(options: EvoHubOptions): OidcProvider {
   settings["authorizationEndpoint"] = url + EVO_HUB_PATHS.authorize;
   settings["tokenEndpoint"] = url + EVO_HUB_PATHS.token;
   settings["jwksUri"] = url + EVO_HUB_PATHS.jwks;
-  const provider = buildOidc(hubChecks, settings, "none");
+  const provider = buildOidc(hubChecks, settings, "none", PLAIN_RULES);
   HUB_PROVIDERS.set(
     provider.fetchProfile,
     Object.freeze({ id: provider.id, authorizationUrl: provider.authorizationUrl, exchangeCode: provider.exchangeCode }),

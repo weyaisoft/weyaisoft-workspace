@@ -19,8 +19,13 @@ import type { ProviderFailure } from "./types.js";
 
 /** What verifyIdToken checks the token against. Every member comes from configuration or core, never from the token. */
 export interface VerifyIdTokenOptions {
-  /** The configured issuer; iss must equal it exactly. */
+  /** The configured issuer; iss must equal it, or one of otherIssuers, exactly. */
   readonly issuer: string;
+  /**
+   * Further exact values iss may take, for a service that documents more than one form of its issuer. Set only by a
+   * preset inside this package (google(), ARC-0072); oidc() has no option that reaches it.
+   */
+  readonly otherIssuers?: readonly string[];
   /** The provider's client id; aud must contain it. */
   readonly clientId: string;
   /** The configured JWKS address, fetched on each call. */
@@ -180,9 +185,10 @@ async function checked(idToken: unknown, options: VerifyIdTokenOptions): Promise
   );
   if (!(await verifiesWithAny(rule, candidates, signature, utf8(`${headerPart}.${payloadPart}`)))) return undefined;
 
-  // (5) The issuer exactly; the client among the audiences; azp naming the client when there are several audiences,
-  // and whenever azp is present.
-  if (own(payload, "iss") !== options.issuer) return undefined;
+  // (5) The issuer exactly (the configured one, or one of the preset's other documented forms); the client among the
+  // audiences; azp naming the client when there are several audiences, and whenever azp is present.
+  const iss = own(payload, "iss");
+  if (typeof iss !== "string" || (iss !== options.issuer && !(options.otherIssuers ?? []).includes(iss))) return undefined;
   const aud = own(payload, "aud");
   const audiences = typeof aud === "string" ? [aud] : Array.isArray(aud) && aud.every((each) => typeof each === "string") ? (aud as string[]) : [];
   if (!audiences.includes(options.clientId)) return undefined;

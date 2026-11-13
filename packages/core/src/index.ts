@@ -3,7 +3,8 @@
 // The entry point @evo-auth/core (ARC-0002): the factories an app calls, the types it needs to call them, the two
 // public-key functions (publicSetOf reads only the public set), the error table and class, the listUsers page
 // bound, publicConfig(), which gives the browser its six config fields, github(), which takes no options, oauth2() and
-// oidc(), which make a provider from configuration, evoHub(), the preset for the shared sign-in server (ARC-0054), and
+// oidc(), which make a provider from configuration, evoHub(), the preset for the shared sign-in server (ARC-0054),
+// google(), the preset for Google (ARC-0072), and
 // the public Provider type with the input and result types it names,
 // so an app can write a provider of its own (ARC-0040), and verifyWebhook with WebhookError, which a receiver of
 // signed webhooks checks a delivery with (ARC-0064).
@@ -15,6 +16,7 @@ export type { AuthHandler, AuthHandlerContext } from "./handler/index.js";
 export type { ConnectionAddress } from "./address/index.js";
 
 export { github } from "./providers/github.js";
+export { google } from "./providers/google.js";
 export { oauth2 } from "./providers/oauth2.js";
 export { evoHub, oidc } from "./providers/oidc.js";
 export type {
