@@ -295116,7 +295116,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "34b940b8c8f59010596c2e7cdd71f81cda1128704b2dfb1ad5fa7b4b6acdf209"
+      "reviewed_sha256": "ab1d1d27bf34d4941ff8f6cb5c89754ae8079c579574e48c2fbe1ad04c89b1c6"
     },
     {
       "path": "tests/acceptance/app/setup-cost.spec.ts",

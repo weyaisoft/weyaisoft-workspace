@@ -4,7 +4,7 @@
 // expired, ends signed out, and a protected page no longer opens for it. The first stays signed in, and the stored
 // events show the revoked session with the reason self.
 
-import { COOKIES, clickWhenHydrated, cookieValue, expect, fakeUser, sessionIdOf, signIn, test } from "./fixtures.js";
+import { COOKIES, clickWhenHydrated, cookieValue, expect, fakeUser, sessionIdOf, settle, signIn, test } from "./fixtures.js";
 
 test("revoking a session from another browser ends it and leaves the revoker signed in", async ({ page, context, newContext, stack }) => {
   test.setTimeout(180_000);
@@ -48,11 +48,15 @@ test("revoking a session from another browser ends it and leaves the revoker sig
   await second.clock.runFor(285_000);
   await expect(second.locator(".site-account").getByRole("link", { name: "Sign in" })).toBeVisible({ timeout: 30_000 });
   await expect(second.getByRole("heading", { name: "Protected" })).toHaveCount(0);
+  // Signed out, the page sends itself to the sign-in page. That load finishes before the next navigation, which would
+  // otherwise cut one of its module loads short: Firefox and WebKit report that as a page error.
+  await settle(second);
 
   // A protected page does not open for it: once the browser has dropped the expired session cookie it is sent to sign in.
   await secondContext.clearCookies({ name: COOKIES.session });
   await second.goto("/protected");
   await expect(second).toHaveURL(/\/sign-in\?redirect=%2Fprotected$/);
+  await settle(second);
   expect(await cookieValue(secondContext, COOKIES.session)).toBeNull();
 
   // The first browser stays signed in, and its session list now holds only itself.
