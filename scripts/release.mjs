@@ -478,7 +478,7 @@ async function dryRun({ cookieRecord, installProof }) {
   for (const [file, hash] of hashes) console.log(`  ${hash}  ${file}`);
   console.log(`  ${relativeFolder}/${NOTES_FILE} written; each hash line matches its file`);
   console.log("Stopped after the notes: the tag and upload step was not run.");
-  if (installProof) runInstallProof({ version, folder, hashes, initTarballs: tarballNames(version) });
+  if (installProof) runInstallProof({ version, folder, hashes });
 }
 
 function rmIfPresent(path) {
@@ -487,7 +487,7 @@ function rmIfPresent(path) {
 
 // ---- the install proof ----
 
-function runInstallProof({ version, folder, hashes, initTarballs }) {
+function runInstallProof({ version, folder, hashes }) {
   console.log("Install proof (an empty scratch project under temp/, offline)");
   const scratch = makeScratch("release-proof");
   try {
@@ -513,10 +513,10 @@ function runInstallProof({ version, folder, hashes, initTarballs }) {
     const command = init.stdout.split(/\r?\n/).map((line) => line.trim()).find((line) => line.startsWith("npm install "));
     if (command === undefined) fail("evo-auth init printed no install command");
     const printed = [...command.matchAll(/([^\s"\\/]+\.tgz)/g)].map((match) => match[1]);
-    // init prints the install command of a Convex app: the tarballs core's templates name. The release holds those and
-    // the server's, which a Convex app does not install.
-    const expected = [...initTarballs];
-    if (!expected.every((file) => hashes.some(([made]) => made === file))) fail(`core's templates name a tarball this release did not make: ${expected.join(", ")}`);
+    // init prints the install command of a Convex app: every tarball this run made except the server's, which a Convex
+    // app does not install.
+    const server = tarballName("@evo-auth/server", version);
+    const expected = hashes.map(([file]) => file).filter((file) => file !== server);
     if (printed.join() !== expected.join()) fail(`evo-auth init printed the tarballs ${printed.join(", ")}, not ${expected.join(", ")}`);
     console.log(`  evo-auth init printed an install command naming ${printed.join(", ")}`);
 

@@ -38,6 +38,7 @@ import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { requireActor } from "./revoke.js";
 import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
+import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The most users one listUsers page holds (ARC-0013). */
 export const LIST_USERS_PAGE_LIMIT = 100;
@@ -148,6 +149,7 @@ export async function banUser(tx: Transaction, userId: string, actorUserId?: str
   await tx.patch("users", user._id, { bannedAt: now, revokedAllAt: now, updatedAt: now });
   await recordEvent(tx, { type: "user_banned", userId: user._id }, actorUserId);
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "ban" }, actorUserId);
+  await userUpdatedSlot(tx, "banUser", user._id);
   return { outcome: "banned" };
 }
 
@@ -168,6 +170,7 @@ export async function unbanUser(tx: Transaction, userId: string, actorUserId?: s
   if (user.bannedAt === undefined) return { outcome: "unbanned" };
   await tx.patch("users", user._id, { bannedAt: undefined, updatedAt: tx.now() });
   await recordEvent(tx, { type: "user_unbanned", userId: user._id }, actorUserId);
+  await userUpdatedSlot(tx, "unbanUser", user._id);
   return { outcome: "unbanned" };
 }
 
@@ -185,6 +188,7 @@ async function setMetadata(
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   await tx.patch("users", user._id, { [field]: value, updatedAt: tx.now() });
   await userUpdated(tx, caller, user._id);
+  await userUpdatedSlot(tx, caller, user._id);
   return { outcome: "updated" };
 }
 

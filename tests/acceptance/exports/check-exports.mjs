@@ -11,7 +11,8 @@
 //   - an entry point exports a name the list does not have (an extra export), or lacks one it has;
 //   - an exported name is named for a feature phase 1 leaves out (REQ-0038 to REQ-0040 and REQ-0070): a dashboard, webhook,
 //     organisation, role, permission, invitation, passkey, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite
-//     domain or JWT template, even when it is on the list;
+//     domain or JWT template, even when it is on the list; the one exception is the two receiver names of signed webhooks,
+//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064);
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
 // The list for @evo-auth/core's main entry is checked against ARC-0002's list of names by a review; this check holds the
@@ -45,6 +46,13 @@ const LEFT_OUT = [
   ["JWT template", /jwt-?template/i],
 ];
 
+// The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else.
+const LEFT_OUT_EXCEPTIONS = { "@evo-auth/core": { ".": new Set(["verifyWebhook", "WebhookError"]) } };
+
+function isLeftOutException(name, subpath, exported) {
+  return LEFT_OUT_EXCEPTIONS[name]?.[subpath]?.has(exported) === true;
+}
+
 // Each fixture: directory name, and the texts its failure must hold (null: it must pass). A fixture that fails for any
 // other reason than the ones stated does not prove them.
 const FIXTURES = [
@@ -66,6 +74,11 @@ const FIXTURES = [
   ["declarations-missing", ["@evo-auth/core entry . has no declaration file at ./types/index.d.ts"]],
   ["package-json-malformed", ["packages/core/package.json is not valid JSON"]],
   ["list-malformed", ["phase-1.json is not a valid list"]],
+  ["webhook-names", [
+    "@evo-auth/core entry . exports VerifyWebhookOptions, which is named for a feature phase 1 leaves out (webhook)",
+    "@evo-auth/core entry . exports webhookEndpoint, which is named for a feature phase 1 leaves out (webhook)",
+    "@evo-auth/core entry ./testing exports verifyWebhook, which is named for a feature phase 1 leaves out (webhook)",
+  ]],
 ];
 
 // A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
@@ -232,7 +245,7 @@ function checkTree(treeRoot, listPath, listLabel) {
       }
       const { names, regexp } = readEntry(file);
       for (const exported of [...names].sort()) {
-        const leftOut = LEFT_OUT.find(([, pattern]) => pattern.test(exported));
+        const leftOut = isLeftOutException(name, subpath, exported) ? undefined : LEFT_OUT.find(([, pattern]) => pattern.test(exported));
         if (leftOut !== undefined) problems.push(`${name} entry ${subpath} exports ${exported}, which is named for a feature phase 1 leaves out (${leftOut[0]})`);
         else if (!listed.has(exported)) problems.push(`${name} entry ${subpath} exports ${exported}, which the phase 1 list does not have`);
       }

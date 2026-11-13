@@ -3,15 +3,17 @@
 // operation leaves nothing, a hook's throw included; a duplicate gets the in-memory adapter's unique refusal; undefined
 // reads back missing and booleans as booleans; an index column given a wrong type fails at the write; the tables are
 // STRICT with seq and _id UNIQUE and the pragmas are WAL, FULL and 5000 ms; values are bound, never written into SQL;
-// the queue, a reentrant call and close(); the schema version; and insertion order among rows tied on every index
-// field and the creation time, which random ids cannot give by themselves.
+// the queue, a reentrant call, calls made after an operation has ended, and close(); the schema version, and a foreign
+// SQLite file refused unchanged; the operation context, the webhook slot included; and insertion order among rows tied
+// on every index field and the creation time, which random ids cannot give by themselves.
 
-import { statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { INDEXES, TABLE_NAMES, type Transaction } from "@evo-auth/core/storage";
 import { createMemoryAdapter, createMemoryClock } from "@evo-auth/core/testing";
 import { openSqliteStorage } from "../../src/storage/adapter.js";
-import { SqliteFailure } from "../../src/storage/driver.js";
+import { SqliteFailure, openConnection } from "../../src/storage/driver.js";
 import { INDEXED_COLUMN_TYPES } from "../../src/storage/schema.js";
 import { context, freshPath, openAdapter, secondConnection } from "./support.js";
 
@@ -331,4 +333,110 @@ describe("insertion order among rows tied on every index field and the creation 
       }
     });
   }
+});
+
+describe("calls made after an operation has ended", () => {
+  // Work a hook starts without awaiting it (a welcome email, then a metadata change) runs after the operation has
+  // committed or rolled back; its calls are ordinary operations and must not be taken for reentrant ones.
+  async function afterOperation(rollBack: boolean) {
+    const adapter = openAdapter();
+    const storage = adapter.operations(context());
+    let release: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let fromTimer: Promise<unknown> | undefined;
+    let fromChain: Promise<unknown> | undefined;
+    const timerFired = new Promise<void>((resolve) => {
+      const hooked = adapter.operations(
+        context({}, {
+          onUserCreated: ({ user: created }) => {
+            setTimeout(() => {
+              ended.then(() => {
+                fromTimer = storage.setPublicMetadata(created._id, { welcomed: true });
+                resolve();
+              });
+            }, 0);
+            fromChain = ended.then(() => storage.getUser(created._id));
+            if (rollBack) throw new Error("test: the hook fails after starting its work");
+          },
+        }),
+      );
+      const signIn = hooked.completeSignIn(profile(rollBack ? "after-rollback" : "after-commit"), "subject", "agent", null, "e".repeat(22), "h");
+      void signIn.then(
+        () => release(),
+        () => release(),
+      );
+    });
+    await timerFired;
+    return { timer: await fromTimer, chain: await fromChain };
+  }
+
+  it("lets a hook's timer and its unawaited promise chain run operations once the operation has committed", async () => {
+    const { timer, chain } = await afterOperation(false);
+    expect(timer).toEqual({ outcome: "updated" });
+    expect((chain as { displayName?: string } | null)?.displayName).toBe("A");
+  });
+
+  it("lets them run once the operation has rolled back", async () => {
+    const { timer, chain } = await afterOperation(true);
+    expect(timer).toEqual({ outcome: "not_found" });
+    expect(chain).toBeNull();
+  });
+});
+
+describe("the operation context", () => {
+  async function bannable() {
+    const path = freshPath();
+    const adapter = openAdapter(createMemoryClock(), path);
+    const userId = await adapter.transact(context(), (tx) => tx.insert("users", user(1)));
+    return { path, adapter, userId };
+  }
+
+  it("carries the webhook slot: banUser calls it once with the user as stored", async () => {
+    const { adapter, userId } = await bannable();
+    const calls: unknown[] = [];
+    const storage = adapter.operations({ ...context(), webhookSlot: (event) => void calls.push(event) });
+    expect(await storage.banUser(userId)).toEqual({ outcome: "banned" });
+    const stored = await adapter.transact(context(), (tx) => tx.get("users", userId));
+    expect(typeof stored?.bannedAt).toBe("number");
+    expect(calls).toEqual([{ type: "user.updated", user: stored }]);
+  });
+
+  it("rolls a ban back when the slot throws, and bans as before with no slot set", async () => {
+    const { adapter, userId } = await bannable();
+    const boom = new Error("test: the slot fails");
+    const throwing = adapter.operations({
+      ...context(),
+      webhookSlot: () => {
+        throw boom;
+      },
+    });
+    await expect(throwing.banUser(userId)).rejects.toBe(boom);
+    expect((await adapter.transact(context(), (tx) => tx.get("users", userId)))?.bannedAt).toBeUndefined();
+    expect(await adapter.operations(context()).banUser(userId)).toEqual({ outcome: "banned" });
+    expect(typeof (await adapter.transact(context(), (tx) => tx.get("users", userId)))?.bannedAt).toBe("number");
+  });
+
+  it("refuses a context member it does not know and a slot that is not a function, naming them", () => {
+    const adapter = openAdapter();
+    expect(() => adapter.operations({ ...context(), extra: 1 } as never)).toThrow("the context may hold only settings, hooks and webhookSlot; extra is not one of them");
+    expect(() => adapter.operations({ ...context(), webhookSlot: 1 } as never)).toThrow("the context's webhookSlot must be a function");
+  });
+});
+
+describe("a SQLite file that is not ours", () => {
+  it("is refused and left byte for byte as it was", async () => {
+    const path = freshPath();
+    const writer = openConnection(path);
+    writer.exec('CREATE TABLE "notes" ("text" TEXT)');
+    writer.exec(`INSERT INTO "notes" ("text") VALUES ('kept')`);
+    expect(writer.get("PRAGMA journal_mode", [])?.["journal_mode"]).toBe("delete");
+    writer.close();
+    const digest = () => createHash("sha256").update(readFileSync(path)).digest("hex");
+    const before = digest();
+    expect(() => openSqliteStorage({ path })).toThrow("the database file is at schema version 0; this version of @evo-auth/server reads version 1");
+    expect(digest()).toBe(before);
+    expect(existsSync(`${path}-wal`)).toBe(false);
+  });
 });

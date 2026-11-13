@@ -16,6 +16,7 @@ import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { accountDisplay } from "./signin.js";
+import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The most of a user's accounts a link reads: one per provider, far above any real config. */
 export const LINK_ACCOUNTS_LIMIT = 100;
@@ -123,6 +124,7 @@ export async function linkAccount(tx: Transaction, sessionId: string, profile: S
   if (held.length === 0 && user.email !== display.email) await tx.patch("users", user._id, { email: display.email, updatedAt: now });
   await recordEvent(tx, { type: "account_linked", userId: user._id, provider: given.provider, providerUserId: given.providerUserId });
   await tx.patch("sessions", session._id, { lastVerifiedAt: undefined });
+  await userUpdatedSlot(tx, "linkAccount", user._id);
   return { outcome: "linked" };
 }
 
@@ -153,5 +155,6 @@ export async function unlinkAccount(tx: Transaction, userId: string, account: Pr
   const email = primary?.email;
   if (user.email !== email) await tx.patch("users", user._id, { email, updatedAt: tx.now() });
   await recordEvent(tx, { type: "account_unlinked", userId: user._id, provider: target.provider, providerUserId: target.providerUserId });
+  await userUpdatedSlot(tx, "unlinkAccount", user._id);
   return { outcome: "unlinked" };
 }

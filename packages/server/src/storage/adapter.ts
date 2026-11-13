@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 ARC-0058 ARC-0060 ARC-0063 IMP-0073
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 REQ-0117 ARC-0058 ARC-0060 ARC-0062 ARC-0063 IMP-0073 IMP-0074
 // The SQLite storage adapter (ARC-0060). One connection per adapter, in WAL mode with busy_timeout 5000 ms and
 // synchronous=FULL, fixed: a lost last commit could bring a revoked session back, undo a ban or drop a revoke-all.
 // Every operation runs core's flow function inside BEGIN IMMEDIATE ... COMMIT, one operation at a time through an
@@ -133,9 +133,17 @@ function toDoc<T extends TableName>(row: Row): Doc<T> {
   return { ...(JSON.parse(row["doc"] as string) as object), _id: row["_id"], _creationTime: row["_creationTime"] } as unknown as Doc<T>;
 }
 
+/**
+ * Every member of OperationContext. The type requires each of core's members and allows no other, so a member core adds
+ * fails to compile here until the adapter carries it; readContext and the transaction copy exactly these.
+ */
+const CONTEXT_MEMBERS = Object.freeze({ settings: true, hooks: true, webhookSlot: true } as const satisfies { readonly [K in keyof Required<OperationContext>]: true });
+const CONTEXT_KEYS = Object.keys(CONTEXT_MEMBERS) as (keyof OperationContext)[];
+
 class SqliteTransaction implements Transaction {
-  readonly settings: OperationContext["settings"];
-  readonly hooks: OperationContext["hooks"];
+  declare readonly settings: OperationContext["settings"];
+  declare readonly hooks: OperationContext["hooks"];
+  declare readonly webhookSlot: OperationContext["webhookSlot"];
   private open = true;
   /** True once the transaction has scheduled a job. */
   scheduled = false;
@@ -145,8 +153,7 @@ class SqliteTransaction implements Transaction {
     private readonly startedAt: number,
     context: OperationContext,
   ) {
-    this.settings = context.settings;
-    this.hooks = context.hooks;
+    for (const key of CONTEXT_KEYS) Object.defineProperty(this, key, { value: context[key], enumerable: true });
   }
 
   /** Ends the transaction: nothing may use it afterwards. */
@@ -317,21 +324,33 @@ class SqliteTransaction implements Transaction {
   }
 }
 
-/** Opens the file, sets the connection's pragmas and creates version 1's tables in a new file. */
+/** What the file holds: nothing yet, version 1's tables, or anything else, which is refused. */
+function fileState(connection: Connection): "fresh" | "current" {
+  const version = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
+  const objects = Number(connection.get(`SELECT count(*) AS "count" FROM "sqlite_schema"`, [])?.["count"]);
+  if (version === 0 && objects === 0) return "fresh";
+  if (version === SCHEMA_VERSION) return "current";
+  throw new Error(`the database file is at schema version ${version}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`);
+}
+
+/**
+ * Opens the file for use: it decides from reads alone whether the file is new, ours or refused, so a file that is not
+ * ours is refused before anything is written to it. Only then does it set WAL and synchronous=FULL and, in a new file,
+ * create version 1's tables.
+ */
 function prepare(connection: Connection): void {
   connection.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  const state = fileState(connection);
   const mode = connection.get("PRAGMA journal_mode = WAL", [])?.["journal_mode"];
   if (mode !== "wal") throw new Error("the database could not be put in WAL mode");
   connection.exec("PRAGMA synchronous = FULL");
+  if (state === "current") return;
   connection.exec("BEGIN IMMEDIATE");
   try {
-    const version = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
-    const objects = Number(connection.get(`SELECT count(*) AS "count" FROM "sqlite_schema"`, [])?.["count"]);
-    if (version === 0 && objects === 0) {
+    // Another process may have created the tables since the first read; the write lock settles it.
+    if (fileState(connection) === "fresh") {
       for (const statement of schemaStatements()) connection.exec(statement);
       connection.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
-    } else if (version !== SCHEMA_VERSION) {
-      throw new Error(`the database file is at schema version ${version}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`);
     }
     connection.exec("COMMIT");
   } catch (error) {
@@ -359,12 +378,25 @@ export function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
   }
 }
 
+/** Reads the context: every member of OperationContext is carried, and a member it does not know is refused. */
 export function readContext(context: unknown): OperationContext {
-  const { settings, hooks } = (context ?? {}) as { readonly settings?: unknown; readonly hooks?: unknown };
-  if (settings === null || typeof settings !== "object" || hooks === null || typeof hooks !== "object") {
-    throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks }");
+  if (context === null || typeof context !== "object") throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks, webhookSlot? }");
+  for (const key of Reflect.ownKeys(context)) {
+    if (!Object.hasOwn(CONTEXT_MEMBERS, key)) {
+      throw new TypeError(`SqliteStorage.operations: the context may hold only settings, hooks and webhookSlot; ${String(key)} is not one of them`);
+    }
   }
-  return Object.freeze({ settings: Object.freeze({ ...(settings as OperationContext["settings"]) }), hooks: Object.freeze({ ...(hooks as OperationContext["hooks"]) }) });
+  const { settings, hooks, webhookSlot } = context as { readonly settings?: unknown; readonly hooks?: unknown; readonly webhookSlot?: unknown };
+  if (settings === null || typeof settings !== "object" || hooks === null || typeof hooks !== "object") {
+    throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks, webhookSlot? }");
+  }
+  if (webhookSlot !== undefined && typeof webhookSlot !== "function") throw new TypeError("SqliteStorage.operations: the context's webhookSlot must be a function");
+  const read: { readonly [K in keyof Required<OperationContext>]: OperationContext[K] } = {
+    settings: Object.freeze({ ...(settings as OperationContext["settings"]) }),
+    hooks: Object.freeze({ ...(hooks as OperationContext["hooks"]) }),
+    webhookSlot: webhookSlot as OperationContext["webhookSlot"],
+  };
+  return Object.freeze(read);
 }
 
 /** Opens the adapter with what the package's own modules and tests use; createSqliteStorage gives the public part. */
@@ -383,14 +415,16 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   let tail: Promise<unknown> = Promise.resolve();
   let running = false;
   let closing: Promise<void> | null = null;
-  // Marks the asynchronous flow of a running operation, so an operation started from inside it is refused at once
-  // instead of waiting for the operation it is part of, which would never finish.
-  const inside = new AsyncLocalStorage<true>();
+  // Marks the asynchronous flow of each operation with an object of its own, open until the operation has committed or
+  // rolled back. An operation started from inside an open one is refused at once instead of waiting for the operation it
+  // is part of, which would never finish. Timers and promise chains the operation started keep the mark after it ends;
+  // by then the object is closed, so their calls run as ordinary operations.
+  const inside = new AsyncLocalStorage<{ open: boolean }>();
   const jobListeners = new Set<() => void>();
 
-  // Tells the listeners that a committed operation scheduled a job. They run outside the operation's asynchronous
-  // context, so a timer or promise a listener starts is not marked as part of the operation, and the storage calls it
-  // makes later are not refused as calls from inside it.
+  // Tells the listeners that a committed operation scheduled a job. They are called after COMMIT but before the
+  // operation's mark is closed, so they run outside the operation's asynchronous context: a promise a listener chains
+  // may run before the mark closes, and a storage call from it would otherwise be refused as a call from inside.
   function jobCommitted(): void {
     inside.exit(() => {
       for (const listener of jobListeners) {
@@ -426,10 +460,20 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
 
   function enqueue<R>(work: () => Promise<R>): Promise<R> {
     if (closing !== null) return Promise.reject(new Error("the SQLite storage is closed"));
-    if (inside.getStore() === true) {
+    if (inside.getStore()?.open === true) {
       return Promise.reject(new Error("a storage operation was started from inside another operation of the same storage, which it would wait for forever"));
     }
-    const run = tail.then(() => inside.run(true, work));
+    const marker = { open: true };
+    const run = tail.then(() =>
+      inside.run(marker, async () => {
+        try {
+          return await work();
+        } finally {
+          // After COMMIT or ROLLBACK: the operation has ended.
+          marker.open = false;
+        }
+      }),
+    );
     tail = run.then(
       () => undefined,
       () => undefined,

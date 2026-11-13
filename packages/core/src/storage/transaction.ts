@@ -93,8 +93,21 @@ export interface StorageSettings {
   readonly sessionRefreshLimit: RateLimitSetting;
 }
 
-/** What an operation receives besides the data: its settings and the hooks it runs. */
+/**
+ * What an operation receives besides the data: its settings, the hooks it runs and, from an adapter that sends signed
+ * webhooks, the webhook slot.
+ */
 export interface OperationContext {
   readonly settings: StorageSettings;
   readonly hooks: Hooks;
+  /**
+   * Set only by an adapter that sends signed webhooks; an app never sets it and the app's hooks are unchanged by it
+   * (ARC-0064). It runs exactly once in each operation that writes a user's row or that user's accounts, other than
+   * the one that creates the user and the ones that delete them, which have onUserCreated and onUserDeleted: a
+   * sign-in that changes the user's name, picture or email or the account's login, email or emailVerified, a
+   * metadata change, ban, unban, revoke-all, link and unlink. It receives the event type and the user row as it is
+   * after the operation's writes, and runs inside the operation like a hook: an error it throws is not caught and
+   * discards the operation's writes.
+   */
+  readonly webhookSlot?: (event: { readonly type: "user.updated"; readonly user: UserDoc }) => void | Promise<void>;
 }
