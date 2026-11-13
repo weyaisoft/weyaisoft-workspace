@@ -1,0 +1,567 @@
+<!doctype html>
+<!-- trace: REQ-0113 -->
+<!-- The shared sign-in server's chooser page and its refused-site page, in the Porcelain look of REQ-0091. The page is a
+     plain document: every state works with no script. The script here only drives the mock's state strip and the
+     review bar. No external file of any kind. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: hub sign-in chooser (REQ-0113)</title>
+<script>
+  // Mock only: the theme is chosen before the first paint, from the address (#2-dark), the strip's choice, else the system.
+  (function () {
+    var m = /-(light|dark)$/.exec(location.hash), chosen = m ? m[1] : null;
+    if (!chosen) { try { chosen = localStorage.getItem('evo-mock-theme'); } catch (error) { chosen = null; } }
+    var dark = chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-evo-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+/* =====================================================================================================================
+   Tokens. The names and values of packages/react/src/styles.css, light first, dark redefining the same names. Two names
+   are this page's own, marked below.
+   ===================================================================================================================== */
+:root {
+  --evo-color-neutral-0: #ffffff;
+  --evo-color-neutral-25: #fbfbfa;
+  --evo-color-neutral-50: #f7f6f4;
+  --evo-color-neutral-75: #f3f2ef;
+  --evo-color-neutral-100: #eeede9;
+  --evo-color-neutral-200: #e6e4df;
+  --evo-color-neutral-300: #d6d4cd;
+  --evo-color-neutral-400: #b0aea6;
+  --evo-color-neutral-500: #85837c;
+  --evo-color-neutral-600: #5f5d57;
+  --evo-color-neutral-700: #45443f;
+  --evo-color-neutral-800: #2c2b28;
+  --evo-color-neutral-900: #1b1a18;
+
+  --evo-color-bg: var(--evo-color-neutral-0);
+  --evo-color-bg-subtle: var(--evo-color-neutral-50);
+  --evo-color-bg-hover: #f8f7f4;
+  --evo-color-bg-pressed: var(--evo-color-neutral-100);
+  --evo-color-canvas: var(--evo-color-neutral-75);
+  --evo-color-text: var(--evo-color-neutral-900);
+  --evo-color-text-muted: var(--evo-color-neutral-600);
+  --evo-color-text-subtle: #6b6963;
+  --evo-color-border: #8e8d88;
+  --evo-color-border-subtle: var(--evo-color-neutral-200);
+  --evo-color-border-strong: #82817b;
+
+  --evo-color-accent: #2f48c9;
+  --evo-color-accent-subtle: #eef1fd;
+  --evo-color-accent-border: #c8d1f7;
+  --evo-color-accent-text: #2a40b4;
+  --evo-color-focus-ring: #7c8ad4;
+
+  --evo-color-danger: #b42318;
+  --evo-color-danger-subtle: #fdeeed;
+  --evo-color-danger-border: #f3c4c0;
+
+  --evo-color-info: #0b6488;
+  --evo-color-info-subtle: #e8f4f9;
+  --evo-color-info-border: #b8dbea;
+
+  --evo-color-tile-ink: #24292f;
+  --evo-color-tile-amber: #a35f08;
+  --evo-color-tile-teal: #0f7a70;
+  --evo-color-on-tile: #ffffff;
+
+  /* this page's own: the app shell of state 5 (as REQ-0091 names them), and the light behind the hub's card */
+  --evo-color-host-bg: #ffffff;
+  --evo-color-host-mark: #1b1a18;
+  --evo-color-page-glow: #ffffff;
+
+  --evo-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --evo-shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.04), 0 2px 8px -2px rgba(27, 26, 24, 0.06);
+  --evo-shadow-md: 0 1px 3px rgba(27, 26, 24, 0.05), 0 10px 28px -8px rgba(27, 26, 24, 0.10);
+  --evo-shadow-lg: 0 2px 6px rgba(27, 26, 24, 0.06), 0 28px 56px -14px rgba(27, 26, 24, 0.26);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --evo-focus-ring: 0 0 0 2px var(--evo-color-bg), 0 0 0 4px var(--evo-color-focus-ring);
+
+  --evo-radius-xs: 4px;
+  --evo-radius-sm: 6px;
+  --evo-radius-control: 8px;
+  --evo-radius-md: 10px;
+  --evo-radius-lg: 14px;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 4px;
+  --evo-space-2: 8px;
+  --evo-space-3: 12px;
+  --evo-space-4: 16px;
+  --evo-space-5: 24px;
+  --evo-space-6: 32px;
+  --evo-space-7: 40px;
+  --evo-space-8: 48px;
+
+  --evo-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+  --evo-font-size-xs: 12px;
+  --evo-font-size-sm: 13px;
+  --evo-font-size-md: 14px;
+  --evo-font-size-lg: 16px;
+  --evo-font-size-xl: 20px;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+
+  --evo-duration: 140ms;
+  --evo-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+:root[data-evo-theme="dark"] {
+  --evo-color-neutral-0: #1a1917;
+  --evo-color-neutral-25: #1d1c1a;
+  --evo-color-neutral-50: #201f1d;
+  --evo-color-neutral-75: #121110;
+  --evo-color-neutral-100: #262522;
+  --evo-color-neutral-200: #2e2d2a;
+  --evo-color-neutral-300: #3b3a36;
+  --evo-color-neutral-400: #57554f;
+  --evo-color-neutral-500: #85837b;
+  --evo-color-neutral-600: #aaa8a0;
+  --evo-color-neutral-700: #c9c7c0;
+  --evo-color-neutral-800: #e1dfd9;
+  --evo-color-neutral-900: #efeee9;
+  --evo-color-bg-hover: #201f1c;
+  --evo-color-text-subtle: #8f8d86;
+  --evo-color-border: #6c6a67;
+  --evo-color-border-subtle: #2b2a27;
+  --evo-color-border-strong: #797772;
+  --evo-color-accent: #8e9fff;
+  --evo-color-accent-subtle: #1c2040;
+  --evo-color-accent-border: #333c72;
+  --evo-color-accent-text: #a8b6ff;
+  --evo-color-focus-ring: #6069a2;
+  --evo-color-danger: #ff8d86;
+  --evo-color-danger-subtle: #2b1615;
+  --evo-color-danger-border: #5a2826;
+  --evo-color-info: #72c6ea;
+  --evo-color-info-subtle: #10232d;
+  --evo-color-info-border: #1f4558;
+  --evo-color-tile-ink: #f0efe9;
+  --evo-color-tile-amber: #e39a36;
+  --evo-color-tile-teal: #2aa696;
+  --evo-color-on-tile: #141312;
+  --evo-color-host-bg: #171614;
+  --evo-color-host-mark: #efeee9;
+  --evo-color-page-glow: #1f1e1b;
+  --evo-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --evo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --evo-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --evo-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* =====================================================================================================================
+   Base
+   ===================================================================================================================== */
+html { color-scheme: light; }
+html[data-evo-theme="dark"] { color-scheme: dark; }
+body {
+  background: var(--evo-color-canvas); color: var(--evo-color-text);
+  font-family: var(--evo-font-family); font-size: var(--evo-font-size-md); line-height: var(--evo-font-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+main { padding: 0; }
+h1, h2, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+code { font-family: var(--evo-font-family-mono); }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+
+/* =====================================================================================================================
+   The hub's page
+   ===================================================================================================================== */
+.hub {
+  min-height: calc(100vh - 44px);
+  display: grid; grid-template-rows: 1fr auto;
+  background:
+    radial-gradient(640px 420px at 50% 44%, color-mix(in srgb, var(--evo-color-accent-subtle) 80%, transparent), transparent 72%),
+    radial-gradient(1100px 620px at 50% -12%, var(--evo-color-page-glow), transparent 70%),
+    var(--evo-color-canvas);
+  position: relative; isolation: isolate;
+}
+/* Quiet depth: fine rings centred on the card, fading out well before the edges. */
+.hub::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-radial-gradient(circle at 50% 44%, transparent 0 47px, var(--evo-color-border-subtle) 47px 48px);
+  -webkit-mask-image: radial-gradient(560px 440px at 50% 44%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(560px 440px at 50% 44%, #000 20%, transparent 100%);
+  opacity: .7;
+}
+.hub-main { display: grid; place-items: center; padding: var(--evo-space-8) var(--evo-space-5) var(--evo-space-6); }
+.hub-col { width: 400px; }
+
+/* the hub's own identity, above the card */
+.lockup { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: var(--evo-space-5); }
+.mark {
+  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: var(--evo-color-neutral-900); color: var(--evo-color-neutral-0);
+  box-shadow: var(--evo-shadow-sm), var(--evo-shadow-inset);
+}
+.mark .i { width: 18px; height: 18px; stroke-width: 1.75; }
+.lockup-host { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); letter-spacing: -0.01em; }
+
+/* the card */
+.card {
+  background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg);
+  box-shadow: var(--evo-shadow-lg); overflow: hidden;
+}
+.card-body { padding: var(--evo-space-6); }
+.title {
+  font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); font-weight: var(--evo-font-weight-bold);
+  line-height: 28px; letter-spacing: -0.01em;
+}
+
+/* the requesting site: the origin as the hub validated it */
+.origin {
+  margin-top: var(--evo-space-3); display: flex; align-items: flex-start; gap: var(--evo-space-3);
+  padding: 10px var(--evo-space-3) 10px 10px;
+  background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md);
+}
+.origin-icon {
+  width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted);
+  box-shadow: var(--evo-shadow-xs);
+}
+.origin-text {
+  flex: 1 1 auto; min-width: 0; padding-top: 2px;
+  font-family: var(--evo-font-family-mono); font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.origin-scheme { color: var(--evo-color-text-subtle); font-weight: var(--evo-font-weight-normal); }
+.origin-host { color: var(--evo-color-text); font-weight: var(--evo-font-weight-bold); }
+.origin-port { color: var(--evo-color-text); font-weight: var(--evo-font-weight-bold); }
+.origin-tag {
+  margin: 6px 0 2px; width: fit-content; height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 8px;
+  border: 1px solid var(--evo-color-info-border); border-radius: var(--evo-radius-full); background: var(--evo-color-info-subtle);
+  color: var(--evo-color-info); font-family: var(--evo-font-family); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; white-space: nowrap;
+}
+.origin-local .origin-icon { color: var(--evo-color-info); border-color: var(--evo-color-info-border); background: var(--evo-color-info-subtle); }
+
+/* provider buttons: the built sign-in card's */
+.providers { margin-top: var(--evo-space-5); display: grid; gap: var(--evo-space-2); }
+.pbtn {
+  width: 100%; min-height: 40px; display: flex; align-items: center; gap: var(--evo-space-3); padding: var(--evo-space-1) var(--evo-space-3);
+  border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs); color: var(--evo-color-text); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium);
+  transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.pbtn > span:not(.ptile) { flex: 1 1 auto; min-width: 0; }
+.pbtn .chev { width: 14px; height: 14px; color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.pbtn:hover { background: var(--evo-color-bg-hover); border-color: var(--evo-color-border-strong); }
+.pbtn:hover .chev { color: var(--evo-color-text); transform: translateX(2px); }
+.pbtn:focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+.ptile {
+  width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-sm); display: inline-grid; place-items: center;
+  color: var(--evo-color-on-tile); font-size: 11px; font-weight: var(--evo-font-weight-bold); line-height: 1;
+}
+.t1 { background: var(--evo-color-tile-ink); }
+.t2 { background: var(--evo-color-tile-amber); }
+.t3 { background: var(--evo-color-tile-teal); }
+
+/* cancel: a quiet text link */
+.cancel {
+  margin-top: var(--evo-space-4); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px 0 2px; margin-left: -2px;
+  border-radius: var(--evo-radius-sm); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm);
+  transition: color var(--evo-duration) var(--evo-ease), background-color var(--evo-duration) var(--evo-ease);
+}
+.cancel .i { width: 14px; height: 14px; }
+.cancel:hover { color: var(--evo-color-text); background: var(--evo-color-bg-pressed); }
+.cancel:focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+
+/* the one line of explanation, in the card's foot */
+.card-foot {
+  display: flex; gap: 10px; align-items: flex-start; padding: 14px var(--evo-space-6) 16px;
+  background: var(--evo-color-bg-subtle); border-top: 1px solid var(--evo-color-border-subtle);
+  font-size: var(--evo-font-size-xs); line-height: 18px; color: var(--evo-color-text-muted);
+}
+.card-foot .i { width: 14px; height: 14px; margin-top: 2px; color: var(--evo-color-text-subtle); }
+
+/* the refused state */
+.refused-head { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--evo-space-3); align-items: start; }
+.refused-icon { width: 20px; height: 20px; margin-top: 4px; color: var(--evo-color-danger); }
+.lede { margin-top: var(--evo-space-1); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-md); }
+.refusal {
+  margin-top: var(--evo-space-5); padding: var(--evo-space-3) var(--evo-space-4);
+  background: var(--evo-color-danger-subtle); border: 1px solid var(--evo-color-danger-border); border-radius: var(--evo-radius-md);
+  color: var(--evo-color-text); font-size: var(--evo-font-size-sm); line-height: 20px;
+}
+.refusal strong { display: block; color: var(--evo-color-danger); font-weight: var(--evo-font-weight-bold); margin-bottom: 2px; }
+.refused-foot { align-items: center; gap: var(--evo-space-2); }
+.refused-foot code { font-size: var(--evo-font-size-xs); color: var(--evo-color-text-muted); padding: 1px 6px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-xs); background: var(--evo-color-bg); }
+
+/* the page's foot */
+.hub-foot {
+  display: flex; justify-content: center; align-items: center; gap: var(--evo-space-3);
+  padding: var(--evo-space-5) var(--evo-space-5) var(--evo-space-6);
+  font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle);
+}
+.hub-foot .sep { width: 1px; height: 12px; background: var(--evo-color-border-subtle); }
+.hub-foot code { font-size: var(--evo-font-size-xs); }
+
+/* =====================================================================================================================
+   State 5: an app's own page, with the built SignIn card
+   ===================================================================================================================== */
+.app { min-height: calc(100vh - 44px); background: var(--evo-color-canvas); }
+.host {
+  height: 56px; display: flex; align-items: center; gap: var(--evo-space-6); padding: 0 var(--evo-space-6);
+  background: var(--evo-color-host-bg); border-bottom: 1px solid var(--evo-color-border-subtle);
+}
+.host-brand { display: flex; align-items: center; gap: 10px; font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); letter-spacing: -0.01em; }
+.host-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--evo-color-host-mark); color: var(--evo-color-host-bg); display: grid; place-items: center; }
+.host-nav { display: flex; gap: var(--evo-space-1); height: 100%; }
+.host-nav a { display: flex; align-items: center; padding: 0 var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.app-main { display: grid; justify-items: center; padding-top: 168px; }
+.signin {
+  width: 384px; padding: var(--evo-space-6);
+  background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); box-shadow: var(--evo-shadow-md);
+}
+.signin ul { margin-top: var(--evo-space-5); display: grid; gap: var(--evo-space-2); }
+
+/* =====================================================================================================================
+   Mock-only chrome: the state strip and the note under state 5. Not part of the design; its own --mock-* names.
+   ===================================================================================================================== */
+:root { --mock-bg: #0f0f0e; --mock-fg: #d9d7d0; --mock-dim: #8b8981; --mock-line: #34332f; --mock-hot: #f5c84c; }
+body { padding-top: 44px; }
+.mockbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 100; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: repeating-linear-gradient(135deg, var(--mock-bg) 0 12px, #151513 12px 24px); border-bottom: 1px dashed var(--mock-hot); font-family: var(--evo-font-family); font-size: 12px; color: var(--mock-fg); }
+.mockbar .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--mock-hot); color: #1b1a18; font-family: var(--evo-font-family-mono); font-size: 11px; font-weight: 700; margin-right: 4px; }
+.mockbar button { flex: none; height: 26px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--mock-line); color: var(--mock-fg); font-family: inherit; font-size: 12px; background: transparent; cursor: pointer; }
+.mockbar button b { font-family: var(--evo-font-family-mono); font-size: 11px; color: var(--mock-dim); margin-right: 3px; }
+.mockbar button[aria-pressed="true"] b { color: #555; }
+.mockbar button:hover { border-color: var(--mock-dim); }
+.mockbar button[aria-pressed="true"] { background: var(--mock-fg); color: #111; border-color: var(--mock-fg); }
+.mockbar .sep { flex: none; width: 1px; height: 20px; background: var(--mock-line); margin: 0 4px; }
+.mockbar .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mockbar button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--mock-hot); }
+.mocknote { position: fixed; left: 12px; bottom: 12px; z-index: 90; max-width: 560px; padding: 8px 12px; border: 1px dashed var(--mock-hot); border-radius: 8px; background: var(--mock-bg); color: var(--mock-fg); font-family: var(--evo-font-family); font-size: 12.5px; line-height: 1.5; }
+.mocknote b { color: var(--mock-hot); font-weight: 600; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body data-requirement="REQ-0113">
+
+<!-- Icons: one set, drawn here, 16 px, 1.5 stroke; the same paths as REQ-0091 where it has them. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-evo" viewBox="0 0 16 16"><path d="M4 8.25h8"/><path d="M12 8.25a4 4 0 1 0-1.25 2.9"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6.25 3.75 10.5 8l-4.25 4.25"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M9.75 3.75 5.5 8l4.25 4.25"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 16 16"><rect x="2.75" y="3.25" width="10.5" height="7" rx="1.25"/><path d="M1.25 12.75h13.5"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M3.95 3.95l8.1 8.1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/></symbol>
+    <symbol id="i-note" viewBox="0 0 16 16"><path d="M4 2.25h5.5l2.75 2.75v8a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75V3A.75.75 0 0 1 4 2.25z"/><path d="M5.75 8h4.5M5.75 10.75h3"/></symbol>
+  </defs>
+</svg>
+
+<nav class="mockbar" aria-label="Mock states (not part of the design)">
+  <span class="tag">MOCK STATES</span>
+  <button type="button" data-go="1"><b>1</b>Two providers</button>
+  <button type="button" data-go="1b"><b>1b</b>Long address</button>
+  <button type="button" data-go="2"><b>2</b>Four providers</button>
+  <button type="button" data-go="3"><b>3</b>This computer</button>
+  <button type="button" data-go="4"><b>4</b>Refused site</button>
+  <button type="button" data-go="5"><b>5</b>In the app</button>
+  <div class="end"><span class="sep"></span><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div>
+</nav>
+
+<main>
+
+<!-- ============================== 1. The chooser, two providers ============================== -->
+<div class="hub" data-state="1">
+  <div class="hub-main"><div class="hub-col">
+    <div class="lockup"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-evo"/></svg></span><span class="lockup-host">auth.example.com</span></div>
+    <section class="card" aria-labelledby="t-1">
+      <div class="card-body">
+        <h1 class="title" id="t-1">Sign in to continue to</h1>
+        <p class="origin"><span class="origin-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="origin-text"><span class="origin-scheme">https://</span><span class="origin-host">notes.example.com</span></span></p>
+        <ul class="providers">
+          <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">G</span><span>Continue with GitHub</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t2" aria-hidden="true">G</span><span>Continue with Google</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+        </ul>
+        <a class="cancel" href="#"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>Cancel and go back</a>
+      </div>
+      <p class="card-foot"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>You are signing in through this shared sign-in page. The site above receives your name, login, picture and email.</span></p>
+    </section>
+  </div></div>
+  <footer class="hub-foot"><code>auth.example.com</code><span class="sep"></span><span>Sign-in by Evo Auth</span></footer>
+</div>
+
+<!-- ============================== 1b. The same, with a long origin ============================== -->
+<div class="hub" data-state="1b" hidden>
+  <div class="hub-main"><div class="hub-col">
+    <div class="lockup"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-evo"/></svg></span><span class="lockup-host">auth.example.com</span></div>
+    <section class="card" aria-labelledby="t-1b">
+      <div class="card-body">
+        <h1 class="title" id="t-1b">Sign in to continue to</h1>
+        <p class="origin"><span class="origin-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="origin-text"><span class="origin-scheme">https://</span><span class="origin-host">a-rather-long-subdomain.<wbr>internal-tools.<wbr>example.<wbr>com</span></span></p>
+        <ul class="providers">
+          <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">G</span><span>Continue with GitHub</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t2" aria-hidden="true">G</span><span>Continue with Google</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+        </ul>
+        <a class="cancel" href="#"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>Cancel and go back</a>
+      </div>
+      <p class="card-foot"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>You are signing in through this shared sign-in page. The site above receives your name, login, picture and email.</span></p>
+    </section>
+  </div></div>
+  <footer class="hub-foot"><code>auth.example.com</code><span class="sep"></span><span>Sign-in by Evo Auth</span></footer>
+</div>
+
+<!-- ============================== 2. The chooser, four providers ============================== -->
+<div class="hub" data-state="2" hidden>
+  <div class="hub-main"><div class="hub-col">
+    <div class="lockup"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-evo"/></svg></span><span class="lockup-host">auth.example.com</span></div>
+    <section class="card" aria-labelledby="t-2">
+      <div class="card-body">
+        <h1 class="title" id="t-2">Sign in to continue to</h1>
+        <p class="origin"><span class="origin-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="origin-text"><span class="origin-scheme">https://</span><span class="origin-host">notes.example.com</span></span></p>
+        <ul class="providers">
+          <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">G</span><span>Continue with GitHub</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t2" aria-hidden="true">G</span><span>Continue with Google</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t3" aria-hidden="true">G</span><span>Continue with GitLab</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">A</span><span>Continue with Acme SSO</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+        </ul>
+        <a class="cancel" href="#"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>Cancel and go back</a>
+      </div>
+      <p class="card-foot"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>You are signing in through this shared sign-in page. The site above receives your name, login, picture and email.</span></p>
+    </section>
+  </div></div>
+  <footer class="hub-foot"><code>auth.example.com</code><span class="sep"></span><span>Sign-in by Evo Auth</span></footer>
+</div>
+
+<!-- ============================== 3. The chooser for a site on this computer ============================== -->
+<div class="hub" data-state="3" hidden>
+  <div class="hub-main"><div class="hub-col">
+    <div class="lockup"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-evo"/></svg></span><span class="lockup-host">auth.example.com</span></div>
+    <section class="card" aria-labelledby="t-3">
+      <div class="card-body">
+        <h1 class="title" id="t-3">Sign in to continue to</h1>
+        <p class="origin origin-local"><span class="origin-icon"><svg class="i" aria-hidden="true"><use href="#i-laptop"/></svg></span><span class="origin-text"><span class="origin-scheme">http://</span><span class="origin-host">localhost</span><span class="origin-scheme">:</span><span class="origin-port">3000</span><span class="origin-tag">This computer</span></span></p>
+        <ul class="providers">
+          <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">G</span><span>Continue with GitHub</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="pbtn" href="#"><span class="ptile t2" aria-hidden="true">G</span><span>Continue with Google</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+        </ul>
+        <a class="cancel" href="#"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>Cancel and go back</a>
+      </div>
+      <p class="card-foot"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>You are signing in through this shared sign-in page. The site above receives your name, login, picture and email.</span></p>
+    </section>
+  </div></div>
+  <footer class="hub-foot"><code>auth.example.com</code><span class="sep"></span><span>Sign-in by Evo Auth</span></footer>
+</div>
+
+<!-- ============================== 4. Refused site ============================== -->
+<div class="hub" data-state="4" hidden>
+  <div class="hub-main"><div class="hub-col">
+    <div class="lockup"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-evo"/></svg></span><span class="lockup-host">auth.example.com</span></div>
+    <section class="card" aria-labelledby="t-4">
+      <div class="card-body">
+        <div class="refused-head">
+          <svg class="i refused-icon" aria-hidden="true"><use href="#i-ban"/></svg>
+          <div><h1 class="title" id="t-4">Sign-in refused</h1>
+          <p class="lede">This sign-in page can’t be used from the site you came from.</p></div>
+        </div>
+        <div class="refusal" role="alert"><strong>Trying again will not help</strong>The site that sent you here is not on this server’s list of allowed sites, or its request was not valid. Going back and trying again ends on this page.</div>
+      </div>
+      <div class="card-foot refused-foot"><span>Error code</span><code>invalid_request</code></div>
+    </section>
+  </div></div>
+  <footer class="hub-foot"><code>auth.example.com</code><span class="sep"></span><span>Sign-in by Evo Auth</span></footer>
+</div>
+
+<!-- ============================== 5. In the app: the hub's button beside the app's own ============================== -->
+<div class="app" data-state="5" hidden>
+  <header class="host">
+    <span class="host-brand"><span class="host-mark"><svg class="i i-sm" aria-hidden="true"><use href="#i-note"/></svg></span>Notes</span>
+  </header>
+  <div class="app-main">
+    <section class="signin" aria-labelledby="t-5">
+      <h2 class="title" id="t-5">Sign in</h2>
+      <ul>
+        <li><a class="pbtn" href="#"><span class="ptile t1" aria-hidden="true">E</span><span>Sign in with Evo</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+        <li><a class="pbtn" href="#"><span class="ptile t2" aria-hidden="true">G</span><span>Continue with GitHub</span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+      </ul>
+    </section>
+  </div>
+  <p class="mocknote"><b>Not the hub’s page.</b> The app’s own sign-in card. “Sign in with Evo” goes through the shared sign-in server; “Continue with GitHub” is the app’s own GitHub setup, which keeps working when the shared server is down.</p>
+</div>
+
+</main>
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+<script>
+  // Mock only: the state strip. The page itself needs no script.
+  (function () {
+    const views = document.querySelectorAll('main > [data-state]');
+    const theme = () => document.documentElement.getAttribute('data-evo-theme');
+    function show(state) {
+      if (![...views].some(v => v.dataset.state === state)) state = '1';
+      views.forEach(v => { v.hidden = v.dataset.state !== state; });
+      document.querySelectorAll('.mockbar [data-go]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === state)));
+      document.querySelectorAll('.mockbar [data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === theme())));
+    }
+    let current = (location.hash.slice(1).split('-')[0]) || '1';
+    document.querySelector('.mockbar').addEventListener('click', event => {
+      const b = event.target.closest('button');
+      if (!b) return;
+      if (b.dataset.theme) {
+        document.documentElement.setAttribute('data-evo-theme', b.dataset.theme);
+        try { localStorage.setItem('evo-mock-theme', b.dataset.theme); } catch (error) { /* private window */ }
+      }
+      if (b.dataset.go) current = b.dataset.go;
+      show(current);
+    });
+    document.querySelectorAll('main a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    show(current);
+  })();
+</script>
+</body>
+</html>
