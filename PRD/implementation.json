@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 63,
+  "revision": 64,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -27017,11 +27017,11 @@
     },
     {
       "id": "IMP-0077",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Phase 2 T5: signed webhooks: the outbox, delivery, and verifyWebhook in core",
       "description": "Builds: ARC-0064 (review 13 section 7). The endpoint and secret rules, the webhook writer, an internal slot in core that fires on every operation that writes a user's row or accounts except creation and deletion (so ban, unban, link and unlink each send user.updated, and the app's onUserUpdated keeps its rule), inside the operation's transaction, the webhook_deliveries table, the delivery loop (run only by the running server, never by a command) with its schedule and give-up, verifyWebhook (signature checked over the raw body bytes before parsing) and WebhookError on core's root, the widened root list and export check, and in-process hooks on createServer. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0076, IMP-0074, IMP-0014, IMP-0024. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, packages/core/src/webhooks/**, packages/core/src/index.ts, packages/core/src/storage/**, packages/core/test/webhooks/**, packages/core/test/storage/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, scripts/fixtures/exports/**. Done when: pnpm test:server passes (TST-0115, which includes the author's test that ban, unban, link and unlink each produce exactly one user.updated delivery while the app's onUserUpdated stays silent for ban and unban, and TST-0116); pnpm test:core test/webhooks test/storage and pnpm test:convex test/component pass; the export check passes with the two new names and its fixtures fail as before; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (shared core: the root export list and the storage flows), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (signing, secrets and delivery correctness), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0115, TST-0116.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27135,7 +27135,33 @@
           "review_note": "Read IMP-0024 r14: IMP-0024 built the export check this widens."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/webhooks/index.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/webhooks/outbox.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/webhooks/delivery.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/webhooks/endpoints.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/webhooks/index.ts",
+          "check": "pnpm test:core test/webhooks",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -27144,6 +27170,10 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the sentence that the author confirms the ban and unban reading before the task starts is removed, because the author has ruled (points 1 and 4); the build text says the webhook slot fires on every operation that writes a user's row or accounts except creation and deletion, deliveries are sent only by the running server, and verifyWebhook checks the signature before parsing; the done-when carries the author's test. The export check's wording is unchanged: its fixtures still refuse any other name matching /webhook/i, as point 3 says."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented (built in two stages; stage 1, verifyWebhook and core's internal slot, merged as 0541931; stage 2, branch commit f8b08c2, merged as 5fcdd6d on 2026-11-13): the stage 2 security review passed in one round with no findings; on the merged result pnpm build, pnpm test:server (16 files, 203 passed, 1 skipped) and the export check each exited 0. As built: packages/server/src/webhooks/ holds endpoints.ts (readWebhookEndpoints, the one reader of EVO_AUTH_WEBHOOK_{ID}_SECRET and its _PREVIOUS; a secret is whsec_ plus the base64 of exactly 32 bytes), outbox.ts (the writer: one webhook_deliveries row per endpoint inside the operation's transaction, through the context's webhookSlot for user.updated and around the app's onUserCreated and onUserDeleted), delivery.ts (the loop: one send at a time, 10 s timeout, no redirect followed, any 2xx delivered, the retry schedule, redeliverWebhook) and index.ts (createWebhooks). createServer accepts webhooks: [{ id, url }]; the loop starts in start() after the runner takes the lease, stops when the lease is lost and stops in the shutdown path before the lease is released. A row is marked failed when an attempt fails 72 hours or more after the first, which on the schedule is attempt 20 at 76 h 42 min 35 s; firstAttemptAt is empty until the first real send. Core exports toAuthApiUser through @evo-auth/core/storage only. The full suite named in this task's description was run after stage 1 (0541931, exit 0); after stage 2 the affected tests ran and the next full suite runs with IMP-0079 (DEC-0011)."
         }
       ]
     },
@@ -27257,8 +27287,8 @@
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0077 built the outbox the webhooks commands read."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0077 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0017",
@@ -28243,11 +28273,11 @@
     },
     {
       "id": "TST-0115",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Server: webhook events, payload, headers, signature, secrets, and verifyWebhook's refusals",
       "description": "Layer: server package and core. Proves: REQ-0118 (ARC-0064). How: with two endpoints, with an app onUserUpdated hook that records its calls, create a user, change their name, ban, unban, link a second account, unlink it, set metadata and delete; make an app hook throw in one operation; sign with a current and a previous secret; start with an endpoint id outside the pattern, a URL on http to a non-loopback host, a missing and a malformed secret; call verifyWebhook with a valid delivery, a timestamp 6 minutes old and 6 minutes ahead, a changed body, a wrong signature over a body that is not valid JSON, a wrong secret, missing headers, and a list holding the right secret second. Passes when: each change writes one row per endpoint in its own transaction (user.created, user.updated for the name, ban, unban, link, unlink and metadata, user.deleted with data { id }); ban, unban, link and unlink each produce exactly one user.updated delivery per endpoint, while the app's onUserUpdated records no call for ban or unban (the author's test, review 13 section 18), and the throwing operation writes none; the body and headers are exactly ARC-0064's, and the signature matches an independent Standard Webhooks computation, with two v1 signatures during a rotation; each bad start is refused naming the endpoint or the variable and never a value; verifyWebhook accepts the valid delivery, returning the parsed event, and the second-listed secret, and throws WebhookError for every other case, the wrong signature over a body that is not valid JSON being refused as a signature failure before any parsing. Written by IMP-0077.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28327,11 +28357,27 @@
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0077 builds it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0077 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/webhooks/events.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/webhooks/feature.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/webhooks/verify.test.ts",
+          "check": "pnpm test:core test/webhooks",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -28340,16 +28386,20 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the author's test that ban, unban, link and unlink each produce exactly one user.updated delivery while onUserUpdated stays silent for ban and unban; link and unlink join the events checked; verifyWebhook is shown to check the signature before parsing and to return the parsed event only for a valid delivery."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: written by IMP-0077; the server cases (one row per endpoint for each change, user.updated for ban, unban, link and unlink with the app's onUserUpdated silent for ban and unban, nothing written when an app hook throws, the body and headers signed with the current and the previous secret, the start refusals) ran in pnpm test:server on the merged result, exit 0; the verifyWebhook cases ran in pnpm test:core with stage 1 (0541931)."
         }
       ]
     },
     {
       "id": "TST-0116",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: webhook delivery, retries and give-up",
       "description": "Layer: server package, with a local receiver on loopback and the adapter's clock. Proves: REQ-0118 (ARC-0064). How: the receiver answers 200, then 500, a 302, a slow reply past 10 seconds, and nothing at all; advance the clock through the schedule to past 72 hours; stop the process after a send and before its result is written; redeliver a failed row. Passes when: a 2xx is delivered once; each failure is retried after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h, 6 h and then every 6 h, with the same webhook-id; the redirect is not followed; after 72 hours the row is failed and kept; the interrupted send is sent again with the same id; redelivery sends it again with the same id. Written by IMP-0077.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28429,15 +28479,30 @@
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; nothing this item says is affected, so it needs no change. Earlier note: IMP-0077 builds it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0077 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/webhooks/delivery.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/webhooks/server.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0077; a 2xx delivered once, the retry schedule with the same webhook-id, the redirect not followed, a late answer and no answer as failed attempts, the give-up after 72 hours keeping the row, the interrupted send sent again with the same id, and redelivery ran in pnpm test:server on the merged result, exit 0; server.test.ts adds delivery through createServer and the loop stopping on a lost lease."
         }
       ]
     },
