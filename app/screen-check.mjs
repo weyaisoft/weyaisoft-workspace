@@ -93,13 +93,22 @@ const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
+const FILLED = '￼'
 const drawable = image => {
   const tables = Object.values(image.text ?? {})
   const tableWords = key => tables.flatMap(table => typeof table?.[key]?.text === 'string' ? [table[key].text] : [])
   const definition = id => definitions.get(id) ?? image.settings?.[id]?.definition
   const out = {}
   for (const [id, capsule] of Object.entries(image.capsules)) {
-    const found = new Set(), add = text => { if (typeof text === 'string') found.add(text.replace(/\s+/g, ' ').trim()) }
+    // Issue 588: a text body (src/text-body.tsx) draws each blank-line paragraph of a word on its own, each {placeholder}
+    // filled into its own [data-filled] element, so every paragraph of a word with a placeholder is also kept as a unit,
+    // its placeholders standing as FILLED, to match a drawn paragraph read the same way.
+    const found = new Set(), units = new Set(), squash = text => text.replace(/\s+/g, ' ').trim()
+    const add = text => {
+      if (typeof text !== 'string') return
+      found.add(squash(text))
+      if (/\{[^{}]+\}/.test(text)) for (const paragraph of text.split(/\n\s*\n/)) units.add(squash(paragraph.replace(/\{[^{}]+\}/g, FILLED)))
+    }
     const settingWords = setting => {
       const value = definition(setting)
       if (!value) return
@@ -109,7 +118,8 @@ const drawable = image => {
     const walk = (value, name = '') => {
       if (typeof value === 'string') { if (name.endsWith('_key')) tableWords(value).forEach(add); else add(value) }
       else if (Array.isArray(value)) for (const item of value) walk(item)
-      else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, key)
+      // A *_keys map (a chart's or table's label_keys) holds a text key under each name, as a *_key name does.
+      else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, name.endsWith('_keys') ? '_key' : key)
     }
     walk(capsule)
     for (const word of tableWords(core.types.find(type => type.id === capsule.declaration?.type?.id)?.label_key)) add(word)
@@ -141,7 +151,7 @@ const drawable = image => {
       add(other); tableWords(each.text?.title_key).forEach(add)
     }
     const words = [...found].filter(Boolean)
-    out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
+    out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)), units: [...units] }
   }
   return out
 }
@@ -197,7 +207,7 @@ try {
     })
   }
   async function inspect(page, image, width, errors, selectedPage) {
-    const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity }) => {
+    const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity, FILLED }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
       const { image, defaults, core, drawable } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
@@ -460,22 +470,35 @@ try {
       const allowed = new Map()
       const wordsOf = id => {
         if (!allowed.has(id)) {
-          const own = drawable[id] ?? { words: [], templates: [] }
-          allowed.set(id, { words: new Set(own.words), templates: own.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
+          const own = drawable[id] ?? { words: [], templates: [], units: [] }
+          allowed.set(id, { words: new Set(own.words), units: new Set(own.units), templates: own.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
             .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`)) })
         }
         return allowed.get(id)
       }
       const keyed = (text, id) => {
         if (!/\p{L}/u.test(text)) return true
-        const { words, templates } = wordsOf(id)
-        return words.has(text) || templates.some(template => template.test(text))
+        const { words, units, templates } = wordsOf(id)
+        return words.has(text) || units.has(text) || templates.some(template => template.test(text))
+      }
+      // Issue 588: a paragraph holding [data-filled] values is read whole, each value as FILLED, and must be one of its
+      // capsule's units exactly, so a literal beside or between the values that its word lacks still fails.
+      const filledUnit = parent => {
+        const unit = parent.hasAttribute('data-filled') ? parent.parentElement : parent
+        if (!unit?.querySelector(':scope > [data-filled]')) return null
+        const marked = [...unit.childNodes].map(child =>
+          child.nodeType === Node.ELEMENT_NODE && child.hasAttribute('data-filled') ? FILLED : child.textContent).join('')
+        return { marked: marked.replace(/\s+/g, ' ').trim(), text: unit.textContent.replace(/\s+/g, ' ').trim() }
       }
       const inside = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let node = inside.nextNode(); node; node = inside.nextNode()) {
-        const parent = node.parentElement, text = node.textContent.replace(/\s+/g, ' ').trim()
+        const parent = node.parentElement
+        let text = node.textContent.replace(/\s+/g, ' ').trim()
         const owner = parent?.closest('[data-capsule-id]')
-        if (!text || !owner || parent.closest('script, style') || keyed(text, owner.getAttribute('data-capsule-id'))) continue
+        if (!text || !owner || parent.closest('script, style')) continue
+        const unit = filledUnit(parent), id = owner.getAttribute('data-capsule-id')
+        if (unit ? wordsOf(id).units.has(unit.marked) : keyed(text, id)) continue
+        if (unit) text = unit.text
         // Goal 28b: a chip shows its variable's value, which is data a person or a script set, not a word of the table.
         if (parent.closest('[data-renderer="control"] [data-value]')) continue
         const style = getComputedStyle(parent)
@@ -494,7 +517,7 @@ try {
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
       return null
-    }, { width, selectedPage, zeroOpacity: declaredZero(image) })
+    }, { width, selectedPage, zeroOpacity: declaredZero(image), FILLED })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
     if (problem) throw Error(`${width}px: ${problem}`)
   }

@@ -67,3 +67,35 @@ test('a literal word inside a capsule is refused, naming the word', async () => 
     expect(result.stderr).not.toMatch(/outside a capsule/)
   } finally { await writeFile(path, source) }
 })
+
+// Issue 588: a text body fills each {placeholder} into its own element, so the check reads a filled paragraph whole
+// against its body_key word. The Wholesale table and chart are left out of this image: they still fail the check for
+// reasons of their own (issue 596), and the walk stops at the first failure.
+async function wholesaleBodyImage() {
+  const image = JSON.parse(await readFile(join(appDirectory, 'cas-image.json'), 'utf8'))
+  for (const id of ['cas.pages.wholesale.table', 'cas.pages.wholesale.channels']) delete image.capsules[id]
+  expect(image.capsules['cas.pages.wholesale.summary'].declaration.content.props.body_key, 'the summary is a filled text body').toBeTypeOf('string')
+  await writeFile(join(appDirectory, 'wholesale-body-image.json'), JSON.stringify(image))
+  return 'wholesale-body-image.json'
+}
+
+test('a text body with its placeholders filled passes as its own word', async () => {
+  const result = await run(await wholesaleBodyImage())
+  expect(result.code, result.stderr).toBe(0)
+  for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px page cas.pages.wholesale passed`)
+})
+
+test('a literal planted beside a filled value in a text body is refused', async () => {
+  // Planted at the start of each paragraph, next to the summary's first filled value, where a template's "any filling"
+  // would swallow it.
+  const path = join(appDirectory, 'src/text-body.tsx')
+  const source = await readFile(path, 'utf8')
+  const anchor = '<p key={n}>'
+  expect(source, 'a paragraph of the body is where the word is planted').toContain(anchor)
+  await writeFile(path, source.replace(anchor, `${anchor}Plantedword{' '}`))
+  try {
+    const result = await run(await wholesaleBodyImage())
+    expect(result.code, result.stdout).toBe(1)
+    expect(result.stderr).toMatch(/summary: unkeyed text inside a capsule: "Plantedword /)
+  } finally { await writeFile(path, source) }
+})
