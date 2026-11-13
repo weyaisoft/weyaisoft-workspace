@@ -16,7 +16,7 @@ evo-auth --help
 | `keys activate <kid>` | Moves signing to the staged key, after you type `yes`. Also the rollback. |
 | `check` | Checks the config, the environment and the keys, compares the public key sets, and prints what to register with each provider. |
 
-There is no ban command. Banning is a function you write on your own server: see [the Convex guide](convex.md#banning-a-user).
+There is no ban command in `evo-auth`. On Convex, banning is a function you write on your own server: see [the Convex guide](convex.md#banning-a-user). On a server project, use [`evo-auth-server users ban`](#evo-auth-server).
 
 **Exit codes:** `0` done, `1` refused or failed, `2` unknown command or option. A usage error prints the reason and the usage text. A refusal prints a message that names files, variables and options, never values.
 
@@ -184,6 +184,31 @@ The other sections are still worth reading.
 `--convex` also compares the keys with the Convex deployment's `EVO_AUTH_PUBLIC_KEYS`, read through the project's own Convex command line (the `convex` package must be installed in the project). It then starts with `On Convex the order is: set the variables, push, then run evo-auth check.`
 
 Loading `evo-auth.config.ts` relies on Node's built-in TypeScript type stripping, so `evo-auth` needs Node `^22.18.0 || >=23.6.0`, the `engines` range of `@evo-auth/core`.
+
+## `evo-auth-server`
+
+```
+evo-auth-server <command> [--options <file>]
+evo-auth-server --help
+```
+
+`evo-auth-server` is the `bin` entry of `@evo-auth/server`, the sign-in server that keeps its data in one SQLite file. Run it with `npx evo-auth-server` in your project folder.
+
+**The options file.** Every command reads `evo-auth.server.mjs` in the folder you run it from; `--options <file>` names another. `evo-auth init --server` writes one. It is a JavaScript module whose default export holds `config` (what `validateConfig` returns), `database.path` (relative to the options file's folder), `listen` (`{ host?, port, public? }`) and, if you use them, `trustedProxies`, `webhooks` (a list of `{ id, url }`) and `hooks`. Secrets are never in it: they are `EVO_AUTH_*` environment variables, including `EVO_AUTH_WEBHOOK_<ID>_SECRET` for each webhook endpoint.
+
+| Command | What it does |
+| --- | --- |
+| `start` | Opens the database file (creating it if it is missing), takes the runner lease, runs the background work and listens. It prints one line saying where. On SIGTERM or SIGINT it finishes the requests in progress, releases the lease and exits `0`. It refuses, exit `1`, on a bad option, a missing secret, a lease held by another server or a port in use. |
+| `migrate` | Brings the database file to the schema version this release reads. An older file is first copied beside itself as `<file>.pre-v<N>-<timestamp>.bak`; a newer file is refused and changed in no way. |
+| `backup <dest>` | Writes a consistent copy of the database to `<dest>`, a file that does not exist yet. It is safe while the server runs. |
+| `check` | Reads the database and the environment and changes nothing. It prints the file's schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL, and whether each secret the server needs is present, by variable name and never by value. It exits `1` if anything is missing or wrong. |
+| `users ban <id>`, `users unban <id>`, `users delete <id>` | Does what the admin API does for that user, in the database file. A ban writes its `user.updated` webhook rows, and the app's `hooks` run. It works while the server runs and while it is stopped. An id that no user has is refused. |
+| `webhooks failed` | Lists the webhook deliveries that gave up: id, endpoint, event type, when first tried (UTC) and attempts. |
+| `webhooks redeliver <id>` | Makes a failed delivery due again, with the same id. A delivery that is unknown, or not failed, is refused. |
+
+A user id may start with a hyphen; an id that starts with two hyphens follows a lone `--`, as in `evo-auth-server users ban -- --abc`. Only `start` takes the lease or runs jobs and deliveries. The `users` and `webhooks redeliver` commands write their rows and never send them: the running server's delivery loop and job runner do that.
+
+**Exit codes:** `0` done, `1` refused or failed (for `check`, something is missing or wrong), `2` unknown command or option. No command prints a secret.
 
 ## See also
 
