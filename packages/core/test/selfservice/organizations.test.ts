@@ -49,7 +49,7 @@ describe("the organisation routes", () => {
     const { owner, member, outsider } = people(world);
     const id = await standardOrganization(world);
     const response = await world.send("/organizations", { as: member });
-    expect(await response.json()).toEqual({ organizations: [{ id, name: "Org acme", slug: "acme", imageUrl: null, role: "member" }], canCreate: true });
+    expect(await response.json()).toEqual({ organizations: [{ id, name: "Org acme", slug: "acme", imageUrl: null, memberCount: 4, role: "member" }], canCreate: true });
     expect(await (await world.send("/organizations", { as: owner })).json()).toMatchObject({ organizations: [{ id, role: "admin" }] });
     expect(await (await world.send("/organizations", { as: outsider })).json()).toEqual({ organizations: [], canCreate: true });
     expect(world.calls.filter((call) => call.operation === "hitRateLimit")).toHaveLength(3);
@@ -63,7 +63,7 @@ describe("the organisation routes", () => {
     expect(response.status).toBe(200);
     const created = (await response.json()) as { organization: { id: string }; role: string };
     expect(created).toEqual({
-      organization: { id: created.organization.id, name: "Acme", slug: "acme", imageUrl: "https://img.example.com/a.png", createdAt: world.clock.now() },
+      organization: { id: created.organization.id, name: "Acme", slug: "acme", imageUrl: "https://img.example.com/a.png", createdAt: world.clock.now(), memberCount: 1 },
       role: "admin",
     });
     expect(rolesIn(world, created.organization.id)).toEqual({ [outsider.userId]: "admin" });
@@ -98,7 +98,7 @@ describe("the organisation routes", () => {
     const id = await standardOrganization(world);
     const response = await world.send(`/organizations/detail?organizationId=${id}`, { as: member });
     expect(await response.json()).toEqual({
-      organization: { id, name: "Org acme", slug: "acme", imageUrl: null, createdAt: world.clock.now() },
+      organization: { id, name: "Org acme", slug: "acme", imageUrl: null, createdAt: world.clock.now(), memberCount: 4 },
       role: "member",
       permissions: ["org:memberships:read"],
     });
@@ -117,7 +117,7 @@ describe("the organisation routes", () => {
     const id = await standardOrganization(world);
     await makeOrganization(world, outsider, "taken");
     const response = await world.send("/organizations/update", { as: owner, ...post({ organizationId: id, name: "Acme Ltd", slug: "acme-ltd" }) });
-    expect(await response.json()).toEqual({ organization: { id, name: "Acme Ltd", slug: "acme-ltd", imageUrl: null, createdAt: world.clock.now() } });
+    expect(await response.json()).toEqual({ organization: { id, name: "Acme Ltd", slug: "acme-ltd", imageUrl: null, createdAt: world.clock.now(), memberCount: 4 } });
     await expectReason(await world.send("/organizations/update", { as: member, ...post({ organizationId: id, name: "Mine" }) }), "forbidden");
     await expectRefusal(await world.send("/organizations/update", { as: outsider, ...post({ organizationId: id, name: "Mine" }) }), 404, "not_found");
     await expectReason(await world.send("/organizations/update", { as: owner, ...post({ organizationId: id, slug: "taken" }) }), "slug_taken");

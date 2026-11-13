@@ -52,6 +52,7 @@ export const HOOKS: HookReferences = {
   onUserUpdated: internal["hooks"]?.["onUserUpdated"],
   onUserDeleted: internal["hooks"]?.["onUserDeleted"],
   onSignIn: internal["hooks"]?.["onSignIn"],
+  onInvitationCreated: internal["hooks"]?.["onInvitationCreated"],
 } as HookReferences;
 
 /** The case's EVO_AUTH_* variables, which the Convex-like environment answers. */

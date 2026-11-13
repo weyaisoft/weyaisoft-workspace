@@ -14,6 +14,7 @@ import {
   METADATA_IP,
   PROXY_CLIENT_IP,
   appRows,
+  captureWarnings,
   componentRows,
   createWorld,
   expectUnavailable,
@@ -150,6 +151,47 @@ describe("a hook that throws, through the routes", () => {
     expect(browser.cookie("session")).toBeUndefined();
     for (const table of ["users", "accounts", "sessions"]) expect(await componentRows(world, table)).toEqual([]);
     expect(await appRows(world, "hookLog")).toEqual([]);
+  });
+});
+
+describe("onInvitationCreated through the routes (review 14 section 13 ruling 1)", () => {
+  async function invite(world: World): Promise<{ browser: Browser; bearer: string; organizationId: string }> {
+    const { browser } = await signIn(world);
+    const bearer = browser.cookie("session") as string;
+    const created = await browser.send("/auth/organizations", { method: "POST", bearer, body: JSON.stringify({ name: "Acme", slug: "acme" }) });
+    expect(created.status).toBe(200);
+    return { browser, bearer, organizationId: ((await created.json()) as { organization: { id: string } }).organization.id };
+  }
+
+  it("runs the app's action in the HTTP action after the mutation has committed; the link is in no argument sent to the component and no scheduled function", async () => {
+    const world = await createWorld({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
+    const { browser, bearer, organizationId } = await invite(world);
+    const response = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
+    expect(response.status).toBe(200);
+    const { url, invitation } = (await response.json()) as { url: string; invitation: { invitedBy: string } };
+    // The action read the invitation back through the component: it was committed before the hook ran.
+    expect((await appRows(world, "hookLog")).filter((row) => (row.hook as string).startsWith("onInvitationCreated")).map((row) => [row.hook, row.userId])).toEqual([
+      ["onInvitationCreated Acme found", invitation.invitedBy],
+    ]);
+    const token = url.slice(url.indexOf("=") + 1);
+    for (const sent of world.sent) expect(JSON.stringify(sent.args)).not.toContain(token);
+    const scheduled = (await world.t.run((ctx: { db: { system: { query(table: string): { collect(): Promise<unknown[]> } } } }) => ctx.db.system.query("_scheduled_functions").collect())) as unknown[];
+    expect(JSON.stringify(scheduled)).not.toContain(token);
+  });
+
+  it("an action that throws leaves the invitation and the answer intact, and logs invitation.hook_failed with no token or link", async () => {
+    const world = await createWorld({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
+    const { browser, bearer, organizationId } = await invite(world);
+    const warnings = captureWarnings();
+    control.throwIn = "onInvitationCreated";
+    const response = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
+    expect(response.status).toBe(200);
+    const { url, invitation } = (await response.json()) as { url: string; invitation: { id: string } };
+    expect(url).toMatch(/^\/join\?evo_invitation=[A-Za-z0-9_-]{43}$/);
+    expect((await componentRows(world, "invitations")).map((row) => row._id)).toEqual([invitation.id]);
+    expect(warnings).toContain("[evo-auth] invitation.hook_failed");
+    const token = url.slice(url.indexOf("=") + 1);
+    for (const line of warnings) expect(line).not.toContain(token);
   });
 });
 

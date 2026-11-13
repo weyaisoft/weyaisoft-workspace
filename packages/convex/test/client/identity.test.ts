@@ -196,4 +196,15 @@ describe("TST-0130: the organisation on getEvoIdentity, hasPermission and requir
     await world.t.mutation(internal["functions"]?.["apiWrite"], { entry: "remove", op: "removeMember", args: [organizationId, userId] });
     expect(await requireMember(world, caller, organizationId, "org:memberships:read")).toEqual({ refused: "forbidden" });
   });
+
+  it("requireMembership with organisations off throws a configuration error naming organizations.enabled, not forbidden (review 14 section 13 ruling 2)", async () => {
+    const { world, identity, organizationId, userId } = await organizationWorld();
+    await world.t.mutation(internal["functions"]?.["apiWrite"], { entry: "add", op: "addMember", args: [organizationId, userId, "member"] });
+    const off = await createWorld();
+    control.config = off.config;
+    for (const caller of [{ ...identity, ...dotted(organizationId, "member") }, undefined]) {
+      const error = await requireMember(world, caller, organizationId, "docs:read").catch((caught: unknown) => caught as Error);
+      expect((error as Error).message).toContain("requireMembership: organisations are off; set organizations.enabled to true");
+    }
+  });
 });

@@ -14,7 +14,8 @@
 // - Settings and hooks arrive as the function's arguments. A hook is a function handle the app made; it runs with
 //   ctx.runMutation inside this mutation and its error is not caught, so it discards this mutation's writes and those
 //   of the app mutation that called it. A hook receives exactly what core passes: {user} with the user row, and
-//   onSignIn {user, sessionId}. An absent hook is not called.
+//   onSignIn {user, sessionId}. An absent hook is not called. onInvitationCreated is not one of them: the HTTP action
+//   runs it after createInvitation's mutation has committed, so the link never reaches the component (ARC-0084).
 // - Unique indexes. Convex has none, so an insert or patch that repeats the values of one of core's UNIQUE_INDEXES is
 //   refused here, read inside the same serializable mutation.
 // - Jobs. schedule maps a job to an internal function through a closed table, passing on this mutation's settings and
@@ -75,6 +76,7 @@ const JOBS = {
   sweepSessions: internal.jobs.sweepSessions,
   sweepAuthCodes: internal.jobs.sweepAuthCodes,
   organizationCleanupBatch: internal.jobs.organizationCleanupBatch,
+  sweepInvitations: internal.jobs.sweepInvitations,
 } as const;
 
 /** Convex's name for the index core calls by_creationTime, and its one field. */
@@ -368,6 +370,8 @@ class ConvexTransaction implements Transaction {
         return writer.scheduler.runAfter(delayMs, JOBS.sweepAuthCodes, context);
       case "organizationCleanupBatch":
         return writer.scheduler.runAfter(delayMs, JOBS.organizationCleanupBatch, { ...context, organizationId: job.organizationId });
+      case "sweepInvitations":
+        return writer.scheduler.runAfter(delayMs, JOBS.sweepInvitations, context);
       default:
         throw new Error("schedule: unknown job");
     }

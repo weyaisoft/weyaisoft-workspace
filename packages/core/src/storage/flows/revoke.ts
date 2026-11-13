@@ -15,6 +15,7 @@ import { REVOKE_REASONS, type RevokeReason, type UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
+import { deleteMembership } from "./organizations.js";
 import { writeRevocation } from "./purge.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 
@@ -169,9 +170,9 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
   }
   if (left > 0) {
     // The user's memberships (ARC-0087). The last-manager rule does not stop a deletion: an organisation left with no
-    // manager is repaired by an app admin.
+    // manager is repaired by an app admin. Each deletion takes the membership from its organisation's member count.
     const memberships = await tx.query("memberships", "by_userId", { eq: [user._id], limit: left });
-    for (const row of memberships) await tx.delete("memberships", row._id);
+    for (const row of memberships) await deleteMembership(tx, row);
     left -= memberships.length;
   }
   if (left > 0) {

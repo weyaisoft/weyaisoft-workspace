@@ -97,4 +97,41 @@ describe("the server API's organisation methods", () => {
     expect(adapter.dump("organizations")).toEqual([]);
     expect(() => createAuthApi(adapter, { ...config() })).toThrow(new TypeError("createAuthApi: config must be the object validateConfig returns, or left out"));
   });
+
+  it("TST-0131: createInvitation returns the link once to its caller and keeps only the hash; revokeInvitation deletes", async () => {
+    const adapter = createFixture();
+    const api = createAuthApi(adapter, config());
+    const owner = await addUser(adapter);
+    const created = await api.createOrganization({ name: "Acme", slug: "acme", createdBy: owner });
+    if (created.outcome !== "created") throw new Error("not created");
+    const id = created.organization.id;
+
+    const invited = await api.createInvitation({ organizationId: id, role: "admin", invitedBy: owner });
+    if (invited.outcome !== "created") throw new Error(`createInvitation answered ${invited.outcome}`);
+    expect(invited.url).toMatch(/^\/join\?evo_invitation=[A-Za-z0-9_-]{43}$/);
+    expect(invited.invitation).toEqual({
+      id: invited.invitation.id,
+      organizationId: id,
+      role: "admin",
+      invitedBy: owner,
+      createdAt: invited.invitation.createdAt,
+      expiresAt: invited.invitation.createdAt + 604_800_000,
+    });
+    const token = invited.url.slice(invited.url.indexOf("=") + 1);
+    expect(JSON.stringify(adapter.dump("invitations"))).not.toContain(token);
+    expect(JSON.stringify(adapter.dump("authEvents"))).not.toContain(token);
+
+    expect(await api.createInvitation({ organizationId: id, role: "owner", invitedBy: owner })).toEqual({ outcome: "unknown_role" });
+    expect(await api.createInvitation({ organizationId: id, role: "member", invitedBy: "users:missing" })).toEqual({ outcome: "user_not_found" });
+    expect(await api.createInvitation({ organizationId: "organizations:missing", role: "member", invitedBy: owner })).toEqual({ outcome: "not_found" });
+    await expect(api.createInvitation({ organizationId: id, role: "member", invitedBy: owner, expiresInSeconds: 2_592_001 })).rejects.toBeInstanceOf(TypeError);
+    await expect(api.createInvitation({ organizationId: id, role: "member", invitedBy: owner, extra: 1 } as never)).rejects.toBeInstanceOf(TypeError);
+
+    expect(await api.revokeInvitation(id, invited.invitation.id)).toEqual({ outcome: "revoked" });
+    expect(await api.revokeInvitation(id, invited.invitation.id)).toEqual({ outcome: "not_found" });
+    expect(adapter.dump("invitations")).toEqual([]);
+    await expect(createAuthApi(adapter, config(false)).createInvitation({ organizationId: id, role: "member", invitedBy: owner })).rejects.toThrow(
+      new TypeError("createInvitation: organisations are off; set organizations.enabled to true"),
+    );
+  });
 });

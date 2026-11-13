@@ -9,11 +9,12 @@
 // What crosses the boundary: a verified candidate as a plain { generation, nonceHash }, since its brand does not
 // survive serialization; the provider profile, account and event copied member by member, so nothing else rides along;
 // hashes, ids, generations, the user agent, settings and hook handles, and a passkey's public key, counter, flags and
-// name, each copied member by member. Never a secret, a token or a raw address.
+// name, each copied member by member. Never a secret, a token or a raw address: an invitation crosses as its token's
+// hash alone, and the link goes to onInvitationCreated in the HTTP action, after the mutation (ARC-0084).
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
-// with a TypeError naming it. cleanupBatch, organizationCleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes are the component's
+// with a TypeError naming it. cleanupBatch, organizationCleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions, sweepAuthCodes and sweepInvitations are the component's
 // internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
 // operation.
 //
@@ -25,7 +26,7 @@ import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/st
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
-import { plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
+import { plainActor, plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
@@ -169,11 +170,17 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     setActiveOrganization: (sessionId, organizationId) =>
       binding.mutate("setActiveOrganization", mutations.setActiveOrganization, { sessionId, organizationId }),
     adminListOrganizations: (cursor) => binding.query(queries.adminListOrganizations, { cursor }),
+    listInvitations: (actor, organizationId, policy) =>
+      binding.query(queries.listInvitations, { actor: plainActor(actor), organizationId, policy: plainPolicy(policy) }),
+    previewInvitation: (tokenHash) => binding.query(queries.previewInvitation, { tokenHash }),
+    acceptInvitation: (userId, tokenHash, policy) =>
+      binding.mutate("acceptInvitation", mutations.acceptInvitation, { userId, tokenHash, policy: plainPolicy(policy) }),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),
     sweepSessions: () => internalJob("sweepSessions"),
     sweepAuthCodes: () => internalJob("sweepAuthCodes"),
+    sweepInvitations: () => internalJob("sweepInvitations"),
   } satisfies Storage);
 }

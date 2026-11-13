@@ -56,11 +56,12 @@ describe("the admin's organisation routes", () => {
     const other = await makeOrganization(world, outsider, "other");
     const list = (await (await world.send("/admin/organizations", { as: admin })).json()) as { organizations: { id: string }[]; nextCursor: null };
     expect(list.organizations.map((entry) => entry.id)).toEqual([id, other]);
-    expect(Object.keys(list.organizations[0] as object).sort()).toEqual(["createdAt", "id", "imageUrl", "name", "slug"]);
+    expect(Object.keys(list.organizations[0] as object).sort()).toEqual(["createdAt", "id", "imageUrl", "memberCount", "name", "slug"]);
+    expect((list.organizations as unknown as { memberCount: number }[]).map((entry) => entry.memberCount)).toEqual([4, 1]);
     expect(list.nextCursor).toBeNull();
 
     const detail = (await (await world.send(`/admin/organization?organizationId=${id}`, { as: admin })).json()) as Record<string, unknown>;
-    expect(detail.organization).toMatchObject({ id, name: "Org acme", slug: "acme", publicMetadata: { plan: "pro" } });
+    expect(detail.organization).toMatchObject({ id, name: "Org acme", slug: "acme", memberCount: 4, publicMetadata: { plan: "pro" } });
     expect((detail.members as { role: string }[]).map((entry) => entry.role)).toEqual(["admin", "manager", "member", "viewer"]);
     expect(detail.nextCursor).toBeNull();
     await expectRefusal(await world.send("/admin/organization?organizationId=organizations%3Amissing", { as: admin }), 404, "not_found");

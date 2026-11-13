@@ -5,7 +5,7 @@
 // must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
 // transaction first; `Storage` is what an adapter exposes, the same operations without it.
 
-import type { AccountFields, AuthEventType, Metadata, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { AccountFields, AuthEventType, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
 import type { RateLimitSetting, Transaction } from "./transaction.js";
 import type { VerifiedCandidate } from "./verified-candidate.js";
 
@@ -511,6 +511,8 @@ export interface OrganizationView {
   readonly createdBy: string;
   readonly createdAt: number;
   readonly updatedAt: number;
+  /** The number of its memberships (review 14 section 12 ruling 3). */
+  readonly memberCount: number;
   readonly publicMetadata: Metadata;
   readonly privateMetadata?: Metadata;
 }
@@ -545,13 +547,14 @@ export interface MyOrganizationEntry {
   readonly permissions: readonly string[];
 }
 
-/** One organisation as the admin's list shows it: the profile fields, no metadata. */
+/** One organisation as the admin's list shows it: the profile fields and the member count, no metadata. */
 export interface AdminOrganizationEntry {
   readonly id: string;
   readonly name: string;
   readonly slug: string;
   readonly imageUrl: string | null;
   readonly createdAt: number;
+  readonly memberCount: number;
 }
 
 /**
@@ -637,6 +640,73 @@ export type OrganizationPage = { readonly organizations: readonly OrganizationVi
 export type AdminListOrganizationsOutcome =
   | { readonly outcome: "page"; readonly organizations: readonly AdminOrganizationEntry[]; readonly nextCursor: string | null }
   | { readonly outcome: "invalid_cursor" };
+
+/**
+ * createInvitation's input (ARC-0084). `expiresInSeconds` is a whole number from 1 to 2,592,000. `invitedBy` is the user
+ * the invitation is from: the acting member's or admin's own id, or, for the server API, an existing user. `tokenHash`
+ * is the SHA-256 of the token in base64url, made by the caller, because a flow never hashes; the row keeps it. Neither
+ * the token nor the link that carries it is ever an argument of the operation (review 14 section 13 ruling 1).
+ */
+export interface CreateInvitationInput {
+  readonly organizationId: string;
+  readonly role: string;
+  readonly expiresInSeconds: number;
+  readonly invitedBy: string;
+  readonly tokenHash: string;
+}
+
+/** One open invitation as a list or a creation answers it: never its token or its hash. */
+export interface InvitationEntry {
+  readonly id: string;
+  readonly role: string;
+  readonly invitedBy: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+}
+
+/**
+ * createInvitation's answer. `created`: the row is written. `not_found`: no such organisation, or a member's call from
+ * someone who is not a live member. `forbidden`: a member without org:invitations:manage, or inviting for a role that
+ * holds a permission their own role lacks. `unknown_role`: the role is not in organizations.roles. `user_not_found`:
+ * invitedBy is missing, banned or deleted. Only `created` writes; it carries the organisation's stored row, read in the
+ * same operation, which onInvitationCreated receives once the operation has committed.
+ */
+export type CreateInvitationOutcome =
+  | { readonly outcome: "created"; readonly invitation: InvitationEntry; readonly organization: OrganizationDoc }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "unknown_role" }
+  | { readonly outcome: "user_not_found" };
+
+/** `not_found`: no such organisation, no such invitation of it, or a member's call from a non-member. */
+export type RevokeInvitationOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" } | { readonly outcome: "forbidden" };
+
+/** listInvitations' answer: at most 100 open invitations, oldest first; `truncated` when more may exist. */
+export type ListInvitationsOutcome =
+  | { readonly outcome: "found"; readonly invitations: readonly InvitationEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" };
+
+/**
+ * previewInvitation's answer: the organisation's name and the role's key, and nothing else. `not_found` is the one
+ * answer for a link that is missing, expired, revoked or used, and for one whose organisation is gone.
+ */
+export type PreviewInvitationOutcome =
+  | { readonly outcome: "found"; readonly organizationName: string; readonly role: string }
+  | { readonly outcome: "not_found" };
+
+/**
+ * acceptInvitation's answer. `accepted`: the membership is added with the invitation's role and the row deleted.
+ * `not_found`: a link that is missing, expired, revoked or used, or whose organisation is gone. `already_member`: the user
+ * is a member already. `user_not_found`: the user is missing, banned or deleted. `unknown_role`: the invitation's role
+ * is no longer in organizations.roles. Only `accepted` writes.
+ */
+export type AcceptInvitationOutcome =
+  | { readonly outcome: "accepted"; readonly organization: OrganizationView; readonly role: string }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "already_member" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "unknown_role" };
 
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
@@ -819,6 +889,28 @@ export interface Operations {
   adminListOrganizations(tx: Transaction, cursor: string | null): Promise<AdminListOrganizationsOutcome>;
   /** One batch of the cleanup after deleteOrganization: the organisation's memberships, then its invitations. */
   organizationCleanupBatch(tx: Transaction, organizationId: string): Promise<CleanupBatchOutcome>;
+  /**
+   * Writes an invitation holding the token's hash (ARC-0084), never the token or the link; the caller runs
+   * onInvitationCreated after it commits. A member needs org:invitations:manage and may invite only for a role within
+   * their own.
+   */
+  createInvitation(tx: Transaction, actor: OrganizationActor, input: CreateInvitationInput, policy: OrganizationPolicy): Promise<CreateInvitationOutcome>;
+  /** Deletes an open invitation of the organisation; a member needs org:invitations:manage. */
+  revokeInvitation(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    invitationId: string,
+    policy: OrganizationPolicy,
+  ): Promise<RevokeInvitationOutcome>;
+  /** The organisation's open invitations, without tokens or hashes; a member needs org:invitations:manage. */
+  listInvitations(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<ListInvitationsOutcome>;
+  /** The organisation's name and the role of the open invitation with that token hash; reads only. */
+  previewInvitation(tx: Transaction, tokenHash: string): Promise<PreviewInvitationOutcome>;
+  /** Adds the user with the invitation's role and deletes the row, in one operation, so a link works once. */
+  acceptInvitation(tx: Transaction, userId: string, tokenHash: string, policy: OrganizationPolicy): Promise<AcceptInvitationOutcome>;
+  /** One run of the guarded sweep of expired invitations (ARC-0036). */
+  sweepInvitations(tx: Transaction): Promise<SweepOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -881,6 +973,12 @@ export const OPERATION_NAMES = Object.freeze([
   "setOrganizationPrivateMetadata",
   "adminListOrganizations",
   "organizationCleanupBatch",
+  "createInvitation",
+  "revokeInvitation",
+  "listInvitations",
+  "previewInvitation",
+  "acceptInvitation",
+  "sweepInvitations",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

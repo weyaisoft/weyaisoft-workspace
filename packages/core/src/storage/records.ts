@@ -45,6 +45,9 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "member_added",
   "member_removed",
   "member_role_changed",
+  "invitation_created",
+  "invitation_revoked",
+  "invitation_accepted",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -55,6 +58,9 @@ export const ORGANIZATION_EVENT_TYPES = Object.freeze([
   "member_added",
   "member_removed",
   "member_role_changed",
+  "invitation_created",
+  "invitation_revoked",
+  "invitation_accepted",
 ] as const satisfies readonly AuthEventType[]);
 
 /** users. The document id (`_id`) is the user's id. */
@@ -234,6 +240,9 @@ export function isPasskeyName(value: unknown): value is string {
  * organizations: a group of an app's users (ARC-0081). `slug` is unique (isOrganizationSlug), `name` is display text
  * (isOrganizationName), `imageUrl` an https URL or null (isOrganizationImageUrl). `createdBy` is the user who created
  * it, kept after that user leaves or is deleted. publicMetadata and privateMetadata are set by the server API only.
+ * `memberCount` is the number of the organisation's memberships rows, written in the same operation as every insert and
+ * delete of one (review 14 section 12 ruling 3). It is required on every adapter, and no count is worked out from the
+ * memberships when a row is read (review 14 section 13 ruling 4).
  */
 export interface OrganizationFields {
   name: string;
@@ -244,6 +253,7 @@ export interface OrganizationFields {
   updatedAt: number;
   publicMetadata: Metadata;
   privateMetadata: Metadata;
+  memberCount: number;
 }
 
 /**
@@ -259,8 +269,9 @@ export interface MembershipFields {
 }
 
 /**
- * invitations: a single-use link to join an organisation with a role (ARC-0081). `tokenHash` is the SHA-256 of the
- * token in base64url, never the token. A row is deleted when it is accepted or revoked, and a sweep removes expired ones.
+ * invitations: a single-use link to join an organisation with a role (ARC-0081, ARC-0084). `tokenHash` is the SHA-256 of
+ * the token in base64url, never the token. `invitedBy` is the user it is from. A row is deleted when it is accepted or
+ * revoked, and a sweep removes expired ones.
  */
 export interface InvitationFields {
   organizationId: string;

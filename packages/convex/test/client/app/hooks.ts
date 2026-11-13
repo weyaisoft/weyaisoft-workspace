@@ -2,11 +2,20 @@
 // The client test app's hooks, as an app would write them: internal mutations the component calls through the function
 // handles registerRoutes and createAuthApi make from their references. Each validates the event exactly with the
 // package's exported validators, writes a hookLog row in the app's own table, and throws after that write when the
-// running case names it.
+// running case names it. onInvitationCreated is an internal action, which registerRoutes' HTTP action runs after the
+// invitation's mutation has committed: it reads the invitation back by its token's hash through the component, records
+// what it read with recordInvitationHook, and throws after that when the running case names it.
 
-import { internalMutationGeneric as internalMutation, type GenericMutationCtx, type GenericDataModel } from "convex/server";
-import { evoSessionIdValidator, evoUserValidator } from "../../../src/client/index.js";
+import {
+  internalActionGeneric as internalAction,
+  internalMutationGeneric as internalMutation,
+  type GenericMutationCtx,
+  type GenericDataModel,
+} from "convex/server";
+import { v } from "convex/values";
+import { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "../../../src/client/index.js";
 import { control } from "../control.js";
+import { components, internal } from "./_generated/api.js";
 
 async function record(ctx: GenericMutationCtx<GenericDataModel>, hook: string, userId: string): Promise<void> {
   await ctx.db.insert("hookLog", { hook, userId });
@@ -31,4 +40,23 @@ export const onUserDeleted = internalMutation({
 export const onSignIn = internalMutation({
   args: { user: evoUserValidator, sessionId: evoSessionIdValidator },
   handler: (ctx, { user }) => record(ctx, "onSignIn", user._id),
+});
+
+export const recordInvitationHook = internalMutation({
+  args: { hook: v.string(), userId: v.string() },
+  handler: async (ctx, { hook, userId }) => {
+    await ctx.db.insert("hookLog", { hook, userId });
+  },
+});
+
+export const onInvitationCreated = internalAction({
+  args: { organization: evoOrganizationValidator, role: v.string(), url: v.string(), invitedBy: v.string() },
+  handler: async (ctx, { organization, url, invitedBy }) => {
+    const token = new URL(url, "https://app.example.com").searchParams.get("evo_invitation") ?? "";
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+    const tokenHash = btoa(String.fromCharCode(...digest)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const preview = (await ctx.runQuery(components.evoauth.queries.previewInvitation, { tokenHash })) as { outcome: string };
+    await ctx.runMutation(internal["hooks"]?.["recordInvitationHook"] as never, { hook: `onInvitationCreated ${organization.name} ${preview.outcome}`, userId: invitedBy });
+    if (control.throwIn === "onInvitationCreated") throw new Error("the app's onInvitationCreated hook refused");
+  },
 });

@@ -26,7 +26,7 @@
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { isIP } from "node:net";
 import { AuthError, createAuth, isValidatedConfig, type AuthConfig, type AuthSecrets, type Logger } from "@evo-auth/core";
-import type { Hooks, OperationContext, StorageSettings } from "@evo-auth/core/storage";
+import type { Hook, Hooks, InvitationCreatedEvent, OperationContext, StorageSettings } from "@evo-auth/core/storage";
 import { createJobRunner, type JobRunner } from "../jobs/runner.js";
 import { adapterOf, type SqliteAdapter, type SqliteStorage } from "../storage/adapter.js";
 // trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
@@ -54,8 +54,12 @@ export interface ServerOptions {
   readonly listen: ListenOptions;
   /** The IP addresses of the proxies whose X-Forwarded-For is believed. Empty unless set. */
   readonly trustedProxies?: readonly string[];
-  /** The app's hooks; each runs inside the operation that triggered it. */
-  readonly hooks?: Hooks;
+  /**
+   * The app's hooks. The user hooks and onSignIn run inside the operation that triggered them; onInvitationCreated runs
+   * after the invitation's operation has committed, and one that throws is logged as invitation.hook_failed and changes
+   * nothing else (review 14 section 13 ruling 1).
+   */
+  readonly hooks?: ServerHooks;
   /**
    * The endpoints that receive signed webhooks, each with an id (^[a-z][a-z0-9]{1,31}$) and an https URL, or http on
    * localhost, 127.0.0.1 or [::1]. Each endpoint's secret is read from EVO_AUTH_WEBHOOK_{ID}_SECRET, and during a
@@ -93,7 +97,7 @@ export interface AuthServer {
 
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "secrets", "storage", "listen", "trustedProxies", "hooks", "webhooks", "logger"]);
 const LISTEN_KEYS: ReadonlySet<PropertyKey> = new Set(["host", "port", "public"]);
-const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"]);
+const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"]);
 const DEFAULT_HOST = "127.0.0.1";
 
 /** The same line core's default logger writes, for the runner's events when no logger is given. */
@@ -125,7 +129,10 @@ function readListen(value: unknown): { readonly host: string; readonly port: num
   return { host, port };
 }
 
-function readHooks(value: unknown): Hooks {
+/** createServer's hooks: the operation hooks, and onInvitationCreated, which runs after its operation commits. */
+type ServerHooks = Hooks & { readonly onInvitationCreated?: Hook<InvitationCreatedEvent> };
+
+function readHooks(value: unknown): ServerHooks {
   if (value === undefined) return Object.freeze({});
   if (value === null || typeof value !== "object") throw new TypeError("createServer: hooks must be an object of functions");
   const hooks: Record<string, unknown> = {};
@@ -136,7 +143,7 @@ function readHooks(value: unknown): Hooks {
     if (typeof hook !== "function") throw new TypeError(`createServer: hooks.${String(key)} must be a function`);
     hooks[key as string] = hook;
   }
-  return Object.freeze(hooks) as Hooks;
+  return Object.freeze(hooks) as ServerHooks;
 }
 
 /**
@@ -199,7 +206,7 @@ export function createServer(options: ServerOptions): AuthServer {
   const adapter: SqliteAdapter = found;
   const { host, port } = readListen(given.listen);
   const trusted = readTrustedProxies(given.trustedProxies);
-  const hooks = readHooks(given.hooks);
+  const { onInvitationCreated, ...hooks } = readHooks(given.hooks);
   if (given.logger !== undefined && typeof given.logger !== "function") throw new TypeError("createServer: logger must be a function");
   const logger = (given.logger as Logger | undefined) ?? consoleLogger;
   const webhooks = createWebhooks({ storage: adapter, endpoints: readWebhookEndpoints(given.webhooks), hooks, logger });
@@ -216,6 +223,8 @@ export function createServer(options: ServerOptions): AuthServer {
   }
 
   // The context every operation runs with: the app's hooks with the webhook writer around them, and its slot.
+  // onInvitationCreated is not among them: each request's handler context carries it, and the route runs it after the
+  // operation has committed, so the link never reaches storage (ARC-0084).
   const context: OperationContext = Object.freeze({
     settings: storageSettings(config),
     hooks: webhooks.hooks,
@@ -235,7 +244,11 @@ export function createServer(options: ServerOptions): AuthServer {
     const remoteAddress = readConnection(connection);
     if (closing !== undefined) return Promise.resolve(unavailable());
     const address = proxyMode ? undefined : connectionAddress(request.headers, remoteAddress, trusted);
-    const answer = auth.handler(request, address === undefined ? { storage } : { storage, connectionAddress: address });
+    const answer = auth.handler(request, {
+      storage,
+      ...(address === undefined ? {} : { connectionAddress: address }),
+      ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }),
+    });
     inProgress.add(answer);
     void answer.then(
       () => inProgress.delete(answer),

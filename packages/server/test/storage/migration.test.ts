@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { flows, type TableFields } from "@evo-auth/core/storage";
 import { createMemoryClock } from "@evo-auth/core/testing";
 import { openSqliteStorage, type OpenInternals, type SqliteAdapter } from "../../src/storage/adapter.js";
 import { SqliteFailure, openConnection, type Connection } from "../../src/storage/driver.js";
@@ -460,6 +461,7 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
       updatedAt: 5,
       publicMetadata: {},
       privateMetadata: {},
+      memberCount: 1,
     };
     const [orgId, memberId, invitationId] = await adapter.transact(context(), async (tx) => {
       const id = await tx.insert("organizations", organization);
@@ -525,6 +527,46 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
       "index invitations_by_tokenHash_unique",
       "index sqlite_autoindex_invitations_1",
     ]);
+  });
+});
+
+describe("a version 3 file's organisation row", () => {
+  it("is read with its stored memberCount, which is required: no count is worked out from the memberships (review 14 section 13 ruling 4)", async () => {
+    const path = freshPath();
+    const adapter = open(path, {});
+    const policy = {
+      roles: { admin: ["org:memberships:manage"], member: [] },
+      creatorRole: "admin",
+      creation: "anyone",
+      adminUserIds: [],
+      createLimit: { limit: 10, windowSeconds: 600 },
+    } as const;
+    const app = { kind: "app" } as const;
+    const [orgId, joiner] = await adapter.transact(context(), async (tx) => {
+      const owner = await tx.insert("users", user("Owner"));
+      const other = await tx.insert("users", user("Joiner"));
+      // A stored count that differs from the one membership row, so a count worked out when reading would show.
+      const fields: TableFields["organizations"] = {
+        name: "Acme",
+        slug: "acme",
+        imageUrl: null,
+        createdBy: owner,
+        createdAt: 5,
+        updatedAt: 5,
+        publicMetadata: {},
+        privateMetadata: {},
+        memberCount: 7,
+      };
+      const id = await tx.insert("organizations", fields);
+      await tx.insert("memberships", { organizationId: id, userId: owner, role: "admin", createdAt: 5, updatedAt: 5 });
+      return [id, other];
+    });
+    const read = () => adapter.transact(context(), (tx) => flows.getOrganization(tx, app, orgId, policy));
+    const before = await read();
+    expect(before.outcome === "found" ? before.organization.memberCount : null).toBe(7);
+    expect(await adapter.transact(context(), (tx) => flows.addMember(tx, app, orgId, joiner, "member", policy))).toEqual({ outcome: "added" });
+    const stored = await adapter.transact(context(), (tx) => tx.get("organizations", orgId));
+    expect(stored?.memberCount).toBe(8);
   });
 });
 

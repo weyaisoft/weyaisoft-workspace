@@ -13,7 +13,9 @@
 // The organisation methods (ARC-0086) act as the app: they check no organisation role, but the last-manager rule
 // holds in the operation as for anyone (ARC-0082). They need the validated config, passed as createAuthApi's second
 // argument, for the roles, and organizations.enabled set; without either they refuse with a TypeError naming the setting.
-// Invitations are not here yet.
+// createInvitation makes the token and its link here (newInvitationLink), passes storage only the token's hash, and
+// returns the link once to its caller, who delivers it; it runs no onInvitationCreated (review 14 section 13 ruling 1).
+// revokeInvitation deletes an invitation (ARC-0084).
 //
 // The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
@@ -22,7 +24,7 @@
 import { isValidatedConfig, type AuthConfig } from "../config/validate.js";
 import { organizationPolicy } from "../config/organizations.js";
 import { LIST_USERS_PAGE_LIMIT } from "../storage/flows/admin.js";
-import { ORGANIZATIONS_PAGE_LIMIT } from "../storage/flows/organizations.js";
+import { DEFAULT_INVITATION_EXPIRY_SECONDS, ORGANIZATIONS_PAGE_LIMIT } from "../storage/flows/organizations.js";
 import type {
   AddMemberOutcome,
   BanUserOutcome,
@@ -37,7 +39,8 @@ import type {
   Storage,
   UnbanUserOutcome,
 } from "../storage/index.js";
-import type { OrganizationPolicy, OrganizationView } from "../storage/operations.js";
+import type { OrganizationPolicy, OrganizationView, RevokeInvitationOutcome } from "../storage/operations.js";
+import { newInvitationLink } from "./invitation.js";
 import { toAuthApiUser, type AuthApiUser } from "./user.js";
 
 export { LIST_USERS_PAGE_LIMIT };
@@ -78,6 +81,8 @@ export interface AuthApiOrganization {
   readonly createdBy: string;
   readonly createdAt: number;
   readonly updatedAt: number;
+  /** The number of its memberships. */
+  readonly memberCount: number;
   readonly publicMetadata: Metadata;
   readonly privateMetadata: Metadata;
 }
@@ -135,6 +140,40 @@ export type ListMembersResult =
   | { readonly outcome: "not_found" }
   | { readonly outcome: "invalid_cursor" };
 
+/**
+ * An invitation as the server API returns it: never its token or its hash. `invitedBy` is the user it is from; times are
+ * milliseconds since the epoch.
+ */
+export interface AuthApiInvitation {
+  readonly id: string;
+  readonly organizationId: string;
+  readonly role: string;
+  readonly invitedBy: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+}
+
+/** createInvitation's input. */
+export interface CreateInvitationInput {
+  readonly organizationId: string;
+  /** A key of organizations.roles. */
+  readonly role: string;
+  /** The existing user, neither banned nor deleted, the invitation is from; it is checked for no role. */
+  readonly invitedBy: string;
+  /** A whole number from 1 to 2,592,000 (30 days); 604,800 (7 days) when left out. */
+  readonly expiresInSeconds?: number;
+}
+
+/**
+ * createInvitation's answer. `created` carries the link, {organizations.invitationUrl}?evo_invitation={token}, returned
+ * here once and kept nowhere: storage holds only the token's hash. Treat it as a secret until it is accepted.
+ */
+export type CreateInvitationResult =
+  | { readonly outcome: "created"; readonly invitation: AuthApiInvitation; readonly url: string }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "unknown_role" }
+  | { readonly outcome: "user_not_found" };
+
 /** listOrganizations' options, as listUsers': `limit` from 1 to 100. */
 export interface ListOrganizationsOptions {
   readonly cursor?: string | null;
@@ -188,6 +227,13 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
   setOrganizationPublicMetadata(organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
   /** Replaces the organisation's privateMetadata. */
   setOrganizationPrivateMetadata(organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /**
+   * Creates an invitation to the organisation with a role, from `invitedBy`, and returns its link once, to deliver as
+   * the caller likes; no role is checked. Storage receives only the token's hash, and onInvitationCreated does not run.
+   */
+  createInvitation(input: CreateInvitationInput): Promise<CreateInvitationResult>;
+  /** Revokes an open invitation of the organisation; `not_found` for no such organisation or invitation of it. */
+  revokeInvitation(organizationId: string, invitationId: string): Promise<{ readonly outcome: "revoked" } | { readonly outcome: "not_found" }>;
 }
 
 /** The storage operations the server API calls; any adapter's Storage has them. */
@@ -213,6 +259,8 @@ export type AuthApiStorage = Pick<
   | "listMembers"
   | "setOrganizationPublicMetadata"
   | "setOrganizationPrivateMetadata"
+  | "createInvitation"
+  | "revokeInvitation"
 >;
 
 const STORAGE_OPERATIONS = Object.freeze([
@@ -236,6 +284,8 @@ const STORAGE_OPERATIONS = Object.freeze([
   "listMembers",
   "setOrganizationPublicMetadata",
   "setOrganizationPrivateMetadata",
+  "createInvitation",
+  "revokeInvitation",
 ] as const satisfies readonly (keyof AuthApiStorage)[]);
 
 const APP = Object.freeze({ kind: "app" } as const);
@@ -273,6 +323,17 @@ function createInput(input: unknown): { name: string; slug: string; imageUrl: st
   return { name, slug, imageUrl: imageUrl ?? null, createdBy };
 }
 
+/** createInvitation's input read once: exactly organizationId, role, invitedBy and an optional expiresInSeconds. */
+function invitationInput(input: unknown): { organizationId: string; role: string; invitedBy: string; expiresInSeconds: number } {
+  const rule = "createInvitation: input must be an object holding organizationId, role, invitedBy and optionally expiresInSeconds";
+  if (input === null || typeof input !== "object" || Array.isArray(input)) throw new TypeError(rule);
+  for (const key of Reflect.ownKeys(input)) {
+    if (key !== "organizationId" && key !== "role" && key !== "invitedBy" && key !== "expiresInSeconds") throw new TypeError(rule);
+  }
+  const { organizationId, role, invitedBy, expiresInSeconds } = input as CreateInvitationInput;
+  return { organizationId, role, invitedBy, expiresInSeconds: expiresInSeconds ?? DEFAULT_INVITATION_EXPIRY_SECONDS };
+}
+
 /** The organisation view as the server API returns it; the operations give the server API privateMetadata. */
 function toAuthApiOrganization(view: OrganizationView): AuthApiOrganization {
   return {
@@ -283,6 +344,7 @@ function toAuthApiOrganization(view: OrganizationView): AuthApiOrganization {
     createdBy: view.createdBy,
     createdAt: view.createdAt,
     updatedAt: view.updatedAt,
+    memberCount: view.memberCount,
     publicMetadata: view.publicMetadata,
     privateMetadata: view.privateMetadata ?? {},
   };
@@ -377,6 +439,23 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
     setOrganizationPrivateMetadata: async (organizationId: string, metadata: Metadata) => {
       organizations("setOrganizationPrivateMetadata");
       return storage.setOrganizationPrivateMetadata(organizationId, metadata);
+    },
+    async createInvitation(input: CreateInvitationInput): Promise<CreateInvitationResult> {
+      const rules = organizations("createInvitation");
+      const given = invitationInput(input);
+      const link = await newInvitationLink((config as AuthConfig).organizations.invitationUrl as string);
+      const result = await storage.createInvitation(APP, { ...given, tokenHash: link.tokenHash }, rules);
+      if (result.outcome === "created") {
+        const { id, role, invitedBy, createdAt, expiresAt } = result.invitation;
+        return { outcome: "created", invitation: { id, organizationId: given.organizationId, role, invitedBy, createdAt, expiresAt }, url: link.url };
+      }
+      if (result.outcome === "forbidden") throw new Error("createInvitation: the operation answered an outcome the server API never gets");
+      return result;
+    },
+    async revokeInvitation(organizationId: string, invitationId: string) {
+      const result: RevokeInvitationOutcome = await storage.revokeInvitation(APP, organizationId, invitationId, organizations("revokeInvitation"));
+      if (result.outcome === "forbidden") throw new Error("revokeInvitation: the operation answered an outcome the server API never gets");
+      return result;
     },
   });
 }

@@ -333,6 +333,7 @@ function organizationRow(slug: string, now: number) {
     updatedAt: now,
     publicMetadata: {},
     privateMetadata: {},
+    memberCount: 0,
   };
 }
 
@@ -1633,6 +1634,307 @@ export function runStorageContract(
       same((await rows(adapter, "organizations")).map((row) => row._id), [id, keptId], "the organisations, kept");
     });
 
+    /** Each organisation's memberCount beside the number of its memberships rows, and the rows of organisations that are gone. */
+    async function counts(adapter: StorageContractAdapter): Promise<{ readonly stored: [string, number][]; readonly rows: [string, number][]; readonly orphans: number }> {
+      const organizations = await rows(adapter, "organizations");
+      const memberships = await rows(adapter, "memberships");
+      const ids = new Set(organizations.map((row) => row._id));
+      return {
+        stored: organizations.map((row) => [row._id, row.memberCount]),
+        rows: organizations.map((row) => [row._id, memberships.filter((membership) => membership.organizationId === row._id).length]),
+        orphans: memberships.filter((membership) => !ids.has(membership.organizationId)).length,
+      };
+    }
+
+    async function countsAgree(adapter: StorageContractAdapter, what: string): Promise<void> {
+      const found = await counts(adapter);
+      same(found.stored, found.rows, `each organisation's memberCount against its memberships rows, ${what}`);
+    }
+
+    contractCase(
+      "memberCount equals the memberships rows after creating, adding, removing, leaving, deleting an organisation and deleting a user",
+      [...ORG_FLOWS, "addMember", "removeMember", "leaveOrganization", "getOrganization", "deleteOrganization", "organizationCleanupBatch", "deleteUserStart", "cleanupBatch", "adminListOrganizations"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const otherId = await organizationFor(adapter, owner);
+        await countsAgree(adapter, "after creating two");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after creating");
+        const first = await joined(adapter, id, "member");
+        const second = await joined(adapter, id, "member");
+        const leaver = await joined(adapter, otherId, "member");
+        await countsAgree(adapter, "after adding");
+        same(await adapter.removeMember(memberOf(owner), id, first.userId, orgPolicy()), { outcome: "removed" }, "removing a member");
+        await countsAgree(adapter, "after removing");
+        same(await adapter.leaveOrganization(leaver.userId, otherId, orgPolicy()), { outcome: "left" }, "leaving");
+        await countsAgree(adapter, "after leaving");
+        const found = await adapter.getOrganization(memberOf(owner), id, orgPolicy());
+        same(found.outcome === "found" ? found.organization.memberCount : null, 2, "the count a member reads");
+        const listed = await adapter.adminListOrganizations(null);
+        same(listed.outcome === "page" ? listed.organizations.map((entry) => entry.memberCount) : null, [2, 1], "the counts the admin's list reads");
+
+        same((await adapter.deleteUserStart(second.userId)).outcome, "started", "deleting a member's user");
+        same((await adapter.cleanupBatch(second.userId)).outcome, "done", "the user's cleanup");
+        await countsAgree(adapter, "after the user-deletion chain");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after the user-deletion chain");
+
+        same(await adapter.deleteOrganization(APP, id, orgPolicy()), { outcome: "deleted" }, "deleting an organisation");
+        same((await adapter.organizationCleanupBatch(id)).outcome, "done", "its cleanup batch");
+        await countsAgree(adapter, "after deleting an organisation and its batches");
+        same((await counts(adapter)).orphans, 0, "memberships left of the deleted organisation");
+      },
+    );
+
+    // Invitations (ARC-0084, TST-0131): the link returned once, only the token's hash stored, the preview, single-use
+    // acceptance, revocation, listing and the sweep.
+    const INVITE_FLOWS: readonly OperationName[] = [...ORG_FLOWS, "createInvitation", "acceptInvitation", "previewInvitation"];
+
+    /** A token as a route makes one, its hash and its link. */
+    async function newLink(): Promise<{ readonly token: string; readonly tokenHash: string; readonly url: string }> {
+      const token = base64urlEncode(randomBytes(32));
+      return { token, tokenHash: base64urlEncode(await sha256(token)), url: `https://app.example.com/join?evo_invitation=${token}` };
+    }
+
+    /** Creates an invitation and returns its link and the created entry. */
+    async function invited(
+      adapter: StorageContractAdapter,
+      actor: OrganizationActor,
+      organizationId: string,
+      invitedBy: string,
+      role: string,
+      policy: OrganizationPolicy = orgPolicy(),
+      expiresInSeconds = 604_800,
+    ): Promise<{ readonly token: string; readonly tokenHash: string; readonly url: string; readonly id: string; readonly expiresAt: number }> {
+      const link = await newLink();
+      const created = await adapter.createInvitation(actor, { organizationId, role, expiresInSeconds, invitedBy, tokenHash: link.tokenHash }, policy);
+      check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
+      return { ...link, id: created.invitation.id, expiresAt: created.invitation.expiresAt };
+    }
+
+    contractCase(
+      "TST-0131: createInvitation stores only the token's hash, records invitation_created without the link, and answers the organisation row for onInvitationCreated",
+      INVITE_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const now = adapter.clock.now();
+        const link = await newLink();
+        const created = await adapter.createInvitation(
+          memberOf(owner),
+          { organizationId: id, role: "member", expiresInSeconds: 604_800, invitedBy: owner.userId, tokenHash: link.tokenHash },
+          orgPolicy(),
+        );
+        check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
+        same(Object.keys(created).sort(), ["invitation", "organization", "outcome"], "the members of the answer");
+        same(Object.keys(created.invitation).sort(), ["createdAt", "expiresAt", "id", "invitedBy", "role"], "the members of the created invitation");
+        same([created.organization._id, created.organization.name, created.organization.memberCount], [id, "Acme", 1], "the organisation row the hook will receive");
+        same([created.invitation.role, created.invitation.invitedBy, created.invitation.expiresAt - created.invitation.createdAt], ["member", owner.userId, 604_800_000], "the default expiry");
+        check(created.invitation.createdAt >= now, "createdAt is the operation's time");
+        const stored = await rows(adapter, "invitations");
+        same(stored.map((row) => [row.organizationId, row.role, row.tokenHash, row.invitedBy]), [[id, "member", link.tokenHash, owner.userId]], "the stored row");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_created");
+        same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[owner.userId, id, undefined]], "the creation event");
+        const tables = await everything(adapter);
+        check(!tables.includes(link.token), "no table holds the token");
+        check(!tables.includes("evo_invitation"), "no table holds the link");
+
+        const longest = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 2_592_000);
+        const longestRow = (await rows(adapter, "invitations")).find((row) => row._id === longest.id);
+        same(longestRow === undefined ? null : longestRow.expiresAt - longestRow.createdAt, 2_592_000_000, "the longest expiry");
+        const snapshot = await everything(adapter);
+        for (const expiresInSeconds of [2_592_001, 0, 1.5]) {
+          const other = await newLink();
+          await refused(
+            adapter.createInvitation(APP, { organizationId: id, role: "member", expiresInSeconds, invitedBy: owner.userId, tokenHash: other.tokenHash }, orgPolicy()),
+            `an expiry of ${expiresInSeconds} seconds`,
+          );
+        }
+        same(await everything(adapter), snapshot, "the tables after the refused expiries");
+      },
+    );
+
+    contractCase(
+      "TST-0131: createInvitation's arguments hold no token and no link: an input carrying the link is refused and writes nothing (review 14 section 13 ruling 1)",
+      INVITE_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const link = await newLink();
+        const input = { organizationId: id, role: "member", expiresInSeconds: 60, invitedBy: owner.userId, tokenHash: link.tokenHash };
+        const snapshot = await everything(adapter);
+        await refused(adapter.createInvitation(APP, { ...input, url: link.url } as typeof input, orgPolicy()), "an input carrying the link");
+        await refused(adapter.createInvitation(APP, { ...input, token: link.token } as typeof input, orgPolicy()), "an input carrying the token");
+        same(await everything(adapter), snapshot, "the tables after the refusals");
+        same((await adapter.createInvitation(APP, input, orgPolicy())).outcome, "created", "the same input with the hash alone");
+        const tables = await everything(adapter);
+        check(!tables.includes(link.token), "no table holds the token");
+      },
+    );
+
+    contractCase(
+      "TST-0131: a member needs org:invitations:manage and invites for no role above their own; app admins and the server API are exempt",
+      [...INVITE_FLOWS, "addMember", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const appAdmin = await signIn(adapter);
+        const policy = orgPolicy({ adminUserIds: [appAdmin.userId], roles: { ...orgPolicy().roles, inviter: ["org:memberships:read", "org:invitations:manage"] } });
+        const id = await organizationFor(adapter, owner, policy);
+        const add = async (role: string): Promise<SignedIn> => {
+          const signed = await signIn(adapter);
+          same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+          return signed;
+        };
+        const inviter = await add("inviter");
+        const member = await add("member");
+        const outsider = await signIn(adapter);
+        const attempt = async (actor: OrganizationActor, invitedBy: string, role: string) => {
+          const link = await newLink();
+          return adapter.createInvitation(actor, { organizationId: id, role, expiresInSeconds: 60, invitedBy, tokenHash: link.tokenHash }, policy);
+        };
+        const snapshot = await everything(adapter);
+        same(await attempt(memberOf(inviter), inviter.userId, "admin"), { outcome: "forbidden" }, "an inviter inviting for a role above their own");
+        same(await attempt(memberOf(member), member.userId, "member"), { outcome: "forbidden" }, "a member without org:invitations:manage");
+        same(await attempt(memberOf(outsider), outsider.userId, "member"), { outcome: "not_found" }, "someone outside the organisation");
+        same(await attempt(memberOf(owner), owner.userId, "owner"), { outcome: "unknown_role" }, "a role not in the policy");
+        same(await everything(adapter), snapshot, "the tables after the refusals");
+        await refused(attempt(memberOf(inviter), owner.userId, "member"), "a member inviting in someone else's name");
+
+        same((await attempt(memberOf(inviter), inviter.userId, "member")).outcome, "created", "an inviter inviting for a role within their own");
+        same((await attempt(memberOf(inviter), inviter.userId, "inviter")).outcome, "created", "an inviter inviting for their own role");
+        same((await attempt(adminOf(appAdmin), appAdmin.userId, "admin")).outcome, "created", "an app admin inviting for admin");
+        same((await attempt(APP, member.userId, "admin")).outcome, "created", "the server API inviting for admin in a member's name");
+        await adapter.banUser(member.userId);
+        same(await attempt(APP, member.userId, "member"), { outcome: "user_not_found" }, "the server API naming a banned user");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_created");
+        same(events.map((row) => row.actorUserId), [undefined, undefined, appAdmin.userId, undefined], "the app admin as actor on its own creation");
+      },
+    );
+
+    contractCase("TST-0131: previewInvitation shows only the name and the role; a missing, expired, revoked or used link is the one not_found", [...INVITE_FLOWS, "revokeInvitation"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const open = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      const preview = await adapter.previewInvitation(open.tokenHash);
+      same([Object.keys(preview).sort(), preview.outcome === "found" ? [preview.organizationName, preview.role] : null], [["organizationName", "outcome", "role"], ["Acme", "member"]], "an open link");
+
+      const missing = await newLink();
+      const revoked = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      same(await adapter.revokeInvitation(memberOf(owner), id, revoked.id, orgPolicy()), { outcome: "revoked" }, "revoking");
+      const used = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      const joiner = await signIn(adapter);
+      same((await adapter.acceptInvitation(joiner.userId, used.tokenHash, orgPolicy())).outcome, "accepted", "using a link");
+      const expiring = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+      adapter.clock.advance(120_000);
+      for (const [what, tokenHash] of [
+        ["missing", missing.tokenHash],
+        ["revoked", revoked.tokenHash],
+        ["used", used.tokenHash],
+        ["expired", expiring.tokenHash],
+        ["malformed", "not-a-hash"],
+      ] as const) {
+        same(await adapter.previewInvitation(tokenHash), { outcome: "not_found" }, `a ${what} link`);
+      }
+    });
+
+    contractCase(
+      "TST-0131: acceptInvitation adds the membership with the link's role once and deletes the row; it refuses a member, a banned user, an unknown role and an expired link",
+      [...INVITE_FLOWS, "banUser", "listMembers"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const link = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+        const joiner = await signIn(adapter);
+        const second = await signIn(adapter);
+
+        same(await adapter.acceptInvitation(owner.userId, link.tokenHash, orgPolicy()), { outcome: "already_member" }, "a member accepting");
+        await adapter.banUser(second.userId);
+        same(await adapter.acceptInvitation(second.userId, link.tokenHash, orgPolicy()), { outcome: "user_not_found" }, "a banned user accepting");
+        same(await adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy({ roles: { admin: orgPolicy().roles.admin as string[] } })), { outcome: "unknown_role" }, "a role no longer in the policy");
+
+        const [first, again] = await Promise.all([
+          adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy()),
+          adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy()),
+        ]);
+        same([first.outcome, again.outcome].sort(), ["accepted", "not_found"], "two accepts of one link at the same moment");
+        const accepted = first.outcome === "accepted" ? first : again;
+        check(accepted.outcome === "accepted", "one accept succeeded");
+        same([accepted.organization.id, accepted.organization.memberCount, accepted.role], [id, 2, "member"], "the accepted answer");
+        same((await adapter.getMembership(id, joiner.userId, orgPolicy()))?.role, "member", "the joiner's membership");
+        same((await rows(adapter, "memberships")).filter((row) => row.userId === joiner.userId).length, 1, "one membership");
+        same((await rows(adapter, "invitations")).length, 0, "the row after acceptance");
+        await countsAgree(adapter, "after accepting");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_accepted");
+        same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[joiner.userId, id, undefined]], "the acceptance event");
+
+        const late = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+        const latecomer = await signIn(adapter);
+        adapter.clock.advance(120_000);
+        same(await adapter.acceptInvitation(latecomer.userId, late.tokenHash, orgPolicy()), { outcome: "not_found" }, "an expired link");
+        same(await adapter.getMembership(id, latecomer.userId, orgPolicy()), null, "no membership from an expired link");
+      },
+    );
+
+    contractCase(
+      "TST-0131: listInvitations lists the open invitations without token or hash, and revokeInvitation deletes one; both need org:invitations:manage",
+      [...INVITE_FLOWS, "addMember", "listInvitations", "revokeInvitation"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const otherId = await organizationFor(adapter, owner);
+        const member = await joined(adapter, id, "member");
+        const first = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+        const second = await invited(adapter, memberOf(owner), id, owner.userId, "admin", orgPolicy(), 60);
+        const elsewhere = await invited(adapter, memberOf(owner), otherId, owner.userId, "member");
+        const listed = await adapter.listInvitations(memberOf(owner), id, orgPolicy());
+        check(listed.outcome === "found", `listInvitations: expected found, got ${listed.outcome}`);
+        same(listed.invitations.map((entry) => [entry.id, entry.role, entry.invitedBy]), [[first.id, "member", owner.userId], [second.id, "admin", owner.userId]], "the open invitations");
+        same(Object.keys(listed.invitations[0] ?? {}).sort(), ["createdAt", "expiresAt", "id", "invitedBy", "role"], "an entry's members");
+        check(!JSON.stringify(listed).includes(first.tokenHash) && !JSON.stringify(listed).includes(first.token), "no token or hash in the list");
+        same(listed.truncated, false, "a short list is whole");
+        adapter.clock.advance(120_000);
+        const later = await adapter.listInvitations(APP, id, orgPolicy());
+        same(later.outcome === "found" ? later.invitations.map((entry) => entry.id) : null, [first.id], "an expired invitation is left out");
+
+        same(await adapter.listInvitations(memberOf(member), id, orgPolicy()), { outcome: "forbidden" }, "listing without org:invitations:manage");
+        same(await adapter.revokeInvitation(memberOf(member), id, first.id, orgPolicy()), { outcome: "forbidden" }, "revoking without it");
+        same(await adapter.revokeInvitation(memberOf(owner), id, elsewhere.id, orgPolicy()), { outcome: "not_found" }, "revoking another organisation's invitation");
+        same(await adapter.revokeInvitation(memberOf(owner), id, first.id, orgPolicy()), { outcome: "revoked" }, "revoking");
+        same(await adapter.revokeInvitation(memberOf(owner), id, first.id, orgPolicy()), { outcome: "not_found" }, "revoking it again");
+        same(await adapter.acceptInvitation(member.userId, first.tokenHash, orgPolicy()), { outcome: "not_found" }, "accepting a revoked link");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_revoked");
+        same(events.map((row) => [row.userId, row.organizationId]), [[owner.userId, id]], "the revocation event");
+      },
+    );
+
+    contractCase("TST-0131: createInvitation starts one invitation sweep, which deletes expired rows at most 1,000 a run and clears its guard", [...INVITE_FLOWS, "sweepInvitations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "invitations_sweep");
+      const kept = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+      same((await guard()).length, 1, "the sweep's guard after two creations");
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_000; i += 1) await tx.insert("invitations", invitationRow(id, String(i).padStart(43, "0"), now - 2));
+      });
+      adapter.clock.advance(120_000);
+      same(swept(await adapter.sweepInvitations()), ["swept", 1_000, true], "the run over a full batch");
+      same(swept(await adapter.sweepInvitations()), ["swept", 1, false], "the next run");
+      same((await rows(adapter, "invitations")).map((row) => row._id), [kept.id], "the open invitation, kept");
+      same((await guard()).length, 1, "the guard while a row remains");
+      await adapter.transact(async (tx) => tx.delete("invitations", kept.id));
+      same(swept(await adapter.sweepInvitations()), ["swept", 0, false], "a run over an empty table");
+      same((await guard()).length, 0, "the guard once the table is empty");
+    });
+
     contractCase("listMembers pages through an organisation's members with their names, and listMyOrganizations gives each role's permissions", [...ORG_FLOWS, "addMember", "listMembers", "listMyOrganizations"], async () => {
       const adapter = createAdapter({});
       const owner = await signIn(adapter);
@@ -1676,7 +1978,7 @@ export function runStorageContract(
       check(first.nextCursor !== null, "a cursor while organisations remain");
       const admin = await adapter.adminListOrganizations(null);
       check(admin.outcome === "page", "the admin's first page");
-      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "name", "slug"]], "the admin's entries");
+      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "memberCount", "name", "slug"]], "the admin's entries");
       same(await adapter.deleteOrganization(APP, ids[99] as string, orgPolicy()), { outcome: "deleted" }, "deleting the page's last organisation");
       same((await adapter.listOrganizations(first.nextCursor, 100)).organizations.map((entry) => entry.id), [ids[100]], "the page after it");
       same(await adapter.adminListOrganizations("organizations.x"), { outcome: "invalid_cursor" }, "a cursor no page gave");

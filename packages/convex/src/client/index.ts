@@ -3,11 +3,11 @@
 // The entry point @evo-auth/convex (ARC-0015): what an app's Convex code calls. registerRoutes mounts the auth
 // endpoints in convex/http.ts, authConfigProvider gives the entry for convex/auth.config.ts, getEvoIdentity reads the
 // signed-in user in an app function with hasPermission and requireMembership for its organisation, createAuthApi gives the server API, convexClientAddress states the
-// development-mode address, and evoUserValidator and evoSessionIdValidator validate the arguments of the app's hook
+// development-mode address, and evoUserValidator, evoSessionIdValidator and evoOrganizationValidator validate the arguments of the app's hook
 // mutations. The convex storage adapter is not exported from here or from any other entry (ARC-0015 condition 2).
 
 export { registerRoutes, type RegisterRoutesOptions } from "./http-actions.js";
-export { evoSessionIdValidator, evoUserValidator } from "./hook-validators.js";
+export { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "./hook-validators.js";
 export { authConfigProvider, type CustomJwtProvider } from "./auth-config.js";
 export {
   getEvoIdentity,

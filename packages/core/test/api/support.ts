@@ -65,6 +65,8 @@ export function storageDouble(): { storage: AuthApiStorage; calls: DoubleCall[] 
     listMembers: async (...args) => (record("listMembers", args), { outcome: "not_found" }),
     setOrganizationPublicMetadata: async (...args) => (record("setOrganizationPublicMetadata", args), { outcome: "not_found" }),
     setOrganizationPrivateMetadata: async (...args) => (record("setOrganizationPrivateMetadata", args), { outcome: "not_found" }),
+    createInvitation: async (...args) => (record("createInvitation", args), { outcome: "not_found" }),
+    revokeInvitation: async (...args) => (record("revokeInvitation", args), { outcome: "not_found" }),
   };
   return { storage, calls };
 }

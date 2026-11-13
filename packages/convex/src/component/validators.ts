@@ -135,7 +135,7 @@ export const tableFields = {
     lastUsedAt: v.optional(v.number()),
   },
   // Organisations, their memberships and invitations (ARC-0081): new tables, so a deployment written before them needs
-  // no backfill.
+  // no backfill. memberCount (review 14 section 12 ruling 3) came before any release of the tables.
   organizations: {
     name: v.string(),
     slug: v.string(),
@@ -145,6 +145,7 @@ export const tableFields = {
     updatedAt: v.number(),
     publicMetadata: metadata,
     privateMetadata: metadata,
+    memberCount: v.number(),
   },
   memberships: {
     organizationId: v.string(),
@@ -165,6 +166,9 @@ export const tableFields = {
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
 export const userDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.users });
+
+/** An organisation row as createInvitation answers it and onInvitationCreated receives it: the stored fields with the document id and creation time. */
+export const organizationDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.organizations });
 
 const rateLimitSetting = v.object({ limit: v.number(), windowSeconds: v.number() });
 
@@ -272,6 +276,18 @@ export const organizationActor = v.union(
 
 /** An organisation's profile as creation takes it. */
 export const organizationInput = v.object({ name: v.string(), slug: v.string(), imageUrl: v.union(v.string(), v.null()) });
+
+/**
+ * createInvitation's input (ARC-0084): the token's hash, which the row keeps. Neither the token nor the link is ever an
+ * argument of a component function (review 14 section 13 ruling 1).
+ */
+export const invitationInput = v.object({
+  organizationId: v.string(),
+  role: v.string(),
+  expiresInSeconds: v.number(),
+  invitedBy: v.string(),
+  tokenHash: v.string(),
+});
 
 /** A profile change: one or more of the three fields, which the flow checks. */
 export const organizationChanges = v.object({

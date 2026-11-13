@@ -15,11 +15,19 @@
 // - The last-manager rule. Every organisation keeps at least one member, whose user is not deleted, with a role
 //   holding org:memberships:manage. A role change, a removal or a leaving that would leave none is refused with
 //   `last_manager`, whoever asks. Managers are counted by reading the organisation's memberships and mapping each role
-//   through the policy, so a change to organizations.roles takes effect at once; nothing is stored as a counter. A
-//   user's deletion is not stopped by it (cleanupBatch, revoke.ts).
+//   through the policy, so a change to organizations.roles takes effect at once; no manager count is stored. A user's
+//   deletion is not stopped by it (cleanupBatch, revoke.ts).
+// - The member count (review 14 section 12 ruling 3). The organisation row's memberCount is the number of its
+//   memberships rows. Every membership is written by insertMembership and deleted by deleteMembership, which change the
+//   count in the same operation, so no path changes one without the other. The field is required on every adapter
+//   (review 14 section 13 ruling 4): no count is worked out when a row is read.
 // - Creation writes the organisation and the creator's membership in creatorRole in one operation. A member's
 //   creation follows organizations.creation and counts the organization_create bucket per user, once a creation
 //   succeeds; the server API's and an admin's do neither.
+// - Invitations (ARC-0084). A member who holds org:invitations:manage creates one for a role within their own; the row
+//   holds the SHA-256 of a 32-byte token, never the token; neither the token nor the link is an argument here, and
+//   onInvitationCreated runs after the operation commits, outside storage (review 14 section 13 ruling 1). Whoever signed in
+//   accepts it once: the membership is added and the row deleted in the same operation. A sweep removes expired rows.
 // - Deletion removes the row at once, so every read here treats the organisation as gone, then removes its
 //   memberships and invitations in batches of at most ORGANIZATION_CLEANUP_BATCH_SIZE through organizationCleanupBatch,
 //   the scheduled-job pattern of the user deletion (ARC-0036). A membership whose organisation row is missing is
@@ -33,14 +41,19 @@
 // argument, before anything is read; no message quotes a value. Nothing logs.
 
 import type {
+  AcceptInvitationOutcome,
   AddMemberOutcome,
   AdminListOrganizationsOutcome,
   AdminOrganizationEntry,
   CleanupBatchOutcome,
+  CreateInvitationInput,
+  CreateInvitationOutcome,
   CreateOrganizationOutcome,
   DeleteOrganizationOutcome,
   GetOrganizationOutcome,
+  InvitationEntry,
   LeaveOrganizationOutcome,
+  ListInvitationsOutcome,
   ListMembersOutcome,
   ListMyOrganizationsOutcome,
   MemberEntry,
@@ -52,10 +65,13 @@ import type {
   OrganizationPage,
   OrganizationPolicy,
   OrganizationView,
+  PreviewInvitationOutcome,
   RemoveMemberOutcome,
+  RevokeInvitationOutcome,
   SetActiveOrganizationOutcome,
   SetMemberRoleOutcome,
   SetMetadataOutcome,
+  SweepOutcome,
   UpdateOrganizationOutcome,
 } from "../operations.js";
 import {
@@ -64,8 +80,10 @@ import {
   isOrganizationName,
   isOrganizationSlug,
   type AuthEventType,
+  type InvitationDoc,
   type Metadata,
   type MembershipDoc,
+  type MembershipFields,
   type OrganizationDoc,
   type UserDoc,
 } from "../records.js";
@@ -338,6 +356,29 @@ async function organizationEvent(tx: Transaction, type: AuthEventType, organizat
   await recordEvent(tx, { type, organizationId, ...(userId === undefined ? {} : { userId }) }, actor.kind === "admin" ? actor.userId : undefined);
 }
 
+/**
+ * Writes the count after a membership of the organisation was inserted (+1) or deleted (-1) in this operation. An
+ * organisation that is gone has no count to keep.
+ */
+async function changeCount(tx: Transaction, organizationId: string, delta: 1 | -1): Promise<void> {
+  const row = await tx.get("organizations", organizationId);
+  if (row === null) return;
+  await tx.patch("organizations", row._id, { memberCount: row.memberCount + delta });
+}
+
+/** Inserts a membership and adds it to its organisation's count, in the same operation. */
+export async function insertMembership(tx: Transaction, fields: MembershipFields): Promise<string> {
+  const id = await tx.insert("memberships", fields);
+  await changeCount(tx, fields.organizationId, 1);
+  return id;
+}
+
+/** Deletes a membership and takes it from its organisation's count, when the organisation still exists. */
+export async function deleteMembership(tx: Transaction, membership: MembershipDoc): Promise<void> {
+  await tx.delete("memberships", membership._id);
+  await changeCount(tx, membership.organizationId, -1);
+}
+
 function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
   return {
     id: row._id,
@@ -347,6 +388,7 @@ function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
     createdBy: row.createdBy,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    memberCount: row.memberCount,
     publicMetadata: row.publicMetadata,
     ...(withPrivate ? { privateMetadata: row.privateMetadata } : {}),
   };
@@ -400,8 +442,9 @@ export async function createOrganization(
     updatedAt: now,
     publicMetadata: {},
     privateMetadata: {},
+    memberCount: 0,
   });
-  await tx.insert("memberships", { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
+  await insertMembership(tx, { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
   if (by.kind === "member") await hitRateLimit(tx, bucketKey(user._id), p.createLimit.limit, p.createLimit.windowSeconds);
   await organizationEvent(tx, "organization_created", id, user._id, by);
   const row = await tx.get("organizations", id);
@@ -466,7 +509,9 @@ export async function listOrganizations(tx: Transaction, cursor: string | null, 
   }
   const page = await organizationRows(tx, cursor, limit);
   if (page === null) throw fault(caller, "cursor", "the nextCursor of an earlier page, passed back unchanged");
-  return { organizations: page.rows.map((row) => view(row, true)), nextCursor: page.nextCursor };
+  const organizations: OrganizationView[] = [];
+  for (const row of page.rows) organizations.push(view(row, true));
+  return { organizations, nextCursor: page.nextCursor };
 }
 
 /** The admin's page of organisations in creation order, profile fields only (ARC-0086). */
@@ -474,13 +519,10 @@ export async function adminListOrganizations(tx: Transaction, cursor: string | n
   if (cursor !== null && typeof cursor !== "string") throw fault("adminListOrganizations", "cursor", "null or a string");
   const page = await organizationRows(tx, cursor, ORGANIZATIONS_PAGE_LIMIT);
   if (page === null) return { outcome: "invalid_cursor" };
-  const organizations: AdminOrganizationEntry[] = page.rows.map((row) => ({
-    id: row._id,
-    name: row.name,
-    slug: row.slug,
-    imageUrl: row.imageUrl,
-    createdAt: row.createdAt,
-  }));
+  const organizations: AdminOrganizationEntry[] = [];
+  for (const row of page.rows) {
+    organizations.push({ id: row._id, name: row.name, slug: row.slug, imageUrl: row.imageUrl, createdAt: row.createdAt, memberCount: row.memberCount });
+  }
   return { outcome: "page", organizations, nextCursor: page.nextCursor };
 }
 
@@ -557,7 +599,7 @@ export async function organizationCleanupBatch(tx: Transaction, organizationId: 
 
   let left = ORGANIZATION_CLEANUP_BATCH_SIZE;
   const memberships = await tx.query("memberships", "by_organizationId", { eq: [id], limit: left });
-  for (const row of memberships) await tx.delete("memberships", row._id);
+  for (const row of memberships) await deleteMembership(tx, row);
   left -= memberships.length;
   if (left > 0) {
     const invitations = await tx.query("invitations", "by_organizationId", { eq: [id], limit: left });
@@ -603,7 +645,7 @@ export async function addMember(
   if (user === null) return { outcome: "user_not_found" };
   if ((await membershipOf(tx, row._id, user._id)) !== null) return { outcome: "already_member" };
   const now = tx.now();
-  await tx.insert("memberships", { organizationId: row._id, userId: user._id, role: newRole, createdAt: now, updatedAt: now });
+  await insertMembership(tx, { organizationId: row._id, userId: user._id, role: newRole, createdAt: now, updatedAt: now });
   await organizationEvent(tx, "member_added", row._id, user._id, by);
   return { outcome: "added" };
 }
@@ -647,7 +689,7 @@ export async function setMemberRole(
 
 /** Deletes a membership and records member_removed; the caller has checked the last-manager rule. */
 async function removeMembership(tx: Transaction, membership: MembershipDoc, by: Actor): Promise<void> {
-  await tx.delete("memberships", membership._id);
+  await deleteMembership(tx, membership);
   await organizationEvent(tx, "member_removed", membership.organizationId, membership.userId, by);
 }
 
@@ -864,4 +906,248 @@ export function setOrganizationPublicMetadata(tx: Transaction, organizationId: s
 /** Replaces the organisation's privateMetadata, under the same rules as setOrganizationPublicMetadata. */
 export function setOrganizationPrivateMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome> {
   return setOrganizationMetadata(tx, "setOrganizationPrivateMetadata", "privateMetadata", organizationId, metadata);
+}
+
+// ---- invitations (ARC-0084) ----
+
+/** The expiry of an invitation when none is given: 7 days, in seconds. */
+export const DEFAULT_INVITATION_EXPIRY_SECONDS = 604_800;
+/** The longest expiry an invitation may have: 30 days, in seconds. */
+export const MAX_INVITATION_EXPIRY_SECONDS = 2_592_000;
+/** The most open invitations listInvitations answers. */
+export const INVITATIONS_LIST_LIMIT = 100;
+/** The key of the singleton cleanupJobs record that holds the id of the pending invitation sweep job. */
+export const INVITATION_SWEEP_GUARD_KEY = "invitations_sweep";
+/** The most expired invitation rows one sweep run deletes. */
+export const INVITATION_SWEEP_BATCH_SIZE = 1000;
+/** The wait before the next sweep run while invitation rows remain and the last batch was not full. */
+export const INVITATION_SWEEP_IDLE_DELAY_MS = 600_000;
+
+const MANAGE_INVITATIONS = "org:invitations:manage";
+/** A SHA-256 in base64url: 32 bytes as 43 characters, no padding. */
+const TOKEN_HASH = /^[A-Za-z0-9_-]{43}$/;
+
+/** createInvitation's input, each member read once and checked; any other member, a link among them, is refused. */
+function readInvitationInput(input: unknown, caller: string): CreateInvitationInput {
+  const rule = "{ organizationId, role, expiresInSeconds, invitedBy, tokenHash }";
+  if (!isPlainObject(input)) throw fault(caller, "input", rule);
+  const keys = Object.keys(input).sort().join(",");
+  if (keys !== "expiresInSeconds,invitedBy,organizationId,role,tokenHash") throw fault(caller, "input", rule);
+  const organizationId = requireNonEmptyString(member(input, "organizationId", caller, "input.organizationId"), caller, "input.organizationId");
+  const role = requireRole(member(input, "role", caller, "input.role"), caller);
+  const expiresInSeconds = member(input, "expiresInSeconds", caller, "input.expiresInSeconds");
+  if (typeof expiresInSeconds !== "number" || !Number.isInteger(expiresInSeconds) || expiresInSeconds < 1 || expiresInSeconds > MAX_INVITATION_EXPIRY_SECONDS) {
+    throw fault(caller, "input.expiresInSeconds", `a whole number from 1 to ${MAX_INVITATION_EXPIRY_SECONDS}`);
+  }
+  const invitedBy = requireNonEmptyString(member(input, "invitedBy", caller, "input.invitedBy"), caller, "input.invitedBy");
+  const tokenHash = member(input, "tokenHash", caller, "input.tokenHash");
+  if (typeof tokenHash !== "string" || !TOKEN_HASH.test(tokenHash)) throw fault(caller, "input.tokenHash", "a SHA-256 in base64url");
+  return { organizationId, role, expiresInSeconds, invitedBy, tokenHash };
+}
+
+function invitationEntry(row: InvitationDoc): InvitationEntry {
+  return { id: row._id, role: row.role, invitedBy: row.invitedBy, createdAt: row.createdAt, expiresAt: row.expiresAt };
+}
+
+/** The open invitation with that token hash, or null for a malformed hash, no row, or a row whose expiresAt has come. */
+async function openInvitation(tx: Transaction, tokenHash: string): Promise<InvitationDoc | null> {
+  if (!TOKEN_HASH.test(tokenHash)) return null;
+  const [row] = await tx.query("invitations", "by_tokenHash", { eq: [tokenHash], limit: 1 });
+  return row === undefined || !(tx.now() < row.expiresAt) ? null : row;
+}
+
+/**
+ * Makes sure one invitation sweep job is pending (ARC-0036's pattern). Reads the guard record: when it names a job that
+ * has not run nothing is written; otherwise it schedules a sweep to run at once and records the job's id in the same
+ * operation, so two triggers, in one operation or in two, leave one chain.
+ */
+export async function ensureInvitationSweep(tx: Transaction): Promise<void> {
+  const [guard] = await tx.query("cleanupJobs", "by_key", { eq: [INVITATION_SWEEP_GUARD_KEY], limit: 1 });
+  if (guard !== undefined && (await tx.jobPending(guard.jobId))) return;
+  const jobId = await tx.schedule(0, { operation: "sweepInvitations" });
+  if (guard === undefined) await tx.insert("cleanupJobs", { key: INVITATION_SWEEP_GUARD_KEY, jobId });
+  else await tx.patch("cleanupJobs", guard._id, { jobId });
+}
+
+/**
+ * Creates an invitation (ARC-0084, REQ-0143), as one operation:
+ * 1. Argument checks. A member's or an admin's call must name the actor as invitedBy.
+ * 2. No such organisation, or a member who is not a live member of it: `not_found`. A member whose role lacks
+ *    org:invitations:manage: `forbidden`.
+ * 3. A role not in the policy: `unknown_role`. A member inviting for a role that holds a permission their own role
+ *    lacks: `forbidden` (review 14 section 11 ruling 1). An app admin and the server API are exempt.
+ * 4. invitedBy missing, banned or deleted: `user_not_found`.
+ * 5. The row with the token's hash, expiring expiresInSeconds from now; the invitation sweep is made sure of;
+ *    invitation_created is recorded with invitedBy (and an admin as actor). The answer carries the organisation's row
+ *    for onInvitationCreated, which the caller runs once this operation has committed (review 14 section 13 ruling 1).
+ * The operation never receives the token or the link, only the token's hash.
+ */
+export async function createInvitation(
+  tx: Transaction,
+  actor: OrganizationActor,
+  input: CreateInvitationInput,
+  policy: OrganizationPolicy,
+): Promise<CreateInvitationOutcome> {
+  const caller = "createInvitation";
+  const by = readActor(actor, caller);
+  const given = readInvitationInput(input, caller);
+  const p = policyFor(by, policy, caller);
+  if (by.kind !== "app" && by.userId !== given.invitedBy) throw fault(caller, "input.invitedBy", "the acting member's or admin's own id");
+
+  const row = await tx.get("organizations", given.organizationId);
+  if (row === null) return NOT_FOUND;
+  const allowed = await authorize(tx, by, row, MANAGE_INVITATIONS, p);
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (!p.roles.has(given.role)) return { outcome: "unknown_role" };
+  if (!mayHandle(allowed, p, given.role)) return FORBIDDEN;
+  const inviter = await liveUser(tx, given.invitedBy);
+  if (inviter === null) return { outcome: "user_not_found" };
+
+  const now = tx.now();
+  const fields = { organizationId: row._id, role: given.role, tokenHash: given.tokenHash, invitedBy: inviter._id, createdAt: now, expiresAt: now + given.expiresInSeconds * 1000 };
+  const id = await tx.insert("invitations", fields);
+  await ensureInvitationSweep(tx);
+  await organizationEvent(tx, "invitation_created", row._id, inviter._id, by);
+  return {
+    outcome: "created",
+    invitation: { id, role: fields.role, invitedBy: fields.invitedBy, createdAt: fields.createdAt, expiresAt: fields.expiresAt },
+    organization: row,
+  };
+}
+
+/**
+ * Revokes an invitation by deleting its row (ARC-0084). A member needs org:invitations:manage. No such organisation, a
+ * non-member, or an invitation that is not this organisation's: `not_found`. Records invitation_revoked with the acting
+ * member (none for the server API or an admin, who is the actor).
+ */
+export async function revokeInvitation(
+  tx: Transaction,
+  actor: OrganizationActor,
+  organizationId: string,
+  invitationId: string,
+  policy: OrganizationPolicy,
+): Promise<RevokeInvitationOutcome> {
+  const caller = "revokeInvitation";
+  const by = readActor(actor, caller);
+  const id = requireNonEmptyString(organizationId, caller, "organizationId");
+  const target = requireNonEmptyString(invitationId, caller, "invitationId");
+  const p = policyFor(by, policy, caller);
+
+  const row = await tx.get("organizations", id);
+  if (row === null) return NOT_FOUND;
+  const allowed = await authorize(tx, by, row, MANAGE_INVITATIONS, p);
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  const invitation = await tx.get("invitations", target);
+  if (invitation === null || invitation.organizationId !== row._id) return NOT_FOUND;
+  await tx.delete("invitations", invitation._id);
+  await organizationEvent(tx, "invitation_revoked", row._id, by.kind === "member" ? by.userId : undefined, by);
+  return { outcome: "revoked" };
+}
+
+/**
+ * The organisation's open invitations, oldest first, at most INVITATIONS_LIST_LIMIT; `truncated` when more may exist
+ * (ARC-0084). A row whose expiresAt has come is left out. A member needs org:invitations:manage. No token, no hash.
+ */
+export async function listInvitations(
+  tx: Transaction,
+  actor: OrganizationActor,
+  organizationId: string,
+  policy: OrganizationPolicy,
+): Promise<ListInvitationsOutcome> {
+  const caller = "listInvitations";
+  const by = readActor(actor, caller);
+  const id = requireNonEmptyString(organizationId, caller, "organizationId");
+  const p = policyFor(by, policy, caller);
+
+  const row = await tx.get("organizations", id);
+  if (row === null) return NOT_FOUND;
+  const allowed = await authorize(tx, by, row, MANAGE_INVITATIONS, p);
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  const now = tx.now();
+  const open: InvitationEntry[] = [];
+  let after: string | undefined;
+  for (;;) {
+    const range: IndexRange = after === undefined ? { eq: [row._id], limit: MANAGER_SCAN_PAGE } : { eq: [row._id], limit: MANAGER_SCAN_PAGE, after };
+    const rows = await tx.query("invitations", "by_organizationId", range);
+    for (const invitation of rows) {
+      if (!(now < invitation.expiresAt)) continue;
+      if (open.length === INVITATIONS_LIST_LIMIT) return { outcome: "found", invitations: open, truncated: true };
+      open.push(invitationEntry(invitation));
+    }
+    if (rows.length < MANAGER_SCAN_PAGE) return { outcome: "found", invitations: open, truncated: false };
+    after = (rows[rows.length - 1] as InvitationDoc)._id;
+  }
+}
+
+/**
+ * What an invitation link shows before it is accepted (ARC-0084): the organisation's name and the role's key, from one
+ * read through invitations.by_tokenHash and one of the organisation. A missing, expired, revoked or used link, and one
+ * whose organisation is gone, are the one `not_found`. Reads only; a tokenHash that is not a string is a fault.
+ */
+export async function previewInvitation(tx: Transaction, tokenHash: string): Promise<PreviewInvitationOutcome> {
+  if (typeof tokenHash !== "string") throw fault("previewInvitation", "tokenHash", "a string");
+  const invitation = await openInvitation(tx, tokenHash);
+  if (invitation === null) return NOT_FOUND;
+  const organization = await tx.get("organizations", invitation.organizationId);
+  if (organization === null) return NOT_FOUND;
+  return { outcome: "found", organizationName: organization.name, role: invitation.role };
+}
+
+/**
+ * Accepts an invitation for a signed-in user (ARC-0084, REQ-0143), as one operation: the row is read through
+ * invitations.by_tokenHash; a missing, expired, revoked or used link, or one whose organisation is gone, is `not_found`;
+ * a missing, banned or deleted user is `user_not_found`; a role no longer in the policy is `unknown_role`; a user who is a
+ * member already is `already_member`. None of those writes. Otherwise the membership is added with the row's role, the
+ * row is deleted, and invitation_accepted is recorded with the user. Two accepts of one link, in one adapter's
+ * serializable operations, add one membership: the second finds no row.
+ */
+export async function acceptInvitation(tx: Transaction, userId: string, tokenHash: string, policy: OrganizationPolicy): Promise<AcceptInvitationOutcome> {
+  const caller = "acceptInvitation";
+  const id = requireNonEmptyString(userId, caller, "userId");
+  if (typeof tokenHash !== "string") throw fault(caller, "tokenHash", "a string");
+  const p = readPolicy(policy, caller);
+
+  const invitation = await openInvitation(tx, tokenHash);
+  if (invitation === null) return NOT_FOUND;
+  const organization = await tx.get("organizations", invitation.organizationId);
+  if (organization === null) return NOT_FOUND;
+  const user = await liveUser(tx, id);
+  if (user === null) return { outcome: "user_not_found" };
+  if (!p.roles.has(invitation.role)) return { outcome: "unknown_role" };
+  if ((await membershipOf(tx, organization._id, user._id)) !== null) return { outcome: "already_member" };
+
+  const now = tx.now();
+  await insertMembership(tx, { organizationId: organization._id, userId: user._id, role: invitation.role, createdAt: now, updatedAt: now });
+  await tx.delete("invitations", invitation._id);
+  await organizationEvent(tx, "invitation_accepted", organization._id, user._id, { kind: "member", userId: user._id });
+  const joined = await tx.get("organizations", organization._id);
+  if (joined === null) throw new Error("acceptInvitation: the organisation row cannot be read back");
+  return { outcome: "accepted", organization: view(joined, false), role: invitation.role };
+}
+
+/**
+ * One run of the invitation sweep: deletes at most INVITATION_SWEEP_BATCH_SIZE rows whose expiresAt is at or before now,
+ * found through invitations.by_expiresAt, then records its successor in the same operation. After a full batch it
+ * schedules the next run at once and reports `more`; otherwise it schedules the next run after 600 s while any
+ * invitation row remains, and clears the guard record when none remain.
+ */
+export async function sweepInvitations(tx: Transaction): Promise<SweepOutcome> {
+  const now = tx.now();
+  const expired = await tx.query("invitations", "by_expiresAt", { lte: now, limit: INVITATION_SWEEP_BATCH_SIZE });
+  for (const row of expired) await tx.delete("invitations", row._id);
+  const full = expired.length === INVITATION_SWEEP_BATCH_SIZE;
+  const [guard] = await tx.query("cleanupJobs", "by_key", { eq: [INVITATION_SWEEP_GUARD_KEY], limit: 1 });
+
+  let delayMs: number | null = null;
+  if (full) delayMs = 0;
+  else if ((await tx.query("invitations", "by_expiresAt", { limit: 1 })).length > 0) delayMs = INVITATION_SWEEP_IDLE_DELAY_MS;
+
+  if (delayMs === null) {
+    if (guard !== undefined) await tx.delete("cleanupJobs", guard._id);
+  } else {
+    const jobId = await tx.schedule(delayMs, { operation: "sweepInvitations" });
+    if (guard === undefined) await tx.insert("cleanupJobs", { key: INVITATION_SWEEP_GUARD_KEY, jobId });
+    else await tx.patch("cleanupJobs", guard._id, { jobId });
+  }
+  return { outcome: "swept", deleted: expired.length, more: full };
 }

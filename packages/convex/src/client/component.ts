@@ -25,6 +25,7 @@ import { requireValidatedConfig } from "./validated.js";
 export type EvoAuthComponent = ComponentApi;
 
 type AnyMutation = FunctionReference<"mutation", "public" | "internal">;
+type AnyAction = FunctionReference<"action", "public" | "internal">;
 type AnyQuery = FunctionReference<"query", "public" | "internal">;
 
 /**
@@ -39,6 +40,14 @@ export interface HookReferences {
   readonly onUserUpdated?: AnyMutation;
   readonly onUserDeleted?: AnyMutation;
   readonly onSignIn?: AnyMutation;
+  /**
+   * A reference to one of the app's actions, unlike the hooks above: it receives { organization, role, url, invitedBy }
+   * once an invitation's mutation has committed, run by registerRoutes' HTTP action with ctx.runAction, so it can call a
+   * mail service directly; `organization` is the stored organisation row. The link never reaches the component. An
+   * error it throws is logged as invitation.hook_failed and the invitation and its answer stand. The server API does
+   * not run it: its createInvitation returns the link to its caller. The link grants membership: do not log it.
+   */
+  readonly onInvitationCreated?: AnyAction;
 }
 
 /** The third argument of registerRoutes and the second of createAuthApi. */
@@ -51,7 +60,9 @@ export interface EvoAuthOptions {
 /** The hooks as the component's functions take them: function handle strings. */
 type HookHandles = { readonly [K in keyof Hooks]?: string };
 
-const HOOK_NAMES = Object.freeze(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"] as const satisfies readonly (keyof Hooks)[]);
+/** The hooks the component's mutations run, as function handles. */
+const OPERATION_HOOK_NAMES = Object.freeze(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"] as const satisfies readonly (keyof Hooks)[]);
+const HOOK_NAMES = Object.freeze([...OPERATION_HOOK_NAMES, "onInvitationCreated"] as const satisfies readonly (keyof HookReferences)[]);
 const HOOK_NAME_SET: ReadonlySet<PropertyKey> = new Set(HOOK_NAMES);
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "hooks"]);
 
@@ -67,18 +78,19 @@ function isFunctionReference(value: unknown): boolean {
 function readHooks(hooks: unknown, caller: string): HookReferences {
   if (hooks === undefined) return Object.freeze({});
   if (hooks === null || typeof hooks !== "object") throw new TypeError(`${caller}: options.hooks must be an object of function references`);
-  const read: Partial<Record<keyof Hooks, AnyMutation>> = {};
+  const read: { -readonly [K in keyof HookReferences]?: HookReferences[K] } = {};
   for (const key of Reflect.ownKeys(hooks)) {
     if (!HOOK_NAME_SET.has(key)) {
       throw new TypeError(`${caller}: options.hooks may hold only ${HOOK_NAMES.join(", ")}; ${String(key)} is not one of them`);
     }
-    const name = key as keyof Hooks;
+    const name = key as keyof HookReferences;
     const reference: unknown = (hooks as Record<string, unknown>)[name];
     if (reference === undefined) continue;
     if (!isFunctionReference(reference)) {
-      throw new TypeError(`${caller}: options.hooks.${name} must be a reference to one of the app's mutations, such as internal.auth.${name}`);
+      const kind = name === "onInvitationCreated" ? "actions" : "mutations";
+      throw new TypeError(`${caller}: options.hooks.${name} must be a reference to one of the app's ${kind}, such as internal.auth.${name}`);
     }
-    read[name] = reference as AnyMutation;
+    (read as Record<string, unknown>)[name] = reference;
   }
   return Object.freeze(read);
 }
@@ -134,7 +146,7 @@ export interface Binding {
 
 async function hookHandles(hooks: HookReferences): Promise<HookHandles> {
   const made: Partial<Record<keyof Hooks, string>> = {};
-  for (const name of HOOK_NAMES) {
+  for (const name of OPERATION_HOOK_NAMES) {
     const reference = hooks[name];
     if (reference !== undefined) made[name] = await createFunctionHandle(reference);
   }
@@ -241,5 +253,19 @@ export function serverOperations(component: EvoAuthComponent, binding: Binding):
       binding.mutate("setOrganizationPublicMetadata", mutations.setOrganizationPublicMetadata, { organizationId, metadata }),
     setOrganizationPrivateMetadata: (organizationId, metadata) =>
       binding.mutate("setOrganizationPrivateMetadata", mutations.setOrganizationPrivateMetadata, { organizationId, metadata }),
+    createInvitation: (actor, input, policy) =>
+      binding.mutate("createInvitation", mutations.createInvitation, {
+        actor: plainActor(actor),
+        input: {
+          organizationId: input.organizationId,
+          role: input.role,
+          expiresInSeconds: input.expiresInSeconds,
+          invitedBy: input.invitedBy,
+          tokenHash: input.tokenHash,
+        },
+        policy: plainPolicy(policy),
+      }),
+    revokeInvitation: (actor, organizationId, invitationId, policy) =>
+      binding.mutate("revokeInvitation", mutations.revokeInvitation, { actor: plainActor(actor), organizationId, invitationId, policy: plainPolicy(policy) }),
   } satisfies AuthApiStorage);
 }
