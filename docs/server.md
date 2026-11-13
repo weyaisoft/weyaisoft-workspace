@@ -113,6 +113,12 @@ It refuses to start, naming the setting, when:
 - `cookies.devMode` is off and neither `EVO_AUTH_PROXY_SECRET` nor `trustedProxies` is set. Without one of them the server cannot tell who is calling.
 - another server already holds the database file (section 12).
 
+### Going live
+
+`evo-auth init --server` writes a config for trying the server on one machine: `publicUrl: "http://localhost:3000/auth"` and `cookies: { devMode: true }`. For a real address, change both in `evo-auth.config.ts`: set `publicUrl` to the https address people reach (your site's origin plus `basePath`) and remove `cookies.devMode`. The two go together, and core's `validateConfig` refuses either one alone, naming the setting. `cookies.devMode` "needs publicUrl to be http on a loopback host (localhost, 127.0.0.0/8 or [::1])", and `publicUrl` "uses http, which is allowed only with cookies.devMode". That refusal comes from the config module, so a command reports that the options file could not be loaded; `node evo-auth.server.mjs` prints the `ConfigError` behind it. See [Configuration](configuration.md) for the settings.
+
+With `devMode` off, `createServer` then refuses to start unless `EVO_AUTH_PROXY_SECRET` or `trustedProxies` is set. Its words: "outside cookies.devMode, set EVO_AUTH_PROXY_SECRET (requests through createAuthProxy) or trustedProxies (requests through a proxy that sets X-Forwarded-For), so each request's client address is known". The next section says which to choose. A new `publicUrl` also means a new callback URL, `{publicUrl}/{provider id}/callback`, to register with each provider.
+
 ### How the client address is found
 
 Rate limits count per client address, so the server needs one it can believe. There are two ways, and you set one of them:
@@ -338,7 +344,7 @@ sudo install -d -m 0700 -o evo-auth -g evo-auth /var/lib/evo-auth
 
 **Every commit is on disk before it counts.** The server opens the file in WAL mode with a busy timeout of 5 seconds and `synchronous=FULL`, and these are fixed: there is no setting for them. A lost last commit is not harmless here. It could bring back a session that was revoked, undo a ban, or drop a revoke-all made after a compromise. A killed process mid-commit lost no committed row in the driver's test; a power cut was not tested.
 
-**What that costs, measured once.** On one development machine with an NVMe SSD, `packages/server/test/throughput.mjs` ran core's rate-limit operation, one at a time through the server's queue with `synchronous=FULL`: 20,000 operations at 466 a second, 2.147 ms each. That is a measurement on that machine, not a promise and not a limit the server enforces. Your disk decides. Sign-ins and refreshes are the only requests that write.
+**What that costs, measured once.** On one development machine with an NVMe SSD, `packages/server/test/throughput.mjs` ran core's rate-limit operation, one at a time through the server's queue with `synchronous=FULL`, at 466 operations a second. That is a measurement on that machine, not a promise and not a limit the server enforces. Your disk decides. Sign-ins and refreshes are the only requests that write.
 
 A request that arrives while a command-line write holds the database past the busy timeout is answered like any other storage failure: `unavailable`, 503, with no `Retry-After`, and `handler.failed` in the log.
 
