@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 79,
+  "revision": 80,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30162,11 +30162,11 @@
     },
     {
       "id": "IMP-0088",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 8: organisation storage, flows and the server API, and SQLite schema version 3",
       "description": "Builds: ARC-0081, ARC-0082, ARC-0086's server API and ARC-0087 (review 14 section 4). The three tables and two fields on all three adapters with SCHEMA_VERSION 3, the contract cases, the config rows and their validation, the last-manager rule, the organizations flow family with the batched organisation deletion and the memberships in the user cleanup, the auth events, the server API on core and Convex, the organization_create bucket, and evo-auth check's role report and fingerprint. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086 (version 2 comes first), IMP-0081. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**, docs/server-api.md, docs/command-line.md. Done when: pnpm test:core for the folders it changes, pnpm test:convex and pnpm test:server test/storage pass, including runStorageContract on all three adapters and a version 2 file migrated to 3; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review on the permission rules, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0129.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30322,11 +30322,21 @@
           "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/organizations.ts",
+          "check": "pnpm test:core; pnpm test:convex; pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch head 3a4e12d, merged as 87bd8df on 2026-11-13): reviewed as security work by reviewers A and B under the workflow skill. A closed one finding, a role escalation: a member whose role holds org:memberships:manage could give anyone, themselves included, a role holding more than their own and could change or remove a member who held more; the rule now built in addMember, setMemberRole and removeMember is review 14 section 11 ruling 1 (the role given and the target's current role hold no permission the acting member's role lacks; app admins and the server API are exempt; leaving is unaffected; the refusal is forbidden). B answered Clean. The lead read the permission helpers, the last-manager rule and the member operations. The merge kept both new rate-limit buckets (passkey_signin and organization_create, thirteen in all), regenerated docs/reference and corrected three counts in tests and comments. On the merged result, by the lead: pnpm test:core, 141 files, 3969 tests passed and 1 skipped; pnpm test:convex, 21 files and 274 passed; pnpm test:server, 20 files, 265 passed and 1 skipped (the 0600 file-mode test, which does not run on Windows); pnpm test:react test/provider, 5 files and 175 passed; pnpm check:docs, the export check and pnpm lint, each exit 0. As built (review 14 sections 4 and 11): organizations, memberships and invitations tables and sessions.activeOrganizationId and users.lastActiveOrganizationId on the in-memory adapter, the Convex component and SQLite, SCHEMA_VERSION 3; the config rows organizations.enabled, roles, creatorRole, creation and invitationUrl and the bucket organization_create; the flow family in flows/organizations.ts with createOrganization, getOrganization, listOrganizations, updateOrganization, deleteOrganization, addMember, setMemberRole, removeMember, leaveOrganization, listMembers, listMyOrganizations, getMembership, the two metadata setters, adminListOrganizations and organizationCleanupBatch. Each takes an actor (member, admin or app) and a policy the caller builds from config (each role's permissions, creatorRole, creation, the admin user ids, the creation limit), because flows read no config and Convex queries receive no settings. Someone who is not a live member gets not_found, a member without the permission forbidden. creatorRole must hold org:memberships:manage. A banned user can neither act nor be added; a member whose user is deleted is not counted as a manager. The creation bucket counts only successful creations by members. Bounds: name 1 to 64 characters, imageUrl https only and at most 2,048 characters, a role's label 1 to 64 characters, duplicate permissions refused. privateMetadata is visible to the server API only. Five auth events carry organizationId; no organization_updated event and no webhook in this task. AuthApi gains the eleven organisation functions; createAuthApi(storage, config?) on a storage adapter. The role report and the roles fingerprint are printed by evo-auth-server check. Outside the task's listed paths: one line in packages/server/src/jobs/runner.ts (the failure-event name of the new cleanup job) and toAuthApiUser moved to api/user.ts. Not built here, by design: invitations' operations (IMP-0090), setActiveOrganization and the claim (IMP-0089), webhooks (IMP-0091). Names let through the export check: on core's root AuthApiOrganization and AuthApiMembership; on ./storage AdminListOrganizationsOutcome, CreateOrganizationOutcome, DeleteOrganizationOutcome, GetOrganizationOutcome, InvitationDoc, InvitationFields, LeaveOrganizationOutcome, ListMyOrganizationsOutcome, OrganizationActor, OrganizationDoc, OrganizationFields, OrganizationPage, OrganizationPolicy, SetMemberRoleOutcome, UpdateOrganizationOutcome, AddMemberOutcome, ListMembersOutcome, MembershipDoc, MembershipFields, MembershipView and RemoveMemberOutcome. For the tasks that follow: core's evo-auth check does not yet print the roles fingerprint (section 11 ruling 9; given to IMP-0089); the invitation case of the subset rule is IMP-0090's; reverification before deleting an organisation is the route's (section 11 ruling 10, IMP-0089); AdminEventEntry does not show organizationId. Triage, logged and not fixed: the last-manager count may read every membership of a very large organisation on Convex; a listMembers cursor becomes invalid if its last membership is removed between pages. Not checked: the local Convex backend and the browser suite were not run; no route reaches these operations yet."
         }
       ]
     },
@@ -30483,8 +30493,8 @@
         {
           "id": "IMP-0088",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0088 r1: IMP-0088 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0088 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0081",
@@ -31849,11 +31859,11 @@
     },
     {
       "id": "TST-0129",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations: storage, flows, config, the last-manager rule and the server API",
       "description": "Layer: the storage contract on three adapters, core's flows and the server API, and the server's migrations. Proves: REQ-0137, REQ-0138, REQ-0139, REQ-0140, REQ-0144, REQ-0146 and REQ-0147 (ARC-0081, ARC-0082, ARC-0086, ARC-0087). How: run the new contract cases on all three adapters; migrate a version 2 SQLite file to 3; validate configs with bad role keys, permissions, creatorRole, creation and invitationUrl; create with creation anyone and admins and fill organization_create; try a taken slug; demote, remove and let leave the last manager from the API and the flows; add a member by id; delete an organisation with more members than one batch; delete a user with memberships; run evo-auth check with a membership whose role left config. Passes when: each rule holds on every adapter, the file migrates with its rows, the last manager is kept, deletion finishes in batches, and check names the role and prints the fingerprint. Written by IMP-0088.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31975,15 +31985,25 @@
         {
           "id": "IMP-0088",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0088 r1: IMP-0088 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0088 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/storage/organizations.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0088 as the organisation cases of runStorageContract (run on the in-memory adapter, the Convex component and SQLite), packages/core/test/storage/organizations.test.ts, the config and API tests, and packages/server/test/storage/migration.test.ts, which migrates a real version 2 file with data in it to version 3; reviewer A added the contract case for the rule that a member grants no role beyond their own. Ran on the merged result by the lead, in the runs recorded on IMP-0088. Core's evo-auth check is not covered for the fingerprint, which it does not print yet."
         }
       ]
     },
