@@ -39,7 +39,7 @@ async function open(width, { image = cas, values, fake } = {}) {
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   if (values || fake) {
     fake ??= fakeStore({ image, values })
-    await page.route(`${origin}/v1/database/**/call/*`, async route => {
+    await page.route(`${origin}/api/*`, async route => {
       const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
         { method: request.method(), headers: request.headers(), body: request.postData() })
       await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })

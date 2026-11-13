@@ -12,17 +12,12 @@ import { useDockMoves } from './drag-move'
 import { withStoredValues } from './store'
 import { setting, type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import { DB, STORE, fakeStore, stored, PROFILE, storeQuery, type ValueDocument } from './fixtures/store'
+import { DB, STORE, fakeStore, stored, PROFILE, storeQuery, type ValueDocument, callOf } from './fixtures/store'
 import type { FoldStore } from './fold'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -202,7 +197,7 @@ async function earliestMenu(hold: ('read_world_revision')[]) {
   const gate = new Promise<void>(resolve => { release = resolve })
   history.replaceState(null, '', storeQuery())
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (hold.some(name => String(input).endsWith(`/call/${name}`))) await gate
+    if (hold.some(name => callOf(init) === name)) await gate
     return fake.fetch(input, init)
   }))
   render(<App />)
@@ -400,7 +395,7 @@ function queuedDrops(hold = true) {
   const control = { held: hold, refuse: 0, readable: true, release: () => {} }
   const gate = new Promise<void>(resolve => { control.release = resolve })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/call/apply_change_set')) {
+    if (callOf(init) === 'apply_change_set') {
       if (control.held) { control.held = false; await gate }
       if (control.refuse > 0) { control.refuse--; return refused() }
     }

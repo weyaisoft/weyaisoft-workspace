@@ -41,7 +41,7 @@ async function open(context, store) {
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: device }))
-  if (store) await page.route(`${origin}/v1/database/**`, async route => {
+  if (store) await page.route(`${origin}/api/*`, async route => {
     const request = route.request()
     const response = await store.fetch(request.url(), { method: request.method(), body: request.postData() ?? undefined, headers: request.headers() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

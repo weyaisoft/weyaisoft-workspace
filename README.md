@@ -3,14 +3,15 @@
 Capsuleer builds apps from capsules: schemas and capsule documents make the UI. CAS, the Capsule App Shell, is
 the first app.
 
-Start CAS and its local store hidden with `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`; add
-`--stop` to stop both ([setup](app/README.md#start-against-a-local-store)).
+Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
+`temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`; add `--stop` to stop both
+([setup](app/README.md#start-against-a-local-store)).
 
 ## Where things are
 
 - `app/`: the React app that draws a compiled app image.
 - `crates/`: the capsule compiler (`capc`), runtime, types and their WebAssembly builds.
-- `fork/`: the capsule store module for the Fork.
+- `app/convex/`: the capsule store's Convex functions, which run the store module (`crates/capsule-store`) as wasm.
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime

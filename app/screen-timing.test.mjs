@@ -6,7 +6,10 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { runInNewContext } from 'node:vm'
 import { performance } from 'node:perf_hooks'
-import { measureFrames, checkFrameResult, withDeadline } from './screen-check.mjs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { measureFrames, checkFrameResult, withDeadline, storeKey } from './screen-check.mjs'
 
 async function sampleFrames(timestamps) {
   let callback
@@ -17,6 +20,17 @@ async function sampleFrames(timestamps) {
   for (const time of timestamps) callback(time)
   return sample
 }
+
+// The store refuses the app without its access key, so --store builds the app with the key scripts/dev_store.py derives
+// (access_key; scripts/tests/test_dev_store.py's fake admin key gives this one), else every store-backed check fails.
+test('--store derives the store access key dev_store sets from the admin key in the store folder', async () => {
+  const data = await mkdtemp(join(tmpdir(), 'capsuleer-store-key-'))
+  try {
+    await mkdir(join(data, 'capsuleer-dev'))
+    await writeFile(join(data, 'capsuleer-dev', 'admin_key'), 'capsuleer-dev|not-a-real-admin-key\n')  // pragma: allowlist secret
+    assert.equal(await storeKey(data, 'capsuleer-dev'), 'a437f944390b9a9a974161c482e31d5c8e5a2db7fd4f8bb76df773e0dad683b1')
+  } finally { await rm(data, { recursive: true, force: true }) }
+})
 
 test('late frames cannot make a stalled sample pass', async () => {
   const result = await sampleFrames([...Array.from({ length: 199 }, (_, i) => 100 + i * 20), 60000])

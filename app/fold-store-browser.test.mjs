@@ -2,7 +2,7 @@
 // trace: REQ-0029 TST-0013
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
 // @vitest-environment node
-// Ticket 1666 in a real browser: CAS started against a store (the fake Fork host of src/fixtures/store.ts, served from
+// Ticket 1666 in a real browser: CAS started against a store (the fake store of src/fixtures/store.ts, served from
 // the app's own origin so the store address is loopback and same-origin) folds its navigation bar, keeps the fold after
 // a reload with the same profile, and shows it unfolded to another profile. At 1440 and 375 px. Run by npm test; it
 // builds the app into a temporary folder and needs the same browser as screen-check.mjs. Expected red on the base
@@ -32,13 +32,13 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-// One store for the whole test, kept in this process, so it outlives page reloads as a Fork host would.
+// One store for the whole test, kept in this process, so it outlives page reloads as the store does.
 async function open(store, profile, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await page.route(`${origin}/v1/database/**`, async route => {
+  await page.route(`${origin}/api/*`, async route => {
     const request = route.request()
     let response
     try { response = await store.fetch(request.url(), { method: request.method(), body: request.postData() ?? undefined, headers: request.headers() }) }

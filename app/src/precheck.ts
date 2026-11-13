@@ -8,7 +8,7 @@
 import type { StoreAddress } from './store'
 
 const compilerUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm', import.meta.url).href
-// The schema set by file name and its index, as fork/capsule-store/build.rs embeds them for the store's own session.
+// The schema set by file name and its index, as crates/capsule-store/build.rs embeds them for the store's own session.
 const schemaTexts = import.meta.glob<string>('../../capsuleer-schemas/schemas/*.json', { query: '?raw', import: 'default', eager: true })
 const SCHEMAS = Object.entries(schemaTexts).map(([path, text]) => [path.slice(path.lastIndexOf('/') + 1), text] as const)
   .filter(([name]) => name !== 'index.json').sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -16,7 +16,7 @@ const INDEX = schemaTexts['../../capsuleer-schemas/schemas/index.json']
 
 type Entry = 'capc_open' | 'capc_try' | 'capc_advance'
 export interface Compiler { call(entry: Entry, request: unknown): { status: number; payload: string } }
-export type Read = (name: string, args: unknown[]) => Promise<unknown>
+export type Read = (name: string, args: Record<string, unknown>) => Promise<unknown>
 
 // The compiler's C ABI (crates/capsule-compiler-wasm): a request's bytes in, [length u32 LE][status u8][payload] out.
 export async function loadCompiler(source: BufferSource | Response): Promise<Compiler> {
@@ -81,9 +81,10 @@ export function prepareChecks(address: StoreAddress, revision: number, read: Rea
     const key = keyOf(address)
     if (held?.key === key && held.revision === revision) return true
     try {
-      const reply = await read('client_world', [{ some: address.profile }])
-      if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || typeof reply[1] !== 'string') return false
-      const world = JSON.parse(reply[1]) as { world_revision: number; documents: unknown; person_state: unknown; lasting: unknown }
+      // A refusal (a store that can't build the world) throws, and the change goes unchecked.
+      const reply = await read('client_world', { profile: address.profile })
+      if (typeof reply !== 'string') return false
+      const world = JSON.parse(reply) as { world_revision: number; documents: unknown; person_state: unknown; lasting: unknown }
       const opened = (await loaded()).call('capc_open', { schemas: SCHEMAS, index: INDEX, documents: world.documents,
         person_state: world.person_state, lasting: world.lasting, world_revision: world.world_revision })
       held = opened.status === 0 ? { key, revision: world.world_revision } : undefined

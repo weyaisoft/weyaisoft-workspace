@@ -1,0 +1,21 @@
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014 IMP-0010 REQ-0025
+# The capsule store's logic (ARC-0014): the tables' rows, the write path and every read, behind the Backend trait. Built
+# for wasm32 it is the module the Convex functions in app/convex run inside their queries and mutations (src/abi.rs).
+[package]
+name = "capsule-store"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+# cdylib is the .wasm module app/convex loads; rlib lets the native tests call the same functions.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+capsule-compiler = { path = "../capsule-compiler" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[dev-dependencies]
+# The browser's compiler entry points, opened on client_world, give the store's verdict (tests/client_world.rs).
+capsule-compiler-wasm = { path = "../capsule-compiler-wasm" }

@@ -21,12 +21,7 @@ test('D1 unit waitFor uses shared machine patience', () => {
   expect(getConfig().asyncUtilTimeout).toBe(10000)
 })
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {} }) }))

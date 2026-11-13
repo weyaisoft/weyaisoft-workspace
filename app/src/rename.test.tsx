@@ -12,18 +12,13 @@ import { placesFor, stepsFor, swapsFor } from './place-in'
 import { schemaDigests } from './schema-digest'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
-import { stored, storeQuery, type FakeStore, PROFILE } from './fixtures/store'
+import { stored, storeQuery, type FakeStore, PROFILE, callOf } from './fixtures/store'
 import { swapFixture } from './fixtures/swap'
 import { NAME, TAB, RENAME_WORDS, nameLayer, renameFixture, renameTransport } from './fixtures/rename'
 import cas from '../cas-image.json'
 import demo from '../demo-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -376,7 +371,7 @@ test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a new
   let release!: () => void
   const gate = new Promise<void>(resolve => { release = resolve })
   const send = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/apply_change_set')) await gate
+    if (callOf(init) === 'apply_change_set') await gate
     return view.fake.fetcher(input, init)
   })
   vi.stubGlobal('fetch', send)

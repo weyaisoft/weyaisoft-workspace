@@ -2,9 +2,9 @@
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0014 TST-0016
-// Run from app/: node screen-check.mjs [--faults] [image.json ...] [--store URL --profile NAME [--db NAME]]
+// Run from app/: node screen-check.mjs [--faults] [image.json ...] [--store URL --profile NAME [--db NAME] [--data-dir DIR]]
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
+import { createHash, createHmac } from 'node:crypto'
 import os from 'node:os'
 import { performance } from 'node:perf_hooks'
 import { join, resolve } from 'node:path'
@@ -55,17 +55,26 @@ export async function withSampleLock(lock, sample) {
   try { return await sample() } finally { await rm(lock, { force: true }) }
 }
 
+// The store's access key (app/convex/store.ts unlock), from the admin key in its folder (<dataDir>/<db>/admin_key), as
+// scripts/dev_store.py access_key derives it. Never print it.
+export async function storeKey(dataDir, db) {
+  const admin = (await readFile(join(dataDir, db, 'admin_key'), 'utf8')).trim()
+  return createHmac('sha256', admin).update('capsuleer store access key').digest('hex')
+}
+
 async function run() {
 const args = process.argv.slice(2), faults = args.includes('--faults')
 // Goal 27c: --store checks the store-backed shell: the app opened on that store (a copy of the app's database, never
-// owner's own) for the profile, and its window.capsuleSnapshot checked as a snapshot file is.
-const valued = ['--store', '--db', '--profile'], option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined
+// owner's own) for the profile, and its window.capsuleSnapshot checked as a snapshot file is. The store refuses the app
+// without its access key, so the build gets it as scripts/cas.py gives it to Vite, from --data-dir (cas.py's, by default).
+const valued = ['--store', '--db', '--profile', '--data-dir'], option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined
 const unknown = args.find((arg, i) => arg.startsWith('--') && arg !== '--faults' && !valued.includes(arg) && !valued.includes(args[i - 1]))
 if (unknown) throw Error(`unknown option ${unknown}`)
 for (const name of valued) if (args.includes(name) && (option(name) === undefined || option(name).startsWith('--'))) throw Error(`${name} needs a value`)
 const store = args.includes('--store') ? new URL(option('--store')) : undefined
 if (store && !args.includes('--profile')) throw Error('--store needs --profile')
-if (!store && (args.includes('--db') || args.includes('--profile'))) throw Error('--db and --profile go with --store')
+if (!store && ['--db', '--profile', '--data-dir'].some(name => args.includes(name))) throw Error('--db, --profile and --data-dir go with --store')
+if (store) process.env.VITE_CAS_STORE_KEY = await storeKey(option('--data-dir') ?? '../temp/cas', option('--db') ?? 'capsuleer-dev')
 if (store && faults) throw Error('--faults runs on an image file, not the store-backed shell')
 const images = args.filter((arg, i) => arg !== '--faults' && !valued.includes(arg) && !valued.includes(args[i - 1]))
 if (!images.length && !store) images.push('demo-image.json')
@@ -156,18 +165,15 @@ try {
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
-  // Goal 27c: with --store every page refuses the calls that write (store writes go only through these HTTP calls; the
-  // WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the check's own
-  // and isn't counted as a console error.
-  const writes = new Set(['apply_change_set', 'apply_command', 'record_live_state', 'rollback_capsules', 'settle_request', 'undo_change_set'])
-  const isWrite = url => Boolean(store) && url.startsWith(`${store.origin}/v1/database/`) && /\/call\/[^/]+$/.test(new URL(url).pathname)
-    && writes.has(new URL(url).pathname.split('/').pop())
+  // Goal 27c: with --store every page refuses the calls that write (store writes go only through Convex's HTTP mutation
+  // route; the WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the
+  // check's own and isn't counted as a console error.
+  const isWrite = url => Boolean(store) && url === `${store.origin}/api/mutation`
   // Each store-backed page proves it refuses writes: a malformed write call must get the check's own 530 (were the
   // refusal missing, the store would refuse the malformed call itself, so the probe writes nothing either way).
   async function refusesWrites(page) {
-    const db = option('--db') ?? 'capsuleer-dev'
     const status = await page.evaluate(async url => (await fetch(url, { method: 'POST', body: '"screen-check probe"' })).status,
-      `${store.origin}/v1/database/${encodeURIComponent(db)}/call/record_live_state`)
+      `${store.origin}/api/mutation`)
     if (status !== 530) throw Error(`store-backed shell: a write call wasn't refused by the check (status ${status})`)
   }
   async function open(width, height) {

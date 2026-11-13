@@ -20,9 +20,7 @@ beforeAll(async () => {
     name: 'ticket-2197-live-fixture', enforce: 'pre',
     transform(code, id) {
       const path = id.split('?')[0].replaceAll('\\', '/')
-      if (path.endsWith('/src/module_bindings/index.ts')) return code +
-        `\nimport { DbConnection as TestConnection, live } from ${JSON.stringify(connection)};\n` +
-        'DbConnection.builder = TestConnection.builder; live.tables = tables; window.__barIconLive = live;\n'
+      if (path.endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(connection)};\nimport { live } from ${JSON.stringify(connection)}; window.__barIconLive = live;\n`
     },
   }] })
   server = await preview({ configLoader: 'runner', logLevel: 'silent', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
@@ -49,7 +47,7 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
     const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
     page.on('pageerror', error => errors.push(error.message))
     try {
-      await page.route(`${origin}/v1/database/**/call/*`, async route => {
+      await page.route(`${origin}/api/*`, async route => {
         const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
           { method: request.method(), headers: request.headers(), body: request.postData() })
         await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
@@ -106,7 +104,7 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (cons
     const healthy = structuredClone(bar.settings), fake = fakeStore({ image, values })
     const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
     try {
-      await page.route(`${origin}/v1/database/**/call/*`, async route => {
+      await page.route(`${origin}/api/*`, async route => {
         const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
           { method: request.method(), headers: request.headers(), body: request.postData() })
         await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })

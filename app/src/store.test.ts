@@ -3,8 +3,8 @@
 // trace: REQ-0038 TST-0023
 // Ticket 1596: the app's store client (app/src/store.ts). storeAddress reads ?store, ?db and ?profile, refusing a store
 // that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
-// 1666 adds the world revision, loadPersonState and saveState. Ticket 1786 uses positional HTTP reply fixtures. Goal 10
-// adds the address's layout-switch fault and the code at the head of each refusal.
+// 1666 adds the world revision, loadPersonState and saveState. Goal 10 adds the address's layout-switch fault and the code
+// at the head of each refusal. The store is a Convex deployment: calls go to its HTTP API, and rows come back named.
 import { beforeEach, expect, test, vi } from 'vitest'
 import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, saveState, storeAddress } from './store'
 import { readImage } from './image'
@@ -53,7 +53,7 @@ test('&fault=layout-switch joins the store address; any other fault is refused b
     expect(() => storeAddress(faulty(fault)), fault).toThrow(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
 })
 
-test('the image and stored values load through app_image and setting_values on the Fork call route', async () => {
+test('the image and stored values load through the app_image and setting_values queries on Convex\'s query route', async () => {
   const values = [
     stored('cas.navigation', 'layout.thickness', 'shared', 240),
     stored('cas.navigation', 'layout.thickness', 'personal', 260),
@@ -70,11 +70,23 @@ test('the image and stored values load through app_image and setting_values on t
   expect(store.procedures().every(name => name === 'app_image' || name === 'setting_values')).toBe(true)
   for (const call of store.calls) {
     expect(call.method).toBe('POST')
-    expect(call.url).toMatch(new RegExp(`^${STORE.replace(/[.]/g, '\\.')}/v1/database/${DB}/call/(app_image|setting_values)$`))
+    expect(call.url).toBe(`${STORE}/api/query`)
+    expect(['store:app_image', 'store:setting_values']).toContain((call.body as { path: string }).path)
     expect(call.headers['content-type']).toMatch(/^application\/json/)
   }
   // Personal values are read with the profile as the person.
   expect(store.valueReads().some(([, person]) => person === PROFILE)).toBe(true)
+})
+
+test('every call but the revision notice carries the store\'s access key that scripts/cas.py gives the app', async () => {
+  vi.stubEnv('VITE_CAS_STORE_KEY', 'k'.repeat(64))
+  try {
+    const store = fakeStore({ image: cas, revision: 7 })
+    await loadStore(address(), store.fetch)
+    await loadWorldRevision(address(), store.fetch)
+    expect(store.calls.map(c => [c.name, c.args?.key])).toEqual(expect.arrayContaining([['app_image', 'k'.repeat(64)],
+      ['setting_values', 'k'.repeat(64)], ['read_world_revision', undefined]]))
+  } finally { vi.unstubAllEnvs() }
 })
 
 test('stored values can be read for the active profile without rereading the image', async () => {
@@ -89,18 +101,19 @@ test('stored values can be read for the active profile without rereading the ima
 test('loadWorldRevision reads the store\'s world_revision row and refuses a malformed one', async () => {
   expect(await loadWorldRevision(address(), fakeStore({ image: cas, revision: 7 }).fetch)).toEqual({ world: 7, image: 7 })
   expect(await loadWorldRevision(address(), fakeStore({ image: null, revision: 2 }).fetch)).toEqual({ world: 2, image: -1 })
-  // Ticket 1786: positional replies (None, no row, a negative revision, no image revision, a bare image revision) and
-  // the old named shape are refused.
-  for (const body of ['[1,[]]', '[]', '[0,[0,-1,[1,[]]]]', '[0,[0,3]]', '[0,[0,3,4]]', 'nope',
+  // No row, a negative revision, no image revision, a revision that isn't whole, and the Fork's positional and option
+  // shapes are refused.
+  for (const body of ['null', '[]', '{"singleton":0,"world_revision":-1,"image_revision":null}', '{"singleton":0,"world_revision":3}',
+    '{"singleton":0,"world_revision":3.5,"image_revision":3}', '[0,[0,3,[0,3]]]', 'nope',
     '{"some":{"singleton":0,"world_revision":3,"image_revision":{"some":3}}}'])
     await expect(loadWorldRevision(address(), fakeStore({ image: cas, reply: { read_world_revision: { body } } }).fetch), body).rejects.toThrow(/\S/)
 })
 
-test('the database name is encoded into the route and a trailing slash on the store adds no empty segment', async () => {
+test('a trailing slash on the store adds no empty segment to the route', async () => {
   const store = fakeStore({ image: cas, values: [] })
-  await loadStore(address(`${STORE}/`, 'cap store/1'), store.fetch)
+  await loadStore(address(`${STORE}/`), store.fetch)
   expect(store.calls.length).toBeGreaterThan(0)
-  for (const call of store.calls) expect(call.url).toMatch(new RegExp(`^${STORE.replace(/[.]/g, '\\.')}/v1/database/cap%20store%2F1/call/[a-z_]+$`))
+  for (const call of store.calls) expect(call.url).toBe(`${STORE}/api/query`)
 })
 
 test('a store that has emitted no image yet is refused, not guessed', async () => {
@@ -112,21 +125,21 @@ test('an unreachable store is refused with a reason', async () => {
 })
 
 const incompatible = { ...cas, built_against: { ...cas.built_against, schema_index: '0'.repeat(64) } }
-// SettingValue's first eight positions; malformed bodies below still reach the document checks.
-const valueRow = ['v', 0, 'cas.app', 'layout.thickness', 'shared', [1, []], [1, []], 1]
+// A SettingValue row but its body; malformed bodies below still reach the document checks.
+const valueRow = { id: 'v', document: 0, capsule: 'cas.app', setting: 'layout.thickness', scope: 'shared', person: null, locale: null, revision: 1 }
 test.each<[string, Parameters<typeof fakeStore>[0]]>([
   ['an HTTP error from app_image', { image: cas, reply: { app_image: { status: 500, body: 'internal error' } } }],
   ['an HTTP error from setting_values', { image: cas, reply: { setting_values: { status: 530, body: 'no such procedure' } } }],
   ['app_image text that is not JSON', { image: cas, reply: { app_image: { body: '<html>' } } }],
-  ['an app_image reply that is not an Option', { image: cas, reply: { app_image: { body: JSON.stringify([0, 3, JSON.stringify(cas)]) } } }],
-  ['an AppImage row without its image', { image: cas, reply: { app_image: { body: JSON.stringify([0, [0, 3]]) } } }],
-  ['an image that is not JSON text', { image: cas, reply: { app_image: { body: JSON.stringify([0, [0, 3, '{"schema":']]) } } }],
+  ['an app_image reply that is not a row', { image: cas, reply: { app_image: { body: JSON.stringify([0, 3, JSON.stringify(cas)]) } } }],
+  ['an AppImage row without its image', { image: cas, reply: { app_image: { body: JSON.stringify({ singleton: 0, revision: 3 }) } } }],
+  ['an image that is not JSON text', { image: cas, reply: { app_image: { body: JSON.stringify({ singleton: 0, revision: 3, image: '{"schema":' }) } } }],
   ['an image the reader refuses', { image: incompatible }],
   ['setting_values text that is not JSON', { image: cas, reply: { setting_values: { body: 'nope' } } }],
   ['setting_values that is not a list', { image: cas, reply: { setting_values: { body: 'null' } } }],
   ['a SettingValue row without its body', { image: cas, reply: { setting_values: { body: JSON.stringify([valueRow]) } } }],
-  ['a SettingValue body that is not JSON', { image: cas, reply: { setting_values: { body: JSON.stringify([[...valueRow, '{']]) } } }],
-  ['a SettingValue body that is not a setting value', { image: cas, reply: { setting_values: { body: JSON.stringify([[...valueRow, '[1,2]']]) } } }],
+  ['a SettingValue body that is not JSON', { image: cas, reply: { setting_values: { body: JSON.stringify([{ ...valueRow, body: '{' }]) } } }],
+  ['a SettingValue body that is not a setting value', { image: cas, reply: { setting_values: { body: JSON.stringify([{ ...valueRow, body: '[1,2]' }]) } } }],
 ])('a malformed reply is refused: %s', async (_, store) => {
   await expect(loadStore(address(), fakeStore(store).fetch)).rejects.toThrow(/\S/)
 })
@@ -136,12 +149,14 @@ const ann = () => ({ ...address(), profile: 'ann' })
 test('loadStore gives the world revision of the app_image row; a row without a whole revision is refused', async () => {
   expect((await loadStore(address(), fakeStore({ image: cas, values: [], revision: 9 }).fetch)).revision).toBe(9)
   for (const revision of [undefined, -1, 1.5, '3', null]) {
-    const body = JSON.stringify([0, [0, revision, JSON.stringify(cas)]])
+    const body = JSON.stringify({ singleton: 0, revision, image: JSON.stringify(cas) })
     await expect(loadStore(address(), fakeStore({ image: cas, values: [], reply: { app_image: { body } } }).fetch), String(revision))
       .rejects.toThrow(/world revision/)
   }
 })
 
+// A PersonState row as the store returns it, with the fields given changed.
+const state = (fields: Record<string, unknown>) => ({ id: 'x', profile: 'ann', capsule: 'cas.navigation', field: 'folded', revision: 1, value: 'true', ...fields })
 test('loadPersonState reads person_state with the profile only and decodes each row\'s value', async () => {
   const store = fakeStore({ image: cas, state: [
     { capsule: 'cas.navigation', field: 'folded', profile: 'ann', value: true, revision: 2 },
@@ -152,13 +167,14 @@ test('loadPersonState reads person_state with the profile only and decodes each 
 
 test.each<[string, unknown]>([
   ['a reply that is not a list', null],
-  ['a row for another profile', [['x', 'ben', 'cas.navigation', 'folded', 1, 'true']]],
-  ['a row without its profile', [['x', null, 'cas.navigation', 'folded', 1, 'true']]],
-  ['a row without a revision', [['x', 'ann', 'cas.navigation', 'folded', null, 'true']]],
-  ['a row at revision 0', [['x', 'ann', 'cas.navigation', 'folded', 0, 'true']]],
-  ['a row whose value is not JSON text', [['x', 'ann', 'cas.navigation', 'folded', 1, true]]],
-  ['a row whose value text is not JSON', [['x', 'ann', 'cas.navigation', 'folded', 1, 'tru']]],
-  ['a row without its field', [['x', 'ann', 'cas.navigation', null, 1, 'true']]],
+  ['a row for another profile', [state({ profile: 'ben' })]],
+  ['a row without its profile', [state({ profile: null })]],
+  ['a row without a revision', [state({ revision: null })]],
+  ['a row at revision 0', [state({ revision: 0 })]],
+  ['a row whose value is not JSON text', [state({ value: true })]],
+  ['a row whose value text is not JSON', [state({ value: 'tru' })]],
+  ['a row without its field', [state({ field: null })]],
+  ['a row in the Fork\'s positional form', [['x', 'ann', 'cas.navigation', 'folded', 1, 'true']]],
 ])('a malformed person_state reply is refused: %s', async (_, reply) => {
   const store = fakeStore({ image: cas, reply: { person_state: { body: JSON.stringify(reply) } } })
   await expect(loadPersonState(ann(), store.fetch)).rejects.toThrow(/\S/)

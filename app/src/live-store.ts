@@ -1,9 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
 // trace: REQ-0030 ARC-0015 IMP-0017
-// Live updates from a local store (ticket 1741). The app reads the store through its procedures (src/store.ts) and
-// subscribes, over the generated client's WebSocket, to the one public table, world_revision, which holds nothing
-// private. When its image_revision rises the image, the stored values and the person state are read again; when only
+// Live updates from a local store (ticket 1741). The app reads the store through its queries (src/store.ts) and
+// subscribes, over the Convex client's WebSocket, to the store's revision notice (read_world_revision, src/store-watch.ts),
+// which holds nothing private. When its image_revision rises the image, the stored values and the person state are read again; when only
 // its world_revision rises, the stored values and the person state. Rises in quick succession, or during a read, end in
 // one read of the newest revision. A failed read keeps the last good view and reports one error; the next rise retries.
 // A lost connection shows a status note and reconnects with a backoff.
@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { givenImage, readImage, type AppImage } from './image'
 import { schemaDigests } from './schema-digest'
 import type { FoldStore } from './fold'
-import { DbConnection, tables } from './module_bindings'
+import { watchRevision, type RevisionRow, type Watcher } from './store-watch'
 import { prepareChecks } from './precheck'
 import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
   type StoredValueError } from './store'
@@ -112,20 +112,14 @@ export function repin(image: AppImage) {
   }
 }
 interface Revision { world: bigint; image: bigint }
-interface Row { worldRevision: bigint; imageRevision?: bigint }
 
 // Reconnect delays double from one second to at most half a minute, each with some jitter.
 const RETRY_MS = 1000, RETRY_MAX_MS = 30000
 
-// The WebSocket address of a store the app accepted (storeAddress keeps it to loopback http or https).
-export function socketAddress(address: StoreAddress): string {
-  return address.store.replace(/^http/, 'ws')
-}
-
 class Live {
   private disposed = false
   private generation = 0
-  private connection?: DbConnection
+  private connection?: Watcher
   private retry?: ReturnType<typeof setTimeout>
   private attempt = 0
   private timer?: ReturnType<typeof setTimeout>
@@ -155,7 +149,7 @@ class Live {
     clearTimeout(this.retry); clearTimeout(this.timer)
     this.controller.abort()
     this.release(undefined)
-    this.connection?.disconnect()
+    this.connection?.close()
     this.connection = undefined
   }
 
@@ -171,22 +165,15 @@ class Live {
       this.attempt++
       this.retry = setTimeout(() => { if (!this.disposed) this.connect() }, delay)
     }
-    this.connection = DbConnection.builder()
-      .withUri(socketAddress(this.address))
-      .withDatabaseName(this.address.db)
-      .onConnect(connection => {
+    this.connection = watchRevision(this.address.store, {
+      connected: () => {
         if (!current()) return
         this.attempt = 0
         this.set({ offline: false })
-        const table = connection.db.world_revision
-        table.onInsert((_context, row) => { if (current()) this.seen(row) })
-        table.onUpdate((_context, _old, row) => { if (current()) this.seen(row) })
-        connection.subscriptionBuilder().onError(() => { if (current()) { connection.disconnect(); lost() } })
-          .subscribe(tables.world_revision)
-      })
-      .onConnectError(lost)
-      .onDisconnect(lost)
-      .build()
+      },
+      row: row => { if (current()) this.seen(row) },
+      lost,
+    })
   }
 
   // A fresh read of the profile's values and person state at least as new as the store's revision now (ticket 1741).
@@ -208,8 +195,8 @@ class Live {
   }
 
   // A row from the subscription: a revision that rose schedules a read.
-  private seen(row: Row) {
-    const next = { world: row.worldRevision, image: row.imageRevision ?? -1n }
+  private seen(row: RevisionRow) {
+    const next = { world: BigInt(row.world_revision), image: row.image_revision === null ? -1n : BigInt(row.image_revision) }
     const previous = this.latest
     this.latest = previous ? { world: max(previous.world, next.world), image: max(previous.image, next.image) } : next
     if (previous && this.latest.world === previous.world && this.latest.image === previous.image) return

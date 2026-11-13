@@ -22,15 +22,10 @@ import { schemaDigests } from './schema-digest'
 import { isFinal, isTransient, shownReason } from './shown'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
-import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf, refusalReply } from './fixtures/store'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -630,8 +625,8 @@ test('a capsule whose removable resolves false is never transient: hidden by a s
 test('a refused Restore\'s message goes once the capsule is restored elsewhere', async () => {
   const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
   await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
-  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/apply_change_set')
-    ? new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Refused.' }] }), { status: 530 })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => callOf(init) === 'apply_change_set'
+    ? refusalReply({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Refused.' }] })
     : fake.fetch(input, init)))
   fireEvent.click(restoreOf(NOTE)!)
   await waitFor(() => expect(within(row(NOTE)).getByRole('alert')).toBeInTheDocument())
@@ -646,7 +641,7 @@ const holdSaves = (fake: ReturnType<typeof fakeStore>, reply?: () => Response) =
   let land!: () => void
   const held = new Promise<void>(resolve => { land = resolve })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (!String(input).endsWith('/apply_change_set')) return fake.fetch(input, init)
+    if (callOf(init) !== 'apply_change_set') return fake.fetch(input, init)
     await held
     return reply ? reply() : fake.fetch(input, init)
   }))
@@ -656,8 +651,7 @@ const holdSaves = (fake: ReturnType<typeof fakeStore>, reply?: () => Response) =
 test("a refusal that comes back after the capsule was restored elsewhere isn't shown", async () => {
   const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
   await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
-  const land = holdSaves(fake, () => new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings',
-    message: 'Refused.' }] }), { status: 530 }))
+  const land = holdSaves(fake, () => refusalReply({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Refused.' }] }))
   fireEvent.click(restoreOf(NOTE)!)
   fake.writeValue(stored(NOTE, SHOWN, 'personal', true, { revision: 2 }))
   act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))

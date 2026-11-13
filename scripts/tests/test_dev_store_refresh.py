@@ -1,26 +1,22 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
 # trace: BRN-0008 BRN-0009 BRN-0020 BRN-0022 BRN-0028 BRN-0033 BRN-0034 REQ-0045 TST-0030
-"""Ticket 2244: refresh a script-owned CAS database, without resetting saved rows.
+"""Ticket 2244: refresh a script-owned CAS store, without resetting saved rows.
 
-Run with unittest discovery. These drive the real dev_store.main twice against a
-temporary package and the existing fake process/HTTP boundary. No Fork, sockets,
-app, compiler or subprocesses run. The initial package is the real CAS world.
+Run with unittest discovery. These drive the real dev_store.main twice against a temporary package and the fake
+process/HTTP boundary of test_dev_store.py. No backend, sockets, app, compiler or subprocesses run. The initial package
+is the real CAS world.
 
-The fake exposes existing app_image, revision and setting procedures, and owner
-SQL reads of the tables declared in capsule-store/src/lib.rs. If implementation
-adds the allowed store read, extend this transport adapter, not the assertions.
-Only apply_change_set can mutate the sealed world. Its model checks revision
-preconditions and atomic refusal; it does not replace the compiler's checks.
-
-Expected red on the base: reused databases never refresh or print diff counts.
-Ownership and revision-only/no-write guards retain existing green behaviour.
-The old-store live check is report-only for the lead at sign-off.
+The fake answers the store's app_image, revision and setting reads, and the admin-only owner_tables query with the
+world's rows as the Convex tables hold them (app/convex/tables.ts ownerTables). Only apply_change_set and
+adopt_shipped_core can change the sealed world. Its model checks revision preconditions and atomic refusal; it does not
+replace the compiler's checks.
 """
 import copy
 import io
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -39,21 +35,20 @@ MAP_TREE = "cas.pages.map.tree"
 
 
 class RefreshHost(support.FakeHost):
-    def __init__(self, root, cli, package):
-        super().__init__(root, cli)
+    def __init__(self, root, package):
+        super().__init__(root)
         self.package = package
         self.capsules, self.sources, self.text = {}, {}, {}
         self.documents, self.settings, self.states = [], [], []
         self.revision, self.changes = 17, []
         self.refusal = None
-        self.module_old = False  # ticket 2697: a module published before catalogues and themes refuses both fields
+        self.module_old = False  # ticket 2697: functions deployed before catalogues and themes refuse both fields
+        self.keys = []  # the key each owner read was made with
         self.emitted = None  # the world revision of the last image the store emitted
         self.core_refusal = None  # a reason adopt_shipped_core refuses with
 
-    def fork_cli(self, argv):
-        super().fork_cli(argv)
-        if "publish" in argv:
-            self.module_old = False
+    def deployed(self):
+        self.module_old = False
 
     def held(self, tag):
         """The active document of this schema, as (row, parsed template)."""
@@ -147,17 +142,7 @@ class RefreshHost(support.FakeHost):
     def snapshot(self):
         return copy.deepcopy((self.capsules, self.sources, self.text, self.settings, self.states, self.revision))
 
-    # The owner tables exactly as fork/capsule-store/src/lib.rs declares them, in column order.
-    OWNER_COLUMNS = {
-        "world": ("singleton", "revision", "next_document", "ready", "catalogues", "documents",
-                  "checkpoint_pending", "image_pending", "trials", "load_next", "load_total"),
-        "document": ("ordinal", "name", "template", "active"),
-        "capsule": ("id", "document", "slot", "standalone", "body"),
-        "text_entry": ("id", "document", "locale", "key", "value"),
-        "setting_value": ("id", "document", "capsule", "setting", "scope", "person", "locale", "revision", "body"),
-    }
-    # Only these columns are Option, and their stored values already have the host's wire shape.
-    OPTIONAL = {("setting_value", "person"), ("setting_value", "locale")}
+    OWNER_TABLES = ("world", "document", "capsule", "text_entry", "setting_value")
 
     def rows(self, table):
         if table == "document":
@@ -175,43 +160,9 @@ class RefreshHost(support.FakeHost):
                          image_pending=False, trials=[], load_next=0, load_total=0)]
         raise AssertionError(f"Unexpected store table {table}")
 
-    @staticmethod
-    def sat_type(value):
-        """The column type the live host prints for this value."""
-        if isinstance(value, bool):
-            return {"Bool": []}
-        if isinstance(value, int):
-            return {"U64": []}
-        if isinstance(value, str):
-            return {"String": []}
-        return {"Array": "U64"}
-
-    def element(self, table, column, rows):
-        if (table, column) in self.OPTIONAL:
-            inner = dict(name={"some": "some"}, algebraic_type={"String": []})
-            none = dict(name={"some": "none"}, algebraic_type={"Product": {"elements": []}})
-            return dict(name={"some": column}, algebraic_type={"Sum": {"variants": [inner, none]}})
-        values = [row[column] for row in rows if row[column] is not None]
-        return dict(name={"some": column}, algebraic_type=self.sat_type(values[0] if values else ""))
-
-    def sql(self, query):
-        # The real host answers in SATS-JSON: {"schema", "rows", "total_duration_micros", "stats"}, each column named
-        # {"some": name} with its algebraic type, positional values and an Option as [0, value] or [1, []]. It also
-        # refuses more than one statement per request (400), so the fake does too.
-        statements = [statement for statement in query.strip().rstrip(";").split(";") if statement.strip()]
-        if len(statements) != 1:
-            return 400, "Multiple SQL statements are not supported", {}
-        match = re.fullmatch(r'\s*SELECT\s+(.+?)\s+FROM\s+"?(\w+)"?\s*', statements[0], re.I)
-        if not match:
-            raise AssertionError(f"Unexpected SQL (only table reads are allowed): {statements[0]}")
-        table = match[2]
-        rows = self.rows(table)
-        columns = self.OWNER_COLUMNS[table] if match[1] == "*" else tuple(
-            c.strip().strip('"') for c in match[1].split(","))
-        return 200, json.dumps([dict(schema=dict(elements=[self.element(table, c, rows) for c in columns]),
-                                     rows=[[row[c] for c in columns] for row in rows],
-                                     total_duration_micros=12,
-                                     stats=dict(rows_inserted=0, rows_deleted=0, rows_updated=0))]), {}
+    def owner_rows(self):
+        """The world's rows as the owner_tables query gives them: each table's rows by their Convex table names."""
+        return {table: copy.deepcopy(self.rows(table)) for table in self.OWNER_TABLES}
 
     def image(self):
         # Ticket 2697: the store's emit refuses a world whose appearance.theme offers a theme it doesn't hold (E_EMIT_THEME).
@@ -230,81 +181,69 @@ class RefreshHost(support.FakeHost):
         image["text"] = {}
         for (locale, key), row in self.text.items():
             image["text"].setdefault(locale, {})[key] = dict(text=row["value"])
-        return json.dumps([0, [0, self.revision, json.dumps(image)]])
+        return dict(singleton=0, revision=self.revision, image=json.dumps(image))
 
-    def request(self, server, route, args=None, *, token=None):
-        if route == "/v1/database/capsuleer-dev/sql":
-            if token != support.TOKEN:
-                raise AssertionError("Private tables require this server's isolated owner login")
-            self.requests.append((server, route, args))
-            return self.sql(args)
-        call = route.rsplit("/call/", 1)[-1] if "/call/" in route else None
-        if call == "adopt_shipped_core":
-            if token != support.TOKEN:
-                raise AssertionError("Refresh writes must use the isolated owner login too")
-            self.requests.append((server, route, args))
+    def call(self, kind, name, args, key):
+        if name == "owner_tables":
+            self.keys.append(key)
+            return self.owner_rows() if key == support.ADMIN_KEY else super().call(kind, name, args, key)
+        if name == "adopt_shipped_core":
             self.events.append("adopt_shipped_core")
             return self.adopt_core()
-        if call in ("apply_change_set", "read_world_revision", "setting_values", "person_state"):
-            if call == "apply_change_set" and token != support.TOKEN:
-                raise AssertionError("Refresh writes must use the isolated owner login too")
-            self.requests.append((server, route, args))
-            if call == "read_world_revision":
-                return 200, json.dumps([0, [0, self.revision, [0, self.revision]]]), {}
-            if call == "setting_values":
-                capsule, person = [value[1] if value[0] == 0 else None for value in args]
-                rows = [row for row in self.settings if (not capsule or row["capsule"] == capsule)
-                        and (row["scope"] != "personal" or row["person"] == [0, person])]
-                return 200, json.dumps([list(row.values()) for row in rows]), {}
-            if call == "person_state":
-                profile, capsule = [value[1] if value[0] == 0 else None for value in args]
-                rows = [row for row in self.states if row["profile"] == profile
-                        and (not capsule or row["capsule"] == capsule)]
-                return 200, json.dumps([list(row.values()) for row in rows]), {}
-            change = json.loads(args[1])
+        if name == "read_world_revision":
+            return dict(singleton=0, world_revision=self.revision, image_revision=self.revision)
+        if name == "setting_values":
+            return [row for row in self.settings if (not args["capsule"] or row["capsule"] == args["capsule"])
+                    and (row["scope"] != "personal" or row["person"] == args["person"])]
+        if name == "person_state":
+            return [row for row in self.states if row["profile"] == args["profile"]
+                    and (not args["capsule"] or row["capsule"] == args["capsule"])]
+        if name == "apply_change_set":
+            given, change = args["name"], json.loads(args["change_set"])
             self.changes.append(copy.deepcopy(change))
             self.events.append("apply_change_set")
-            reason = (self.check_module(change) or self.check_themes(change) or self.check_catalogues(change)                       or self.check_change(change) or self.refusal)
+            reason = (self.check_module(change) or self.check_themes(change) or self.check_catalogues(change)
+                      or self.check_change(change) or self.refusal)
             if reason:
-                return 530, reason, {}
+                return Exception(reason)
             if not change["check_only"]:
-                self.save_themes(args[0], change)
-                self.save_catalogues(args[0], change)
+                self.save_themes(given, change)
+                self.save_catalogues(given, change)
                 for index, entry in enumerate(change["put"]):
                     body = entry["capsule"]
                     self.capsules[body["id"]] = copy.deepcopy(body)
                     if body["id"] not in self.sources:
                         ordinal = len(self.documents)
-                        self.documents.append(dict(ordinal=ordinal, name=f"{args[0]}@{self.revision}.put[{index}].capsule",
+                        self.documents.append(dict(ordinal=ordinal, name=f"{given}@{self.revision}.put[{index}].capsule",
                                                    template="null", active=True))
                         self.sources[body["id"]] = ordinal
                 for entry in change["delete"]:
                     del self.capsules[entry["id"]]
                     del self.sources[entry["id"]]
                 for locale, entries in change["text"].items():
-                    for key, value in entries.items():
-                        old = self.text.get((locale, key))
+                    for key_, value in entries.items():
+                        old = self.text.get((locale, key_))
                         ordinal = old["document"] if old else len(self.documents)
                         if not old:
-                            self.documents.append(dict(ordinal=ordinal, name=f"{args[0]}@{self.revision}.text.{locale}",
+                            self.documents.append(dict(ordinal=ordinal, name=f"{given}@{self.revision}.text.{locale}",
                                                        template="null", active=True))
-                        self.text[locale, key] = dict(id=json.dumps([locale, key]), document=ordinal,
-                                                     locale=locale, key=key, value=value)
+                        self.text[locale, key_] = dict(id=json.dumps([locale, key_]), document=ordinal,
+                                                      locale=locale, key=key_, value=value)
                 # Saved-row operations must never be smuggled into a refresh.
                 for field in ("set", "reset", "state", "state_reset"):
                     if change.get(field):
                         raise AssertionError(f"Refresh altered saved rows through {field}")
                 self.revision += 1
-            return 200, "", {}
-        if call == "app_image" and self.capsules:
+            return None
+        if name == "app_image" and self.capsules:
             # A refused emit keeps the store's last image; one at an older revision than the world's never comes.
             try:
-                self.image_reply, self.emitted = self.image(), self.revision
+                self.image_value, self.emitted = self.image(), self.revision
             except AssertionError:
                 if self.emitted != self.revision:
                     raise
-        result = super().request(server, route, args)
-        if call == "load_world_batch" and result[0] == 200 and args[1]:
+        result = super().call(kind, name, args, key)
+        if name == "load_world_batch" and result is None and args["finish"]:
             self.seed()
         return result
 
@@ -316,9 +255,9 @@ class RefreshHost(support.FakeHost):
         shipped core and every held theme with a shipped id is the shipped one. A held theme with a shipped id but other
         content is replaced in its row, whatever its version (shipped_theme_repair)."""
         if self.module_old:
-            return 530, "no such reducer: adopt_shipped_core", {}
+            return Exception("Could not find public function for 'store:adopt_shipped_core'")
         if self.core_refusal:
-            return 530, self.core_refusal, {}
+            return Exception(self.core_refusal)
         row, core = self.held("capsuleer/core@1")
         shipped = self.shipped_core()
         changed = core["version"] != shipped["version"]
@@ -332,7 +271,7 @@ class RefreshHost(support.FakeHost):
                 changed = True
         if changed:
             self.revision += 1
-        return 200, "", {}
+        return "adopted" if changed else "unchanged"
 
     def check_change(self, change):
         if change.get("schema") != "capsuleer/change-set@1" or change.get("base_world_revision") != self.revision:
@@ -360,19 +299,20 @@ class CasRefreshTests(unittest.TestCase):
     fresh = support.DevStoreTests.fresh
     address = support.DevStoreTests.address
     assert_printed = support.DevStoreTests.assert_printed
+    store_file = support.DevStoreTests.store_file
 
     def setUp(self):
         support.DevStoreTests.setUp(self)
         self.package = self.tmp / "repo"
         for name, text in support.expected_documents():
             self.write(name, json.loads(text))
-        build = self.package / "fork/capsule-store/build.rs"
+        build = self.package / "crates/capsule-store/build.rs"
         build.parent.mkdir(parents=True, exist_ok=True)
         build.write_bytes((support.STORE / "build.rs").read_bytes())
         # The setting catalogue as released at each version before the shipped one (dev_store.catalogue_release).
         for release in sorted((support.ROOT / "capsuleer-schemas/catalogue/releases").glob("*.json")):
             self.write(release.relative_to(support.ROOT).as_posix(), json.loads(release.read_text(encoding="utf-8")))
-        self.host = RefreshHost(self.tmp, self.cli, self.package)
+        self.host = RefreshHost(self.tmp, self.package)
         patch = mock.patch.object(dev_store, "ROOT", self.package)
         patch.start()
         self.addCleanup(patch.stop)
@@ -397,10 +337,12 @@ class CasRefreshTests(unittest.TestCase):
         self.host.changes.clear()
 
     def restart(self):
+        deploys = len(self.host.deploys)
         code, out, err = self.main()
         self.assertEqual(code, 0, out + err)
         self.assert_printed(out)
-        self.assertEqual(self.host.published, [], "Refresh must not republish/reset the database")
+        self.assertTrue(self.store_file().is_file(), "Refresh must not clear the store")
+        self.assertEqual(len(self.host.deploys) - deploys, 1, "Refresh deploys this checkout's functions, keeping every row")
         self.assertEqual(self.host.loads("capsuleer-dev"), [], "A sealed world uses apply_change_set")
         return out + err
 
@@ -409,15 +351,17 @@ class CasRefreshTests(unittest.TestCase):
 
     def start_cas(self):
         # Keep cas.run and dev_store.main real, isolating only ports, the runtime build (test_cas.py covers it, and the
-        # script tests run before any Rust toolchain on GitHub) and app startup. Ticket 2759: every refresh builds the
-        # store module to compare it with the published one, through the same fake build and CLI.
-        args = cas.parse_args(["--data-dir", str(self.data), "--port", str(support.PORT),
-                               "--standalone", str(self.standalone), "--cli", str(self.cli)])
+        # script tests run before any Rust toolchain on GitHub) and app startup. Every start builds the store module and
+        # deploys the functions through the same fake build and CLI.
+        args = cas.parse_args(["--data-dir", str(self.data), "--port", str(support.PORT), "--backend", str(self.backend)])
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(cas, "preflight", return_value=(False, True)), \
                 mock.patch.object(cas, "build_runtime") as runtime, \
                 mock.patch.object(cas, "start_app") as app, \
                 mock.patch.object(dev_store, "request", self.host.request), \
+                mock.patch.object(dev_store, "process_creation_time", self.host.process_creation_time), \
+                mock.patch.object(dev_store, "CONVEX_CLI", self.convex_cli), \
+                mock.patch.object(shutil, "which", lambda name: f"/usr/bin/{name}"), \
                 mock.patch.object(dev_store, "WASM", self.wasm), mock.patch.object(subprocess, "run", self.host.run), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(cas.run(args), 0)
@@ -448,74 +392,35 @@ class CasRefreshTests(unittest.TestCase):
         self.assert_counts(output, "capsule", 0, 0, count)
         self.assert_counts(output, "text", 0, 0, text_count)
 
-    def test_2244_owner_tables_are_read_one_statement_per_request(self):
+    def test_2244_owner_tables_are_read_in_one_query_with_the_admin_key(self):
         self.loaded()
         self.host.requests.clear()
+        self.host.keys.clear()
         self.restart()
-        queries = [args for _, route, args in self.host.requests if route.endswith("/sql")]
-        self.assertEqual(queries, [f'SELECT * FROM "{table}"' for table in
-                                   ("world", "document", "capsule", "text_entry", "setting_value")],
-                         "Each owner table must be read in its own single-statement request")
-        self.assertFalse(any(";" in query for query in queries), "The real host refuses joined SQL")
+        reads = [body for _, route, body in self.host.requests if body and body.get("path") == "store:owner_tables"]
+        self.assertEqual(reads, [dict(path="store:owner_tables", args=[{}], format="json")])
+        self.assertEqual(self.host.keys, [support.ADMIN_KEY])
 
-    def test_2244_multi_statement_owner_sql_is_refused_as_the_real_host_does(self):
-        status, body, _ = self.host.sql('SELECT * FROM "world"; SELECT * FROM "document"')
-        self.assertEqual(status, 400)
-        self.assertIn("Multiple SQL statements are not supported", body)
+    def test_2244_owner_tables_without_the_admin_key_or_in_another_shape_write_nothing(self):
+        self.loaded()
+        with mock.patch.object(dev_store, "request", self.host.request):
+            with self.assertRaisesRegex(dev_store.Refused, "owner read failed.*no store writes attempted"):
+                dev_store.owner_tables(support.SERVER, None)
+            for rows in ({}, [], dict(self.host.owner_rows(), capsule="rows"), dict(self.host.owner_rows(), world=[1])):
+                with self.subTest(rows=str(rows)[:40]), mock.patch.object(self.host, "owner_rows", return_value=rows):
+                    with self.assertRaisesRegex(dev_store.Refused, "owner read was malformed; no store writes attempted"):
+                        dev_store.owner_tables(support.SERVER, support.ADMIN_KEY)
+        self.assertEqual(self.host.changes, [])
 
-    # Captured from the live Fork host (2026-11-02) in SELECT * FROM "setting_value": names are {"some": name},
-    # rows are positional, an option value is [0, value] or [1, []], and a type is capitalised SATS-JSON.
-    CAPTURED = dict(name={"some": "person"}, algebraic_type={"Sum": {"variants": [
-        dict(name={"some": "some"}, algebraic_type={"String": []}),
-        dict(name={"some": "none"}, algebraic_type={"Product": {"elements": []}})]}})
-
-    def test_2244_owner_rows_decode_the_real_hosts_positional_sats_json(self):
-        world = dict(schema=dict(elements=[dict(name={"some": "singleton"}, algebraic_type={"U8": []}),
-                                           dict(name={"some": "revision"}, algebraic_type={"U64": []}),
-                                           dict(name={"some": "ready"}, algebraic_type={"Bool": []})]),
-                     rows=[[0, 1, True]], total_duration_micros=31, stats={})
-        self.assertEqual(dev_store.owner_rows(world), [dict(singleton=0, revision=1, ready=True)])
-
-    def test_2244_setting_value_person_and_locale_decode_from_the_captured_element(self):
-        locale = copy.deepcopy(self.CAPTURED)
-        locale["name"] = {"some": "locale"}
-        result = dict(schema=dict(elements=[dict(name={"some": "capsule"}, algebraic_type={"String": []}),
-                                            self.CAPTURED, locale,
-                                            dict(name={"some": "scope"}, algebraic_type={"String": []})]),
-                      rows=[[NAV, [1, []], [1, []], "shared"], [NAV, [0, "owner"], [1, []], "personal"]],
-                      total_duration_micros=9, stats={})
-        self.assertEqual(dev_store.owner_rows(result), [
-            dict(capsule=NAV, person=None, locale=None, scope="shared"),
-            dict(capsule=NAV, person="owner", locale=None, scope="personal")],
-            "An Option column must decode to None or its value, never to [1, []] or [0, value]")
-
-    def test_2244_owner_rows_refuse_a_reply_without_the_hosts_shape(self):
-        # Plain string column names and an unknown type encoding are shapes the host never sends; misreading them
-        # silently is what hid the live faults, so they are refused instead.
-        with self.assertRaises(ValueError):
-            dev_store.owner_rows(dict(schema=dict(elements=[dict(name="revision")]), rows=[[1]]))
-        with self.assertRaises(ValueError):
-            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "revision"},
-                                                                 algebraic_type={"U64": []})]), rows=[[1, 2]]))
-        with self.assertRaises(ValueError):
-            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "person"}, algebraic_type=[4, []])]),
-                                      rows=[[[1, []]]]))
-
-    def test_2244_fake_owner_sql_answers_like_the_real_host(self):
+    def test_2244_owner_rows_hold_person_and_locale_as_text_or_null(self):
         self.loaded()
         self.seed_saved_rows()
-        status, body, _ = self.host.sql('SELECT * FROM "setting_value"')
-        self.assertEqual(status, 200)
-        result = json.loads(body)[0]
-        self.assertEqual(set(result), {"schema", "rows", "total_duration_micros", "stats"})
-        names = [element["name"] for element in result["schema"]["elements"]]
-        self.assertEqual(names[:7], [{"some": column} for column in
-                                     ("id", "document", "capsule", "setting", "scope", "person", "locale")])
-        person = names.index({"some": "person"})
-        self.assertEqual([row[person] for row in result["rows"]], [[1, []], [0, "owner"], [0, "ann"]],
-                         "Option values must keep the host's [0, value] / [1, []] shape")
-        self.assertIn(self.CAPTURED, result["schema"]["elements"],
-                      "An Option column must carry the host's capitalised Sum type")
+        with mock.patch.object(dev_store, "request", self.host.request):
+            rows = dev_store.owner_tables(support.SERVER, support.ADMIN_KEY)
+        self.assertEqual([(row["scope"], row["person"], row["locale"]) for row in rows["setting_value"]],
+                         [("shared", None, None), ("personal", "owner", None), ("personal", "ann", None)])
+        # Convex spells every number as a float; the store's numbers read back whole.
+        self.assertIs(type(rows["world"][0]["revision"]), int)
 
     def test_2244_changed_capsule_is_put_at_its_new_package_revision(self):
         self.loaded()
@@ -596,7 +501,7 @@ class CasRefreshTests(unittest.TestCase):
                 body["person"] = person
             self.host.settings.append(dict(id=json.dumps([NAV, "layout.thickness", scope, person]), document=0,
                                            capsule=NAV, setting="layout.thickness", scope=scope,
-                                           person=[0, person] if person else [1, []], locale=[1, []],
+                                           person=person, locale=None,
                                            revision=3, body=json.dumps(body)))
         for profile in ("owner", "ann"):
             self.host.states.append(dict(id=json.dumps([NAV, "folded", profile]), profile=profile,
@@ -708,15 +613,15 @@ class CasRefreshTests(unittest.TestCase):
         self.assertEqual(self.host.capsules[NAV]["values"]["layout.thickness"], 224)
         self.assertTrue(self.saved_changes())
 
-    def test_2244_foreign_database_is_refused_before_any_refresh_read_or_write(self):
-        self.host.up = True
+    def test_2244_a_backend_this_script_did_not_start_is_refused_before_any_refresh_read_or_write(self):
+        self.host.up, self.host.serving = True, "capsuleer-dev"
         self.host.databases["capsuleer-dev"] = dict(loaded=True, batches=[], calls=[])
         code, out, err = self.main()
         self.assertNotEqual(code, 0)
-        self.assertIn("wasn't created by this script", out + err)
+        self.assertIn("didn't start answers", out + err)
         self.assertNotIn(support.APP, out + err)
         self.assertEqual(self.host.changes, [])
-        self.assertFalse(any("/call/" in route or route.endswith("/sql") for _, route, _ in self.host.requests))
+        self.assertFalse(any(route.startswith("/api/") for _, route, _ in self.host.requests))
 
     def test_added_capsule_remains_owned_on_noop_then_removal(self):
         name = FRAME + "pages.settings.navigation-thickness.json"
@@ -797,12 +702,12 @@ class CasRefreshTests(unittest.TestCase):
         old_image = self.host.image()
         replies = []
 
-        def delayed(server, route, args=None, **kwargs):
-            if route.endswith("/call/app_image"):
+        def delayed(server, route, body=None, **kwargs):
+            if body and body.get("path") == "store:app_image":
                 replies.append(route)
                 if len(replies) == 1:
-                    return 200, old_image, {}
-            return original(server, route, args, **kwargs)
+                    return 200, json.dumps(dict(status="success", value=old_image))
+            return original(server, route, body, **kwargs)
 
         self.host.request = delayed
         self.restart()
@@ -810,8 +715,9 @@ class CasRefreshTests(unittest.TestCase):
 
 
 class CatalogueStepTests(unittest.TestCase):
-    """Ticket 2697: a store built before the shipped setting catalogue's version, by a module that predates catalogues,
-    is republished without its data cleared and stepped through one change set with `catalogues` before CAS's own."""
+    """Ticket 2697: a store built before the shipped setting catalogue's version, by functions that predate catalogues,
+    gets this checkout's functions (a deploy, which keeps every row) and is stepped through one change set with
+    `catalogues` before CAS's own."""
     main = support.DevStoreTests.main
     fresh = support.DevStoreTests.fresh
     setUp = CasRefreshTests.setUp
@@ -821,6 +727,7 @@ class CatalogueStepTests(unittest.TestCase):
     edit_navigation = CasRefreshTests.edit_navigation
     start_cas = CasRefreshTests.start_cas
     address = support.DevStoreTests.address
+    store_file = support.DevStoreTests.store_file
 
     def shipped(self):
         return json.loads((self.package / "capsuleer-schemas/catalogue/settings.json").read_text(encoding="utf-8"))
@@ -885,21 +792,22 @@ class CatalogueStepTests(unittest.TestCase):
                               self.host.states, self.host.revision))
 
     def publishes(self):
-        return [argv for kind, argv, _ in self.host.children if kind == "run" and "publish" in argv]
+        """The deploys since the last fresh(): each run deploys once, keeping every row."""
+        return [argv for argv, _ in self.host.deploys]
 
     def run_refresh(self):
         code, out, err = self.main()
         self.assertEqual(code, 0, out + err)
         return out + err
 
-    def test_2697_old_store_is_republished_without_clearing_then_stepped_once_keeping_saved_values(self):
+    def test_2697_old_store_gets_the_functions_without_clearing_then_is_stepped_keeping_saved_values(self):
         added = self.old_store()
         saved = copy.deepcopy((self.host.settings, self.host.states))
         output = self.run_refresh()
         (publish,) = self.publishes()
-        self.assertFalse(any(a == "-c" or a.startswith(("--delete-data", "--clear-database", "--yes=all")) for a in publish),
-                         publish)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
+        self.assertEqual(publish[-2:], ["deploy", "--yes"])
+        self.assertTrue(self.store_file().is_file())
+        self.assertEqual(self.host.loads("capsuleer-dev"), [], "the store is stepped, never cleared and loaded again")
         # Goal 2: one refresh takes the store at 1 through releases 2 to 9 to the shipped 10, one checked set per version.
         step, middle, fourth, fifth, sixth, seventh, eighth, ninth, last = self.host.changes
         (entry,) = step["catalogues"]
@@ -984,7 +892,7 @@ class CatalogueStepTests(unittest.TestCase):
                 self.assertEqual(self.host.text[("en-GB", key)]["value"], text[key])
                 self.assertEqual(self.host.documents[self.host.text[("en-GB", key)]["document"]]["name"],
                                  f"{dev_store.CATALOGUE_NAME}@17.text.en-GB")
-        image = json.loads(json.loads(self.host.image())[1][2])
+        image = json.loads(self.host.image()["image"])
         self.assertEqual(image["text"]["en-GB"][locked["label_key"]]["text"], text[locked["label_key"]])
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
         self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 1 to 2", output)
@@ -1005,12 +913,12 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 9 to 10: added 0, revised 0, migration carried",
                       output)
         self.assertIn("CAS refresh stepped the setting catalogue from 1 to 10, one released version at a time.", output)
-        # A second refresh: the store holds the shipped version, so nothing is published or written.
+        # A second refresh: the store holds the shipped version, so nothing is written.
         self.fresh()
         self.host.changes.clear()
         before = self.state()
         self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
 
     def test_2697_store_without_the_step_migration_carries_the_shipped_one(self):
@@ -1102,7 +1010,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertIn("catalogues", self.host.changes[0])
         self.assertEqual(self.state(), before)
         self.assertIn(self.host.refusal, output)
-        self.assertIn("catalogue step refused (HTTP 530); the store stays at setting catalogue 1; proposed setting catalogue 1 to 2",
+        self.assertIn("catalogue step refused; the store stays at setting catalogue 1; proposed setting catalogue 1 to 2",
                       output)
 
     def old_core(self, *, version=1):
@@ -1132,13 +1040,13 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertIn(MAP_TREE, self.host.capsules)
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
         self.assertIn("CAS refresh adopted the shipped core catalogue; version 1 to", output)
-        # A second refresh: the world holds the shipped core, so nothing is published or written.
+        # A second refresh: the world holds the shipped core, so nothing is written.
         self.fresh()
         self.host.changes.clear()
         self.host.events.clear()
         before = self.state()
         self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes(), self.host.events.count("adopt_shipped_core")), ([], [], 0))
+        self.assertEqual((self.host.changes, self.host.events.count("adopt_shipped_core")), ([], 0))
         self.assertEqual(self.state(), before)
 
     def test_core_and_catalogue_steps_share_one_republish(self):
@@ -1166,26 +1074,25 @@ class CatalogueStepTests(unittest.TestCase):
         self.old_core(version=self.host.shipped_core()["version"] + 1)
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
         self.assertIn("newer than the shipped", output)
 
-    def test_2697_refused_publish_writes_nothing(self):
+    def test_2697_refused_deploy_writes_nothing(self):
         self.old_store()
-        self.host.prompt_at = "publish"
-        self.host.prompt_message = "Error: the module's tables don't fit the database's; publish with --delete-data\n"
+        self.host.deploy_failure = "✖ Schema validation failed: the rows don't fit the schema\n"
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual(self.host.changes, [], "no change set is sent when the module couldn't be republished")
+        self.assertEqual(self.host.changes, [], "no change set is sent when the functions couldn't be deployed")
         self.assertEqual(self.state(), before)
         self.assertTrue(self.host.module_old)
-        self.assertIn("could not republish the store module without clearing it", output)
-        self.assertIn("tables don't fit", output)
+        self.assertIn("CAS refresh unavailable", output)
+        self.assertIn("the rows don't fit the schema", output)
 
-    def test_2697_old_module_refuses_catalogues_so_the_step_needs_the_republish(self):
-        # Without the republish the step reaches a module that predates catalogues, which refuses the field.
+    def test_2697_old_functions_refuse_catalogues_so_the_step_needs_the_deploy(self):
+        # Without the deploy the step reaches functions that predate catalogues, which refuse the field.
         self.old_store()
-        with mock.patch.object(dev_store, "republish"):
+        with mock.patch.object(dev_store, "deploy"):
             output = self.run_refresh()
         self.assertIn("unknown field catalogues", output)
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
@@ -1210,7 +1117,7 @@ class CatalogueStepTests(unittest.TestCase):
         row["template"] = json.dumps(catalogue)
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
         self.assertIn("newer than the shipped 10", output)
 
@@ -1230,7 +1137,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.write("capsuleer-schemas/catalogue/releases/settings-2.json", broken)
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
         self.assertIn("setting catalogue release 2 (capsuleer-schemas/catalogue/releases/settings-2.json) isn't the content "
                       "the ledger records for version 2; no store writes attempted", output)
@@ -1240,7 +1147,7 @@ class CatalogueStepTests(unittest.TestCase):
         (self.package / "capsuleer-schemas/catalogue/releases/settings-2.json").unlink()
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
         self.assertIn("could not read setting catalogue release 2 (capsuleer-schemas/catalogue/releases/settings-2.json)",
                       output)
@@ -1264,16 +1171,16 @@ class CatalogueStepTests(unittest.TestCase):
                          f"{dev_store.CATALOGUE_NAME}@17.themes[0].theme")
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
         self.assertEqual(catalogue["version"], 10)
-        image = json.loads(json.loads(self.host.image())[1][2])
+        image = json.loads(self.host.image()["image"])
         self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light")})
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
         self.assertIn("themes: added 1, replaced 0", output)
-        # A second refresh: the store holds both themes and the shipped catalogue, so nothing is published or written.
+        # A second refresh: the store holds both themes and the shipped catalogue, so nothing is written.
         self.fresh()
         self.host.changes.clear()
         before = self.state()
         self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
 
     def test_2697_store_at_the_shipped_catalogue_without_light_gets_a_theme_set_of_its_own(self):
@@ -1282,7 +1189,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.loaded()
         self.only_dark()
         self.host.module_old = True
-        self.assertEqual(set(json.loads(json.loads(self.host.image())[1][2])["themes"]), {"dark"})
+        self.assertEqual(set(json.loads(self.host.image()["image"])["themes"]), {"dark"})
         output = self.run_refresh()
         self.assertEqual(len(self.publishes()), 1, "the module may predate themes")
         (step,) = self.host.changes
@@ -1294,7 +1201,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.host.changes.clear()
         before = self.state()
         self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
 
     def test_2697_an_older_held_theme_is_replaced_in_place(self):
@@ -1332,12 +1239,12 @@ class CatalogueStepTests(unittest.TestCase):
                          "the shipped light is back in the held row")
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
         self.assertIn("CAS refresh brought back the shipped themes; themes: added 0, replaced 1.", output)
-        # A second refresh: every held theme is the shipped one, so nothing is published or written.
+        # A second refresh: every held theme is the shipped one, so nothing is written.
         self.fresh()
         self.host.events.clear()
         before = self.state()
         self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes(), self.host.events.count("adopt_shipped_core")), ([], [], 0))
+        self.assertEqual((self.host.changes, self.host.events.count("adopt_shipped_core")), ([], 0))
         self.assertEqual(self.state(), before)
 
     def test_shipped_theme_repair_a_theme_saved_at_a_whole_number_float_version_is_brought_back(self):
@@ -1396,7 +1303,7 @@ class CatalogueStepTests(unittest.TestCase):
         output = self.run_refresh()
         self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
-        self.assertIn("CAS refresh couldn't bring back the shipped themes (themes: added 0, replaced 1) (HTTP 530); "
+        self.assertIn("CAS refresh couldn't bring back the shipped themes (themes: added 0, replaced 1); "
                       f"store reason: {self.host.core_refusal}", output)
 
     def refused_theme(self, kind):
@@ -1424,112 +1331,46 @@ class CatalogueStepTests(unittest.TestCase):
         (self.package / "capsuleer-schemas/themes/light.json").write_text("{", encoding="utf-8")
         before = self.state()
         output = self.run_refresh()
-        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
         self.assertIn("could not read the shipped themes", output)
 
 
-class ModuleRepublishTests(unittest.TestCase):
-    """Ticket 2759 (decision c): a refresh republishes the store module, without clearing, whenever the module it builds
-    differs from the one it last published to that database, by the sha256 recorded in the data folder's state, so a
-    store at the shipped versions still gains a new module's tables and procedures."""
-    main = support.DevStoreTests.main
-    fresh = support.DevStoreTests.fresh
-    setUp = CasRefreshTests.setUp
-    write = CasRefreshTests.write
-    loaded = CasRefreshTests.loaded
-    seed_saved_rows = CasRefreshTests.seed_saved_rows
-    state = CatalogueStepTests.state
-    publishes = CatalogueStepTests.publishes
-    run_refresh = CatalogueStepTests.run_refresh
-
-    def recorded(self):
-        return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))["databases"]["capsuleer-dev"].get("module")
-
-    def built(self, module):
-        """The module the next build leaves: the fake cargo writes nothing, so the file is the build's output."""
-        self.wasm.write_bytes(module)
-        return dev_store.hashlib.sha256(module).hexdigest()
-
-    def test_the_first_publish_records_the_module_and_an_unchanged_one_is_not_republished(self):
-        self.loaded()
-        self.assertEqual(self.recorded(), dev_store.hashlib.sha256(self.wasm.read_bytes()).hexdigest())
-        before = self.state()
-        output = self.run_refresh()
-        self.assertEqual((self.publishes(), self.host.changes), ([], []))
-        self.assertEqual(self.state(), before)
-        self.assertNotIn("republished", output)
-
-    def test_a_changed_module_is_republished_without_clearing_keeping_every_row(self):
-        self.loaded()
-        self.seed_saved_rows()
-        module = self.built(b"\0asm a module with the change set log")
-        before = self.state()
-        output = self.run_refresh()
-        (publish,) = self.publishes()
-        self.assertFalse(any(a == "-c" or a.startswith(("--delete-data", "--clear-database", "--yes=all")) for a in publish),
-                         publish)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
-        self.assertEqual(self.host.changes, [], "the shipped versions and CAS are current, so nothing else is written")
-        self.assertEqual(self.state(), before, "every row is kept")
-        self.assertEqual(self.recorded(), module)
-        self.assertIn("republished the store module without clearing", output)
-        # Published once: the next refresh with the same module leaves it.
-        self.fresh()
-        self.run_refresh()
-        self.assertEqual(self.publishes(), [])
-
-    def test_a_database_with_no_recorded_module_is_republished_once(self):
-        # A store published before ticket 2759, such as owner's, has no record of its module.
-        self.loaded()
-        state = json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
-        del state["databases"]["capsuleer-dev"]["module"]
-        (self.data / "dev-store.json").write_text(json.dumps(state), encoding="utf-8")
-        self.run_refresh()
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
-        self.assertEqual(self.recorded(), dev_store.hashlib.sha256(self.wasm.read_bytes()).hexdigest())
-        self.fresh()
-        self.run_refresh()
-        self.assertEqual(self.publishes(), [])
-
-    def test_a_refused_republish_writes_nothing_and_reports_the_hosts_reason(self):
-        self.loaded()
-        recorded = self.recorded()
-        self.built(b"\0asm a module whose tables don't fit")
-        self.host.prompt_at = "publish"
-        self.host.prompt_message = "Error: the module's tables don't fit the database's; publish with --delete-data\n"
-        before = self.state()
-        output = self.run_refresh()
-        self.assertEqual(self.host.changes, [], "no change set is sent when the module couldn't be republished")
-        self.assertEqual(self.state(), before)
-        self.assertEqual(self.recorded(), recorded, "the refused module isn't recorded as published")
-        self.assertIn("could not republish the store module without clearing it", output)
-        self.assertIn("tables don't fit", output)
-
-
 class RefreshTransportTests(unittest.TestCase):
-    def test_owner_sql_posts_raw_utf8_with_authorization_not_a_json_string(self):
-        response = mock.MagicMock(status=200)
+    def response(self, body, status=200):
+        response = mock.MagicMock(status=status)
         response.__enter__.return_value = response
-        response.read.return_value = b"[]"
-        query = 'SELECT * FROM "capsule"'
-        with mock.patch.object(dev_store, "urlopen", return_value=response) as send:
-            result = dev_store.request(support.SERVER, "/v1/database/capsuleer-dev/sql", query, token=support.TOKEN)
-        request = send.call_args.args[0]
-        self.assertEqual(request.data, query.encode("utf-8"))
-        self.assertEqual(request.get_header("Authorization"), "Bearer " + support.TOKEN)
-        self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(result, (200, "[]", {}))
+        response.read.return_value = body
+        return response
 
-    def test_owner_write_preserves_the_normal_argument_encoding_and_store_reason(self):
-        reason = b"R_TEST_STALE: base world revision changed"
-        refused = dev_store.HTTPError(support.SERVER, 530, "refused", {}, io.BytesIO(reason))
-        args = [dev_store.REFRESH_NAME, json.dumps({"text": {"en-GB": {"title": "caf\u00e9"}}})]
+    def test_an_admin_read_posts_convex_json_with_the_key_in_its_header_only(self):
+        reply = json.dumps(dict(status="success", value=dict(world=[dict(revision=17.0)]))).encode()
+        with mock.patch.object(dev_store, "urlopen", return_value=self.response(reply)) as send:
+            value = dev_store.call(support.SERVER, "query", "owner_tables", key=support.ADMIN_KEY)
+        request = send.call_args.args[0]
+        self.assertEqual(request.full_url, support.SERVER + "/api/query")
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(json.loads(request.data), dict(path="store:owner_tables", args=[{}], format="json"))
+        self.assertEqual(request.get_header("Authorization"), "Convex " + support.ADMIN_KEY)
+        self.assertNotIn(support.ADMIN_KEY.encode(), request.data)
+        self.assertEqual(value, dict(world=[dict(revision=17)]))
+        with mock.patch.object(dev_store, "urlopen", return_value=self.response(reply)) as send:
+            dev_store.call(support.SERVER, "query", "app_image")
+        self.assertIsNone(send.call_args.args[0].get_header("Authorization"))
+
+    def test_a_refused_write_keeps_its_unicode_arguments_and_gives_the_store_reason(self):
+        reason = "R_TEST_STALE: base world revision changed — café"
+        body = json.dumps(dict(status="error", errorMessage=f"Uncaught ConvexError: {reason}", errorData=reason)).encode()
+        refused = dev_store.HTTPError(support.SERVER, 560, "refused", {}, io.BytesIO(body))
+        change = {"text": {"en-GB": {"title": "caf\u00e9"}}}
         with mock.patch.object(dev_store, "urlopen", side_effect=refused) as send:
-            result = dev_store.request(support.SERVER, "/v1/database/capsuleer-dev/call/apply_change_set",
-                                       args, token=support.TOKEN)
-        self.assertEqual(json.loads(send.call_args.args[0].data), args)
-        self.assertEqual(result, (530, reason.decode(), {}))
+            with self.assertRaises(dev_store.StoreError) as error:
+                dev_store.apply(support.SERVER, support.ADMIN_KEY, dev_store.REFRESH_NAME, change)
+        sent = json.loads(send.call_args.args[0].data)
+        self.assertEqual(sent["path"], "store:apply_change_set")
+        self.assertEqual(json.loads(sent["args"][0]["change_set"]), change)
+        self.assertEqual(sent["args"][0]["name"], dev_store.REFRESH_NAME)
+        self.assertEqual(error.exception.reason, reason)
 
 
 if __name__ == "__main__":

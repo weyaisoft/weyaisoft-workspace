@@ -110,7 +110,7 @@ test('Done 1: without a store the profile is "default", and the fold survives a 
   const reloaded = withoutStore()
   await drawn(reloaded.container)
   await waitFor(() => expect(expanded(reloaded.container, TEXT)).toBe('false'))
-  expect(reloaded.fetcher.mock.calls.some(([url]) => String(url).includes('/v1/database/')), 'no store is called').toBe(false)
+  expect(reloaded.fetcher.mock.calls.some(([url]) => String(url).includes('/api/')), 'no store is called').toBe(false)
 })
 
 test('Done 1: with no saved value the capsule starts from behaviour.folded_default', async () => {

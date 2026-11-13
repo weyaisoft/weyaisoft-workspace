@@ -326,12 +326,11 @@ set costs about what it touches, not the whole world.
 
 ### The capsule store
 
-A Fork (SpacetimeDB-based) database holds the world: schemas, catalogues, capsules, the text table, setting values by
+A self-hosted Convex backend holds the world: schemas, catalogues, capsules, the text table, setting values by
 scope and each local profile's own state. Its only write is a change set, checked with the compiler inside the store
-and committed all or nothing. It keeps its checked world between calls, so a write checks only what it touches, and a
-50,000-capsule world loads in batches within the Fork's limits. It exposes one public table, a single row of world
-and image revisions, which is what the app subscribes to for live updates; personal data is only ever returned to
-its own profile.
+(the store's Rust logic, run as wasm in each Convex mutation) and committed all or nothing. It keeps its checked world
+as a checkpoint between calls, so a write checks only what it touches. The app subscribes to one query, a single row
+of world and image revisions, for live updates; personal data is only ever returned to its own profile.
 
 ### The logic runtime
 

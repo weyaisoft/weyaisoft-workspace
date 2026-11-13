@@ -1,15 +1,15 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011 TST-0020
 // TST-0020's timing fixture (goal 27d): the standard CAS fixture world (cas-image.json) drawn by the real app from a
-// store, its values arriving through the live path - the world_revision subscription, then the store reads - as they do
-// from the Fork, the image re-emitted after each save as the Fork does. Only the connection boundary (src/fixtures/live-connection.ts) and the store's HTTP replies
+// store, its values arriving through the live path - the read_world_revision subscription, then the store reads - as they
+// do from the Convex store, the image re-emitted after each save as the store does. Only the connection boundary (src/fixtures/live-connection.ts) and the store's HTTP replies
 // (src/fixtures/store.ts) are fakes, both in the page. start() picks 50 capsules of the world, those drawn first (CAS's
 // first screen draws about 20), each with a setting the store keeps at shared scope and two values known to be valid for
 // it (yes and no, or the catalogue default and the capsule's own value), and 10 times a second stores the other value for
 // each and raises the world and image revisions, until stop().
 import { createRoot } from 'react-dom/client'
 import { App } from './src/App'
-import { DbConnection, tables } from './src/module_bindings'
-import { DbConnection as TestConnection, live } from './src/fixtures/live-connection'
+import { connection } from './src/store-watch'
+import { live, watchRevision } from './src/fixtures/live-connection'
 import { DB, fakeStore, stored, type ValueDocument } from './src/fixtures/store'
 import cas from './cas-image.json'
 
@@ -19,18 +19,18 @@ declare global { interface Window { screenHarness?: { start(): Target[]; stop():
 const STORE = `${location.origin}/__store__`
 const source = { image: cas, values: [] as ValueDocument[], at: STORE, revision: 1 }
 const store = fakeStore(source)
-DbConnection.builder = TestConnection.builder as typeof DbConnection.builder
-live.tables = tables
-live.latest = { singleton: 0, worldRevision: 1n, imageRevision: 1n }
-// The Fork keeps its emitted image as text and returns it as stored; the fake would serialise the 4.6 MB image again on
+connection.watch = watchRevision
+live.latest = { worldRevision: 1n, imageRevision: 1n }
+// The store keeps its emitted image as text and returns it as stored; the fake would serialise the 4.6 MB image again on
 // every read, a cost on this page the app never pays, so app_image's reply is built from text serialised once.
-const imageText = JSON.stringify(JSON.stringify(cas))
+const imageText = JSON.stringify(JSON.stringify(cas)), json = { 'Content-Type': 'application/json' }
 const fetched = window.fetch.bind(window)
 window.fetch = (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   if (!url.startsWith(STORE)) return fetched(input, init)
-  if (url.endsWith('/call/app_image')) return Promise.resolve(new Response(`[0,[0,${store.world.revision},${imageText}]]`,
-    { status: 200, headers: { 'Content-Type': 'application/json' } }))
+  if (url === `${STORE}/api/query` && typeof init?.body === 'string' && JSON.parse(init.body).path === 'store:app_image')
+    return Promise.resolve(new Response(`{"status":"success","value":{"singleton":0,"revision":${store.world.revision},"image":${imageText}},"logLines":[]}`,
+      { status: 200, headers: json }))
   return store.fetch(input, init)
 }
 history.replaceState(null, '', `${location.pathname}?store=${encodeURIComponent(STORE)}&db=${DB}&profile=person.one`)

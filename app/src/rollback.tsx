@@ -110,7 +110,7 @@ function rolledBack(image: AppImage, profile: string, id: string, changes: reado
 // Why undoing a change set would newly hide a capsule while Hide can't (src/history.tsx): its title and Hide's reason, or
 // none. before and after are the values as of the revision before the change set and as of it, so the addresses whose
 // value (or, for an override, whether it is enabled) differs between them are the ones it changed. Undo puts each back as
-// it was before (fork/capsule-store undo_change_set) and refuses unless each still holds what the change set left, so a
+// it was before (crates/capsule-store undo_change_set) and refuses unless each still holds what the change set left, so a
 // capsule with a placement.shown among them is drawn with those values back over the values now.
 export function undoHideRefusal(image: AppImage, locale: string, word: Word, profile: string, now: readonly StoredValue[],
   before: readonly StoredValue[], after: readonly StoredValue[]): string | undefined {

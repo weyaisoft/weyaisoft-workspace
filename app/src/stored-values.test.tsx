@@ -345,7 +345,7 @@ test('the app shows a stored-value error on a hidden bar it loaded from the stor
 
 // ---------- finding 5: each value document is checked whole ----------
 const NAV_VALUE = stored(NAV, 'layout.thickness', 'shared', 240)
-const replyWith = (...docs: unknown[]) => fakeStore({ image: cas, reply: { setting_values: { body: JSON.stringify(docs.map((doc, i) => [...row(NAV_VALUE, i).slice(0, 8), JSON.stringify(doc)])) } } })
+const replyWith = (...docs: unknown[]) => fakeStore({ image: cas, reply: { setting_values: { body: JSON.stringify(docs.map((doc, i) => ({ ...row(NAV_VALUE, i), body: JSON.stringify(doc) }))) } } })
 const without = (doc: ValueDocument, field: keyof ValueDocument) => { const copy: Partial<ValueDocument> = { ...doc }; delete copy[field]; return copy }
 test.each<[string, unknown, RegExp]>([
   ['a personal value with no person', without(stored(NAV, 'layout.thickness', 'personal', 260), 'person'), /names no person/],

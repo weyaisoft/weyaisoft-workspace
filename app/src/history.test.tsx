@@ -19,12 +19,7 @@ import { live } from './fixtures/live-connection'
 import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -91,7 +86,7 @@ test('without a store the page says the store\'s reason and reads nothing', () =
 test('with a store and nothing saved the page says so', async () => {
   const fake = await withStore()
   await waitFor(() => expect(within(list()!).getByText(word('cas.history.none'))).toBeInTheDocument())
-  expect(fake.calls.filter(call => call.url.endsWith('/call/history')).map(call => call.body)).toEqual([[HISTORY_LIMIT, { some: PROFILE }]])
+  expect(fake.calls.filter(call => call.name === 'history').map(call => call.args)).toEqual([{ limit: HISTORY_LIMIT, person: PROFILE }])
 })
 
 test('the store\'s entries are listed newest first with their maker, time and counts', async () => {
@@ -109,11 +104,13 @@ test('the store\'s entries are listed newest first with their maker, time and co
 })
 
 test.each([
-  ['the store can\'t read its log', JSON.stringify([1, 'logged change set 4 is not a JSON object']), /could not read its history: logged change set 4/],
-  ['a malformed entry', JSON.stringify([0, [[1, 'x', ['person'], 0, '', []]]]), /history entry is malformed/],
-  ['entries out of order', JSON.stringify([0, [1, 2].map(n => [n, 'x', ['person', 'a'], 0, '', [0, 0, 0, 0, 0, 0, 0, 0, 0]])]), /not newest first/],
-])('a reply where %s is refused on the page with why', async (_, body, why) => {
-  await withStore({ reply: { history: { body } } })
+  ['the store can\'t read its log', { status: 530, body: 'logged change set 4 is not a JSON object' }, /could not read its history: logged change set 4/],
+  ['a malformed entry', { body: JSON.stringify([{ revision: 1, name: 'x', made_by: { kind: 'person' }, saved_ms: 0, intent: '', counts: {} }]) },
+    /history entry is malformed/],
+  ['entries out of order', { body: JSON.stringify([1, 2].map(revision => ({ revision, name: 'x', made_by: { kind: 'person', id: 'a' }, saved_ms: 0,
+    intent: '', counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }))) }, /not newest first/],
+])('a reply where %s is refused on the page with why', async (_, history, why) => {
+  await withStore({ reply: { history } })
   await waitFor(() => expect(within(list()!).getByRole('alert')).toHaveTextContent(why))
   expect(list()!.querySelector('li')).toBeNull()
 })
@@ -244,7 +241,7 @@ test("Undo can't hide by putting back a reset value, nor by removing a value ove
 
 test('Undo is refused with the reason when the values before the entry can\'t be read, and writes nothing', async () => {
   const address = { store: STORE, db: DB, profile: PROFILE }
-  const fake = await withStore({ revision: 3, reply: { setting_values_as_of: { body: JSON.stringify([1, 'the log is broken']) } } }, async fake => {
+  const fake = await withStore({ revision: 3, reply: { setting_values_as_of: { status: 530, body: 'the log is broken' } } }, async fake => {
     await saveSettings(address, 3, [{ capsule: 'cas.navigation', setting: 'layout.thickness', value: 300, replaces_revision: null }], 'Set thickness', fake.fetch)
   })
   await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(1))
@@ -268,7 +265,7 @@ test('undoChangeSet calls the store\'s reducer with the revision and profile, an
   const address = { store: STORE, db: DB, profile: PROFILE }
   const fake = fakeStore({ history: [entry(1, { made_by: { kind: 'person', id: 'ann' } })] })
   await expect(undoChangeSet(address, 1, fake.fetch)).rejects.toThrow(/Revision 1 isn't person.one's own change/)
-  expect(fake.calls.map(call => [call.url.split('/').at(-1), call.body])).toEqual([['undo_change_set', [1, PROFILE]]])
+  expect(fake.calls.map(call => [call.name, call.args])).toEqual([['undo_change_set', { revision: 1, profile: PROFILE }]])
   for (const revision of [0, 1.5, -1]) await expect(undoChangeSet(address, revision, fake.fetch)).rejects.toThrow(/whole number/)
   expect(fake.calls).toHaveLength(1)
 })
@@ -277,10 +274,11 @@ test('loadHistory asks for its limit, refuses a bad one before any request, and 
   const address = { store: STORE, db: DB, profile: PROFILE }
   const fake = fakeStore({ history: [entry(1), entry(2), entry(3)] })
   expect((await loadHistory(address, 2, fake.fetch)).map(e => e.revision)).toEqual([3, 2])
-  expect(fake.calls[0].body).toEqual([2, { some: PROFILE }])
+  expect(fake.calls[0].args).toEqual({ limit: 2, person: PROFILE })
   for (const limit of [0, 1.5, -1, 2 ** 32]) await expect(loadHistory(address, limit, fake.fetch)).rejects.toThrow(/limit/)
   expect(fake.calls).toHaveLength(1)
-  const over = fakeStore({ reply: { history: { body: JSON.stringify([0, [3, 2].map(n => [n, 'x', ['person', 'a'], 0, '', [0, 0, 0, 0, 0, 0, 0, 0, 0]])]) } } })
+  const over = fakeStore({ reply: { history: { body: JSON.stringify([3, 2].map(revision => ({ revision, name: 'x', made_by: { kind: 'person', id: 'a' },
+    saved_ms: 0, intent: '', counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }))) } } })
   await expect(loadHistory(address, 1, over.fetch)).rejects.toThrow(/within its limit/)
 })
 

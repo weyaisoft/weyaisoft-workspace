@@ -9,5 +9,5 @@ publish = false
 
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
-# Deflates the checked state as it is saved (checkpoint.rs); vendored in vendor/crates and fork/vendor.
+# Deflates the checked state as it is saved (checkpoint.rs); vendored in vendor/crates.
 miniz_oxide = { version = "=0.8.9", default-features = false, features = ["with-alloc"] }

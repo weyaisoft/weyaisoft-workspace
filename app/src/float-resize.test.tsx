@@ -13,12 +13,7 @@ import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -202,7 +197,7 @@ test('Done 3: without a store, resizing lasts for the session and calls no store
   const handle = grip(capsule(view.container))
   clock(); press(handle, 'ArrowRight'); await tick(1000)
   expect(box(capsule(view.container))).toEqual({ width: 310, height: 200 })
-  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/v1/database/'))).toBe(false)
+  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
   expect(within(capsule(view.container)).queryAllByRole('alert')).toEqual([])
 })
 

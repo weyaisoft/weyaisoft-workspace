@@ -3,7 +3,7 @@
 // @vitest-environment node
 // Ticket 1741, Done 6: a revision changes the real 1440px screen without reloading
 // or closing its menu. Expected red: the header retains its old text.
-// The temporary build replaces only DbConnection.builder; generated files are never edited.
+// The temporary build replaces only the revision watcher (src/store-watch.ts) with the fake one.
 // Run: npm test -- --bail 1 live-store-browser.test.mjs
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -16,7 +16,7 @@ import { fakeStore } from './src/fixtures/store'
 
 const outDir = join(tmpdir(), `capsuleer-live-store-${process.pid}`)
 const fixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
-const generated = fileURLToPath(new URL('./src/module_bindings/index.ts', import.meta.url))
+const watcher = fileURLToPath(new URL('./src/store-watch.ts', import.meta.url))
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -25,14 +25,12 @@ beforeAll(async () => {
       name: 'ticket-1741-fake-connection', enforce: 'pre',
       transform(code, id) {
         const path = id.split('?')[0].replaceAll('\\', '/')
-        if (path.endsWith('/src/module_bindings/index.ts')) return code +
-          `\nimport { DbConnection as TestConnection, live as testLive } from ${JSON.stringify(fixture)};\n` +
-          'DbConnection.builder = TestConnection.builder; testLive.tables = tables;\n'
-        // Expose the test emitter even on the base, which imports no SDK connection yet.
+        if (path.endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(fixture)};\n`
+        // Expose the test emitter, and whether the app's watcher is the fake one.
         if (path.endsWith('/src/main.tsx')) return code +
-          `\nimport { live as testLive, DbConnection as TestConnection } from ${JSON.stringify(fixture)};\n` +
-          `import { DbConnection as BoundConnection } from ${JSON.stringify(generated)};\n` +
-          'window.__ticket1741 = testLive; window.__ticket1741FakeInstalled = BoundConnection.builder === TestConnection.builder;\n'
+          `\nimport { live as testLive, watchRevision as TestWatch } from ${JSON.stringify(fixture)};\n` +
+          `import { watchRevision as BoundWatch } from ${JSON.stringify(watcher)};\n` +
+          'window.__ticket1741 = testLive; window.__ticket1741FakeInstalled = BoundWatch === TestWatch;\n'
       },
     }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
@@ -55,7 +53,7 @@ test('Done 6: a live revision changes the 1440px screen without reload while its
   page.on('pageerror', error => errors.push(error.message))
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations.push(frame.url()) })
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await page.route(`${origin}/v1/database/**`, async route => {
+  await page.route(`${origin}/api/*`, async route => {
     const request = route.request()
     const response = await store.fetch(request.url(), { method: request.method(), body: request.postData() ?? undefined, headers: request.headers() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

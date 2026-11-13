@@ -55,9 +55,8 @@ beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
     build: { outDir, emptyOutDir: true }, plugins: [{ name: 'status-line-test-transport', enforce: 'pre',
       transform(code, id) {
-        if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/module_bindings/index.ts'))
-          return code + `\nimport { DbConnection as Fake, live } from ${JSON.stringify(liveFixture)};
-            DbConnection.builder = Fake.builder; live.tables = tables; window.__statusLive = live;\n`
+        if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/store-watch.ts'))
+          return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)}; window.__statusLive = live;\n`
       } }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
     build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
@@ -130,7 +129,7 @@ for (const width of [1440, 375]) test(`D2/D3: the value follows its logic and a 
   const source = { image: await fixture(), values: [], at: origin }
   const fake = fakeStore(source)
   const context = await pageAt(width)
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

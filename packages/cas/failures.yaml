@@ -50,7 +50,7 @@ failures:
     concerns: {schema: capsuleer-schemas/schemas/setting-value.schema.json}
     status: closed
     fix: PR 467
-    test: {file: fork/capsule-store/tests/rebuilt_session.rs, name: 'a_session_rebuilt_from_rows_resets_and_undoes_as_a_warm_one_does'}
+    test: {file: crates/capsule-store/tests/rebuilt_session.rs, name: 'a_session_rebuilt_from_rows_resets_and_undoes_as_a_warm_one_does'}
   - id: FAIL-0007
     date: '2026-11-08'
     kind: compiler_fault
@@ -66,7 +66,7 @@ failures:
     concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
     status: closed
     fix: PR 472
-    test: {file: fork/capsule-store/tests/catalogue_revisions.rs, name: 'a_dry_run_refuses_a_theme_whose_name_has_no_base_locale_text_as_the_save_does'}
+    test: {file: crates/capsule-store/tests/catalogue_revisions.rs, name: 'a_dry_run_refuses_a_theme_whose_name_has_no_base_locale_text_as_the_save_does'}
   - id: FAIL-0009
     date: '2026-11-08'
     kind: compiler_fault
@@ -74,7 +74,7 @@ failures:
     concerns: {schema: capsuleer-schemas/schemas/setting-value.schema.json}
     status: closed
     fix: PR 473
-    test: {file: fork/capsule-store/tests/setting_values.rs, name: 'a_stored_values_text_keys_are_checked_when_it_is_set'}
+    test: {file: crates/capsule-store/tests/setting_values.rs, name: 'a_stored_values_text_keys_are_checked_when_it_is_set'}
   - id: FAIL-0010
     date: '2026-11-08'
     kind: compiler_fault
@@ -82,7 +82,7 @@ failures:
     concerns: {schema: capsuleer-schemas/schemas/migration.schema.json}
     status: closed
     fix: PR 474
-    test: {file: fork/capsule-store/tests/catalogue_revisions.rs, name: 'a_carried_migrations_text_keys_are_checked_by_the_dry_run_as_by_the_save'}
+    test: {file: crates/capsule-store/tests/catalogue_revisions.rs, name: 'a_carried_migrations_text_keys_are_checked_by_the_dry_run_as_by_the_save'}
   - id: FAIL-0011
     date: '2026-11-08'
     kind: compiler_fault

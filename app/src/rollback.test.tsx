@@ -19,12 +19,7 @@ import { live } from './fixtures/live-connection'
 import { fakeStore, row as valueRow, stored, STORE, DB, PROFILE, storeQuery, type FakeStore, type PlannedJson, type ValueDocument } from './fixtures/store'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -292,10 +287,11 @@ test('a store update from elsewhere redraws the page in place and keeps the open
 const logged = (revision: number, intent = `Save ${revision}`) => ({ revision, name: `settings.${revision}`, made_by: { kind: 'person', id: PROFILE },
   saved_ms: Date.UTC(2026, 10, 6, 9, revision), intent, counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } })
 // The store's as-of reply for revision: the values then, what it can't give, and each value's current form (forward:
-// a document, null when a step retired it, or a reason), as fork/capsule-store/src/lib.rs encodes them.
+// a document, null when a step retired it, or a reason), as crates/capsule-store/src/lib.rs's SettingValuesAsOf gives them.
 const asOfReply = (revision: number, then: ValueDocument[], forward: (ValueDocument | null | string)[], unknown: unknown[] = []) =>
-  ({ body: JSON.stringify([0, [revision, then.map((doc, n) => valueRow(doc, n)), unknown,
-    forward.map((now, n) => [`value-${n}`, now && typeof now === 'object' ? [0, JSON.stringify(now)] : [1, []], typeof now === 'string' ? [0, now] : [1, []]])]]) })
+  ({ body: JSON.stringify({ revision, values: then.map((doc, n) => valueRow(doc, n)), unknown,
+    forward: forward.map((now, n) => ({ id: `value-${n}`, body: now && typeof now === 'object' ? JSON.stringify(now) : null,
+      reason: typeof now === 'string' ? now : null })) }) })
 const save = () => act(() => within(panel(4)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
 
 test("values are compared and saved in their current form: a capsule only a catalogue step changed isn't listed", async () => {
@@ -322,8 +318,8 @@ test("values are compared and saved in their current form: a capsule only a cata
 })
 
 test("a step's marker that it retired values from before the log goes only on changes of that setting", async () => {
-  const marker = ['', '', THICKNESS, '', [1, []], [1, []],
-    "The setting catalogue step at revision 5 retired every layout.thickness value; any held from before the log began can't be listed"]
+  const marker = { id: '', capsule: '', setting: THICKNESS, scope: '', person: null, locale: null,
+    reason: "The setting catalogue step at revision 5 retired every layout.thickness value; any held from before the log began can't be listed" }
   await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
     values: [stored(NAV, THICKNESS, 'personal', 300), stored(BAR, OPACITY, 'personal', 55)],
     reply: { setting_values_as_of: asOfReply(4, [], [], [marker]) } })
@@ -393,8 +389,8 @@ test('shared values: one the person may set is listed and saved; locked, closed 
     const change = { schema: 'capsuleer/change-set@1', id: `settings.shared-${base}`, made_by: { kind: 'person', id: PROFILE }, intent: `Share ${capsule}`,
       base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], reset: [],
       set: [{ replaces_revision: null, value: stored(capsule, setting, 'shared', value) }] }
-    const response = await fake.fetch(`${STORE}/v1/database/${DB}/call/apply_change_set`, { method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([change.id, JSON.stringify(change)]) })
+    const response = await fake.fetch(`${STORE}/api/mutation`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: 'store:apply_change_set', args: [{ name: change.id, change_set: JSON.stringify(change) }], format: 'convex_encoded_json' }) })
     expect(response.status).toBe(200)
   }
   const fake = await withStore({}, async fake => {
@@ -514,13 +510,13 @@ test('choosing a definition lists what the store adds so no reference breaks, an
   expect(within(region).getByRole('status')).toHaveTextContent(/^$/)
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
-  const call = fake.calls.find(c => c.url.endsWith('/call/rollback_capsules'))!
-  const [revision, capsules, text] = call.body as [number, string[], string]
+  const call = fake.calls.find(c => c.name === 'rollback_capsules')!
+  const { revision, capsules, change_set: text } = call.args as { revision: number; capsules: string[]; change_set: string }
   expect([revision, capsules]).toEqual([4, ['spec.room']])
   const change = JSON.parse(text)
   expect([change.put, change.delete, change.made_by, change.intent]).toEqual([[], [], { kind: 'person', id: PROFILE }, 'Roll back 3 capsules to revision 4'])
   expect(change.reset.map((r: { capsule: string }) => r.capsule).sort()).toEqual([APP, NOTE])
-  expect(fake.calls.some(c => c.url.endsWith('/call/apply_change_set') && (c.body as string[])[0] === change.id)).toBe(true)
+  expect(fake.calls.some(c => c.name === 'apply_change_set' && c.args?.name === change.id)).toBe(true)
 })
 
 test('a rollback the store\'s check refuses shows why and saves nothing; without the definition the values save as before', async () => {
@@ -536,13 +532,13 @@ test('a rollback the store\'s check refuses shows why and saves nothing; without
   expect(within(panel(4)).queryByRole('alert')).toBeNull()
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
-  expect(fake.calls.some(c => c.url.endsWith('/call/rollback_capsules'))).toBe(false)
+  expect(fake.calls.some(c => c.name === 'rollback_capsules')).toBe(false)
   expect(await mine(fake)).toEqual([[NAV, THICKNESS, 300]])
 })
 
 test('a listing or plan the store can\'t give is named, never guessed', async () => {
   const outside = JSON.stringify({ refusals: [{ code: 'R_ROLLBACK', message: 'Revision 4 is outside the log; it can roll back to revisions 5 to 6' }] })
-  const fake = await withStore({ reply: { rollback_plan: { body: JSON.stringify([1, outside]) } } }, threeSaves)
+  const fake = await withStore({ reply: { rollback_plan: { status: 530, body: outside } } }, threeSaves)
   act(() => control(4).click())
   expect(await within(panel(4)).findByRole('alert')).toHaveTextContent("The capsules changed since revision 4 couldn't be listed: " +
     "The store can't plan a rollback to revision 4: R_ROLLBACK: Revision 4 is outside the log; it can roll back to revisions 5 to 6")
@@ -551,8 +547,10 @@ test('a listing or plan the store can\'t give is named, never guessed', async ()
   expect(saveButton(4)).toBeEnabled()
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
-  const fetcher = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
-  const plan = (body: unknown) => rollbackPlan(address, 4, ['spec.room'], 6, [], [], 'Roll back', fetcher(body))
+  // A Convex reply: [0, value] answers with the value, [1, reason] refuses with the reason.
+  const fetcher = ([tag, value]: [number, unknown]) => async () => new Response(JSON.stringify(tag === 0 ? { status: 'success', value }
+    : { status: 'error', errorMessage: String(value), errorData: value }), { status: tag === 0 ? 200 : 560 })
+  const plan = (body: [number, unknown]) => rollbackPlan(address, 4, ['spec.room'], 6, [], [], 'Roll back', fetcher(body))
   await expect(plan([0, '{"revision":5,"listed":[],"chosen":[],"report":{"refusals":[]}}'])).rejects.toThrow('is not a plan for revision 4')
   await expect(plan([0, '{"revision":4,"listed":[{"id":"a","now":true,"then":"unknown"}],"chosen":[],"report":{"refusals":[]}}']))
     .rejects.toThrow("names a capsule it doesn't describe")

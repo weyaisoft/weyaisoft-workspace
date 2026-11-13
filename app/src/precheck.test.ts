@@ -31,17 +31,18 @@ beforeAll(async () => {
 })
 
 const address: StoreAddress = { store: 'http://127.0.0.1:3000', db: 'capsuleer-dev', profile: 'owner' }
-const clientWorld = (revision: number) => [0, JSON.stringify({ world_revision: revision, documents: world, person_state: [], lasting: [] })]
+const clientWorld = (revision: number) => JSON.stringify({ world_revision: revision, documents: world, person_state: [], lasting: [] })
 // A store that answers client_world and accepts every change set, or one that is stopped.
 function store(running: boolean) {
   const sent: string[] = []
-  const fetcher = async (url: string, init: RequestInit) => {
-    const name = url.slice(url.lastIndexOf('/') + 1)
+  // Convex's HTTP API: {path: "store:<name>", args} in, {status, value} out.
+  const fetcher = async (_url: string, init: RequestInit) => {
+    const name = String(JSON.parse(String(init.body)).path).replace(/^store:/, '')
     sent.push(name)
     if (!running) throw TypeError('Failed to fetch')
-    return new Response(name === 'client_world' ? JSON.stringify(clientWorld(0)) : '', { status: 200 })
+    return new Response(JSON.stringify({ status: 'success', value: name === 'client_world' ? clientWorld(0) : null }), { status: 200 })
   }
-  return { sent, fetcher, read: (name: string, args: unknown[]) => callStore(address, name, args, fetcher) }
+  return { sent, fetcher, read: (name: string, args: Record<string, unknown>) => callStore(address, name, args, fetcher) }
 }
 const width = (value: unknown, base = 0): [StoreAddress, number, { capsule: string; setting: string; value: unknown; replaces_revision: number | null }[], string] =>
   [address, base, [{ capsule: 'rooms.main', setting: 'layout.width', value, replaces_revision: 1 }], 'Resize.']

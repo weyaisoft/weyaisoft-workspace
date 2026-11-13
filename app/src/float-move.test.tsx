@@ -23,12 +23,7 @@ import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 import { machineStub } from './fixtures/machines'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 // The pop-out machine is covered by its own tests; these capsules float by placement.target.
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
@@ -313,7 +308,7 @@ test('Done 4: without a store address, moving works for the session and calls no
   press(grip(section(container, CAS_FLOAT), cas as unknown as AppImage), 'ArrowRight')
   await settle(900)
   expect(position(section(container, CAS_FLOAT))).toEqual({ left: 190, top: 260 })
-  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/v1/database/'))).toBe(false)
+  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
   expect(alerts(section(container, CAS_FLOAT))).toEqual([])
 })
 

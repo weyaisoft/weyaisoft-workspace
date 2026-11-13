@@ -76,9 +76,11 @@ only when their geometry has visible fill or stroke paint.
 <!-- trace: REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
 
 From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`.
-It starts the local Fork store and Vite on 127.0.0.1, hidden, then prints the address to open. Both keep
-running after the command returns. Run the same command again to reuse them and keep the database's saved
-values. Each start compares the stored CAS declarations and text with `packages/cas/frame/` and applies
+It starts the local store, a self-hosted Convex backend, and Vite on 127.0.0.1, hidden, then prints the address to
+open. Both keep running after the command returns. Run the same command again to reuse them and keep the store's saved
+values. The first start fetches the pinned backend (`scripts/dev_store.py` names its release and sha256) into
+`temp/convex-backend/`, deploys the store's functions (`app/convex/`) and loads CAS; every start deploys them again,
+which keeps every row. Each start compares the stored CAS declarations and text with `packages/cas/frame/` and applies
 differences in one checked change set, keeping saved settings and every profile's person state. It reports
 capsule and text counts; an unchanged package causes no writes. A refused refresh prints the store's reason
 and opens CAS against the existing world. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
@@ -90,12 +92,12 @@ Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`. Eac
 loads (`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`, which does nothing
 when it is current), so the app never runs a runtime older than the store's image. The launcher reports missing
 dependencies or a failed runtime build without starting either server.
-The Fork executables must be installed as described in `fork/capsule-store/README.md`.
+The store's module is built from `crates/capsule-store` by the same start.
 
-`/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
-procedure and the stored values from `setting_values` with the profile as the person, on the Fork host's
-`POST <url>/v1/database/<db>/call/<name>` route (as `fork/capsule-store/run-fork.py` calls it). For example,
-`/?store=http://127.0.0.1:3299&db=capsuleer-s4-check&profile=person.one`. The store must be loopback over http or https
+`/?store=<url>&db=<store name>&profile=<local profile id>` loads the image from the capsule store's `app_image`
+query and the stored values from `setting_values` with the profile as the person, through Convex's HTTP API
+(`POST <url>/api/query` or `/api/mutation` with the function's name and its named arguments). For example,
+`/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=person.one`. The store must be loopback over http or https
 (127.0.0.1, ::1 or localhost); anything else, or a store without its `db` and `profile`, is refused with an error and
 no request. No redirect is followed, so a store can't send the app's requests anywhere else. The store returns every
 non-personal value and only that profile's own personal values; it never sends another profile's, and the app refuses
@@ -108,24 +110,27 @@ when the capsule isn't drawn. The runtime opens the image as the store emitted i
 A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
 frame; the static image is never drawn instead. The profile's person state is read there too, and its folds are
 saved there (Fold, below); a malformed `person_state` reply, or a row for another profile, is refused the same way.
-HTTP replies use the Fork host's positional SATS-JSON: options are `[0, value]` or `[1, []]`, and rows are arrays
-in the Rust structs' field order. The client decodes AppImage, SettingValue, PersonState and WorldRevision (the
-`read_world_revision` reply a saved fold is read back at) separately, checks their
-fields and JSON payloads, and refuses named-object replies. The fake host uses the same wire encoding.
-The store client is `src/store.ts`; tests use a fake Fork host
-(`src/fixtures/store.ts`), and live runs against a Fork host follow skill `capsuleer-build` step 5. Without `store`, the app reads its static
-image as above.
+Replies are Convex's: a value is the Rust struct as named JSON fields, with null for an absent one, and a function
+the store refused answers HTTP 560 with the store's reason as the error's data (a compiler report's JSON for a
+refused change set). The client decodes AppImage, SettingValue, PersonState and WorldRevision (the
+`read_world_revision` reply a saved fold is read back at) separately, checks their fields and JSON payloads, and
+refuses positional rows. The fake store answers the same way.
+The store client is `src/store.ts`; tests use a fake store (`src/fixtures/store.ts`). Without `store`, the app reads its
+static image as above.
 
 For store-only development, `scripts/dev_store.py` remains available with its own data directory
-(`temp/dev-store/` by default); start `npm run dev` separately for that workflow. To reset the launcher's
-database, stop CAS, then use `scripts/dev_store.py --data-dir temp/cas --reset` with the validation venv's
-Python. `fork/capsule-store/README.md` describes the store-only options.
+(`temp/dev-store/` by default), and `--stop` stops its backend. Open the app on that store with
+`scripts/cas.py --data-dir temp/dev-store`: the store refuses every call but its revision notice without its access key,
+which the app gets only from `scripts/cas.py` (as `VITE_CAS_STORE_KEY`), so an app started with `npm run dev` can't
+use it. Convex answers any web page that calls it, and the key keeps other pages out. To
+reset the launcher's store, stop CAS, then use `scripts/dev_store.py --data-dir temp/cas --reset` with the validation
+venv's Python. `crates/capsule-store/README.md` describes the store-only options.
 
 Started against a store, the app also updates live, without a reload (`src/live-store.ts`, ticket 1741). It connects
-to the same loopback store over the SpacetimeDB client's WebSocket and subscribes to `world_revision` only: the store's
-one public table, a single row of `world_revision` and `image_revision` that holds nothing private. No other table is
-subscribed to or read; personal data still comes only through `setting_values` and `person_state`, which filter by
-profile. When `image_revision` rises, the app reads the image, the stored values and the person state again; when
+to the same loopback store over the Convex client's WebSocket (`src/store-watch.ts`) and subscribes to one query,
+`read_world_revision`: a single row of `world_revision` and `image_revision` that holds nothing private, which Convex
+sends again whenever it changes. No other query is subscribed to; personal data still comes only through
+`setting_values` and `person_state`, which filter by profile. When `image_revision` rises, the app reads the image, the stored values and the person state again; when
 only `world_revision` rises, the stored values and the person state. A revision that hasn't risen does nothing, and
 rises in quick succession, or during a read, end in one read of the newest. The open page, open menus and Help, keyboard
 focus and folds still being saved stay as they were where the capsule still exists; a capsule the new image doesn't
@@ -134,9 +139,8 @@ shows no page when none remain. A read that fails keeps the last good screen wit
 the next rise retries. A lost connection shows a small status note and reconnects with a backoff (one second, doubling
 to at most 30 seconds); after reconnecting the app reads again if the revision moved meanwhile. The bar and pop-out
 machines start again from their initial states when a new image arrives. Without `store`, nothing connects and the
-static image doesn't change. The client bindings in `src/module_bindings` are generated from the store module; never
-edit them. Regenerate them after a store change with
-`spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>`.
+static image doesn't change. The app calls the store's functions by name, so there are no generated bindings; the
+functions' arguments are in `app/convex/store.ts`.
 
 `useKeepFocus` returns keyboard focus to the same capsule or part after its focused element is removed and drawn
 again, including a child redraw committed after the live view changed. It watches DOM replacements while focus
@@ -859,8 +863,8 @@ involved, so the runner's metrics are used on Linux, in a seat's container and o
 Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
-React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
-build 94), so the Fork's TypeScript SDK can be added later without a React upgrade.
+The store's Convex functions have their own tests (`convex/store.test.ts`, run with `--project convex`): they run the
+real store module in convex-test's backend on the CAS world.
 
 ## A real browser for checks
 

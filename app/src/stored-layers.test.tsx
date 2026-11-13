@@ -193,5 +193,5 @@ test('without a store parameter the app reads its static image and never calls a
   const { container } = render(<App />)
   await waitFor(() => expect(section(container, NAV)?.style.width).toBe('224px'))
   expect(fetcher.mock.calls[0][0]).toBe('/saved-image.json')
-  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/v1/database/'))).toBe(false)
+  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
 })
