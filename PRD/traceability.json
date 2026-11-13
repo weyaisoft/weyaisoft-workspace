@@ -8361,13 +8361,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "REQ-0115",
@@ -8386,13 +8386,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "REQ-0120",
@@ -8401,18 +8401,18 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "ARC-0069",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
         },
         {
           "id": "IMP-0080",
@@ -8420,7 +8420,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "2034be471fc7a815f7e595505479f2cd8c1d0a00c6f6bcbf5f48611e565351df"
+      "reviewed_sha256": "f678b7212806a9bd0f4d98e48eda4c96373a985c3cdad316f10757302f589646"
     },
     {
       "path": "docs/spikes/convex.md",

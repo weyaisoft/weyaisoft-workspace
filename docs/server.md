@@ -243,7 +243,7 @@ To rotate a secret:
 | Event | When | `data` |
 | --- | --- | --- |
 | `user.created` | a user is created | `{ "user": <user> }` |
-| `user.updated` | any change to a user's row or accounts except creation and deletion: name and metadata changes, ban, unban, link and unlink | `{ "user": <user> }` |
+| `user.updated` | any change to a user's row or accounts except creation and deletion: name and metadata changes, ban, unban, revoke-all, link and unlink | `{ "user": <user> }` |
 | `user.deleted` | a user is deleted | `{ "id": "<user id>" }` |
 
 A change and its deliveries commit together or not at all. A change made with `evo-auth-server users` writes its deliveries as well; the running server sends them. The body is JSON, sent as it was stored on every attempt, with the time of the change in milliseconds:
@@ -285,9 +285,10 @@ Delivery is at least once, so the same delivery can arrive twice, for example wh
 - After a failed attempt the next is due 5 seconds, 30 seconds, 2 minutes, 10 minutes, 30 minutes, 1 hour, 3 hours and 6 hours later in turn, then every 6 hours.
 - A failed attempt 72 hours or more after the first attempt gives the delivery up: it is marked failed and kept. This is checked at an attempt, not on a timer, so with the 6-hour interval it happens at the first failure at or after the 72nd hour.
 - Deliveries go out one at a time, earliest due first, across all endpoints. A slow endpoint, up to 10 seconds per attempt, delays the ones behind it.
+- Deliveries for an endpoint that is no longer listed stay in the file and are not sent.
 - Only the running server sends. A command never does, and a server whose lease is lost stops sending.
 
-`evo-auth-server webhooks failed` lists the deliveries that gave up. `evo-auth-server webhooks redeliver <id>` makes one due again, with the same id, for the running server to send. Fix the receiver first.
+`evo-auth-server webhooks failed` lists the deliveries that gave up: id, endpoint, event type, when first tried (UTC) and attempts. `evo-auth-server webhooks redeliver <id>` makes one due again, with the same id, for the running server to send; an unknown id, or a delivery that is not failed, is refused. Fix the receiver first. Neither command needs a webhook secret: only the running server signs.
 
 ### A receiver
 
@@ -387,7 +388,7 @@ Move the old file and its `-wal` and `-shm` files aside together, so that a left
 
 On a service, three things are set by you: the user and directory (section 7), the Node binary, and the environment file (section 2). Install Node 26 where the service can read it, for example under `/opt/node-26`, from the Linux build on nodejs.org, and check it with `/opt/node-26/bin/node --version` as in section 1. The unit names Node by its full path and runs `bin.js` with it. Running the command by its own name would use the `node` on the path, which is often an older one.
 
-None of the files and commands below has been run by the project's test suite. Install them, then use the checks at the end of this section.
+The unit files, the timer, the backup script, the Caddy and nginx examples and the systemd and shell commands on this page have not been run anywhere: the project's tests cover the server and its commands, not a machine set up this way. Install them, then use the checks at the end of this section.
 
 `/etc/systemd/system/evo-auth.service`:
 
@@ -415,7 +416,7 @@ WantedBy=multi-user.target
 
 `ProtectSystem=strict` makes the whole file system read-only for the service except what `ReadWritePaths` lists, so the database directory is the only place it can write. `Restart=on-failure` restarts it after a crash. A crashed server leaves its lease for up to 30 seconds, and a server that starts before it lapses refuses and exits, so `RestartSec=10` lets systemd try again until it does. A normal stop releases the lease and the next start is at once.
 
-`systemctl stop` sends SIGTERM. The server stops accepting connections, lets the requests in flight finish, stops the background work, releases the lease and exits with code 0, which `Restart=on-failure` does not restart.
+`systemctl stop` sends SIGTERM (SIGINT is handled the same way). The server stops accepting connections, lets the requests in flight finish, stops the background work, releases the lease and exits with code 0, which `Restart=on-failure` does not restart.
 
 ### The backup timer
 
@@ -480,20 +481,24 @@ ls -l /var/lib/evo-auth
 
 The directory shows `drwx------` and the file `-rw-------`, both owned by `evo-auth`.
 
-Run every `evo-auth-server` command as the service user, so that the file and the log beside it keep their owner. A command that opens the file as root can leave a root-owned log the service cannot write:
+`start` prints one line when it is up: `evo-auth-server is listening on http://127.0.0.1:3000, database /var/lib/evo-auth/auth.db.` It goes to the journal with the rest.
+
+Run the `evo-auth-server` commands as the user `evo-auth`, so that the file and the log beside it keep their owner. A command that opens the file as root can leave a root-owned log the service cannot write. `backup`, `migrate`, `users` and `webhooks` need no secret and no environment, so a plain shell is enough:
 
 ```
 cd /opt/evo-auth
 sudo -u evo-auth /opt/node-26/bin/node node_modules/@evo-auth/server/dist/cli/bin.js webhooks failed
 ```
 
-`check` also needs the service's variables. Run it as the service user with the environment file, through systemd:
+Only `start` and `check` read the secrets. Run `check` with the service's environment, as the same user, through systemd. It changes nothing and exits `1` when something is missing or wrong:
 
 ```
 sudo systemd-run --quiet --wait --pipe --collect -p User=evo-auth -p WorkingDirectory=/opt/evo-auth \
   -p EnvironmentFile=/etc/evo-auth/evo-auth.env \
   /opt/node-26/bin/node /opt/evo-auth/node_modules/@evo-auth/server/dist/cli/bin.js check
 ```
+
+Its report lists the options file, the database file with its schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL, and each secret by variable name as present, never by value. Each problem is a line starting `PROBLEM:`, and the last line says `Everything the server needs is in place.` or how many problems it found.
 
 ## 11. Logs
 
@@ -518,30 +523,24 @@ A failing job is not given up. It runs again after 1 second, 5 seconds, 30 secon
 
 - **A failed `listen()` needs a new server object.** When binding fails, for example the port is taken, the object refuses a second `listen()`, and it still holds the lease and the storage. Call `close()` on it, then make a new storage and a new `createServer` call before trying again.
 - **A second server on the same file refuses to start until the first one's lease lapses.** The lease is renewed every 10 seconds and lasts 30. After a clean stop it is released at once; after a crash it lapses on its own.
+- **`backup`, `users` and `webhooks` open the file as the server does.** An older file is migrated first, with its copy beside it as in section 8, and a newer file is refused. Only `start` creates a missing file; the other commands refuse a path with no file. `check` only reads: it never migrates, and reports an older file as a problem.
 - **There is no container image.** Run it as a service as in section 10.
 - **There is no TLS in the server.** Caddy or nginx ends it (section 4).
 - **A clean-up that was waiting finishes after a restart.** Jobs are stored in the database in the same transaction as the change that scheduled them, so a deletion whose clean-up had not run is finished once the server starts again.
 
 ## The commands
 
-`evo-auth-server <command> [--options <file>]`, run as in section 10. Exit codes: `0` done, `1` refused or failed, `2` unknown command or option. No command prints a secret.
+Every command, its options, a user id that starts with a hyphen and the exit codes (`0` done, `1` refused or failed, `2` unknown command or option) are on [the command line page](command-line.md#evo-auth-server). Run them as in section 10. In short:
 
-| Command | What it does |
-| --- | --- |
-| `start` | Runs the server: takes the runner lease, runs the background work and listens. On SIGTERM it finishes the requests in flight, releases the lease and exits 0. |
-| `migrate` | Brings the file to the schema version this release reads (section 8). |
-| `backup <dest>` | Writes a consistent copy to a file that does not exist yet. Safe while the server runs (section 9). |
-| `check` | Reports the file's schema version, the runner lease, each webhook URL and whether each secret it needs is present, by name and never by value. Exits 1 if anything is missing. |
-| `users ban <id>`, `users unban <id>`, `users delete <id>` | Ban, unban or delete the user, as `createAuthApi` does on Convex. |
-| `webhooks failed` | Lists the webhook deliveries that gave up. |
-| `webhooks redeliver <id>` | Makes a failed delivery due again, with the same id. |
-
-The commands that write to the database (`users`, `webhooks redeliver`) create their delivery rows but never deliver them: the running server sends them. No command except `start` runs jobs or takes the lease, so the clean-up of a deleted user waits for a running server.
+- `start`, `migrate` and `backup <dest>` are sections 4, 8 and 9. `check` is section 10.
+- `users ban|unban|delete <id>` work while the server runs and while it is stopped, and need no secret. A ban writes its `user.updated` delivery rows, and the app's `hooks` run.
+- `webhooks failed` and `webhooks redeliver <id>` are section 6.
+- The commands that write (`users`, `webhooks redeliver`) create their delivery rows and never send them: the running server does. Only `start` takes the lease or runs jobs, so the clean-up of a deleted user waits for a running server.
 
 ## See also
 
 - [Security model](security-model.md#the-standalone-server): the client address rules, webhook signing and the file's permissions.
-- [The command line](command-line.md): `evo-auth init`, `keys` and `check`.
+- [The command line](command-line.md): `evo-auth init --server`, `keys` and `check`, and the `evo-auth-server` commands.
 - [The proxy and the client address](proxy-and-client-address.md)
 - [Handler mounts](handler-mounts.md): the Node adapter the snippet in section 5 leaves out.
 - [Server API and hooks](server-api.md)
