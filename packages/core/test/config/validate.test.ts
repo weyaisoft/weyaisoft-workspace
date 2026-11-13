@@ -439,6 +439,7 @@ describe("TST-0057 configuration validator", () => {
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
       hub: { enabled: false, allowedClients: [] },
+      passkeys: { enabled: false, rpId: "app.example.com" },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

@@ -1,8 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0116 TST-0113
-// TST-0113: schema versions, migrations, the refusal of a newer file, and backup. The migrations run from a test list,
-// since every table so far belongs to version 1: the older file is a version 1 file without users.bannedAt and its
-// index, as a release before that field was indexed would have written it, and the list's last step adds them back
-// with indexedFieldStep.
+// TST-0113: schema versions, migrations, the refusal of a newer file, and backup. The machinery's cases run from a test
+// list: the older file is a current file without users.bannedAt and its index, labelled with an older version, and the
+// list's last step adds them back with indexedFieldStep. TST-0125: a real version 1 file, made from the version 1
+// statements kept in schema-v1.ts, is migrated to version 2 by this release's own list.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -13,6 +13,7 @@ import { openSqliteStorage, type OpenInternals, type SqliteAdapter } from "../..
 import { SqliteFailure, openConnection, type Connection } from "../../src/storage/driver.js";
 import { migrate } from "../../src/storage/migrate.js";
 import { SchemaVersionRefusal, indexedFieldStep, timestamp, type SchemaPlan } from "../../src/storage/migrations.js";
+import { SCHEMA_V1_STATEMENTS } from "./schema-v1.js";
 import { closeAfter, context, freshPath, secondConnection } from "./support.js";
 
 const AT = Date.UTC(2026, 10, 13, 10, 45, 12, 345);
@@ -275,17 +276,112 @@ describe("an older file", () => {
   });
 });
 
+describe("TST-0125: a version 1 file holding users and sessions", () => {
+  const session = {
+    sessionId: "v1-session-id",
+    userId: "v1-user",
+    createdAt: 1,
+    lastActiveAt: 1,
+    expiresAt: 2,
+    purgeAt: 3,
+    eventsUntil: 1,
+    userAgent: "Version One Browser",
+    currentGeneration: 0,
+    currentNonceHashes: ["v1-hash"],
+  };
+
+  /** A version 1 file as a release before passkeys wrote it: its own statements, a user and a session, user_version 1. */
+  function versionOneFile(path: string): void {
+    withConnection(path, (c) => {
+      for (const statement of SCHEMA_V1_STATEMENTS) c.exec(statement);
+      c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, ["v1-user", 1, JSON.stringify(user("Version One")), null]);
+      c.run(`INSERT INTO "sessions" ("_id", "_creationTime", "doc", "sessionId", "userId", "purgeAt") VALUES (?, ?, ?, ?, ?, ?)`, [
+        "v1-session",
+        1,
+        JSON.stringify(session),
+        session.sessionId,
+        session.userId,
+        session.purgeAt,
+      ]);
+      c.exec("PRAGMA user_version = 1");
+    });
+  }
+
+  it("is backed up, then migrated to version 2 by this release's list, its rows intact and the passkeys table present", async () => {
+    const path = freshPath();
+    versionOneFile(path);
+    expect(schemaOf(path).some((line) => line.includes("passkeys"))).toBe(false);
+    const copy = `${path}.pre-v1-${STAMP}.bak`;
+    const adapter = open(path, {});
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 1, to: 2, backup: copy });
+    expect(versionOf(path)).toBe(2);
+
+    const [stored, sessions] = await adapter.transact(context(), async (tx) => [
+      await tx.get("users", "v1-user"),
+      await tx.query("sessions", "by_sessionId", { eq: [session.sessionId] }),
+    ]);
+    expect(stored).toMatchObject({ _id: "v1-user", displayName: "Version One" });
+    expect(sessions.map((row) => [row._id, row.userId, row.userAgent])).toEqual([["v1-session", "v1-user", "Version One Browser"]]);
+
+    // The new table takes rows, keeps its unique index and answers through both of its indexes.
+    const passkey = {
+      userId: "v1-user",
+      credentialId: "v1-credential",
+      credentialIdHash: "h".repeat(43),
+      publicKey: "pQECAyYgASFYIA",
+      algorithm: -7,
+      signCount: 0,
+      transports: ["internal"],
+      backupEligible: true,
+      backedUp: true,
+      name: "Passkey on Windows",
+      createdAt: 4,
+    };
+    const id = await adapter.transact(context(), (tx) => tx.insert("passkeys", passkey));
+    await expect(adapter.transact(context(), (tx) => tx.insert("passkeys", { ...passkey, userId: "other" }))).rejects.toThrow();
+    const [byUser, byHash] = await adapter.transact(context(), async (tx) => [
+      (await tx.query("passkeys", "by_userId", { eq: ["v1-user"] })).map((row) => row._id),
+      (await tx.query("passkeys", "by_credentialIdHash", { eq: ["h".repeat(43)] })).map((row) => row._id),
+    ]);
+    expect([byUser, byHash]).toEqual([[id], [id]]);
+    await adapter.close();
+
+    // The copy is the file as it was: version 1, its rows, no passkeys table.
+    withConnection(copy, (c) => {
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(1);
+      expect(c.all(`SELECT "_id" FROM "users"`, []).map((row) => row["_id"])).toEqual(["v1-user"]);
+      expect(c.all(`SELECT "_id" FROM "sessions"`, []).map((row) => row["_id"])).toEqual(["v1-session"]);
+      expect(c.get(`SELECT count(*) AS "n" FROM "sqlite_schema" WHERE "tbl_name" = 'passkeys'`, [])?.["n"]).toBe(0);
+    });
+    expect(copiesOf(path)).toEqual([basename(copy)]);
+
+    // Opened again it is current, and its schema is a new file's.
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: 2 });
+    const created = freshPath();
+    expect(open(created, {}).opened).toEqual({ kind: "fresh" });
+    expect(schemaOf(path)).toEqual(schemaOf(created));
+    expect(schemaOf(path).filter((line) => line.split(" ")[2] === "passkeys").map((line) => line.split(" ").slice(0, 2).join(" "))).toEqual([
+      "table passkeys",
+      "index passkeys_by_creationTime",
+      "index passkeys_by_credentialIdHash",
+      "index passkeys_by_credentialIdHash_unique",
+      "index passkeys_by_userId",
+      "index sqlite_autoindex_passkeys_1",
+    ]);
+  });
+});
+
 describe("a newer file", () => {
   it("is refused naming both versions, and not a byte of it changes", async () => {
     for (const [version, plan] of [
-      [2, undefined],
+      [3, undefined],
       [4, testPlan([])],
     ] as const) {
       const path = freshPath();
       await olderFile(path, version);
       const before = hashOf(path);
       expect(() => open(path, plan === undefined ? {} : { plan })).toThrow(
-        `the database file is at schema version ${version}; this version of @evo-auth/server reads version ${plan === undefined ? 1 : 3}`,
+        `the database file is at schema version ${version}; this version of @evo-auth/server reads version ${plan === undefined ? 2 : 3}`,
       );
       expect(hashOf(path)).toBe(before);
       expect(journalOf(path)).toBe("delete");
@@ -300,7 +396,7 @@ describe("migrate", () => {
     await olderFile(path, 1);
     expect(await migrate({ path, clock }, { plan: testPlan([]) })).toEqual({ outcome: "migrated", from: 1, to: 3, backup: `${basename(path)}.pre-v1-${STAMP}.bak` });
     expect(await migrate({ path, clock }, { plan: testPlan([]) })).toEqual({ outcome: "current", version: 3 });
-    expect(await migrate({ path, clock })).toEqual({ outcome: "refused", reason: "the database file is at schema version 3; this version of @evo-auth/server reads version 1" });
+    expect(await migrate({ path, clock })).toEqual({ outcome: "refused", reason: "the database file is at schema version 3; this version of @evo-auth/server reads version 2" });
     const missing = freshPath();
     expect(await migrate({ path: missing })).toEqual({ outcome: "refused", reason: "there is no database file at that path" });
     expect(existsSync(missing)).toBe(false);
@@ -327,13 +423,13 @@ describe("backup", () => {
 
     withConnection(dest, (c) => {
       expect(c.get("PRAGMA journal_mode", [])?.["journal_mode"]).toBe("delete");
-      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(1);
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(2);
       expect(c.all(`SELECT "_id" FROM "users"`, []).map((row) => row["_id"])).toEqual([committed]);
     });
     if (process.platform !== "win32") expect(statSync(dest).mode & 0o777).toBe(0o600);
 
     const restored = open(dest, {});
-    expect(restored.opened).toEqual({ kind: "current", version: 1 });
+    expect(restored.opened).toEqual({ kind: "current", version: 2 });
     expect(restored.pragmas().journalMode).toBe("wal");
     expect((await restored.transact(context(), (tx) => tx.get("users", committed)))?.displayName).toBe("Committed");
   });

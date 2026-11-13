@@ -116,11 +116,13 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the twelve event types and the nine revoke reasons the records name", () => {
+  it("has the fourteen event types and the nine revoke reasons the records name", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
         "account_linked",
         "account_unlinked",
+        "passkey_added",
+        "passkey_removed",
         "redirect_fallback",
         "refresh_grace_reuse",
         "refresh_reuse",

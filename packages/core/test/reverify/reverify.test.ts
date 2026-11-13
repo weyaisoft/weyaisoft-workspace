@@ -329,15 +329,17 @@ describe("lastVerifiedAt: only reverify sets it", () => {
   // a time; link.ts reads it (a link must still be inside the reverification window) and clears it after a completed
   // link, so one reverification covers one link. The behaviour behind this is proved by test/oauth/linking.test.ts ("a
   // completed link clears lastVerifiedAt, so a second link without a fresh reverification is refused") and by the
-  // storage contract case "linkAccount links an account ... and clears lastVerifiedAt" on both adapters.
-  it("is named in the code of reverify's and link's flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
+  // storage contract case "linkAccount links an account ... and clears lastVerifiedAt" on both adapters. passkey.ts reads it
+  // the same way: adding a passkey must be inside the window and clears it, and the user's own removal must be inside
+  // it (ARC-0077); reverifyWithPasskey, which stamps it, is in reverify.ts.
+  it("is named in the code of reverify's, link's and passkey's flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
     const folder = new URL("../../src/storage/flows/", import.meta.url);
     const code = (file: string): string =>
       readFileSync(new URL(file, folder), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
     const files = readdirSync(folder).filter((file) => file.endsWith(".ts"));
-    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["link.ts", "reverify.ts"]);
+    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["link.ts", "passkey.ts", "reverify.ts"]);
     // A write of a value: a property `lastVerifiedAt: <anything but undefined>`, the shorthand `{ lastVerifiedAt }`, or an
     // assignment to `.lastVerifiedAt`. Clearing it (`lastVerifiedAt: undefined`) and reading it are not writes of a value.
     const setsValue = /\blastVerifiedAt\s*:(?!\s*undefined\b)|[{,]\s*lastVerifiedAt\s*[,}]|\.lastVerifiedAt\s*=(?!=)/;

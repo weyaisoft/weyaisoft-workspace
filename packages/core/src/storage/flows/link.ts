@@ -4,8 +4,8 @@
 // the link callback's change: it attaches a provider account to the user of the session sealed in the attempt, only
 // while that session is live, its user neither banned nor deleted, and its last reverification still recent; it never
 // creates, replaces, rotates or revokes a session, and it clears lastVerifiedAt, so one reverification covers one link.
-// unlinkAccount removes one of a user's accounts while another remains and recomputes users.email from the primary
-// account, the earliest linked one that remains (ARC-0044). An account is found by (provider, providerUserId) only:
+// unlinkAccount removes one of a user's accounts while another account or a passkey remains (ARC-0077) and recomputes
+// users.email from the primary account, the earliest linked one that remains, removing it when none does (ARC-0044). An account is found by (provider, providerUserId) only:
 // nothing here reads an email, a login or a lowercase form to decide anything (REQ-0095). Each change records its
 // event, account_linked or account_unlinked, in the same operation, with the user, the provider and providerUserId and
 // no session id; a link that changes nothing records nothing. Every time is tx.now(). Nothing logs, and no error
@@ -15,6 +15,7 @@ import type { LinkAccountOutcome, ProviderAccount, SignInProfile, UnlinkAccountO
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
+import { leavesAWayIn } from "./ways-in.js";
 import { accountDisplay } from "./signin.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 
@@ -134,7 +135,8 @@ export async function linkAccount(tx: Transaction, sessionId: string, profile: S
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The user by id: missing or marked deleted is `not_found`.
  * 3. The account by (provider, providerUserId): missing, or another user's, is `not_found`, the same answer.
- * 4. The user's last account is `last_account`, with nothing written.
+ * 4. The user's last way to sign in, no other account and no passkey (ARC-0077), is `last_account`, with nothing
+ *    written.
  * 5. The row is deleted; users.email becomes the email of the earliest-linked account that remains, or is removed when
  *    that account has none; account_unlinked is recorded with the user, the provider and providerUserId.
  */
@@ -146,8 +148,7 @@ export async function unlinkAccount(tx: Transaction, userId: string, account: Pr
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   const [row] = await tx.query("accounts", "by_provider_providerUserId", { eq: [target.provider, target.providerUserId], limit: 1 });
   if (row === undefined || row.userId !== user._id) return { outcome: "not_found" };
-  const held = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 2 });
-  if (held.length < 2) return { outcome: "last_account" };
+  if (!(await leavesAWayIn(tx, user._id, { table: "accounts", id: row._id }))) return { outcome: "last_account" };
 
   await tx.delete("accounts", row._id);
   // users.email follows the primary account: the earliest-linked account that remains (ARC-0044).

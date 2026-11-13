@@ -29,7 +29,11 @@ vi.mock("../../src/storage/flows/session.js", async () => {
 // The four other flow files are mocked as well, so no assertion below depends on what a later task has built there.
 vi.mock("../../src/storage/flows/reverify.js", async () => {
   const { notBuilt } = await import("../../src/storage/flows/not-built.js");
-  return { reverify: async () => ({ outcome: "refused" }), reverifyStart: notBuilt("reverifyStart") };
+  return {
+    reverify: async () => ({ outcome: "refused" }),
+    reverifyStart: notBuilt("reverifyStart"),
+    reverifyWithPasskey: async () => ({ outcome: "refused" }),
+  };
 });
 vi.mock("../../src/storage/flows/revoke.js", () => ({
   revokeSession: async () => ({ outcome: "not_found" }),

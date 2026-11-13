@@ -18,6 +18,9 @@ import {
   candidate,
   metadata,
   operationContext,
+  passkeyAssertion,
+  passkeyRegistration,
+  passkeyRemover,
   providerAccount,
   redirectFallbackEvent,
   replacedSession,
@@ -150,4 +153,50 @@ export const issueAuthCode = mutation({
 export const redeemAuthCode = mutation({
   args: { ...operationContext, codeHash: v.string() },
   handler: (ctx, { settings, hooks, codeHash }) => flows.redeemAuthCode(mutationTransaction(ctx, settings, hooks), codeHash),
+});
+
+// Passkeys (ARC-0077). The HTTP action verifies the browser's response against the key getPasskeyByCredentialHash read,
+// then passes only the verified facts; each flow reads its rows again before it writes. A removal by an admin carries
+// the admin's id as actorUserId, which only the admin route sends.
+export const addPasskey = mutation({
+  args: { ...operationContext, sessionId: v.string(), registration: passkeyRegistration, maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, registration, maxAgeSeconds }) =>
+    flows.addPasskey(mutationTransaction(ctx, settings, hooks), sessionId, registration, maxAgeSeconds),
+});
+
+export const passkeySignIn = mutation({
+  args: {
+    ...operationContext,
+    assertion: passkeyAssertion,
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, assertion, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.passkeySignIn(
+      mutationTransaction(ctx, settings, hooks),
+      assertion,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const renamePasskey = mutation({
+  args: { ...operationContext, userId: v.string(), passkeyId: v.string(), name: v.string() },
+  handler: (ctx, { settings, hooks, userId, passkeyId, name }) =>
+    flows.renamePasskey(mutationTransaction(ctx, settings, hooks), userId, passkeyId, name),
+});
+
+export const removePasskey = mutation({
+  args: { ...operationContext, remover: passkeyRemover, passkeyId: v.string() },
+  handler: (ctx, { settings, hooks, remover, passkeyId }) => flows.removePasskey(mutationTransaction(ctx, settings, hooks), remover, passkeyId),
+});
+
+export const reverifyWithPasskey = mutation({
+  args: { ...operationContext, sessionId: v.string(), assertion: passkeyAssertion },
+  handler: (ctx, { settings, hooks, sessionId, assertion }) =>
+    flows.reverifyWithPasskey(mutationTransaction(ctx, settings, hooks), sessionId, assertion),
 });

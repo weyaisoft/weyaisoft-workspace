@@ -40,6 +40,9 @@ import {
   type Transaction,
   type VerifiedCandidate,
 } from "../storage/index.js";
+// The passkey operations' input types are not names of the storage entry: an adapter needs only the record and
+// answer types (ARC-0076, ARC-0077).
+import type { PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
 
 /** The test functions the suite needs; vitest's describe and it fit. */
 export interface ContractTestApi {
@@ -191,7 +194,67 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   issueAuthCode: async (a) => a.issueAuthCode(newSessionId(), [], (await newCode()).grant),
   redeemAuthCode: async (a) => a.redeemAuthCode((await newCode()).grant.codeHash),
   sweepAuthCodes: (a) => a.sweepAuthCodes(),
+  listPasskeys: (a) => a.listPasskeys("users:0"),
+  getPasskeyByCredentialHash: (a) => a.getPasskeyByCredentialHash("h".repeat(43)),
+  addPasskey: async (a) => a.addPasskey(newSessionId(), await registrationFor(), 600),
+  passkeySignIn: async (a) => a.passkeySignIn(assertionOf(await registrationFor(), "users:0", 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
+  renamePasskey: (a) => a.renamePasskey("users:0", "passkeys:0", "Passkey"),
+  removePasskey: (a) => a.removePasskey({ userId: "users:0", actorUserId: "users:1" }, "passkeys:0"),
+  reverifyWithPasskey: async (a) => a.reverifyWithPasskey(newSessionId(), assertionOf(await registrationFor(), null, 0)),
 };
+
+/**
+ * A registration as the register route hands it over after verifying the browser's response: a credential id of 32
+ * random bytes in base64url, its SHA-256 in base64url, and random bytes standing in for the COSE key, which storage
+ * keeps as text and never parses.
+ */
+async function registrationFor(): Promise<PasskeyRegistration> {
+  const credentialId = base64urlEncode(randomBytes(32));
+  return {
+    credentialId,
+    credentialIdHash: base64urlEncode(await sha256(credentialId)),
+    publicKey: base64urlEncode(randomBytes(77)),
+    algorithm: -7,
+    signCount: 0,
+    transports: ["internal"],
+    backupEligible: false,
+    backedUp: false,
+    name: "Passkey on Windows",
+  };
+}
+
+/** An assertion for a registered credential, as a verify route hands it over: the hash, a counter, the flags and a handle. */
+function assertionOf(
+  registration: PasskeyRegistration,
+  userHandle: string | null,
+  signCount: number,
+  flags: { readonly backupEligible?: boolean; readonly backedUp?: boolean } = {},
+): PasskeyAssertion {
+  return {
+    credentialIdHash: registration.credentialIdHash,
+    signCount,
+    backupEligible: flags.backupEligible ?? registration.backupEligible,
+    backedUp: flags.backedUp ?? registration.backedUp,
+    userHandle,
+  };
+}
+
+/** A passkeys row with every field, for the cases that write rows directly. */
+function passkeyRow(userId: string, credentialIdHash: string, now: number) {
+  return {
+    userId,
+    credentialId: `id-${credentialIdHash.slice(0, 8)}`,
+    credentialIdHash,
+    publicKey: "pQECAyYgASFYIA",
+    algorithm: -257,
+    signCount: 7,
+    transports: ["internal", "hybrid"],
+    backupEligible: true,
+    backedUp: false,
+    name: "Contract Passkey",
+    createdAt: now,
+  };
+}
 
 /** A client the code cases bind codes to, and a redirect_uri on its origin with a path and a query. */
 const CODE_CLIENT = "https://app.example.com";
@@ -317,6 +380,7 @@ export function runStorageContract(
         cleanupJobs: await tx.insert("cleanupJobs", { key: "id-rule", jobId: "job" }),
         authEvents: await tx.insert("authEvents", { type: "redirect_fallback", at: now, expiresAt: now + 1 }),
         authCodes: await tx.insert("authCodes", codeRow("i".repeat(43), now + 1)),
+        passkeys: await tx.insert("passkeys", passkeyRow("users:1", "k".repeat(43), now)),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -919,6 +983,288 @@ export function runStorageContract(
         ],
         "the link events on the admin's page",
       );
+    });
+
+    // Passkeys (ARC-0076, ARC-0077, TST-0125): the table on every adapter, and the flows over it.
+    const PASSKEY_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "reverify", "checkSession", "addPasskey", "listPasskeys"];
+    const PASSKEY_WINDOW_SECONDS = 600;
+
+    /** Adds a passkey for a freshly reverified session's user and returns its registration and row id. */
+    async function addedPasskey(adapter: StorageContractAdapter, signed: SignedIn, given?: Partial<PasskeyRegistration>): Promise<{ registration: PasskeyRegistration; id: string }> {
+      const registration = { ...(await registrationFor()), ...given };
+      const outcome = await adapter.addPasskey(signed.sessionId, registration, PASSKEY_WINDOW_SECONDS);
+      check(outcome.outcome === "added", `addPasskey: expected added, got ${outcome.outcome}`);
+      return { registration, id: outcome.id };
+    }
+
+    always("keeps the unique index of a passkey's credential hash, and reads passkeys through both indexes", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const first = passkeyRow("users:1", "h".repeat(43), now);
+      await adapter.transact((tx) => tx.insert("passkeys", first));
+      await refused(adapter.transact((tx) => tx.insert("passkeys", { ...first, userId: "users:2", credentialId: "other" })), "a second passkey with the same credential hash");
+      same((await rows(adapter, "passkeys")).map((row) => row.userId), ["users:1"], "passkeys after the refused insert");
+      await adapter.transact(async (tx) => {
+        await tx.insert("passkeys", passkeyRow("users:1", "i".repeat(43), now));
+        await tx.insert("passkeys", passkeyRow("users:2", "j".repeat(43), now));
+      });
+      const [byHash, byUser, stored] = await adapter.transact(async (tx) => [
+        await tx.query("passkeys", "by_credentialIdHash", { eq: ["i".repeat(43)] }),
+        await tx.query("passkeys", "by_userId", { eq: ["users:1"] }),
+        await tx.query("passkeys", "by_credentialIdHash", { eq: ["h".repeat(43)] }),
+      ]);
+      same(byHash.map((row) => [row.userId, row.credentialIdHash]), [["users:1", "i".repeat(43)]], "the read by credential hash");
+      same(byUser.map((row) => row.credentialIdHash), ["h".repeat(43), "i".repeat(43)], "the read by user, in insertion order");
+      same(
+        sortedKeys(stored.map(({ _id: _rowId, _creationTime: _rowTime, ...fields }) => fields)),
+        sortedKeys([first]),
+        "every field of a passkey row as read back, transports and both flags included",
+      );
+    });
+
+    contractCase("addPasskey stores the credential for a freshly reverified session's user, records passkey_added with no session id, and clears lastVerifiedAt", [...PASSKEY_FLOWS, "getPasskeyByCredentialHash"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 3, transports: ["internal", "hybrid"], backupEligible: true, backedUp: true });
+      const [row] = await rows(adapter, "passkeys");
+      const events = (await rows(adapter, "authEvents")).filter((event) => event.type === "passkey_added");
+      same(events.map((event) => [event.userId, event.sessionId, event.actorUserId]), [[a.userId, undefined, undefined]], "the passkey_added events");
+      // The row and its event are written in one operation, so they carry the operation's one time.
+      const addedAt = events[0]?.at;
+      same(
+        [row?._id, row?.userId, row?.credentialId, row?.credentialIdHash, row?.publicKey, row?.algorithm, row?.signCount, row?.transports, row?.backupEligible, row?.backedUp, row?.name, row?.createdAt, row?.lastUsedAt],
+        [id, a.userId, registration.credentialId, registration.credentialIdHash, registration.publicKey, -7, 3, ["internal", "hybrid"], true, true, registration.name, addedAt, undefined],
+        "the stored passkey",
+      );
+      same(await lastVerifiedAt(adapter, a.sessionId), undefined, "lastVerifiedAt after the add");
+      same(
+        sortedKeys(await adapter.listPasskeys(a.userId)),
+        sortedKeys([{ id, credentialId: registration.credentialId, transports: ["internal", "hybrid"], name: registration.name, createdAt: addedAt, backupEligible: true, backedUp: true }]),
+        "the user's passkeys as listPasskeys gives them",
+      );
+      same(sortedKeys(await adapter.getPasskeyByCredentialHash(registration.credentialIdHash)), sortedKeys({ publicKey: registration.publicKey, algorithm: -7 }), "the stored key by credential hash");
+      same(await adapter.getPasskeyByCredentialHash((await registrationFor()).credentialIdHash), null, "the stored key of an unknown credential");
+      same(await adapter.listPasskeys("users:0"), null, "the passkeys of a missing user");
+    });
+
+    contractCase("addPasskey refuses, writing nothing, without a fresh reverification, after one add has used it, for a stale one, an ended session and a banned user", [...PASSKEY_FLOWS, "revokeSession", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const fresh = await signIn(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.addPasskey(fresh.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from a session never reverified");
+      same(await everything(adapter), snapshot, "the tables after that refusal");
+
+      const a = await verifiedUser(adapter);
+      await addedPasskey(adapter, a);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "a second add on the same reverification");
+      same(await everything(adapter), snapshot, "the tables after the second add");
+
+      const b = await verifiedUser(adapter);
+      adapter.clock.advance(PASSKEY_WINDOW_SECONDS * 1000 + 1);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(b.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add one millisecond after the window");
+      same(await everything(adapter), snapshot, "the tables after the stale add");
+
+      const c = await verifiedUser(adapter);
+      await adapter.revokeSession(c.sessionId, "self");
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(c.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from an ended session");
+      same(await everything(adapter), snapshot, "the tables after the ended session's add");
+
+      const d = await verifiedUser(adapter);
+      await adapter.banUser(d.userId);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(d.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from a banned user's session");
+      same(await everything(adapter), snapshot, "the tables after the banned user's add");
+    });
+
+    contractCase("addPasskey refuses a credential already stored, for another user or the same one, writing nothing", PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration } = await addedPasskey(adapter, a);
+      const b = await verifiedUser(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.addPasskey(b.sessionId, { ...registration, name: "Taken" }, PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "user B adding user A's credential");
+      same(await everything(adapter), snapshot, "the tables after B's add");
+      same(await adapter.reverify(a.sessionId, { provider: "github", providerUserId: (await rows(adapter, "accounts")).find((row) => row.userId === a.userId)?.providerUserId ?? "" }), { outcome: "reverified" }, "A's second reverification");
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, registration, PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "user A adding the same credential again");
+      same(await everything(adapter), snapshot, "the tables after A's repeated add");
+    });
+
+    contractCase("passkeySignIn finds the user by the credential hash, starts a session as a sign-in does, and stores the counter, the flags and lastUsedAt", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
+      const calls: string[] = [];
+      const adapter = createAdapter({ hooks: { onSignIn: ({ user, sessionId }) => void calls.push(`${user._id} ${sessionId}`) } });
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 0 });
+      calls.length = 0;
+      adapter.clock.advance(5_000);
+      const sessionId = newSessionId();
+      const result = await adapter.passkeySignIn(assertionOf(registration, a.userId, 0, { backedUp: true }), "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      const user = await adapter.getUser(a.userId);
+      const session = (await rows(adapter, "sessions")).find((row) => row.sessionId === sessionId);
+      same(
+        sortedKeys(result),
+        sortedKeys({ outcome: "signed_in", sessionId, generation: 0, userId: a.userId, displayName: user?.displayName, avatarUrl: user?.avatarUrl, expiresAt: session?.expiresAt, createdAt: session?.createdAt }),
+        "the signed_in outcome",
+      );
+      same([session?.userId, session?.lastVerifiedAt, session?.currentGeneration], [a.userId, undefined, 0], "the new session");
+      same(calls, [`${a.userId} ${sessionId}`], "the onSignIn calls");
+      const signIns = (await rows(adapter, "authEvents")).filter((event) => event.type === "sign_in" && event.sessionId === sessionId);
+      same(signIns.map((event) => event.userId), [a.userId], "the sign_in event of the passkey sign-in");
+      const row = (await rows(adapter, "passkeys")).find((candidate) => candidate._id === id);
+      same([row?.signCount, row?.backupEligible, row?.backedUp, row?.lastUsedAt], [0, false, true, session?.createdAt], "the passkey after the sign-in, lastUsedAt the sign-in's time");
+    });
+
+    contractCase("passkeySignIn refuses, writing nothing, an unknown credential, a missing or another user's handle, a banned or deleted user and a taken session id", [...PASSKEY_FLOWS, "passkeySignIn", "banUser", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration } = await addedPasskey(adapter, a);
+      const b = await signIn(adapter);
+      const attempt = async (assertion: PasskeyAssertion, sessionId: string = newSessionId()) =>
+        adapter.passkeySignIn(assertion, "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      let snapshot = await everything(adapter);
+      same(await attempt(assertionOf(await registrationFor(), a.userId, 0)), { outcome: "refused" }, "an unknown credential");
+      same(await attempt(assertionOf(registration, null, 0)), { outcome: "refused" }, "no user handle");
+      same(await attempt(assertionOf(registration, b.userId, 0)), { outcome: "refused" }, "user B's handle on user A's passkey");
+      same(await attempt(assertionOf(registration, a.userId, 0), b.sessionId), { outcome: "session_exists" }, "a session id already taken");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      await adapter.banUser(a.userId);
+      snapshot = await everything(adapter);
+      same(await attempt(assertionOf(registration, a.userId, 0)), { outcome: "refused" }, "a banned user's passkey");
+      same(await everything(adapter), snapshot, "the tables after the banned user's sign-in");
+
+      const c = await verifiedUser(adapter);
+      const cKey = await addedPasskey(adapter, c);
+      await adapter.deleteUserStart(c.userId);
+      snapshot = await everything(adapter);
+      same(await attempt(assertionOf(cKey.registration, c.userId, 0)), { outcome: "refused" }, "a deleted user's passkey");
+      same(await everything(adapter), snapshot, "the tables after the deleted user's sign-in");
+    });
+
+    contractCase("the counter rule: a returned counter not above a non-zero stored one is counter_regressed with nothing written, and 0 always passes", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 5 });
+      const attempt = async (count: number) => (await adapter.passkeySignIn(assertionOf(registration, a.userId, count), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+      const stored = async () => (await rows(adapter, "passkeys")).find((row) => row._id === id)?.signCount;
+      const snapshot = await everything(adapter);
+      same([await attempt(5), await attempt(4)], ["counter_regressed", "counter_regressed"], "a repeated and a lower counter");
+      same(await everything(adapter), snapshot, "the tables after the regressed counters");
+      same(await attempt(6), "signed_in", "a higher counter");
+      same(await stored(), 6, "the counter after the higher one");
+      same(await attempt(0), "signed_in", "a counter of 0 against a stored 6");
+      same(await stored(), 6, "the counter after a returned 0, which keeps the highest seen");
+      const synced = await verifiedUser(adapter);
+      const zero = await addedPasskey(adapter, synced, { signCount: 0 });
+      const twice = async () => (await adapter.passkeySignIn(assertionOf(zero.registration, synced.userId, 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+      same([await twice(), await twice()], ["signed_in", "signed_in"], "a synced passkey reporting 0 twice");
+    });
+
+    contractCase("reverifyWithPasskey stamps the session as reverify does, only with the session user's own passkey", [...PASSKEY_FLOWS, "reverifyWithPasskey", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 2 });
+      const b = await verifiedUser(adapter);
+      const bKey = await addedPasskey(adapter, b);
+      adapter.clock.advance(1_000);
+      let snapshot = await everything(adapter);
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(bKey.registration, b.userId, 0)), { outcome: "refused" }, "user B's passkey on user A's session");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, b.userId, 3)), { outcome: "refused" }, "user A's passkey with user B's handle");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, a.userId, 2)), { outcome: "counter_regressed" }, "a counter that did not move");
+      same(await adapter.reverifyWithPasskey(newSessionId(), assertionOf(registration, a.userId, 3)), { outcome: "refused" }, "an unknown session");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, null, 3)), { outcome: "reverified" }, "user A's own passkey, with no handle returned");
+      const reverified = (await rows(adapter, "authEvents")).filter((event) => event.type === "reverified" && event.sessionId === a.sessionId);
+      same(reverified.length, 2, "the reverified events of A's session: the provider's and the passkey's");
+      // The stamp and its event are one write, so they carry the operation's one time.
+      const now = Math.max(...reverified.map((event) => event.at));
+      const check = await adapter.checkSession(a.sessionId);
+      same(check.outcome === "live" ? [check.session.lastVerifiedAt, check.session.lastActiveAt] : [], [now, now], "lastVerifiedAt and lastActiveAt after the passkey reverification");
+      const row = (await rows(adapter, "passkeys")).find((candidate) => candidate._id === id);
+      same([row?.signCount, row?.lastUsedAt], [3, now], "the passkey after the reverification");
+
+      await adapter.banUser(b.userId);
+      snapshot = await everything(adapter);
+      same(await adapter.reverifyWithPasskey(b.sessionId, assertionOf(bKey.registration, b.userId, 0)), { outcome: "refused" }, "a banned user's reverification");
+      same(await everything(adapter), snapshot, "the tables after the banned user's reverification");
+    });
+
+    contractCase("renamePasskey renames the user's own passkey and answers not_found for another user's", [...PASSKEY_FLOWS, "renamePasskey"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { id } = await addedPasskey(adapter, a);
+      const b = await signIn(adapter);
+      same(await adapter.renamePasskey(a.userId, id, "Work laptop"), { outcome: "renamed" }, "renaming A's passkey");
+      same((await adapter.listPasskeys(a.userId))?.map((entry) => entry.name), ["Work laptop"], "A's passkey names after the rename");
+      const snapshot = await everything(adapter);
+      same(await adapter.renamePasskey(b.userId, id, "Stolen"), { outcome: "not_found" }, "user B renaming A's passkey");
+      same(await adapter.renamePasskey(a.userId, `${id}x`, "Missing"), { outcome: "not_found" }, "renaming a missing passkey");
+      same(await everything(adapter), snapshot, "the tables after the not_found answers");
+      await refused(adapter.renamePasskey(a.userId, id, "x".repeat(65)), "a name of 65 characters");
+      await refused(adapter.renamePasskey(a.userId, id, "line\nbreak"), "a name with a control character");
+      same(await everything(adapter), snapshot, "the tables after the refused names");
+    });
+
+    contractCase("removePasskey by the user needs a recent reverification, by an admin it does not and records the actor, and neither removes the last way in", [...PASSKEY_FLOWS, "linkAccount", "unlinkAccount", "removePasskey"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const one = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the second reverification");
+      const two = await addedPasskey(adapter, a);
+      // A's provider account can go now: passkeys remain as ways in.
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "unlinked" }, "unlinking the only account while passkeys remain");
+      same((await adapter.getUser(a.userId))?.email, undefined, "users.email with no account left");
+
+      let snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "refused" }, "the user's removal with no recent reverification");
+      same(await everything(adapter), snapshot, "the tables after the refused removal");
+
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(one.registration, a.userId, 0)), { outcome: "reverified" }, "reverifying with the passkey to remove");
+      const b = await verifiedUser(adapter);
+      snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: b.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "not_found" }, "user B removing A's passkey");
+      same(await everything(adapter), snapshot, "the tables after B's removal");
+
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "removed" }, "the user's removal after reverifying");
+      same((await adapter.listPasskeys(a.userId))?.map((entry) => entry.id), [two.id], "A's passkeys after the removal");
+      check((await lastVerifiedAt(adapter, a.sessionId)) !== undefined, "the removal used up the reverification");
+
+      snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, two.id), { outcome: "last_method" }, "the user removing their last way in");
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: b.userId }, two.id), { outcome: "last_method" }, "an admin removing the user's last way in");
+      same(await everything(adapter), snapshot, "the tables after the last-way-in refusals");
+
+      const c = await verifiedUser(adapter);
+      const cKey = await addedPasskey(adapter, c);
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: b.userId }, cKey.id), { outcome: "not_found" }, "an admin naming another user's passkey");
+      same(await adapter.removePasskey({ userId: c.userId, actorUserId: b.userId }, cKey.id), { outcome: "removed" }, "an admin's removal with no reverification");
+      const removed = (await rows(adapter, "authEvents")).filter((event) => event.type === "passkey_removed");
+      same(removed.map((event) => [event.userId, event.actorUserId, event.sessionId]), [[a.userId, undefined, undefined], [c.userId, b.userId, undefined]], "the passkey_removed events");
+    });
+
+    contractCase("unlinkAccount still refuses the last account of a user with no passkey", [...PASSKEY_FLOWS, "unlinkAccount"], async () => {
+      const adapter = createAdapter({});
+      const only = profile();
+      const a = await signIn(adapter, only);
+      const snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: only.provider, providerUserId: only.providerUserId }), { outcome: "last_account" }, "unlinking the last account with no passkey");
+      same(await everything(adapter), snapshot, "the tables after the refusal");
+    });
+
+    contractCase("cleanupBatch deletes a deleted user's passkeys with their other rows", [...PASSKEY_FLOWS, "deleteUserStart", "cleanupBatch"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      await addedPasskey(adapter, a);
+      const b = await verifiedUser(adapter);
+      const kept = await addedPasskey(adapter, b);
+      same((await adapter.deleteUserStart(a.userId)).outcome, "started", "the deletion");
+      same((await adapter.cleanupBatch(a.userId)).outcome, "done", "the cleanup");
+      same((await rows(adapter, "passkeys")).map((row) => row._id), [kept.id], "the passkeys after the cleanup");
     });
 
     contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {

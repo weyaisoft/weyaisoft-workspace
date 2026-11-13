@@ -349,6 +349,108 @@ export type RedeemAuthCodeOutcome =
   | { readonly outcome: "refused" };
 
 /**
+ * What a registration the route verified gives addPasskey (ARC-0076, ARC-0077): the credential id in base64url and its
+ * SHA-256 in base64url, made by the caller because a flow never hashes; the COSE public key in base64url and its
+ * algorithm (-7 or -257); the signature counter; the transports the browser gave; the two backup flags; and the name
+ * the user confirmed (isPasskeyName).
+ */
+export interface PasskeyRegistration {
+  readonly credentialId: string;
+  readonly credentialIdHash: string;
+  readonly publicKey: string;
+  readonly algorithm: number;
+  readonly signCount: number;
+  readonly transports: readonly string[];
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+  readonly name: string;
+}
+
+/**
+ * What an assertion the route verified gives passkeySignIn and reverifyWithPasskey (ARC-0077): the SHA-256 of the
+ * credential id in base64url, the counter and the two backup flags the authenticator returned, and the user handle it
+ * returned, as text, or null when it returned none. Verification checked the signature against the key that
+ * getPasskeyByCredentialHash read for the same hash.
+ */
+export interface PasskeyAssertion {
+  readonly credentialIdHash: string;
+  readonly signCount: number;
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+  readonly userHandle: string | null;
+}
+
+/**
+ * One of a user's passkeys as listPasskeys gives it: the row's id, by which it is renamed or removed; the credential id
+ * and transports, which the ceremony options list (excludeCredentials, allowCredentials); the name, the times and the
+ * two backup flags. No public key, hash or counter.
+ */
+export interface PasskeyEntry {
+  readonly id: string;
+  readonly credentialId: string;
+  readonly transports: readonly string[];
+  readonly name: string;
+  readonly createdAt: number;
+  readonly lastUsedAt?: number;
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+}
+
+/** The stored key an assertion is verified against (ARC-0077): the COSE public key in base64url and its algorithm. */
+export interface PasskeyKey {
+  readonly publicKey: string;
+  readonly algorithm: number;
+}
+
+/**
+ * addPasskey's answer. `added`: the row is stored for the session's user, with its id. `refused`: anything else, with
+ * nothing written: no live session, a banned or deleted user, no recent reverification, or a credential already stored
+ * for any user.
+ */
+export type AddPasskeyOutcome = { readonly outcome: "added"; readonly id: string } | { readonly outcome: "refused" };
+
+/**
+ * passkeySignIn's answer. `signed_in` as completeSignIn gives it. `refused`: no passkey has that hash, the user handle is
+ * missing or names another user, or the user is missing, banned or deleted. `counter_regressed`: the counter rule
+ * refused the assertion. `session_exists`: the new session id is taken. Nothing is written for any but `signed_in`.
+ * A route answers `refused` and `counter_regressed` with the same generic refusal.
+ */
+export type PasskeySignInOutcome =
+  | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
+  | { readonly outcome: "refused" }
+  | { readonly outcome: "counter_regressed" }
+  | { readonly outcome: "session_exists" };
+
+/** reverifyWithPasskey's answer; `refused` and `counter_regressed` write nothing. */
+export type ReverifyWithPasskeyOutcome =
+  | { readonly outcome: "reverified" }
+  | { readonly outcome: "refused" }
+  | { readonly outcome: "counter_regressed" };
+
+/** renamePasskey's answer. `not_found`: no such passkey, another user's, or a missing or deleted user. */
+export type RenamePasskeyOutcome = { readonly outcome: "renamed" } | { readonly outcome: "not_found" };
+
+/**
+ * Who removes a passkey. The user's own route passes the caller's session and reverification.maxAgeSeconds: the
+ * session must be live and its lastVerifiedAt within that window. An admin route passes the user's id and the admin's
+ * id, written on the event as the actor (ARC-0045); it needs no reverification.
+ */
+export type PasskeyRemover =
+  | { readonly sessionId: string; readonly maxAgeSeconds: number }
+  | { readonly userId: string; readonly actorUserId: string };
+
+/**
+ * removePasskey's answer. `removed`: the row is deleted. `not_found`: no such passkey, another user's, or a missing or
+ * deleted user. `last_method`: it is the user's last way to sign in, no account and no other passkey remaining.
+ * `refused`: the user's own removal without a live session or a recent reverification. Only `removed` writes.
+ */
+export type RemovePasskeyOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "last_method" }
+  | { readonly outcome: "refused" };
+
+/**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
  * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
@@ -388,7 +490,10 @@ export interface Operations {
    * lastVerifiedAt must still be within.
    */
   linkAccount(tx: Transaction, sessionId: string, profile: SignInProfile, maxAgeSeconds: number): Promise<LinkAccountOutcome>;
-  /** POST /account/unlink's change (ARC-0048): removes one of the user's accounts while another remains. */
+  /**
+   * POST /account/unlink's change (ARC-0048): removes one of the user's accounts while another account or a passkey
+   * remains (ARC-0077).
+   */
   unlinkAccount(tx: Transaction, userId: string, account: ProviderAccount): Promise<UnlinkAccountOutcome>;
   banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome>;
   unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome>;
@@ -426,6 +531,30 @@ export interface Operations {
   /** The hub's token step (ARC-0052): reads the code row by its hash and deletes it in the same operation, whatever follows. */
   redeemAuthCode(tx: Transaction, codeHash: string): Promise<RedeemAuthCodeOutcome>;
   sweepAuthCodes(tx: Transaction): Promise<SweepOutcome>;
+  /** A user's passkeys, oldest first, or null for a missing or deleted user (ARC-0077). */
+  listPasskeys(tx: Transaction, userId: string): Promise<readonly PasskeyEntry[] | null>;
+  /** The stored key of the passkey with that credential hash, or null: what a verify route checks a response against. */
+  getPasskeyByCredentialHash(tx: Transaction, credentialIdHash: string): Promise<PasskeyKey | null>;
+  /**
+   * The register route's change (ARC-0077): stores the verified credential for the user of `sessionId` and clears the
+   * session's lastVerifiedAt, so one reverification covers one passkey. `maxAgeSeconds` is reverification.maxAgeSeconds.
+   */
+  addPasskey(tx: Transaction, sessionId: string, registration: PasskeyRegistration, maxAgeSeconds: number): Promise<AddPasskeyOutcome>;
+  /** The passkey sign-in route's change (ARC-0077): finds the user by the credential hash only and starts a session. */
+  passkeySignIn(
+    tx: Transaction,
+    assertion: PasskeyAssertion,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<PasskeySignInOutcome>;
+  /** Renames one of the user's passkeys (ARC-0077); `name` must pass isPasskeyName. */
+  renamePasskey(tx: Transaction, userId: string, passkeyId: string, name: string): Promise<RenamePasskeyOutcome>;
+  /** Removes one passkey, by the user or by an admin, while another way to sign in remains (ARC-0077). */
+  removePasskey(tx: Transaction, remover: PasskeyRemover, passkeyId: string): Promise<RemovePasskeyOutcome>;
+  /** The passkey reverify route's change (ARC-0077): stamps the session as reverify does, with the session user's passkey. */
+  reverifyWithPasskey(tx: Transaction, sessionId: string, assertion: PasskeyAssertion): Promise<ReverifyWithPasskeyOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -464,6 +593,13 @@ export const OPERATION_NAMES = Object.freeze([
   "issueAuthCode",
   "redeemAuthCode",
   "sweepAuthCodes",
+  "listPasskeys",
+  "getPasskeyByCredentialHash",
+  "addPasskey",
+  "passkeySignIn",
+  "renamePasskey",
+  "removePasskey",
+  "reverifyWithPasskey",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

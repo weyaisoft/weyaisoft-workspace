@@ -15,8 +15,9 @@
 // to SCHEMA_VERSION runs in order in that one transaction, user_version is set and the transaction commits. A step
 // that throws rolls all of them back: the file stays at N, and the copy is kept.
 //
-// Rows are JSON, so an optional field, a widened union or a new table needs no step; a newly indexed field needs a
-// column filled from the JSON and its index, which indexedFieldStep gives.
+// Rows are JSON, so an optional field or a widened union needs no step; a newly indexed field needs a column filled
+// from the JSON and its index, which indexedFieldStep gives, and a new core table needs its table and indexes, which
+// newTableStep gives.
 
 import { basename } from "node:path";
 import type { TableName } from "@evo-auth/core/storage";
@@ -36,8 +37,11 @@ export interface Migration {
   readonly step: MigrationStep;
 }
 
-/** The steps from each earlier version to SCHEMA_VERSION, in order. Every table so far belongs to version 1. */
-export const MIGRATIONS: readonly Migration[] = Object.freeze([]);
+/**
+ * The steps from each earlier version to SCHEMA_VERSION, in order. Version 2 adds the passkeys table and its indexes
+ * (ARC-0076); every other table belongs to version 1.
+ */
+export const MIGRATIONS: readonly Migration[] = Object.freeze([Object.freeze({ version: 2, step: newTableStep("passkeys") })]);
 
 /** The version a file is brought to and the steps that bring it there. */
 export interface SchemaPlan {
@@ -184,6 +188,21 @@ export function settleVersion(connection: Connection, path: string, plan: Schema
     const migrated = migrateFrom(connection, path, plan, version, at(), seams);
     if (migrated !== null) return migrated;
   }
+}
+
+/**
+ * The step for a core table added after version 1: it creates the table and every index over it, with exactly the
+ * statements schema.ts gives a new file, so a migrated file and a new one hold the same table.
+ */
+export function newTableStep(table: TableName): MigrationStep {
+  const name = quoted(table);
+  const statements = schemaStatements().filter(
+    (statement) => statement.startsWith(`CREATE TABLE ${name} (`) || (/^CREATE (UNIQUE )?INDEX /.test(statement) && statement.includes(` ON ${name} (`)),
+  );
+  if (!statements[0]?.startsWith("CREATE TABLE ")) throw new Error(`${String(table)} is not a table of the schema`);
+  return (connection) => {
+    for (const statement of statements) connection.exec(statement);
+  };
 }
 
 /** The parenthesised column list at the end of a CREATE INDEX statement. */

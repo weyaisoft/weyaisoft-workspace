@@ -9,11 +9,12 @@
 // consults a limiter. Every time is tx.now(). Nothing logs, and no error or event carries a nonce hash, a token, a
 // candidate or a provider value.
 
-import type { ProviderAccount, ReverifyOutcome, ReverifyStartOutcome } from "../operations.js";
+import type { PasskeyAssertion, ProviderAccount, ReverifyOutcome, ReverifyStartOutcome, ReverifyWithPasskeyOutcome } from "../operations.js";
 import type { SessionDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
+import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
 import { writeSessionEvents } from "./purge.js";
 import { revokeLiveSession } from "./session.js";
 
@@ -74,6 +75,15 @@ export async function reverifyStart(
 }
 
 /**
+ * The one write that stamps a reverification (ARC-0037): lastVerifiedAt and lastActiveAt become `now` and reverified is
+ * recorded with the session's user and id, raising eventsUntil and, when needed, purgeAt. Both reverify operations end
+ * with it, so this file holds the only code that sets lastVerifiedAt.
+ */
+async function stampReverified(tx: Transaction, session: SessionDoc, now: number): Promise<void> {
+  await writeSessionEvents(tx, session, [{ type: "reverified" }], { lastVerifiedAt: now, lastActiveAt: now });
+}
+
+/**
  * The reverification callback's change (ARC-0037, REQ-0065): reads the session by its id and its user and applies
  * sessionIsLive, then reads the provider account {provider, providerUserId} through by_provider_providerUserId, which
  * must exist and belong to the session's user. Only then lastVerifiedAt and lastActiveAt become tx.now() and
@@ -100,6 +110,40 @@ export async function reverify(tx: Transaction, sessionId: string, account: Prov
   const [linked] = await tx.query("accounts", "by_provider_providerUserId", { eq: [provider, providerUserId], limit: 1 });
   if (linked === undefined || linked.userId !== session.userId) return { outcome: "refused" };
 
-  await writeSessionEvents(tx, session, [{ type: "reverified" }], { lastVerifiedAt: now, lastActiveAt: now });
+  await stampReverified(tx, session, now);
+  return { outcome: "reverified" };
+}
+
+/**
+ * The passkey reverify route's change (ARC-0077, REQ-0130), after the route verified the assertion against the key
+ * getPasskeyByCredentialHash read:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses (revoked, expired, its user
+ *    banned, deleted or revoked-all), is `refused`.
+ * 3. The passkey by credentialIdHash must exist and belong to the session's user, and a user handle, when the
+ *    authenticator returned one, must be that user's id; otherwise `refused`.
+ * 4. The counter rule: `counter_regressed` when the stored and returned counters are both non-zero and the returned one
+ *    is not greater.
+ * 5. The passkey's counter, backup flags and lastUsedAt are written, then the session is stamped through the same write
+ *    reverify makes. Nothing else changes; no session is created, replaced or revoked; nothing is issued.
+ * Every answer but `reverified` writes nothing, and none says which check failed beyond the counter.
+ */
+export async function reverifyWithPasskey(tx: Transaction, sessionId: string, assertion: PasskeyAssertion): Promise<ReverifyWithPasskeyOutcome> {
+  requireNonEmptyString(sessionId, "reverifyWithPasskey", "sessionId");
+  const given = readAssertion(assertion, "reverifyWithPasskey");
+
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
+  if (session === undefined) return { outcome: "refused" };
+  const user = await tx.get("users", session.userId);
+  const now = tx.now();
+  if (!sessionIsLive(user, session, now)) return { outcome: "refused" };
+
+  const [passkey] = await tx.query("passkeys", "by_credentialIdHash", { eq: [given.credentialIdHash], limit: 1 });
+  if (passkey === undefined || passkey.userId !== session.userId) return { outcome: "refused" };
+  if (given.userHandle !== null && given.userHandle !== session.userId) return { outcome: "refused" };
+  if (counterRegressed(passkey.signCount, given.signCount)) return { outcome: "counter_regressed" };
+
+  await tx.patch("passkeys", passkey._id, passkeyUse(passkey, given, now));
+  await stampReverified(tx, session, now);
   return { outcome: "reverified" };
 }

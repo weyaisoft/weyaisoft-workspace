@@ -311,6 +311,22 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back, with no dot at the end of the host), an exact http origin on localhost or 127.0.0.1, https://\*.\<parent\> where \<parent\> is the host of publicUrl without its first label, publicUrl is https and \<parent\> has two labels or more, and the star stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port
 - Description: The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. A wildcard may cover only the hub's own parent domain: for a hub at `https://auth.example.com`, `https://*.example.com` is accepted and matches `https://notes.example.com`, and every other site is listed as an exact origin. Use a wildcard only for a domain you own: on a shared hosting name, such as a hub at `https://my-hub.vercel.app` listing `https://*.vercel.app`, it lets every app anyone hosts there sign in through the hub, and `evo-auth check` warns about every wildcard. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.
 
+### `passkeys`
+
+#### `passkeys.enabled`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false
+- Description: Passkeys: a signed-in user can add a passkey (WebAuthn) from their profile, then sign in or confirm their identity with it. Off by default, and with it off nothing changes. A passkey is never a way to sign up: it is added to an existing account after a recent confirmation, like linking a provider account. A user's accounts and passkeys count together as their ways to sign in, so the last one cannot be removed, by the user or by an admin.
+
+#### `passkeys.rpId`
+
+- Type: `string`
+- Default: the host name of publicUrl
+- Limits: a lower-case host name that equals the host name of publicUrl or is a parent domain of it (a suffix after a dot) with at least two labels; a parent domain only when the host of publicUrl is a name, not an IP address; at most 253 characters
+- Description: The relying party id passkeys are bound to. The browser lets a passkey be used only on this host name and the ones under it, so set it to a parent domain, such as `example.com` for a `publicUrl` at `https://auth.example.com/auth`, only when passkeys made here must also work on its other subdomains. Changing it later makes every passkey already added unusable. Checked at start-up whenever it is set, and used only when `passkeys.enabled` is true.
+
 ### `providers`
 
 - Type: `Provider[]`

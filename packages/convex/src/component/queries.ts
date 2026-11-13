@@ -56,6 +56,18 @@ export const adminListEvents = query({
   handler: (ctx, { userId, cursor }) => flows.adminListEvents(queryTransaction(ctx), { userId, cursor }),
 });
 
+// A user's passkeys, without key, hash or counter, and the stored key a verify route checks a response against
+// (ARC-0077).
+export const listPasskeys = query({
+  args: { userId: v.string() },
+  handler: (ctx, { userId }) => flows.listPasskeys(queryTransaction(ctx), userId),
+});
+
+export const getPasskeyByCredentialHash = query({
+  args: { credentialIdHash: v.string() },
+  handler: (ctx, { credentialIdHash }) => flows.getPasskeyByCredentialHash(queryTransaction(ctx), credentialIdHash),
+});
+
 export const checkSession = query({
   args: { sessionId: v.string() },
   handler: (ctx, { sessionId }) => flows.checkSession(queryTransaction(ctx), sessionId),

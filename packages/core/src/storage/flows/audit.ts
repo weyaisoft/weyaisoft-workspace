@@ -7,7 +7,8 @@
 // row holds only type, userId, sessionId, reason, actorUserId, provider, providerUserId, at and expiresAt: the writer
 // refuses any other field in the event, so a token, a token hash, a secret, an address or a redirect value cannot be
 // passed in. provider and providerUserId belong to account_linked and account_unlinked alone, which must carry both,
-// with the bounds of the account fields (ARC-0048). actorUserId is a
+// with the bounds of the account fields (ARC-0048). passkey_added and passkey_removed carry the user only, never a
+// credential id, key or counter (ARC-0077). actorUserId is a
 // separate, optional argument that only the admin flows pass (ARC-0045): the admin who made the change. `at` is tx.now() and `expiresAt` is `at`
 // plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
 // argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
