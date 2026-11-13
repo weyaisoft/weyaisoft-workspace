@@ -129,9 +129,17 @@ function toDoc<T extends TableName>(row: Row): Doc<T> {
   return { ...(JSON.parse(row["doc"] as string) as object), _id: row["_id"], _creationTime: row["_creationTime"] } as unknown as Doc<T>;
 }
 
+/**
+ * Every member of OperationContext. The type requires each of core's members and allows no other, so a member core adds
+ * fails to compile here until the adapter carries it; readContext and the transaction copy exactly these.
+ */
+const CONTEXT_MEMBERS = Object.freeze({ settings: true, hooks: true, webhookSlot: true } as const satisfies { readonly [K in keyof Required<OperationContext>]: true });
+const CONTEXT_KEYS = Object.keys(CONTEXT_MEMBERS) as (keyof OperationContext)[];
+
 class SqliteTransaction implements Transaction {
-  readonly settings: OperationContext["settings"];
-  readonly hooks: OperationContext["hooks"];
+  declare readonly settings: OperationContext["settings"];
+  declare readonly hooks: OperationContext["hooks"];
+  declare readonly webhookSlot: OperationContext["webhookSlot"];
   private open = true;
 
   constructor(
@@ -139,8 +147,7 @@ class SqliteTransaction implements Transaction {
     private readonly startedAt: number,
     context: OperationContext,
   ) {
-    this.settings = context.settings;
-    this.hooks = context.hooks;
+    for (const key of CONTEXT_KEYS) Object.defineProperty(this, key, { value: context[key], enumerable: true });
   }
 
   /** Ends the transaction: nothing may use it afterwards. */
@@ -310,21 +317,33 @@ class SqliteTransaction implements Transaction {
   }
 }
 
-/** Opens the file, sets the connection's pragmas and creates version 1's tables in a new file. */
+/** What the file holds: nothing yet, version 1's tables, or anything else, which is refused. */
+function fileState(connection: Connection): "fresh" | "current" {
+  const version = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
+  const objects = Number(connection.get(`SELECT count(*) AS "count" FROM "sqlite_schema"`, [])?.["count"]);
+  if (version === 0 && objects === 0) return "fresh";
+  if (version === SCHEMA_VERSION) return "current";
+  throw new Error(`the database file is at schema version ${version}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`);
+}
+
+/**
+ * Opens the file for use: it decides from reads alone whether the file is new, ours or refused, so a file that is not
+ * ours is refused before anything is written to it. Only then does it set WAL and synchronous=FULL and, in a new file,
+ * create version 1's tables.
+ */
 function prepare(connection: Connection): void {
   connection.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  const state = fileState(connection);
   const mode = connection.get("PRAGMA journal_mode = WAL", [])?.["journal_mode"];
   if (mode !== "wal") throw new Error("the database could not be put in WAL mode");
   connection.exec("PRAGMA synchronous = FULL");
+  if (state === "current") return;
   connection.exec("BEGIN IMMEDIATE");
   try {
-    const version = Number(connection.get("PRAGMA user_version", [])?.["user_version"]);
-    const objects = Number(connection.get(`SELECT count(*) AS "count" FROM "sqlite_schema"`, [])?.["count"]);
-    if (version === 0 && objects === 0) {
+    // Another process may have created the tables since the first read; the write lock settles it.
+    if (fileState(connection) === "fresh") {
       for (const statement of schemaStatements()) connection.exec(statement);
       connection.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
-    } else if (version !== SCHEMA_VERSION) {
-      throw new Error(`the database file is at schema version ${version}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`);
     }
     connection.exec("COMMIT");
   } catch (error) {
@@ -352,12 +371,25 @@ function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
   }
 }
 
+/** Reads the context: every member of OperationContext is carried, and a member it does not know is refused. */
 function readContext(context: unknown): OperationContext {
-  const { settings, hooks } = (context ?? {}) as { readonly settings?: unknown; readonly hooks?: unknown };
-  if (settings === null || typeof settings !== "object" || hooks === null || typeof hooks !== "object") {
-    throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks }");
+  if (context === null || typeof context !== "object") throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks, webhookSlot? }");
+  for (const key of Reflect.ownKeys(context)) {
+    if (!Object.hasOwn(CONTEXT_MEMBERS, key)) {
+      throw new TypeError(`SqliteStorage.operations: the context may hold only settings, hooks and webhookSlot; ${String(key)} is not one of them`);
+    }
   }
-  return Object.freeze({ settings: Object.freeze({ ...(settings as OperationContext["settings"]) }), hooks: Object.freeze({ ...(hooks as OperationContext["hooks"]) }) });
+  const { settings, hooks, webhookSlot } = context as { readonly settings?: unknown; readonly hooks?: unknown; readonly webhookSlot?: unknown };
+  if (settings === null || typeof settings !== "object" || hooks === null || typeof hooks !== "object") {
+    throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks, webhookSlot? }");
+  }
+  if (webhookSlot !== undefined && typeof webhookSlot !== "function") throw new TypeError("SqliteStorage.operations: the context's webhookSlot must be a function");
+  const read: { readonly [K in keyof Required<OperationContext>]: OperationContext[K] } = {
+    settings: Object.freeze({ ...(settings as OperationContext["settings"]) }),
+    hooks: Object.freeze({ ...(hooks as OperationContext["hooks"]) }),
+    webhookSlot: webhookSlot as OperationContext["webhookSlot"],
+  };
+  return Object.freeze(read);
 }
 
 /** Opens the adapter with what the package's own modules and tests use; createSqliteStorage gives the public part. */
@@ -376,9 +408,11 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   let tail: Promise<unknown> = Promise.resolve();
   let running = false;
   let closing: Promise<void> | null = null;
-  // Marks the asynchronous flow of a running operation, so an operation started from inside it is refused at once
-  // instead of waiting for the operation it is part of, which would never finish.
-  const inside = new AsyncLocalStorage<true>();
+  // Marks the asynchronous flow of each operation with an object of its own, open until the operation has committed or
+  // rolled back. An operation started from inside an open one is refused at once instead of waiting for the operation it
+  // is part of, which would never finish. Timers and promise chains the operation started keep the mark after it ends;
+  // by then the object is closed, so their calls run as ordinary operations.
+  const inside = new AsyncLocalStorage<{ open: boolean }>();
 
   async function execute<R>(context: OperationContext, fn: (tx: Transaction) => Promise<R>): Promise<R> {
     const tx = new SqliteTransaction(connection, clock.now(), context);
@@ -402,10 +436,20 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
 
   function enqueue<R>(work: () => Promise<R>): Promise<R> {
     if (closing !== null) return Promise.reject(new Error("the SQLite storage is closed"));
-    if (inside.getStore() === true) {
+    if (inside.getStore()?.open === true) {
       return Promise.reject(new Error("a storage operation was started from inside another operation of the same storage, which it would wait for forever"));
     }
-    const run = tail.then(() => inside.run(true, work));
+    const marker = { open: true };
+    const run = tail.then(() =>
+      inside.run(marker, async () => {
+        try {
+          return await work();
+        } finally {
+          // After COMMIT or ROLLBACK: the operation has ended.
+          marker.open = false;
+        }
+      }),
+    );
     tail = run.then(
       () => undefined,
       () => undefined,
