@@ -14,7 +14,7 @@
     "title_key": "cas.navigation.title",
     "help_key": "cas.navigation.help",
     "intent": "Find the six CAS pages.",
-    "description": "The left bar lists Home, Settings, Help, Gallery, Map and History."
+    "description": "The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale."
   },
   "home": {
     "capsule": "cas.app",

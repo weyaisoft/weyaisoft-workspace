@@ -20,6 +20,10 @@ import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
 import { CommandLine } from './command'
+import { Table } from './table'
+import { TextBody } from './text-body'
+import { Chart } from './chart'
+import type { ValueType } from './content'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -31,7 +35,7 @@ export interface RendererView {
   readSetting: (id: string) => unknown
   word: (key: string) => string
   op?: string
-  ports: { name: string; direction: string }[]
+  ports: { name: string; direction: string; value_type?: ValueType }[]
   binding?: { kind: string; key: string }
   // Marks an element as one of the capsule's Design parts, so its design.parts styles reach it.
   part: (name: string) => { 'data-part': string; 'data-part-of': string }
@@ -51,6 +55,11 @@ export interface RendererView {
   state?: 'loading' | 'empty' | 'stale'
   // The id the Loading or Stale word takes, which the capsule's frame names as its description.
   stateId?: string
+  // Goal 28a: a version 2 table's, chart's or text's input port values, by port, as the engine read them from their
+  // bindings (src/content.ts); undefined where a port has no value yet.
+  values?: Readonly<Record<string, unknown>>
+  // A table's row selection, raised as table.row_selected with the row's place in its rows list and its key text.
+  select?: (row: number, key: string) => void
   // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
   map?: readonly MapRow[]
   // An app_map's box map: a drawn capsule's box by the measure window.capsuleBoxes gives agents and layout.box reports
@@ -126,17 +135,23 @@ function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" t
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
 function ControlRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
 function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
-function TextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title" /> }
+// The title, then the body_key text with each {placeholder} filled from its input port, blank lines splitting paragraphs.
+function TextRenderer(v: RendererView) {
+  const key = typeof v.inputs.body_key === 'string' ? v.inputs.body_key : undefined
+  return <Surface view={v} head="head" title="title">{key !== undefined ? <TextBody view={v} body={v.word(key)} /> : undefined}</Surface>
+}
 function CellRenderer(v: RendererView) { return <Surface view={v} /> }
 // The capsule's title, then its setting's label, value, provenance, reset and refusal (src/setting-field.tsx).
 function SettingFieldRenderer(v: RendererView) { return <><Surface view={v} /><SettingField {...v} /></> }
+// The rows bound to its rows port, with its columns, sort, paging, pinning and row selection (src/table.tsx).
 function TableRenderer(v: RendererView) {
-  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}</Surface>
+  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}<Table view={v} /></Surface>
 }
+// The series of the records bound to its rows port, drawn as lines, bars or areas (src/chart.tsx).
 function ChartRenderer(v: RendererView) {
   const height = v.readSetting('content.chart.height')
   if (height !== undefined && (typeof height !== 'number' || !Number.isFinite(height))) throw Error('Chart height must be a number.')
-  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}<div className="chart-space" {...v.part('chart')} style={{ minHeight: height }} /></Surface>
+  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}<Chart view={v} height={height} /></Surface>
 }
 function LogicGraphRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.nodes}{v.hosts.steps}</Surface> }
 function LogicNodeRenderer(v: RendererView) {

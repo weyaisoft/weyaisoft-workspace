@@ -1,0 +1,812 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "sales",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "table",
+   "chart",
+   "text"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.page.title",
+    "intent": "Show a shop's orders and takings on one page.",
+    "description": "A page holding the sales summary, the takings chart and the orders table."
+   },
+   "home": {
+    "capsule": "climate.app",
+    "host": "contents"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.orders",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.orders.title",
+    "intent": "Hold the shop's open and shipped orders.",
+    "description": "A shared list of order records that the orders table draws."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "order": {
+         "kind": "text",
+         "max_bytes": 16,
+         "format": "plain"
+        },
+        "placed": {
+         "kind": "date"
+        },
+        "status": {
+         "kind": "choice",
+         "values": [
+          "open",
+          "shipped"
+         ]
+        },
+        "total": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "percent"
+        },
+        "rush": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "order",
+        "placed",
+        "status",
+        "total",
+        "weight",
+        "rush"
+       ]
+      },
+      "max_items": 50
+     },
+     "audience": "shared",
+     "lifetime": "session",
+     "value": [
+      {
+       "order": "S-104",
+       "placed": "2026-11-12",
+       "status": "open",
+       "total": "84.50",
+       "weight": "12.5",
+       "rush": true
+      },
+      {
+       "order": "S-103",
+       "placed": "2026-11-11",
+       "status": "shipped",
+       "total": "126.00",
+       "weight": "30",
+       "rush": false
+      }
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.closed",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.closed.title",
+    "intent": "Hold the days the shop is closed.",
+    "description": "A shared list of dates on which the shop doesn't open."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "max_items": 50
+     },
+     "audience": "shared",
+     "lifetime": "session",
+     "value": [
+      "2026-12-25",
+      "2026-12-26"
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.selected",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.selected.title",
+    "intent": "Hold the order last selected in the orders table.",
+    "description": "Set by the selection script and named by the summary."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "audience": "shared",
+     "lifetime": "session",
+     "value": "none"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.monthly",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.monthly.title",
+    "intent": "Give each month's takings by channel.",
+    "description": "A program whose months output is one record per month, read by the takings chart through an output binding."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "ports": [
+    {
+     "name": "months",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "month": {
+         "kind": "date"
+        },
+        "shop": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "web": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "month",
+        "shop",
+        "web"
+       ]
+      },
+      "max_items": 24
+     }
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "sales.monthly.figures",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "sales.monthly",
+      "port": "months"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.monthly.figures",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.monthly.figures.title",
+    "intent": "Hold the monthly takings from the till and the web shop.",
+    "description": "A constant list of monthly records."
+   },
+   "home": {
+    "capsule": "sales.monthly",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "month": {
+         "kind": "date"
+        },
+        "shop": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "web": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "month",
+        "shop",
+        "web"
+       ]
+      },
+      "max_items": 24
+     },
+     "value": [
+      {
+       "month": "2026-09-01",
+       "shop": "4210.00",
+       "web": "1880.50"
+      },
+      {
+       "month": "2026-10-01",
+       "shop": "4630.00",
+       "web": "2015.00"
+      }
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "month": {
+         "kind": "date"
+        },
+        "shop": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "web": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "month",
+        "shop",
+        "web"
+       ]
+      },
+      "max_items": 24
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.on_select",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.on_select.title",
+    "intent": "Remember the order selected in the orders table.",
+    "description": "Starts on table.row_selected and sets the selected order to the row's key."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "sales.on_select.start",
+      "port": "key"
+     },
+     "to": {
+      "capsule": "sales.on_select.keep",
+      "port": "value"
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "sales.on_select.start",
+     "exit": "next",
+     "to": "sales.on_select.keep"
+    },
+    {
+     "from": "sales.on_select.keep",
+     "exit": "next",
+     "to": "sales.on_select.end"
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.on_select.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.on_select.start.title",
+    "intent": "Start when a table row is selected.",
+    "description": "A trigger on table.row_selected."
+   },
+   "home": {
+    "capsule": "sales.on_select",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "table.row_selected"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.on_select.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.on_select.keep.title",
+    "intent": "Set the selected order to the row's key.",
+    "description": "Writes the key to the selected order variable."
+   },
+   "home": {
+    "capsule": "sales.on_select",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "sales.selected"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.on_select.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.on_select.end.title",
+    "intent": "End once the order is kept.",
+    "description": "Returns after the set."
+   },
+   "home": {
+    "capsule": "sales.on_select",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.table",
+   "type": {
+    "id": "table",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.table.title",
+    "intent": "List the shop's orders, rush orders first.",
+    "description": "A table of the orders variable with its columns, sort, paging, pinning and status tones."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "key": "order",
+     "pinned": "rush",
+     "label_keys": {
+      "total": "sales.total"
+     },
+     "tones": {
+      "open": "warning",
+      "shipped": "gain"
+     }
+    }
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "order": {
+         "kind": "text",
+         "max_bytes": 16,
+         "format": "plain"
+        },
+        "placed": {
+         "kind": "date"
+        },
+        "status": {
+         "kind": "choice",
+         "values": [
+          "open",
+          "shipped"
+         ]
+        },
+        "total": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "percent"
+        },
+        "rush": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "order",
+        "placed",
+        "status",
+        "total",
+        "weight",
+        "rush"
+       ]
+      },
+      "max_items": 50
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.orders"
+     }
+    }
+   ],
+   "values": {
+    "content.table.columns": [
+     "order",
+     "placed",
+     "status",
+     "total"
+    ],
+    "content.table.sort": [
+     {
+      "column": "placed",
+      "desc": true
+     }
+    ],
+    "content.table.page_size": 10
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.chart",
+   "type": {
+    "id": "chart",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.chart.title",
+    "intent": "Show the monthly takings by channel.",
+    "description": "A bar chart of the monthly takings program's output, one bar set for the shop and one for the web."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "kind": "bar",
+     "x": "month",
+     "y": [
+      "shop",
+      "web"
+     ],
+     "label_keys": {
+      "web": "sales.web"
+     }
+    }
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "month": {
+         "kind": "date"
+        },
+        "shop": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "web": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "month",
+        "shop",
+        "web"
+       ]
+      },
+      "max_items": 24
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "output",
+      "ref": "sales.monthly/months"
+     }
+    }
+   ],
+   "values": {
+    "content.chart.range": "all"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sales.summary",
+   "type": {
+    "id": "text",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sales"
+   },
+   "text": {
+    "title_key": "capsule.sales.summary.title",
+    "intent": "Say which order is selected and how many are open.",
+    "description": "A text whose body fills its placeholders from the selected order variable and the monthly takings."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "body_key": "sales.summary.body"
+    }
+   },
+   "ports": [
+    {
+     "name": "selected",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "selected",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.selected"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sales"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

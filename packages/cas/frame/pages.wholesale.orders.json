@@ -1,0 +1,276 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.orders",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.orders.title",
+    "help_key": "cas.pages.wholesale.orders.help",
+    "intent": "Hold this month's wholesale orders for the orders table.",
+    "description": "A shared list of order records: number, café, city, date placed, status, bags of coffee, value in pounds and whether it is a priority. The orders table reads it through its rows binding."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "order": {
+              "kind": "text",
+              "max_bytes": 16,
+              "format": "plain"
+            },
+            "cafe": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "city": {
+              "kind": "text",
+              "max_bytes": 32,
+              "format": "plain"
+            },
+            "placed": {
+              "kind": "date"
+            },
+            "status": {
+              "kind": "choice",
+              "values": [
+                "awaiting_payment",
+                "roasting",
+                "packed",
+                "dispatched",
+                "delivered"
+              ]
+            },
+            "bags": {
+              "kind": "int",
+              "min": 0,
+              "max": 9999,
+              "unit": "count"
+            },
+            "value": {
+              "kind": "decimal",
+              "unit": "none",
+              "min": "0"
+            },
+            "priority": {
+              "kind": "bool"
+            }
+          },
+          "required": [
+            "order",
+            "cafe",
+            "city",
+            "placed",
+            "status",
+            "bags",
+            "value",
+            "priority"
+          ]
+        },
+        "max_items": 200
+      },
+      "value": [
+        {
+          "order": "AR-1142",
+          "cafe": "Hollin & Pike",
+          "city": "Sheffield",
+          "placed": "2026-11-12",
+          "status": "awaiting_payment",
+          "bags": 24,
+          "value": "612.00",
+          "priority": true
+        },
+        {
+          "order": "AR-1141",
+          "cafe": "The Copper Kettle",
+          "city": "York",
+          "placed": "2026-11-12",
+          "status": "roasting",
+          "bags": 36,
+          "value": "882.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1140",
+          "cafe": "Ninth Street Espresso",
+          "city": "Leeds",
+          "placed": "2026-11-11",
+          "status": "roasting",
+          "bags": 60,
+          "value": "1410.00",
+          "priority": true
+        },
+        {
+          "order": "AR-1139",
+          "cafe": "Marram Café",
+          "city": "Whitby",
+          "placed": "2026-11-11",
+          "status": "packed",
+          "bags": 12,
+          "value": "318.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1138",
+          "cafe": "Foundry Coffee House",
+          "city": "Sheffield",
+          "placed": "2026-11-10",
+          "status": "dispatched",
+          "bags": 48,
+          "value": "1152.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1137",
+          "cafe": "Little Fern Bakery",
+          "city": "Harrogate",
+          "placed": "2026-11-10",
+          "status": "awaiting_payment",
+          "bags": 18,
+          "value": "459.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1136",
+          "cafe": "Brew & Bloom",
+          "city": "Manchester",
+          "placed": "2026-11-09",
+          "status": "dispatched",
+          "bags": 30,
+          "value": "720.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1135",
+          "cafe": "Station Platform Café",
+          "city": "Hebden Bridge",
+          "placed": "2026-11-08",
+          "status": "delivered",
+          "bags": 16,
+          "value": "408.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1134",
+          "cafe": "Northern Grind",
+          "city": "Leeds",
+          "placed": "2026-11-07",
+          "status": "delivered",
+          "bags": 72,
+          "value": "1692.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1133",
+          "cafe": "Ouse Bank Kitchen",
+          "city": "York",
+          "placed": "2026-11-06",
+          "status": "roasting",
+          "bags": 20,
+          "value": "510.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1132",
+          "cafe": "Hollin & Pike",
+          "city": "Sheffield",
+          "placed": "2026-11-05",
+          "status": "delivered",
+          "bags": 24,
+          "value": "612.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1131",
+          "cafe": "Stonegate Social",
+          "city": "York",
+          "placed": "2026-11-05",
+          "status": "delivered",
+          "bags": 40,
+          "value": "980.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1130",
+          "cafe": "Kiln Street Roast Bar",
+          "city": "Bradford",
+          "placed": "2026-11-04",
+          "status": "delivered",
+          "bags": 28,
+          "value": "686.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1129",
+          "cafe": "The Copper Kettle",
+          "city": "York",
+          "placed": "2026-11-03",
+          "status": "delivered",
+          "bags": 36,
+          "value": "882.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1128",
+          "cafe": "Moor & Mill",
+          "city": "Ilkley",
+          "placed": "2026-11-03",
+          "status": "awaiting_payment",
+          "bags": 14,
+          "value": "364.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1127",
+          "cafe": "Ninth Street Espresso",
+          "city": "Leeds",
+          "placed": "2026-11-02",
+          "status": "delivered",
+          "bags": 54,
+          "value": "1269.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1126",
+          "cafe": "Marram Café",
+          "city": "Whitby",
+          "placed": "2026-11-02",
+          "status": "delivered",
+          "bags": 12,
+          "value": "318.00",
+          "priority": false
+        },
+        {
+          "order": "AR-1125",
+          "cafe": "Brew & Bloom",
+          "city": "Manchester",
+          "placed": "2026-11-01",
+          "status": "delivered",
+          "bags": 30,
+          "value": "720.00",
+          "priority": false
+        }
+      ],
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

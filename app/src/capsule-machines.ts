@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 REQ-0045 REQ-0046 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
+import { bindingOf, outputRef } from './content'
 import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
@@ -151,6 +152,9 @@ export interface CapsuleMachines {
   draw(id: string): boolean
   status(program: string): string | undefined
   count(program: string): number | undefined
+  // Goal 28a: the value bound to a content capsule's input port (src/content.ts): a shared variable's, as a run of this
+  // session would read it, or a program's interface output, evaluated as its status is. Undefined while it has none.
+  input(capsule: string, port: string): unknown
   state(id: string, kind: MachineKind): string | undefined
   states(): CapsuleStates
   press(id: string, kind: MachineKind): void
@@ -206,6 +210,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const timeOf = (clock: ProgramClock) => (clock.since ?? now()) - clock.paused
   const session = runtime.open(givenImage(compiled), locale, lasting?.kept())
   if (session.keptRefused?.length) lasting?.forget(session.keptRefused)
+  // The shared variables' values this session holds beyond their declared ones: what the page kept, then what runs leave.
+  const shared = new Map<string, unknown>()
+  const hold = (values: { variable: string; instance?: string | null; value: unknown }[]) => {
+    for (const { variable, instance, value } of values) if (instance == null) shared.set(variable, value)
+  }
+  hold(lasting?.kept() ?? [])
   // While machines are taken back to the states they had on screen, what their actions leave isn't kept: the page's
   // values are given back afterwards, so a replayed entry action doesn't count twice.
   let replaying = false
@@ -327,6 +337,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const now = JSON.stringify(values)
     if (now === held) return
     held = now
+    hold(values)
     lasting?.record(values)
     reread()
   }
@@ -342,6 +353,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const count = (program: string) => {
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+  }
+  // A run reads the last committed value of a variable that outlasts a run, else its declared value (decision
+  // variable_lifetimes); a program's output is read as its status is.
+  const input = (capsule: string, port: string): unknown => {
+    const binding = bindingOf(image.capsules[capsule], port)
+    if (binding?.source.kind === 'output') return output(...outputRef(binding.source.ref))
+    if (binding?.source.kind !== 'variable') return undefined
+    const variable = binding.source.ref
+    return shared.has(variable) ? shared.get(variable) : image.capsules[variable]?.declaration.logic?.op?.value
   }
   // Each script that starts on an event, with its trigger step, found once for the session.
   const listeners = new Map<string, [string, string][]>()
@@ -410,6 +430,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       const given = session.keep(lasting.kept())
       if (given.keptRefused.length) lasting.forget(given.keptRefused)
       held = JSON.stringify(given.lasting)
+      shared.clear()
+      hold(given.lasting)
     }
     reread()
   }
@@ -417,7 +439,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     replaying = false
     retake()
   }
-  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, state, retake, raise, scriptFailures,
+  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

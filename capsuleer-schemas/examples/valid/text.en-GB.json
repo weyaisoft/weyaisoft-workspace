@@ -152,6 +152,23 @@
   "menu.limits": "Limits",
   "menu.look": "Look",
   "menu.size": "Size",
-  "type.wobbly": "Wobbly"
+  "type.wobbly": "Wobbly",
+  "capsule.sales.page.title": "Sales",
+  "capsule.sales.orders.title": "Orders",
+  "capsule.sales.closed.title": "Closing days",
+  "capsule.sales.selected.title": "Selected order",
+  "capsule.sales.monthly.title": "Monthly takings",
+  "capsule.sales.monthly.figures.title": "Takings figures",
+  "capsule.sales.on_select.title": "Select an order",
+  "capsule.sales.on_select.start.title": "Row selected",
+  "capsule.sales.on_select.keep.title": "Keep the order",
+  "capsule.sales.on_select.end.title": "Done",
+  "capsule.sales.table.title": "Orders",
+  "capsule.sales.chart.title": "Takings",
+  "capsule.sales.summary.title": "Today",
+  "sales.total": "Total (£)",
+  "sales.web": "Web shop",
+  "sales.summary.body": "The order in focus is {selected}.",
+  "sales.summary.stray": "The order in focus is {selected}, placed {placed}."
  }
 }

@@ -1,0 +1,145 @@
+// trace: REQ-0023 ARC-0012 IMP-0012
+// Goal 28a: a version 2 chart's series (renderer-contracts.json chart). One record per x value from its rows port; each
+// field y names is a series, drawn as a line, bars side by side, or a filled area (kind), the first content.chart.max_lines
+// of them. content.chart.range windows a timestamp x axis to its last 1, 6 or 24 hours (all and fit show every point;
+// fit also fits the y axis to the values instead of starting at zero). content.chart.height is its plot's height,
+// content.chart.legend draws the legend, and content.chart.crosshair follows the pointer with each series' value there.
+// Series take the theme's colours in order, so a theme switch recolours them.
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import type { RendererView } from './renderers'
+import { STATE_WORDS } from './capsule-state'
+import { dateOf, numeric, recordFields, records, shown, words, type ValueType } from './content'
+
+const COLOURS = ['accent', 'gain', 'warning', 'loss', 'text_2']
+const colour = (n: number) => `var(--theme-${COLOURS[n % COLOURS.length]}, var(--theme-accent))`
+const HOURS: Record<string, number> = { h1: 1, h6: 6, h24: 24 }
+const PAD = { top: 12, right: 12, bottom: 28, left: 56 }
+const months = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })
+const monthYears = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const hours = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+
+// Round steps for an axis from lo to hi, about count of them.
+function ticks(lo: number, hi: number, count = 4): number[] {
+  const span = hi - lo || Math.abs(hi) || 1, raw = span / count, power = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw) ?? raw
+  const out: number[] = []
+  for (let at = Math.ceil(lo / step) * step; at <= hi + step * 1e-9; at += step) out.push(Number(at.toPrecision(12)))
+  return out
+}
+const compact = (n: number) => Math.abs(n) >= 1e6 ? `${+(n / 1e6).toFixed(1)}m` : Math.abs(n) >= 1e4 ? `${+(n / 1e3).toFixed(1)}k`
+  : n.toLocaleString('en-GB')
+
+export function Chart({ view, height: set }: { view: RendererView; height: number | undefined }) {
+  const height = set ?? 300
+  const box = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  const [hover, setHover] = useState<number | undefined>(undefined)
+  useLayoutEffect(() => {
+    const element = box.current
+    if (!element) return
+    const measure = () => setWidth(element.clientWidth)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const rowsPort = view.ports.find(p => p.direction === 'in' && p.name === 'rows')
+  const fields = new Map(recordFields(rowsPort?.value_type))
+  const x = typeof view.inputs.x === 'string' ? view.inputs.x : undefined
+  const max = view.readSetting('content.chart.max_lines')
+  const series = (Array.isArray(view.inputs.y) ? view.inputs.y as string[] : []).slice(0, typeof max === 'number' ? max : 10)
+  const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
+  const kind = view.inputs.kind === 'bar' || view.inputs.kind === 'area' ? view.inputs.kind : 'line'
+  const range = view.readSetting('content.chart.range')
+  const xType = x ? fields.get(x) : undefined
+  let points = records(view.values?.rows) ?? []
+  if (xType?.kind === 'timestamp' && typeof range === 'string' && HOURS[range]) {
+    const latest = Math.max(...points.map(p => p[x!] as number))
+    points = points.filter(p => (p[x!] as number) >= latest - HOURS[range] * 3_600_000)
+  }
+  const name = (field: string) => { try { return labels[field] ? view.word(labels[field]) : words(field) } catch { return words(field) } }
+  const legend = view.readSetting('content.chart.legend') !== false && series.length > 0
+    ? <ul className="chart-legend" {...view.part('legend')}>{series.map((field, n) =>
+      <li key={field}><span className="chart-swatch" style={{ background: colour(n) }} aria-hidden="true" />{name(field)}</li>)}</ul> : undefined
+  // No records: an empty plot at its set height, and the frame draws the capsule's empty state (src/capsule-state.ts); a
+  // window with no points, or no series, says so in the plot.
+  if (!records(view.values?.rows)?.length) return <div className="chart-space" {...view.part('chart')} style={{ minHeight: set }} />
+  if (!x || !series.length || !points.length) {
+    let empty: string
+    try { empty = view.word('cas.state.empty') } catch { empty = STATE_WORDS.empty }
+    return <div className="chart-space" ref={box} {...view.part('chart')} style={{ minHeight: height }}>
+      <p className="chart-empty" {...view.part('empty_state')}>{empty}</p></div>
+  }
+  const values = points.map(p => series.map(field => numeric(p[field], fields.get(field))))
+  const all = values.flat().filter((n): n is number => n !== undefined)
+  let lo = Math.min(...all), hi = Math.max(...all)
+  if (range !== 'fit' || kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi) }
+  const steps = ticks(lo, hi)
+  lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
+  const plotW = Math.max(0, width - PAD.left - PAD.right), plotH = Math.max(0, height - PAD.top - PAD.bottom)
+  const n = points.length, slot = n ? plotW / n : 0
+  // Bars sit in equal slots; lines and areas run edge to edge.
+  const xAt = (i: number) => PAD.left + (kind === 'bar' ? slot * (i + 0.5) : n > 1 ? plotW * i / (n - 1) : plotW / 2)
+  const yAt = (v: number) => PAD.top + plotH - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * plotH
+  const xLabel = (i: number, short = true) => {
+    const v = points[i][x]
+    if (xType?.kind === 'date' && typeof v === 'string') {
+      const spanDays = (dateOf(points[n - 1][x] as string).getTime() - dateOf(points[0][x] as string).getTime()) / 86_400_000
+      const monthly = spanDays > 60 && points.every(p => String(p[x]).endsWith('-01'))
+      if (monthly) return (short ? months : monthYears).format(dateOf(v))
+      return short && spanDays > 60 ? months.format(dateOf(v)) : shown(v, xType).replace(/ \d{4}$/, short ? '' : '$&')
+    }
+    if (xType?.kind === 'timestamp' && typeof v === 'number') return short ? hours.format(new Date(v)) : shown(v, xType)
+    return shown(v, xType)
+  }
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 64))))
+  const line = (s: number) => values.map((row, i) => row[s] === undefined ? undefined : `${xAt(i)},${yAt(row[s]!)}`)
+    .filter(Boolean).join(' ')
+  const move = (event: PointerEvent<SVGSVGElement>) => {
+    const left = event.currentTarget.getBoundingClientRect().left
+    const at = kind === 'bar' ? Math.floor((event.clientX - left - PAD.left) / slot)
+      : Math.round((event.clientX - left - PAD.left) / (n > 1 ? plotW / (n - 1) : 1))
+    setHover(at >= 0 && at < n ? at : undefined)
+  }
+  const crosshair = view.readSetting('content.chart.crosshair') !== false && hover !== undefined
+  const unitOf = fields.get(series[0]) as ValueType | undefined
+  const barW = kind === 'bar' ? Math.max(2, Math.min(28, (slot * 0.72) / series.length)) : 0
+  return <div className="chart-view">
+    {legend}
+    <div className="chart-space" ref={box} {...view.part('chart')} style={{ height }}>
+      {width > 0 && <svg width={width} height={height} role="img" aria-label={`${view.title}: ${series.map(name).join(', ')} by ${name(x)}`}
+        onPointerMove={view.readSetting('content.chart.crosshair') !== false ? move : undefined} onPointerLeave={() => setHover(undefined)}>
+        <g className="chart-grid" {...view.part('grid')}>
+          {steps.map(step => <line key={step} x1={PAD.left} x2={PAD.left + plotW} y1={yAt(step)} y2={yAt(step)} />)}
+        </g>
+        <g className="chart-axis" {...view.part('axis')}>
+          {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end">{compact(step)}</text>)}
+          {points.map((_, i) => i % every === 0 &&
+            <text key={i} x={xAt(i)} y={PAD.top + plotH + 18} textAnchor="middle">{xLabel(i)}</text>)}
+        </g>
+        {series.map((field, s) => kind === 'bar'
+          ? <g key={field} className="chart-bars" fill={colour(s)} {...view.part('series')}>
+            {values.map((row, i) => row[s] === undefined ? null : <rect key={i} rx={2}
+              x={xAt(i) - (barW * series.length) / 2 + barW * s + 1} width={Math.max(1, barW - 2)}
+              y={Math.min(yAt(row[s]!), yAt(0))} height={Math.abs(yAt(row[s]!) - yAt(0))} />)}
+          </g>
+          : <g key={field} {...view.part('series')}>
+            {kind === 'area' && <polygon className="chart-area" fill={colour(s)}
+              points={`${xAt(0)},${yAt(Math.max(lo, 0))} ${line(s)} ${xAt(n - 1)},${yAt(Math.max(lo, 0))}`} />}
+            <polyline className="chart-line" stroke={colour(s)} points={line(s)} />
+          </g>)}
+        {crosshair && <g className="chart-crosshair" {...view.part('crosshair')}>
+          <line x1={xAt(hover!)} x2={xAt(hover!)} y1={PAD.top} y2={PAD.top + plotH} />
+          {kind !== 'bar' && series.map((field, s) => values[hover!][s] === undefined ? null
+            : <circle key={field} cx={xAt(hover!)} cy={yAt(values[hover!][s]!)} r={4} fill={colour(s)} />)}
+        </g>}
+      </svg>}
+      {crosshair && <div className="chart-tip" aria-hidden="true" style={{ left: Math.min(xAt(hover!) + 12, Math.max(0, width - 200)) }}>
+        <strong>{xLabel(hover!, false)}</strong>
+        {series.map((field, s) => <span key={field}><i style={{ background: colour(s) }} aria-hidden="true" />{name(field)}
+          <b>{shown(points[hover!][field], fields.get(field) ?? unitOf)}</b></span>)}
+      </div>}
+    </div>
+  </div>
+}

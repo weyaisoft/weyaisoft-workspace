@@ -1,0 +1,180 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.table",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.table.title",
+    "help_key": "cas.pages.wholesale.table.help",
+    "intent": "List this month's wholesale orders, priority orders first.",
+    "description": "A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "key": "order",
+      "pinned": "priority",
+      "tones": {
+        "awaiting_payment": "warning",
+        "roasting": "accent",
+        "packed": "accent",
+        "dispatched": "gain",
+        "delivered": "neutral"
+      },
+      "label_keys": {
+        "order": "cas.pages.wholesale.orders.order",
+        "cafe": "cas.pages.wholesale.orders.cafe",
+        "city": "cas.pages.wholesale.orders.city",
+        "placed": "cas.pages.wholesale.orders.placed",
+        "status": "cas.pages.wholesale.orders.status",
+        "bags": "cas.pages.wholesale.orders.bags",
+        "value": "cas.pages.wholesale.orders.value"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "order": {
+              "kind": "text",
+              "max_bytes": 16,
+              "format": "plain"
+            },
+            "cafe": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "city": {
+              "kind": "text",
+              "max_bytes": 32,
+              "format": "plain"
+            },
+            "placed": {
+              "kind": "date"
+            },
+            "status": {
+              "kind": "choice",
+              "values": [
+                "awaiting_payment",
+                "roasting",
+                "packed",
+                "dispatched",
+                "delivered"
+              ]
+            },
+            "bags": {
+              "kind": "int",
+              "min": 0,
+              "max": 9999,
+              "unit": "count"
+            },
+            "value": {
+              "kind": "decimal",
+              "unit": "none",
+              "min": "0"
+            },
+            "priority": {
+              "kind": "bool"
+            }
+          },
+          "required": [
+            "order",
+            "cafe",
+            "city",
+            "placed",
+            "status",
+            "bags",
+            "value",
+            "priority"
+          ]
+        },
+        "max_items": 200
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.orders"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 3,
+    "content.table.columns": [
+      "order",
+      "cafe",
+      "city",
+      "placed",
+      "status",
+      "bags",
+      "value"
+    ],
+    "content.table.sort": [
+      {
+        "column": "placed",
+        "desc": true
+      }
+    ],
+    "content.table.page_size": 10,
+    "content.table.pinned_first": true,
+    "design.parts": {
+      "title": {
+        "base": {
+          "font_size": 15,
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "row": {
+        "hover": {
+          "background": {
+            "token": "surface"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

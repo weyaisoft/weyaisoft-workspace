@@ -4,7 +4,8 @@
 // failed while the last good view stays. Loading: a read of the store has lasted longer than the capsule's
 // state.loading_after_ms, so a quicker read never flickers a mark. Empty: a table, chart, menu or logic_graph with
 // nothing to show - no status or count output of its own, no menu items and no child in any host. A text capsule is
-// never empty: its words are its content, and the text table holds no blank text.
+// never empty: its words are its content, and the text table holds no blank text. A table or chart that declares a rows
+// port (goal 28a) is empty while the records bound to it are missing or none.
 import { createContext, useEffect, useState } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 import { drawsOutputs } from './status-line'
@@ -25,8 +26,9 @@ export function capsuleState(of: { error: boolean; stale: boolean; loading: bool
 }
 
 // Whether a capsule of a data renderer has nothing to show, given how many children are placed in its hosts.
-export function isEmpty(image: AppImage, capsule: Capsule, children: number): boolean {
+export function isEmpty(image: AppImage, capsule: Capsule, children: number, rows?: unknown): boolean {
   if (!DATA_RENDERERS.has(capsule.renderer ?? '') || children > 0 || drawsOutputs(image, capsule, 'full')) return false
+  if (capsule.ports?.some(port => port.direction === 'in' && port.name === 'rows')) return !Array.isArray(rows) || rows.length === 0
   if (capsule.renderer !== 'menu') return true
   const menu = setting(capsule, 'content.menu.items') as { items?: { label_key?: string }[] } | undefined
   return !menu?.items?.some(item => item.label_key)

@@ -1382,24 +1382,62 @@ Props are checked against the contract's inputs:
 - every value must fit its input's value type;
 - an optional input left out takes its default.
 
-One renderer takes a prop: `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
-button that opens the About panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no
-capsule is the brand by its id. Every other input the examples and catalogue give a renderer already has a home
-elsewhere:
+`bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a button that opens the About
+panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no capsule is the brand by its
+id. Other inputs have a home elsewhere:
 
-- settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings
+- settings: table columns, sort, paging and pinning; chart height, legend, crosshair, range and line count; menu items;
+  keymap bindings
 - the capsule's hosts: its children, nodes, steps or tabs
 - `text.title_key`: its label
-- bindings and ports: a cell's value and unit
+- bindings and ports: a cell's value and unit, and a table's, chart's or text's content (below)
 - the family binding: a tab's record, a setting field's setting
 - the logic op: a logic node
 
-No valid example sets `content.props`, so each one passes its renderer's contract empty. These inputs aren't
-decided yet. Each stays out of the contracts until it is:
+### Content renderers (version 2: table, chart, text)
 
-- **table**: where its rows come from (a data source, bindings or ports).
-- **chart**: where its series come from.
-- **text**: which text key it shows beyond its label, and where its placeholder values come from.
+Goal 28a decided where a table's rows, a chart's series and a text's body come from. A contract may also list the
+input `ports` its renderer reads, each with a `shape` (`records`: a list whose item is an object) and the props it
+`needs` once declared, and may name a text-key prop whose `{placeholders}` are the capsule's other input ports
+(`placeholders`). A prop may mark that it names fields of a port's records (`field_of`, with the `field_kinds` those
+fields may have) or values of their choice fields (`values_of`).
+
+A content capsule declares the port as an input on itself and binds it (`bindings`) to where the value comes from:
+
+- `variable`: a shared variable, read as a run would read it (its last committed value, else its declared value);
+- `output`: a program's interface output, `ref` `<program id>/<port>`, evaluated as a status line's program is. Only a
+  content capsule takes an output binding; a logic capsule takes a program's output by wire or use.
+
+The renderers:
+
+- **table**: draws the records bound to `rows`, in `content.table.columns` (every record field, in order, when it lists
+  none), sorted by `content.table.sort` until a heading is pressed, `content.table.page_size` to a page with a pager.
+  Props: `key` names the field that identifies a row, `pinned` a true/false field whose rows draw first in the
+  `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
+  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips. Pressing
+  a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
+  row's place in the bound list and its key field's value as text, so a script that starts on it can react.
+- **chart**: draws the records bound to `rows`, one per x value. Props: `x` the x-axis field (a timestamp, date, number
+  or label), `y` the numeric fields drawn as series (sharing one unit), `kind` line, bar or area, and `label_keys` each
+  series' legend name. With `rows` declared, `x` and `y` must be given. It uses `content.chart.height`, `legend`,
+  `crosshair`, `range` (h1, h6 and h24 window a timestamp axis to its last hours; fit fits the y axis to the values)
+  and `max_lines` (it draws the first that many series). Series take the theme's colours in order.
+- **text**: shows `body_key`'s text under its title, each `{name}` filled from its input port of that name, formatted by
+  its value type (grouped numbers, a percent sign, UK dates); blank lines split paragraphs.
+
+A table or chart with no records bound is empty (Goal 21's capsule states), so its frame says so. capc checks every
+content capsule: the port's shape (`T_PORT_SHAPE`), an input port the contract doesn't read (`T_PORT_UNKNOWN`), an
+unbound input port (`T_PORT_UNBOUND`), a prop the port needs (`T_PORT_NEEDS`), a field a prop or table setting names
+that the records lack (`T_FIELD_UNKNOWN`) or whose kind it can't take (`T_FIELD_KIND`), series that mix units
+(`T_FIELD_UNIT`), a tone for a value no choice field has (`T_FIELD_VALUE`), an output binding to no program's output
+(`T_BINDING_SOURCE`) or of another type (`T_BINDING_TYPE`, as for a variable binding), and a body whose placeholders and
+input ports differ in any locale (`TXT_PLACEHOLDER_PORT`). The text keys `body_key` and `label_keys` name must resolve
+(`TXT_MISSING_KEY`). `examples/valid/content-display.json` uses all three renderers and both binding kinds; each check
+has a refused `examples/invalid/content-*.json`, pinned in `expect-capc.json`. CAS's Wholesale page
+(`packages/cas/frame/pages.wholesale*.json`) is built from them.
+
+One input stays undecided and out of the contracts until it is:
+
 - **control**: which kind it is (button, switch, value or chip), and what it shows or acts on.
 
 `cargo test --offline -p capsule-compiler --test renderer_props` checks:
@@ -1412,7 +1450,7 @@ decided yet. Each stays out of the contracts until it is:
 Values are checked by capc's own value checker. The test runs it on a probe capsule whose one setting has the
 input's value type.
 
-The catalogue contracts take no props, so `examples/renderer-props/synthetic-contracts.json` holds a contract for a
+`examples/renderer-props/synthetic-contracts.json` holds a contract for a
 renderer that doesn't exist, with inputs: a required text key, an optional size and an optional choice. With it:
 
 - `valid/` props resolve with their defaults.
@@ -1427,7 +1465,7 @@ optional one without, a value type that isn't one, a default of the wrong type, 
 capc checks every capsule's `content.props` against the contract its type's renderer declares
 here. It refuses a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
 (`missing required prop`) and a value that doesn't fit its input's value type. Each reason names the capsule, the
-renderer and the prop. A capsule with no props, or `props: {}`, passes, because no version 1 renderer takes props. A
+renderer and the prop. A capsule with no props, or `props: {}`, passes unless its contract requires one. A
 renderer with no contract here isn't checked. capc also runs the props examples: `valid/` passes, and each
 `invalid/` example is refused with the reason pinned in `invalid/expect.json`. capc gives that check to callers as
 `Session::renderer_props`. The retired validate.mjs worded a choice outside its values differently, so

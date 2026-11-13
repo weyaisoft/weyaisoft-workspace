@@ -37,6 +37,7 @@ import { useSignals, type Status } from './signals'
 import { useLiveHistory } from './live-history'
 import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
+import { boundProgram, contentValues, readsPorts } from './content'
 import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
 import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -310,15 +311,25 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     : (program: string, notify: () => void) => { reads.add(program); return liveWatch(program, notify) }), [previewing, liveWatch, reads])
   const frameRuntime = useMemo(() => {
     if (!barRuntime) return barRuntime
-    const { status, count, stamp } = barRuntime
+    const { status, count, stamp, input } = barRuntime
+    const programOf = (capsule: string, port: string) => boundProgram(saved.capsules[capsule], port)
     if (!previewing) return { ...barRuntime, watch,
       status: status && ((program: string) => { reads.add(program); return status(program) }),
-      count: count && ((program: string) => { reads.add(program); return count(program) }) }
-    return { ...barRuntime, draw: drawNothing, watch,
+      count: count && ((program: string) => { reads.add(program); return count(program) }),
+      input: input && ((capsule: string, port: string) => {
+        const program = programOf(capsule, port)
+        if (program) reads.add(program)
+        return input(capsule, port)
+      }) }
+    return { ...barRuntime, draw: drawNothing, watch, raise: undefined,
       status: status && ((program: string) => reads.has(program) ? status(program) : undefined),
       count: count && ((program: string) => reads.has(program) ? count(program) : undefined),
+      input: input && ((capsule: string, port: string) => {
+        const program = programOf(capsule, port)
+        return program && !reads.has(program) ? undefined : input(capsule, port)
+      }),
       stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
-  }, [previewing, barRuntime, reads, watch])
+  }, [previewing, barRuntime, reads, watch, saved])
   const source = fitted.image
   // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
   // goal 6), which can only be drawn as one, its placement error shown on it.
@@ -860,11 +871,16 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
     const status = statusLine(image, capsule, program => frame.machines?.status?.(program))
     const count = countBadge(image, capsule, program => frame.machines?.count?.(program))
+    // Goal 28a: a version 2 table, chart or text reads its bound input ports, and a table's row selection is raised into
+    // the scripts that start on table.row_selected (src/content.ts).
+    const values = readsPorts(renderer) ? contentValues(capsule, port => frame.machines?.input?.(id, port)) : undefined
+    const select = renderer === 'table' && frame.machines?.raise
+      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
-        status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
+        status={status} count={count} values={values} select={select} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
@@ -916,7 +932,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
     const state = capsuleState({ error: alerted, stale: storeState.stale, loading: overdue,
-      empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length) })
+      empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length,
+        readsPorts(capsule.renderer) ? frame.machines?.input?.(id, 'rows') : undefined) })
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
     const shownState = state === 'ready' || state === 'error' ? undefined : state
     // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.

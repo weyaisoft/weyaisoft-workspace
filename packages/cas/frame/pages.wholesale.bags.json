@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.bags",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.bags.title",
+    "help_key": "cas.pages.wholesale.bags.help",
+    "intent": "Count the bags of coffee ordered this month.",
+    "description": "The bags of roasted coffee across this month's wholesale orders, which the summary names."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 99999,
+        "unit": "count"
+      },
+      "value": 574,
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

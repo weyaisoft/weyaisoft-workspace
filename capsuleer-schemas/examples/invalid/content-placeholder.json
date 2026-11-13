@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "contentplaceholder",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "text"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "contentplaceholder.text",
+   "type": {
+    "id": "text",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "contentplaceholder"
+   },
+   "text": {
+    "title_key": "capsule.sales.summary.title",
+    "intent": "Say which order is selected and how many are open.",
+    "description": "Part of a refused example in capsuleer-schemas: A text whose body fills its placeholders from the selected order variable and the monthly takings."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "body_key": "sales.summary.stray"
+    }
+   },
+   "ports": [
+    {
+     "name": "selected",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "selected",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.selected"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "contentplaceholder"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

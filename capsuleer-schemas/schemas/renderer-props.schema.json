@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:renderer-props:1",
   "title": "Capsuleer renderer input contracts, the format",
-  "description": "The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.",
+  "description": "The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A content renderer also lists the input ports it reads (ports), each a list of records filled by a binding, and may name a text-key prop whose {placeholders} name the capsule's other input ports (placeholders); a prop may name fields of a port's records (field_of, field_kinds) or values of their choice fields (values_of). A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "renderers"],
@@ -28,25 +28,44 @@
           "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
           "additionalProperties": { "$ref": "#/$defs/Prop" }
         },
-        "no_props": { "description": "Required when props is empty: that it takes no props, and where it reads its inputs instead.", "type": "string", "minLength": 20, "maxLength": 600 }
+        "no_props": { "description": "Required when props is empty: that it takes no props, and where it reads its inputs instead.", "type": "string", "minLength": 20, "maxLength": 600 },
+        "ports": {
+          "description": "The input ports it reads, keyed by port name. A capsule that declares one declares it as an input whose value type has the port's shape and binds it to a shared variable or a program's output. An input port the contract doesn't name is refused, unless placeholders is set.",
+          "type": "object",
+          "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "additionalProperties": { "$ref": "#/$defs/Port" }
+        },
+        "placeholders": { "description": "A text-key prop whose text's {name} placeholders are filled from the capsule's other input ports: each placeholder names one of them, each of them is named, and each is bound.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }
       },
       "oneOf": [
         { "properties": { "props": { "maxProperties": 0 } }, "required": ["no_props"] },
         { "properties": { "props": { "minProperties": 1 } }, "not": { "required": ["no_props"] } }
       ]
     },
+    "Port": {
+      "description": "One input port the renderer reads. A capsule may leave it out; it then draws its empty state.",
+      "type": "object", "additionalProperties": false, "required": ["purpose", "shape"],
+      "properties": {
+        "purpose": { "type": "string", "minLength": 10, "maxLength": 300 },
+        "shape": { "description": "records: a list whose item is a record (an object value type).", "enum": ["records"] },
+        "needs": { "description": "Optional props that must be given when the capsule declares this port.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+      }
+    },
     "Prop": {
       "description": "One input. A required input has no default; an optional one always has one, which must fit its value type.",
       "oneOf": [
         {
           "type": "object", "additionalProperties": false, "required": ["purpose", "value_type", "required"],
-          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": true } }
+          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": true }, "field_of": { "$ref": "#/$defs/FieldOf" }, "field_kinds": { "$ref": "#/$defs/FieldKinds" }, "values_of": { "$ref": "#/$defs/ValuesOf" } }
         },
         {
           "type": "object", "additionalProperties": false, "required": ["purpose", "value_type", "required", "default"],
-          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": false }, "default": {} }
+          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": false }, "default": {}, "field_of": { "$ref": "#/$defs/FieldOf" }, "field_kinds": { "$ref": "#/$defs/FieldKinds" }, "values_of": { "$ref": "#/$defs/ValuesOf" } }
         }
       ]
-    }
+    },
+    "FieldOf": { "description": "The input port whose records this prop names fields of: a text value, each item of a list, and each key of a map must be a field of that port's record type, when the capsule declares the port.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "ValuesOf": { "description": "The input port whose records this map prop names choice values of: each key must be a value of one of that port's record fields of kind choice, when the capsule declares the port.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "FieldKinds": { "description": "The value type kinds the named fields may have. The fields one list prop names share one unit.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
   }
 }
