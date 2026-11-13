@@ -22,8 +22,9 @@ import { passkeysSupported } from "../passkeys/webauthn.js";
 import { LocalizationScopeContext, mergeStrings, useLocalization, useLocalizationOverride } from "../localization/index.js";
 import { type Appearance, type Localization, useAuthContext } from "../provider/index.js";
 import { adminApi } from "./api.js";
-import { PanelContext, type PanelContextValue } from "./context.js";
+import { PanelContext, type PanelContextValue, type PanelSection } from "./context.js";
 import { EventList } from "./events.js";
+import { FIRST_ORGANIZATIONS, OrganizationView, OrganizationsView, type OrganizationsQuery, forgetOrganizationReturned, readOrganizationReturned } from "./organizations.js";
 import { AdminIcon } from "./icons.js";
 import { useAdminPartClass } from "./parts.js";
 import { defaultAdminLocalization } from "./strings.js";
@@ -111,7 +112,12 @@ function PanelRoot(): ReactNode {
   );
 }
 
-type View = { readonly kind: "users" } | { readonly kind: "events" } | { readonly kind: "user"; readonly userId: string; readonly tab: UserTab };
+type View =
+  | { readonly kind: "users" }
+  | { readonly kind: "organizations" }
+  | { readonly kind: "events" }
+  | { readonly kind: "user"; readonly userId: string; readonly tab: UserTab }
+  | { readonly kind: "organization"; readonly organizationId: string };
 
 function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn: boolean }): ReactNode {
   const { getToken, publicConfig } = useAuthContext();
@@ -137,10 +143,16 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
     return markers.profile === null && isPanelMarker(markers.reverified) ? markers.reverified : null;
   });
   const [returned] = useState<PendingAction | null>(() => (marker !== null && mayReturn ? readReturned(marker, me) : null));
+  // The same for an organisation's delete, whose marker is admin-org-{nonce}.
+  const [returnedOrganization] = useState<string | null>(() => (marker !== null && mayReturn && publicConfig.organizations.enabled ? readOrganizationReturned(marker, me) : null));
   const [available, setAvailable] = useState(true);
-  const [view, setView] = useState<View>(returned === null ? { kind: "users" } : { kind: "user", userId: returned.userId, tab: "overview" });
+  const [view, setView] = useState<View>(
+    returned !== null ? { kind: "user", userId: returned.userId, tab: "overview" } : returnedOrganization !== null ? { kind: "organization", organizationId: returnedOrganization } : { kind: "users" },
+  );
   const [query, setQuery] = useState<UsersQuery>(FIRST_QUERY);
+  const [organizationsQuery, setOrganizationsQuery] = useState<OrganizationsQuery>(FIRST_ORGANIZATIONS);
   const [pending, setPending] = useState<PendingAction | null>(returned);
+  const [pendingOrganization, setPendingOrganization] = useState<string | null>(returnedOrganization);
   const [toast, setToast] = useState<{ readonly id: number; readonly message: string } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -150,6 +162,7 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   useEffect(() => {
     if (marker === null) return;
     forgetReturned();
+    forgetOrganizationReturned();
     removeMarkers();
   }, [marker]);
 
@@ -163,12 +176,15 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const lost = useCallback(() => setAvailable(false), []);
   const openUser = useCallback((userId: string) => setView({ kind: "user", userId, tab: "overview" }), []);
   const backToUsers = useCallback(() => setView({ kind: "users" }), []);
-  const onSection = useCallback((section: "users" | "events") => setView({ kind: section }), []);
+  const openOrganization = useCallback((organizationId: string) => setView({ kind: "organization", organizationId }), []);
+  const backToOrganizations = useCallback(() => setView({ kind: "organizations" }), []);
+  const onSection = useCallback((section: PanelSection) => setView({ kind: section }), []);
   const onPendingSeen = useCallback(() => setPending(null), []);
+  const onPendingOrganizationSeen = useCallback(() => setPendingOrganization(null), []);
 
   const value = useMemo<PanelContextValue>(
-    () => ({ api, text, base, part, basePart, me, config: publicConfig, notify, lost, openUser, backToUsers }),
-    [api, text, base, part, basePart, me, publicConfig, notify, lost, openUser, backToUsers],
+    () => ({ api, text, base, part, basePart, me, config: publicConfig, notify, lost, openUser, backToUsers, openOrganization, backToOrganizations }),
+    [api, text, base, part, basePart, me, publicConfig, notify, lost, openUser, backToUsers, openOrganization, backToOrganizations],
   );
 
   if (!available) {
@@ -182,6 +198,18 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   return (
     <PanelContext.Provider value={value}>
       {view.kind === "users" ? <UsersView query={query} onQuery={setQuery} onSection={onSection} /> : null}
+      {view.kind === "organizations" ? <OrganizationsView query={organizationsQuery} onQuery={setOrganizationsQuery} onSection={onSection} /> : null}
+      {view.kind === "organization" ? (
+        <OrganizationView
+          key={view.organizationId}
+          organizationId={view.organizationId}
+          onSection={onSection}
+          pending={pendingOrganization}
+          onPendingSeen={onPendingOrganizationSeen}
+          myAccounts={myAccounts}
+          passkeyConfirm={passkeyConfirm}
+        />
+      ) : null}
       {view.kind === "events" ? (
         <>
           <PanelHeader section="events" onSection={onSection} />

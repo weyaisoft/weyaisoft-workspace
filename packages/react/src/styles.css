@@ -2961,6 +2961,228 @@
     box-shadow var(--evo-duration) var(--evo-ease);
 }
 
+/* ---- the admin's organisations ----------------------------------------------------------------------------------- */
+
+:where(.evo-admin-table col[data-evo-col="organization"]) {
+  width: 52%;
+}
+
+:where(.evo-admin-table col[data-evo-col="members"]) {
+  width: 16%;
+}
+
+:where(.evo-admin-table col[data-evo-col="organization-created"]) {
+  width: 22%;
+}
+
+:where(.evo-admin-org-list-row) {
+  cursor: pointer;
+  transition: background-color var(--evo-duration) var(--evo-ease);
+}
+
+:where(.evo-admin-org-list-row:hover) {
+  background: var(--evo-color-bg-hover);
+}
+
+:where(.evo-admin-org-list-row:focus-visible) {
+  outline: 2px solid var(--evo-color-focus);
+  outline-offset: -2px;
+}
+
+:where(.evo-admin-org-list-row:hover [data-evo-chevron]) {
+  color: var(--evo-color-text);
+}
+
+:where(.evo-admin-org-list-row:hover [data-evo-chevron] > svg[data-evo-icon]) {
+  transform: translateX(2px);
+}
+
+:where(.evo-admin-org-list-row .evo-admin-person-login) {
+  font-family: var(--evo-font-family-mono);
+  font-size: var(--evo-font-size-xs);
+}
+
+:where(.evo-admin-user-meta > span[data-evo-mono]) {
+  font-family: var(--evo-font-family-mono);
+  font-size: var(--evo-font-size-xs);
+}
+
+/* members */
+:where(.evo-admin-org-member-row) {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 132px 128px 32px;
+  align-items: center;
+  gap: var(--evo-space-3);
+  min-height: 60px;
+  padding: var(--evo-space-2) var(--evo-space-4) var(--evo-space-2) var(--evo-space-5);
+  border-block-end: 1px solid var(--evo-color-border-subtle);
+  font-size: var(--evo-font-size-sm);
+}
+
+:where(.evo-admin-org-member-row[data-evo-head]) {
+  min-height: 36px;
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-admin [data-evo-org-members] > .evo-admin-org-member-row:last-child) {
+  border-block-end: 0;
+}
+
+:where(.evo-admin-org-member-row > [data-evo-who]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-2);
+  min-width: 0;
+}
+
+:where(.evo-admin-org-member-row > [data-evo-who] > [data-evo-text-link]) {
+  overflow: hidden;
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.evo-admin-org-member-row > [data-evo-who] > [data-evo-text-link]:hover) {
+  color: var(--evo-color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:where(.evo-admin-org-member-row > time) {
+  color: var(--evo-color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.evo-admin [data-evo-role-cell]) {
+  position: relative;
+  justify-self: start;
+}
+
+:where(.evo-admin-role-menu-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 var(--evo-space-2) 0 10px;
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg);
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  white-space: nowrap;
+}
+
+:where(.evo-admin-role-menu-button:hover) {
+  background: var(--evo-color-bg-hover);
+}
+
+:where(.evo-admin-role-menu-button > svg[data-evo-icon]) {
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-admin [data-evo-role-cell] > .evo-admin-scope-menu) {
+  inset-inline: 0 auto;
+  width: 180px;
+}
+
+/* invitations */
+:where(.evo-admin-org-invitation-row) {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 72px;
+  align-items: center;
+  gap: var(--evo-space-3);
+  min-height: 60px;
+  padding: var(--evo-space-2) var(--evo-space-4) var(--evo-space-2) var(--evo-space-5);
+  border-block-end: 1px solid var(--evo-color-border-subtle);
+  font-size: var(--evo-font-size-sm);
+}
+
+:where(.evo-admin [data-evo-org-invitations] > .evo-admin-org-invitation-row:last-child) {
+  border-block-end: 0;
+}
+
+:where(.evo-admin-org-invitation-row > [data-evo-device], .evo-admin-dialog-user > [data-evo-device]) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-admin-org-invitation-row [data-evo-joins]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-2);
+}
+
+:where(.evo-admin-org-invitation-row [data-evo-joins] > b) {
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-admin-org-invitation-row [data-evo-sub], .evo-admin-dialog-user [data-evo-sub]) {
+  margin-block-start: 2px;
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-sm);
+}
+
+:where(.evo-admin-org-invitation-row > time) {
+  color: var(--evo-color-text-subtle);
+  white-space: nowrap;
+}
+
+:where(.evo-admin-org-invitation-row > .evo-admin-revoke-button) {
+  justify-self: end;
+}
+
+/* a plain line in a card that has nothing to list */
+:where(.evo-admin-card > p[data-evo-notice][data-evo-card-pad]) {
+  border-block-start: 0;
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-admin-card > .evo-admin-message[data-evo-card-pad]) {
+  margin: 0;
+  padding: var(--evo-space-3) var(--evo-space-5) 0;
+}
+
+/* the user's organisations */
+:where(.evo-admin-account[data-evo-membership]) {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+:where(.evo-admin-account[data-evo-membership] [data-evo-account-top] > [data-evo-text-link]) {
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-md);
+}
+
+:where(.evo-admin-account[data-evo-membership] [data-evo-account-top] > [data-evo-text-link]:hover) {
+  color: var(--evo-color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:where(.evo-admin-account[data-evo-membership] [data-evo-account-line][data-evo-mono]) {
+  font-family: var(--evo-font-family-mono);
+  font-size: var(--evo-font-size-xs);
+}
+
+/* the admin's forms in a dialog */
+:where(.evo-admin .evo-dialog [data-evo-form] > [data-evo-row]) {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--evo-space-3);
+}
+
 /* ---- passkeys ---------------------------------------------------------------------------------------------------- */
 
 /* The passkey's tile: the size and corner of a provider's, drawn as an outline so it never borrows a provider's colour. */
@@ -4662,6 +4884,29 @@
 
 :where([data-evo-dialog-host]) {
   display: contents;
+}
+
+/* The admin's organisation header; after the mark's own sizes so its size wins. */
+:where(.evo-admin-user-header > [data-evo-top] > .evo-org-mark) {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  font-size: 26px;
+  box-shadow:
+    0 0 0 4px var(--evo-color-bg),
+    0 0 0 5px var(--evo-color-border-subtle),
+    var(--evo-shadow-md);
+}
+
+:where(.evo-admin-user-header[data-evo-organization]) {
+  margin-block-end: var(--evo-space-5);
+}
+
+:where(.evo-admin-details > dd[data-evo-truncate] > span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---- busy, disabled and focus ---------------------------------------------------------------------------------- */

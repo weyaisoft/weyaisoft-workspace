@@ -71,6 +71,14 @@ export const adminParts = Object.freeze({
   /** A short error line. */
   adminMessage: "evo-admin-message",
   toast: "evo-admin-toast",
+  /** A row of the organisation list, which opens the organisation. */
+  orgListRow: "evo-admin-org-list-row",
+  /** A member of an organisation, on its page. */
+  orgMemberRow: "evo-admin-org-member-row",
+  /** An open invitation, on the organisation's page. */
+  orgInvitationRow: "evo-admin-org-invitation-row",
+  /** A member's role as a menu button. */
+  roleMenuButton: "evo-admin-role-menu-button",
 });
 
 export type AdminPart = keyof typeof adminParts;
