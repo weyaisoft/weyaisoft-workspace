@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 47,
+  "revision": 48,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3070,8 +3070,8 @@
         {
           "id": "REQ-0028",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; this item's text describes the merged evo_reverified markers truthfully and stays as built; IMP-0071 makes it untrue, for the as-built pass after it."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; the evo_reverified=delete marker this item describes is replaced; it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "REQ-0029",
@@ -3094,8 +3094,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; this item's text describes the merged evo_reverified markers truthfully and stays as built; IMP-0071 makes it untrue, for the as-built pass after it."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); the evo_reverified=delete marker this item describes is replaced; it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "ARC-0019",
@@ -7351,8 +7351,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the hooks and control components are unchanged; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); it is implemented and nothing it built depends on the change."
         },
         {
           "id": "IMP-0015",
@@ -10666,8 +10666,8 @@
         {
           "id": "REQ-0028",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; this test's case with evo_reverified=delete describes the merged code and stays as built; TST-0108 checks the new rule."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; its case loading signed out with evo_reverified=delete keeps that value; it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "REQ-0029",
@@ -19710,8 +19710,8 @@
         {
           "id": "REQ-0028",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; the sessions notice and Sign out everywhere are unchanged; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; it is implemented and nothing it built depends on the change."
         },
         {
           "id": "REQ-0019",
@@ -19740,8 +19740,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the sessions notice and Sign out everywhere are unchanged; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); it is implemented and nothing it built depends on the change."
         },
         {
           "id": "IMP-0013",
@@ -19872,8 +19872,8 @@
         {
           "id": "REQ-0028",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6 (records pass 15): review 11 section G point 4 adds that no link alone opens a confirmation in UserProfile and that the Connected line names GET /me's most recently linked account, built by IMP-0071 and tested by TST-0108; Sign out everywhere is unchanged; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; it is implemented and nothing it built depends on the change."
         },
         {
           "id": "REQ-0019",
@@ -21526,8 +21526,8 @@
         {
           "id": "REQ-0096",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0096 r2 (records pass 14): section F; carried here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0096 r3: the Connected line names GET /me's most recently linked account, and Connect's and Disconnect's pending actions travel in this tab (review 11 section G points 4 and 5); it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "REQ-0044",
@@ -21538,8 +21538,8 @@
         {
           "id": "ARC-0048",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0048 r3 (records pass 14): the POST link start, the kept order of checks, the cleared lastVerifiedAt and the React side as built; carried here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0048 r4: Connect and Disconnect carry their pending action in a stored entry and the Connected line names GET /me's most recently linked account (IMP-0071); the link.<provider> and unlink.<provider> markers this item describes are replaced; it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "ARC-0042",
@@ -21690,8 +21690,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0018 r13 (records pass 15): section G point 4's stored entry and nonce-only marker for UserProfile's delete, Connect and Disconnect, through reverify.ts's shared helpers, and the Connected line from GET /me's most recently linked account, built by IMP-0071; the look is unchanged; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); it is implemented and nothing it built depends on the change."
         },
         {
           "id": "IMP-0019",
@@ -23394,8 +23394,8 @@
         {
           "id": "REQ-0096",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0096 r2 (records pass 14): section F; its checks are proved here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0096 r3: the Connected line names GET /me's most recently linked account, and Connect's and Disconnect's pending actions travel in this tab (review 11 section G points 4 and 5); it is implemented and keeps its older wording, as history of what it built."
         },
         {
           "id": "IMP-0063",
@@ -23876,10 +23876,10 @@
     },
     {
       "id": "IMP-0066",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Hub step 1: hub mode, the client rule and the code store",
-      "description": "Builds: ARC-0050 and ARC-0052 (review 12 sections 2, 3 and 7). The settings hub.enabled and hub.allowedClients in the definition table with their validation, and the refusal of hub mode with more than one provider until IMP-0070; checkClient in packages/core/src/hub/, which always refuses the hub's own origin, and hub mode's refusal of an appId that parses as an origin (review 12 section 9); the authCodes table in records.ts, the in-memory adapter and the Convex component's schema, with issueAuthCode, redeemAuthCode and the guarded sweep sweepAuthCodes in a new flow family, the component's mutations, the storage adapter's entries and the hand-edited generated list as earlier tasks did; the storage contract's cases for the table on both adapters. CHANGELOG.md's upgrade note names the new table. The generated configuration reference gains the two settings. A test on the local backend (TST-0107): the hub's fixture deployment signs, with its signing key in an HTTP action, a token shaped as ARC-0053's id_token (aud a client origin, no sid) and sends it to the same deployment as a Bearer token, which must refuse it; it is written here, in the first hub task, because it is the one property that depends on how Convex behaves (section 9); IMP-0067 makes it use mintIdToken. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0063, IMP-0007, IMP-0008, IMP-0016, IMP-0052, IMP-0041. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/configuration.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/config test/storage and pnpm test:convex test/component pass (TST-0098, TST-0099); pnpm test:local-backend passes (TST-0107) and leaves no backend process running; pnpm check:schema reports the component compatible; pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0098, TST-0099, TST-0107.",
+      "description": "Builds: ARC-0050 and ARC-0052 (review 12 sections 2, 3 and 7). The settings hub.enabled and hub.allowedClients in the definition table with their validation, and the refusal of hub mode with more than one provider until IMP-0070; checkClient in packages/core/src/hub/, which always refuses the hub's own origin, and hub mode's refusal of an appId that parses as an origin (review 12 section 9); the authCodes table in records.ts, the in-memory adapter and the Convex component's schema, with issueAuthCode, redeemAuthCode and the guarded sweep sweepAuthCodes in a new flow family, the component's mutations, the storage adapter's entries and the hand-edited generated list as earlier tasks did; the storage contract's cases for the table on both adapters. CHANGELOG.md's upgrade note names the new table. The generated configuration reference gains the two settings. A test on the local backend (TST-0107): the hub's fixture deployment signs, with its signing key in an HTTP action, a token shaped as ARC-0053's id_token (aud a client origin, no sid) and sends it to the same deployment as a Bearer token, which must refuse it; it is written here, in the first hub task, because it is the one property that depends on how Convex behaves (section 9); IMP-0067 makes it use mintIdToken. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0063, IMP-0007, IMP-0008, IMP-0016, IMP-0052, IMP-0041. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/configuration.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/config test/storage and pnpm test:convex test/component pass (TST-0098, TST-0099); pnpm test:local-backend passes (TST-0107) and leaves no backend process running; pnpm check:schema reports the component compatible; pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0098, TST-0099, TST-0107. As built (records pass 16; merged as 8fce2b0 from 1daa761 with the wildcard change 60bc770; the stricter security review passed in two rounds with no findings, the second on the change review 12 section 10 point 1 ruled; status unchanged): hub.enabled (default false) and hub.allowedClients (default empty, format hubClient) are in packages/core/src/config/definition.ts, validated in validate.ts with the messages ARC-0050 gives. checkClient, parseClientEntry and hubWildcardDomain are in packages/core/src/hub/clients.ts, re-exported by packages/core/src/hub/index.ts for the routes and by no package entry, so checkClient is not a root export. The table authCodes, with by_codeHash (unique) and by_expiresAt, is in packages/core/src/storage/records.ts; the flow family hub (issueAuthCode, redeemAuthCode, sweepAuthCodes) is in packages/core/src/storage/flows/hub.ts with its operation types in operations.ts; the in-memory adapter runs the sweep job. The Convex component gains the table in validators.ts, the mutations issueAuthCode and redeemAuthCode, the internal job sweepAuthCodes with its scheduler case, and the client's storage adapter the three entries; packages/convex/src/component/_generated/component.ts is hand-edited, and packages/convex/test/component/schema.test.ts holds it to the validators. packages/core/src/storage/flows/reverify.ts now exports requireCandidates and the new lastSignInAt, so the code flow checks its candidates and works out authTime exactly as reverify does, not with a copy. Six type names join ./storage and the export list: AuthCodeDoc, AuthCodeFields, AuthCodeGrant, AuthCodeUser, IssueAuthCodeOutcome and RedeemAuthCodeOutcome. docs/configuration.md gains the section Hub mode, the generated reference the two settings, and CHANGELOG.md's upgrade note the table and its indexes. Tests: TST-0098 in packages/core/test/config/hub.test.ts and packages/core/test/hub/client-rule.test.ts; TST-0099's cases in packages/core/src/testing/contract.ts, each named \"TST-0099: ...\", run on the in-memory adapter by packages/core/test/storage/contract.test.ts and on the Convex component by packages/convex/test/component/contract.test.ts; TST-0107's case in packages/convex/test/local-backend/local-backend.check.ts, with its fixture under packages/convex/test/local-backend/app/. Neither TST-0099 nor TST-0107 maps to a file of its own: contract.ts's trace line names IMP-0008, and the local-backend files name TST-0047 and TST-0068. Every changed path is within the list above. TST-0107 passed with its control (TST-0107 gives the result). Checks recorded on 1daa761 and 60bc770, each exit 0: build; test:core test/hub test/config test/storage (479 tests on 60bc770); test:convex test/component test/client (233); check:schema; test:local-backend (36 tests on 1daa761; not rerun for the wildcard change, whose fixture list has no wildcard); the export check; docs:generate and check:docs; check:snippets; pnpm test --bail 1 (4599 tests on 60bc770); lint; check:lint; check:packed. Undone changes, each caught by a named case: the refusal of the hub's own origin, a wildcard matching two labels, the single-use rule, the binding to the redirect, the expiry, and the parent-domain comparison. After both hub merges the full suite ran once on 430b39a (DEC-0011, BRN-0087).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23953,14 +23953,14 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); the parent-domain rule is what this task built."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); the wildcard rule is built here and the dots are IMP-0067's."
         },
         {
           "id": "REQ-0105",
@@ -23971,14 +23971,14 @@
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0050 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0050 r4: a wildcard covers only the hub's own parent domain, the remaining case and the check warning, and the trailing dot refused in three places (review 12 section 10 points 1, 4 and 5); it describes the rule as this task built it, matching its as-built paragraph."
         },
         {
           "id": "ARC-0052",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0052 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0052 r3: the store as built, and a code may outlive the issuing hub session by at most 60 s (review 12 section 10 point 2); it describes the store as this task built it."
         },
         {
           "id": "IMP-0063",
@@ -24030,15 +24030,19 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: described as built and merged (8fce2b0): the settings and their messages, checkClient and that it is not a root export, the table, its indexes and the flows, both adapters, the hand-edited generated list, requireCandidates and lastSignInAt exported from the reverify flow file and why, the six type names added to ./storage, the docs, where TST-0098, TST-0099 and TST-0107 live, and the checks. Status unchanged."
         }
       ]
     },
     {
       "id": "IMP-0067",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Hub step 2: the authorize, token and discovery routes, and id_token minting",
-      "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101.",
+      "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name), and, for the spec author's rulings of review 12 section 10 points 4 and 5 as the lead briefed them: packages/core/src/cli/check.ts, packages/core/test/cli-check/**, packages/core/test/config/**, docs/command-line.md, docs/configuration.md (its Hub mode section) and packages/core/src/index.ts (only if a name must become a root export). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens, pnpm test:core test/config test/cli-check and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101. Review 12 section 10 assigns to this task (the lead's brief for it carries each): the token route redeems the code first, then compares what redeemAuthCode returned with what was presented, in one function with a test per comparison: client_id equal; redirect_uri equal to the stored string byte for byte, before any URL parsing; the PKCE verifier's S256 hash equal to the stored challenge, compared without an early exit on secret material; every refusal the same 400 invalid_request. The discovery document lists none in token_endpoint_auth_methods_supported, which evo-auth check in an app requires of an evoHub() provider (ARC-0054). One spelling per origin (point 5): a trailing dot is refused in publicUrl's host when hub.enabled is true (the lead's reading; the developer reports any reason it must hold for every deployment), in every hub.allowedClients entry and in an incoming client_id. A warning for every wildcard (point 4): evo-auth check, on a deployment whose hub.allowedClients holds a wildcard, prints one warning per wildcard naming the domain it covers and saying to use a wildcard only for a domain you own, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host sign in through it; the exit code does not change; docs/configuration.md's Hub mode section, the setting's text for the generated reference and docs/command-line.md say the same (ARC-0050). It starts from 430b39a, after IMP-0068, whose check.ts it extends.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24118,8 +24122,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); the warning is this task's, revised in the same pass."
         },
         {
           "id": "REQ-0111",
@@ -24130,8 +24134,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); the dotted refusals are built here, revised in the same pass."
         },
         {
           "id": "REQ-0108",
@@ -24154,8 +24158,8 @@
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0066 r4: described as built and merged (8fce2b0); checkClient, issueAuthCode and redeemAuthCode are what this task's routes call, and they are as its contract expects."
         },
         {
           "id": "IMP-0059",
@@ -24186,6 +24190,18 @@
           "relation": "depends_on",
           "reviewed_revision": 13,
           "review_note": "Read IMP-0040 r13: the Convex app-side routes."
+        },
+        {
+          "id": "ARC-0050",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0050 r4: review 12 section 10 points 4 and 5 give this task the trailing-dot refusals and the check warning for every wildcard; the rest of ARC-0050 was built by IMP-0066."
+        },
+        {
+          "id": "IMP-0068",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0068 r4: check.ts with the preset's discovery expectation (none among the token methods) is IMP-0068's; this task's discovery document must satisfy it and its wildcard warning extends that file."
         }
       ],
       "evidence": [],
@@ -24201,15 +24217,19 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: the contract gains what review 12 section 10 assigns to it, as its developer was briefed: the token route's three comparisons with redirect_uri byte for byte before parsing, none among the token methods in the discovery document, the trailing-dot refusals, the check warning for every wildcard; its paths gain packages/core/src/cli/check.ts, packages/core/test/cli-check/**, packages/core/test/config/**, docs/command-line.md, docs/configuration.md and packages/core/src/index.ts (only for a root export); links gain implements ARC-0050 and depends_on IMP-0068."
         }
       ]
     },
     {
       "id": "IMP-0068",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Hub step 3: the app side, evoHub(), tokenAuth \"none\", init --hub and check",
-      "description": "Builds: ARC-0054 (review 12 sections 3 to 5). oidc()'s tokenAuth option with \"none\" refused from app code; the evoHub() preset and its root export; the credentials the handler gives an evoHub provider and its exemption from the naming rule in fromEnv and check; evo-auth init --hub <url>; check's comparison of the hub's discovery document the line naming the origin the hub must allow, and the line saying no client secret is needed (section 9 choice 10); the preset in the provider conformance suite against the fake OIDC provider set to tokenAuth none. docs/providers.md gains evoHub(), fallback by listing it beside github(), and moving users over by linking. It can be built beside IMP-0066 and IMP-0067: it needs only oidc(). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0059, IMP-0057, IMP-0042, IMP-0017. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/handler/**, packages/core/src/cli/**, packages/core/src/index.ts, packages/core/test-support/**, packages/core/test/providers/**, packages/core/test/secrets/**, packages/core/test/cli/**, docs/providers.md, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:core test/providers test/secrets test/cli pass (TST-0102); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic: a token exchange without a client secret), up to 5 rounds by the development method, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0102.",
+      "description": "Builds: ARC-0054 (review 12 sections 3 to 5). oidc()'s tokenAuth option with \"none\" refused from app code; the evoHub() preset and its root export; the credentials the handler gives an evoHub provider and its exemption from the naming rule in fromEnv and check; evo-auth init --hub <url>; check's comparison of the hub's discovery document the line naming the origin the hub must allow, and the line saying no client secret is needed (section 9 choice 10); the preset in the provider conformance suite against the fake OIDC provider set to tokenAuth none. docs/providers.md gains evoHub(), fallback by listing it beside github(), and moving users over by linking; docs/command-line.md describes evo-auth init --hub <url>. It can be built beside IMP-0066 and IMP-0067: it needs only oidc(). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0059, IMP-0057, IMP-0042, IMP-0017. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/handler/**, packages/core/src/cli/**, packages/core/src/index.ts, packages/core/test-support/**, packages/core/test/providers/**, packages/core/test/secrets/**, packages/core/test/cli/**, docs/providers.md, tests/acceptance/exports/phase-1-exports.json, and, added by the lead's rulings during the build (BRN-0087), packages/core/src/create-auth.ts, packages/core/test/handler/**, packages/core/test/cli-check/** and docs/command-line.md. Done when: pnpm test:core test/providers test/secrets test/cli test/cli-check test/handler pass (TST-0102); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic: a token exchange without a client secret), up to 5 rounds by the development method, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0102. As built (records pass 16; merged as 430b39a from 1103db5 and 440899a; the review, security included, passed in two rounds with no findings, the second on two notes the lead sent back as changes; status unchanged): packages/core/src/providers/oidc.ts gains tokenAuth (\"basic\" only from oidc()), the private builder buildOidc, evoHub() with the default id evo, the default label Evo and the fixed paths, hubUrlProblem, and isEvoHubProvider over a module-private WeakMap (ARC-0054 says how each works); packages/core/src/providers/index.ts and packages/core/src/index.ts export evoHub, which joins the export list. packages/core/src/create-auth.ts skips a hub provider in requireProviderCredentials; packages/core/src/secrets/index.ts gains bindHubClients and the internal HubClientCredentials with the one assertion; packages/core/src/handler/index.ts gives every route, the link start included, the object bindHubClients returns. packages/core/src/cli/check.ts compares the hub's discovery document expecting none, asks no EVO_AUTH_EVO_* variable, prints the two lines whether or not the hub answered, names no callback URL for it, and treats a hub that does not answer as any oidc() provider (review 12 section 10 point 3); packages/core/src/cli/init.ts, main.ts and templates.ts add --hub <url>. packages/core/test-support/fake-oidc.ts serves a public client in the hub's layout. docs/providers.md gains the section \"evoHub(): the shared sign-in server\", with fallback beside it and moving existing users over by linking, and says a provider an app writes with the id evo reads its variables like any other; docs/command-line.md describes init --hub <url>, the URLs it takes and refuses, what it writes and what check then prints. EvoHubOptions is not a root export, as OidcOptions is not. Tests (TST-0102): packages/core/test/providers/evo-hub.test.ts, conformance.test.ts with conformance.ts, packages/core/test/secrets/hub-credentials.test.ts, packages/core/test/cli/init-hub.test.ts, packages/core/test/cli-check/hub.test.ts, packages/core/test/handler/create-auth.test.ts, and the compiled fixture packages/core/test/providers/fixtures/credentials-types.ts, which holds an app-written provider's credentials.clientSecret to string and the internal type to no entry point. Every changed path is within the list above. Checks recorded, each exit 0: on 1103db5, build, test:core test/providers test/secrets test/cli (641 tests) and test/cli-check test/handler test/config (695); on 440899a, the six folders together (1263), the export check, docs:generate and check:docs, check:snippets, pnpm test --bail 1 (4598 tests), lint, check:lint and check:packed. Undone changes: seven on 1103db5, each caught by a named TST-0102 case, and on 440899a clientSecret made optional again, which failed the compiled fixture. After the merge the full suite ran once on 430b39a (DEC-0011, BRN-0087).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24283,8 +24303,8 @@
         {
           "id": "REQ-0107",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); what this task built."
         },
         {
           "id": "REQ-0110",
@@ -24301,8 +24321,8 @@
         {
           "id": "ARC-0054",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0054 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0054 r4: the preset as built and check on a hub that does not answer (review 12 section 10 point 3); it describes the preset as this task built it."
         },
         {
           "id": "IMP-0059",
@@ -24342,15 +24362,19 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: described as built and merged (430b39a); its paths widened by the lead's rulings (packages/core/src/create-auth.ts, packages/core/test/handler/**, packages/core/test/cli-check/**, docs/command-line.md) and its done-when names the folders TST-0102's cases live in. Status unchanged."
         }
       ]
     },
     {
       "id": "IMP-0069",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Hub step 4: the hub in the three-browser suite, and the docs",
-      "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it, point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md. Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105.",
+      "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it (with the wildcard's remaining case said plainly: a hub on a shared hosting name such as my-hub.vercel.app, or at myhub.co.uk, could list a wildcard that lets every app on that host use it, so a wildcard is only for a domain you own; review 12 section 10 point 4), point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md. Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24436,8 +24460,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
         },
         {
           "id": "ARC-0056",
@@ -24448,14 +24472,14 @@
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
         },
         {
           "id": "IMP-0068",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0068 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0068 r4: described as built and merged (430b39a), its paths widened by the lead's rulings; the preset, init --hub and check are as ARC-0054 says; no change here."
         },
         {
           "id": "IMP-0024",
@@ -24483,6 +24507,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: docs/hub.md also states the wildcard's remaining case (review 12 section 10 point 4)."
         }
       ]
     },
@@ -24577,14 +24605,14 @@
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0069 r4: docs/hub.md also states the wildcard's remaining case; no change here."
         }
       ],
       "evidence": [],
@@ -24605,10 +24633,10 @@
     },
     {
       "id": "TST-0098",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub config and the client rule",
-      "description": "Layer: core. Proves: REQ-0106 and REQ-0112. How: validate hub.allowedClients with an exact origin, a wildcard, the two loopback entries, and entries with a path, a trailing slash, a second star, a star not the whole first label, a port on a wildcard and http for another host; validate hub.enabled with two providers; call checkClient with client ids on and off the list, a client id with a path, http on a host other than loopback, a wildcard match one and two labels deep and at the bare domain, loopback on two ports, and redirect_uris on and off the client's origin, with a fragment, with user information and of 2,049 characters; and with the list empty. Passes when: the good entries are accepted and each bad one refused naming hub.allowedClients and its position, never the value; two providers in hub mode are refused; each client id and redirect_uri is accepted or refused as ARC-0050 says, the wildcard matching exactly one label, loopback matching any port, and the empty list refusing everything. Also (review 12 section 9): checkClient with the hub's own origin listed exactly and matched by a wildcard, and validateConfig in hub mode with an appId that parses as an origin and with one that does not; passes also when the hub's own origin is refused in both cases and the origin appId is refused naming appId while the other is accepted. Written by IMP-0066.",
+      "description": "Layer: core. Proves: REQ-0106 and REQ-0112. How: validate hub.allowedClients with an exact origin, a wildcard, the two loopback entries, and entries with a path, a trailing slash, a second star, a star not the whole first label, a port on a wildcard and http for another host; validate hub.enabled with two providers; call checkClient with client ids on and off the list, a client id with a path, http on a host other than loopback, a wildcard match one and two labels deep and at the bare domain, loopback on two ports, and redirect_uris on and off the client's origin, with a fragment, with user information and of 2,049 characters; and with the list empty. Passes when: the good entries are accepted and each bad one refused naming hub.allowedClients and its position, never the value; two providers in hub mode are refused; each client id and redirect_uri is accepted or refused as ARC-0050 says, the wildcard matching exactly one label, loopback matching any port, and the empty list refusing everything. Also (review 12 section 9): checkClient with the hub's own origin listed exactly and matched by a wildcard, and validateConfig in hub mode with an appId that parses as an origin and with one that does not; passes also when the hub's own origin is refused in both cases and the origin appId is refused naming appId while the other is accepted. Written by IMP-0066. As built (records pass 16; IMP-0066 merged as 8fce2b0): the cases are in packages/core/test/config/hub.test.ts (validation) and packages/core/test/hub/client-rule.test.ts (checkClient). By review 12 section 10 point 1 they also refuse, for a hub at https://auth.example.com, https://*.com, https://*.co.uk, https://*.convex.site and https://*.other.example, and any wildcard for a hub at http://localhost:3001, at https://example.com and at an IP literal; and accept https://*.example.com, under which https://notes.example.com passes checkClient and https://a.b.example.com, https://example.com and the hub's own https://auth.example.com do not. Two existing test files changed only their example hosts to the hub's own parent domain. Passed on 60bc770 (pnpm test:core test/hub test/config, 373 tests); undoing the parent-domain comparison failed \"refuses https://*.com for a hub at https://auth.example.com\". The dotted forms of section 10 point 5 are TST-0100's (IMP-0067).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24682,20 +24710,20 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); this item's wildcard cases cover the rule."
         },
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); this item has the wildcard cases, and the dotted ones are TST-0100's."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0066 r4: described as built and merged (8fce2b0); this item's cases are where the as-built paragraph says."
         }
       ],
       "evidence": [],
@@ -24711,15 +24739,19 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: described as built (IMP-0066, merged as 8fce2b0): where the cases are, and the wildcard cases of review 12 section 10 point 1 with the undone check that caught the parent-domain comparison."
         }
       ]
     },
     {
       "id": "TST-0099",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub code store on both adapters",
-      "description": "Layer: the storage contract, on the in-memory adapter and the Convex component under convex-test. Proves: REQ-0112. How: issue a code for a live session, for an ended one and for a banned user's; read every authCodes row; redeem a code, redeem it again, redeem one after 60 seconds, redeem one whose user was since deleted; run the sweep with expired and unexpired rows; run pnpm check:schema. Passes when: a live session gets a code and an ended or banned one none; no row holds the code itself, only its SHA-256, with the client id, redirect_uri, challenge, nonce, user and authTime; the first redemption returns the bound fields and removes the row, the second and the expired one are refused, as is the deleted user's; the sweep removes expired rows and keeps the rest, at most 1,000 a run; the schema is compatible. Written by IMP-0066.",
+      "description": "Layer: the storage contract, on the in-memory adapter and the Convex component under convex-test. Proves: REQ-0112. How: issue a code for a live session, for an ended one and for a banned user's; read every authCodes row; redeem a code, redeem it again, redeem one after 60 seconds, redeem one whose user was since deleted; run the sweep with expired and unexpired rows; run pnpm check:schema. Passes when: a live session gets a code and an ended or banned one none; no row holds the code itself, only its SHA-256, with the client id, redirect_uri, challenge, nonce, user and authTime; the first redemption returns the bound fields and removes the row, the second and the expired one are refused, as is the deleted user's; the sweep removes expired rows and keeps the rest, at most 1,000 a run; the schema is compatible. Written by IMP-0066. As built (records pass 16; IMP-0066 merged as 8fce2b0): the cases live in packages/core/src/testing/contract.ts, each named \"TST-0099: ...\", and run on the in-memory adapter (packages/core/test/storage/contract.test.ts) and on the Convex component under convex-test (packages/convex/test/component/contract.test.ts). TST-0099 maps to no file of its own: contract.ts's trace line names IMP-0008. Beyond the list: a superseded refresh token at issue revokes the session and writes no code; authTime is the later of createdAt and lastVerifiedAt; a redeemed code of a user with no email carries no email and no emailVerified; two redemptions of one code in flight give one redeemed and one refused; a code redeemed just before 60 s is redeemed, and one at 60 s is refused and used up; an unknown code and a banned or deleted user's code get the one refusal; the unique index of a code hash holds; the sweep starts once, keeps unexpired rows, deletes at most 1,000 a run, continues its chain and clears its guard on an empty table. Passed on both adapters on 1daa761 and 60bc770, and pnpm check:schema reported the component compatible.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24793,14 +24825,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0066 r4: described as built and merged (8fce2b0); this item's cases are where the as-built paragraph says."
         }
       ],
       "evidence": [],
@@ -24812,15 +24844,19 @@
         {
           "revision": 2,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 16: described as built (IMP-0066, merged as 8fce2b0): where the cases live (the storage contract, run on both adapters) since TST-0099 maps to no file of its own, the cases beyond the list, and the result."
         }
       ]
     },
     {
       "id": "TST-0100",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub routes: authorize, token and discovery",
-      "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request with the code used up; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next request to that route is 429 with Retry-After, and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067.",
+      "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request with the code used up; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next request to that route is 429 with Retry-After, and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067. Review 12 section 10 adds (built by IMP-0067): a code exchanged with a redirect_uri that differs from the stored one only by a tab, a trailing dot, a default port or letter case is refused; a code presented by another allowed client is refused and used up; two token requests for one code at once give one success; undoing the client_id, redirect_uri or PKCE comparison in the source fails a named case; the discovery document lists none in token_endpoint_auth_methods_supported; with hub mode on, validation refuses a publicUrl of https://auth.example.com./auth with https://*.example.com listed (so the undotted https://auth.example.com can never be its client), an entry with a trailing dot (https://app.example.com. and https://*.example.com.), beside https://*.com, https://*.co.uk and https://*.convex.site; an authorize request whose client_id ends in a dot is refused on the hub; and evo-auth check on a deployment listing a wildcard prints one warning per wildcard naming the domain it covers, with the exit code unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24900,8 +24936,8 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); this item gains the warning case in the same pass."
         },
         {
           "id": "REQ-0111",
@@ -24912,14 +24948,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); this item gains the dotted cases in the same pass."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); this item gains the matching cases in the same pass."
         }
       ],
       "evidence": [],
@@ -24935,6 +24971,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: gains the cases review 12 section 10 gives IMP-0067: the three token-route comparisons (redirect_uri byte for byte), another client's code, two exchanges at once, none in the discovery document, the dotted forms of publicUrl, entries and client_id, and the check warning for every wildcard."
         }
       ]
     },
@@ -25023,14 +25063,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
         }
       ],
       "evidence": [],
@@ -25051,10 +25091,10 @@
     },
     {
       "id": "TST-0102",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub: evoHub(), tokenAuth \"none\", init --hub and check",
-      "description": "Layer: core, with the fake OIDC provider set to accept tokenAuth none. Proves: REQ-0107. How: make evoHub({ url }) and read its settings; run the conformance suite on it; pass tokenAuth \"none\" to oidc() from app code; load secrets with an evoHub provider and no EVO_AUTH_EVO_* variable; run evo-auth init --hub <url>; run evo-auth check against a matching and a mismatching discovery document. Passes when: the endpoints, issuer and client id (the app's origin) are as ARC-0054 says and nothing is fetched at start; the exchange sends client_id in the body and no Authorization header; oidc() refuses tokenAuth \"none\" from app code; fromEnv asks no variable for it; init writes the evoHub line and no provider variables; check passes the match, fails the mismatch, prints the origin for hub.allowedClients and says no client secret is needed. Written by IMP-0068.",
+      "description": "Layer: core, with the fake OIDC provider set to accept tokenAuth none. Proves: REQ-0107. How: make evoHub({ url }) and read its settings; run the conformance suite on it; pass tokenAuth \"none\" to oidc() from app code; load secrets with an evoHub provider and no EVO_AUTH_EVO_* variable; run evo-auth init --hub <url>; run evo-auth check against a matching and a mismatching discovery document. Passes when: the endpoints, issuer and client id (the app's origin) are as ARC-0054 says and nothing is fetched at start; the exchange sends client_id in the body and no Authorization header; oidc() refuses tokenAuth \"none\" from app code; fromEnv asks no variable for it; init writes the evoHub line and no provider variables; check passes the match, fails the mismatch, prints the origin for hub.allowedClients and says no client secret is needed. Written by IMP-0068. As built (records pass 16; IMP-0068 merged as 430b39a): the cases are in packages/core/test/providers/evo-hub.test.ts (the preset's settings with id evo and label Evo, nothing fetched, a loopback http hub, each refused url named without its value, oidc() refusing tokenAuth \"none\" even with the hub's settings or the preset spread into its options, an oidc() provider dressed as the preset sending a Basic header with its secret, isEvoHubProvider holding for the preset, validateConfig's copy and a plain copy and for nothing dressed as it, and a sign-in through the handler with no EVO_AUTH_EVO_* variable whose token request is a public client's, with a wrong nonce, another audience and a hub that does not answer each refused as oauth_failed); packages/core/test/providers/conformance.test.ts (the preset against the fake OIDC provider set to tokenAuth none, in the hub's layout, signing with ES256); packages/core/test/secrets/hub-credentials.test.ts (no variable read even when set, an app-written provider with id evo and an oidc() provider with the hub's settings answered from the environment, a list in which another provider shares the preset's id refused); packages/core/test/cli/init-hub.test.ts; packages/core/test/cli-check/hub.test.ts (a match, a mismatch naming the member, a document listing client_secret_basic only and one with no list, and a hub that does not answer reported as the same problem and exit code with github() beside it or alone, both lines printed in every case); packages/core/test/handler/create-auth.test.ts (createAuth starts with the preset and no variable, and still asks an app-written provider with id evo and an oidc() provider dressed as the preset for both); and the compiled fixture packages/core/test/providers/fixtures/credentials-types.ts. Passed on 440899a (1263 tests across test/providers, test/secrets, test/cli, test/cli-check, test/handler and test/config).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25128,14 +25168,14 @@
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); this item's cases cover it, the unreachable hub included."
         },
         {
           "id": "IMP-0068",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0068 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0068 r4: described as built and merged (430b39a), its paths widened by the lead's rulings; this item's cases are in the files its as-built paragraph names."
         }
       ],
       "evidence": [],
@@ -25151,6 +25191,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 16: described as built (IMP-0068, merged as 430b39a): the files the cases are in, the cases beyond the list (the identity test, the shared-id refusal, the unreachable hub of review 12 section 10 point 3) and the result."
         }
       ]
     },
@@ -25344,8 +25388,8 @@
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); no change here."
         },
         {
           "id": "REQ-0108",
@@ -25374,8 +25418,8 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0069 r4: docs/hub.md also states the wildcard's remaining case; no change here."
         }
       ],
       "evidence": [],
@@ -25469,20 +25513,20 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
         },
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); no change here."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0069 r4: docs/hub.md also states the wildcard's remaining case; no change here."
         }
       ],
       "evidence": [],
@@ -25582,8 +25626,8 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0069 r4: docs/hub.md also states the wildcard's remaining case; no change here."
         },
         {
           "id": "TST-0104",
@@ -25612,10 +25656,10 @@
     },
     {
       "id": "TST-0107",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub: the hub's own Convex deployment refuses an id_token as a Bearer token",
-      "description": "Layer: the local Convex backend (packages/convex/test/local-backend). Proves: REQ-0112 (review 12 section 9, the hub's own origin). How: deploy the hub's fixture with hub mode on and an appId that is not an origin; in an HTTP action, sign with the hub's signing key a token shaped as an id_token (aud a client origin, no sid; from IMP-0067 on, minted by mintIdToken); send it to the same deployment as a Bearer token on a function that reads the identity. Passes when: the deployment refuses it and the function sees no identity, while an access token of a live session on the same deployment is accepted; no backend process is left running. Written by IMP-0066.",
+      "description": "Layer: the local Convex backend (packages/convex/test/local-backend). Proves: REQ-0112 (review 12 section 9, the hub's own origin). How: deploy the hub's fixture with hub mode on and an appId that is not an origin; in an HTTP action, sign with the hub's signing key a token shaped as an id_token (aud a client origin, no sid; from IMP-0067 on, minted by mintIdToken); send it to the same deployment as a Bearer token on a function that reads the identity. Passes when: the deployment refuses it and the function sees no identity, while an access token of a live session on the same deployment is accepted; no backend process is left running. Written by IMP-0066. As built (records pass 16; IMP-0066 merged as 8fce2b0): the case \"TST-0107: the hub's own deployment refuses an id_token signed with its key as a Bearer token, and accepts its live session's access token\" is in packages/convex/test/local-backend/local-backend.check.ts, with the hub fixture config (hub.enabled, appId evo-hub-fixture, the client's origin listed) in app/shared/configs.ts and the HTTP action /probe/hub-tokens in app/convex/probeHttp.ts. TST-0107 maps to no file of its own: those files' trace lines name TST-0047 and TST-0068. It passed on 1daa761 (pnpm test:local-backend, 36 tests, no backend process left). The result, in the words of review 12 section 10: the token shaped as the hub's id_token (aud a client origin, no sid), signed with the deployment's own key, is refused by that deployment, while the live session's access token is accepted. Its control, the same token with aud set to the hub's appId, was accepted by Convex itself, which does not read sid; only getEvoIdentity refused it, for the missing sid. So the audience alone keeps an id_token out at the Convex layer, which is what review 12 section 9's two rules (the hub's own origin is never a client; appId is never an origin) protect. The probe signs the token itself until IMP-0067 makes it use mintIdToken; the control stays.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25690,14 +25734,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0066 r4: described as built and merged (8fce2b0); this item's cases are where the as-built paragraph says."
         }
       ],
       "history": [
@@ -25708,15 +25752,19 @@
         {
           "revision": 2,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 16: described as built (IMP-0066, merged as 8fce2b0): where the case lives, since TST-0107 maps to no file of its own, and its result with the control, as review 12 section 10 records it."
         }
       ]
     },
     {
       "id": "IMP-0071",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "UserProfile's pending actions carried by a stored entry, as AdminPanel's are (review 11 section G point 4)",
-      "description": "Builds: review 11 section G point 4 in REQ-0028 r6 and ARC-0018 r13, the spec author's ruling within DEC-0001, with the author's further ruling on evo_linked (to be recorded as section G point 5); straight after IMP-0062, as the author asked. UserProfile's pending delete is carried the way AdminPanel's pending action is: before starting reverification the profile stores {me, action, nonce, expiresAt} in this tab's sessionStorage under its own fixed key through the shared helpers of packages/react/src/components/reverify.ts (storePending; takePending, exported for this task, or readStoredPending with forgetPending where a render can run twice), the return marker carries only the nonce, and on return the delete confirmation and its \"You confirmed with ...\" banner open only when the nonce matches an unexpired entry whose me is the signed-in user; the entry is deleted when read, the marker is removed from the address, and anything else is a plain visit. The same holds inside UserButton's menu (the evo_profile=menu marker still only reopens the profile) and for the profile's other reverified actions, Connect and Disconnect, whose markers in the merged code are evo_reverified=link.<provider> and unlink.<provider>: one mechanism for every pending action in the product. evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line takes its account from GET /me's most recently linked account, never from anything in the address. The difference this makes to the Connected line: in the merged code (packages/react/src/components/userProfile.tsx, the account-return effect and connectedAccount) the line appears when evo_linked=1 and evo_connect names a configured provider, and shows the user's account at the provider evo_connect names, so a crafted address can show a true but stale Connected line (BRN-0085's logged gap); after this task it shows only the most recently linked account, whatever the address names, which closes that gap. Reason, in the author's words: \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". Nothing on the server changes. docs/react.md says what the profile stores before reverification and that a link cannot open its confirmations; docs/security-model.md says the same of every pending action; CHANGELOG.md notes the changed return markers. Depends on: IMP-0062 (the shared helpers and the admin page's use of them) and IMP-0063 (Connect, Disconnect and the Connected line). Paths it may change: packages/react/src/components/userProfile.tsx, packages/react/src/components/userButton.tsx, packages/react/src/components/reverify.ts, packages/react/src/components/identity.ts (if the return check lives there), packages/react/test/components/**, packages/react/test/hooks/** (if a pinned list changes), tests/acceptance/app/browser.spec.ts (its case \"the reverification markers are removed from the address when the page settles signed out\" builds the old marker by hand; no other acceptance case does), docs/react.md, docs/security-model.md, CHANGELOG.md. Done when: TST-0108 passes (pnpm test:react test/components test/hooks test/admin --bail 1, test/admin because the panel uses the same helpers), then pnpm test:react --bail 1; pnpm build; node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint; pnpm docs:generate then pnpm check:docs; and pnpm test:browser passes in Chromium, Firefox and WebKit, the whole suite, since the delete and linking round trips are the paths it changes. Role: frontend. Review: the stricter security review (data loss), up to 5 rounds, covering only what this branch changes. Tests it writes: TST-0108.",
+      "description": "Builds: review 11 section G point 4 in REQ-0028 r6 and ARC-0018 r13, the spec author's ruling within DEC-0001, with the author's further ruling on evo_linked (review 11 section G point 5); straight after IMP-0062, as the author asked. UserProfile's pending delete is carried the way AdminPanel's pending action is: before starting reverification the profile stores {me, action, nonce, expiresAt} in this tab's sessionStorage under its own fixed key through the shared helpers of packages/react/src/components/reverify.ts (storePending; takePending, exported for this task, or readStoredPending with forgetPending where a render can run twice), the return marker carries only the nonce, and on return the delete confirmation and its \"You confirmed with ...\" banner open only when the nonce matches an unexpired entry whose me is the signed-in user; the entry is deleted when read, the marker is removed from the address, and anything else is a plain visit. The same holds inside UserButton's menu (the evo_profile=menu marker still only reopens the profile) and for the profile's other reverified actions, Connect and Disconnect, whose markers in the merged code are evo_reverified=link.<provider> and unlink.<provider>: one mechanism for every pending action in the product. evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line takes its account from GET /me's most recently linked account, never from anything in the address. The difference this makes to the Connected line: in the merged code (packages/react/src/components/userProfile.tsx, the account-return effect and connectedAccount) the line appears when evo_linked=1 and evo_connect names a configured provider, and shows the user's account at the provider evo_connect names, so a crafted address can show a true but stale Connected line (BRN-0085's logged gap); after this task it shows only the most recently linked account, whatever the address names, which closes that gap. Reason, in the author's words: \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". Nothing on the server changes. docs/react.md says what the profile stores before reverification and that a link cannot open its confirmations; docs/security-model.md says the same of every pending action; CHANGELOG.md notes the changed return markers. Depends on: IMP-0062 (the shared helpers and the admin page's use of them) and IMP-0063 (Connect, Disconnect and the Connected line). Paths it may change: packages/react/src/components/userProfile.tsx, packages/react/src/components/userButton.tsx, packages/react/src/components/reverify.ts, packages/react/src/components/identity.ts (if the return check lives there), packages/react/test/components/**, packages/react/test/hooks/** (if a pinned list changes), tests/acceptance/app/browser.spec.ts (its case \"the reverification markers are removed from the address when the page settles signed out\" builds the old marker by hand; no other acceptance case does), docs/react.md, docs/security-model.md, CHANGELOG.md. Done when: TST-0108 passes (pnpm test:react test/components test/hooks test/admin --bail 1, test/admin because the panel uses the same helpers), then pnpm test:react --bail 1; pnpm build; node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint; pnpm docs:generate then pnpm check:docs; and pnpm test:browser passes in Chromium, Firefox and WebKit, the whole suite, since the delete and linking round trips are the paths it changes. Role: frontend. Review: the stricter security review (data loss), up to 5 rounds, covering only what this branch changes. Tests it writes: TST-0108. As built (records pass 16; merged as 99e4a20 from branch commit 4508b6a; the stricter security review passed with no findings, and the merge is described here, not its status): packages/react/src/components/reverify.ts holds the profile's side beside AdminPanel's. The sessionStorage key is evo-auth:profile-pending (AdminPanel's is evo-auth:admin-pending) and the return marker is evo_reverified=profile-{nonce} (AdminPanel's is admin-{nonce}), so neither screen's reader takes the other's marker or entry. rememberProfileAction(me, action) stores exactly {me, action, nonce, expiresAt} through storePending: the action delete, link.{provider} or unlink.{provider}, a nonce of 16 random bytes in base64url and an expiry 600 s on; no token, response data, name, login or email. readProfileReturn(value, me) reads through readStoredPending and returns the action only when the marker is profile- followed by 22 base64url characters, the nonce matches the stored one exactly, the entry is unexpired and no further off than 600 s, it has exactly those four fields (an entry with an extra field opens nothing), and its me is the signed-in user's id; the caller deletes the entry with forgetPending afterwards, matched or not, and removes the markers. userProfile.tsx reads the return in an effect after mount, never during a server render, once (a ref keeps React's development double effect from reading again), and only for the first identity it knew. A returned delete opens at once; a returned Connect or Disconnect waits for GET /me and opens only when the profile offers it now (Connect: the provider is still configured and the user holds no account there; Disconnect: the account is still there and is not the last). Inside UserButton's menu the profile is the single reader of the entry: userButton.tsx opens its dialog, marked as a return, for evo_profile=menu with a profile- marker or evo_linked=1, removes the old values itself, and never reads the entry. isProfileMarker recognises the old values delete, link.{provider} and unlink.{provider} only so that they are removed; they open nothing. When storage refuses, the nonce is still returned, reverification starts, and the return matches nothing. The Connected line (latestLinked in userProfile.tsx) names the account GET /me lists with the greatest linkedAt and shows nothing when two accounts share it; evo_connect is only carried through the link's redirect (connectPath). The changed browser case: tests/acceptance/app/browser.spec.ts \"the reverification markers are removed from the address when the page settles signed out\" now visits a profile-{nonce} marker on the page and in the menu (with evo_linked and evo_connect), beside the old delete value. docs/react.md says what the profile stores before reverification and that a link cannot open its confirmations; docs/security-model.md gains the section \"Pending actions and the way back from the provider\", covering every pending action in the product; CHANGELOG.md gains a Changed entry for the new return markers. Tests: packages/react/test/components/pending.test.tsx (new, TST-0108), with delete.test.tsx, identity.test.tsx, linking.test.tsx, setup.tsx and states.tsx in the same folder changed to the stored entry; every changed path is within the list above. Checks recorded on 4508b6a, each exit 0: pnpm build; pnpm test:react --bail 1 (32 files, 1125 tests); the export check; check:packed; pnpm test:browser in Chromium, Firefox and WebKit (88 passed: 29 per engine and the setup); docs:generate and check:docs; check:snippets; lint and check:lint. Four undone changes were each caught by pending.test.tsx: the nonce comparison, the me comparison, the entry not deleted after reading, and the Connected line read from evo_connect. After the merge the lead ran the React component, hook and admin tests (906) and the repository checks; the full suite was not run, since the change is confined to the React profile and menu (DEC-0011, BRN-0087).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25787,14 +25835,14 @@
         {
           "id": "REQ-0028",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6: a link alone opens no confirmation in UserProfile, and the Connected line names GET /me's most recently linked account (review 11 section G point 4 and the author's ruling on evo_linked); this task builds it."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; the rule this task built, described as built in the same pass."
         },
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0018 r13: the stored entry {me, action, nonce, expiresAt}, the nonce-only marker and the shared helpers for delete, Connect and Disconnect, in the page and in UserButton's menu; this task builds it."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); it now describes this task as built, consistent with its as-built paragraph."
         },
         {
           "id": "IMP-0062",
@@ -25814,15 +25862,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 15; the lead accepted it on the spec author's ruling in review 11 section G point 4 (13 November 2026, within DEC-0001) and the author's further ruling of the same day on evo_linked, to be recorded as section G point 5. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 16: described as built and merged (99e4a20): the key evo-auth:profile-pending and the marker profile-{nonce} beside the admin panel's, what is stored, the return check with the \"offered now\" rule and the refusal of an entry with extra fields, the read after mount and the single reader inside the menu, the old values recognised only to be removed, the Connected line by the greatest linkedAt with no line on a tie, the changed browser case, the docs, the changelog and the checks; section G point 5 is cited from the design file. Status unchanged."
         }
       ]
     },
     {
       "id": "TST-0108",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "UserProfile: a link alone opens no confirmation, and the Connected line names the most recently linked account",
-      "description": "Layer: React under jsdom, and the three-browser suite. Proves: REQ-0028's rule from review 11 section G point 4 and the author's ruling on evo_linked. How: render UserProfile on a page of its own and inside UserButton's menu, with and without a stored entry, for delete, Connect and Disconnect; start each with the server answering 403 reverification_required, with sessionStorage working and refusing the write; return with crafted markers. Passes when: a well-formed marker with no stored entry opens no confirmation and no banner, for delete, Connect and Disconnect, on the profile page and in the menu; an entry whose me differs from the signed-in user opens nothing and is gone afterwards; a matching entry opens that confirmation once, with its banner, and is gone afterwards, and nothing is sent until confirm is clicked; an expired entry opens nothing; the old marker values (delete, link.<provider>, unlink.<provider>) open nothing; when sessionStorage refuses the write, reverification still starts and the return opens nothing; the address sent for reverification carries no action; a crafted evo_linked, with and without evo_connect, shows no Connected line for an account that is not the most recently linked one; the markers are gone from the address once read; and the existing three-browser cases still pass through the real round trip (tests/acceptance/app/linking.spec.ts for linking, admin.spec.ts for the shared helpers; the suite has no case that deletes an account from UserProfile). Written by IMP-0071.",
+      "description": "Layer: React under jsdom, and the three-browser suite. Proves: REQ-0028's rule from review 11 section G point 4 and the author's ruling on evo_linked. How: render UserProfile on a page of its own and inside UserButton's menu, with and without a stored entry, for delete, Connect and Disconnect; start each with the server answering 403 reverification_required, with sessionStorage working and refusing the write; return with crafted markers. Passes when: a well-formed marker with no stored entry opens no confirmation and no banner, for delete, Connect and Disconnect, on the profile page and in the menu; an entry whose me differs from the signed-in user opens nothing and is gone afterwards; a matching entry opens that confirmation once, with its banner, and is gone afterwards, and nothing is sent until confirm is clicked; an expired entry opens nothing; the old marker values (delete, link.<provider>, unlink.<provider>) open nothing; when sessionStorage refuses the write, reverification still starts and the return opens nothing; the address sent for reverification carries no action; a crafted evo_linked, with and without evo_connect, shows no Connected line for an account that is not the most recently linked one; the markers are gone from the address once read; and the existing three-browser cases still pass through the real round trip (tests/acceptance/app/linking.spec.ts for linking, admin.spec.ts for the shared helpers; the suite has no case that deletes an account from UserProfile). Written by IMP-0071. As built (records pass 16; IMP-0071 merged as 99e4a20): the cases are in packages/react/test/components/pending.test.tsx, each its own named case for delete, Connect and Disconnect, on the profile page and in UserButton's menu; also an entry that does not parse or has a field the profile does not write, an action the profile does not offer now, the admin panel's marker left alone by the profile, a switch of user before the return, a StrictMode return, and, for the Connected line, the latest linkedAt chosen over the place in the list, no line when two accounts share the latest linkedAt, evo_connect without evo_linked, and a crafted evo_connect in the menu. Existing cases in delete.test.tsx, linking.test.tsx and identity.test.tsx moved to the stored entry. The three-browser case tests/acceptance/app/browser.spec.ts \"the reverification markers are removed from the address when the page settles signed out\" carries a profile-{nonce} marker beside the old delete value. Passed on 4508b6a: pnpm test:react --bail 1 (1125 tests) and pnpm test:browser in Chromium, Firefox and WebKit (88 passed); undoing the nonce comparison, the me comparison, the deletion of the entry, or reading the Connected line from evo_connect each failed a named case.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25893,14 +25945,14 @@
         {
           "id": "REQ-0028",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0028 r6: the check of section G point 4 for UserProfile and of the Connected line."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0028 r7: review 11 section G points 4 and 5 cited as built (IMP-0071, 99e4a20), the Connected line by the greatest linkedAt; the rule this item checks, described as built in the same pass."
         },
         {
           "id": "IMP-0071",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0071 r1: the task whose output this tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0071 r2: described as built and merged (99e4a20); this item is described as built in the same pass."
         }
       ],
       "evidence": [],
@@ -25908,6 +25960,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 15; the lead accepted it on the spec author's ruling in review 11 section G point 4 (13 November 2026, within DEC-0001) and the author's further ruling of the same day on evo_linked, to be recorded as section G point 5. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 16: described as built (IMP-0071, merged as 99e4a20): where the cases are, the cases added beyond the list, the changed browser case and the recorded results. Status unchanged."
         }
       ]
     }
