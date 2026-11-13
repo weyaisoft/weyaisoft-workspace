@@ -1155,6 +1155,60 @@
         "Logged, not fixed (BRN-0087): a crafted evo_linked=1 shows a true Connected line for the most recently linked account, however old; a client_id with a literal star host passes under a wildcard entry; with a hub on localhost, 127.0.0.1 on the same port is accepted as a client; EvoHubOptions is not a root export; two copies of @evo-auth/core in one app fail closed.",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted (on a domain he owns, for the wildcard to be safe)."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "partial",
+      "summary": "The shared sign-in server signs people in: its authorize, token and discovery routes (IMP-0067) are built, reviewed, merged and verified, with four tightenings the spec's author ruled from their review. The three-browser tests with a real hub (IMP-0069) and the sign-in page (IMP-0070) are built on their branches and not yet merged.",
+      "changes": [
+        "IMP-0067 merged as b30e833: GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and the discovery document in hub mode, mintIdToken, the buckets authorize and token, a trailing dot refused in three places and a warning from evo-auth check for every wildcard.",
+        "The spec author's four rulings on the routes, recorded as review 12 section 10 points 6 to 9 (69eeecc) and merged as 9f4fa44: a rerun refused upstream answers login_required and issues no code, the rerun and its start time sealed in the sign-in cookie; prompt=none answers login_required instead of showing a page; the token bucket counts refusals per client and address; a code_verifier must have RFC 7636's form. The sign-in flow outside hub mode is unchanged.",
+        "The full suite on b30e833 failed at one browser case in Firefox, revoke.spec.ts: a page error from a module load cut short by the test's next navigation. Rerun unchanged it held three times. The test now waits for the load to finish (e4415c1); no product code changed.",
+        "Records pass 17 merged as 6f5cfd0: the routes and the four rulings as built, eleven buckets where the records said nine, ARC-0010 and ARC-0042 brought in line, BRN-0089 (the author's rulings) and BRN-0090 (the lead's rulings and the logged gaps). IMP-0067, TST-0100 and TST-0101 marked implemented. The records hold 439 items.",
+        "The spec author's rulings from building the three-browser hub tests, recorded as review 12 section 10 points 10 to 12 (8e83592): a hub that is down cannot produce oauth_failed, so the wording is corrected and the code stays; the owner's by-hand check waits for a real GitHub sign-in app for the hub; \"not asked again\" is proven across two apps, the second on localhost:3002.",
+        "Lead error: the lead ran a browser test in the main checkout while a developer's browser run was going in a worktree; the two took port 3000 in turn and the stack's stop check reported a server still listening. One browser run at a time across all checkouts from then on.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 6f5cfd0, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 9.3 min; test:browser 88 passed in Chromium, Firefox and WebKit. It covers IMP-0067, the four rulings and the revoke test's fix. In the git note on 6f5cfd0; the run is in docs/tested-versions.json (8e83592)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at b30e833, by the lead",
+          "result": "fail",
+          "details": "Stopped at step 17 of 19, test:browser: 87 passed, 1 failed (revoke.spec.ts in Firefox, the race described above). Steps 18 and 19 did not run. Fixed in e4415c1 and passed on 6f5cfd0."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0067: one round, no findings; nine mutants and the control caught. The four rulings: one round, no findings; seven of eight mutants and the control caught, the survivor in code that is right. The revoke test's fix: one ordinary review, no findings. In the git notes on 852df77, 9549e16 and c53aa52."
+        },
+        {
+          "check": "records pass 17 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on 6f5cfd0 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on b30e833, 9f4fa44, e4415c1 and 6f5cfd0",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        "packages/core/src/hub/routes.ts",
+        "packages/core/src/hub/id-token.ts",
+        "packages/core/src/oauth/flow-cookie.ts",
+        "tests/acceptance/app/revoke.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0069 (the three-browser suite with a real hub, docs/hub.md): built, its security review passed with no findings; the second-app case the author asked for is being added, then its review, the merge and the full suite.",
+        "IMP-0070 (the sign-in page, to the mockup the owner approved): built in core with master's rulings merged in; its three-browser case and the guide's paragraph follow IMP-0069's merge, then the strictest security review.",
+        "Then records pass 18 (both as built; REQ-0110, ARC-0054, TST-0104 and TST-0106 reworded as review 12 section 10 points 10 and 11 give) and TASK-0008's acceptance check.",
+        "Logged, not fixed (BRN-0090): the missing test for a reverify start whose target differs from the pending rerun; the way back loaded between start and the callback is an ordinary request; two interleaved prompt=login requests; a callback refusal leaves the app with no answer; under a wildcard each subdomain named makes its own token-bucket row; the final reload of revoke.spec.ts is open to the same race; the stack's stop check cannot tell another run's server from its own. Also: the profile's Connect button's accessible name reads \"Connect a Evo account\".",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app (now also what his by-hand check of the shared server waits for), one real OpenID Connect sign-in, and where the shared server is hosted."
+      ]
     }
   ]
 }

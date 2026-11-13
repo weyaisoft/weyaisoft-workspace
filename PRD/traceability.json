@@ -53549,8 +53549,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "925632600f8478775c9cf7e43ae7f5eb942c84c3e4f8275a59cbb598a56a488a"
@@ -290138,11 +290138,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 51,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 52,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
-      "reviewed_sha256": "8d69af34937d6b56153782aedc6db65fd0f4bb8b95c4e8ee7b318f6264e6d4d3"
+      "reviewed_sha256": "b5c829b17302069d75d72509525de71873974e999e4ec23d8c773be8b1d6814b"
     },
     {
       "path": "PRD/prd.json",
@@ -290234,7 +290234,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "27acbaca9bb88df27c1ba52aa6ec0c07bcef7c77847f386da7be52093d9a5e35"
+      "reviewed_sha256": "2adea30084c276c2b98addaa16f3e69f8dfa4a6a7f07bf215ebae856de7d476a"
     },
     {
       "path": "decisions.json",
@@ -290292,7 +290292,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "ce8dec21b4248e615614173ff15b58ba3f1a6491c04311c9d6dc5cf986cd7af3"
+      "reviewed_sha256": "912b88c810b3d2edb225d8049c84648dfe524c0bbd0031d3904f11d1334f0c85"
     },
     {
       "path": "patterns.json",
@@ -363174,8 +363174,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "6457f28f23692b024d00247d9c6ebb6898bbc04f3988877c48875d45209df236"
@@ -363548,8 +363548,8 @@
         },
         {
           "id": "IMP-0067",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "80e760016aeaad36750273b037b709a60d303ad1645eaf6c656f820ef430d091"
@@ -363937,8 +363937,8 @@
         },
         {
           "id": "IMP-0067",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "ddce46fd2c21283f9790c3bd19ca95e77a7b2f5b6cd583d5e30b3a9e14671ca7"
@@ -364311,8 +364311,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "f26b060ad0c5fea3ed5b1de9e2c7e1490139454e26b40354c412e690c9ad3592"
@@ -364680,8 +364680,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "4ab027358f944a3f7f9f2d8bfedf622f7c5d498bc859ca103937f1b1c4aa1a13"
@@ -365034,8 +365034,8 @@
         },
         {
           "id": "TST-0101",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "64f6ee416b479cff527c12b6668d592f201661e7790ca6029784d7d486e1e4c1"
@@ -365398,8 +365398,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "318c1aa7eaf97b0cdaa78a291a51ff8724a504313be72061153dea15cee2c413"
@@ -365767,13 +365767,13 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         },
         {
           "id": "TST-0101",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "2e5a39c2ad275330d6b22fd27e470126c6476cbe6c962565b10e0fdfec6ef6a2"
