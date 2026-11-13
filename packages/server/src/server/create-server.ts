@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// trace: REQ-0119 ARC-0065 IMP-0076
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0115 REQ-0119 ARC-0058 ARC-0065 IMP-0076
 // createServer (ARC-0065): core's Fetch handler over the SQLite storage, served on node:http, with the job runner.
 //
 // At the call, before anything is opened: the options are read once and checked, each refusal naming the setting and
@@ -19,7 +19,7 @@ import { isIP } from "node:net";
 import { AuthError, createAuth, isValidatedConfig, type AuthConfig, type AuthSecrets, type Logger } from "@evo-auth/core";
 import type { Hooks, OperationContext, StorageSettings } from "@evo-auth/core/storage";
 import { createJobRunner, type JobRunner } from "../jobs/runner.js";
-import { adapterOf, type SqliteStorage } from "../storage/adapter.js";
+import { adapterOf, type SqliteAdapter, type SqliteStorage } from "../storage/adapter.js";
 import { connectionAddress, normaliseIp, readTrustedProxies } from "./address.js";
 import { refuseTarget, toRequest, writeResponse } from "./glue.js";
 
@@ -172,8 +172,9 @@ export function createServer(options: ServerOptions): AuthServer {
   const given = options as Partial<Record<keyof ServerOptions, unknown>>;
   const { config, secrets } = given;
   if (!isValidatedConfig(config)) throw new TypeError("createServer: config must be the object validateConfig returned");
-  const adapter = adapterOf(given.storage);
-  if (adapter === undefined) throw new TypeError("createServer: storage must be the storage createSqliteStorage returned");
+  const found = adapterOf(given.storage);
+  if (found === undefined) throw new TypeError("createServer: storage must be the storage createSqliteStorage returned");
+  const adapter: SqliteAdapter = found;
   const { host, port } = readListen(given.listen);
   const trusted = readTrustedProxies(given.trustedProxies);
   const hooks = readHooks(given.hooks);
@@ -239,7 +240,7 @@ export function createServer(options: ServerOptions): AuthServer {
   }
 
   async function start(): Promise<ListeningAddress> {
-    const jobs = createJobRunner({ storage: adapter as NonNullable<typeof adapter>, context, logger });
+    const jobs = createJobRunner({ storage: adapter, context, logger });
     await jobs.start();
     runner = jobs;
     // The webhook delivery loop (ARC-0064) starts here, once the lease is held, beside the runner.
@@ -264,10 +265,10 @@ export function createServer(options: ServerOptions): AuthServer {
         server.closeIdleConnections();
       });
     }
-    await Promise.allSettled([...inProgress]);
+    await Promise.allSettled(inProgress);
     // The webhook delivery loop (ARC-0064) stops here, before the runner releases the lease.
     await runner?.stop();
-    await (adapter as NonNullable<typeof adapter>).close();
+    await adapter.close();
   }
 
   return Object.freeze({

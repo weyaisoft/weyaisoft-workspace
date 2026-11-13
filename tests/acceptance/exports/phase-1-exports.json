@@ -274,9 +274,16 @@
     },
     "@evo-auth/server": {
       ".": [
+        "AuthServer",
+        "HandlerConnection",
+        "ListenOptions",
+        "ListeningAddress",
+        "ServerHandler",
+        "ServerOptions",
         "SqliteClock",
         "SqliteStorage",
         "SqliteStorageOptions",
+        "createServer",
         "createSqliteStorage"
       ]
     }
