@@ -61,7 +61,7 @@ export function authorizePath(attempt: Attempt, extra = ""): string {
 }
 
 /** The whole policy the hub's two pages are sent with: their stylesheet's hash and frame-ancestors 'none' last. */
-const PAGE_POLICY = /^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/]{43}='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'$/;
+const PAGE_POLICY = /^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/]{43}='; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'$/;
 
 /**
  * The rules every response on a hub path follows (ARC-0051): frame-ancestors 'none', either as the bare directive or as

@@ -1,0 +1,119 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 REQ-0113 ARC-0050 ARC-0051 ARC-0054 ARC-0055 ARC-0056 IMP-0069 IMP-0070 -->
+# The shared sign-in server
+
+A shared sign-in server (a "hub") is one Evo Auth deployment that your other Evo Auth apps sign in through. The hub holds the sign-in provider registrations (a GitHub OAuth app, later a Google one), and each app lists the hub as its provider with one line of config. A person signs in to the hub once; every other app that uses the hub then signs them in without asking GitHub again.
+
+Use one when you run several apps of your own and want one place to register sign-in providers and one account per person across them. You do not need one for a single app: an app with its own `github()` works as before.
+
+The hub is a small OpenID Connect provider. An app sends the person to the hub, the hub sends back a one-time code, and the app's server swaps the code for an id_token that says who the person is. The app then makes its own user, session and cookies, exactly as it does for GitHub. Nothing of the hub's session reaches the app, and no cookie is shared between sites.
+
+## Running a hub
+
+A hub is an ordinary Evo Auth app (the same Start app and Convex deployment as in the [README](../README.md)) with hub mode switched on. Three settings make it one:
+
+```ts mount=node
+import { github, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://auth.example.com/auth",
+  appId: "my-hub",
+  providers: [github()],
+  hub: { enabled: true, allowedClients: ["https://*.example.com", "http://localhost"] },
+});
+```
+
+- `hub.enabled: true` switches hub mode on. Three routes appear under `basePath`: `GET /oidc/authorize`, where an app sends the person; `POST /oidc/token`, which the app's server calls; and `GET /.well-known/openid-configuration`, the discovery document. The hub's existing `/.well-known/jwks.json` publishes the key that signs its id_tokens. With hub mode off these paths do not exist.
+- `appId` must be a name, such as `my-hub`, and never a URL origin. It is the audience of the hub's own access tokens; the id_tokens the hub gives apps carry the app's origin instead, and keeping `appId` off every origin stops the two kinds of token from ever being mistaken for each other. The hub refuses to start with an origin as its `appId`.
+- `hub.allowedClients` is the list of sites that may sign in through the hub. It is empty by default, which refuses every site. See the next section.
+
+A hub may list more than one sign-in provider; a person then picks one on the hub's sign-in page (below). The host of `publicUrl` must not end in a dot.
+
+The hub's pages must never be shown inside another site's frame. Its three routes send `Content-Security-Policy: frame-ancestors 'none'` themselves, and the hub's own pages need the same: the example app's policy (`src/lib/csp.server.ts`) already sends `frame-ancestors 'none'` on every page, so a hub built from the example has it. Keep that directive if you change the policy.
+
+Set the hub's variables as for any app ([Variables](convex.md#variables)), including its provider's client id and secret. Register the provider's callback URL for the hub, such as `https://auth.example.com/auth/github/callback`; the apps register nothing.
+
+## The sites that may use the hub
+
+An app needs no registration at the hub. Its client id is its own origin (scheme, host and port), it has no client secret, and it must use PKCE. The hub decides which apps may use it with `hub.allowedClients`, whose entries are each one of:
+
+- an exact origin, such as `https://notes.example.org`, written as a browser writes it back (no path, no trailing slash, no default port). It must be https unless its host is `localhost` or `127.0.0.1`;
+- `http://localhost` or `http://127.0.0.1`, which match that host on any port, for apps you run on your own machine;
+- a wildcard over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com` matches `https://notes.example.com` and `https://todo.example.com`, but not `https://example.com` or `https://a.b.example.com`. A wildcard over any other domain (`https://*.com`, `https://*.co.uk`, `https://*.convex.site`) stops the hub from starting.
+
+Whatever the list says, the hub never accepts its own origin as a client, nor a client whose host ends in a dot.
+
+**Use a wildcard only for a domain you own.** The rule cannot tell a domain you own from a shared hosting name. A hub at `https://my-hub.vercel.app` has the parent `vercel.app`, so it may list `https://*.vercel.app`, and then every app anyone hosts on `vercel.app` can sign people in through your hub and receive who they are. A hub at `https://myhub.co.uk` listing `https://*.co.uk` is the same case. If your hub runs on a hosting provider's name, list each app as an exact origin. `evo-auth check` prints a warning for every wildcard, naming the domain it covers.
+
+A sign-in request from a site the list does not name is refused on the hub's refused-site page, with the error code `invalid_request`. The person stays on the hub, the page quotes nothing of the request, and nothing is sent back to the site that asked.
+
+## The hub's sign-in page
+
+A person who arrives from an app with no session at the hub signs in at the hub first. With one provider the hub sends them straight to it. With more than one, the hub shows its own sign-in page: "Sign in to continue to", the requesting site's origin (such as `https://notes.example.com`, or `http://localhost:3000` marked "This computer"), one button per provider in the order of `providers`, and a Cancel link. A person already signed in to the hub never sees it: the app gets a code at once.
+
+The page names only the site's origin, the one the hub checked against `hub.allowedClients` in the same request. It shows no name, logo or text the site sent, because a site could send anything there; the origin is the one thing about the site the hub has verified. There is no consent screen: only the sites you list can use the hub.
+
+Cancel returns the person to the app's callback with `error=access_denied` and the app's `state`, and no session is made. A request the hub refuses before it has checked the site (a site not on the list, a `redirect_uri` off the site's origin, a malformed request) shows the refused-site page instead, in the same look, with the error code `invalid_request`, no button and no link back.
+
+An app that asks with `prompt=none` never sees the page: a person with no hub session, or one who would need to sign in again, sends the app `error=login_required`. With `prompt=login` or `max_age=0` the person confirms with the provider of their primary account, the one they linked first, and no page is shown.
+
+The core library renders both pages as plain HTML with no script. They are sent with a policy that allows nothing but their own stylesheet and their icon, which is written into the page: `default-src 'none'`, the stylesheet's hash, `img-src data:`, `base-uri 'none'`, `form-action 'none'` and `frame-ancestors 'none'`.
+
+## Pointing an app at the hub
+
+One line, and no provider variable:
+
+```ts mount=node
+import { evoHub, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://notes.example.com/auth",
+  providers: [evoHub({ url: "https://auth.example.com/auth" })],
+});
+```
+
+`url` is the hub's `publicUrl`: its origin followed by its `basePath`. The button reads "Sign in with Evo"; pass `label` to change it. For a new app, `evo-auth init --hub https://auth.example.com/auth` writes this config, and an `.env.example` with no provider variable. In an app, `evo-auth check` compares the hub's discovery document with what `evoHub()` expects, prints the origin the hub must list in `hub.allowedClients` (here `https://notes.example.com`), and says no client secret is needed. A hub that does not answer is reported as a problem. More detail: [evoHub()](providers.md#evohub-the-shared-sign-in-server).
+
+Browsers keep cookies by host, not by port, so two apps on one host and different ports (such as `localhost:3000` and `localhost:3002`) share cookies: give each its own `cookies.prefix`.
+
+## What an app receives about a person
+
+The id_token tells the app:
+
+- `sub`, the hub's id for the person. It is the same in every app, so the app's account for the hub has that id as its `providerUserId`.
+- `name`, `preferred_username` (the login), `picture`, and `email` with `email_verified`, from the hub's user and the account they first signed in with.
+
+The app stores these as it stores any provider's profile. They are for display: the app finds its user by the hub's id, never by email.
+
+## Moving existing users over
+
+An app's existing users are keyed by the provider they signed in with, so a person's first sign-in through the hub makes a new user in the app, even if an existing user has the same email. Nothing links users by email.
+
+To keep their user, a person links the hub account to it:
+
+1. List the hub beside the app's own provider, so the sign-in page shows both buttons: `providers: [evoHub({ url }), github()]`.
+2. The person signs in the old way, opens their profile (`UserProfile`) and connects the Evo account. The hub signs them in if needed and the app links its account to their user.
+3. From then on either button signs them in as the same user. Once everyone who needs it has linked, you can remove the old provider from the config.
+
+## Fallback
+
+Fallback is configuration only. An app either runs on its own with its own providers, or lists `evoHub()` beside one of its own, which shows two buttons. If the hub stops, the app's own button still signs people in.
+
+What a person sees when the hub is down depends on when it stops. If the hub cannot be reached when they click its button, the browser cannot open the hub's page, because the button sends the browser straight to the hub: most browsers show their own error page, and some stay on the sign-in page; if the hub stops after it has sent them back to the app, the app's sign-in page shows "Sign-in did not finish" (`oauth_failed`). In both cases no session is made, and they can use the app's own button.
+
+There is no automatic failover, no health check, no switching providers while running, no copy of the hub's users in the app, and no syncing users between the hub and an app.
+
+## Signing out, bans and deletion
+
+- Signing out of an app ends only that app's session.
+- Signing out on the hub ends only the hub's session. Every app stays signed in; nothing tells an app. The next sign-in through the hub asks the hub's provider again.
+- A code the hub issued just before a hub sign-out can still be used by the app for up to 60 seconds. Codes are single use and bound to the app's PKCE secret.
+- A person banned on the hub cannot sign in to any app through the hub. Their sessions in apps they are already signed in to are not ended; ban them in each app too if they must lose access now.
+
+## What this version does not do
+
+- Per-app subjects: every app receives the same `sub` for a person.
+- Back-channel logout: signing out on the hub does not sign anyone out of an app.
+- Propagated deletion: deleting a user on the hub does not delete them in any app.
+- A consent screen: only the sites you list can use the hub.
+
+The hub's security properties (single-use codes, the checks at the token endpoint, the limits on refused requests) are in [Security model](security-model.md#the-shared-sign-in-server-hub-mode).

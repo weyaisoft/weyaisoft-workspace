@@ -87,7 +87,7 @@ async function expectedPolicy(html: string): Promise<string> {
   expect(open).toBeGreaterThan(-1);
   expect(html.indexOf("<style", open + 1)).toBe(-1);
   const digest = Buffer.from(await sha256(html.slice(open + "<style>".length, close))).toString("base64");
-  return `default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  return `default-src 'none'; style-src 'sha256-${digest}'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 }
 
 /** The page's provider links, in order. */
@@ -168,7 +168,11 @@ describe("TST-0103: what the page carries", () => {
   it("carries no script, no inline event handler, no style attribute, no form and no external resource of any kind", async () => {
     const { world } = await chooserWorld();
     const { html, document } = await showPage(world, await newAttempt());
-    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, img, link, base")).toHaveLength(0);
+    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, img, base")).toHaveLength(0);
+    // One link element: the page's icon, written into the page as a data: address, so no icon is fetched.
+    const links = [...document.querySelectorAll("link")];
+    expect(links.map((link) => link.getAttribute("rel"))).toEqual(["icon"]);
+    expect(links[0]?.getAttribute("href")).toMatch(/^data:image\/svg\+xml,/);
     for (const element of document.querySelectorAll("*")) {
       for (const attribute of element.getAttributeNames()) {
         expect(attribute.startsWith("on"), attribute).toBe(false);
@@ -178,7 +182,7 @@ describe("TST-0103: what the page carries", () => {
     const css = document.querySelector("style")?.textContent as string;
     expect(css).not.toMatch(/url\(|@import|@font-face/i);
     // The only URLs in the document are its links: the providers' starts on the hub, and Cancel to the site.
-    const hrefs = [...document.querySelectorAll("[href]")].map((element) => element.getAttribute("href") as string);
+    const hrefs = [...document.querySelectorAll("a[href]")].map((element) => element.getAttribute("href") as string);
     expect(hrefs).toHaveLength(3);
     expect(html.match(/https?:\/\//g)?.length).toBe(
       // The three links, the hub's origin in the title, and the client's origin's scheme on the page.
@@ -249,7 +253,7 @@ describe("TST-0103: what the page carries", () => {
       for (const attribute of element.getAttributeNames()) expect(attribute.startsWith("on"), attribute).toBe(false);
     }
     const tags = new Set([...document.querySelectorAll("*")].map((element) => element.localName));
-    expect([...tags].filter((tag) => !["html", "head", "meta", "title", "style", "body", "div", "main", "span", "svg", "path", "rect", "circle", "section", "h1", "p", "ul", "li", "a", "wbr", "footer", "code"].includes(tag))).toEqual([]);
+    expect([...tags].filter((tag) => !["html", "head", "meta", "title", "style", "body", "div", "main", "span", "svg", "path", "rect", "circle", "section", "h1", "p", "ul", "li", "a", "wbr", "footer", "code", "link"].includes(tag))).toEqual([]);
   });
 
   it("breaks a long origin after its dots without changing its text", async () => {
@@ -451,7 +455,7 @@ describe("TST-0103: a rerun with more than one provider", () => {
 });
 
 describe("TST-0103: the hub's headers keep a route's policy only when it holds frame-ancestors 'none'", () => {
-  const FULL = "default-src 'none'; style-src 'sha256-AAAA'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  const FULL = "default-src 'none'; style-src 'sha256-AAAA'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
   function applied(policy: string | null): string | null {
     const headers = new Headers(policy === null ? {} : { "Content-Security-Policy": policy });

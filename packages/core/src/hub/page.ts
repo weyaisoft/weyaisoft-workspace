@@ -12,8 +12,10 @@
 // is written. The refused-site page is a constant for a given hub: it quotes nothing of the request.
 //
 // The stylesheet is one fixed string, so the page's policy allows exactly it by its SHA-256 and nothing else:
-// default-src 'none', no script, no image, no font, no form, no base URL, and frame-ancestors 'none'. The route sends
-// the policy in the Content-Security-Policy header; the fetch handler keeps it because it holds frame-ancestors 'none'.
+// default-src 'none', no script, no font, no form, no base URL, and frame-ancestors 'none'; images only from data:
+// addresses, for the page's own icon, which is written into the page (a browser that asks for /favicon.ico when a page
+// names no icon would otherwise have that request refused by the policy, and report it). The route sends the policy in
+// the Content-Security-Policy header; the fetch handler keeps it because it holds frame-ancestors 'none'.
 
 import { base64urlEncode, sha256 } from "../crypto/index.js";
 
@@ -276,10 +278,19 @@ export function hubPagePolicy(): Promise<string> {
   policy ??= sha256(HUB_PAGE_STYLE).then((digest) => {
     const base64 = base64urlEncode(digest).replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    return `default-src 'none'; style-src 'sha256-${padded}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+    return `default-src 'none'; style-src 'sha256-${padded}'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   });
   return policy;
 }
+
+/**
+ * The page's icon: the product's mark (the lockup's dark tile with its light stroke) as an SVG in a data: address, so
+ * the browser asks the network for no icon.
+ */
+const PAGE_ICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#1b1a18"/>' +
+    '<g fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"><path d="M4 8.25h8"/><path d="M12 8.25a4 4 0 1 0-1.25 2.9"/></g></svg>',
+)}`;
 
 /** One 16 px icon, drawn as the mockup draws it, hidden from assistive technology. */
 function icon(className: string, body: string): string {
@@ -306,6 +317,7 @@ function pageDocument(publicUrl: string, title: string, card: string): string {
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<link rel="icon" href="${escapeHtml(PAGE_ICON)}">`,
     `<title>${escapeHtml(title)} · ${escapeHtml(hub.origin)}</title>`,
     `<style>${HUB_PAGE_STYLE}</style>`,
     "</head>",

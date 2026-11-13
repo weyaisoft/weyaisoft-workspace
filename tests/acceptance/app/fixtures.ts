@@ -12,12 +12,13 @@ export { expect };
 const AVATAR_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
 // The browser console lines the product causes on purpose and nothing else (the 401 of POST /auth/token once the session
-// has ended, the 403 reverification_required, the 404 the admin routes answer to anyone not listed as an admin, and
-// requests a navigation aborts).
+// has ended, the 403 reverification_required, the 404 the admin routes answer to anyone not listed as an admin, the 400
+// of the hub's refused-site page at its authorize route, and requests a navigation aborts).
 function expectedConsoleLine(text: string, url: string): boolean {
   if (/\b401\b/.test(text) && /\/auth\/token(\?|$)/.test(url)) return true;
   if (/\b403\b/.test(text) && /\/auth\//.test(url)) return true;
   if (/\b404\b/.test(text) && /\/auth\/admin\//.test(url)) return true;
+  if (/\b400\b/.test(text) && /\/auth\/oidc\/authorize(\?|$)/.test(url)) return true;
   return /ERR_ABORTED|NS_BINDING_ABORTED|NS_ERROR_ABORT|\baborted\b|\bcancell?ed\b/i.test(text);
 }
 

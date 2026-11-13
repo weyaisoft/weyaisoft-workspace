@@ -91,7 +91,7 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
     const style = page.slice(page.indexOf("<style>") + "<style>".length, page.indexOf("</style>"));
     const digest = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style)))));
     expect(refused.headers.get("content-security-policy")).toBe(
-      `default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      `default-src 'none'; style-src 'sha256-${digest}'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
     );
     expect(refused.headers.get("referrer-policy")).toBe("no-referrer");
     expect(refused.headers.get("cache-control")).toContain("no-store");

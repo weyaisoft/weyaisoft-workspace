@@ -608,7 +608,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "625a679671a33c704d710af90ac4e8effe8cf2e129d51e7f1feda6351aad03b3"
+      "reviewed_sha256": "2a818a99a535a0c28ff2016541e5227ebeb90e7a4ea90a153ca146c0054486d3"
     },
     {
       "path": ".design/evo-auth-spec-review-2.md",
@@ -3047,8 +3047,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -3086,7 +3086,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "771312d607563d0d68ed9170ee8f46b1fb1d68955ad916b9a99a4b0eff93fee8"
+      "reviewed_sha256": "39c6394bb108439a1f2976dada3a7542925e5161a8a99297a751eabac65945ff"
     },
     {
       "path": "SECURITY.md",
@@ -3725,8 +3725,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -4079,8 +4079,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -4433,8 +4433,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -4787,8 +4787,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -5141,8 +5141,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -5181,6 +5181,425 @@
         }
       ],
       "reviewed_sha256": "edd507f5b5f9900c5a9c79a85e3a684363182fb7f70b97bad7d82d0d373a9cbe"
+    },
+    {
+      "path": "docs/hub.md",
+      "role": "implementation",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0050 ARC-0051 ARC-0054 ARC-0056 IMP-0069).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0106",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0107",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0108",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0109",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0110",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0111",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0112",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0050",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0051",
+          "reviewed_revision": 4,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0054",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "IMP-0069",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0113",
+          "reviewed_revision": 4,
+          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+        },
+        {
+          "id": "ARC-0055",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0055 r3 read: the page rendered by core, its refused-site state and its policy."
+        },
+        {
+          "id": "IMP-0070",
+          "reviewed_revision": 4,
+          "review_note": "IMP-0070 r4 read: records pass 17 adds the rerun's provider, prompt=none, the 400 refused-site page and the policy in the header, all as built here."
+        }
+      ],
+      "reviewed_sha256": "f6a43a2630d9dbd602f386b76385f4692f841cde9abe6b8bf88c70cb4e421b63"
     },
     {
       "path": "docs/providers.md",
@@ -5529,7 +5948,7 @@
           "review_note": "Marked implemented"
         }
       ],
-      "reviewed_sha256": "94a77caee6d92ce7b1b89969f8d092bd47fe6d91f2a449c63e3abfa22d48680b"
+      "reviewed_sha256": "6acd0521600b041ad684768e209853db1b774fe76422d4788f782590a8f16098"
     },
     {
       "path": "docs/proxy-and-client-address.md",
@@ -5844,8 +6263,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -6198,8 +6617,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -6237,7 +6656,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "8a4feba87cd04ac7250c47093499dbd300db82706ff1b65f578fdf16422beee7"
+      "reviewed_sha256": "3f4588b87fcc0b2515acd35bd2574649b4949bd82aa410421086d91d39d7b55c"
     },
     {
       "path": "docs/rotating-secrets.md",
@@ -6552,8 +6971,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -6906,8 +7325,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -6945,7 +7364,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "c6152b85557de3adbfa386168d15702191f1bce086663da141f97af58b5a2535"
+      "reviewed_sha256": "6c18bbc91bea2bada9cf109f7f5fe19c8729f2933a6f5eef6d95d95a1bb40e1b"
     },
     {
       "path": "docs/server-api.md",
@@ -7260,8 +7679,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -8146,8 +8565,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -8499,7 +8918,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "1f00f03d5d43a617cd9009f7edc17fdab7b3b470baa451accb1d9dead91c0990"
+      "reviewed_sha256": "33bc22901e9e2d05674ba97e7d134dfe4978926a4b27360314dcbd244c948a13"
     },
     {
       "path": "docs/troubleshooting.md",
@@ -8814,8 +9233,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -16738,8 +17157,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -17027,8 +17446,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -17316,8 +17735,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -17605,8 +18024,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -17894,8 +18313,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -18183,8 +18602,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -18472,8 +18891,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -18761,8 +19180,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -19050,8 +19469,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -19339,8 +19758,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -19628,8 +20047,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -23116,8 +23535,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0023",
@@ -24347,8 +24766,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0023",
@@ -24611,8 +25030,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0069",
@@ -24641,8 +25060,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -24671,8 +25090,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0021",
@@ -24930,8 +25349,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0069",
@@ -24960,8 +25379,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -24990,8 +25409,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0021",
@@ -25249,8 +25668,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0069",
@@ -25279,8 +25698,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -25309,8 +25728,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0021",
@@ -25907,8 +26326,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -26166,8 +26585,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0069",
@@ -26196,8 +26615,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -26226,8 +26645,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0021",
@@ -26545,8 +26964,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -26864,8 +27283,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -27183,8 +27602,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -27846,8 +28265,8 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "ARC-0051 r4 read: the routes as built with the sealed rerun and prompt=none; the page follows them."
         },
         {
           "id": "ARC-0055",
@@ -27856,11 +28275,11 @@
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "IMP-0070 r4 read: records pass 17 adds the rerun's provider, prompt=none, the 400 refused-site page and the policy in the header, all as built here."
         }
       ],
-      "reviewed_sha256": "05696516fbda810047cdf7666dfc058402b359cd3b9dc00543bfe60af708b6c7"
+      "reviewed_sha256": "a5feb1f5a78079187eff2c786bf0adf65e65e2f6362905ea07db146244815e30"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -28200,8 +28619,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -28469,8 +28888,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0069",
@@ -28499,8 +28918,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -28529,8 +28948,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0021",
@@ -28823,8 +29242,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0052",
@@ -28858,8 +29277,8 @@
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -28878,13 +29297,13 @@
         },
         {
           "id": "ARC-0035",
-          "reviewed_revision": 9,
-          "review_note": "records pass 10"
+          "reviewed_revision": 10,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0035",
@@ -29142,8 +29561,8 @@
         },
         {
           "id": "ARC-0035",
-          "reviewed_revision": 9,
-          "review_note": "records pass 10"
+          "reviewed_revision": 10,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0034",
@@ -29730,13 +30149,13 @@
         },
         {
           "id": "ARC-0035",
-          "reviewed_revision": 9,
-          "review_note": "records pass 10"
+          "reviewed_revision": 10,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0036",
@@ -30024,8 +30443,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0052",
@@ -30054,8 +30473,8 @@
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0014",
@@ -30079,13 +30498,13 @@
         },
         {
           "id": "ARC-0035",
-          "reviewed_revision": 9,
-          "review_note": "records pass 10"
+          "reviewed_revision": 10,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0035",
@@ -32197,13 +32616,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -32725,13 +33144,13 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0033",
@@ -33044,8 +33463,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0015",
@@ -34300,8 +34719,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0044",
@@ -35132,13 +35551,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0036",
@@ -35461,8 +35880,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0008",
@@ -36423,8 +36842,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -36468,8 +36887,8 @@
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0013",
@@ -45750,8 +46169,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0033",
@@ -46263,8 +46682,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0042",
@@ -46303,8 +46722,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0057",
@@ -47240,8 +47659,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0042",
@@ -47275,8 +47694,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0057",
@@ -48351,8 +48770,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0042",
@@ -48695,13 +49114,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -49343,13 +49762,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -50205,13 +50624,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -50783,8 +51202,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0027",
@@ -50803,13 +51222,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0022",
@@ -51107,13 +51526,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -51700,13 +52119,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -52024,8 +52443,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0033",
@@ -52034,8 +52453,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0056",
@@ -53898,11 +54317,11 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "TST-0103 r4 read: the cases for the rerun's provider, prompt=none, the 400 refused-site page and the header policy, as written here."
         }
       ],
-      "reviewed_sha256": "1920d65cfa94966244691f0702c1822e4068783adf3f3c32a7ac72cb243af1f8"
+      "reviewed_sha256": "5e0ba27b2b85852033934798d415c0c588c4875929beb01a08a03e64ccd05dfa"
     },
     {
       "path": "packages/core/test/hub/rerun-prompt-token.test.ts",
@@ -54257,13 +54676,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "ea17dfa0b3957e4b583a9cb7dc8112a0a59b804321454108a7728a0553602106"
@@ -54496,8 +54915,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0042",
@@ -55632,8 +56051,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0035",
@@ -56001,8 +56420,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0048",
@@ -56290,8 +56709,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0024",
@@ -56325,8 +56744,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0002",
@@ -56614,8 +57033,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0024",
@@ -56923,8 +57342,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0035",
@@ -57232,8 +57651,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0024",
@@ -60317,8 +60736,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0045",
@@ -60327,8 +60746,8 @@
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -60601,13 +61020,13 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0036",
@@ -64358,8 +64777,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0027",
@@ -66451,8 +66870,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0029",
@@ -74529,8 +74948,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Mapped when the file was added; reviewed against revision 10."
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0047",
@@ -82760,7 +83179,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "927ab86317f2dd4ee2fddf9f8ad7df884a9246f01deb4f740aef5429fcf06e6d"
+      "reviewed_sha256": "e5753a165df049437c7dc3186f3f36c467e6ceef319d7736c6ac72546e1a01e2"
     },
     {
       "path": "packages/react/src/provider/browser.ts",
@@ -88776,7 +89195,7 @@
           "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
-      "reviewed_sha256": "56b41373ad644dee46bfc25620e3efc624518894a2a031afaf3f0371c576b838"
+      "reviewed_sha256": "6aac8ab634986e7843385ad3dde020ed0583362a4134da32621405a187a4a644"
     },
     {
       "path": "packages/react/test/components/localization.test.tsx",
@@ -89728,7 +90147,7 @@
           "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
-      "reviewed_sha256": "c37eb7f6764d6c97d46e59141b5347205063b9be544790e2047a7e927dd578ca"
+      "reviewed_sha256": "169d438cdda41b35c6c0d3406f2ef0ebac98d244cd253c031d0c3ae5a266c67f"
     },
     {
       "path": "packages/react/test/components/profileId.test.tsx",
@@ -90950,8 +91369,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0027",
@@ -94293,7 +94712,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "e4649f65eb45b3da363fa97f40eb77ff6c179b663bf9fbea5ab44d5ad9688510"
+      "reviewed_sha256": "2fc69bd6249939ae5deb4ac2b1e2c508123ed48ee0945f5a9b23c8f6e41632ce"
     },
     {
       "path": "packages/react/test/hooks/reload.test.tsx",
@@ -94857,8 +95276,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "records pass 10"
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0027",
@@ -288943,8 +289362,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -290783,11 +291202,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 33,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 34,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         }
       ],
-      "reviewed_sha256": "8f374e431ee6a47e87fd014dd58df1144780b8749bac1f592ee436704ae7e94f"
+      "reviewed_sha256": "eac8ee108478576aecca12b08574556915ac3bb850ded192afe6be6fb4540019"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -290817,11 +291236,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 30,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 31,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         }
       ],
-      "reviewed_sha256": "9c86eb3b7956609d337de8da446eeabe50c0ed39ae06e4d9379d0b2588cf698c"
+      "reviewed_sha256": "3a3bac912a50facde091fa1c292be84d64d067659b5e7f6648717d7f1b2ff2c1"
     },
     {
       "path": "PRD/implementation.json",
@@ -290851,11 +291270,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 50,
-          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
+          "reviewed_revision": 52,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
-      "reviewed_sha256": "2e70f2106520a52a442cc0d884d4131c8dabb629ea12245c028f06295fcea1f5"
+      "reviewed_sha256": "b5c829b17302069d75d72509525de71873974e999e4ec23d8c773be8b1d6814b"
     },
     {
       "path": "PRD/prd.json",
@@ -290885,11 +291304,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 32,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 33,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         }
       ],
-      "reviewed_sha256": "76f79ed223a900070bfc956d9a91fe73de09c3689370ffec8095df05f38720f5"
+      "reviewed_sha256": "7d98ae6ae804ead63fc7e2deab392b5b7e10e9de4f5c2bd96a5fd7edd91a70e6"
     },
     {
       "path": "PRD/traceability.json",
@@ -290947,7 +291366,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "27acbaca9bb88df27c1ba52aa6ec0c07bcef7c77847f386da7be52093d9a5e35"
+      "reviewed_sha256": "2adea30084c276c2b98addaa16f3e69f8dfa4a6a7f07bf215ebae856de7d476a"
     },
     {
       "path": "decisions.json",
@@ -291005,7 +291424,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "ce8dec21b4248e615614173ff15b58ba3f1a6491c04311c9d6dc5cf986cd7af3"
+      "reviewed_sha256": "912b88c810b3d2edb225d8049c84648dfe524c0bbd0031d3904f11d1334f0c85"
     },
     {
       "path": "patterns.json",
@@ -294159,7 +294578,2326 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "dae971491360cb441588deb720ead54748a8c906d5c01b7720dda462231f578a"
+      "reviewed_sha256": "d873b31ad40833c4164e9ac2a0067edcd84a3329341ebf0a0e523d4f85fb5a62"
+    },
+    {
+      "path": "tests/acceptance/app/hub-chooser.spec.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0113 TST-0103).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0113",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "TST-0103",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        }
+      ],
+      "reviewed_sha256": "b86e62a9d4ef3f05233c409bfb07a25fac307a06ee38d8640bb5bbcb7e16b893"
+    },
+    {
+      "path": "tests/acceptance/app/hub-fallback.spec.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 ARC-0054 ARC-0056 TST-0104).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0107",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0108",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0109",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0110",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0111",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "ARC-0054",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "TST-0104",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "fa1a49679dcda2c98a5aa8bd5feb995577e43d212dd321849041c6bc7539ba41"
+    },
+    {
+      "path": "tests/acceptance/app/hub-fixtures.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0025 ARC-0056 TST-0104 TST-0105).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0106",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0107",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0108",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0109",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0110",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0111",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0112",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0025",
+          "reviewed_revision": 13,
+          "review_note": "Mapped when the file was added; reviewed against revision 13."
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "TST-0104",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "TST-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "0614da8f8992afc4dc4098b7e9df1284e7f1ee5790b933c000efd94f0c91a480"
+    },
+    {
+      "path": "tests/acceptance/app/hub-refusals.spec.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0106 REQ-0112 ARC-0050 ARC-0051 ARC-0052 ARC-0056 TST-0105).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0106",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0112",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0050",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0051",
+          "reviewed_revision": 4,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0052",
+          "reviewed_revision": 4,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "TST-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "209ec088bf2fd161efda4d3865a2da3a0bbb77feea160bd3598e68eadebcd044"
+    },
+    {
+      "path": "tests/acceptance/app/hub-stack.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0025 ARC-0050 ARC-0054 ARC-0056 TST-0104 TST-0105).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0106",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0107",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0108",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0109",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0110",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0111",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0112",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0025",
+          "reviewed_revision": 13,
+          "review_note": "Mapped when the file was added; reviewed against revision 13."
+        },
+        {
+          "id": "ARC-0050",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0054",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "TST-0104",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "TST-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0113",
+          "reviewed_revision": 4,
+          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+        },
+        {
+          "id": "ARC-0055",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0055 r3 read: the page rendered by core, its refused-site state and its policy."
+        },
+        {
+          "id": "TST-0103",
+          "reviewed_revision": 4,
+          "review_note": "TST-0103 r4 read: the cases for the rerun's provider, prompt=none, the 400 refused-site page and the header policy, as written here."
+        }
+      ],
+      "reviewed_sha256": "ed9602e0efed987d3475671ba05129ea85b4e234d5328f635c4108578f7fc8a5"
+    },
+    {
+      "path": "tests/acceptance/app/hub.spec.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0051 ARC-0056 TST-0104).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0105",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0107",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0108",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0109",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0110",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0111",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0112",
+          "reviewed_revision": 5,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0051",
+          "reviewed_revision": 4,
+          "review_note": "Merged with IMP-0069"
+        },
+        {
+          "id": "ARC-0056",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "TST-0104",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "570e389f9971ce337fa7fa267ee269cecfec240a4db7fa98482f53989cadeff1"
     },
     {
       "path": "tests/acceptance/app/linking.spec.ts",
@@ -294498,7 +297236,7 @@
           "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
-      "reviewed_sha256": "9a803b887e185de047d7302838aab6d8ce7dcb1a33cefd5a6dcb949eb7868ad4"
+      "reviewed_sha256": "11e291de0a742120c42381d865d1497b392f251151feb3f2e1ea473685fb80ff"
     },
     {
       "path": "tests/acceptance/app/port-wait.spec.ts",
@@ -297933,7 +300671,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "aa7d6e363e7c7c14f610884f23effe6ea8e6170119e85cc0e88702d11f38c1d9"
+      "reviewed_sha256": "2c50e53d5156e7612e1ab50427603463c000d2e077b1ae0d76053bb1a70c6b0f"
     },
     {
       "path": "tests/acceptance/cookies/cookie-probe.spec.ts",
@@ -311902,8 +314640,8 @@
         },
         {
           "id": "ARC-0011",
-          "reviewed_revision": 15,
-          "review_note": "records pass 10"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0014",
@@ -312445,8 +315183,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -312728,8 +315466,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -313016,8 +315754,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -313036,8 +315774,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0016",
@@ -313310,8 +316048,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -313330,8 +316068,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0016",
@@ -313604,8 +316342,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -313624,8 +316362,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0016",
@@ -313898,8 +316636,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -314177,8 +316915,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -314730,8 +317468,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0057",
@@ -316708,8 +319446,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0080",
@@ -318228,8 +320966,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 15,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 16,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0012",
@@ -319444,8 +322182,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0015",
@@ -328977,8 +331715,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         }
       ],
       "reviewed_sha256": "79a8cab1bb9da4f4c355682f9236354e80cf845297c89cd9cb1dfb18f67d4311"
@@ -350227,8 +352965,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0058",
@@ -350247,8 +352985,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 14,
-          "review_note": "records pass 10"
+          "reviewed_revision": 15,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0026",
@@ -350521,8 +353259,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 6,
-          "review_note": "records pass 10"
+          "reviewed_revision": 7,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0058",
@@ -353003,8 +355741,8 @@
         },
         {
           "id": "REQ-0099",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0100",
@@ -353028,8 +355766,8 @@
         },
         {
           "id": "ARC-0037",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0045",
@@ -353716,8 +356454,8 @@
         },
         {
           "id": "REQ-0099",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0087",
@@ -354055,8 +356793,8 @@
         },
         {
           "id": "REQ-0099",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0100",
@@ -354773,8 +357511,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0059",
@@ -355132,8 +357870,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0043",
@@ -356892,8 +359630,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0083",
@@ -357251,8 +359989,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0083",
@@ -357949,8 +360687,8 @@
         },
         {
           "id": "ARC-0042",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0084",
@@ -359589,8 +362327,8 @@
         },
         {
           "id": "REQ-0019",
-          "reviewed_revision": 11,
-          "review_note": "Mapped when the file was added; reviewed against revision 11."
+          "reviewed_revision": 12,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "REQ-0020",
@@ -360302,13 +363040,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0066",
@@ -360666,13 +363404,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0066",
@@ -361030,13 +363768,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0052",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0066",
@@ -361389,8 +364127,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0098",
@@ -361748,8 +364486,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0098",
@@ -363887,16 +366625,16 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
-      "reviewed_sha256": "d4e5ba3a1104f5720a72ff63714f16867995f8e3ce37df75a764911cdc9e4dd2"
+      "reviewed_sha256": "e3fe6df399983adf048cd8153d890b7a19f17182b017caac5a5b42b1d36ea902"
     },
     {
       "path": "packages/core/src/hub/id-token.ts",
@@ -364256,18 +366994,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0067",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "80e760016aeaad36750273b037b709a60d303ad1645eaf6c656f820ef430d091"
@@ -364630,33 +367368,33 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0052",
-          "reviewed_revision": 3,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "IMP-0067",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         },
         {
           "id": "REQ-0113",
@@ -364670,8 +367408,8 @@
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 3,
-          "review_note": "IMP-0070 r3 read: the sign-in page, the refused-site page and the rerun at the primary account's provider."
+          "reviewed_revision": 4,
+          "review_note": "IMP-0070 r4 read: records pass 17 adds the rerun's provider, prompt=none, the 400 refused-site page and the policy in the header, all as built here."
         }
       ],
       "reviewed_sha256": "8781bb6c29aba6b4aa6900427804af5d08b63b6be807d3ec9074202381f7899a"
@@ -365029,13 +367767,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0054",
@@ -365044,8 +367782,8 @@
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "f26b060ad0c5fea3ed5b1de9e2c7e1490139454e26b40354c412e690c9ad3592"
@@ -365403,18 +368141,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "4ab027358f944a3f7f9f2d8bfedf622f7c5d498bc859ca103937f1b1c4aa1a13"
@@ -365762,13 +368500,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0101",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         }
       ],
       "reviewed_sha256": "64f6ee416b479cff527c12b6668d592f201661e7790ca6029784d7d486e1e4c1"
@@ -366126,13 +368864,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         },
         {
           "id": "REQ-0113",
@@ -366141,8 +368879,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 3,
-          "review_note": "TST-0103 r3 read: the core cases of the sign-in page."
+          "reviewed_revision": 4,
+          "review_note": "TST-0103 r4 read: the cases for the rerun's provider, prompt=none, the 400 refused-site page and the header policy, as written here."
         }
       ],
       "reviewed_sha256": "f46e31e8430900c1282c1dd0c045b940558fd8d7f85cdaca68664c4dafe71394"
@@ -366505,18 +369243,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
         },
         {
           "id": "TST-0100",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         },
         {
           "id": "TST-0101",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
         },
         {
           "id": "REQ-0113",
@@ -366525,11 +369263,11 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 3,
-          "review_note": "TST-0103 r3 read: the core cases of the sign-in page."
+          "reviewed_revision": 4,
+          "review_note": "TST-0103 r4 read: the cases for the rerun's provider, prompt=none, the 400 refused-site page and the header policy, as written here."
         }
       ],
-      "reviewed_sha256": "2a4cc103e3da42762804577114bbc3ee2c12a462cbc3dbdd5a85bd4754c1daab"
+      "reviewed_sha256": "e5635aa0b8f1df6c8c4475bd77223dae36a87888da0d5c6e2eb4f1b4989e013d"
     }
   ]
 }
