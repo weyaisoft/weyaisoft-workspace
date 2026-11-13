@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 ARC-0058 ARC-0060 IMP-0073
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 REQ-0117 ARC-0058 ARC-0060 ARC-0062 IMP-0073 IMP-0074
 // The SQLite schema of version 1, generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES (ARC-0060): there is no
 // hand-kept list of tables, columns or indexes. Each core table is STRICT with
 //   seq INTEGER PRIMARY KEY AUTOINCREMENT   the insertion order, the last tie-break; it never leaves the adapter
@@ -10,7 +10,8 @@
 // index over its fields. AUTOINCREMENT keeps seq from reusing the number of a deleted highest row.
 //
 // The jobs table (ARC-0062) is the server's own: id, runAt and the ScheduledJob as JSON, with seq ordering jobs due
-// at the same time.
+// at the same time, and attempts, the failed runs so far. runner_lease, also the server's own, names the one server
+// that runs the jobs.
 //
 // Core declares a field's type only in TypeScript, so the column type of each indexed field is written in
 // INDEXED_COLUMN_TYPES below, checked against core's declarations by the compiler (the field exists, its type gives that
@@ -22,6 +23,7 @@ import { INDEXES, TABLE_NAMES, UNIQUE_INDEXES, type TableFields, type TableName 
 export const SCHEMA_VERSION = 1;
 
 export const JOBS_TABLE = "jobs";
+export const LEASE_TABLE = "runner_lease";
 
 type ColumnType = "INTEGER" | "TEXT";
 
@@ -87,6 +89,17 @@ function shapeOf(table: TableName): TableShape {
 
 export const TABLES: ReadonlyMap<TableName, TableShape> = new Map(TABLE_NAMES.map((table) => [table, shapeOf(table)]));
 
+/**
+ * The runner's own table (ARC-0062): runner_lease holds at most one row, the server that runs the jobs and when its
+ * lease expires. The jobs table's attempts column counts a job's failed runs; after a failure its runAt is the next
+ * attempt, so both survive a restart.
+ */
+function runnerStatements(): string[] {
+  return [
+    `CREATE TABLE ${quoted(LEASE_TABLE)} (${quoted("id")} INTEGER PRIMARY KEY CHECK (${quoted("id")} = 1), ${quoted("holder")} TEXT NOT NULL, ${quoted("expiresAt")} INTEGER NOT NULL) STRICT`,
+  ];
+}
+
 /** The statements that create version 1's tables and indexes, in order. */
 export function schemaStatements(): string[] {
   const statements: string[] = [];
@@ -110,8 +123,9 @@ export function schemaStatements(): string[] {
   }
   const jobs = quoted(JOBS_TABLE);
   statements.push(
-    `CREATE TABLE ${jobs} (${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT, ${quoted("id")} TEXT NOT NULL UNIQUE, ${quoted("runAt")} INTEGER NOT NULL, ${quoted("job")} TEXT NOT NULL) STRICT`,
+    `CREATE TABLE ${jobs} (${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT, ${quoted("id")} TEXT NOT NULL UNIQUE, ${quoted("runAt")} INTEGER NOT NULL, ${quoted("job")} TEXT NOT NULL, ${quoted("attempts")} INTEGER NOT NULL DEFAULT 0) STRICT`,
     `CREATE INDEX ${quoted(`${JOBS_TABLE}_by_runAt`)} ON ${jobs} (${quoted("runAt")}, ${quoted("seq")})`,
+    ...runnerStatements(),
   );
   return statements;
 }
