@@ -579,6 +579,17 @@ class DevStoreTests(unittest.TestCase):
         self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
         self.assert_printed(out)
 
+    def test_a_store_marked_loaded_without_its_data_is_loaded_again(self):
+        # The Fork's record (scripts/dev_store.py before #563) marks the name loaded, but no Convex store holds it.
+        self.data.mkdir(parents=True)
+        (self.data / "dev-store.json").write_text(json.dumps({
+            "standalone": {"pid": 62016, "creation_time": 1, "port": PORT},
+            "databases": {"capsuleer-dev": {"identity": "ab" * 32, "loaded": True, "module": "cd" * 32}}}), encoding="utf-8")
+        code, out, _ = self.main(clock=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
+        self.assert_printed(out)
+
     def test_every_cli_and_keygen_call_gets_devnull(self):
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--reset")[0], 0)

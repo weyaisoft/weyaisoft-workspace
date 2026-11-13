@@ -976,7 +976,9 @@ def run(args):
     data.mkdir(parents=True, exist_ok=True)
     server = f"http://127.0.0.1:{args.port}"
     state = read_state(data)
-    fresh = args.reset or not state["databases"].get(args.db, {}).get("loaded")
+    # A name marked loaded whose store has no data (the Fork's record, or data removed by hand) is loaded again too.
+    fresh = (args.reset or not state["databases"].get(args.db, {}).get("loaded")
+             or not (data / args.db / "db.sqlite3").exists())
     if fresh and (data / args.db / "db.sqlite3").exists():
         # A reset, or a store left half loaded, starts again from empty.
         clear(args, data, server, state)
