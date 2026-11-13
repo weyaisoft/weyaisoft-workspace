@@ -147,6 +147,98 @@ pub(super) fn props(
         }
     }
 }
+/// The value kinds a port of shape value takes (goal 28b): one plain value.
+const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
+/// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props and
+/// ports (content_ports checks the value port's shape and that it is bound). A switch, value or chip reads its value
+/// port, so declares it: a switch's is a bool, a value field's a whole number or a decimal. A switch or value field sets
+/// it, so it is bound to a shared variable that outlasts a run, as the host keeps only such values. Only a chip takes
+/// choices (labels for its values). A choice input lists at least one choice, each value once, and no other input lists
+/// any. Only a number input takes whole, min and max (the engine refuses what they rule out, app/src/entries.ts), and an
+/// input's value port, which shows its current value, holds what its kind sends.
+fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    let props = &c["content"]["props"];
+    if renderer == "control" {
+        let kind = props["kind"].as_str().unwrap_or("button");
+        if kind != "chip" && !list(&props["choices"]).is_empty() {
+            issue(errors, "T_CONTROL", id, &format!("{path}.content.props.choices"), format!("control: only a chip takes choices, and this is a {kind}"));
+        }
+        if kind == "button" {
+            return;
+        }
+        let Some(i) = ports.iter().position(|p| p["name"] == "value" && p["direction"] == "in") else {
+            issue(errors, "T_CONTROL", id, path, format!("control: a {kind} reads its value port, and it declares none"));
+            errors.last_mut().unwrap().fix = "Declare an in port named value and bind it to a shared variable (bindings source kind variable).".into();
+            return;
+        };
+        let at = format!("{path}.ports[{i}].value_type");
+        let vt = s(&ports[i]["value_type"]["kind"]);
+        if kind == "switch" && vt != "bool" {
+            issue(errors, "T_CONTROL", id, &at, "control: a switch's value is a bool");
+        } else if kind == "value" && !["int", "decimal"].contains(&vt) {
+            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number or a decimal");
+        }
+        if kind == "chip" {
+            labelled(id, &format!("{path}.content.props.choices"), list(&props["choices"]), "T_CONTROL", "control", errors);
+            return;
+        }
+        let Some((n, b)) = list(&c["bindings"]).iter().enumerate().find(|(_, b)| b["port"] == "value") else { return };
+        let at = format!("{path}.bindings[{n}].source");
+        if b["source"]["kind"] != "variable" {
+            issue(errors, "T_CONTROL", id, &format!("{at}.kind"), format!("control: a {kind} sets its value, so its value port is bound to a shared variable"));
+        } else if w.get("capsule", s(&b["source"]["ref"])).is_some_and(|v| w.op(v)["lifetime"] == "run") {
+            issue(errors, "T_CONTROL", id, &format!("{at}.ref"),
+                format!("control: a {kind} sets its variable, so the variable outlasts a run (lifetime session, device, person or world)"));
+        }
+    } else if renderer == "input" {
+        let kind = props["kind"].as_str().unwrap_or("text");
+        let choices = list(&props["choices"]);
+        let at = format!("{path}.content.props.choices");
+        if kind == "choice" && choices.is_empty() {
+            issue(errors, "T_INPUT_CHOICES", id, path, "input: a choice input lists at least one choice");
+        } else if kind != "choice" && !choices.is_empty() {
+            issue(errors, "T_INPUT_CHOICES", id, &at, format!("input: a {kind} input takes no choices"));
+        }
+        labelled(id, &at, choices, "T_INPUT_CHOICES", "input", errors);
+        // Only a number input takes whole, min and max; a whole-number input's ends are whole numbers, and min is at most max.
+        let props_at = format!("{path}.content.props");
+        let end = |name: &str| decimal(&props[name]).ok().flatten();
+        if kind != "number" {
+            for name in ["whole", "min", "max"].into_iter().filter(|name| props.get(*name).is_some_and(|v| !v.is_null())) {
+                issue(errors, "T_INPUT_NUMBER", id, &format!("{props_at}.{name}"), format!("input: a {kind} input takes no {name}; only a number input does"));
+            }
+        } else {
+            if props["whole"] == true {
+                for name in ["min", "max"].into_iter().filter(|name| end(name).is_some_and(|d| d % 1_000_000_000 != 0)) {
+                    issue(errors, "T_INPUT_NUMBER", id, &format!("{props_at}.{name}"),
+                        format!("input: a whole-number input's {name} is a whole number, not {}", s(&props[name])));
+                }
+            }
+            if end("min").zip(end("max")).is_some_and(|(lo, hi)| lo > hi) {
+                issue(errors, "T_INPUT_NUMBER", id, &format!("{props_at}.min"),
+                    format!("input: min {} is above max {}, so no number is taken", s(&props["min"]), s(&props["max"])));
+            }
+        }
+        // The value port shows the current value, so it holds what this kind of input sends.
+        let fits: &[&str] = match kind { "number" => &["int", "decimal"], "date" => &["date"], _ => &["text", "choice"] };
+        if let Some(i) = ports.iter().position(|p| p["name"] == "value" && p["direction"] == "in") {
+            let vt = s(&ports[i]["value_type"]["kind"]);
+            if PLAIN.contains(&vt) && !fits.contains(&vt) {
+                issue(errors, "T_INPUT_VALUE", id, &format!("{path}.ports[{i}].value_type"),
+                    format!("input: a {kind} input's value port holds {}, not {vt}", fits.join(" or ")));
+            }
+        }
+    }
+}
+/// A list of {value, label_key} choices names each value once.
+fn labelled(id: &str, at: &str, choices: &[Value], code: &'static str, renderer: &str, errors: &mut Vec<Diagnostic>) {
+    let mut seen = BTreeSet::new();
+    for (n, choice) in choices.iter().enumerate() {
+        if !seen.insert(s(&choice["value"])) {
+            issue(errors, code, id, &format!("{at}[{n}].value"), format!("{renderer}: choice {} is listed twice", s(&choice["value"])));
+        }
+    }
+}
 
 /// The settings whose values name record fields of a content renderer's port (goal 28a): a table's columns, and the
 /// column of each of its sort keys.
@@ -166,6 +258,9 @@ fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &
         if let Some((i, p)) = declared(name) {
             if port["shape"] == "records" && !(p["value_type"]["kind"] == "list" && p["value_type"]["item"]["kind"] == "object") {
                 issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a list of records"));
+            }
+            if port["shape"] == "value" && !PLAIN.contains(&s(&p["value_type"]["kind"])) {
+                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, text, choice or date"));
             }
             for need in list(&port["needs"]).iter().map(s).filter(|need| c["content"]["props"].get(*need).is_none_or(Value::is_null)) {
                 issue(errors, "T_PORT_NEEDS", cap, &format!("{path}.content.props"), format!("{renderer}: input port {name} needs prop {need}"));
@@ -1580,6 +1675,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 props(w, schemas, renderer, contract, &c["content"]["props"], id, &format!("{path}.content.props"), errors, &mut values);
                 content_ports(renderer, contract, c, id, path, errors);
             }
+            interaction(w, renderer, c, ps, id, path, errors);
             layout(w, schemas, t, c, id, path, errors, &mut values);
         }
         for (i, b) in list(&c["bindings"]).iter().enumerate() {

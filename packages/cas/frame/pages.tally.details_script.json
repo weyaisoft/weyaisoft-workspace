@@ -1,0 +1,80 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.details_script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.details_script.title",
+    "help_key": "cas.pages.tally.details_script.help",
+    "intent": "Keep the night's details.",
+    "description": "Starts on a ticket type picked or a date entered, and sets that detail."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.tally.details_script.picked",
+      "exit": "next",
+      "to": "cas.pages.tally.details_script.set_ticket"
+    },
+    {
+      "from": "cas.pages.tally.details_script.set_ticket",
+      "exit": "next",
+      "to": "cas.pages.tally.details_script.end"
+    },
+    {
+      "from": "cas.pages.tally.details_script.dated",
+      "exit": "next",
+      "to": "cas.pages.tally.details_script.set_date"
+    },
+    {
+      "from": "cas.pages.tally.details_script.set_date",
+      "exit": "next",
+      "to": "cas.pages.tally.details_script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.tally.details_script.picked",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.details_script.set_ticket",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.tally.details_script.dated",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.tally.details_script.set_date",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

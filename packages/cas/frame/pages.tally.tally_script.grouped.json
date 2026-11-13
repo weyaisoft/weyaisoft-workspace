@@ -1,0 +1,41 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.grouped",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.grouped.title",
+    "help_key": "cas.pages.tally.tally_script.grouped.help",
+    "intent": "Start on a group's size.",
+    "description": "The input.number trigger, with the group size on its value port."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "event",
+      "ref": "input.number"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

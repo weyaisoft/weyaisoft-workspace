@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_input_choice_empty",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a choice input with nothing to choose.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.pass",
+        "type": {
+          "id": "input",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.pass.title",
+          "intent": "Pick a ticket type.",
+          "description": "A choice input that lists no choices."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "choice"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.pass.title": "Pass"
+    }
+  }
+}

@@ -188,6 +188,8 @@ function fits(type: Fields, value: unknown): boolean {
     case 'int': return typeof value === 'number' && Number.isSafeInteger(value) &&
       (typeof type.min !== 'number' || value >= type.min) && (typeof type.max !== 'number' || value <= type.max)
     case 'choice': return Array.isArray(type.values) && type.values.includes(value)
+    // A number input's min and max (goal 28b): a Decimal string; capc checks its unit and bounds.
+    case 'decimal': return typeof value === 'string' && /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/.test(value)
     // Goal 28a: version 2 table, chart and text inputs (an optional field, a list of fields, a map of text keys).
     case 'optional': return value === null || fits(type.of as Fields, value)
     case 'list': return Array.isArray(value) && value.length <= (type.max_items as number) &&
@@ -195,6 +197,12 @@ function fits(type: Fields, value: unknown): boolean {
       (type.unique !== true || new Set(value.map(item => JSON.stringify(item))).size === value.length)
     case 'map': return object(value) && Object.keys(value).length <= (type.max_entries as number) &&
       Object.entries(value).every(([key, item]) => /^[a-z][a-z0-9_-]{0,63}$/.test(key) && fits(type.value as Fields, item))
+    // An input's choices (goal 28b): each a record, every field checked by its own type.
+    case 'object': {
+      const fields = (type.fields ?? {}) as Record<string, Fields>, required = (type.required ?? []) as string[]
+      return object(value) && Object.keys(value).every(key => Object.hasOwn(fields, key) && fits(fields[key], value[key])) &&
+        required.every(key => Object.hasOwn(value, key))
+    }
     // An input kind no contract uses yet must get a reader before use.
     default: throw Error(`Unsupported renderer input kind: ${String(type.kind)}.`)
   }

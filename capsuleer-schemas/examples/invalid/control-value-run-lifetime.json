@@ -1,0 +1,126 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_control_value_run_lifetime",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a value field on a variable that ends with each run.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.step",
+        "type": {
+          "id": "variable",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.step.title",
+          "intent": "Keep the step for one run.",
+          "description": "A shared number that lasts one run, so the host keeps no value of it."
+        },
+        "logic": {
+          "op": {
+            "name": "variable",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "none"
+            },
+            "value": "1",
+            "lifetime": "run",
+            "audience": "shared"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "none"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.step_field",
+        "type": {
+          "id": "control",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.step_field.title",
+          "intent": "Edit the step.",
+          "description": "A value field bound to a variable that lasts one run, so what it sets would be lost."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "value"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "none"
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "variable",
+              "ref": "tally.step"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.step.title": "Step",
+      "capsule.tally.step_field.title": "Step field"
+    }
+  }
+}

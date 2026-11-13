@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 13,
+ "version": 14,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -156,14 +156,14 @@
   },
   {
    "id": "control",
-   "version": 1,
+   "version": 2,
    "forms": [
     "control",
     "inline",
     "icon",
     "toolbar"
    ],
-   "purpose": "A small control drawn as itself: button, switch, value, chip."
+   "purpose": "A small control drawn as itself: a button that runs the scripts it triggers, a switch or value field that reads and sets its bound variable, or a chip that shows it."
   },
   {
    "id": "tab",
@@ -305,6 +305,15 @@
     "full"
    ],
    "purpose": "A command line: a labelled text field whose text, on Enter, runs as one strict command, saved as one change set (REQ-0047)."
+  },
+  {
+   "id": "input",
+   "version": 1,
+   "forms": [
+    "control",
+    "inline"
+   ],
+   "purpose": "A labelled input field (text, number, date or choice) whose value, on Enter or a new choice, raises its input event for the scripts that start on it."
   }
  ],
  "units": [
@@ -1421,7 +1430,7 @@
    "id": "control",
    "version": 1,
    "label_key": "type.control",
-   "purpose": "A small control drawn as itself: button, switch, value or chip.",
+   "purpose": "A small control drawn as itself: button, switch, value or chip. A switch, value or chip shows the variable its value port is bound to.",
    "renderer": "control",
    "forms": [
     "control",
@@ -1477,7 +1486,13 @@
    "parts": [
     {
      "name": "control",
-     "label_key": "part.control"
+     "label_key": "part.control",
+     "states": [
+      "hover",
+      "active",
+      "focus",
+      "selected"
+     ]
     },
     {
      "name": "icon",
@@ -1488,11 +1503,101 @@
      "label_key": "part.label"
     },
     {
+     "name": "value",
+     "label_key": "part.value",
+     "states": [
+      "focus"
+     ]
+    },
+    {
      "name": "count_badge",
      "label_key": "part.count_badge"
     }
    ],
    "locked_reason_key": "type.control.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "input",
+   "version": 1,
+   "label_key": "type.input",
+   "purpose": "Input: a labelled text, number, date or choice field whose value, on Enter or a new choice, goes to the scripts that start on its input event.",
+   "renderer": "input",
+   "forms": [
+    "control",
+    "inline"
+   ],
+   "defaults": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "appearance.frameless": true
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "behaviour.foldable": "locked",
+    "behaviour.pop_out": "locked",
+    "appearance.frameless": "locked",
+    "layout.resizable": "locked",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "field",
+     "label_key": "part.field",
+     "states": [
+      "focus"
+     ]
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "value",
+     "label_key": "part.value",
+     "states": [
+      "hover",
+      "focus"
+     ]
+    },
+    {
+     "name": "refusal",
+     "label_key": "part.refusal"
+    }
+   ],
+   "locked_reason_key": "type.input.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",
@@ -6226,6 +6331,107 @@
       "required": []
      },
      "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
+  },
+  {
+   "id": "input.text",
+   "purpose": "A text input sent its text: Enter in the field, with text in it. A script that serves one input among several compares capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The input capsule whose value was sent."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "purpose": "The value it sent."
+    }
+   ]
+  },
+  {
+   "id": "input.number",
+   "purpose": "A number input sent its number: Enter in the field, with a number in it. A script that serves one input among several compares capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The input capsule whose value was sent."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "purpose": "The value it sent."
+    }
+   ]
+  },
+  {
+   "id": "input.date",
+   "purpose": "A date input sent its date: Enter in the field, or a date picked, with a whole date in it. A script that serves one input among several compares capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The input capsule whose value was sent."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "date"
+     },
+     "purpose": "The value it sent."
+    }
+   ]
+  },
+  {
+   "id": "input.choice",
+   "purpose": "A choice input sent the choice made: a new choice picked in it, its value token. A script that serves one input among several compares capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The input capsule whose value was sent."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The value it sent."
     }
    ]
   }

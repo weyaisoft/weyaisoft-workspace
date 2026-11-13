@@ -20,6 +20,7 @@ import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
 import { CommandLine } from './command'
+import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
 import { Table } from './table'
 import { TextBody } from './text-body'
 import { Chart } from './chart'
@@ -70,13 +71,15 @@ export interface RendererView {
   // A history's or command line's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }
+  // A control's or input's press, bound variable and input event (goal 28b, src/interact.tsx).
+  act?: Act
 }
 export type Renderer = ComponentType<RendererView>
 
 // The Design part each renderer's outer element is; the engine marks it.
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
-  group: 'frame', history: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
+  group: 'frame', history: 'frame', input: 'field', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
@@ -133,7 +136,8 @@ function BarRenderer(v: RendererView) {
 function FrameRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.children}</Surface> }
 function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.members}</Surface> }
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
-function ControlRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+// A control draws as its kind (src/interact.tsx); closed to an icon it draws only its icon.
+function ControlRenderer(v: RendererView) { return v.form === 'icon' ? <Surface view={v} title="label" /> : <ControlKinds {...v} /> }
 function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
 // The title, then the body_key text with each {placeholder} filled from its input port, blank lines splitting paragraphs.
 function TextRenderer(v: RendererView) {
@@ -174,7 +178,7 @@ function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 // This is the actual registry the engine uses, and the build checks it against both catalogue tables.
 export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
-  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, keymap: KeymapRenderer,
+  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
   setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }

@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.add",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.add.title",
+    "help_key": "cas.pages.tally.add.help",
+    "intent": "Hold the quick-add inputs.",
+    "description": "A panel of inputs that add guests and set the night's details."
+  },
+  "home": {
+    "capsule": "cas.pages.tally",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 4,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "appearance.frameless": true
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

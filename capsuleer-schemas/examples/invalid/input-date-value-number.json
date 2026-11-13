@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_input_date_value_number",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a date input whose value port holds a number.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.visitor",
+        "type": {
+          "id": "input",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.visitor.title",
+          "intent": "Type a guest's name.",
+          "description": "A date input that shows a humidity, which can't hold the date it sends."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "date"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "variable",
+              "ref": "climate.max_humidity"
+            }
+          }
+        ]
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.visitor.title": "Visitor"
+    }
+  }
+}

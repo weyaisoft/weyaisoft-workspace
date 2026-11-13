@@ -89,7 +89,10 @@ fn capc_in(schemas: &Path, output: &Path, paths: &[PathBuf], check: bool) -> Out
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_capc"));
     cmd.arg("manual").arg("--schemas").arg(schemas).arg("--output").arg(output);
     if check { cmd.arg("--check"); }
-    cmd.args(paths);
+    // Each input relative to the scratch folder, run from there: CAS's documents as absolute paths pass Windows'
+    // 32,767-character command line.
+    let base = schemas.parent().unwrap();
+    cmd.current_dir(base).args(paths.iter().map(|path| path.strip_prefix(base).unwrap_or(path)));
     #[cfg(windows)] { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }
     cmd.output().unwrap()
 }

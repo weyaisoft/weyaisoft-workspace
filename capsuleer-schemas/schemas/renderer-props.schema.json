@@ -47,7 +47,7 @@
       "type": "object", "additionalProperties": false, "required": ["purpose", "shape"],
       "properties": {
         "purpose": { "type": "string", "minLength": 10, "maxLength": 300 },
-        "shape": { "description": "records: a list whose item is a record (an object value type).", "enum": ["records"] },
+        "shape": { "description": "records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.", "enum": ["records", "value"] },
         "needs": { "description": "Optional props that must be given when the capsule declares this port.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
       }
     },

@@ -8,7 +8,7 @@
     "title_key": "cas.pages.gallery.control.title",
     "help_key": "cas.pages.showcase.control.help",
     "intent": "Show the control form.",
-    "description": "A control drawn as a single control: its label and nothing else."
+    "description": "A control drawn as a single control: a button with its label, which runs the scripts that name it."
   },
   "home": { "capsule": "cas.pages.showcase", "host": "main" },
   "values": { "placement.order": 6, "placement.display": "control" },

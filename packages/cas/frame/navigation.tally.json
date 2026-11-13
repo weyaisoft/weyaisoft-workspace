@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation.tally",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.tally.title",
+    "help_key": "cas.navigation.tally.help",
+    "intent": "Open the Door page.",
+    "description": "The navigation entry for the Door page."
+  },
+  "home": {
+    "capsule": "cas.navigation",
+    "host": "body"
+  },
+  "family": {
+    "of": "cas.navigation",
+    "binding": {
+      "kind": "record",
+      "key": "cas.pages.tally"
+    }
+  },
+  "values": {
+    "placement.order": 8
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

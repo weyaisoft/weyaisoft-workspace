@@ -3125,7 +3125,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3263,9 +3263,57 @@ export namespace renderer_contracts {
         no_props: "Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why.";
       };
       control: {
-        version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which kind it is (button, switch, value or chip) and what it shows or acts on are not decided yet (README, Renderer input contracts).";
+        version: 2;
+        ports: {
+          value: {
+            purpose: "What a switch flips, a value field edits or a chip shows: one plain value. A switch's and a value field's is bound to a shared variable, which they set; a chip's may also be a program's output. A button reads none.";
+            shape: "value";
+          };
+        };
+        props: {
+          kind: {
+            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.";
+            value_type: {
+              kind: "choice";
+              values: [
+                "button",
+                "switch",
+                "value",
+                "chip"
+              ];
+            };
+            required: false;
+            default: "button";
+          };
+          choices: {
+            purpose: "A chip's labels for the values it may show: each value token and the text key of its label. The chip shows the label of the value it reads, else the value itself. Only a chip takes them.";
+            value_type: {
+              kind: "list";
+              item: {
+                kind: "object";
+                fields: {
+                  value: {
+                    kind: "text";
+                    max_bytes: 64;
+                    format: "token";
+                  };
+                  label_key: {
+                    kind: "text";
+                    max_bytes: 160;
+                    format: "text_key";
+                  };
+                };
+                required: [
+                  "value",
+                  "label_key"
+                ];
+              };
+              max_items: 64;
+            };
+            required: false;
+            default: [];
+          };
+        };
       };
       dock: {
         version: 1;
@@ -3286,6 +3334,91 @@ export namespace renderer_contracts {
         version: 1;
         props: Record<string, never>;
         no_props: "Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why.";
+      };
+      input: {
+        version: 1;
+        ports: {
+          value: {
+            purpose: "What the field shows as its current value, bound to a shared variable or a program's output: a choice input marks the choice it reads, a date input shows the date. It shows the value only; scripts set it.";
+            shape: "value";
+          };
+        };
+        props: {
+          kind: {
+            purpose: "What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.";
+            value_type: {
+              kind: "choice";
+              values: [
+                "text",
+                "number",
+                "date",
+                "choice"
+              ];
+            };
+            required: false;
+            default: "text";
+          };
+          choices: {
+            purpose: "A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.";
+            value_type: {
+              kind: "list";
+              item: {
+                kind: "object";
+                fields: {
+                  value: {
+                    kind: "text";
+                    max_bytes: 64;
+                    format: "token";
+                  };
+                  label_key: {
+                    kind: "text";
+                    max_bytes: 160;
+                    format: "text_key";
+                  };
+                };
+                required: [
+                  "value",
+                  "label_key"
+                ];
+              };
+              max_items: 64;
+            };
+            required: false;
+            default: [];
+          };
+          whole: {
+            purpose: "A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          min: {
+            purpose: "The smallest number a number input takes, itself included: a smaller one is refused before it is sent. None by default. Only a number input takes it.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "decimal";
+                unit: "none";
+              };
+            };
+            required: false;
+            default: null;
+          };
+          max: {
+            purpose: "The largest number a number input takes, itself included: a larger one is refused before it is sent. None by default. Only a number input takes it.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "decimal";
+                unit: "none";
+              };
+            };
+            required: false;
+            default: null;
+          };
+        };
       };
       keymap: {
         version: 1;
@@ -3508,7 +3641,7 @@ export namespace renderer_props {
   export interface Port {
     purpose: string;
     /**
-     * records: a list whose item is a record (an object value type).
+     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
      */
     shape: PortShape;
     /**
@@ -3518,9 +3651,9 @@ export namespace renderer_props {
   }
 
   /**
-   * records: a list whose item is a record (an object value type).
+   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
    */
-  export type PortShape = "records";
+  export type PortShape = "records" | "value";
 
   /**
    * The input port whose records this prop names fields of: a text value, each item of a list, and each key of a map must be a field of that port's record type, when the capsule declares the port.

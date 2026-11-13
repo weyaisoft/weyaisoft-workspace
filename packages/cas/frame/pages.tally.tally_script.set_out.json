@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.tally_script.set_out",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.tally_script.set_out.title",
+    "help_key": "cas.pages.tally.tally_script.set_out.help",
+    "intent": "Set the count one down.",
+    "description": "Sets the count to one less, not below zero."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.tally_script",
+    "host": "steps"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.tally.tonight.count"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

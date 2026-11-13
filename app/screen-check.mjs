@@ -89,7 +89,7 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
-  command: ['cas.command.', 'cas.setting.no_store'] }
+  command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
@@ -476,6 +476,8 @@ try {
         const parent = node.parentElement, text = node.textContent.replace(/\s+/g, ' ').trim()
         const owner = parent?.closest('[data-capsule-id]')
         if (!text || !owner || parent.closest('script, style') || keyed(text, owner.getAttribute('data-capsule-id'))) continue
+        // Goal 28b: a chip shows its variable's value, which is data a person or a script set, not a word of the table.
+        if (parent.closest('[data-renderer="control"] [data-value]')) continue
         const style = getComputedStyle(parent)
         if (style.display === 'none' || style.visibility !== 'visible') continue
         const range = document.createRange()
@@ -520,7 +522,10 @@ try {
           e.hasAttribute('data-map-stub-go') ? `map-stub:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-arrived') ? `map-arrived:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-diagram-box') ? `map-diagram:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
+          e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices.
+          e.matches(':is([data-renderer="control"], [data-renderer="input"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+            [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom

@@ -48,7 +48,7 @@
 
 - Version: 1
 - Label: Control
-- Purpose: A small control drawn as itself: button, switch, value or chip.
+- Purpose: A small control drawn as itself: button, switch, value or chip. A switch, value or chip shows the variable its value port is bound to.
 
 ### dock
 
@@ -67,6 +67,12 @@
 - Version: 1
 - Label: History
 - Purpose: History: the store's saved change sets, newest first, each with its maker.
+
+### input
+
+- Version: 1
+- Label: Input
+- Purpose: Input: a labelled text, number, date or choice field whose value, on Enter or a new choice, goes to the scripts that start on its input event.
 
 ### keymap
 
@@ -314,6 +320,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.tally
+
+- Type: tab
+- Title: Door
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.title
 
 - Type: text
@@ -438,56 +451,63 @@
 - Type: bar
 - Title: Navigation
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.history
 
 - Type: tab
 - Title: History
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.map
 
 - Type: tab
 - Title: Map
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+
+### cas.navigation.tally
+
+- Type: tab
+- Title: Door
+- Intent: Open the Door page.
+- Description: The navigation entry for the Door page.
 
 ### cas.navigation.wholesale
 
 - Type: tab
 - Title: Wholesale
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.pages.home
 
@@ -634,7 +654,7 @@
 - Type: control
 - Title: Control, a single control
 - Intent: Show the control form.
-- Description: A control drawn as a single control: its label and nothing else.
+- Description: A control drawn as a single control: a button with its label, which runs the scripts that name it.
 
 ### cas.pages.showcase.final
 
@@ -1167,6 +1187,342 @@
 - Title: Help explains capsules, navigation and how to use the workspace.
 - Intent: Explain the purpose of Help.
 - Description: This base-locale text introduces the workspace guidance page.
+
+### cas.pages.tally
+
+- Type: page
+- Title: Door
+- Intent: Count guests in at the door.
+- Description: A check-in desk built from capsules: buttons, a switch and a value field act on the tally, inputs add guests, and chips and a summary show the result.
+
+### cas.pages.tally.add
+
+- Type: panel
+- Title: Quick add
+- Intent: Hold the quick-add inputs.
+- Description: A panel of inputs that add guests and set the night's details.
+
+### cas.pages.tally.add.date
+
+- Type: input
+- Title: Event date
+- Intent: Set the event's date.
+- Description: A date input whose Enter sets the event's date.
+
+### cas.pages.tally.add.group
+
+- Type: input
+- Title: Group size
+- Intent: Check a group in.
+- Description: A number input whose Enter adds the group to the count.
+
+### cas.pages.tally.add.guest
+
+- Type: input
+- Title: Guest name
+- Intent: Check a guest in by name.
+- Description: A text input whose Enter checks the guest in and shows their name.
+
+### cas.pages.tally.add.ticket_type
+
+- Type: input
+- Title: Ticket
+- Intent: Pick the next guest's ticket type.
+- Description: A choice input that sends the ticket type picked.
+
+### cas.pages.tally.capacity
+
+- Type: control
+- Title: Capacity
+- Intent: Set the room's capacity.
+- Description: A value field that reads and sets the capacity.
+
+### cas.pages.tally.check_in
+
+- Type: control
+- Title: Check one in
+- Intent: Check one guest in.
+- Description: A button whose press runs the tally script, which adds one to the count.
+
+### cas.pages.tally.desk
+
+- Type: panel
+- Title: Check-in
+- Intent: Hold the door controls.
+- Description: A panel of the door's controls.
+
+### cas.pages.tally.details_script
+
+- Type: script
+- Title: Details
+- Intent: Keep the night's details.
+- Description: Starts on a ticket type picked or a date entered, and sets that detail.
+
+### cas.pages.tally.details_script.dated
+
+- Type: step
+- Title: Date set
+- Intent: Start on a date.
+- Description: The input.date trigger, with the date on its value port.
+
+### cas.pages.tally.details_script.end
+
+- Type: step
+- Title: Done
+- Intent: End the run.
+- Description: Ends the run once the detail is set.
+
+### cas.pages.tally.details_script.picked
+
+- Type: step
+- Title: Ticket picked
+- Intent: Start on a ticket type.
+- Description: The input.choice trigger, with the ticket type on its value port.
+
+### cas.pages.tally.details_script.set_date
+
+- Type: step
+- Title: Keep the date
+- Intent: Keep the date.
+- Description: Sets the event's date to the one entered.
+
+### cas.pages.tally.details_script.set_ticket
+
+- Type: step
+- Title: Keep the ticket
+- Intent: Keep the ticket type.
+- Description: Sets the ticket type to the one picked.
+
+### cas.pages.tally.now
+
+- Type: panel
+- Title: At the door
+- Intent: Show who came in last.
+- Description: A panel of chips that show the night's details.
+
+### cas.pages.tally.now.date_chip
+
+- Type: control
+- Title: Event date
+- Intent: Show the event date.
+- Description: A chip that shows the event's date.
+
+### cas.pages.tally.now.last_chip
+
+- Type: control
+- Title: Last in
+- Intent: Show the last in.
+- Description: A chip that shows the last guest added by name.
+
+### cas.pages.tally.now.ticket_chip
+
+- Type: control
+- Title: Ticket
+- Intent: Show the ticket.
+- Description: A chip that shows the ticket type picked.
+
+### cas.pages.tally.open
+
+- Type: control
+- Title: Doors open
+- Intent: Open and close the doors.
+- Description: A switch that flips whether the doors are open.
+
+### cas.pages.tally.tally_script
+
+- Type: script
+- Title: Tally
+- Intent: Keep the count.
+- Description: Starts on Check one in, Undo one, a guest's name or a group's size, and sets the count (and the last guest's name) to match.
+
+### cas.pages.tally.tally_script.end
+
+- Type: step
+- Title: Done
+- Intent: End the run.
+- Description: Ends the run once the count is set.
+
+### cas.pages.tally.tally_script.floor
+
+- Type: rule
+- Title: Not below zero
+- Intent: Keep the count at zero or more.
+- Description: The count less one, or zero if that is lower.
+
+### cas.pages.tally.tally_script.grouped
+
+- Type: step
+- Title: Group sized
+- Intent: Start on a group's size.
+- Description: The input.number trigger, with the group size on its value port.
+
+### cas.pages.tally.tally_script.minus_one
+
+- Type: rule
+- Title: Count less one
+- Intent: Take one off the count.
+- Description: The count less one, for a guest taken off.
+
+### cas.pages.tally.tally_script.named
+
+- Type: step
+- Title: Guest named
+- Intent: Start on a guest's name.
+- Description: The input.text trigger, with the name typed on its value port.
+
+### cas.pages.tally.tally_script.none
+
+- Type: rule
+- Title: None
+- Intent: Give the number zero.
+- Description: The number zero, the lowest the count goes.
+
+### cas.pages.tally.tally_script.one
+
+- Type: rule
+- Title: One
+- Intent: Give the number one.
+- Description: The number one, the step the count moves by.
+
+### cas.pages.tally.tally_script.plus_group
+
+- Type: rule
+- Title: Count plus group
+- Intent: Add the group to the count.
+- Description: The count plus the group size.
+
+### cas.pages.tally.tally_script.plus_one
+
+- Type: rule
+- Title: Count plus one
+- Intent: Add one to the count.
+- Description: The count plus one, for a guest checked in.
+
+### cas.pages.tally.tally_script.pressed_in
+
+- Type: step
+- Title: Check one in pressed
+- Intent: Start on Check one in.
+- Description: The button trigger for Check one in.
+
+### cas.pages.tally.tally_script.pressed_out
+
+- Type: step
+- Title: Undo one pressed
+- Intent: Start on Undo one.
+- Description: The button trigger for Undo one.
+
+### cas.pages.tally.tally_script.set_group
+
+- Type: step
+- Title: Count the group
+- Intent: Count the group in.
+- Description: Sets the count to include the group.
+
+### cas.pages.tally.tally_script.set_in
+
+- Type: step
+- Title: Count one in
+- Intent: Set the count one up.
+- Description: Sets the count to one more.
+
+### cas.pages.tally.tally_script.set_name
+
+- Type: step
+- Title: Keep the name
+- Intent: Keep the guest's name.
+- Description: Sets the last guest to the name typed.
+
+### cas.pages.tally.tally_script.set_named
+
+- Type: step
+- Title: Count the guest
+- Intent: Count the named guest in.
+- Description: Sets the count to one more for the named guest.
+
+### cas.pages.tally.tally_script.set_out
+
+- Type: step
+- Title: Count one out
+- Intent: Set the count one down.
+- Description: Sets the count to one less, not below zero.
+
+### cas.pages.tally.tonight
+
+- Type: program
+- Title: Tonight
+- Intent: Sum up the night so far.
+- Description: A program drawn compact whose status line gives the guests checked in, the places left and the capacity.
+
+### cas.pages.tally.tonight.capacity
+
+- Type: variable
+- Title: Capacity
+- Intent: Keep the room's capacity.
+- Description: How many guests the room holds, kept on this device.
+
+### cas.pages.tally.tonight.count
+
+- Type: variable
+- Title: Checked in
+- Intent: Keep how many guests are in.
+- Description: How many guests are checked in, kept on this device.
+
+### cas.pages.tally.tonight.date
+
+- Type: variable
+- Title: Event date
+- Intent: Keep the event's date.
+- Description: The date of the event, kept on this device.
+
+### cas.pages.tally.tonight.figures
+
+- Type: rule
+- Title: Figures
+- Intent: Gather the figures.
+- Description: A record of the guests in, the places left and the capacity.
+
+### cas.pages.tally.tonight.last_guest
+
+- Type: variable
+- Title: Last in
+- Intent: Keep the last guest's name.
+- Description: The name of the last guest added by name, kept on this device.
+
+### cas.pages.tally.tonight.left
+
+- Type: rule
+- Title: Places left
+- Intent: Work out the places left.
+- Description: The capacity less the guests checked in.
+
+### cas.pages.tally.tonight.line
+
+- Type: rule
+- Title: Summary
+- Intent: Write the summary line.
+- Description: Formats the figures into the program's status line.
+
+### cas.pages.tally.tonight.open
+
+- Type: variable
+- Title: Doors open
+- Intent: Keep whether the doors are open.
+- Description: Whether the doors are open, kept on this device.
+
+### cas.pages.tally.tonight.ticket
+
+- Type: variable
+- Title: Ticket
+- Intent: Keep the ticket type picked.
+- Description: The ticket type picked for the next guest, kept on this device.
+
+### cas.pages.tally.undo
+
+- Type: control
+- Title: Undo one
+- Intent: Take one guest off.
+- Description: A button whose press runs the tally script, which takes one off the count but not below zero.
 
 ### cas.pages.wholesale
 

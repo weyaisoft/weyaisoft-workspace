@@ -1,0 +1,141 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_control_chip_list",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a chip that would show a whole list.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.names",
+        "type": {
+          "id": "variable",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.names.title",
+          "intent": "Keep the names checked in.",
+          "description": "A shared list of the names checked in this session."
+        },
+        "logic": {
+          "op": {
+            "name": "variable",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "plain"
+              },
+              "max_items": 50
+            },
+            "value": [],
+            "lifetime": "session",
+            "audience": "shared"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "out",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "plain"
+              },
+              "max_items": 50
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.names_chip",
+        "type": {
+          "id": "control",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.names_chip.title",
+          "intent": "Show the names.",
+          "description": "A chip bound to a list of names, which is more than one plain value."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "chip"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "plain"
+              },
+              "max_items": 50
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "variable",
+              "ref": "tally.names"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.names.title": "Names",
+      "capsule.tally.names_chip.title": "Names chip"
+    }
+  }
+}

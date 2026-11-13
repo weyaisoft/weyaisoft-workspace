@@ -1384,7 +1384,7 @@ Props are checked against the contract's inputs:
 
 `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a button that opens the About
 panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no capsule is the brand by its
-id. Other inputs have a home elsewhere:
+id. `control` and `input` are decided under Controls and inputs below. Other inputs have a home elsewhere:
 
 - settings: table columns, sort, paging and pinning; chart height, legend, crosshair, range and line count; menu items;
   keymap bindings
@@ -1436,9 +1436,6 @@ input ports differ in any locale (`TXT_PLACEHOLDER_PORT`). The text keys `body_k
 has a refused `examples/invalid/content-*.json`, pinned in `expect-capc.json`. CAS's Wholesale page
 (`packages/cas/frame/pages.wholesale*.json`) is built from them.
 
-One input stays undecided and out of the contracts until it is:
-
-- **control**: which kind it is (button, switch, value or chip), and what it shows or acts on.
 
 `cargo test --offline -p capsule-compiler --test renderer_props` checks:
 
@@ -1472,6 +1469,69 @@ renderer with no contract here isn't checked. capc also runs the props examples:
 `value-out-of-range.json` pins only the input it names.
 
 The app image carries `content` as the capsule has it, so these contracts also govern the props it holds.
+
+### Controls and inputs (goal 28b)
+
+**control**, version 2, takes one prop, `kind` (choice, default `button`):
+
+- `button` draws its label (`text.title_key`) as a button. A click, Enter or Space raises `gesture.press` on the capsule,
+  and each script whose trigger is `{on: button, ref: <the control>}` runs from that trigger, with the press's payload.
+- `switch` flips the value on its `value` port: a bool.
+- `value` edits it, a whole number or a decimal: a number field with steps of one either side. Enter or leaving the
+  field sets it; a value that doesn't fit is refused where it was typed and changes nothing.
+- `chip` shows it: a bool, number, text, choice or date. Its `choices` (a list of `{value, label_key}`, default empty,
+  only a chip's) label the values it may show: it shows the label of the value it reads, else the value itself.
+
+The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
+whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
+content capsule's port: to a shared variable, or for a chip also to a program's output.
+
+A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
+are given back to a session, so the variable must outlast a run: its lifetime is session, device, person or world, and
+the page keeps the value where that lifetime says (`app/src/lasting.ts`). Anything the session holds is read back at
+once, so what a script or a set changes shows straight away.
+
+**input**, version 1, takes `kind` (choice: `text`, `number`, `date` or `choice`; default `text`) and `choices` (a list
+of `{value, label_key}`, default empty); a number input also takes `whole` (bool, default false: whole numbers only)
+and `min` and `max` (optional decimals, default none: the smallest and largest it takes, each included). Its label is
+`text.title_key`. Enter in a text, number or date field with a value in it, a date picked from the date field's
+calendar, or a new choice picked in a choice input, raises the input's event with `capsule` (the input) and `value`:
+
+| Kind | Event | `value` |
+| --- | --- | --- |
+| text | `input.text` | text, plain, up to 1024 bytes |
+| number | `input.number` | decimal, unit none |
+| date | `input.date` | date (YYYY-MM-DD) |
+| choice | `input.choice` | the choice's value token |
+
+A script starts on one with an event trigger (`{on: event, ref: input.text}`). Like `table.row_selected`, the event is
+the same for every input of its kind, so a script that serves one input among several compares `capsule` (issue #584
+asks for a trigger scoped to its capsule). The app's engine checks each value against the input's props before it
+raises anything (`app/src/entries.ts`): a number that isn't one, has a fraction where `whole` is set, or falls outside
+`min` and `max`, a date that isn't whole, or a choice the input doesn't list is refused, sends nothing, and the field
+says what it takes ("Type a whole number from 1 up.").
+
+An input may also declare and bind a `value` port (`ports.value`, shape `value`), as a control does, to show the current
+value: a choice input marks the choice it reads and a date field shows its date, from the first draw. It only shows the
+value; a script on the input's event sets it. A field with no binding clears once its value is sent.
+
+capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`, `T_INPUT_NUMBER`, `T_INPUT_VALUE`):
+
+- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
+  the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
+  content renderers' checks;
+- a switch's or value field's port is bound to a shared variable, which outlasts a run;
+- only a chip takes `choices`, each value once;
+- a choice input lists at least one choice, each value once, and no other input lists any;
+- only a number input takes `whole`, `min` or `max`; a whole-number input's `min` and `max` are whole numbers, and `min`
+  is at most `max`;
+- an input's value port holds what its kind sends: text or a choice for text and choice inputs, a whole number or a
+  decimal for a number input, a date for a date input.
+
+Each has a refused example in `examples/invalid/` (`control-switch-unbound`, `control-switch-not-bool`,
+`control-value-run-lifetime`, `control-chip-list`, `control-button-choices`, `input-choice-empty`, `input-text-choices`,
+`input-text-whole`, `input-whole-fraction-min`, `input-date-value-number`), and `examples/valid/controls-and-inputs.json`
+uses every kind. CAS's Door page (`packages/cas/frame/pages.tally*.json`) is built from them.
 
 ## State machines
 

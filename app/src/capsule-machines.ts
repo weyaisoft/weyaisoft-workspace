@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 REQ-0045 REQ-0046 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
 import { bindingOf, outputRef } from './content'
+import { refusal, type Refusal } from './entries'
 import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
@@ -180,6 +181,17 @@ export interface CapsuleMachines {
   // for the capsule continues the causal chain its last one gave back (decision host_raised_chains), unless fresh says
   // an independent input came first; a person's event to any machine ends every chain.
   raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): number
+  // Goal 28b: gesture.press on a button control runs each script whose button trigger names it, as raise runs an event's
+  // scripts, a person's input starting fresh chains. Returns how many it ran.
+  pressed(id: string): number
+  // An input's value, typed or picked: raises input.<kind> with its capsule and value as raise does, a person's input
+  // starting fresh chains, once the capsule's props (renderer-contracts.json input) take it; else why they don't, and
+  // nothing is raised.
+  enter(id: string, value: unknown): Refusal | undefined
+  // A switch or value field sets its variable: the session takes it as a value the host keeps (the ABI's keep op), with
+  // every other value the page keeps, and the page keeps it where its lifetime says. Throws the runtime's reason when
+  // the value doesn't fit the variable.
+  setVariable(id: string, value: unknown): void
   scriptFailures: Record<string, Record<string, string>>
   // Goal 15: the capsule's token from this session against the stored values given, or undefined when the runtime
   // refuses it or the session has closed (decision capsule_signals).
@@ -363,22 +375,25 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const variable = binding.source.ref
     return shared.has(variable) ? shared.get(variable) : image.capsules[variable]?.declaration.logic?.op?.value
   }
-  // Each script that starts on an event, with its trigger step, found once for the session.
-  const listeners = new Map<string, [string, string][]>()
+  // Each script that starts on an event, with its trigger step, found once for the session; and each that starts on a
+  // button trigger, by the capsule it names.
+  const listeners = new Map<string, [string, string][]>(), buttons = new Map<string, [string, string][]>()
   // The chain each script's last raised run for a capsule gave back, by capsule and script.
   const chains = new Map<string, Map<string, RunChain>>()
   const scripts = (image as unknown as { scripts?: Record<string, { steps?: { capsule?: unknown }[] }> }).scripts ?? {}
   for (const [script, body] of Object.entries(scripts)) for (const step of body?.steps ?? []) {
     const trigger = typeof step?.capsule === 'string' ? step.capsule : undefined
     const op = trigger === undefined ? undefined : image.capsules[trigger]?.declaration.logic?.op
-    if (op?.name === 'trigger' && op.on === 'event' && typeof op.ref === 'string') {
-      const on = listeners.get(op.ref) ?? []
-      listeners.set(op.ref, [...on, [script, trigger!]])
-    }
+    const heard = op?.name === 'trigger' && typeof op.ref === 'string'
+      ? op.on === 'event' ? listeners : op.on === 'button' ? buttons : undefined : undefined
+    if (heard) heard.set(op!.ref as string, [...heard.get(op!.ref as string) ?? [], [script, trigger!]])
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false) {
-    const id = payload.capsule, scripts = listeners.get(event) ?? []
+    return runScripts(listeners.get(event) ?? [], event, payload, fresh)
+  }
+  function runScripts(scripts: [string, string][], event: string, payload: { capsule: string } & Record<string, unknown>, fresh: boolean) {
+    const id = payload.capsule
     if (fresh) chains.delete(id)
     for (const [script, trigger] of scripts) {
       let said: string | undefined, run: ScriptRun | undefined
@@ -439,7 +454,29 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     replaying = false
     retake()
   }
+  const pressed = (id: string) => runScripts(buttons.get(id) ?? [], 'gesture.press', { capsule: id }, true)
+  function enter(id: string, value: unknown): Refusal | undefined {
+    const capsule = image.capsules[id]
+    if (capsule?.renderer !== 'input') return 'not_input'
+    const props = capsule.declaration.content?.props ?? {}
+    const why = refusal(props, value)
+    if (why === undefined) raise(`input.${typeof props.kind === 'string' ? props.kind : 'text'}`, { capsule: id, value }, true)
+    return why
+  }
+  function setVariable(id: string, value: unknown) {
+    if (!session.keep) throw Error('This runtime cannot take a value from the app.')
+    const before = lasting?.kept() ?? []
+    let given = session.keep([...before.filter(entry => entry.variable !== id || (entry.instance ?? null) !== null),
+      { variable: id, instance: null, value }])
+    const refused = given.keptRefused.find(entry => entry.variable === id && entry.instance === null)
+    // keep forgets a value it refuses, so a refused one gives the session back the values it held, and says why.
+    if (refused) given = session.keep(before)
+    if (given.keptRefused.length) lasting?.forget(given.keptRefused)
+    commit(given.lasting)
+    if (refused) throw Error(`${refused.code}: ${refused.reason}`)
+  }
   return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
+    pressed, enter, setVariable,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

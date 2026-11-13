@@ -1,0 +1,761 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "tally",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.page",
+      "type": {
+        "id": "page",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.page.title",
+        "intent": "Count guests in.",
+        "description": "A page of check-in controls and inputs."
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.count",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.count.title",
+        "intent": "Keep the number checked in.",
+        "description": "How many guests are checked in, kept on this device."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          },
+          "value": "0",
+          "lifetime": "device",
+          "audience": "shared"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.open",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.open.title",
+        "intent": "Keep whether the doors are open.",
+        "description": "Whether the doors are open this session."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "session",
+          "audience": "shared"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.check_in",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.check_in.title",
+        "intent": "Check one guest in.",
+        "description": "A button whose scripts add one to the count."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "button"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.doors",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.doors.title",
+        "intent": "Open and close the doors.",
+        "description": "A switch that flips whether the doors are open."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "switch"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "variable",
+            "ref": "tally.open"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.count_field",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.count_field.title",
+        "intent": "Correct the count.",
+        "description": "A value field that edits the count."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "value"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "variable",
+            "ref": "tally.count"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.count_chip",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.count_chip.title",
+        "intent": "Show the count.",
+        "description": "A chip that shows how many are checked in."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "chip"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "variable",
+            "ref": "tally.count"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.guest",
+      "type": {
+        "id": "input",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.guest.title",
+        "intent": "Type a guest's name.",
+        "description": "A text input that sends a name on Enter."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "text"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.group",
+      "type": {
+        "id": "input",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.group.title",
+        "intent": "Type a group's size.",
+        "description": "A number input that sends a group size on Enter."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "number"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.date",
+      "type": {
+        "id": "input",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.date.title",
+        "intent": "Pick the event date.",
+        "description": "A date input that sends a date on Enter."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "date"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.ticket",
+      "type": {
+        "id": "input",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.ticket.title",
+        "intent": "Pick a ticket type.",
+        "description": "A choice input that sends the ticket type picked."
+      },
+      "home": {
+        "capsule": "tally.page",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "standard",
+              "label_key": "capsule.tally.ticket.standard"
+            },
+            {
+              "value": "vip",
+              "label_key": "capsule.tally.ticket.vip"
+            }
+          ]
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.pressed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.pressed.title",
+        "intent": "Start on tally.check_in.",
+        "description": "The button trigger for tally.check_in, which ends the run at once."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "button",
+          "ref": "tally.check_in"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.text",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.text.title",
+        "intent": "Start on input.text.",
+        "description": "The event trigger for input.text, which ends the run at once."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "input.text"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.number",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.number.title",
+        "intent": "Start on input.number.",
+        "description": "The event trigger for input.number, which ends the run at once."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "input.number"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.date",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.date.title",
+        "intent": "Start on input.date.",
+        "description": "The event trigger for input.date, which ends the run at once."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "input.date"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.choice",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.choice.title",
+        "intent": "Start on input.choice.",
+        "description": "The event trigger for input.choice, which ends the run at once."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "input.choice"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.end.title",
+        "intent": "End the run.",
+        "description": "Ends each run as soon as it starts."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      },
+      "home": {
+        "capsule": "tally.log",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tally.log",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tally"
+      },
+      "text": {
+        "title_key": "capsule.tally.log.title",
+        "intent": "Hear each control and input.",
+        "description": "Starts on Check in and on each input event, and ends at once."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "tally.log.pressed",
+          "exit": "next",
+          "to": "tally.log.end"
+        },
+        {
+          "from": "tally.log.text",
+          "exit": "next",
+          "to": "tally.log.end"
+        },
+        {
+          "from": "tally.log.number",
+          "exit": "next",
+          "to": "tally.log.end"
+        },
+        {
+          "from": "tally.log.date",
+          "exit": "next",
+          "to": "tally.log.end"
+        },
+        {
+          "from": "tally.log.choice",
+          "exit": "next",
+          "to": "tally.log.end"
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "created_ms": 1794614400000
+      }
+    }
+  ],
+  "text": {
+    "capsule.tally.page.title": "Page",
+    "capsule.tally.count.title": "Count",
+    "capsule.tally.open.title": "Open",
+    "capsule.tally.check_in.title": "Check in",
+    "capsule.tally.doors.title": "Doors",
+    "capsule.tally.count_field.title": "Count field",
+    "capsule.tally.count_chip.title": "Count chip",
+    "capsule.tally.guest.title": "Guest",
+    "capsule.tally.group.title": "Group",
+    "capsule.tally.date.title": "Date",
+    "capsule.tally.ticket.title": "Ticket",
+    "capsule.tally.log.pressed.title": "Pressed",
+    "capsule.tally.log.text.title": "Text",
+    "capsule.tally.log.number.title": "Number",
+    "capsule.tally.log.date.title": "Date",
+    "capsule.tally.log.choice.title": "Choice",
+    "capsule.tally.log.end.title": "End",
+    "capsule.tally.log.title": "Log",
+    "capsule.tally.ticket.standard": "Standard",
+    "capsule.tally.ticket.vip": "VIP"
+  }
+}

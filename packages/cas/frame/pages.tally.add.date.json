@@ -1,0 +1,93 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.add.date",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.add.date.title",
+    "help_key": "cas.pages.tally.add.date.help",
+    "intent": "Set the event's date.",
+    "description": "A date input whose Enter sets the event's date."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.add",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "date"
+    }
+  },
+  "values": {
+    "placement.order": 4,
+    "placement.display": "inline",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            5,
+            10,
+            5,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "date"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.tally.tonight.date"
+      }
+    }
+  ]
+}
