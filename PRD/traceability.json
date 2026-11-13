@@ -1741,7 +1741,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "72a10fe66149ba08b2769878a6e717e2023d16f8f8903bcb62cb31e1a092e774"
+      "reviewed_sha256": "8b896c05b4215346d6d05e3b4d24d2b9ef2a87234c15a341869404a86cbe23e9"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -2982,13 +2982,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         }
       ],
       "reviewed_sha256": "99075e670dced5d74045a25432b3869cdbba6695a2459e5d2435aec34d440b3f"
@@ -3374,7 +3374,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "39c6394bb108439a1f2976dada3a7542925e5161a8a99297a751eabac65945ff"
+      "reviewed_sha256": "805dfab81c7246988bc70a751aede5c6ebef50d44a5b1dfdaff25c0f8f616be6"
     },
     {
       "path": "SECURITY.md",
@@ -7652,7 +7652,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "e1d567f12bb0d46ed331b2b398f7d86218a9aa90c9900e828c9e2b4382d8afc0"
+      "reviewed_sha256": "eab589753c2b671a5b44d5aa96f48a3abf9beb77b7ff0c4193bc6a1c7d114bc7"
     },
     {
       "path": "docs/server-api.md",
@@ -8007,6 +8007,420 @@
         }
       ],
       "reviewed_sha256": "53762fee8afdd2b646986fa6a1bc73c9ae74b042440e185cf46951da321c2520"
+    },
+    {
+      "path": "docs/server.md",
+      "role": "implementation",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0078 BRN-0079 BRN-0082 BRN-0083 BRN-0084 BRN-0094 BRN-0095 BRN-0096 REQ-0115 REQ-0116 REQ-0117 REQ-0118 REQ-0119 REQ-0120 REQ-0121 REQ-0123 ARC-0069 IMP-0080).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0078",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0079",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0084",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0094",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0095",
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "BRN-0096",
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "REQ-0115",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0116",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0117",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0118",
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "REQ-0119",
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "REQ-0120",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0121",
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "REQ-0123",
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "ARC-0069",
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+        },
+        {
+          "id": "IMP-0080",
+          "reviewed_revision": 2,
+          "review_note": "IMP-0080 marked implemented on 2026-11-13"
+        }
+      ],
+      "reviewed_sha256": "ba0bb368adb0c7aa7c1032a332221db71166bbf4e41333eeda8a12cce53e69ae"
     },
     {
       "path": "docs/spikes/convex.md",
@@ -8538,7 +8952,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "2717613f8541f1d6a2c23201fbb2613cb5e657d6f256e410ce3d3bfbf515082f"
+      "reviewed_sha256": "09ae946b7ea0b46d4e3589407bed77e60d58b744b10882067e0b5e883ebfb47a"
     },
     {
       "path": "docs/tanstack-start.md",
@@ -12516,13 +12930,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -12531,8 +12945,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -12910,13 +13324,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -12925,8 +13339,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -13304,13 +13718,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -13319,8 +13733,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -13698,13 +14112,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0117",
@@ -13713,8 +14127,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -14092,13 +14506,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0117",
@@ -14107,8 +14521,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -14486,13 +14900,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -14501,8 +14915,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -14880,13 +15294,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -14895,8 +15309,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -15274,13 +15688,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -15289,8 +15703,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -15668,13 +16082,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -15683,8 +16097,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -16062,13 +16476,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -16077,8 +16491,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -16456,13 +16870,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -16471,8 +16885,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -16850,13 +17264,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -16865,8 +17279,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -17244,13 +17658,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -17259,8 +17673,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -17638,13 +18052,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -17653,8 +18067,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -18032,13 +18446,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -18047,8 +18461,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -18426,13 +18840,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -18441,8 +18855,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -18820,13 +19234,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -18835,8 +19249,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -19214,13 +19628,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -19229,8 +19643,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -19608,13 +20022,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -19623,8 +20037,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -20002,13 +20416,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -20017,8 +20431,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -20408,13 +20822,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -20423,8 +20837,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -20802,13 +21216,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -20817,8 +21231,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -21196,13 +21610,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -21211,8 +21625,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -21590,13 +22004,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -21605,8 +22019,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -21984,13 +22398,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -21999,8 +22413,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -22378,13 +22792,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -22393,8 +22807,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -22772,13 +23186,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -22787,8 +23201,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -23166,13 +23580,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -23181,8 +23595,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -23560,13 +23974,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -23575,8 +23989,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -23954,13 +24368,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -23969,8 +24383,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -24348,13 +24762,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -24363,8 +24777,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -24742,13 +25156,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -24762,8 +25176,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -25146,13 +25560,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -25166,8 +25580,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -25550,13 +25964,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -25565,8 +25979,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -25944,13 +26358,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -25959,8 +26373,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -112639,8 +113053,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -112664,8 +113078,8 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0059",
@@ -112674,8 +113088,8 @@
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0063",
@@ -113028,8 +113442,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -113038,23 +113452,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "5d2af33ff7df060b5fc1a8a48f80ddeeb818100745821e0c10db02b9c5e4a501"
@@ -113397,8 +113811,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -113407,23 +113821,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "c6c11d4d9b7e37236318bc002fd267e72860dd9859ecb3f250fcde3acd2331a3"
@@ -113766,8 +114180,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -113776,23 +114190,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "ec4f9905a5ddf5b2c1e4149fea3edeec6fb454fff4f27a9a7066b66ac1d29d78"
@@ -114135,8 +114549,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -114145,23 +114559,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "46f834a1c81f883aeab0f30353ba14bad1f991c3b744ff42058f46e7fb281079"
@@ -114504,8 +114918,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -114514,23 +114928,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "044c0bc31c2daef8e0c59d2903a242c67c5e1bfaeade300462ea3f217ef92003"
@@ -114873,8 +115287,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -114898,8 +115312,8 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0073",
@@ -114908,13 +115322,13 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0076",
@@ -115262,8 +115676,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -115272,18 +115686,18 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0076",
@@ -115631,8 +116045,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -115641,18 +116055,18 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0076",
@@ -115666,13 +116080,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook wiring was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook wiring was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -116020,8 +116434,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -116030,18 +116444,18 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0076",
@@ -116389,8 +116803,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -116419,18 +116833,18 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 1,
-          "review_note": "Added when the job runner (ARC-0062) changed this file; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0063",
@@ -116454,8 +116868,8 @@
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when migrations and backup were added to the file; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0075",
@@ -116464,13 +116878,13 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0076",
@@ -116479,13 +116893,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook outbox was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook outbox was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -116838,8 +117252,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -116863,8 +117277,8 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0059",
@@ -116873,8 +117287,8 @@
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0063",
@@ -116893,8 +117307,8 @@
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when migrations and backup were added to the file; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0075",
@@ -117242,8 +117656,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -117272,18 +117686,18 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 1,
-          "review_note": "Added when the job runner (ARC-0062) changed this file; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0073",
@@ -117297,13 +117711,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook outbox was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the webhook outbox was added to the file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -117666,13 +118080,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -117681,33 +118095,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "8db4f9d1cad29de97f639000d1b75b87d94779c7973b4a2eb514ef82dc7e656c"
@@ -118060,13 +118474,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -118075,33 +118489,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f1e8b5b5a010d2870c329d2c43008e3b27aff60e9f3ff516271df8f916461917"
@@ -118454,13 +118868,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -118469,33 +118883,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "b54ba57b556a5f88bb7a9cc02f953d55a05ac20e6407887020956305f1cccc6b"
@@ -118848,13 +119262,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -118863,33 +119277,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "6927d8b6ecb435309b9a6f748802ae5a94b1546102c63a0261f69f985db61b93"
@@ -119232,13 +119646,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0117",
@@ -119586,8 +120000,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -119596,8 +120010,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0117",
@@ -119945,8 +120359,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -119955,8 +120369,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0117",
@@ -120304,8 +120718,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0058",
@@ -120319,8 +120733,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0111",
@@ -120668,8 +121082,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0115",
@@ -120678,8 +121092,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0111",
@@ -121027,8 +121441,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0058",
@@ -121386,8 +121800,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0058",
@@ -121406,8 +121820,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0110",
@@ -121765,8 +122179,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0072",
@@ -122124,8 +122538,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0072",
@@ -122139,8 +122553,8 @@
         },
         {
           "id": "REQ-0119",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0111",
@@ -122493,8 +122907,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -122518,13 +122932,13 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0063",
@@ -122877,8 +123291,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -122902,8 +123316,8 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0059",
@@ -122912,8 +123326,8 @@
         },
         {
           "id": "ARC-0060",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0063",
@@ -123266,8 +123680,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0006",
@@ -123291,8 +123705,8 @@
         },
         {
           "id": "ARC-0058",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0073",
@@ -124431,13 +124845,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -124471,8 +124885,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -126294,7 +126708,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "1314eb850bd082608523d3a11da0e4765d8d442e97e785c14cd85cd42ed21d2f"
+      "reviewed_sha256": "68a9a01aa4e04e948537e3e96cc2aa2e8f133f3363b5bf6e6622662f8569fe04"
     },
     {
       "path": "scripts/check-versions.mjs",
@@ -136772,13 +137186,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -136812,8 +137226,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -137221,13 +137635,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -137261,8 +137675,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -137670,13 +138084,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -137710,8 +138124,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -138119,13 +138533,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -138159,8 +138573,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -138568,13 +138982,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -138608,8 +139022,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -139017,13 +139431,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -139057,8 +139471,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -139466,13 +139880,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0004",
@@ -139506,8 +139920,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0120",
@@ -320384,11 +320798,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 39,
-          "review_note": "Read REQ-0122's new revision (the mockup named, the page's content stated): this file is unchanged by it."
+          "reviewed_revision": 41,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         }
       ],
-      "reviewed_sha256": "5833972188a6f89856e261435249da862fe4a962dfb3818545c461682a2cdab6"
+      "reviewed_sha256": "2892cdca378bf4b5ee81ebcb53fbed31ec857c7e2383ed1a0353673d0637198c"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -320418,11 +320832,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 35,
-          "review_note": "Read the item's new revision from records pass 21 (review 13 section 18): this file is unchanged by it."
+          "reviewed_revision": 36,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         }
       ],
-      "reviewed_sha256": "5415cfb18dbca4bb263bb0dc1cdb7b8074a2aa6b090717e30c0df971e991dfa0"
+      "reviewed_sha256": "b19d6fd2caf521c57a3fce87da07c026052e26411d941fb8a7e065252446bcf6"
     },
     {
       "path": "PRD/implementation.json",
@@ -320452,11 +320866,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 64,
-          "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
+          "reviewed_revision": 67,
+          "review_note": "IMP-0080 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "bf3c012fa41d017f079d455959044c227d7bd5cfb2fbbb6abee311c5d14c4c33"
+      "reviewed_sha256": "49f945329376f36df291b4d424497227d76ff92cb4914c56feaa515269e638ba"
     },
     {
       "path": "PRD/prd.json",
@@ -320486,11 +320900,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 38,
-          "review_note": "Read REQ-0122's new revision (the mockup named, the page's content stated): this file is unchanged by it."
+          "reviewed_revision": 39,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         }
       ],
-      "reviewed_sha256": "b3e1bc42b7f5edc5de5a543e2f57cd7277827578e0b141388c4bbdbd3981271a"
+      "reviewed_sha256": "f0f8eabd21882ccf4cd8f7b8980e1f14910a1647e103d13291feeb07965ede65"
     },
     {
       "path": "PRD/traceability.json",
@@ -328483,13 +328897,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -328503,8 +328917,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -328902,13 +329316,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -328922,8 +329336,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -329321,13 +329735,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -329341,8 +329755,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -329740,13 +330154,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -329760,8 +330174,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -330159,13 +330573,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -330179,8 +330593,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -330578,13 +330992,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0115",
@@ -330598,8 +331012,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
         },
         {
           "id": "REQ-0120",
@@ -402380,8 +402794,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -402390,13 +402804,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -402744,8 +403158,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -402754,8 +403168,8 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0002",
@@ -402764,8 +403178,8 @@
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -403113,13 +403527,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -403467,13 +403881,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -403821,18 +404235,18 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -404180,18 +404594,18 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -404539,18 +404953,18 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -404898,18 +405312,18 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "TST-0115",
@@ -405257,8 +405671,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -405272,8 +405686,8 @@
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0074",
@@ -405621,8 +406035,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -405975,8 +406389,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -406329,8 +406743,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -406683,8 +407097,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0117",
@@ -407037,8 +407451,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -407047,8 +407461,8 @@
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0075",
@@ -407396,8 +407810,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -407406,8 +407820,8 @@
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0075",
@@ -407755,8 +408169,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -407765,8 +408179,8 @@
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0075",
@@ -408114,8 +408528,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -408478,13 +408892,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -408493,33 +408907,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "14537765c4699c0e1a8469028bf49d979eb15fdf9f1a160879898d4f7753ffb4"
@@ -408862,8 +409276,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -408872,23 +409286,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "3d318e1e35a7a3145ee3b7b2bacbbc379eafb035781dccfdca6ae8b246eade3e"
@@ -409231,8 +409645,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -409241,23 +409655,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "fb2570487e1b74789a27bc1dcdd19763a792fd6d5ee20bc374b3686fcc0fb1cc"
@@ -409600,8 +410014,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -409610,23 +410024,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "66dc7a1cb764e28a5e4ea054d55f3ba40966d9a216437acd944bf86c6cee7395"
@@ -409969,8 +410383,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -409979,23 +410393,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f578ab570dea21165813fe6418f82882422078de165fca6045b1d93894389cfd"
@@ -410338,8 +410752,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -410348,23 +410762,23 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "cd58931440b40a2e0d97cb16774f44e997768b219b04ad6e5f019c9f8129fe8a"
@@ -410717,13 +411131,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -410732,33 +411146,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "9ebfdbce475d5d9a6aa9ae145a44959dabb514f6a5f680ffae668775ac761024"
@@ -411111,13 +411525,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -411126,33 +411540,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "416652854569752aff00a9f7db06717b202062eba87b175d9ac7243b5552fc2a"
@@ -411505,13 +411919,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -411520,33 +411934,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "3fcbcbaa21d29c3a12e40b457c988c0c6a6f0272ce8feffc13b8a4f8f35e41d4"
@@ -411899,13 +412313,13 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0116",
@@ -411914,33 +412328,33 @@
         },
         {
           "id": "REQ-0121",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0123",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0061",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0067",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0078",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         },
         {
           "id": "TST-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0078 and TST-0118 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "7440f66278fe5e06dfb2fd3b7ca6a930976bdc3e4c2a63538b2ca78f9636821d"
@@ -412283,8 +412697,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -412293,13 +412707,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -412657,8 +413071,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -412667,13 +413081,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -412681,7 +413095,7 @@
           "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "ccdfb7eae93df612345d963624b21adcad1a0e525ad4c627faa92f60d7a1daa7"
+      "reviewed_sha256": "f5919d9bb10447c244520fab8b9e57677f864bc950ebf05343fc58f9b41e5f6f"
     },
     {
       "path": "packages/server/src/webhooks/endpoints.ts",
@@ -413021,8 +413435,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -413031,13 +413445,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -413385,8 +413799,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -413395,13 +413809,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -413749,8 +414163,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -413759,13 +414173,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -414113,8 +414527,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -414123,13 +414537,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -414147,7 +414561,7 @@
           "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "1f629ff0e264d00ee6ff47814c90185070e97413c5f3e32fafcd1b0a18d90fe6"
+      "reviewed_sha256": "3aca24d71678fcecf900f027119a97a2012925b4a303119f93cfa8f412ca76ae"
     },
     {
       "path": "packages/server/test/webhooks/events.test.ts",
@@ -414487,8 +414901,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -414497,13 +414911,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -414861,8 +415275,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -414871,13 +415285,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",
@@ -415235,8 +415649,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "REQ-0024",
@@ -415245,13 +415659,13 @@
         },
         {
           "id": "REQ-0118",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "ARC-0064",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
         },
         {
           "id": "IMP-0077",

@@ -7,11 +7,14 @@ All notable changes to this project are listed here, in the form of [Keep a Chan
 
 ### Added
 
-The first release has three packages, all at 0.1.0 and all under the MIT licence.
+The first release has four packages, all at 0.1.0 and all under the MIT licence.
 
 - `@evo-auth/core`: the sign-in protocol (GitHub sign-in, sessions with rotating refresh tokens, short-lived signed access tokens), the cryptography, the configuration and its validation, and the `evo-auth` command line (`init`, `keys generate`, `keys rotate`, `keys activate`, `check`). It has no runtime dependency and uses only Web-standard globals.
 - `@evo-auth/convex`: a Convex component named `evoauth` that stores users, accounts, sessions, rate-limit counters and auth events, with `registerRoutes`, `createAuthApi`, `authConfigProvider` and `getEvoIdentity` for the app that installs it.
 - `@evo-auth/react`: `AuthProvider`, the `useAuth`, `useUser` and `useSessions` hooks, the signed-in and signed-out controls, and the `SignIn`, `UserButton` and `UserProfile` components, with a stylesheet.
+- `@evo-auth/server`: Evo Auth without Convex, on one Node process (`>=26.3 <27`) and one SQLite file. It is a storage adapter that passes core's contract suite, schema versions with `migrate` and a copy beside the file before a migration, stored jobs with a lease so that one server runs per file, `createServer` (its `handler`, `start()`, `listen()` and `close()`), and the `evo-auth-server` command (`start`, `migrate`, `backup`, `check`, `users ban|unban|delete`, `webhooks failed|redeliver`). `evo-auth init --server` writes its options file. The guide is [docs/server.md](docs/server.md).
+- Signed webhooks for an app whose database is elsewhere: `user.created`, `user.updated` and `user.deleted` in the Standard Webhooks format, delivered at least once with retries and written in the same transaction as the change. `verifyWebhook` and `WebhookError` in `@evo-auth/core` check a delivery in any backend.
+- A second example app, `examples/tanstack-server`: TanStack Start on the server, with its own users table fed by webhooks.
 
 ### Changed
 

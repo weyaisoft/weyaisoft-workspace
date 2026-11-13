@@ -9,6 +9,10 @@ A version is on the list only if a recorded full-suite run passed on it. The ful
 
 The table is empty until the first passing full-suite run is recorded.
 
+## The standalone server's Node range
+
+`@evo-auth/server` needs Node `>=26.3 <27`, the `engines` range of the package, because it uses the built-in `node:sqlite`. `@evo-auth/core` and its `evo-auth` command need only the older range on the [command-line page](command-line.md). This is the range the package asks for. It is not a tested version: the package's own tests have been run on Node 26.3.0, and a Node version gets a row in the table below only through a recorded full-suite run, like any other. See [the server guide](server.md#1-what-it-is-and-when-to-choose-it).
+
 ## How a version gets added
 
 1. A full-suite run passes with the version installed, and its entry is added to `tested-versions.json`.
