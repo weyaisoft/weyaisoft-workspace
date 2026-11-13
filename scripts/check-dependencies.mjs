@@ -6,11 +6,12 @@
 //
 // The audit reads the root package.json, every packages/*/package.json, every examples/*/package.json and pnpm-lock.yaml.
 // It fails, naming the package and the dependency, when:
-//   - a library package (@evo-auth/core, @evo-auth/convex, @evo-auth/react) lists a runtime dependency; core lists no peer
+//   - a library package (@evo-auth/core, @evo-auth/convex, @evo-auth/react, @evo-auth/server) lists a runtime dependency;
+//     core lists no peer
 //     dependency either; and the root lists no runtime dependency;
-//   - @evo-auth/convex or @evo-auth/react does not list @evo-auth/core under peerDependencies, with a range that accepts
-//     the version of core in this repository, or lists a peer outside the approved ones (react: convex, an optional peer,
-//     and react; convex: convex);
+//   - @evo-auth/convex, @evo-auth/react or @evo-auth/server does not list @evo-auth/core under peerDependencies, with a
+//     range that accepts the version of core in this repository, or lists a peer outside the approved ones (react: convex,
+//     an optional peer, and react; convex: convex; server: none);
 //   - any development dependency of any package is outside the approved list of REQ-0048, or the example lists a runtime
 //     dependency outside its approved ones (Vite and the React plugin are approved for the example only);
 //   - the example does not pin TanStack Start, TanStack Router, Vite and the React plugin of Vite to an exact version
@@ -28,7 +29,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "dependencies");
 
 const CORE = "@evo-auth/core";
-const LIBRARIES = new Set([CORE, "@evo-auth/convex", "@evo-auth/react"]);
+const LIBRARIES = new Set([CORE, "@evo-auth/convex", "@evo-auth/react", "@evo-auth/server"]);
 // REQ-0048: the development dependencies, for every package.
 const APPROVED_DEV = new Set([
   "typescript",
@@ -53,11 +54,13 @@ const APPROVED_PEERS = new Map([
   [CORE, new Set()],
   ["@evo-auth/convex", new Set([CORE, "convex"])],
   ["@evo-auth/react", new Set([CORE, "convex", "react"])],
+  ["@evo-auth/server", new Set([CORE])],
 ]);
 const REQUIRED_PEERS = new Map([
   [CORE, []],
   ["@evo-auth/convex", [CORE, "convex"]],
   ["@evo-auth/react", [CORE, "react"]],
+  ["@evo-auth/server", [CORE]],
 ]);
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const RUNTIME_SECTIONS = ["dependencies", "optionalDependencies", "bundledDependencies", "bundleDependencies"];
@@ -70,6 +73,7 @@ const FIXTURES = [
   ["convex-core-as-dependency", "packages/convex lists the runtime dependency @evo-auth/core"],
   ["react-core-as-dependency", "packages/react lists the runtime dependency @evo-auth/core"],
   ["react-no-core-peer", "packages/react does not list @evo-auth/core under peerDependencies"],
+  ["server-no-core-peer", "packages/server does not list @evo-auth/core under peerDependencies"],
   ["convex-core-peer-range-too-old", "packages/convex: the peer range ^0.2.0 of @evo-auth/core does not accept core 0.1.0"],
   ["react-convex-peer-not-optional", "packages/react: the peer dependency convex must be optional"],
   ["react-unapproved-peer", "packages/react lists the peer dependency left-pad, which is not approved"],
@@ -242,7 +246,7 @@ function auditPackages(packages) {
     const peers = sectionNames(manifest.peerDependencies);
 
     if (kind === "library") {
-      if (!LIBRARIES.has(manifest.name)) problems.push(`${label}: ${String(manifest.name)} is not one of the three packages`);
+      if (!LIBRARIES.has(manifest.name)) problems.push(`${label}: ${String(manifest.name)} is not one of the four packages`);
       for (const name of runtime) problems.push(`${where} lists the runtime dependency ${name}${manifest.name === CORE ? ": core has none" : name === CORE ? ": core is a peer dependency of an adapter" : ": a library package has none"}`);
       const approved = APPROVED_PEERS.get(manifest.name) ?? new Set();
       for (const name of peers) {

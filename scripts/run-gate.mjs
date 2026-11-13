@@ -5,7 +5,7 @@
 //                      one after another, and stop at the first one that fails
 //
 // The steps, in order: build, lint, check:lint, check:packed, check:docs, check:deps, the export surface check,
-// check:snippets, check:schema, check:versions, the core, convex and react suites, the example's typecheck and test
+// check:snippets, check:schema, check:versions, the core, convex, react and server suites, the example's typecheck and test
 // scripts, test:local-backend, test:browser, the example's build (check:public reads its client bundle), and check:public
 // last. The gate stops at the first failing step, names it and
 // exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
@@ -58,6 +58,7 @@ function realSteps(pnpm) {
     script("test:core"),
     script("test:convex"),
     script("test:react"),
+    script("test:server"),
     filtered("typecheck"),
     filtered("test"),
     script("test:local-backend"),
