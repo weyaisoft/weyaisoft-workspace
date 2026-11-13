@@ -15,6 +15,13 @@
 // the bound address; the background work starts once however often either is called. close() stops accepting
 // connections, lets the requests in progress finish, stops the runner, which releases the lease, and closes the
 // storage; a request that reaches the server after close() is answered unavailable.
+//
+// Signed webhooks (ARC-0064): the webhooks option lists the endpoints, and their secrets are read from the
+// environment here, so a bad endpoint or a missing or malformed secret refuses createServer, naming the endpoint or the
+// variable. The webhook writer's hooks and slot join the context, so every operation writes its deliveries in its own
+// transaction, whether the app listens or mounts the handler. The delivery loop runs beside the job runner, under the
+// same lease: start() starts it once the runner holds the lease, the shutdown stops it before the runner releases the
+// lease, and a runner that finds its lease lost stops it too.
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { isIP } from "node:net";
@@ -22,6 +29,8 @@ import { AuthError, createAuth, isValidatedConfig, type AuthConfig, type AuthSec
 import type { Hooks, OperationContext, StorageSettings } from "@evo-auth/core/storage";
 import { createJobRunner, type JobRunner } from "../jobs/runner.js";
 import { adapterOf, type SqliteAdapter, type SqliteStorage } from "../storage/adapter.js";
+// trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
+import { createWebhooks, readWebhookEndpoints } from "../webhooks/index.js";
 import { connectionAddress, normaliseIp, readTrustedProxies } from "./address.js";
 import { refuseTarget, toRequest, writeResponse } from "./glue.js";
 
@@ -47,6 +56,12 @@ export interface ServerOptions {
   readonly trustedProxies?: readonly string[];
   /** The app's hooks; each runs inside the operation that triggered it. */
   readonly hooks?: Hooks;
+  /**
+   * The endpoints that receive signed webhooks, each with an id (^[a-z][a-z0-9]{1,31}$) and an https URL, or http on
+   * localhost, 127.0.0.1 or [::1]. Each endpoint's secret is read from EVO_AUTH_WEBHOOK_{ID}_SECRET, and during a
+   * rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS. None unless set.
+   */
+  readonly webhooks?: readonly { readonly id: string; readonly url: string }[];
   /** Receives event names and reason codes only. Console by default. */
   readonly logger?: Logger;
 }
@@ -76,7 +91,7 @@ export interface AuthServer {
   close(): Promise<void>;
 }
 
-const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "secrets", "storage", "listen", "trustedProxies", "hooks", "logger"]);
+const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "secrets", "storage", "listen", "trustedProxies", "hooks", "webhooks", "logger"]);
 const LISTEN_KEYS: ReadonlySet<PropertyKey> = new Set(["host", "port", "public"]);
 const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"]);
 const DEFAULT_HOST = "127.0.0.1";
@@ -167,10 +182,10 @@ function bind(server: Server, host: string, port: number): Promise<ListeningAddr
 
 /** Builds the server; nothing is bound until listen(). Every option is checked here. */
 export function createServer(options: ServerOptions): AuthServer {
-  if (options === null || typeof options !== "object") throw new TypeError("createServer: options must be { config, secrets, storage, listen, trustedProxies?, hooks?, logger? }");
+  if (options === null || typeof options !== "object") throw new TypeError("createServer: options must be { config, secrets, storage, listen, trustedProxies?, hooks?, webhooks?, logger? }");
   for (const key of Reflect.ownKeys(options)) {
     if (!OPTION_KEYS.has(key)) {
-      throw new TypeError(`createServer: options may hold only config, secrets, storage, listen, trustedProxies, hooks and logger; ${String(key)} is not one of them`);
+      throw new TypeError(`createServer: options may hold only config, secrets, storage, listen, trustedProxies, hooks, webhooks and logger; ${String(key)} is not one of them`);
     }
   }
   const given = options as Partial<Record<keyof ServerOptions, unknown>>;
@@ -184,6 +199,7 @@ export function createServer(options: ServerOptions): AuthServer {
   const hooks = readHooks(given.hooks);
   if (given.logger !== undefined && typeof given.logger !== "function") throw new TypeError("createServer: logger must be a function");
   const logger = (given.logger as Logger | undefined) ?? consoleLogger;
+  const webhooks = createWebhooks({ storage: adapter, endpoints: readWebhookEndpoints(given.webhooks), hooks, logger });
 
   // createAuth refuses secrets that are not the auth-role object fromEnv made, naming EVO_AUTH_SECRET.
   const auth = createAuth(config, secrets as AuthSecrets, { ...(given.logger === undefined ? {} : { logger }), clock: () => adapter.clock.now() });
@@ -196,8 +212,12 @@ export function createServer(options: ServerOptions): AuthServer {
     );
   }
 
-  // The context every operation runs with. The webhook writer (ARC-0064) sets its webhookSlot here.
-  const context: OperationContext = Object.freeze({ settings: storageSettings(config), hooks });
+  // The context every operation runs with: the app's hooks with the webhook writer around them, and its slot.
+  const context: OperationContext = Object.freeze({
+    settings: storageSettings(config),
+    hooks: webhooks.hooks,
+    ...(webhooks.webhookSlot === undefined ? {} : { webhookSlot: webhooks.webhookSlot }),
+  });
   const storage = adapter.operations(context);
   const origin = new URL(config.publicUrl).origin;
 
@@ -245,10 +265,11 @@ export function createServer(options: ServerOptions): AuthServer {
   }
 
   async function runBackground(): Promise<void> {
-    const jobs = createJobRunner({ storage: adapter, context, logger });
+    // A lost lease stops the delivery loop with the runner; taking the lease again is not attempted.
+    const jobs = createJobRunner({ storage: adapter, context, logger, onLeaseLost: () => void webhooks.loop.stop() });
     await jobs.start();
     runner = jobs;
-    // The webhook delivery loop (ARC-0064) starts here, once the lease is held, beside the runner.
+    webhooks.loop.start();
   }
 
   function start(): Promise<void> {
@@ -283,7 +304,8 @@ export function createServer(options: ServerOptions): AuthServer {
       });
     }
     await Promise.allSettled(inProgress);
-    // The webhook delivery loop (ARC-0064) stops here, before the runner releases the lease.
+    // The delivery loop stops before the runner releases the lease.
+    await webhooks.loop.stop();
     await runner?.stop();
     await adapter.close();
   }
