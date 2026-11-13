@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 59,
+  "revision": 60,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26415,11 +26415,11 @@
     },
     {
       "id": "IMP-0073",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Phase 2 T1: @evo-auth/server's SQLite adapter, schema generation and queue",
       "description": "Builds: ARC-0058, ARC-0059, ARC-0060 and ARC-0063 (review 13 sections 1, 2, 3 and 6 with section 17 A to D). The package and its place in the workspace; the driver module; createSqliteStorage with the generated STRICT tables, seq and the typed index columns, WAL, busy_timeout 5000 ms, synchronous=FULL, the BEGIN IMMEDIATE queue, NULL-aware paging, the unique refusal on errcode 2067 and a writer that waits past busy_timeout (errcode 5) left to be answered as plain unavailable like any other storage throw, with no change to core (ARC-0060); the test that a commit is visible from a second connection before a token exists. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0072, IMP-0008, IMP-0013, IMP-0039, IMP-0005, IMP-0027, IMP-0024. Paths it may change: packages/server/** (except src/cli/**), the root tsconfig.json, the root package.json (test:server and check:packed's list), pnpm-lock.yaml, .oxlintrc.json (only to cover the new package), scripts/check-packed-manifest.mjs, scripts/release.mjs, scripts/check-dependencies.mjs and the fixture folders those three read (only to add the package), tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:server passes (TST-0110, TST-0111, TST-0112), runStorageContract running unchanged against the SQLite adapter with TST-0109's case; the adapter matches the facts the driver spike recorded on Node 26.3.0 (review 13 section 17, BRN-0096 ruling 1), and the report says how each is met (the class imported as Database ?? DatabaseSync, undefined bound as null, booleans as 0 and 1, setReadBigInts left off) without measuring them again; the report records the adapter's own measured operations-per-second figure, the disk and the synchronous mode, as a measurement with no threshold (BRN-0096 ruling 2); pnpm check:deps and pnpm check:packed pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (build and dependencies), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (data integrity, review 13 section 15), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0110, TST-0111, TST-0112.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -26581,7 +26581,23 @@
           "review_note": "Read IMP-0024 r14: IMP-0024 built the export check and its list."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/storage/adapter.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/schema.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/driver.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -26590,6 +26606,10 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a busy database needs no core change (point 2): the core change to errors and handler is removed from the build text, the paths that existed only for it (packages/core/src/errors/**, packages/core/src/handler/**, packages/core/test/errors/**, packages/core/test/handler/**, docs/reference/**) and the done-when lines that tested it (the core errors and handler tests, the docs generation check); the wide-impact line now names build and dependencies only. The depends-on list is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented (branch commits 905c73d and the fix 6a10eb5, merged on 2026-11-13): the stricter review failed round 1 on one finding (the reentrancy refusal also refused calls made after the operation had committed) and passed round 2 on the fix with no findings; pnpm test:server exited 0 on the merged result (105 passed, 1 skipped: the owner-only file-mode case, which runs on POSIX only and has not run anywhere yet). The developer measured 466 operations a second with synchronous=FULL on an NVMe disk, a measurement and not a threshold. As built beyond the task's text: the context is carried through CONTEXT_MEMBERS, which must name every key of core's OperationContext, webhookSlot included; a file that is not ours is refused before any pragma that writes; the gate gained a test:server step (lead widening)."
         }
       ]
     },
@@ -26685,8 +26705,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 built the adapter the jobs run in."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0037",
@@ -26801,8 +26821,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 built the adapter and tables the migrations change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -26911,8 +26931,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0073 built the adapter."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0074",
@@ -27600,11 +27620,11 @@
     },
     {
       "id": "TST-0110",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: the storage contract suite on the SQLite adapter",
       "description": "Layer: server package. Proves: REQ-0115 and REQ-0058 (ARC-0060). How: runStorageContract(createAdapter, { describe, it }) with a factory that makes a fresh SQLite adapter on a new file for each case, the suite unchanged. Passes when: every case runs and passes, TST-0109's included, and none is pending. Written by IMP-0073.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27690,8 +27710,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 builds the adapter."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0109",
@@ -27700,21 +27720,31 @@
           "review_note": "Read TST-0109 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/storage/contract.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0073; runStorageContract runs unchanged against the SQLite adapter, TST-0109's case included, in pnpm test:server, exit 0 on the merged result."
         }
       ]
     },
     {
       "id": "TST-0111",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Server: rollback on a throw, the unique refusal, a busy writer, and the driver facts",
       "description": "Layer: server package, through core's handler. Proves: REQ-0115 and REQ-0119 (ARC-0059, ARC-0060). How: run an operation whose flow throws after a write, and one whose hook throws; insert a row repeating a unique index; hold BEGIN IMMEDIATE on a second connection past busy_timeout while a request needs a write; read back fields that were undefined and boolean and an index column given a wrong type; check the table definitions and the pragmas. Passes when: nothing of a thrown operation is left, the hook's case included; the duplicate is refused with the in-memory adapter's unique error; the busy request answers unavailable (503) without Retry-After and logs handler.failed, exactly as any other storage throw does; undefined reads back missing and booleans as booleans; the wrong type fails at the write; every table is STRICT with seq and _id UNIQUE; journal_mode is wal, synchronous FULL and busy_timeout 5000. Written by IMP-0073.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27800,11 +27830,22 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0073 builds the adapter and the busy answer."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/storage/adapter.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/storage/busy.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -27813,16 +27854,20 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the busy request is plain unavailable with no Retry-After, logged as handler.failed, like any storage throw (point 2); no core test is involved."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: written by IMP-0073; its cases ran in pnpm test:server, exit 0 on the merged result. As built, the busy case compares a busy answer with a plain storage throw on the same route (/token logs pipeline.commit_failed, /signout handler.failed), since which line is logged depends on the route; the item's 'logs handler.failed' wording is corrected in the next records pass."
         }
       ]
     },
     {
       "id": "TST-0112",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: a commit is visible from a second connection before the token exists",
       "description": "Layer: server package with core's createAuth. Proves: REQ-0072 and REQ-0115 (ARC-0063). How: through the handler on the SQLite adapter, complete a sign-in and a refresh exchange, with the signing step observed so the test reads the file from a second connection at the moment signing starts. Passes when: the session row the operation wrote, with its new generation, is visible from the second connection before the access token is signed, in both cases. Written by IMP-0073.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27908,15 +27953,25 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 writes the test."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/storage/visibility.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0073; a second connection sees the session row at the moment signing starts, for a sign-in and a refresh, in pnpm test:server, exit 0 on the merged result."
         }
       ]
     },

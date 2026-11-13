@@ -98862,8 +98862,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "013f728ab0f1ed67cf94b879402920feb44c1fd31d489eda308333ed2ad920b3"
@@ -99236,8 +99236,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "0500c7c00b4add714a03fc8510c31a4dc2138927b9f0ebe8e266423da42a2b28"
@@ -99620,8 +99620,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "28d528e70c252fe0c496388267bf372b23895a6fa55c10cb98c377b44055e5c4"
@@ -100009,8 +100009,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "dc259697fd5e840789493770bcec12bd872deaa1fc2d92869e65f5585db749c2"
@@ -100388,8 +100388,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "44d92d462616d9601eb45fd1038001bbb27fd13b6d019e614234ab224c9b3b79"
@@ -100752,8 +100752,8 @@
         },
         {
           "id": "TST-0111",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "52d1b58ceeb803c810560e2999494c55b07137809d67380a2ee67e41ab8eb673"
@@ -101111,8 +101111,8 @@
         },
         {
           "id": "TST-0111",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "46d0920126c470ad76a6acb4924cd83c2201349c847f0931e20de13507afa4d3"
@@ -101470,8 +101470,8 @@
         },
         {
           "id": "TST-0110",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "2b46e8d54b8b705f65d7a24001179cdac78bcf786437a32d6fabacc3b710cdbc"
@@ -101839,18 +101839,18 @@
         },
         {
           "id": "TST-0110",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         },
         {
           "id": "TST-0111",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         },
         {
           "id": "TST-0112",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "eb9653be78bb2e10b2bab868a1660a4e28363d41535b66b0e0f6a7e16a3f9c25"
@@ -102208,8 +102208,8 @@
         },
         {
           "id": "TST-0112",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "2d23e628c8385ce8f3711dd0e5ff5ffe4803205591790cda2eb48b17510480e9"
@@ -102572,13 +102572,13 @@
         },
         {
           "id": "TST-0111",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         },
         {
           "id": "TST-0112",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "52d160eff4ffa82ad05c52949cadf7acc45d0b7dad6a713d3b2621079cd6adfb"
@@ -102961,8 +102961,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "ad0e5afd62cb3a3bcf47f66a9ba20909dd637aac6502c4b9ef6112a25f17425d"
@@ -103350,8 +103350,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "211f8c526fe2d4517e13936bb919d7e50a57eb50d523d746f42daeb7c4273692"
@@ -103724,8 +103724,8 @@
         },
         {
           "id": "IMP-0073",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
       "reviewed_sha256": "36cc81b5ec21e933e0aae189ec9856b8a4e060a71fa2c39e36bb0c97f180b080"
@@ -297611,11 +297611,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 59,
+          "reviewed_revision": 60,
           "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
-      "reviewed_sha256": "b2b8a1afa392d85876730270e441aa8998c07ebe1883da1f1fd43b8803173cce"
+      "reviewed_sha256": "7ec9209ef9a0fb3bea3e0467c89d002241c6e4d4ee59e9ed01632779ec518514"
     },
     {
       "path": "PRD/prd.json",
