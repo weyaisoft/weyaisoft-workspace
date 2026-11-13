@@ -73,6 +73,17 @@ export interface SqliteAdapter extends SqliteStorage {
   transactWithTables<R>(context: OperationContext, fn: (tx: Transaction, tables: Connection) => Promise<R>): Promise<R>;
   /** Calls `listener` after each commit of an operation that scheduled a job; returns the function that removes it. */
   onJobCommitted(listener: () => void): () => void;
+  // trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
+  /**
+   * Runs `fn` with the connection and the operation's time inside the operation that is running now, in its
+   * transaction, so what `fn` writes commits or rolls back with the operation's own writes. It is what a hook or the
+   * webhook slot calls; called from anywhere else, it throws and writes nothing.
+   */
+  writeInOperation<R>(fn: (tables: Connection, now: number) => R): R;
+  /** Calls `listener` after each commit of an operation that wrote through writeInOperation; returns its remover. */
+  onTablesCommitted(listener: () => void): () => void;
+  /** Runs `fn` as an operation of its own that runs no flow: the server's own tables only, in turn with the others. */
+  transactTables<R>(fn: (tables: Connection, now: number) => R | Promise<R>): Promise<R>;
   /** The connection's journal mode, synchronous level and busy timeout, as SQLite reports them. */
   pragmas(): { readonly journalMode: SqlValue; readonly synchronous: SqlValue; readonly busyTimeout: SqlValue };
   // trace: REQ-0116 ARC-0061 IMP-0075
@@ -91,6 +102,8 @@ export interface OpenInternals extends MigrationSeams {
 }
 
 const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["path", "clock"]);
+/** The context of a transaction that runs no flow: nothing in it reads settings or calls a hook. */
+const NO_FLOW_CONTEXT: OperationContext = Object.freeze({ settings: Object.freeze({}) as OperationContext["settings"], hooks: Object.freeze({}) });
 const BUSY_TIMEOUT_MS = 5000;
 
 const systemClock: SqliteClock = Object.freeze({ now: () => Date.now() });
@@ -163,6 +176,8 @@ class SqliteTransaction implements Transaction {
   private open = true;
   /** True once the transaction has scheduled a job. */
   scheduled = false;
+  /** True once something has written through writeInOperation in this transaction. */
+  wroteTables = false;
 
   constructor(
     private readonly connection: Connection,
@@ -175,6 +190,11 @@ class SqliteTransaction implements Transaction {
   /** Ends the transaction: nothing may use it afterwards. */
   end(): void {
     this.open = false;
+  }
+
+  /** False once the transaction has ended. */
+  get isOpen(): boolean {
+    return this.open;
   }
 
   private assertOpen(): void {
@@ -437,15 +457,17 @@ export function openSqliteStorage(options: SqliteStorageOptions, internals: Open
   // rolled back. An operation started from inside an open one is refused at once instead of waiting for the operation it
   // is part of, which would never finish. Timers and promise chains the operation started keep the mark after it ends;
   // by then the object is closed, so their calls run as ordinary operations.
-  const inside = new AsyncLocalStorage<{ open: boolean }>();
+  const inside = new AsyncLocalStorage<{ open: boolean; tx?: SqliteTransaction }>();
   const jobListeners = new Set<() => void>();
+  const tableListeners = new Set<() => void>();
 
-  // Tells the listeners that a committed operation scheduled a job. They are called after COMMIT but before the
+  // Tells the listeners that a committed operation scheduled a job, or wrote the server's own tables through
+  // writeInOperation (a webhook delivery among them). They are called after COMMIT but before the
   // operation's mark is closed, so they run outside the operation's asynchronous context: a promise a listener chains
   // may run before the mark closes, and a storage call from it would otherwise be refused as a call from inside.
-  function jobCommitted(): void {
+  function committed(listeners: ReadonlySet<() => void>): void {
     inside.exit(() => {
-      for (const listener of jobListeners) {
+      for (const listener of listeners) {
         try {
           listener();
         } catch {
@@ -457,6 +479,9 @@ export function openSqliteStorage(options: SqliteStorageOptions, internals: Open
 
   async function execute<R>(context: OperationContext, fn: (tx: Transaction) => Promise<R>): Promise<R> {
     const tx = new SqliteTransaction(connection, clock.now(), context);
+    // The operation's mark holds its transaction, for writeInOperation.
+    const marker = inside.getStore();
+    if (marker !== undefined) marker.tx = tx;
     running = true;
     try {
       connection.exec("BEGIN IMMEDIATE");
@@ -464,7 +489,8 @@ export function openSqliteStorage(options: SqliteStorageOptions, internals: Open
         const result = await fn(tx);
         tx.end();
         connection.exec("COMMIT");
-        if (tx.scheduled) jobCommitted();
+        if (tx.scheduled) committed(jobListeners);
+        if (tx.wroteTables) committed(tableListeners);
         return result;
       } catch (error) {
         tx.end();
@@ -500,6 +526,14 @@ export function openSqliteStorage(options: SqliteStorageOptions, internals: Open
   }
 
   const transact = <R>(context: OperationContext, fn: (tx: Transaction) => Promise<R>): Promise<R> => enqueue(() => execute(context, fn));
+
+  function writeInOperation<R>(fn: (tables: Connection, now: number) => R): R {
+    const tx = inside.getStore()?.tx;
+    // An operation already running when close() was called still finishes, so a pending close is no refusal here.
+    if (tx === undefined || !tx.isOpen) throw new Error("this write is made only inside an operation of the SQLite storage, from a hook or the webhook slot");
+    tx.wroteTables = true;
+    return fn(connection, tx.now());
+  }
 
   function operations(given: OperationContext): Storage {
     const context = readContext(given);
@@ -551,6 +585,15 @@ export function openSqliteStorage(options: SqliteStorageOptions, internals: Open
         jobListeners.delete(listener);
       };
     },
+    writeInOperation,
+    onTablesCommitted(listener: () => void): () => void {
+      tableListeners.add(listener);
+      return () => {
+        tableListeners.delete(listener);
+      };
+    },
+    transactTables: <R>(fn: (tables: Connection, now: number) => R | Promise<R>): Promise<R> =>
+      enqueue(() => execute(NO_FLOW_CONTEXT, async (tx) => fn(connection, tx.now()))),
     pragmas: () => ({
       journalMode: connection.get("PRAGMA journal_mode", [])?.["journal_mode"] ?? null,
       synchronous: connection.get("PRAGMA synchronous", [])?.["synchronous"] ?? null,

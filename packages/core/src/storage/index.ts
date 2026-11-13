@@ -95,4 +95,6 @@ export {
   type UserPage,
 } from "./operations.js";
 export type { VerifiedCandidate } from "./verified-candidate.js";
+// The server API's view of a user, for an adapter that sends users to another system as signed webhooks (ARC-0064).
+export { toAuthApiUser } from "../api/index.js";
 export { FLOW_FAMILIES, flows, isNotBuilt, isOperationBuilt, isNotBuiltError, type FlowFamily } from "./flows/index.js";

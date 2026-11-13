@@ -11,7 +11,8 @@
 //
 // The jobs table (ARC-0062) is the server's own: id, runAt and the ScheduledJob as JSON, with seq ordering jobs due
 // at the same time, and attempts, the failed runs so far. runner_lease, also the server's own, names the one server
-// that runs the jobs.
+// that runs the jobs. webhook_deliveries (ARC-0064), the server's too, is the outbox of signed webhooks: one row per
+// endpoint for each user change, written in the change's own transaction.
 //
 // Core declares a field's type only in TypeScript, so the column type of each indexed field is written in
 // INDEXED_COLUMN_TYPES below, checked against core's declarations by the compiler (the field exists, its type gives that
@@ -24,6 +25,8 @@ export const SCHEMA_VERSION = 1;
 
 export const JOBS_TABLE = "jobs";
 export const LEASE_TABLE = "runner_lease";
+// trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
+export const WEBHOOK_DELIVERIES_TABLE = "webhook_deliveries";
 
 type ColumnType = "INTEGER" | "TEXT";
 
@@ -100,6 +103,32 @@ function runnerStatements(): string[] {
   ];
 }
 
+// trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
+/**
+ * The outbox of signed webhooks (ARC-0064): one row per delivery, an endpoint and an event. id is the delivery's
+ * webhook-id, the same on every attempt; body is the JSON sent, exactly as signed. firstAttemptAt is empty until the
+ * first attempt, and the give-up is counted from it; nextAttemptAt is when the delivery is next due; attempts counts
+ * the attempts made. state is pending until a 2xx answer makes it delivered, or the give-up makes it failed; a failed
+ * row is kept. seq orders deliveries due at the same time.
+ */
+function webhookStatements(): string[] {
+  const table = quoted(WEBHOOK_DELIVERIES_TABLE);
+  return [
+    `CREATE TABLE ${table} (${[
+      `${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT`,
+      `${quoted("id")} TEXT NOT NULL UNIQUE`,
+      `${quoted("endpointId")} TEXT NOT NULL`,
+      `${quoted("type")} TEXT NOT NULL CHECK (${quoted("type")} IN ('user.created', 'user.updated', 'user.deleted'))`,
+      `${quoted("body")} TEXT NOT NULL`,
+      `${quoted("firstAttemptAt")} INTEGER`,
+      `${quoted("nextAttemptAt")} INTEGER NOT NULL`,
+      `${quoted("attempts")} INTEGER NOT NULL DEFAULT 0`,
+      `${quoted("state")} TEXT NOT NULL CHECK (${quoted("state")} IN ('pending', 'delivered', 'failed'))`,
+    ].join(", ")}) STRICT`,
+    `CREATE INDEX ${quoted(`${WEBHOOK_DELIVERIES_TABLE}_by_state_nextAttemptAt`)} ON ${table} (${quoted("state")}, ${quoted("nextAttemptAt")}, ${quoted("seq")})`,
+  ];
+}
+
 /** The statements that create version 1's tables and indexes, in order. */
 export function schemaStatements(): string[] {
   const statements: string[] = [];
@@ -126,6 +155,7 @@ export function schemaStatements(): string[] {
     `CREATE TABLE ${jobs} (${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT, ${quoted("id")} TEXT NOT NULL UNIQUE, ${quoted("runAt")} INTEGER NOT NULL, ${quoted("job")} TEXT NOT NULL, ${quoted("attempts")} INTEGER NOT NULL DEFAULT 0) STRICT`,
     `CREATE INDEX ${quoted(`${JOBS_TABLE}_by_runAt`)} ON ${jobs} (${quoted("runAt")}, ${quoted("seq")})`,
     ...runnerStatements(),
+    ...webhookStatements(),
   );
   return statements;
 }
