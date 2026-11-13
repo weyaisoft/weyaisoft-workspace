@@ -130,6 +130,30 @@ The browser components call five self-service routes under `basePath`, all with 
 
 When `GET /sessions` is truncated, the components say "Showing your 100 most recent sessions" and offer sign-out everywhere, which is `POST {basePath}/sessions/revoke-all`. `UserProfile` always shows its "Sign out everywhere" button.
 
+### Organisation routes
+
+With `organizations.enabled` set to `true`, the handler also serves these routes, with the same rules: a Bearer access token and a live session on every one, and the Origin check on every POST. With it `false` they do not exist. Every id goes in the JSON body, or in the query for a GET.
+
+| Method and path | Input | Answer | Needs |
+| --- | --- | --- | --- |
+| `GET {basePath}/organizations` | none | `{ organizations, canCreate }` | |
+| `POST {basePath}/organizations` | body `{ name, slug, imageUrl? }` | `{ organization, role }` | `organizations.creation` |
+| `GET {basePath}/organizations/detail` | query `organizationId` | `{ organization, role, permissions }` | membership |
+| `POST {basePath}/organizations/update` | body `{ organizationId, name?, slug?, imageUrl? }` | `{ organization }` | `org:profile:manage` |
+| `POST {basePath}/organizations/delete` | body `{ organizationId }` | `{ done: true }` | `org:profile:delete` and a recent confirmation |
+| `GET {basePath}/organizations/members` | query `organizationId`, `cursor` | `{ members, nextCursor }` | `org:memberships:read` |
+| `POST {basePath}/organizations/members/role` | body `{ organizationId, userId, role }` | `{ done: true }` | `org:memberships:manage` |
+| `POST {basePath}/organizations/members/remove` | body `{ organizationId, userId }` | `{ done: true }` | `org:memberships:manage`, none for yourself |
+| `POST {basePath}/organizations/leave` | body `{ organizationId }` | `{ done: true }` | membership |
+
+- `organizations` lists the caller's own memberships, oldest first and at most 100, each `{ id, name, slug, imageUrl, role }`. `canCreate` is `true` when `organizations.creation` is `"anyone"`, or when it is `"admins"` and the caller is in `admins.userIds`; creating still checks the rule itself.
+- An `organization` in an answer is `{ id, name, slug, imageUrl, createdAt }`. Metadata is not sent to members. `permissions` are those `organizations.roles` gives the caller's role now.
+- A member is `{ userId, displayName, avatarUrl, role, createdAt }`, 100 a page.
+- Removing yourself is leaving. Deleting needs the session to have confirmed within `reverification.maxAgeSeconds` (`403 reverification_required`); the permission is checked first, so a member who may not delete is never asked to confirm.
+- Someone who is not a member of the organisation gets `404 not_found` on every route about it, the same answer as for an organisation that does not exist.
+- The refusals a screen tells apart are `400` with `{ error: "invalid_request", reason }`: `forbidden` (the caller's role lacks the permission), `role_above_own` (the role given, or the member's current role, holds a permission the caller's own role lacks), `last_manager`, `unknown_role`, `not_member`, `slug_taken` and `creation_not_allowed`. A full `organization_create` bucket is `429 rate_limited`.
+- Reads count in `self_read` per address, writes in `self_service` per session, and a creation also in `organization_create`.
+
 ## The admin routes
 
 The auth handler also serves nine admin routes under `{basePath}/admin/`, beside the server API. They exist only when `admins.userIds` lists at least one user id (see [Configuration](configuration.md#admins)); with the list empty every one of them answers 404. They are for the users you list, from the browser, with their own Bearer access token. The server API's `banUser` and the rest stay as they are, for your own server code.
@@ -154,5 +178,24 @@ The auth handler also serves nine admin routes under `{basePath}/admin/`, beside
 - A write on yourself or on another listed admin is `400 invalid_request`. Use your own self-service routes, and remove an admin from the list with a deploy first.
 - Every admin write records the same event the action records anywhere else, with `actorUserId`, the admin who acted. Events written by the server API and the self-service routes carry no `actorUserId`.
 - GETs count in the `admin_read` bucket and POSTs in `admin_write`, per session.
+
+With `organizations.enabled` also `true`, the admin acts on any organisation, whatever their own role in it:
+
+| Method and path | Input | Answer |
+| --- | --- | --- |
+| `GET {basePath}/admin/organizations` | query `cursor` | `{ organizations, nextCursor }` |
+| `GET {basePath}/admin/organization` | query `organizationId`, `cursor` | `{ organization, members, nextCursor }` |
+| `POST {basePath}/admin/organization/update` | body `{ organizationId, name?, slug?, imageUrl? }` | `{ done: true }` |
+| `POST {basePath}/admin/organization/delete` | body `{ organizationId }` | `{ done: true }` |
+| `POST {basePath}/admin/organization/members/add` | body `{ organizationId, userId, role }` | `{ done: true }` |
+| `POST {basePath}/admin/organization/members/role` | body `{ organizationId, userId, role }` | `{ done: true }` |
+| `POST {basePath}/admin/organization/members/remove` | body `{ organizationId, userId }` | `{ done: true }` |
+
+- The list pages 100 organisations in creation order, each `{ id, name, slug, imageUrl, createdAt }`. One organisation adds `createdBy`, `updatedAt` and `publicMetadata`, with a page of its members as on the member's route. `privateMetadata` is never sent.
+- `GET /admin/user` adds `memberships`, each `{ organizationId, name, slug, imageUrl, role }`.
+- The admin may give any role, but the last-manager rule holds for them too. An admin may add themselves or another admin to an organisation, to repair it.
+- Delete needs a recent confirmation, asked only once the organisation is known to exist.
+- A missing organisation or user is `404 not_found`; `slug_taken`, `unknown_role`, `already_member`, `not_member` and `last_manager` are `400` with that `reason`, as on the member's routes.
+- Each write records its event with `actorUserId`, the admin.
 
 The order of checks, what a non-admin sees and what the routes never send are on the [security model](security-model.md#the-admin-routes).
