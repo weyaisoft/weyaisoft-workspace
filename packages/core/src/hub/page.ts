@@ -12,9 +12,8 @@
 // is written. The refused-site page is a constant for a given hub: it quotes nothing of the request.
 //
 // The stylesheet is one fixed string, so the page's policy allows exactly it by its SHA-256 and nothing else:
-// default-src 'none', no script, no image, no font, no form, no base URL. The policy is in the document's own meta
-// element, the first thing in its head, because the fetch handler sets Content-Security-Policy: frame-ancestors 'none'
-// on every response of the hub's paths and that header carries the framing rule a meta policy cannot.
+// default-src 'none', no script, no image, no font, no form, no base URL, and frame-ancestors 'none'. The route sends
+// the policy in the Content-Security-Policy header; the fetch handler keeps it because it holds frame-ancestors 'none'.
 
 import { base64urlEncode, sha256 } from "../crypto/index.js";
 
@@ -267,18 +266,17 @@ code { font-family: var(--evo-font-family-mono); }
 }
 `;
 
-/** The page's policy, without frame-ancestors, which only the header can carry. */
 let policy: Promise<string> | undefined;
 
 /**
- * The policy the pages carry in their meta element: nothing loads but the one stylesheet, allowed by its SHA-256
- * (standard base64, as a CSP hash source is written).
+ * The pages' Content-Security-Policy: nothing loads but the one stylesheet, allowed by its SHA-256 (standard base64, as
+ * a CSP hash source is written), and no site may frame them.
  */
 export function hubPagePolicy(): Promise<string> {
   policy ??= sha256(HUB_PAGE_STYLE).then((digest) => {
     const base64 = base64urlEncode(digest).replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    return `default-src 'none'; style-src 'sha256-${padded}'; base-uri 'none'; form-action 'none'`;
+    return `default-src 'none'; style-src 'sha256-${padded}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   });
   return policy;
 }
@@ -298,8 +296,8 @@ const ICON = Object.freeze({
   user: '<circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/>',
 });
 
-/** The document around a card: the policy first, the title naming the hub's origin, the hub's mark and its footer. */
-async function pageDocument(publicUrl: string, title: string, card: string): Promise<string> {
+/** The document around a card: the title naming the hub's origin, the stylesheet, the hub's mark and its footer. */
+function pageDocument(publicUrl: string, title: string, card: string): string {
   const hub = new URL(publicUrl);
   const host = escapeHtml(hub.host);
   return [
@@ -307,7 +305,6 @@ async function pageDocument(publicUrl: string, title: string, card: string): Pro
     '<html lang="en-GB">',
     "<head>",
     '<meta charset="utf-8">',
-    `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(await hubPagePolicy())}">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)} · ${escapeHtml(hub.origin)}</title>`,
     `<style>${HUB_PAGE_STYLE}</style>`,

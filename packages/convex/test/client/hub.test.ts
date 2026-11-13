@@ -82,8 +82,29 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
     const attempt = await authorizeQuery();
     const query = attempt.query.replace(encodeURIComponent(CLIENT), encodeURIComponent("https://evil.example.org"));
     const refused = await new Browser(world).send(`${world.config.basePath}/oidc/authorize?${query}`);
-    expect(refused.status).toBe(303);
-    expect(refused.headers.get("location")).toBe(`${world.origin}/sign-in?error=invalid_request`);
+    // The refused-site page: a 400 HTML document, never a redirect, sent with the pages' whole policy (its style hash
+    // computed here from the body), no-referrer and no-store, quoting nothing of the request.
+    expect(refused.status).toBe(400);
+    expect(refused.headers.get("location")).toBeNull();
+    expect(refused.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    const page = await refused.text();
+    const style = page.slice(page.indexOf("<style>") + "<style>".length, page.indexOf("</style>"));
+    const digest = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style)))));
+    expect(refused.headers.get("content-security-policy")).toBe(
+      `default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    );
+    expect(refused.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(refused.headers.get("cache-control")).toContain("no-store");
+    for (const name of refused.headers.keys()) expect(name.startsWith("access-control-"), name).toBe(false);
+    expect(page).toContain("<title>Sign-in refused");
+    expect(page).toContain("<code>invalid_request</code>");
+    const params = new URLSearchParams(query);
+    for (const name of ["client_id", "redirect_uri", "state", "nonce", "code_challenge"]) {
+      expect(page.includes(params.get(name) as string), name).toBe(false);
+    }
+    // The same bytes for another refused request: a redirect_uri off the client's origin.
+    const other = (await authorizeQuery()).query.replace(encodeURIComponent(REDIRECT), encodeURIComponent("https://evil.example.org/cb"));
+    expect(await (await new Browser(world).send(`${world.config.basePath}/oidc/authorize?${other}`)).text()).toBe(page);
   });
 
   it("answers the three paths 404 not_found with hub mode off", async () => {

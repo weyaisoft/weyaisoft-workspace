@@ -60,9 +60,16 @@ export function authorizePath(attempt: Attempt, extra = ""): string {
   return `${AUTHORIZE}?${new URLSearchParams(attempt.params).toString()}${extra}`;
 }
 
-/** The rules every response on a hub path follows (ARC-0051): frame-ancestors 'none', no-referrer, no CORS header. */
+/** The whole policy the hub's two pages are sent with: their stylesheet's hash and frame-ancestors 'none' last. */
+const PAGE_POLICY = /^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/]{43}='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'$/;
+
+/**
+ * The rules every response on a hub path follows (ARC-0051): frame-ancestors 'none', either as the bare directive or as
+ * the last directive of the hub pages' whole policy; no-referrer; no CORS header.
+ */
 export function expectHubHeaders(response: Response): void {
-  expect(response.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+  const policy = response.headers.get("content-security-policy") ?? "";
+  expect(policy === "frame-ancestors 'none'" || PAGE_POLICY.test(policy), policy).toBe(true);
   expect(response.headers.get("referrer-policy")).toBe("no-referrer");
   for (const name of response.headers.keys()) expect(name.startsWith("access-control-"), name).toBe(false);
 }

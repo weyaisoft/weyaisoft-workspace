@@ -10,6 +10,7 @@
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { base64urlDecode, sha256 } from "../../src/crypto/index.js";
+import { applyHubHeaders, holdsFrameAncestorsNone } from "../../src/hub/index.js";
 import { refusedPage } from "../../src/hub/page.js";
 import { validateRedirect } from "../../src/redirect/index.js";
 import { githubForTesting } from "../../src/testing/index.js";
@@ -76,6 +77,19 @@ function parse(html: string): Document {
   return new JSDOM(html).window.document;
 }
 
+/**
+ * The whole policy a page must be sent with, its style-src hash computed here from the page's own inline stylesheet,
+ * byte for byte as the body carries it.
+ */
+async function expectedPolicy(html: string): Promise<string> {
+  const open = html.indexOf("<style>");
+  const close = html.indexOf("</style>");
+  expect(open).toBeGreaterThan(-1);
+  expect(html.indexOf("<style", open + 1)).toBe(-1);
+  const digest = Buffer.from(await sha256(html.slice(open + "<style>".length, close))).toString("base64");
+  return `default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+}
+
 /** The page's provider links, in order. */
 function providerLinks(document: Document): URL[] {
   return [...document.querySelectorAll<HTMLAnchorElement>("a.pbtn")].map((link) => new URL(link.getAttribute("href") as string));
@@ -139,22 +153,16 @@ describe("TST-0103: when the page shows", () => {
 });
 
 describe("TST-0103: what the page carries", () => {
-  it("sends frame-ancestors 'none', no-referrer and no-store, and a policy of default-src 'none' that allows only its own stylesheet", async () => {
+  it("is sent with the whole policy in its header, the style hash matching its inline stylesheet, and no meta policy", async () => {
     const { world } = await chooserWorld();
-    const { response, document } = await showPage(world, await newAttempt());
-    expect(response.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+    const { response, html, document } = await showPage(world, await newAttempt());
+    const policy = response.headers.get("content-security-policy");
+    expect(policy).toBe(await expectedPolicy(html));
+    expect(policy).not.toContain("unsafe");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    // The policy is the first thing after the character set, before the title and the stylesheet.
-    const head = [...document.head.children].map((element) => element.outerHTML.slice(0, 40));
-    expect(head[0]).toBe('<meta charset="utf-8">');
-    const meta = document.head.children[1] as HTMLMetaElement;
-    expect(meta.getAttribute("http-equiv")).toBe("Content-Security-Policy");
-    const styles = document.querySelectorAll("style");
-    expect(styles).toHaveLength(1);
-    const digest = Buffer.from(await sha256(styles[0]?.textContent as string)).toString("base64");
-    expect(meta.getAttribute("content")).toBe(`default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'`);
-    expect(meta.getAttribute("content")).not.toContain("unsafe");
+    expect(document.querySelectorAll("meta[http-equiv]")).toHaveLength(0);
+    expect(html.toLowerCase()).not.toContain("http-equiv");
   });
 
   it("carries no script, no inline event handler, no style attribute, no form and no external resource of any kind", async () => {
@@ -315,15 +323,17 @@ describe("TST-0103: the refused-site page", () => {
     expect(bodies[0]).toBe(await refusedPage(world.config.publicUrl));
   });
 
-  it("has the error code invalid_request, no button, no link and no form, and the same policy", async () => {
+  it("has the error code invalid_request, no button, no link and no form, and is sent with the whole policy in its header", async () => {
     const { world } = await chooserWorld();
     const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ client_id: "https://evil.example.org" })));
-    const document = parse(await expectRefusedPage(world, response));
+    const html = await expectRefusedPage(world, response);
+    expect(response.headers.get("content-security-policy")).toBe(await expectedPolicy(html));
+    const document = parse(html);
     expect(document.querySelector("h1")?.textContent).toBe("Sign-in refused");
     expect(document.querySelector(".refused-foot code")?.textContent).toBe("invalid_request");
     expect(document.querySelectorAll("a, button, form, script, input")).toHaveLength(0);
     expect(document.title).toBe(`Sign-in refused · ${new URL(world.config.publicUrl).origin}`);
-    expect(document.head.children[1]?.getAttribute("content")).toMatch(/^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/]{43}='; base-uri 'none'; form-action 'none'$/);
+    expect(document.querySelectorAll("meta[http-equiv]")).toHaveLength(0);
   });
 });
 
@@ -399,4 +409,41 @@ describe("TST-0103: a rerun with more than one provider", () => {
     });
     expectShownOnHub(world, response, "oauth_failed");
   });
+});
+
+describe("TST-0103: the hub's headers keep a route's policy only when it holds frame-ancestors 'none'", () => {
+  const FULL = "default-src 'none'; style-src 'sha256-AAAA'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+  function applied(policy: string | null): string | null {
+    const headers = new Headers(policy === null ? {} : { "Content-Security-Policy": policy });
+    applyHubHeaders(headers);
+    expect(headers.get("referrer-policy")).toBe("no-referrer");
+    return headers.get("content-security-policy");
+  }
+
+  it("keeps a policy that holds the directive exactly", () => {
+    expect(applied(FULL)).toBe(FULL);
+    expect(applied("frame-ancestors 'none'")).toBe("frame-ancestors 'none'");
+    expect(applied("FRAME-ANCESTORS   'none' ;default-src 'none'")).toBe("FRAME-ANCESTORS   'none' ;default-src 'none'");
+  });
+
+  it("gives a response with no policy frame-ancestors 'none'", () => {
+    expect(applied(null)).toBe("frame-ancestors 'none'");
+  });
+
+  for (const [what, policy] of [
+    ["a policy without the directive", "default-src 'none'; style-src 'sha256-AAAA'"],
+    ["'none' with a host added", "default-src 'none'; frame-ancestors 'none' https://x.example"],
+    ["another source list", "frame-ancestors 'self'"],
+    ["an empty directive", "frame-ancestors"],
+    ["a later 'none' after a first directive that allows framing", "frame-ancestors *; frame-ancestors 'none'"],
+    ["the directive's name inside another directive's value", "default-src frame-ancestors 'none'"],
+    ["two policies joined by a comma", "frame-ancestors 'none', frame-ancestors *"],
+    ["the keyword unquoted", "frame-ancestors none"],
+  ] as const) {
+    it(`replaces ${what} with frame-ancestors 'none'`, () => {
+      expect(holdsFrameAncestorsNone(policy)).toBe(false);
+      expect(applied(policy)).toBe("frame-ancestors 'none'");
+    });
+  }
 });

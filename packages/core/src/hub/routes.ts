@@ -34,7 +34,7 @@ import { type AuthSecrets, SecretsError, type SigningKeyEntry } from "../secrets
 import type { Storage } from "../storage/index.js";
 import { checkClient } from "./clients.js";
 import { ID_TOKEN_LIFETIME_SECONDS, mintIdToken } from "./id-token.js";
-import { chooserPage, refusedPage } from "./page.js";
+import { chooserPage, hubPagePolicy, refusedPage } from "./page.js";
 
 /** The hub's paths under basePath (ARC-0051). authorize and token are the ones evoHub() builds from a hub's publicUrl. */
 export const HUB_PATHS = Object.freeze({
@@ -54,6 +54,35 @@ export const HUB_RESPONSE_HEADERS: Readonly<Record<string, string>> = Object.fre
   "Content-Security-Policy": "frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
 });
+
+/**
+ * Whether a Content-Security-Policy value is one policy whose frame-ancestors directive is exactly 'none'. The value is
+ * parsed as CSP parses a policy: directives split on ";", each a name (compared in ASCII lower case) and its values
+ * split on ASCII whitespace, the first directive of a name the one that counts. A value with a comma (more than one
+ * policy), no frame-ancestors directive, or one with any other source list, such as 'none' with a host added, is not.
+ */
+export function holdsFrameAncestorsNone(policy: string | null): boolean {
+  if (policy === null || policy.includes(",")) return false;
+  for (const directive of policy.split(";")) {
+    const tokens = directive.split(/[\t\n\f\r ]+/).filter((token) => token !== "");
+    const [name, ...values] = tokens;
+    if (name === undefined || name.toLowerCase() !== "frame-ancestors") continue;
+    return values.length === 1 && values[0] === "'none'";
+  }
+  return false;
+}
+
+/**
+ * Sets the hub's headers on a response of one of its paths (ARC-0051): Referrer-Policy: no-referrer, and
+ * Content-Security-Policy: frame-ancestors 'none' unless the route sent its own policy that holds that directive
+ * exactly, as the hub's pages do. A policy without it is replaced, never trusted.
+ */
+export function applyHubHeaders(headers: Headers): void {
+  for (const [name, value] of Object.entries(HUB_RESPONSE_HEADERS)) {
+    if (name === "Content-Security-Policy" && holdsFrameAncestorsNone(headers.get(name))) continue;
+    headers.set(name, value);
+  }
+}
 
 /** What the hub's routes take: pieces the fetch handler built for this request. Nothing in it comes from the request. */
 export interface HubRouteContext {
@@ -116,9 +145,10 @@ function shownOnHub(config: AuthConfig, error: AuthError, setCookie: readonly st
   return new Response(null, { status: rendered.status, headers });
 }
 
-/** An HTML page of the hub's, with no-store; the handler adds the hub's framing and referrer headers. */
-function hubPage(status: 200 | 400, html: string): Response {
-  return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": NO_STORE } });
+/** An HTML page of the hub's, with its whole policy and no-store; the handler adds the referrer header. */
+async function hubPage(status: 200 | 400, html: string): Promise<Response> {
+  const headers = { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": await hubPagePolicy(), "Cache-Control": NO_STORE };
+  return new Response(html, { status, headers });
 }
 
 /**

@@ -26559,7 +26559,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "5a5ee36c63c31dfb4876e8885a15844ed38e778d46f8b1c0602b660dd70a8904"
+      "reviewed_sha256": "d86cdfda06a05b322f7b2128ad5c58e5eef36a786a3e478eeec2dd35141fc07a"
     },
     {
       "path": "packages/core/src/handler/refresh.ts",
@@ -27860,7 +27860,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 3."
         }
       ],
-      "reviewed_sha256": "c9357fed2fe0f9fafe8f979ad190455e185c5dd493e27102413a1db53f50742e"
+      "reviewed_sha256": "05696516fbda810047cdf7666dfc058402b359cd3b9dc00543bfe60af708b6c7"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -53902,7 +53902,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 3."
         }
       ],
-      "reviewed_sha256": "a6a0cdb8c385f525376ca11c68ad2bca8452f1faeef97bc2878a4ae6b6da3cdb"
+      "reviewed_sha256": "459431b389cc3c746aa835d018a28713909d563f0df11c57854fb26bf9fdfce2"
     },
     {
       "path": "packages/core/test/log/log.test.ts",
@@ -360316,7 +360316,7 @@
           "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
-      "reviewed_sha256": "79ec3c5b6503ad2c2b5275477c31904505e21218f5ce1b22d68cfd6c906b30f9"
+      "reviewed_sha256": "4d8aa55b28a7e66c487eae006e6d3772a2031e483579710ff18d4422e4ea9fbe"
     },
     {
       "path": "packages/core/src/storage/flows/hub.ts",
@@ -363532,7 +363532,7 @@
           "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
         }
       ],
-      "reviewed_sha256": "6457f28f23692b024d00247d9c6ebb6898bbc04f3988877c48875d45209df236"
+      "reviewed_sha256": "d4e5ba3a1104f5720a72ff63714f16867995f8e3ce37df75a764911cdc9e4dd2"
     },
     {
       "path": "packages/core/src/hub/id-token.ts",
@@ -364310,7 +364310,7 @@
           "review_note": "IMP-0070 r3 read: the sign-in page, the refused-site page and the rerun at the primary account's provider."
         }
       ],
-      "reviewed_sha256": "02540aa79573f607a4d3ae0b2c895af17a8250a6b88be1e9d640ad49f95844d5"
+      "reviewed_sha256": "82896afea5c4214db72df643f09afbddaa02b001b57c757997ef12d887e1c415"
     },
     {
       "path": "packages/core/test/cli-check/hub-discovery.test.ts",
@@ -366165,7 +366165,7 @@
           "review_note": "TST-0103 r3 read: the core cases of the sign-in page."
         }
       ],
-      "reviewed_sha256": "ca176438d5cfb066e7c392dfc58de00209961e67b200579c991b58a99dfccb42"
+      "reviewed_sha256": "2a4cc103e3da42762804577114bbc3ee2c12a462cbc3dbdd5a85bd4754c1daab"
     }
   ]
 }
