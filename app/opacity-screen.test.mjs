@@ -4,19 +4,19 @@
 // Design opacity makes the fixture transparent even before appearance.opacity is implemented: the positive cases
 // must fail on the old checker, independently of the app's missing opacity support. Existing CSS fault injections
 // run after rendering, so they still force undeclared transparency even if the app uses inline opacity styles.
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cp, readFile, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
 import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { tempFolder } from './test-temp.mjs'
 
 const TEXT = 'cas.pages.home.text', PAGE = 'cas.pages.home', OPACITY = 'appearance.opacity'
-let directory, appDirectory, css, cas
+const directory = tempFolder('opacity-screen')
+let appDirectory, css, cas
 beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-opacity-screen-'))
   appDirectory = join(directory, 'app')
   // The CLI owns dist/. Give it a temporary app copy so it cannot race screen-timing.test.mjs or alter the checkout.
   await cp(process.cwd(), appDirectory, { recursive: true,
@@ -27,7 +27,6 @@ beforeAll(async () => {
   css = await readFile(join(appDirectory, 'src/style.css'), 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
 })
-afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 
 function fixture(id, opacity = 0) {
   const image = structuredClone(cas)

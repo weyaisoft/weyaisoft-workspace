@@ -7,13 +7,13 @@
 // app. Run by npm test; it builds the app into a temporary folder and needs the same browser as screen-check.mjs.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-frame-browser-${process.pid}`)
+const outDir = tempFolder('frame-browser')
 let server, browser, origin, cas
 
 beforeAll(async () => {
@@ -85,7 +85,7 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
       expect(box.y).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(box.y + box.height).toBeLessThanOrEqual(900)
-      if (closed === 'hidden') await page.screenshot({ path: join(tmpdir(), `runtime-error-${width}.png`) })
+      if (closed === 'hidden') await page.screenshot({ path: join(outDir, `runtime-error-${width}.png`) })
       await opener.click(); await page.waitForTimeout(150); await initial()
       for (const key of ['Enter', ' ']) {
         await opener.focus(); await page.keyboard.press(key); await page.waitForTimeout(150); await initial()

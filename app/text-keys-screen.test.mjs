@@ -3,17 +3,17 @@
 // Ticket 2497 spec: the screen check refuses visible text inside a capsule that no text key, value or number produced.
 // Expected red: it only refuses text outside a capsule, so a literal word inside one passes and --faults injects no such word.
 // The real CLI runs in a disposable copy of the app; only that copy is changed to plant a literal inside a capsule.
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cp, readFile, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { tempFolder } from './test-temp.mjs'
 
-let directory, appDirectory
+const directory = tempFolder('text-keys-screen')
+let appDirectory
 beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-text-keys-screen-'))
   appDirectory = join(directory, 'app')
   await cp(process.cwd(), appDirectory, { recursive: true,
     filter: path => !['node_modules', 'vendor', 'dist', 'screenshots'].includes(basename(path)) })
@@ -21,7 +21,6 @@ beforeAll(async () => {
     [resolve('../capsuleer-schemas'), join(directory, 'capsuleer-schemas')], [resolve('../target'), join(directory, 'target')]])
     await symlink(source, target, 'junction')
 })
-afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 
 async function run(...args) {
   try {

@@ -19,15 +19,15 @@
 // bring it back, and resetting the person's Shown value from the command line does.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { fakeStore, PROFILE, STORE } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const NOTE = 'cas.floating', MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree', SHOWN = 'placement.shown'
-const outDir = join(tmpdir(), `capsuleer-hide-restore-${process.pid}`)
+const outDir = tempFolder('hide-restore')
 let cas, server, browser, origin
 
 beforeAll(async () => {

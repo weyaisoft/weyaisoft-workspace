@@ -12,15 +12,15 @@
 // paints, is measured and reported at both widths.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const PERSON = 'ann', LINE = 'cas.bar.bottom.command'
 const DONE = 'cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value "Start"'
-const outDir = join(tmpdir(), `capsuleer-command-browser-${process.pid}`)
+const outDir = tempFolder('command-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

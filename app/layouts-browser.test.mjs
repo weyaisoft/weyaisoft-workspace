@@ -10,13 +10,13 @@
 // still applies the rest from the menu and by the held Ctrl+Alt keys (ticket 2658).
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-layouts-${process.pid}`)
+const outDir = tempFolder('layouts')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

@@ -11,21 +11,21 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 import { fakeStore } from './src/fixtures/store'
 import { saveSettings } from './src/store'
+import { tempFolder } from './test-temp.mjs'
 
 const PERSON = 'ann', HISTORY = 'cas.pages.revisions'
-let browser, server, origin, cas, directory
+const directory = tempFolder('rollback-screen')
+let browser, server, origin, cas
 const images = {}, snapshots = {}
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-rollback-screen-'))
   const outDir = join(directory, 'dist')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
@@ -37,7 +37,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close()
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
-  if (directory) await rm(directory, { recursive: true, force: true })
 })
 
 // Each capsule's JSON, to compare two drawn images capsule for capsule.

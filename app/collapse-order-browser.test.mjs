@@ -12,12 +12,12 @@
 // simply wraps at 375 px).
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 const ORDER = 'layout.collapse_order'
@@ -72,7 +72,7 @@ const CSS = `
 [data-capsule-id="gamma"]:not([data-form="icon"]) { width: 150px; height: 40px; }
 `
 
-const outDir = join(tmpdir(), `capsuleer-collapse-order-${process.pid}`)
+const outDir = tempFolder('collapse-order')
 let server, browser, origin, current
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

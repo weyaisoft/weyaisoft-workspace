@@ -4,15 +4,15 @@
 // Expected red: CAS has no field bound to cas.app/layout.locked.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile, readdir } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const ROOT = 'cas.app', LOCK = 'layout.locked', PERSON = 'ann', PAGE = 'cas.pages.settings'
-const outDir = join(tmpdir(), `capsuleer-layout-lock-${process.pid}`)
+const outDir = tempFolder('layout-lock')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 let cas, browser, server, origin
 const lockFields = image => Object.values(image.capsules).filter(c => c.renderer === 'setting_field' &&

@@ -8,17 +8,17 @@
 // Expected red on the base commit: the field has no Reset all link, so Tab after Reset doesn't reach one.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
 import { setting } from './src/image'
+import { tempFolder } from './test-temp.mjs'
 
 const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', NAME = 'text.name', PAGE = 'cas.pages.settings', PERSON = 'ann'
 const SECOND = 'spec.navigation-name'
-const outDir = join(tmpdir(), `capsuleer-reset-all-${process.pid}`)
+const outDir = tempFolder('reset-all')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

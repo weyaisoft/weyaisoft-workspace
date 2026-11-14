@@ -8,13 +8,13 @@
 // events and actions as capsuleer-schemas/matrix gives them. All of it by keyboard, with nothing wider than the page.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
 const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree', TYPES = 'cas.pages.map.types', DRIVES = 'cas.pages.map.drives'
-const outDir = join(tmpdir(), `capsuleer-map-types-browser-${process.pid}`)
+const outDir = tempFolder('map-types-browser')
 let cas, types, contains, drives, server, browser, origin
 
 beforeAll(async () => {

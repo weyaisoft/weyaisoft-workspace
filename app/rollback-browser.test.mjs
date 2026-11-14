@@ -9,14 +9,14 @@
 // raises no error.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const PERSON = 'ann', HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
-const outDir = join(tmpdir(), `capsuleer-rollback-browser-${process.pid}`)
+const outDir = tempFolder('rollback-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -128,7 +128,7 @@ for (const width of [1440, 375]) {
       await noOverflow(page, width)
       const panelBox = await panel.boundingBox()
       expect(panelBox.x).toBeGreaterThanOrEqual(0); expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width)
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-rollback-panel-${width}.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-rollback-panel-${width}.png`) })
       await page.keyboard.press('Enter')
       await expect.poll(() => fake.world.log.length).toBe(8)
       expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back Floating note to revision ${first.revision}`, set: [],
@@ -142,7 +142,7 @@ for (const width of [1440, 375]) {
       expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
       expect(await top.getByRole('button', { name: `Undo revision ${fake.world.revision}` }).count()).toBe(1)
       await noOverflow(page, width)
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-rollback-after-${width}.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-rollback-after-${width}.png`) })
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
       // Back on Settings only the opacity went back.
       await page.locator('[data-capsule-id="cas.header.settings"]').click()

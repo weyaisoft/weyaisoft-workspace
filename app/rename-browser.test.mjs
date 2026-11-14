@@ -3,15 +3,15 @@
 // Ticket 2104 spec: keyboard Rename on a real header tab, live tab/Move labels, reload and Reset at both widths.
 // Expected red: the app and fixture load, but Rename still has aria-disabled=true. No production code is replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { NAME, TAB, OTHER_TAB, renameFixture, renameTransport } from './src/fixtures/rename'
 import { schemaDigests } from './src/schema-digest'
 import { PROFILE, STORE } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-rename-${process.pid}`)
+const outDir = tempFolder('rename')
 let browser, server, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

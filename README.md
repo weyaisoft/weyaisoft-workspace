@@ -56,3 +56,8 @@ temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests 
 cargo test --offline
 cd app; npm test
 ```
+
+An app test run keeps its temporary files in a `capsuleer-test-run-<pid>-*` folder of its own under the system temp
+folder (`app/test-temp-run.mjs`). A test file takes its folders with `tempFolder()` from `app/test-temp.mjs`, which
+removes them when the file ends; anything still there when the run ends fails the run. The next run clears the folder
+of a run that died.

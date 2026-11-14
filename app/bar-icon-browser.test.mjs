@@ -3,15 +3,15 @@
 // Ticket 2197: expect icon geometry to fail on main: frameProps still applies the saved/session thickness.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const ID = 'cas.navigation', outDir = join(tmpdir(), `capsuleer-bar-icon-${process.pid}`)
+const ID = 'cas.navigation', outDir = tempFolder('bar-icon')
 let cas, server, browser, origin
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

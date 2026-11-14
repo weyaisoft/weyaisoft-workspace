@@ -6,15 +6,15 @@
 // with no overflow and no page errors. Only the HTTP store and the generated live connection are replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const ROOT = 'cas.app', FIELD = 'cas.pages.settings.theme', SETTINGS = 'cas.pages.settings', PERSON = 'ann'
-const outDir = join(tmpdir(), `capsuleer-try-theme-${process.pid}`)
+const outDir = tempFolder('try-theme')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 const fixture = name => fileURLToPath(new URL(`./fixtures/themes/${name}.json`, import.meta.url))
 let cas, mint, browser, server, origin

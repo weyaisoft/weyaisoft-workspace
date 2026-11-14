@@ -6,13 +6,13 @@
 // scrolling it into and out of the window flips visible; a resize that moves it flips moved, and back where it was,
 // moved is false again. Nothing changes its resolved state, so changed stays false and its status ready.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
 const SIGNALS = '[data-capsule-id="cas.pages.showcase.signals"]'
-const outDir = join(tmpdir(), `capsuleer-signals-browser-${process.pid}`)
+const outDir = tempFolder('signals-browser')
 let server, browser, origin
 
 beforeAll(async () => {

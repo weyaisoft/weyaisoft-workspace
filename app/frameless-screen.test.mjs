@@ -4,19 +4,19 @@
 // Ticket 1657: real screen-check CLI tests. CSS in a disposable app copy supplies the frameless/title-less
 // presentation independently of the missing app feature. The old checker incorrectly accepts an empty transparent
 // box with padding, so the empty-content case is expected red. Content-bearing cases and fault refusals are guards.
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cp, readFile, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
 import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { tempFolder } from './test-temp.mjs'
 
 const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text'
-let directory, appDirectory, css, cas
+const directory = tempFolder('frameless-screen')
+let appDirectory, css, cas
 beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-frameless-screen-'))
   appDirectory = join(directory, 'app')
   // Isolate the CLI's dist/ from other browser suites. Only this copy is changed for fault injection.
   await cp(process.cwd(), appDirectory, { recursive: true,
@@ -27,7 +27,6 @@ beforeAll(async () => {
   css = await readFile(join(appDirectory, 'src/style.css'), 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
 })
-afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 const surface = id => `[data-capsule-id="${id}"]`
 function fixture(id) {
   const image = structuredClone(cas)

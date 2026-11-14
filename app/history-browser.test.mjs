@@ -9,15 +9,15 @@
 // and sees the undo at the top by them; back on Settings only that setting is restored and the other keeps its save.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', PERSON = 'ann'
 const HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
-const outDir = join(tmpdir(), `capsuleer-history-browser-${process.pid}`)
+const outDir = tempFolder('history-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
