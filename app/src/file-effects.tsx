@@ -8,8 +8,8 @@
 // - save_file is an outside action previewed before it commits, on the same path as a command's effects (goal 25c): the
 //   run's content is kept by hash and the save waits in the store as the profile's request, so it outlasts a reload and a
 //   restart. The preview shows the file's name, size and first rows; Approve asks where to save (showSaveFilePicker, else
-//   a download), and only once a file is chosen settles the request done and writes it; Deny settles it refused. A
-//   command line's Approve of the same request hands it here with the request, already settled, and it is written.
+//   a download), and only once a file is chosen settles the request done and then writes it; Deny settles it refused.
+//   A command line's Approve of the same request hands it here unsettled, and it is saved the same way.
 // Without a store (a page opened with no store address), requests and content last as long as the page.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
@@ -68,29 +68,32 @@ export function pickFile(accept: string): Promise<File | undefined> {
     input.click()
   })
 }
-// Writes text to a file the person picks: false when they pick none. Without the save picker the browser downloads it,
-// where the browser's own download setting decides (it asks, or saves to the downloads folder).
-export async function saveFile(name: string, type: string, text: string): Promise<boolean> {
+// The file the person picks to save to, as what writes text to it: undefined when they pick none. Nothing is written
+// until it is called. Without the save picker the browser downloads it, where the browser's own download setting decides
+// (it asks, or saves to the downloads folder).
+export async function chooseSaveFile(name: string, type: string): Promise<((text: string) => Promise<void>) | undefined> {
   const pickers = window as unknown as Pickers
-  const blob = new Blob([text], { type: type || 'text/plain' })
+  const blob = (text: string) => new Blob([text], { type: type || 'text/plain' })
   if (typeof pickers.showSaveFilePicker === 'function') {
-    let handle
+    let handle: Awaited<ReturnType<NonNullable<Pickers['showSaveFilePicker']>>>
     try { handle = await pickers.showSaveFilePicker({ suggestedName: name, types: pickerTypes(`${name.match(/\.[A-Za-z0-9]+$/)?.[0] ?? ''},${type}`) }) }
-    catch (error) { if (aborted(error)) return false; throw error }
-    const writable = await handle.createWritable()
-    await writable.write(blob)
-    await writable.close()
-    return true
+    catch (error) { if (aborted(error)) return undefined; throw error }
+    return async text => {
+      const writable = await handle.createWritable()
+      await writable.write(blob(text))
+      await writable.close()
+    }
   }
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = name
-  link.hidden = true
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(link.href), 0)
-  return true
+  return async text => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob(text))
+    link.download = name
+    link.hidden = true
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 0)
+  }
 }
 
 // RFC 4180 rows of CSV text, for the preview.
@@ -124,15 +127,16 @@ export interface FileEffects {
   // The saves waiting for approval, each with its preview.
   panel: ReactNode
 }
+// changed is told once a save has settled, so another list of the profile's requests (the command line's) reads again.
 export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAddress | undefined, word: Word,
-  notice: (text: string) => void): FileEffects {
+  notice: (text: string) => void, changed?: () => void): FileEffects {
   const [pending, setPending] = useState<Pending[]>([])
   const [busy, setBusy] = useState<number>()
   // Content this page holds by hash: what it read or a run wrote, and, without a store, every request it made.
   const contents = useRef(new Map<string, string>())
   const local = useRef<{ next: number; requests: EffectRequest[] }>({ next: 1, requests: [] })
-  const now = useRef({ runtime, address, word, notice })
-  now.current = { runtime, address, word, notice }
+  const now = useRef({ runtime, address, word, notice, changed })
+  now.current = { runtime, address, word, notice, changed }
 
   // The profile's saves awaiting approval, read again after each change; each one's content is read once, by its hash.
   const reread = useCallback(async () => {
@@ -209,27 +213,31 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
       Object.assign(row, { state, reason, ended_ms: Date.now() })
     }
   }
-  // Writes an approved save. settled says the request was approved already (the command line settles first); else the
-  // file is chosen first, inside the press, and the request settles done before anything is written.
-  const write = async (requestId: number, file: FileHandle, settled: boolean) => {
+  // Writes an approved save, from the panel or the command line. The file is chosen first, inside the press; then the
+  // request settles done, so the store holds the approval before a byte is written, and a request no longer awaiting
+  // (denied or expired elsewhere) writes nothing; then the content is written.
+  const write = async (requestId: number, file: FileHandle) => {
     const { word, notice, address } = now.current
+    const notSaved = (error: unknown) => notice(`${word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
     let text = contents.current.get(file.hash)
     if (text === undefined && address) { try { text = await readFile(address, file.hash) } catch { /* said below */ } }
-    if (text === undefined) {
-      notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`)
-      if (!settled) { try { await settle(requestId, 'failed', 'its content is no longer kept') } catch { /* it may have expired */ } }
-      return
-    }
-    const content = text
-    let saved = false
     try {
-      saved = await saveFile(file.name, file.type, content).then(chosen => chosen && (settled || settle(requestId, 'done').then(() => true)))
-    } catch (error) {
-      notice(`${word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
-      if (!settled) { try { await settle(requestId, 'failed', (error as Error).message.slice(0, 200)) } catch { /* it may have expired */ } }
-      return
-    } finally { await reread() }
-    notice(saved ? `${word('cas.files.saved', 'Saved')} ${file.name}` : word('cas.files.no_choice', 'Not saved: no file was chosen. It still waits for you.'))
+      if (text === undefined) {
+        notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`)
+        try { await settle(requestId, 'failed', 'its content is no longer kept') } catch { /* it may have expired */ }
+        return
+      }
+      let target: ((text: string) => Promise<void>) | undefined
+      try { target = await chooseSaveFile(file.name, file.type) } catch (error) {
+        notSaved(error)
+        try { await settle(requestId, 'failed', (error as Error).message.slice(0, 200)) } catch { /* it may have expired */ }
+        return
+      }
+      if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen. It still waits for you.')); return }
+      try { await settle(requestId, 'done') } catch (error) { notSaved(error); return }
+      try { await target(text) } catch (error) { notSaved(error); return }
+      notice(`${word('cas.files.saved', 'Saved')} ${file.name}`)
+    } finally { await reread(); now.current.changed?.() }
   }
 
   const take = (effect: HandedEffect) => {
@@ -242,7 +250,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     } else if (effect.action === 'save_file') {
       const file = handleOf(known('file'))
       if (!file) { notice(`${word('cas.effect.no_value', 'This action was given nothing the app can use, so it hasn\'t run:')} ${effect.action}`); return }
-      if (effect.request !== undefined) { void write(effect.request, file, true); return }
+      if (effect.request !== undefined) { void write(effect.request, file); return }
       const text = effect.files?.[file.hash] ?? contents.current.get(file.hash)
       if (text === undefined) { notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`); return }
       void request(file, text)
@@ -253,11 +261,11 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     setBusy(item.request.id)
     try { await settle(item.request.id, 'refused') }
     catch (error) { now.current.notice(`${now.current.word('cas.files.unread', 'The saves waiting for you could not be read:')} ${(error as Error).message}`) }
-    finally { setBusy(undefined); await reread() }
+    finally { setBusy(undefined); await reread(); now.current.changed?.() }
   }
   const approve = (item: Pending) => {
     setBusy(item.request.id)
-    void write(item.request.id, item.file, false).finally(() => setBusy(undefined))
+    void write(item.request.id, item.file).finally(() => setBusy(undefined))
   }
 
   const panel = pending.length ? pending.map(item => {

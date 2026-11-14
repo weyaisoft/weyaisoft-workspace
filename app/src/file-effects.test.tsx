@@ -113,6 +113,28 @@ test('choosing no file to save writes nothing and the save still waits', async (
   expect(screen.getByRole('region', { name: /Save this file/ })).toBeInTheDocument()
 })
 
+test('an approval of a save that no longer waits writes nothing; one that waits is chosen, settled, then written', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  const written: string[] = []
+  ;(window as Pickers).showSaveFilePicker = vi.fn(async () => ({ name: 'mine.csv', createWritable: async () => ({ write: async (blob: Blob) => { written.push(await blobText(blob)) }, close: async () => {} }) }))
+  const { hand } = setUp()
+  hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Deny' }))
+  await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+  // The command line's Approve of the same request, still showing it awaiting, hands it here: it was denied, so nothing.
+  hand({ action: 'save_file', ports: { file: known(file) }, request: 1 })
+  expect(await screen.findByText('Not saved: Effect request 1 is not awaiting.')).toBeInTheDocument()
+  expect(written).toEqual([])
+  // A request that waits, approved on the command line, is written once the file is chosen.
+  hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
+  await screen.findByRole('region', { name: /Save this file/ })
+  hand({ action: 'save_file', ports: { file: known(file) }, request: 2 })
+  expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
+  expect(written).toEqual([WRITTEN])
+  await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+})
+
 test('csvRows reads quoted cells, doubled quotes and either line end', () => {
   expect(csvRows('a,"b,c"\r\n"say ""hi""",\nlast')).toEqual([['a', 'b,c'], ['say "hi"', ''], ['last']])
 })

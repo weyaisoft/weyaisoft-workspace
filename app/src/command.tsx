@@ -436,8 +436,10 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       if (!await settle(request, 'failed', said(view.word, WORDS.cannot_run))) setRefocus({ id: request.id, failed: true })
       return
     }
-    // The approved request goes with it, so a file save writes the content it names (goal 28e).
-    if (await settle(request, 'done')) lines.hand([effect], capsule, undefined, request.id)
+    // A file save (goal 28e) goes to the files handler unsettled: it asks where to save, and only once the person has
+    // chosen settles the request done and writes the content the request names.
+    if (effect.handler === 'files') { setRefocus({ id: request.id }); lines.hand([effect], capsule, undefined, request.id); return }
+    if (await settle(request, 'done')) lines.hand([effect], capsule)
     else setRefocus({ id: request.id, failed: true })
   }
   const deny = async (request: EffectRequest) => {

@@ -16,10 +16,11 @@ import type { StoreAddress } from './store'
 // than guessing, as does a signals effect naming a capsule the image hasn't got.
 // Dismissing a notice hands focus to the next notice's Dismiss, else the previous one's, else the app root.
 // files opens a file the person picks and keeps a file save waiting for their approval of its preview, in the store at
-// address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices.
+// address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices, and
+// requestsChanged is told when one settles.
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
-  signals?: SignalControls, address?: StoreAddress): ReactNode {
+  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): ReactNode {
   const [notices, setNotices] = useState<{ key: number; text: string }[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
@@ -27,7 +28,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
   now.current = { image, locale, pages, choosePage, signals }
   const word = (key: string) => now.current.image.text[now.current.locale]?.[key]?.text ?? key
   const said = (text: string) => setNotices(previous => [...previous, { key: ++keys.current, text }])
-  const files = useFileEffects(runtime, address, (key, fallback) => now.current.image.text[now.current.locale]?.[key]?.text ?? fallback, said)
+  const files = useFileEffects(runtime, address, (key, fallback) => now.current.image.text[now.current.locale]?.[key]?.text ?? fallback, said, requestsChanged)
   const filesNow = useRef(files)
   filesNow.current = files
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {

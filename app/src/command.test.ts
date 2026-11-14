@@ -142,7 +142,8 @@ test('an effect request reply that is malformed, or another profile\'s, is refus
   const file = { name: 'expenses.csv', type: 'text/csv', size: 3, hash: 'a'.repeat(64) }
   expect((await read([{ ...row, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }) }]))[0]).toMatchObject({ revision: 0, ports: { file } })
   const { reason: _, ...unreasoned } = row
-  for (const bad of [{ ...row, profile: 'someone' }, { ...row, state: 'approved' }, { ...row, ports: '{"to":3}' }, { ...row, ports: 'x' }, unreasoned,
+  // Only a files-handler effect is a run's: any other request at revision 0 would offer no rollback, so it is refused.
+  for (const bad of [{ ...row, revision: 0 }, { ...row, profile: 'someone' }, { ...row, state: 'approved' }, { ...row, ports: '{"to":3}' }, { ...row, ports: 'x' }, unreasoned,
     Object.values(row)])
     await expect(read([bad])).rejects.toThrow('A store effect request is malformed.')
   await expect(read({})).rejects.toThrow('not a list of requests')

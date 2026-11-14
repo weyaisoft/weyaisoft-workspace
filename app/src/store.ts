@@ -7,6 +7,7 @@
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
+import core from '../../capsuleer-schemas/catalogue/core.json'
 import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
@@ -753,10 +754,13 @@ export interface EffectRequest {
 }
 // EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
 // expires_ms, ended_ms, reason.
-// A command's request names the revision its change set made; a run's (a file save, goal 28e) has none, so revision 0.
+// A command's request names the revision its change set made; a run's (a file save, goal 28e) has none, so revision 0,
+// which only an effect the files handler runs may have: any other request is a command's and offers its rollback.
+const RUN_REQUESTED = new Set(core.effects.filter(e => e.handler === 'files').map(e => e.id))
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
   const message = 'A store effect request is malformed.'
-  if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !unsigned(value.revision) || !text(value.effect) ||
+  if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !text(value.effect) ||
+      !unsigned(value.revision, RUN_REQUESTED.has(value.effect) ? 0 : 1) ||
       !text(value.ports) || !REQUEST_STATES.includes(value.state as EffectRequest['state']) ||
       ![value.made_ms, value.expires_ms, value.ended_ms].every(n => unsigned(n)) || !text(value.reason)) throw Error(message)
   let ports: unknown
