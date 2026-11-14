@@ -612,6 +612,10 @@ impl Image {
     pub fn triggers(&self, script: &str) -> Vec<&str> {
         self.scripts.get(script).map_or(vec![], |sc| sc.members.iter().filter(|m| self.capsules[*m].op["name"] == "trigger").map(String::as_str).collect())
     }
+    /// Whether a trigger step is a timer trigger, whose run the host starts when its timer comes due (goal 28d).
+    pub fn wakes_on_timer(&self, trigger: &str) -> bool {
+        self.capsules.get(trigger).is_some_and(|c| c.op["name"] == "trigger" && c.op["on"] == "timer")
+    }
     /// The ports the image resolved for a capsule.
     pub fn ports(&self, capsule: &str) -> &[Port] {
         self.capsules.get(capsule).map_or(&[], |c| c.ports.as_slice())
