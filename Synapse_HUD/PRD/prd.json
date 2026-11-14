@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0002",
+  "revision": 3,
+  "document": "product_requirements",
+  "status": "draft",
+  "title": "Product Requirements",
+  "items": [
+    {
+      "id": "REQ-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Maintain project planning and records",
+      "description": "Keep permanent planning IDs, explicit upstream reviews, complete file coverage and truthful durable records.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "BRN-0001",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0002",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Node: the one shape every element shares",
+      "description": "Every element is a node with: id; parent_id; kind; label; a short description; order among its siblings; owner (the owner, an agent, a provider or Synapse itself); revision; lifetime (permanent, until acknowledged, or a number of seconds); settings it overrides; permissions it tightens. Settings and permissions not set on a node come from its parents (BRN-0007, BRN-0009). Every node answers, for the agent asking: where it is (its path from the screen down and its place on screen), what it contains, what it can do, what it accepts as input, what it gives as output, and why it is hidden if it is. Parity with Synapse_Overlay: containers and items carried an owner, a version, a group, a shared flag and a lifetime (until acknowledged or seconds); parts described themselves and the scene (REQ-0044 there).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The node is the tree's element."
+        },
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Self-description is what agents ask."
+        },
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Permissions on a node cascade and only tighten."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0003",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Kind: a record that defines a type of node",
+      "description": "A kind is data, not code: its id and description; the fields its nodes have (a JSON Schema); which kinds it may sit under and which it may hold; its default settings and default right-click menu; the actions it offers; its inputs and outputs; the tools that work on it; and the code capabilities it may use, by name. Adding to the HUD is adding a kind (BRN-0010). The generated matrix of elements, inputs, outputs and tools is read from the kinds (BRN-0011). Parity: every typed thing the old overlay had (part types panel, dock, hud, toast, launcher, marks; item types heading, text, list, code, status, button, toggle, choice, text_input, number_input, mark_box, mark_arrow, mark_label, mark_spot; dock types control, programs, scripts) becomes a kind.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Kinds are data."
+        },
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "One identical schema per kind."
+        },
+        {
+          "id": "REQ-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Kinds define nodes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0004",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Dock: one kind for every dock",
+      "description": "Every dock uses the one dock kind: the control dock, the notifications (bell) dock, program docks, scripts docks and any new dock, which is a copy of the empty dock template. A dock holds buttons (and may hold docks). Its settings, all cascading: placement (monitor; an anchor such as left, top_right or centre, or a region; offsets; or pinned to another app's window found by process, title or class, shown when that app is in front or visible); orientation (row or column); how buttons show (icons, labels or both); size; frame (opacity, lock, click-through, auto-hide after seconds, minimum and maximum size); when it shows (always, on hover, on a hotkey, when something needs the owner, hidden while the pointer is over it, held hidden); kept above other parts or not; a title bar with padlock, menu and close in edit mode. It never takes focus unless the owner clicks or uses a hotkey, and stays out of screen captures. Parity: the old overlay had two different dock schemas (overlay-docks for program and scripts docks, overlay-dock-keys for the control and bell docks) plus container parts; this one kind replaces all of them, with the old frame, region, pin, layout show rules (always, hover, hotkey, hide_under_pointer) and edit-mode title bar (REQ-0047, REQ-0048, REQ-0050 there).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every dock is structurally identical."
+        },
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Covers every dock the old overlay had."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Dock is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0005",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Button: one kind for every icon and button",
+      "description": "Every icon or button uses the one button kind, whichever dock or panel it sits in: label; icon (an asset ID, falling back to its first letter, BRN-0014); tooltip; hotkey; its action (a behaviour, REQ-0007); its states, each with its own label and icon (for example off and on, a program's idle and open, a run's running, waiting, done, failed and cancelled); and a plain line saying what it does (which tool with which inputs, or which program with which arguments). Moving it moves its action, menu and permissions with it (BRN-0008). Parity: replaces the old dock slot (program by aumid or exe with arguments and folder, or a script; start in background or front; switch layout on start or front), the old dock key (button, bell or voice, with an off label and icon) and the old panel button item (run a tool with inputs bound to other controls, start a program, send an event, close).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every button is structurally identical."
+        },
+        {
+          "id": "BRN-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Moves keep the button's own settings."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Button is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0006",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Menu: one kind for every right-click menu",
+      "description": "Every dock and button has a right-click menu of the one menu kind: a title, sections, and entries. An entry is an action, a toggle, a slider (minimum, maximum, step, unit), a text field (maximum length), a picker or a choice of options; it has a label, an icon, a tip, an optional confirmation line, and either a behaviour or the setting it changes. A kind gives its nodes a default menu; a node may add entries or leave some out, and its children inherit the result. Parity: the old menus.json defined menus for the control dock, bell, docks, panels, windows, cameras, HUD and dock slots, with entries of kinds action, toggle, slider, field, picker and choice, an omit list and close warnings; all of these become nodes of this one kind.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every right-click menu is structurally identical."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Menu is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0007",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Behaviour: one kind for everything an element can do",
+      "description": "Every action is a behaviour node of one shape: the capability it uses by name and its inputs, which may be bound to the values of sibling controls. Capabilities cover at least: run a tool (a service and tool from its UTCP manual, inputs checked against the tool's schema when set and again when run); start a program or script (executable or app ID, arguments, folder, no shell, hidden console; start in the background or bring to the front; switch layout on start or front; shows open while running; a second click offers to close it by asking its windows to close, never killing it); send an event to the element's owner with the controls' values; open a menu, panel or window; change a setting; show or hide parts; speak; set lights. Each run reports started or failed and its result (running, waiting, done, failed, cancelled, exit code). Parity: covers the old button actions (command, program, event, close), dock program behaviour and states (REQ-0053 there), hotkeys and the control dock's actions.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every behaviour is structurally identical."
+        },
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Behaviours name code capabilities; data says what and when."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Behaviour is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0008",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Permission: one kind for who may do what",
+      "description": "Every permission is a node of one shape: who (the owner, an agent, a provider, a screen, or everyone), what (an action, tool or capability, on this node and below) and the answer (allow, ask the owner, or deny). Permissions cascade and a child may only tighten them (BRN-0009). Ask means the owner approves on a trusted surface: an overlay-owned window kept above other parts, answered only by his click. An approval gives a single-use grant bound to the caller, the tool and the SHA-256 of the inputs, lapsing after 5 minutes, spent once. A service's approval mode is ask by default; bypass is set only by the owner on the trusted surface and shows a standing warning while on, and closing the warning puts it back to ask. Changes to the owner's own setup always need his Approve. Parity: covers the old scopes (items, styles, approvals, programs, settings, attention, scene, lights, control, io), the per-repo io grants, grants and approval modes (REQ-0012 there) and the rule that agents can use every feature but changes to the owner's setup wait for his Approve (DEC-0012 there).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Permissions cascade and only tighten."
+        },
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every permission is structurally identical."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Permission is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0009",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Tool: tools are records, published as one UTCP manual",
+      "description": "Every tool is a record: name, short description, input schema, output schema, the kinds it works on, the permission it needs and the capability it calls. The UTCP manual is generated from these records and reached by MCP agents through the UTCP-to-MCP bridge (BRN-0012). Generic tools (describe, find, act, create, move, delete) work on every kind; a new type of tool is a new record, plus code only for a new capability (BRN-0011). Every tool answers for the agent calling it. Parity: each of the old overlay's 56 tools (containers and items, events, skins and themes, frames, layouts, approvals and grants, modes and settings, attention, scene and snapshots, docks, services, cameras, screens, monitor, lights, voice, linked hosts, input and output streams) is covered by a generic tool on a kind or by its own tool record.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Tools are described in data and uncapped."
+        },
+        {
+          "id": "BRN-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Published over UTCP with an MCP bridge."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Tools say which kinds they work on."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0010",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Provider: one record per agent host",
+      "description": "Each agent host is a provider record: its name; how an agent from it is identified (thread or pane, and repo); how the owner's answer reaches the agent (T3: t3 thread send; herdr: herdr agent prompt), or none, in which case the agent waits for the answer through a tool; and how its status is read (working, done, waiting on the owner). Providers to start with: T3 Code, herdr, Claude Code and Codex. Any agent in any repo with permission connects through the same UTCP manual (BRN-0013). Parity: the old overlay sent answers to T3 threads only (reply_to with the thread ID) and read T3's health for its monitor.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013"
+      ],
+      "links": [
+        {
+          "id": "BRN-0013",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Providers cover only what differs per host."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Provider is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0011",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Store and asset: reusable libraries used by ID",
+      "description": "A store is a kind holding entries of one type; an asset is an entry with an ID, a short description, a type and a source (file, URL or inline SVG). Elements reference entries by ID, never by path. Records are in the database; files sit in one managed asset folder named by content; small SVG icons sit inline. A theme can point at a different store; a missing entry shows the store's fallback. Stores: assets, templates, theme tokens, layouts, programs, services, voices, lighting, text and modes; secrets (sealed: used by name, never read by agents); agents and providers (tokens kept only as hashes). Live things are state, not stores (BRN-0015). Parity: the old overlay kept these in scattered files: 21 theme files, layouts/*.json, voices.json, speech_rules.json, menus.json, modes/*.json, the services setting, runtime/secrets and hashed tokens in its database.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Assets live in stores, used by ID."
+        },
+        {
+          "id": "BRN-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The list of stores."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Store and asset are kinds."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/, service.py TOOLS, approvals.py, archive/PRD/prd.json) so no capability is lost."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

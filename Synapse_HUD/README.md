@@ -1,0 +1,12 @@
+# Synapse_HUD
+
+Initialized with Fleet 1.0.0, using JSON planning and working records.
+
+On GitHub this project is the `Synapse_HUD/` folder of the private monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace); this folder keeps its own layout. Push, pull requests, merges and pulls go through `scripts/workspace_sync.py` (see the workspace-sync skill).
+
+Start with `PRD/README.md` and record the project intent before implementation.
+Run the Fleet skill with `--check` to inspect setup (`/fleet` in Claude, `$fleet` in Codex). Generated starter files are not product acceptance or sign-off.
+
+Local hooks give a brief at SessionStart (current and open branches, open pull requests and issues through `gh`, the note the last session left and the decisions and pitfalls counts), write `.fleet/last-session.md` at SessionEnd (branch, commits made and uncommitted files, from Git), rebuild the code map `.fleet/codemap.md` (every folder and file with its purpose, entry points and callers; generated, git-ignored, never edited by hand; `scripts/code_map.py` rebuilds it on demand) and run a completion check at Stop (open promises, test claims without a test run, unmentioned uncommitted changes). A prose check at Stop sends a final reply back once when it holds an unambiguous AI-writing tell (stock chatbot phrases, staged openers, not-X-but-Y contrasts), ignoring code and quotes; the unslop skill covers the rest. A deterministic hard-line hook runs before tool calls and on the final reply (secrets, hidden child processes, force-push, writes outside the repository, fail-fast tests, models in `agents.json`, timescales); if it breaks it allows the action and logs why. `.env` is copied whole from the machine's master env file; `.env.example` lists its key names without values. Never commit `.env`.
+
+`agents.json` sets which sub-agents may run here (the claude preset): each kind of work names its provider, model and effort range. The roadshow-progress mod reads and enforces it; edit it there or by hand.
