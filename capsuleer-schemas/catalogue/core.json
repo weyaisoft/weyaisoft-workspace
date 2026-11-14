@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 19,
+ "version": 20,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -1038,6 +1038,7 @@
     "content.menu.opens": "off",
     "logic.bypassed": "off",
     "group:placement": "locked",
+    "placement.order": "on",
     "lifecycle.protected": "locked",
     "behaviour.foldable": "off",
     "behaviour.pop_out": "off",

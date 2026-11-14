@@ -311,7 +311,9 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
 | [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
 | [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
+| [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts
