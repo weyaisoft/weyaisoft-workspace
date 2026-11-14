@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 87,
+  "revision": 88,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -23557,11 +23557,11 @@
     },
     {
       "id": "TST-0095",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Owner's check of goal 2: managing users from the admin page",
       "description": "The owner's check of REQ-0104, run once IMP-0061, IMP-0062 and IMP-0065 are merged (the search by login is IMP-0065's, BRN-0080 ruling 4), on the example app with the owner's GitHub OAuth app of REQ-0050, which phase 1's first real sign-in already needed.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -23653,7 +23653,13 @@
           "review_note": "Read IMP-0065 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/admin.spec.ts",
+          "check": "the owner's own run by hand with two real GitHub accounts on 14 Nov 2026 (the suite's cases prove the same path with the fake)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -23662,6 +23668,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: step 4 searches by login, which IMP-0065 builds after the split of IMP-0061 (BRN-0080 ruling 4), so the check also waits for IMP-0065."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner ran this check by hand on 14 Nov 2026, with the lead giving one step at a time. Setup: master 8f55249, the example started on the Ubuntu server (pinned local Convex backend, everything on that machine's loopback address, reached from his PC at http://localhost:3000 through a hidden ssh tunnel), with his own GitHub OAuth app (Evo Auth local, callback http://localhost:3000/auth/github/callback) and, for the second person, a second GitHub account of his in a private window of another browser. Every step behaved as written: he signed in with GitHub and saw his user id; with his id in admins.userIds the admin page listed the users with him marked admin; the exact login found the second user; revoking the second user's session signed that browser out on its next reload; the ban asked him to confirm his identity, marked the user banned with no live sessions, and the second browser's sign-in was refused with the general message (Sign-in did not finish. Try again.); unban let them in again; the site-wide events listed the revoke, the ban and the unban, each naming him; his own row had no ban or delete control. He did not look at the not-available message of step 2 (the lead listed him as admin before he opened the page; TST-0093's browser cases cover it). Found during his session, not yet fixed: (1) bug: the example as shipped does not deploy with GitHub alone, because shared/providers.ts reads EVO_AUTH_GOOGLE_CLIENT_ID and Convex refuses a push whose auth config names a variable that is not set (the session ran with the variable set once Google was configured, and before that on a copy listing github() alone); (2) bug: after an organisation is deleted the header's switcher still lists it until a reload, and choosing it says the switch failed (the rename case was already logged on IMP-0092); (3) bug: on the admin page's site-wide events the By column runs off the right edge and cuts the Admin badge at 1900 px wide; (4) look: on the example's sign-in page the oauth_failed message sits above the card as loose text, unlike the passkey failure, which is in the card's error box; (5) the owner asks for the real GitHub and Google logos on the built-in providers' buttons and rows in place of the letter tile; (6) the owner expected the admin search to filter as he types, not an exact match on Enter; (7) look: while no organisation is active the header shows his picture twice, in the switcher (Personal) and in the user button; (8) GitHub hands over whichever account the browser is logged in to without asking, which signed him in as the wrong account twice; an option to ask which account on sign-in would avoid it; (9) look: the admin page shows a Google login, which is an email address, with an @ in front."
         }
       ],
       "steps": [
@@ -25824,11 +25834,11 @@
     },
     {
       "id": "TST-0106",
-      "revision": 3,
+      "revision": 4,
       "kind": "user_check",
       "title": "Owner's check of the hub goal: sign in through one shared server, with a fallback",
       "description": "The owner's check of REQ-0114 (review 12 section 8). The three-browser suite is the proof of the path (TST-0104 and TST-0105, run with IMP-0069): it runs the hub with the fake GitHub, which is test support and cannot be started outside the suite, and clicking through the fake would show nothing the suite does not already prove (section 10 point 11). So the owner's check by hand waits until the hub has a real GitHub sign-in app, which only the owner can create on his GitHub account (REQ-0050 item 1; the hub's providers are his call, BRN-0084); no demo stack is added. The question to him then is one plain sentence: \"Shall we create a GitHub sign-in app for the shared server so you can try it yourself?\" Where the real hub is hosted is asked when it is ready to deploy (BRN-0084).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25917,7 +25927,13 @@
           "review_note": "Read TST-0104 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub.spec.ts",
+          "check": "the owner's own run by hand of steps 1 to 3 with a real GitHub account on 14 Nov 2026; step 4 by the suite's hub-fallback cases",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -25930,6 +25946,10 @@
         {
           "revision": 3,
           "summary": "Records pass 18: review 12 section 10 point 11: the three-browser suite is the proof, and the check by hand waits for a real GitHub sign-in app for the hub, with the one plain question to ask the owner then; the steps use that app, give the second app its own cookie prefix, and word a stopped hub as point 10 does. No demo stack."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner ran steps 1 to 3 by hand on 14 Nov 2026, on the same setup as TST-0095 (master 8f55249, on the Ubuntu server, his real GitHub OAuth app). The example at http://localhost:3000 was put in hub mode (appId evo-hub, http://localhost in hub.allowedClients); the lead read its /auth/.well-known/openid-configuration and saw the issuer and the authorize and token endpoints. Two copies of the example whose only provider is evoHub({ url }), with no provider variable, ran on localhost:3001 and localhost:3002, each with its own cookies.prefix and its own local backend. He clicked Sign in with Evo on the first, signed in with GitHub at the hub and landed back signed in; on the second he was signed in with no page in between, and the hub recorded no new sign-in for it (its events show the hub's last sign-in before the first app's, none for the second). Step 4, the fallback with the hub stopped, was not run by hand: an app with its own github() needs another callback registered on his GitHub app, and TST-0105's browser cases (tests/acceptance/app/hub-fallback.spec.ts) prove it with the fake."
         }
       ],
       "steps": [
@@ -32809,11 +32829,11 @@
     },
     {
       "id": "TST-0135",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check: sign in with Google",
       "description": "The owner's own check of REQ-0127 (review 14 section 5 step 2, BRN-0099 ruling 3), like TST-0106; it blocks nothing. It needs a Google OAuth client in his own Google Cloud console for the example's address; TST-0123 proves the same path against the fake OIDC provider.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32904,11 +32924,21 @@
           "review_note": "Read IMP-0082 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/providers/google.ts",
+          "check": "the owner's own run by hand with his real Google account on 14 Nov 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner ran this check by hand on 14 Nov 2026, on the same setup as TST-0095, with a Google OAuth client he made in his own Google Cloud console (Web application, redirect http://localhost:3000/auth/google/callback, External audience in testing with his account as the test user). He signed in with Google and saw his Google name and picture on the profile, with Google under linked accounts and his email as the login; he then connected his GitHub account to the same user. For step 3 he deleted an organisation: the app asked him to confirm his identity, he chose Google, Google asked which account, and the delete went ahead. (His first try went through with no question because a passkey confirmation was under ten minutes old, which is reverification.maxAgeSeconds working as designed; the lead set it to 60 seconds on the test setup for the retry.)"
         }
       ],
       "steps": [
@@ -32919,11 +32949,11 @@
     },
     {
       "id": "TST-0136",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check: a passkey with Windows Hello",
       "description": "The owner's own check of REQ-0128 to REQ-0131 on a real platform authenticator (review 14 section 5 step 7, BRN-0099 ruling 3); it blocks nothing. It needs his PC with Windows Hello; TST-0128 proves the same path with a virtual authenticator.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -33032,11 +33062,21 @@
           "review_note": "Read IMP-0087 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkeys.spec.ts",
+          "check": "the owner's own run by hand with Windows Hello in Firefox on 14 Nov 2026 (the suite's cases prove the same path with a virtual authenticator)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner ran this check by hand on 14 Nov 2026, on the same setup as TST-0095, in Firefox on his Windows PC with Windows Hello. He added a passkey from his profile (shown as Passkey on Windows, This device only), signed out and signed in with only the passkey, confirmed deleting an organisation with the passkey, then removed the passkey, signed out, and saw a sign-in with it refused (Couldn't sign you in with a passkey. Try again, or use another way to sign in.)."
         }
       ],
       "steps": [
