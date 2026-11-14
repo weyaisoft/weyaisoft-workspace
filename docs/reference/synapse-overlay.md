@@ -46,7 +46,7 @@ implementation items, 12 decisions).
   127.0.0.1:8840 serves a UTCP manual at `GET /utcp` and tools at `POST /tools/<name>`. Each agent has its own bearer
   token, stored as a SHA-256 hash, and each tool needs a scope. Live state is kept in SQLite (`runtime/overlay.db`).
   `scripts/overlay_service.py start|stop|status` controls it.
-- **Agent tools**: 56 tools (manual 1.11.0). Agents reach them through the `synapse-overlay` MCP bridge, which is set
+- **Agent tools**: 66 tools (manual 1.13.0; the old README's "56, manual 1.11.0" was out of date). Agents reach them through the `synapse-overlay` MCP bridge, which is set
   up for every Claude and Codex session on the PC. Groups:
   - containers and items, which are agents' own panels with buttons, toggles and inputs, plus events
   - attention items (`attention_post`: notify, ask or review, with urgency fyi, needs_you or urgent; `reply_to` sends
