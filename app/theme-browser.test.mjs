@@ -11,6 +11,7 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const ROOT = 'cas.app', SETTING = 'appearance.theme', PERSON = 'ann', HOME = 'cas.pages.home', SETTINGS = 'cas.pages.settings'
 const BAR = 'cas.bar.bottom', NOTE = 'cas.floating'
@@ -18,7 +19,9 @@ const outDir = tempFolder('theme')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 let cas, browser, server, origin
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'theme-test-transport', enforce: 'pre', transform(code, id) {
       if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)}; window.__themeLive = live;\n`

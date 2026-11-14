@@ -25,13 +25,16 @@ import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { fakeStore, PROFILE, STORE } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const NOTE = 'cas.floating', MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree', SHOWN = 'placement.shown'
 const outDir = tempFolder('hide-restore')
 let cas, server, browser, origin
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -105,7 +108,13 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
     await expect.poll(shown).toEqual([MAP])
     const row = page.locator(`[data-map-row="${NOTE}"]`)
     expect(await row.locator('.app-map-hidden').innerText()).toBe(word('cas.map.hidden'))
-    expect(await page.locator('.app-map-hidden').count()).toBe(1)
+    // Issue #659: the image hides some capsules of its own (the tabs of Expenses' page, now its own app); every other
+    // hidden row is one of those.
+    const hiddenRows = await page.locator('[data-map-row]:has(> .app-map-hidden), [data-map-row]:has(.app-map-hidden)').evaluateAll(rows =>
+      [...new Set(rows.map(row => row.getAttribute('data-map-row')))])
+    const hiddenBefore = Object.keys(cas.capsules).filter(id => cas.capsules[id].settings['placement.shown']?.layers?.own?.value === false)
+    expect(hiddenRows).toContain(NOTE)
+    expect(hiddenRows.filter(id => id !== NOTE).every(id => hiddenBefore.includes(id)), hiddenRows.join(', ')).toBe(true)
     const restore = row.getByRole('button', { name: word('action.restore.label') })
     expect(await restore.getAttribute('aria-disabled')).toBeNull()
     expect((await restore.boundingBox()).height).toBeGreaterThanOrEqual(24)

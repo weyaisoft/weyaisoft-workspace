@@ -14,6 +14,7 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('capsule-machines')
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', TEXT = 'cas.pages.home.text'
@@ -25,7 +26,9 @@ const LONG_PRESS_MS = 900
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -189,6 +192,8 @@ for (const width of [1440, 375]) test(`a capsule whose machine run fails says wh
     const bottom = capsule(BOTTOM), alert = bottom.locator('[role="alert"]')
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
     expect(await alert.count()).toBe(0)
+    // Issue #659: Home's app tiles make the page taller than the window, and the bar sits at its end.
+    await bottom.scrollIntoViewIfNeeded()
     const box = await bottom.boundingBox()
     await hold(page, box.x + CORNER.position.x, box.y + CORNER.position.y)
     await choose(page, 'Pop out')
@@ -293,6 +298,8 @@ test('a failed show machine leaves pop-out working on that same bar, through its
   try {
     const bottom = capsule(BOTTOM)
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
+    // Issue #659: Home's app tiles make the page taller than the window, and the bar sits at its end.
+    await bottom.scrollIntoViewIfNeeded()
     const box = await bottom.boundingBox()
     // Ticket 2529: the long press opens the bar's menu, whose Pop out and Dock drive the pop-out machine.
     await hold(page, box.x + CORNER.position.x, box.y + CORNER.position.y)

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import { object, setting, type AppImage, type Capsule, type Fields } from './image'
 import { loadStore, storeAddress, withStoredValues } from './store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import demo from '../demo-image.json'
 import { DB, PROFILE, STORE, fakeStore, row, storeQuery, stored, type ValueDocument } from './fixtures/store'
 
@@ -55,7 +55,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window
 
 const section = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
 const alerts = (element: HTMLElement | null) => [...element?.querySelectorAll('[role="alert"]') ?? []].map(alert => alert.textContent ?? '')
-const BOTTOM = 'cas.bar.bottom', NAV = 'cas.navigation'
+const BOTTOM = 'cas.bar.bottom', NAV = 'cas.sidebar'
 
 // The app against the fake store, with the runtime module's fetch answered so the fake runtime above loads.
 function startWithRuntime(values: ValueDocument[]) {
@@ -370,5 +370,5 @@ test('well-formed locale values and overrides with and without enabled load', as
   const loaded = await loadStore(address(), replyWith(...docs).fetch)
   expect(loaded.values).toEqual(docs)
   // An override applies only when it says it is enabled.
-  expect(setting(withStoredValues(loaded.image, loaded.values, PROFILE).image.capsules[NAV], 'layout.thickness')).toBe(224)
+  expect(setting(withStoredValues(loaded.image, loaded.values, PROFILE).image.capsules[NAV], 'layout.thickness')).toBe(248)
 })

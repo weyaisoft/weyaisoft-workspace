@@ -13,7 +13,7 @@ import { schemaDigests } from './schema-digest'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
 import { fakeStore, storeQuery, type FakeStore } from './fixtures/store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {

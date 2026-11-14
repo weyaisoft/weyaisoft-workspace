@@ -46,7 +46,8 @@ async function open(width) {
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await page.goto(`${origin}/`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-  await page.locator('[data-capsule-id="cas.header.map"]').click()
+  // Issue #659: the bundled image draws CAS's page tabs in the shell's side bar (the header is hidden).
+  await page.locator('[data-capsule-id="cas.navigation.map"]').click()
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(e => e.dataset.capsuleId))).toEqual([MAP])
   return { page, errors }
 }

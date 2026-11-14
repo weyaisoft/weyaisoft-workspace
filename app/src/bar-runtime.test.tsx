@@ -6,7 +6,7 @@
 // A refresh whose runtime fails to load keeps the machines on screen, with its error beside them.
 import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { givenImage, readImage, type AppImage } from './image'

@@ -23,7 +23,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', FIELD = 'spec.keyed', PAGE = 'cas.pages.settings', SETTING = 'layout.thickness'
+const NAV = 'cas.sidebar', FIELD = 'spec.keyed', PAGE = 'cas.pages.settings', SETTING = 'layout.thickness'
 const source = english.entries as Record<string, string>
 const emitted = cas.text['en-GB'] as Record<string, { text: string }>
 const helpKeys = (table: Record<string, unknown>) => Object.keys(table).filter(key => key.startsWith('cas.help.'))

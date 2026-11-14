@@ -18,6 +18,7 @@ import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const heights = { 1440: 900, 375: 812 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as float-move-browser does.
@@ -26,7 +27,9 @@ const outDir = tempFolder('keyboard-reach')
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })

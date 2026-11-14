@@ -14,7 +14,7 @@ import { renderers, type RendererView } from './renderers'
 import { floatingPriorities, stackingPriority } from './stacking'
 import { capsuleOpacity } from './theme'
 import demo from '../demo-image.json'
-import cas from '../cas-image.json'
+import casImage from '../cas-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
 import defaultsCase from '../../capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json'
 import { machineStub } from './fixtures/machines'
@@ -34,6 +34,14 @@ function image(...entries: Capsule[]): AppImage {
     capsules: Object.fromEntries([root, ...entries].map(c => [c.declaration.id, c])),
     text: { 'en-GB': Object.fromEntries([root, ...entries].map(c => [c.text.title_key, { text: c.declaration.id === 'app' ? 'My app' : `Title ${c.declaration.id}` }])) } }
 }
+// Issue #659 hid the header, the bottom and right bars, the floating note and Home's text from CAS; these tests use them
+// as fixtures for where errors and capsules land, so their copy of the image draws them again.
+const cas = (() => {
+  const image = structuredClone(casImage) as unknown as { capsules: Record<string, { settings: Record<string, { layers: { own: { value: unknown } } }> }> }
+  for (const id of ['cas.header', 'cas.bar.bottom', 'cas.bar.right', 'cas.floating', 'cas.pages.home.text'])
+    image.capsules[id].settings['placement.shown'].layers.own.value = true
+  return image as unknown as typeof casImage
+})()
 function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { policy: 'on', layers: { own: { value } } }; return c }
 function element(container: HTMLElement, id: string): HTMLElement { return container.querySelector(`[data-capsule-id="${id}"]`)! }
 function quietErrors() { return vi.spyOn(console, 'error').mockImplementation(() => {}) }
@@ -308,7 +316,8 @@ test('a left-out entry whose home is on another page or a hidden bar still shows
   const bar = structuredClone(cas) as unknown as { capsules: Record<string, { declaration: unknown }> }
   bar.capsules[COMMAND].declaration = null
   const view = render(<ImageView image={await readImage(bar)} />)
-  expect(within(element(view.container, 'cas.bar.bottom')).getByRole('alert').textContent).toBe(`Invalid compiled capsule entry: ${COMMAND}.`)
+  // Issue #659: the command line is homed in the shell's side bar.
+  expect(within(element(view.container, 'cas.sidebar')).getByRole('alert').textContent).toBe(`Invalid compiled capsule entry: ${COMMAND}.`)
   expect(view.container.querySelectorAll('[role="alert"]')).toHaveLength(1)
 })
 
@@ -386,7 +395,7 @@ test.each([
 // everything on it draw.
 test('an app homed in its own page still draws, with its loop shown once', async () => {
   const given = structuredClone(cas) as unknown as { capsules: Record<string, { home?: Record<string, unknown> }> }
-  given.capsules['cas.app'].home = { capsule: 'cas.pages.home', host: 'main', revision: 1 }
+  given.capsules['cas.app'].home = { capsule: 'cas.pages.home', host: 'main', revision: given.capsules['cas.pages.home'].declaration.revision }
   const { container } = render(<ImageView image={await readImage(given)} />)
   expect(element(container, 'climate.app')).toBeNull()
   expect(placed(container)).toEqual([['cas.app', 'Placement contains a cycle: cas.app, cas.pages.home.']])
@@ -398,11 +407,11 @@ test('an app homed in its own page still draws, with its loop shown once', async
 // loops too places it nowhere, its loop shown once on the root.
 test.each([
   ['naming itself', (capsules: Record<string, Record<string, any>>) => {
-    capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/body' } } } },
+    capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/members' } } } },
   [['cas.navigation', 'Placement target loops back to it (cas.navigation), so it is drawn at home.']]],
   ['into a frame homed in it', (capsules: Record<string, Record<string, any>>) => {
     capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.pages.showcase.full/children' } } }
-    capsules['cas.pages.showcase.full'].home = { capsule: 'cas.navigation', host: 'body', revision: 1 } },
+    capsules['cas.pages.showcase.full'].home = { capsule: 'cas.navigation', host: 'members', revision: capsules['cas.navigation'].declaration.revision } },
   [['cas.navigation', 'Placement target loops back to it (cas.navigation, cas.pages.showcase.full), so it is drawn at home.']]],
 ])('a placement.target %s draws the capsule at home', async (_, edit, alerts) => {
   const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
@@ -410,14 +419,16 @@ test.each([
   const { container } = render(<ImageView image={await readImage(given)} />)
   expect(placed(container)).toEqual(alerts)
   const navigation = element(container, 'cas.navigation')
-  for (const id of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.map', 'cas.navigation.help',
+  // Issue #659: navigation is a group (its host is members) holding the Pages and Workspace groups; Settings and Help
+  // sit in the side bar's foot.
+  for (const id of ['cas.navigation.home', 'cas.navigation.wholesale', 'cas.navigation.map',
     'cas.navigation.history', 'cas.navigation.gallery']) expect(navigation.querySelector(`[data-capsule-id="${id}"]`), id).not.toBeNull()
 })
 
 test('a looping placement.target whose home loops too places the capsule nowhere', async () => {
   const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
-  given.capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/body' } } }
-  given.capsules['cas.navigation'].home = { capsule: 'cas.navigation', host: 'body', revision: 1 }
+  given.capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/members' } } }
+  given.capsules['cas.navigation'].home = { capsule: 'cas.navigation', host: 'members', revision: given.capsules['cas.navigation'].declaration.revision }
   const { container } = render(<ImageView image={await readImage(given)} />)
   expect(element(container, 'cas.navigation')).toBeNull()
   expect(placed(container)).toEqual([['cas.app', 'cas.navigation: Placement contains a cycle: cas.navigation.']])
@@ -446,10 +457,12 @@ test('a failed container child that throws outside its own boundary leaves its s
     errorFor: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {}, ...machineStub(),
     popOut: id => { if (id === 'cas.navigation.map') throw Error('The pop-out state cannot be read.'); return undefined } }
   const { container } = render(<ImageView image={await readImage(given)} barRuntime={machines} />)
+  // Issue #659: Map sits in the Workspace group inside navigation, which also reports the failure on itself unnamed.
   expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.'],
-    ['cas.navigation', 'cas.navigation.map: The pop-out state cannot be read.']])
+    ['cas.navigation.workspace', 'The pop-out state cannot be read.'],
+    ['cas.navigation.workspace', 'cas.navigation.map: The pop-out state cannot be read.']])
   expect(element(container, 'cas.navigation.map')).toBeNull()
-  for (const child of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.help'])
+  for (const child of ['cas.navigation.home', 'cas.navigation.history', 'cas.navigation.gallery'])
     expect(element(container, child), child).not.toBeNull()
 })
 
@@ -529,7 +542,7 @@ test('a failed container still draws its children below its alert', async () => 
   const { container } = render(<ImageView image={await readImage(given)} />)
   expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.']])
   const navigation = element(container, 'cas.navigation')
-  for (const child of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.map'])
+  for (const child of ['cas.navigation.home', 'cas.navigation.wholesale', 'cas.navigation.map'])
     expect(navigation.querySelector(`[data-capsule-id="${child}"]`), child).not.toBeNull()
   const alert = within(navigation).getByRole('alert'), home = element(container, 'cas.navigation.home')
   expect(alert.compareDocumentPosition(home) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

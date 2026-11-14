@@ -20,7 +20,7 @@ import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -30,7 +30,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness', FIELD = 'spec.thickness', OTHER = 'person.two'
+const NAV = 'cas.sidebar', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness', FIELD = 'spec.thickness', OTHER = 'person.two'
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 30)))
 type Variant = 'plain' | 'personal_only' | 'locked'
 // CAS with one extra field on Settings bound to cas.navigation's thickness. 'personal_only' closes the shared layer as the

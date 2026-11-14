@@ -13,6 +13,7 @@ import { build, preview } from 'vite'
 import { fakeStore, stored } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const PANEL = 'statusline.panel.main', TWIN = 'statusline.no_status', MESSAGE = 'statusline.panel.main.message'
 const outDir = tempFolder('status-line')
@@ -51,7 +52,9 @@ async function fixture({ value = 'Ready', show, form, width } = {}) {
 }
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
     build: { outDir, emptyOutDir: true }, plugins: [{ name: 'status-line-test-transport', enforce: 'pre',
       transform(code, id) {

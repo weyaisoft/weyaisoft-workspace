@@ -15,7 +15,7 @@ import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, PROFILE, storeQuery, type ValueDocument, callOf } from './fixtures/store'
 import type { FoldStore } from './fold'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -25,13 +25,17 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const ROOT = 'cas.app', FLOAT = 'cas.floating', DOCK = 'lock.middle', BAR = 'cas.navigation', LOCK = 'layout.locked'
+// Issue #659: the shell's Edit layout switch locks every app it frames, the floating note is hidden from Home and the side
+// bar is CAS's bar, so the fixture unlocks the shell with the app, shows the note and moves the side bar.
+const ROOT = 'cas.app', SHELL = 'cas.shell', FLOAT = 'cas.floating', DOCK = 'lock.middle', BAR = 'cas.sidebar', LOCK = 'layout.locked'
 const selectors = { docked: `[data-capsule-id="${DOCK}"] .move-grip`,
   float: `[data-capsule-id="${FLOAT}"] .move-grip`, resize: `[data-capsule-id="${FLOAT}"] .resize-grip`,
   bar: `[data-capsule-id="${BAR}"] .bar-grip` }
 function fixture(locked = false): AppImage {
   const image = structuredClone(cas) as unknown as AppImage
   setFixed(image.capsules[ROOT], LOCK, locked)
+  setFixed(image.capsules[SHELL], LOCK, locked)
+  setFixed(image.capsules[FLOAT], 'placement.shown', true)
   for (const [key, value] of Object.entries({ 'placement.moves': 'anywhere', 'layout.resize_x': true,
     'layout.resizable': true, 'layout.width': 300, 'layout.height': 200,
     'placement.float_x': 20, 'placement.float_y': 20 })) setFixed(image.capsules[FLOAT], key, value)
@@ -40,15 +44,16 @@ function fixture(locked = false): AppImage {
   for (const [order, id] of ['lock.first', DOCK, 'lock.last', 'lock.partner'].entries()) {
     const c = structuredClone(image.capsules['cas.pages.home.text'])
     c.declaration.id = id
-    c.home = { capsule: id === 'lock.partner' ? 'lock.host' : 'cas.pages.home', host: id === 'lock.partner' ? 'children' : 'main', revision: 1 }
+    c.home = id === 'lock.partner' ? { capsule: 'lock.host', host: 'children', revision: image.capsules.header.declaration.revision }
+      : { capsule: 'cas.pages.home', host: 'main', revision: image.capsules['cas.pages.home'].declaration.revision }
     c.text = { ...c.text, title_key: `${id}.title` }
     for (const [key, value] of Object.entries({ 'placement.target': 'home', 'placement.moves': 'anywhere',
-      'placement.order': order, 'interaction.menu': 'menus.default' })) setFixed(c, key, value)
+      'placement.order': order, 'interaction.menu': 'menus.default', 'placement.shown': true })) setFixed(c, key, value)
     image.capsules[id] = c
     image.text['en-GB'][`${id}.title`] = { text: id }
   }
   const host = structuredClone(image.capsules.header)
-  host.declaration.id = 'lock.host'; host.home = { capsule: 'cas.pages.home', host: 'main', revision: 1 }
+  host.declaration.id = 'lock.host'; host.home = { capsule: 'cas.pages.home', host: 'main', revision: image.capsules['cas.pages.home'].declaration.revision }
   image.capsules['lock.host'] = host
   return image
 }

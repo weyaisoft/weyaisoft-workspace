@@ -9,11 +9,14 @@ import { build, preview } from 'vite'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
 import { setting } from './src/image'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const BAR = 'casmachines.bar', outDir = tempFolder('runtime-edges')
 let server, browser, origin, cas, bytes
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   bytes = await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },

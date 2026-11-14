@@ -9,7 +9,9 @@ import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
-const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
+import unlocked from './src/fixtures/cas-unlocked'
+// Issue #659: CAS's navigation bar is the shell's side bar (cas.navigation is now a group, which can't be put on top).
+const PAGE = 'cas.pages.home', PANEL = 'cas.sidebar', BAR = 'cas.bar.bottom'
 let browser, server, origin, cas, stackingModule
 // Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
 // committed test-fonts/DejaVuSans.ttf bytes into the page's own font set, not from the host's fonts: the Ubuntu
@@ -20,7 +22,12 @@ const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
 let fontData
 const outDir = tempFolder('stacking')
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json','utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
+  // The unlocked copy shows the shell's "Editing the layout" bar at the foot of the screen, over the bottom bar these
+  // tests overlap; it isn't what they test, so it is hidden here.
+  setFixed(cas.capsules['cas.shell.editing'], 'placement.shown', false)
   fontData = (await readFile(join(fontsDir,'DejaVuSans.ttf'))).toString('base64')
   const result = await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true,
     rollupOptions:{input:{main:'index.html',stacking:'src/stacking.tsx'},preserveEntrySignatures:'strict'} } })

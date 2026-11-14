@@ -10,7 +10,7 @@ import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf, refusalReply } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -20,7 +20,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', FIELD = 'spec.edit', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
+const NAV = 'cas.sidebar', FIELD = 'spec.edit', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 30)))
 function imageFor(id = THICKNESS, target = NAV) {
   const image = structuredClone(cas) as unknown as AppImage
@@ -29,6 +29,10 @@ function imageFor(id = THICKNESS, target = NAV) {
     type: { id: 'setting_field', version: 1 } }, renderer: 'setting_field', settings: {},
     home: { capsule: PAGE, revision: 1, host: 'main' }, family: { binding: { kind: 'setting', key: `${target}/${id}` } } }
   setFixed(image.capsules[FIELD], 'placement.display', 'full')
+  // Issue #659 hid the floating note from Home; the opacity test draws it again.
+  setFixed(image.capsules['cas.floating'], 'placement.shown', true)
+  // The shell's layout is locked by default (issue #659); these tests move capsules, so it is unlocked.
+  setFixed(image.capsules['cas.shell'], 'layout.locked', false)
   return image
 }
 
@@ -126,7 +130,7 @@ test.each(['7', '1201', '8.5', ''])('D1 invalid integer %j is refused on the fie
   await waitFor(() => expect(view.field().querySelector('[data-part="refusal"]')).toHaveTextContent(/\S/))
   expect(view.fake.changeSets()).toEqual([])
   expect(view.source.values).toEqual([])
-  expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '224px' })
+  expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '248px' })
 })
 
 test('D1 text uses its byte bound, not character count; refusal leaves the old value', async () => {
@@ -490,7 +494,7 @@ describe('2224 cog opens compiled setting fields', () => {
     expect(view.container.querySelector(`[data-capsule-id="${FIELD}"]`)).toBeNull()
     const dialog = panel(view.container, NAV, route)
     expect(inPanel(dialog)).toHaveAttribute('data-renderer', 'setting_field')
-    expect(editor(dialog)).toHaveValue(224)
+    expect(editor(dialog)).toHaveValue(248)
     expect(dialog).toHaveAccessibleName(new RegExp(image.text['en-GB'][image.capsules[NAV].text.title_key].text))
   })
   test.each(['none', 'hidden', 'ancestor hidden', 'other capsule', 'no binding', 'wrong kind', 'malformed', 'unknown setting',
@@ -558,7 +562,7 @@ describe('2224 cog opens compiled setting fields', () => {
       setFixed(field, 'placement.target', 'spec.first/children')
     }
     const view = drawCog(image)
-    if (how === 'missing target') expect(editor(panel(view.container))).toHaveValue(224)
+    if (how === 'missing target') expect(editor(panel(view.container))).toHaveValue(248)
     else expect(settings(view.container)).toHaveAttribute('aria-disabled', 'true')
   })
   test.each(['control', 'inline'] as const)('Edge: the compiled %s form and explicit padding reach the dialog', form => {
@@ -568,7 +572,10 @@ describe('2224 cog opens compiled setting fields', () => {
     const field = inPanel(panel(drawCog(image).container))
     expect(field).toHaveAttribute('data-form', form)
     expect(field).toHaveStyle({ padding: '17px' })
-    expect(within(field).getByRole('spinbutton', { name: 'Thickness' })).toHaveValue(224)
+    // Issue #659: the control form is the capsule's title and its editor (Edit layout), so the editor is named by the
+    // capsule's title there and by the setting's label inline.
+    const name = form === 'control' ? field.querySelector('[data-part="label"]')!.textContent! : 'Thickness'
+    expect(within(field).getByRole('spinbutton', { name })).toHaveValue(248)
   })
   test('Edge: removing the last field closes the modal and returns focus to its owner', async () => {
     const image = cogImage(), view = drawCog(image)
@@ -583,7 +590,7 @@ describe('2224 cog opens compiled setting fields', () => {
     const pageMessage = view.field().querySelector('[data-part="refusal"]')?.textContent
     expect(pageMessage).toMatch(/ignored/)
     const dialog = panel(view.container)
-    expect(editor(dialog)).toHaveValue(224)
+    expect(editor(dialog)).toHaveValue(248)
     expect(inPanel(dialog).querySelector('[data-part="refusal"]')?.textContent).toBe(pageMessage)
   })
   test('D1 the title uses the resolved personal name instead of the capsule title', async () => {
@@ -724,7 +731,7 @@ test('Placed: a setting field moved into another capsule draws there and still s
   expect(move.getAttribute('aria-disabled')).not.toBe('true')
   fireEvent.click(move)
   const places = screen.getAllByRole('menu').at(-1)!
-  fireEvent.click(within(places).getAllByRole('menuitem').find(item => item.textContent === 'Navigation: Body')!)
+  fireEvent.click(within(places).getAllByRole('menuitem').find(item => item.textContent === 'Side bar: Body')!)
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
   personalSet(view.fake.changeSets()[0], FIELD, 'placement.target', `${NAV}/body`, null)
   await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))

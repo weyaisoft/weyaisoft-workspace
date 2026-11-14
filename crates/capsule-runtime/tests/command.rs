@@ -49,8 +49,9 @@ fn the_tickets_examples_are_the_table() {
             step("cas.header.home", "set", "text.name", Some(json!("Start"))),
             step("cas.floating", "set", "appearance.opacity", Some(json!(80))),
         ])),
+        // Issue #659 titled the Home page "Your apps"; the third capsule titled Home is the pair example's.
         ("\"Home\" set setting text.name value \"Start\"",
-            refused(0, "3 capsules are titled \"Home\": name one by its id.", &["cas.header.home", "cas.navigation.home", "cas.pages.home"])),
+            refused(0, "3 capsules are titled \"Home\": name one by its id.", &["cas.header.home", "cas.navigation.home", "pair.jot.home"])),
         ("cas.floating set setting placement.order value 2 : reset setting placement.order", Ok(vec![
             step("cas.floating", "set", "placement.order", Some(json!(2))),
             step("cas.floating", "reset", "placement.order", None),

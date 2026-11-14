@@ -54,7 +54,8 @@ for (const width of [1440, 375, 320]) {
     try {
       await page.goto(`${origin}/`)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      // Issue #659: the bundled image draws CAS's page tabs in the shell's side bar (the header is hidden).
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       const capsule = page.locator(`[data-capsule-id="${TYPES}"]`)
       await expect.poll(() => capsule.count()).toBe(1)
       const top = async id => (await page.locator(`[data-capsule-id="${id}"]`).boundingBox()).y
@@ -101,7 +102,7 @@ for (const width of [1440, 375, 320]) {
     try {
       await page.goto(`${origin}/`)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       const capsule = page.locator(`[data-capsule-id="${DRIVES}"]`)
       await expect.poll(() => capsule.count()).toBe(1)
       const top = async id => (await page.locator(`[data-capsule-id="${id}"]`).boundingBox()).y

@@ -9,7 +9,7 @@ import { frameImage } from './fixtures/frame'
 import { setFixed } from './fixtures/compiled'
 import { PROFILE, stored } from './fixtures/store'
 import { withStoredValues } from './store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 const PAGE = 'cas.pages.home', PANEL = 'cas.bar.left', TEXT = 'cas.bar.left.text', BAR = 'cas.bar.bottom'
 const FRAMELESS = 'appearance.frameless', TITLE = 'appearance.show_title', LAYER = 'layout.layer', TOP = 'layout.on_top'

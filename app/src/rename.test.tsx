@@ -15,7 +15,7 @@ import { live } from './fixtures/live-connection'
 import { stored, storeQuery, type FakeStore, PROFILE, callOf } from './fixtures/store'
 import { swapFixture } from './fixtures/swap'
 import { NAME, TAB, RENAME_WORDS, nameLayer, renameFixture, renameTransport } from './fixtures/rename'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import demo from '../demo-image.json'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))

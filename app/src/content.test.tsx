@@ -90,6 +90,6 @@ test('a duration fills a placeholder as a timer face, rounded up to the second',
     cleanup()
     return said
   }
-  expect([face(60_000), face(42_001), face(1), face(0), face(3_723_000)]).toEqual(['1:00 left in the steep',
-    '0:43 left in the steep', '0:01 left in the steep', '0:00 left in the steep', '1:02:03 left in the steep'])
+  // Issue #659: the countdown is the time alone; "left in the steep" is a capsule of its own beside it.
+  expect([face(60_000), face(42_001), face(1), face(0), face(3_723_000)]).toEqual(['1:00', '0:43', '0:01', '0:00', '1:02:03'])
 })

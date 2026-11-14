@@ -106,13 +106,13 @@ test('the low-contrast theme is refused with its failing pair shown, and no chan
   expect(view.fake.world.revision, 'nothing was saved').toBe(revision)
   expect(view.announced()).toContain('theme low-contrast frame pair text_2 on surface_2')
   expect(view.spoken('added')).toBe('')
-  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light']])
+  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['lined', 'Ledger'], ['market', 'Market'], ['steeped', 'Steeped']])
 })
 
 test('the passing theme is checked, saved with its name, offered by the Theme field, and picking it restyles the shell', async () => {
   const view = await open()
   await view.pick('mint.json', JSON.stringify(mint))
-  await waitFor(() => expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']]))
+  await waitFor(() => expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['lined', 'Ledger'], ['market', 'Market'], ['mint', 'Mint'], ['steeped', 'Steeped']]))
   expect(view.refusal()).toBe('')
   // A screen reader hears that it was added: the app's polite live region says so, and no refusal is spoken.
   expect(view.region('added')).toHaveAttribute('aria-live', 'polite')
@@ -159,7 +159,7 @@ test('a file naming a shipped theme (dark at a newer version) is refused at once
   await waitFor(() => expect(view.refusal()).toBe('Not tried: theme dark is already in this workspace.'))
   expect(view.announced()).toBe('Not tried: theme dark is already in this workspace.')
   expect(view.fake.changeSets()).toEqual([])
-  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light']])
+  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['lined', 'Ledger'], ['market', 'Market'], ['steeped', 'Steeped']])
 })
 
 test('a file naming a theme already added (mint, held) is refused at once, and nothing is sent', async () => {
@@ -191,9 +191,10 @@ test('a refusal is spoken once, and a store update that redraws the capsules doe
   const watch = new MutationObserver(records => changes.push(...records))
   watch.observe(region, { childList: true, characterData: true, subtree: true })
   // Another person's save reaches the store: a new image revision, which this view reads and redraws in place.
-  const navigation = () => view.container.querySelector<HTMLElement>('[data-capsule-id="cas.navigation"]')!
+  // Issue #659: CAS's bar is the shell's side bar.
+  const navigation = () => view.container.querySelector<HTMLElement>('[data-capsule-id="cas.sidebar"]')!
   expect(navigation().style.width).not.toBe('300px')
-  view.fake.writeValue(stored('cas.navigation', 'layout.thickness', 'personal', 300))
+  view.fake.writeValue(stored('cas.sidebar', 'layout.thickness', 'personal', 300))
   await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
   await waitFor(() => expect(navigation().style.width, 'the new image is drawn').toBe('300px'))
   expect(view.field(), 'the field is redrawn in place').toBe(field)
@@ -207,11 +208,11 @@ test('a refusal is spoken once, and a store update that redraws the capsules doe
 // Round 2 review: a stored value that doesn't fit is the bound capsule's own alert; the field shows it, but speaks it
 // no second time.
 test('a stored value that does not fit raises one alert, its capsule\'s, and the field speaks nothing', async () => {
-  const view = await open({ image: structuredClone(cas), values: [stored('cas.navigation', 'layout.thickness', 'personal', 99999)] })
+  const view = await open({ image: structuredClone(cas), values: [stored('cas.sidebar', 'layout.thickness', 'personal', 99999)] })
   const thickness = () => view.container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.navigation-thickness"]')!
   await waitFor(() => expect(thickness().querySelector('[data-part="refusal"]')?.textContent).toMatch(/99999/))
   expect(thickness().querySelector('[data-part="refusal"]')).not.toHaveAttribute('role')
   const alerts = view.container.querySelectorAll('[role="alert"]')
-  expect([...alerts].map(alert => alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'))).toEqual(['cas.navigation'])
+  expect([...alerts].map(alert => alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'))).toEqual(['cas.sidebar'])
   expect(view.spoken('refusal')).toBe('')
 })

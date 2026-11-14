@@ -72,9 +72,10 @@ for (const width of [1440, 375]) {
     const { page, errors } = await open(width)
     try {
       expect(await shown(page)).toEqual(['cas.pages.home'])
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      // Issue #659: the bundled image draws CAS's page tabs in the shell's side bar (the header is hidden).
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
-      await page.locator('[data-capsule-id="cas.header.home"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.home"]').click()
       await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
       await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
@@ -86,7 +87,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the Map draws every capsule in the image once, under its home, with its title and id`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       const drawn = await rows(page)
       const ids = Object.keys(cas.capsules)
@@ -106,7 +107,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px search finds a capsule by name or id, keeps its ancestors and clears`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       const search = page.getByLabel(word('cas.map.search'))
       expect(await search.count()).toBe(1)
@@ -137,7 +138,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the search field and the tree are reached by Tab, and the arrow keys move between rows`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       const focused = () => page.evaluate(() => {
         const element = document.activeElement
@@ -179,7 +180,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the focused row gives its capsule's box from the box map, and follows a resize`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       const words = word('cas.map.box')
       const reading = id => page.evaluate(id => ({
@@ -236,7 +237,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px a layer keeps its rows, and Locate by keyboard opens the capsule's page and focuses it`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       const tree = page.locator(`[data-capsule-id="${TREE}"]`)
       const layer = tree.getByRole('combobox', { name: word('cas.map.layer') })
@@ -268,7 +269,7 @@ for (const width of [1440, 375]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
       // A capsule in a closed bar isn't drawn: Locate focuses the nearest drawn capsule holding it, with a notice whose
       // Dismiss the keyboard reaches; it closes the notice and focuses that capsule again.
-      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])
       await tree.locator('[data-map-search]').focus()
       await page.keyboard.type('cas.bar.bottom.command')

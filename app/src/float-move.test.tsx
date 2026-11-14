@@ -20,7 +20,7 @@ import { setFixed } from './fixtures/compiled'
 import { FLOAT, ROOT, floatingImage, floatingRegistry } from './fixtures/floating'
 import { DB, STORE, fakeStore, stored, type FakeStore, type ValueDocument } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { machineStub } from './fixtures/machines'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))

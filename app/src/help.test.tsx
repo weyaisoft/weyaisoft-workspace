@@ -6,7 +6,7 @@ import { afterEach, expect, test } from 'vitest'
 import { helpActions, helpText, HelpPanel } from './help'
 import type { AppImage } from './image'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 const image = {
   capsules: {

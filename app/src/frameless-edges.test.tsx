@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { setting, type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import css from './style.css?raw'
 let sheet: HTMLStyleElement
 beforeEach(async () => {

@@ -16,14 +16,21 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const PERSON = 'ann', LINE = 'cas.bar.bottom.command'
 const DONE = 'cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value "Start"'
 const outDir = tempFolder('command-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
+  // The bottom bar floats over the page, so these tests keep Home as short as it was before #659's app tiles: the tiles
+  // are hidden here, and the open bar stays clear of the page.
+  setFixed(cas.capsules['cas.pages.home.apps'], 'placement.shown', false)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -411,7 +418,8 @@ test('without a store the command line says the store\'s reason and saves nothin
   try {
     await page.goto(`${origin}/`)
     const line = page.locator(`[data-capsule-id="${LINE}"]`)
-    await page.locator('[data-capsule-id="cas.bar.bottom"]').waitFor({ state: 'attached' })
+    // The bundled image: since #659 the line sits in the shell's side bar, drawn from the start.
+    await line.waitFor({ state: 'attached' })
     await tabTo(page)
     await page.keyboard.type('cas.floating set setting appearance.opacity value 60')
     await page.keyboard.press('Enter')

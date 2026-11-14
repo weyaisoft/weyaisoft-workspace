@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { hostsFor, readImage, type AppImage, type Capsule } from './image'
 import { settingDefinition, shapeMisfit } from './store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -23,7 +23,8 @@ const TARGETS: [string, string, string][] = [
   ['cas.pages.home.text', 'cas.pages.home', 'cas.header.home'],
   ['cas.bar.bottom', ROOT, 'cas.header.home'],
   ['cas.header.home', 'cas.header', 'cas.header.settings'],
-  ['cas.navigation', ROOT, 'cas.header.home'],
+  // Issue #659: CAS's navigation is a group placed in the shell's side bar; the side bar is the bar homed in the shell.
+  ['cas.sidebar', 'cas.shell', 'cas.header.home'],
 ]
 // A value Number() and String() can't convert: both conversions throw.
 const POISON = { toString: 1, valueOf: 1 }

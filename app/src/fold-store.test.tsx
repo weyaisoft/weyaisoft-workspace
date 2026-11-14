@@ -15,7 +15,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { DB, STORE, fakeStore, stored, type FakeStore, type StateRow } from './fixtures/store'
 
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -27,8 +27,9 @@ const ANN = 'ann'
 test('D1 timers waitFor uses shared machine patience', () => {
   expect(getConfig().asyncUtilTimeout).toBe(10000)
 })
-// Bars draw a fold control (a heading and a body); text capsules have no body, so they draw none.
-const TEXT = 'cas.navigation', TITLE = 'cas.header'
+// Bars draw a fold control (a heading and a body); text capsules have no body, so they draw none. Issue #659: CAS hides
+// the header and bottom bar, which the fixture draws again, the bottom bar kept open so it has a fold control.
+const TEXT = 'cas.header', TITLE = 'cas.bar.bottom'
 const FOLDED = { value_type: { kind: 'bool' }, default: false, lifetime: 'person', audience: 'local' }
 const query = (profile = ANN) => `/?store=${encodeURIComponent(STORE)}&db=${DB}&profile=${profile}`
 /// CAS with TEXT declaring `folded` and TITLE declaring no state field, whatever the committed image declares.
@@ -37,6 +38,7 @@ function image(change?: (image: AppImage) => void): AppImage {
   const declaration = (id: string) => copy.capsules[id].declaration as unknown as { state_fields?: Record<string, unknown> }
   declaration(TEXT).state_fields = { ...declaration(TEXT).state_fields, folded: FOLDED }
   delete declaration(TITLE).state_fields
+  setFixed(copy.capsules[TITLE], 'behaviour.show', 'always')
   change?.(copy)
   return copy
 }

@@ -17,6 +17,7 @@ import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('menu-browser')
 let server, browser, origin, cas
@@ -30,7 +31,13 @@ const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
 let fontData
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
+  // CAS's docked navigation bar is now the shell's side bar, which hides its title and doesn't fold; here it shows and
+  // folds, as the navigation bar did, so its menu is the one under test.
+  setFixed(cas.capsules[NAV], 'appearance.show_title', true)
+  setFixed(cas.capsules[NAV], 'behaviour.foldable', true)
   fontData = (await readFile(join(fontsDir, 'DejaVuSans.ttf'))).toString('base64')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
@@ -47,6 +54,7 @@ afterAll(async () => {
 const heights = { 1440: 900, 375: 812 }
 const word = key => cas.text['en-GB'][key]?.text
 // The catalogue default of content.menu.items, which menus.default takes (capsuleer-schemas/catalogue/settings.json).
+const NAV = 'cas.sidebar'
 const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
 const working = ['settings', 'fold', 'help']
 function labels() {
@@ -59,7 +67,7 @@ function labels() {
 function withMenu(values) {
   const fixture = structuredClone(cas), menu = fixture.capsules['menus.default']
   for (const [key, value] of Object.entries(values)) setFixed(menu, key, value)
-  setFixed(fixture.capsules['cas.navigation'], 'behaviour.pop_out', false)
+  setFixed(fixture.capsules[NAV], 'behaviour.pop_out', false)
   return fixture
 }
 
@@ -175,7 +183,7 @@ async function open(width, fixture = cas, values, runnerLike = false, prepare) {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
   } else await page.goto(`${origin}/?image=/__menu__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-  const nav = page.locator('[data-capsule-id="cas.navigation"]')
+  const nav = page.locator(`[data-capsule-id="${NAV}"]`)
   const heading = nav.locator(':scope > .capsule-heading')
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ??
     document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName)
@@ -184,6 +192,17 @@ async function open(width, fixture = cas, values, runnerLike = false, prepare) {
   return { page, errors, nav, heading, focused, menus, tabs, store }
 }
 const frame = page => page.evaluate(() => window.capsuleBoxes().map(({ id, box }) => ({ id, box })))
+// Issue #659: scrolling to the side bar at a phone's page foot moves the floating note, which is kept in view, in a later
+// draw; the frame is read once it holds still across four animation frames.
+const frames = page => page.evaluate(() => new Promise(resolve => {
+  let left = 4
+  const next = () => --left ? requestAnimationFrame(next) : resolve()
+  requestAnimationFrame(next)
+}))
+async function toFoot(page) {
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(async () => { const was = JSON.stringify(await frame(page)); await frames(page); return JSON.stringify(await frame(page)) === was }).toBe(true)
+}
 const box = locator => locator.evaluate(element => element.getBoundingClientRect().toJSON())
 const near = (a, b) => Math.abs(a - b) <= 2
 
@@ -194,6 +213,9 @@ for (const width of [1440, 375]) for (const percent of [0, 50, 100])
       'content.menu.items': { items: [{ kind: 'action', action: 'help', label_key: 'missing.menu.label' }] } })
     const { page, nav, menus, errors } = await open(width, fixture)
     try {
+      // Issue #659: on a phone the side bar, which holds the navigation, sits at the foot of the page; start there, so neither
+      // the focus nor the error view scrolls the page and moves the floating note, which is kept in view.
+      await toFoot(page)
       const before = await frame(page)
       await nav.focus(); await page.keyboard.press('Shift+F10')
       const error = page.getByRole('alert')
@@ -304,8 +326,18 @@ for (const { width, run } of [
       expect(painted.grip, 'movable header reserves its grip space before publishing geometry').toBe(true)
       expect((await box(page.locator('[data-capsule-id="cas.header.title"]'))).width).toBe(painted.width)
     }
+    // Issue #659: on a phone the side bar sits at the foot of the page; start there, as the error view's test does.
+    await toFoot(page)
     const before = await frame(page)
-    const head = await box(heading), pointer = { x: head.left + head.width / 2, y: head.top + head.height / 2 }
+    // Issue #659: a point the heading itself is drawn at, found again before each right-click; the side bar's other
+    // capsules cover parts of its heading's box.
+    const onHeading = () => heading.evaluate(element => {
+      const r = element.getBoundingClientRect()
+      for (let y = r.top + 2; y < r.bottom - 1; y += 2) for (let x = r.left + 2; x < r.right - 1; x += 4)
+        if (element.contains(document.elementFromPoint(x, y))) return { x, y }
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+    let pointer = await onHeading()
     await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
     await expect.poll(() => menus.count()).toBe(1)
     const menu = menus.first(), names = labels()
@@ -340,8 +372,9 @@ for (const { width, run } of [
     expect(await frame(page)).toEqual(before)
     await page.keyboard.press('Escape')
     await expect.poll(() => menus.count()).toBe(0)
-    expect(await focused()).toBe('cas.navigation')
+    expect(await focused()).toBe(NAV)
     // A click outside the menu closes it too, and focus goes back to the bar.
+    pointer = await onHeading()
     await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
     await expect.poll(() => menus.count()).toBe(1)
     // A point on the home page's text that the menu doesn't cover.
@@ -351,7 +384,7 @@ for (const { width, run } of [
     expect(spot).toBeDefined()
     await page.mouse.click(spot[0], spot[1])
     await expect.poll(() => menus.count()).toBe(0)
-    expect(await focused()).toBe('cas.navigation')
+    expect(await focused()).toBe(NAV)
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
     if (run) expect(await heading.evaluate(element => getComputedStyle(element).fontFamily)).toContain('DejaVu Sans')
@@ -400,12 +433,15 @@ for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal
       stored('menus.default', 'appearance.opacity', 'personal', 25, { person: 'person.two' })]
     const { page, errors, nav, menus, store } = await open(width, fixture, values)
     const opacity = locator => locator.evaluate(element => Number(getComputedStyle(element).opacity))
+    // Issue #659: each opening starts at the page's foot, where the side bar sits on a phone (toFoot).
     const openTop = async () => {
+      await toFoot(page)
       await nav.focus(); await page.keyboard.press('Shift+F10')
       await expect.poll(() => menus.count()).toBe(1)
       await page.mouse.move(0, 0)
     }
     try {
+      await toFoot(page)
       const beforeFrame = await frame(page)
       await openTop()
       const topBox = await box(menus.first())
@@ -471,7 +507,7 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the men
       expect((await current()).startsWith(names[1])).toBe(true)
       await page.keyboard.press('Escape')
       await expect.poll(() => menus.count()).toBe(0)
-      expect(await focused()).toBe('cas.navigation')
+      expect(await focused()).toBe(NAV)
     }
     // Fold, by Enter: the bar's tabs go, focus stays on the bar; again, by Space, they come back.
     for (const [key, shown] of [['Enter', [false, false, false]], ['Space', [true, true, true]]]) {
@@ -480,18 +516,18 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the men
       await page.keyboard.press(key)
       await expect.poll(tabs).toEqual(shown)
       expect(await menus.count()).toBe(0)
-      expect(await focused()).toBe('cas.navigation')
+      expect(await focused()).toBe(NAV)
     }
     // Help opens the bar's own Help; closing it gives focus back to the bar.
     await page.keyboard.press('Shift+F10')
     await menus.first().getByRole('menuitem', { name: new RegExp(`^${names[4]}`) }).focus()
     await page.keyboard.press('Enter')
-    const dialog = page.getByRole('dialog', { name: word('cas.navigation.title') })
+    const dialog = page.getByRole('dialog', { name: word('cas.sidebar.title') })
     await expect.poll(() => dialog.count()).toBe(1)
     expect(await menus.count()).toBe(0)
     await page.keyboard.press('Escape')
     await expect.poll(() => dialog.count()).toBe(0)
-    expect(await focused()).toBe('cas.navigation')
+    expect(await focused()).toBe(NAV)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
@@ -509,6 +545,7 @@ for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewp
 for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits against its capsule wherever the pointer was`, async () => {
   const { page, errors, nav, heading, menus } = await open(width, withMenu({ 'content.menu.opens': 'anchored' }))
   try {
+    await toFoot(page) // Issue #659: on a phone the side bar sits at the page's foot.
     const head = await box(heading), places = []
     for (const [x, y] of [[head.left + 4, head.top + 4], [head.right - 4, head.bottom - 4]]) {
       await page.mouse.click(x, y, { button: 'right' })
@@ -523,7 +560,11 @@ for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits agai
     const above = near(menu.bottom, bar.top), below = near(menu.top, bar.bottom)
     const before = near(menu.right, bar.left), after = near(menu.left, bar.right)
     const across = menu.left < bar.right && menu.right > bar.left, along = menu.top < bar.bottom && menu.bottom > bar.top
-    expect(((above || below) && across) || ((before || after) && along)).toBe(true)
+    // Issue #659: on a phone the side bar, stacked at the page's foot, fills nearly the whole window; with no room on any
+    // side the menu only has to fit the window, which fits() checked.
+    const height = menu.bottom - menu.top, wide = menu.right - menu.left
+    const room = bar.top >= height || heights[width] - bar.bottom >= height || bar.left >= wide || width - bar.right >= wide
+    if (room) expect(((above || below) && across) || ((before || after) && along)).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
@@ -558,7 +599,7 @@ for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a s
     expect(await link.evaluate(element => element === document.activeElement)).toBe(true)
     await page.keyboard.press('Escape')
     await expect.poll(() => menus.count()).toBe(0)
-    expect(await focused()).toBe('cas.navigation')
+    expect(await focused()).toBe(NAV)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })

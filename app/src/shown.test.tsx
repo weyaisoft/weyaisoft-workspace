@@ -23,7 +23,7 @@ import { isFinal, isTransient, shownReason } from './shown'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf, refusalReply } from './fixtures/store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -270,11 +270,13 @@ test('the Map marks a hidden capsule Hidden; Restore saves placement.shown = tru
   const { fake, source } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
   await waitFor(() => expect(row(NOTE)).not.toBeNull())
   expect(at(NOTE)).toBeNull()
-  // Only the hidden capsule's row is marked, and only it offers Restore.
-  const marked = [...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden'))
+  // Only the hidden capsule's row is marked, and only it offers Restore, besides the capsules the image hides itself
+  // (issue #659: the tabs of Expenses' page, now its own app).
+  const own = (id: string) => (source.image.capsules[id]?.settings[SHOWN]?.layers as { own?: { value?: unknown } } | undefined)?.own?.value === false
+  const marked = [...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden') && !own(r.dataset.mapRow!))
   expect(marked.map(r => r.dataset.mapRow)).toEqual([NOTE])
   expect(within(row(NOTE)).getByText(word('cas.map.hidden'))).toBeInTheDocument()
-  expect(document.querySelectorAll('.app-map-restore')).toHaveLength(1)
+  expect([...document.querySelectorAll<HTMLElement>('.app-map-restore')].filter(b => !own(b.closest<HTMLElement>('[data-map-row]')!.dataset.mapRow!))).toHaveLength(1)
   const search = screen.getByRole('searchbox', { name: word('cas.map.search') })
   fireEvent.change(search, { target: { value: 'note' } })
   fireEvent.focus(row(NOTE))
@@ -318,8 +320,9 @@ test('the focused row\'s Restore is the Tab stop after it; other rows\' are not 
   const hidden = (image: AppImage) => { for (const id of [NOTE, 'cas.pages.showcase.compact']) setFixed(image.capsules[id], SHOWN, false) }
   await withStore(hidden, {}, MAP)
   await waitFor(() => expect(row(NOTE)).not.toBeNull())
+  // The two rows this test hides; the image hides some capsules of its own too (issue #659).
   const stops = () => [...document.querySelectorAll<HTMLElement>('.app-map-restore')].map(b => [b.closest<HTMLElement>('[data-map-row]')!.dataset.mapRow,
-    b.tabIndex, b.hasAttribute('data-focus-stop')])
+    b.tabIndex, b.hasAttribute('data-focus-stop')]).filter(([id]) => id === NOTE || id === 'cas.pages.showcase.compact')
   expect(stops()).toEqual([[NOTE, -1, false], ['cas.pages.showcase.compact', -1, false]])
   fireEvent.focus(row(NOTE))
   await waitFor(() => expect(stops()).toEqual([[NOTE, 0, true], ['cas.pages.showcase.compact', -1, false]]))
@@ -333,7 +336,7 @@ test.each([
     image.capsules[NOTE].settings[SHOWN].policy = 'locked'
   }],
 ])('Restore is disabled with the reason under %s, and pressing it saves nothing', async (_, key, change) => {
-  const hide = (image: AppImage) => { if (!image.capsules[NOTE].settings[SHOWN]) setFixed(image.capsules[NOTE], SHOWN, false); change?.(image) }
+  const hide = (image: AppImage) => { setFixed(image.capsules[NOTE], SHOWN, false); change?.(image) }
   let changeSets = () => [] as unknown[]
   if (change) ({ fake: { changeSets } } = await withStore(hide, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP))
   else { vi.stubGlobal('fetch', vi.fn()); render(<ImageView image={casImage(hide)} pageId={MAP} />) }
@@ -359,18 +362,20 @@ test('a Restore the store refuses keeps the mark and says why on the row', async
 
 test('a hidden capsule\'s descendants stay listed and keep their own marks', () => {
   const PARENT = 'cas.pages.showcase.compact', CHILD = 'cas.pages.showcase.compact.count'
+  // The capsules the image hides itself (issue #659: the tabs of Expenses' page) are left out of the marks compared.
+  const already = new Set(mapRows(casImage(), 'en-GB').filter(r => r.hidden).map(r => r.id)), mine = (id: string) => !already.has(id)
   const image = casImage(image => setFixed(image.capsules[PARENT], SHOWN, false))
   const rows = mapRows(image, 'en-GB')
   expect(rows.map(r => r.id).sort()).toEqual(Object.keys(image.capsules).sort())
-  expect(rows.filter(r => r.hidden).map(r => r.id)).toEqual([PARENT])
+  expect(rows.filter(r => r.hidden).map(r => r.id).filter(mine)).toEqual([PARENT])
   expect(rows.find(r => r.id === CHILD)).toMatchObject({ parent: PARENT })
   expect(rows.find(r => r.id === CHILD)?.hidden).toBeUndefined()
   // The child hidden too: both marked, each on its own row.
   setFixed(image.capsules[CHILD], SHOWN, false)
-  expect(mapRows(image, 'en-GB').filter(r => r.hidden).map(r => r.id)).toEqual([PARENT, CHILD])
+  expect(mapRows(image, 'en-GB').filter(r => r.hidden).map(r => r.id).filter(mine)).toEqual([PARENT, CHILD])
   render(<ImageView image={image} pageId={MAP} />)
   expect([...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden'))
-    .map(r => r.dataset.mapRow)).toEqual([PARENT, CHILD])
+    .map(r => r.dataset.mapRow!).filter(mine)).toEqual([PARENT, CHILD])
 })
 
 const PROTECTED = 'lifecycle.protected'

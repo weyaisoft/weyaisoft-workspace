@@ -3,7 +3,7 @@
 // Ticket 2397: releasing a bar's resize drag saves its thickness as the person's own layout.thickness, in one change
 // set, and the bar keeps it after a reload; a refused save shows its reason on the bar and puts it back; without a
 // store the drag lasts for the session and nothing is saved; while the layout lock is on no resize starts. CAS's
-// navigation bar is the bar dragged: a left bar, 224 px wide, resizable between 52 and 1200 px (jsdom has no layout,
+// side bar is the bar dragged: a left bar, 224 px wide, resizable between 52 and 1200 px here (jsdom has no layout,
 // so the drawn thickness is the bar's inline width).
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -23,10 +23,16 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const BAR = 'cas.navigation', ROOT = 'cas.app', ANN = 'ann', T = 'layout.thickness'
+const BAR = 'cas.sidebar', ROOT = 'cas.app', ANN = 'ann', T = 'layout.thickness'
 const image = (values: Record<string, unknown> = {}) => {
   const copy = structuredClone(cas) as unknown as AppImage
   for (const [key, value] of Object.entries(values)) setFixed(copy.capsules[ROOT], key, value)
+  // Issue #659: CAS's bar is the shell's side bar (248 px between 200 and 360 px) and locks with the shell; the fixture
+  // keeps the size and limits these numbers use and has the shell follow the app's lock, off unless a test sets it.
+  setFixed(copy.capsules[BAR], T, 224)
+  setFixed(copy.capsules[BAR], 'layout.min_thickness', 52)
+  setFixed(copy.capsules[BAR], 'layout.max_thickness', 1200)
+  setFixed(copy.capsules['cas.shell'], 'layout.locked', values['layout.locked'] ?? false)
   return copy
 }
 const bar = (container: HTMLElement) => container.querySelector<HTMLElement>(`[data-capsule-id="${BAR}"]`)!

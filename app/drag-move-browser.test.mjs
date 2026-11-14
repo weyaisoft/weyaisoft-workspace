@@ -18,9 +18,12 @@ import { build, preview } from 'vite'
 import { placesFor } from './src/place-in'
 import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const DRAGGED = 'cas.header.help', TARGET = 'cas.pages.home/main'
-const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+// Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+// them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+const cas = structuredClone(unlocked)
 const outDir = tempFolder('drag-move')
 let server, browser, origin
 beforeAll(async () => {

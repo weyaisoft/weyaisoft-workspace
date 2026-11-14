@@ -1161,9 +1161,10 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
 /// since version 2 and the ledger without their ids or any version record, and without the examples that use them.
 fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
     // The examples that use them, and the corpus change set that steps from version 2.
-    const USERS: [&str; 7] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+    // examples/valid/shell.json (issue #659) sets layout.locked, since 2.
+    const USERS: [&str; 8] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
         "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json",
-        "examples/valid/signal-events.json", "examples/valid/spatial-layout-box.json"];
+        "examples/valid/signal-events.json", "examples/valid/spatial-layout-box.json", "examples/valid/shell.json"];
     let catalogue: Value = documents.iter().map(|(_, t)| serde_json::from_str::<Value>(t).unwrap())
         .find(|d| d["schema"] == "capsuleer/setting-catalogue@1").unwrap();
     let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();

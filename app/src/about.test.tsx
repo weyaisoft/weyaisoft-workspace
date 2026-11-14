@@ -19,7 +19,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 const KEYS = ['cas.about.open_named', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
   'cas.about.capsules', 'cas.about.close'] as const

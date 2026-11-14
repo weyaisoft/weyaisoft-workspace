@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
+import unlocked from './src/fixtures/cas-unlocked'
 import { tempFolder } from './test-temp.mjs'
 
 const heights = { 1440: 900, 375: 812 }
@@ -49,7 +50,9 @@ const themeFile = async id => JSON.parse(await readFile(new URL(`../capsuleer-sc
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: goals 1 to 7 use the header's tabs, the floating note and the bottom bar's command line, which CAS's
+  // shell now hides, and move capsules, which its locked layout stops; this copy draws them again and unlocks it.
+  cas = structuredClone(unlocked)
   // React's production build, as the app ships: goal 6's broken capsule is caught by its boundary, and React's development
   // build would report that caught error to the page as uncaught (broken-capsule-browser.test.mjs).
   const nodeEnv = process.env.NODE_ENV
@@ -308,7 +311,9 @@ for (const width of [1440, 375]) describe(`at ${width} px, keyboard only`, () =>
     await expect.poll(() => refusal.textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
     expect(await refusal.textContent()).toContain('is 4.26:1; requires 4.5:1')
     expect(fake.changeSets().slice(before).map(change => change.check_only), 'only the check-only run').toEqual([true])
-    expect(await field.locator('option').allTextContents(), 'the refused theme is not offered').toEqual(['Blueprint', 'Dark', 'Light'])
+    // The image's own themes, by id (Market and Steeped came with Shopping and Tea, Ledger with Expenses in issue #659).
+    const offered = Object.values(cas.themes).sort((a, b) => a.id < b.id ? -1 : 1).map(theme => word(theme.label_key))
+    expect(await field.locator('option').allTextContents(), 'the refused theme is not offered').toEqual(offered)
     expect(await onTry(), 'focus is back on Try a theme… after the file chooser').toBe(true)
     expect(await rootBackground(page), 'the shell keeps Light').toBe(colours.light.surface)
     await steady(session, 'Try a theme')

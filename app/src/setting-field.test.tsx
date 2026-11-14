@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
 // Ticket 1877, read-only slice of TST-0015. Expected red: the renderer only draws the capsule title.
 // Use the real ImageView and layer resolver; only the live transport and unrelated machine runtime are replaced.
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
@@ -10,7 +10,7 @@ import { withStoredValues, type StoredValue } from './store'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
@@ -21,7 +21,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', FIELD = 'spec.setting', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
+const NAV = 'cas.sidebar', FIELD = 'spec.setting', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
 const layers = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'] as const
 // Ticket 2064: the tag's words, as packages/cas/frame/text.en-GB.json's cas.setting.layer.* keys carry them. The layer
 // ids no longer match these words, so each maps to its expected word. Only the words changed here, as the lead authorised.
@@ -227,7 +227,7 @@ test('D5 without a store App shows the image value', async () => {
   vi.stubGlobal('fetch', fetch)
   const { container } = render(<App />)
   await waitFor(() => expect(container.querySelector(`[data-capsule-id="${FIELD}"]`)).not.toBeNull())
-  number(container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!, 224, 'own')
+  number(container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!, 248, 'own')
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
@@ -249,7 +249,47 @@ test('D5 stored value follows a remote revision and reset, clears refusals, and 
   source.values = []
   fake.world.revision = 5
   act(() => live.publish(5n, 3n))
-  await waitFor(() => number(field(), 224, 'own', true))
+  await waitFor(() => number(field(), 248, 'own', true))
   expect(fake.changeSets()).toEqual([])
-  expect(setting(source.image.capsules[NAV], THICKNESS)).toBe(224)
+  expect(setting(source.image.capsules[NAV], THICKNESS)).toBe(248)
+})
+
+// Issue #659: "Editing the layout" is a capsule of its own, the shell's setting field drawn as a toolbar and bound to its
+// layout.locked, not something the Edit layout switch draws. It shows only while the layout is unlocked, in its own words.
+const EDITING = 'cas.shell.editing', LOCK = 'cas.sidebar.foot.lock'
+const bar = (container: HTMLElement) => container.querySelector<HTMLElement>(`[data-capsule-id="${EDITING}"] .editing-bar`)
+test('the editing bar is its own capsule, drawn while the setting it is bound to is on and with its own words', () => {
+  const unlocked = structuredClone(cas) as unknown as AppImage
+  const { container } = render(<ImageView image={unlocked} />)
+  expect(bar(container)).toHaveTextContent(unlocked.text['en-GB']['cas.shell.editing.title'].text)
+  expect(bar(container)).toHaveTextContent(unlocked.text['en-GB']['cas.shell.editing.hint'].text)
+  expect(container.querySelector(`[data-capsule-id="${LOCK}"] .editing-bar`), 'the switch draws no bar of its own').toBeNull()
+  cleanup()
+  const locked = structuredClone(cas) as unknown as AppImage
+  setFixed(locked.capsules['cas.shell'], 'layout.locked', true)
+  const again = render(<ImageView image={locked} />)
+  expect(again.container.querySelector(`[data-capsule-id="${EDITING}"]`), 'the capsule is still drawn').not.toBeNull()
+  expect(bar(again.container), 'locked, it draws nothing').toBeNull()
+})
+
+test('a setting field drawn as a toolbar needs an on or off setting, and says so on itself', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const image = structuredClone(cas) as unknown as AppImage
+  image.capsules[EDITING].family = { ...image.capsules[EDITING].family, binding: { kind: 'setting', key: `${NAV}/${THICKNESS}` } }
+  const { container } = render(<ImageView image={image} />)
+  expect(within(container.querySelector<HTMLElement>(`[data-capsule-id="${EDITING}"]`)!).getByRole('alert'))
+    .toHaveTextContent('A setting field drawn as a toolbar needs an on or off setting, not int.')
+})
+
+test('Done on the editing bar saves the value that turns it off, as the person\'s own, and the bar goes', async () => {
+  const fake = fakeStore({ image: structuredClone(cas) as unknown as AppImage, values: [] })
+  window.history.replaceState(null, '', storeQuery())
+  vi.stubGlobal('fetch', fake.fetch)
+  const { container } = render(<App />)
+  await waitFor(() => expect(bar(container)).not.toBeNull())
+  fireEvent.click(within(bar(container)!).getByRole('button', { name: 'Done' }))
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  const [entry] = fake.changeSets()[0].set as { value: { capsule: string; setting: string; scope: string; value: unknown } }[]
+  expect([entry.value.capsule, entry.value.setting, entry.value.scope, entry.value.value]).toEqual(['cas.shell', 'layout.locked', 'personal', true])
+  await waitFor(() => expect(bar(container)).toBeNull())
 })

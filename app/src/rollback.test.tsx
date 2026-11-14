@@ -17,7 +17,7 @@ import { schemaDigests } from './schema-digest'
 import { loadStoredValues, rollbackPlan, saveSettings } from './store'
 import { live } from './fixtures/live-connection'
 import { fakeStore, row as valueRow, stored, STORE, DB, PROFILE, storeQuery, type FakeStore, type PlannedJson, type ValueDocument } from './fixtures/store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -31,7 +31,7 @@ beforeEach(() => { live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockRetur
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
 
 const PAGE = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
-const NAV = 'cas.navigation', NOTE = 'cas.floating', APP = 'cas.app', BAR = 'cas.bar.bottom'
+const NAV = 'cas.sidebar', NOTE = 'cas.floating', APP = 'cas.app', BAR = 'cas.bar.bottom'
 const THICKNESS = 'layout.thickness', OPACITY = 'appearance.opacity', STATUS = 'appearance.show_status_line'
 const address = { store: STORE, db: DB, profile: PROFILE }
 const words = (cas as unknown as AppImage).text['en-GB']
@@ -109,7 +109,7 @@ test('the change set holds only the chosen capsule\'s entries: a set back to the
   })
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription('Opacity 40 → 70')
-  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 300 → 224')
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 300 → 248')
   act(() => box(4, NAV).click())
   act(() => within(panel(4)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
@@ -407,7 +407,7 @@ test('shared values: one the person may set is listed and saved; locked, closed 
   act(() => within(list()).getByRole('button', { name: 'Roll back to before revision 4…' }).click())
   await waitFor(() => expect(within(panel(3)).getAllByRole('checkbox')).toHaveLength(1))
   expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([NAV])
-  expect(box(3, NAV)).toHaveAccessibleDescription('Thickness 260 → 224')
+  expect(box(3, NAV)).toHaveAccessibleDescription('Thickness 260 → 248')
   act(() => within(panel(3)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(fake.world.revision).toBe(8))
   expect(fake.changeSets().at(-1)).toMatchObject({ set: [], reset: [{ capsule: NAV, setting: THICKNESS, scope: 'shared', revision: 1 }] })

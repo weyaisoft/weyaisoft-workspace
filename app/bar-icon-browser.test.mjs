@@ -10,11 +10,14 @@ import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const ID = 'cas.navigation', outDir = tempFolder('bar-icon')
 let cas, server, browser, origin
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   const connection = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
   await build({ configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true }, plugins: [{
     name: 'ticket-2197-live-fixture', enforce: 'pre',

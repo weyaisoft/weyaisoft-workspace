@@ -7,7 +7,7 @@
 // its steps describe; a refused one, from the runtime or the store, saves nothing.
 // Goal 25c: a command naming effects saves them with its change set as requests awaiting approval, which settle once.
 import { afterEach, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { loadEffectRequests, loadStoredValues, saveCommand, settleRequest, withStoredValues, type StoredValue } from './store'
 import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
@@ -198,7 +198,8 @@ test('a refused command saves nothing and gives the reason and the choices', asy
   vi.stubGlobal('fetch', fake.fetch)
   const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
   expect(await runCommand('"Home" set setting text.name value "Start"', store, 'en-GB', runtime)).toEqual({ refused: {
-    reason: '3 capsules are titled "Home": name one by its id.', choices: ['cas.header.home', 'cas.navigation.home', 'cas.pages.home'] } })
+    // Issue #659 titled the Home page "Your apps"; the third capsule titled Home is the pair example's.
+    reason: '3 capsules are titled "Home": name one by its id.', choices: ['cas.header.home', 'cas.navigation.home', 'pair.jot.home'] } })
   expect(await runCommand('cas.floating set setting appearance.opacity value loud', store, 'en-GB', runtime)).toEqual({ refused: {
     reason: 'The value must be a whole number from 0 to 100.', choices: [] } })
   expect(fake.changeSets()).toHaveLength(0)

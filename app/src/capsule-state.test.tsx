@@ -5,7 +5,7 @@
 import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { capsuleState, isEmpty, useOverdue, type StoreState } from './capsule-state'

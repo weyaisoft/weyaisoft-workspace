@@ -12,8 +12,10 @@ import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
-const NAV = 'cas.navigation', SETTING = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
+// Issue #659: CAS's navigation bar is the shell's side bar, whose thickness the Settings page's field sets.
+const NAV = 'cas.sidebar', SETTING = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
 const outDir = tempFolder('setting-edit')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 // Diagnostics must survive a renderer that no longer answers CDP. This is a bound on collecting evidence,
@@ -70,7 +72,9 @@ function startupJournal(p, width, windowName, errors) {
 }
 let browser, server, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'ticket-1972-live-transport', enforce: 'pre', transform(code, id) {
       const path = id.split('?')[0].replaceAll('\\', '/')
@@ -236,7 +240,8 @@ async function cogWindow(width, changeImage = () => {}) {
   } catch (error) { await page.close(); throw error }
 }
 async function cogItem(page, target = NAV) {
-  await page.locator(`[data-capsule-id="${target}"]`).focus()
+  // Without scrolling: the test copy's header sits above the sticky side bar, and a plain focus scrolls to the bar's place.
+  await page.locator(`[data-capsule-id="${target}"]`).evaluate(element => element.focus({ preventScroll: true }))
   await page.keyboard.press('Shift+F10')
   const item = page.getByRole('menu').first().getByRole('menuitem', { name: /^Settings\b/ })
   await item.waitFor()
@@ -250,7 +255,7 @@ async function openCog(page) {
   await dialog.waitFor()
   return dialog
 }
-const frameBoxes = page => page.evaluate(() => ['cas.app', 'cas.header', 'cas.navigation', 'cas.bar.right'].map(id => {
+const frameBoxes = page => page.evaluate(() => ['cas.app', 'cas.header', 'cas.sidebar', 'cas.bar.right'].map(id => {
   const element = document.querySelector(`[data-capsule-id="${id}"]`)
   if (!element) return { id }
   const { x, y, width, height } = element.getBoundingClientRect()
@@ -264,7 +269,7 @@ for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thick
       c.family?.binding?.key === `${NAV}/${SETTING}`).declaration.id
     const before = await frameBoxes(page), dialog = await openCog(page)
     expect(await frameBoxes(page), 'opening the cog does not rearrange the frame or bars').toEqual(before)
-    expect(await dialog.getByRole('heading', { name: /Navigation/ }).count()).toBeGreaterThan(0)
+    expect(await dialog.getByRole('heading', { name: /Side bar/ }).count()).toBeGreaterThan(0)
     const field = dialog.locator(`[data-capsule-id="${id}"]`), control = field.getByRole('spinbutton', { name: 'Thickness' })
     expect(await field.getAttribute('data-renderer')).toBe('setting_field')
     expect(await control.isEnabled()).toBe(true)

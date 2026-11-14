@@ -9,7 +9,8 @@ import { App } from './App'
 import { givenImage, readImage, type AppImage } from './image'
 import { keptTypes } from './live-store'
 import { imageKinds, kindSchemas, schemaDigests, schemaIds } from './schema-digest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
+import { setFixed } from './fixtures/compiled'
 import { fakeStore, stored, STORE, DB, type FakeStore, callOf } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import { revisedType, setFixed } from './fixtures/compiled'
@@ -23,11 +24,14 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', HEADER = 'cas.header', PROFILE = 'ann'
+const NAV = 'cas.sidebar', HEADER = 'cas.header', PROFILE = 'ann'
 const query = (store = STORE) => `/?store=${encodeURIComponent(store)}&db=${DB}&profile=${PROFILE}`
 function image(label = 'Before live update'): AppImage {
   const result = structuredClone(cas) as unknown as AppImage
   result.text['en-GB']['cas.header.title'].text = label
+  // Issue #659: CAS's bar is the shell's side bar, which hides its title and doesn't fold; here it shows and folds.
+  setFixed(result.capsules[NAV], 'appearance.show_title', true)
+  setFixed(result.capsules[NAV], 'behaviour.foldable', true)
   return result
 }
 const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
@@ -225,8 +229,9 @@ test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299
   const connection = live.connections[0]
   expect(new URL(connection.uri).origin).toBe(address)
   expect(connection.queries).toEqual(['store:read_world_revision'])
-  // client_world: the world the app checks change sets against before sending them (goal 26b).
-  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting', 'client_world'].includes(p!))).toBe(true)
+  // client_world: the world the app checks change sets against before sending them (goal 26b). effect_requests: the
+  // command line, open in the side bar from the start (issue #659), lists the profile's requests.
+  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting', 'client_world', 'effect_requests'].includes(p!))).toBe(true)
   expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
   expect(fake.stateReads()).toEqual([[PROFILE, undefined]])
 })

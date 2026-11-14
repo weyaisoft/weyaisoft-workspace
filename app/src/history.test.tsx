@@ -17,7 +17,7 @@ import { loadHistory, loadStoredValues, resetSetting, saveSettings, undoChangeSe
 import { undoHideRefusal } from './rollback'
 import { live } from './fixtures/live-connection'
 import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {

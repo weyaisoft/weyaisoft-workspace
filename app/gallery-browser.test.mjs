@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const GALLERY = 'cas.pages.showcase'
 const outDir = tempFolder('gallery-browser')
@@ -54,12 +55,13 @@ function expected(id) {
     content: content ? childrenOf(id).map(titleOf) : [] }
 }
 
-async function open(width) {
+async function open(width, image) {
   const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  await page.goto(`${origin}/`)
+  if (image) await page.route(`${origin}/__gallery__.json`, route => route.fulfill({ json: image }))
+  await page.goto(image ? `${origin}/?image=/__gallery__.json` : `${origin}/`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   return { page, errors }
 }
@@ -97,9 +99,10 @@ for (const width of [1440, 375]) {
     const { page, errors } = await open(width)
     try {
       expect(await shown(page)).toEqual(['cas.pages.home'])
-      await page.locator('[data-capsule-id="cas.header.gallery"]').click()
+      // Issue #659: the bundled image draws CAS's page tabs in the shell's side bar (the header is hidden).
+      await page.locator('[data-capsule-id="cas.navigation.gallery"]').click()
       await expect.poll(() => shown(page)).toEqual([GALLERY])
-      await page.locator('[data-capsule-id="cas.header.home"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.home"]').click()
       await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
       await page.locator('[data-capsule-id="cas.navigation.gallery"]').click()
       await expect.poll(() => shown(page)).toEqual([GALLERY])
@@ -110,7 +113,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px each Gallery capsule draws the parts its form has`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.gallery"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.gallery"]').click()
       await expect.poll(() => shown(page)).toEqual([GALLERY])
       const ids = gallery()
       // One capsule per form the catalogue offers, plus one floating, one that pops out and one frameless.
@@ -191,9 +194,10 @@ for (const width of [1440, 375]) {
   // capsule and stay reachable itself. An icon or inline capsule has no room for one, so it draws its grip only on
   // hover or focus. Floating capsules sit over the page by design, so they are left out.
   test(`at ${width} px no Gallery capsule's move grip covers its icon, its label or another capsule`, async () => {
-    const { page, errors } = await open(width)
+    // Issue #659: CAS's layout starts locked and draws no move grips; this test reads the unlocked copy.
+    const { page, errors } = await open(width, unlocked)
     try {
-      await page.locator('[data-capsule-id="cas.header.gallery"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.gallery"]').click()
       await expect.poll(() => shown(page)).toEqual([GALLERY])
       const icon = gallery().find(id => resolved(id, 'placement.display') === 'icon')
       const check = () => page.evaluate(({ GALLERY, icon }) => {
@@ -265,7 +269,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the full Gallery capsule folds to its heading and unfolds`, async () => {
     const { page, errors } = await open(width)
     try {
-      await page.locator('[data-capsule-id="cas.header.gallery"]').click()
+      await page.locator('[data-capsule-id="cas.navigation.gallery"]').click()
       const full = gallery().find(id => resolved(id, 'behaviour.foldable') === true)
       expect(resolved(full, 'placement.display')).toBe('full')
       const toggle = page.locator(`[data-capsule-id="${full}"] > .capsule-heading [data-part="fold_toggle"]`)
