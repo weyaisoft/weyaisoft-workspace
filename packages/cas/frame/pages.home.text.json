@@ -5,7 +5,7 @@
     "id": "text",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -36,5 +36,8 @@
       "id": "cap-dev"
     },
     "created_ms": 1793225742201
+  },
+  "values": {
+    "placement.shown": false
   }
 }

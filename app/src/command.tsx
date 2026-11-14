@@ -53,6 +53,8 @@ const runtime = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime
 
 // The text keys of the field's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
+  // Issue #659: what an empty field says when its title is hidden (the side bar's command line).
+  placeholder: ['cas.command.placeholder', 'Run a command'],
   running: ['cas.command.running', 'Running the command…'], saved: ['cas.command.saved', 'Saved'],
   refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],
   preview: ['cas.command.preview', 'Preview: Enter saves, Escape clears'], suggestions: ['cas.command.suggestions', 'Suggestions'],
@@ -463,7 +465,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     <input ref={field} id={`${id}-text`} type="text" value={text} data-focus-stop="" autoComplete="off" spellCheck={false}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-suggestions`}
       aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
-      aria-label={titled ? undefined : view.title}
+      aria-label={titled ? undefined : view.title} placeholder={titled ? undefined : said(view.word, WORDS.placeholder)}
       aria-describedby={described || undefined} aria-invalid={refused ? true : undefined} aria-busy={shown?.kind === 'running'}
       onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
         caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}

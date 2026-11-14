@@ -1,0 +1,71 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.countdown_words",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.countdown_words.title",
+    "intent": "Say what the large number is.",
+    "description": "The words beside the countdown: the time shown is what is left in the steep."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.time",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.pages.tea.countdown_words.body"
+    }
+  },
+  "values": {
+    "placement.order": 2,
+    "placement.display": "plain",
+    "appearance.show_title": false,
+    "behaviour.foldable": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "padding": [
+            86,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "body": {
+        "base": {
+          "font_size": 26,
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      }
+    },
+    "layout.weight": 2
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

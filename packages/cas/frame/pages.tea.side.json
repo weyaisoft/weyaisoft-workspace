@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.side",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.side.title",
+    "intent": "Stack the pot and the breathing count beside the steep.",
+    "description": "A plain group: the pot's state, then the breathing count."
+  },
+  "home": {
+    "capsule": "cas.pages.tea",
+    "host": "main"
+  },
+  "values": {
+    "placement.display": "plain",
+    "placement.order": 2,
+    "layout.child_gap": 22,
+    "behaviour.foldable": false,
+    "layout.weight": 2
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

@@ -5,7 +5,7 @@
     "id": "setting_field",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -22,12 +22,23 @@
     "of": "cas.pages.settings",
     "binding": {
       "kind": "setting",
-      "key": "cas.navigation/layout.thickness"
+      "key": "cas.sidebar/layout.thickness"
     }
   },
-  "values": { "placement.order": 1, "placement.display": "full", "behaviour.foldable": false },
+  "values": {
+    "placement.order": 1,
+    "placement.display": "full",
+    "behaviour.foldable": false
+  },
   "state_fields": {
-    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
   },
   "origin": {
     "made_by": {

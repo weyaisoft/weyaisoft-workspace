@@ -5,7 +5,7 @@
     "id": "table",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -79,7 +79,7 @@
     }
   ],
   "values": {
-    "placement.order": 4,
+    "placement.order": 7,
     "content.table.columns": [
       "date",
       "description",

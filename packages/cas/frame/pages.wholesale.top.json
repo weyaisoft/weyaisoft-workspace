@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.top",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.top.title",
+    "intent": "Put the month's summary beside the revenue chart.",
+    "description": "A plain group of two columns: the summary card and the revenue chart."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale",
+    "host": "main"
+  },
+  "values": {
+    "placement.display": "plain",
+    "placement.order": 1,
+    "layout.columns": 2,
+    "layout.child_gap": 20,
+    "behaviour.foldable": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

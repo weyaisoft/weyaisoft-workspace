@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.sidebar.switcher",
+  "type": {
+    "id": "launcher",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.sidebar.switcher.title",
+    "help_key": "cas.sidebar.switcher.help",
+    "intent": "Name the app that is open and switch to another.",
+    "description": "The launcher drawn compact: a button naming the open app in its own mark and type, whose menu lists the store's apps and All apps."
+  },
+  "home": {
+    "capsule": "cas.sidebar",
+    "host": "body"
+  },
+  "values": {
+    "placement.display": "compact",
+    "placement.order": 1,
+    "behaviour.foldable": false,
+    "appearance.frameless": true
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

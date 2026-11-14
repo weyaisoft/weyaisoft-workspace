@@ -5,7 +5,7 @@
     "id": "bar",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -29,7 +29,8 @@
     "behaviour.opens": "selection",
     "behaviour.closed": "hidden",
     "behaviour.push": "float",
-    "placement.phone": "hide"
+    "placement.phone": "hide",
+    "placement.shown": false
   },
   "state_fields": {
     "folded": {

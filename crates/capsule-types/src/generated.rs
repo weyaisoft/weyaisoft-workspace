@@ -4247,6 +4247,7 @@ pub mod design {
         pub shadow: Option<PropertiesShadow>,
         #[serde(rename = "font_family", default, deserialize_with = "crate::present")]
         pub font_family: Option<PropertiesFontFamily>,
+        /// A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
         #[serde(rename = "font_size", default, deserialize_with = "crate::present")]
         pub font_size: Option<PropertiesFontSize>,
         #[serde(rename = "font_weight", default, deserialize_with = "crate::present")]
@@ -4320,6 +4321,7 @@ pub mod design {
         Mono,
     }
 
+    /// A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
     pub enum PropertiesFontSize {
@@ -5757,6 +5759,8 @@ pub mod theme {
         Grid,
         #[serde(rename = "wash")]
         Wash,
+        #[serde(rename = "ruled")]
+        Ruled,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

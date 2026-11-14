@@ -1,0 +1,29 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.shell",
+  "type": {
+    "id": "shell",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.shell.title",
+    "help_key": "cas.shell.help",
+    "intent": "Give every app in the store the same side bar and tool rail.",
+    "description": "The shell: the side bar (app switcher, command line, each app's pages, Edit layout and Help) and the tool rail with Requests, drawn in whichever app is open."
+  },
+  "values": {
+    "layout.locked": true
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

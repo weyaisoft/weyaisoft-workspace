@@ -24,7 +24,7 @@
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shadow" }, "value": { "enum": ["none", "standard", "deep", "glow"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8, "maximum": 72 } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } },
-          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "wallpaper" }, "value": { "enum": ["none", "dots", "grid", "wash"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "wallpaper" }, "value": { "enum": ["none", "dots", "grid", "wash", "ruled"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "density" }, "value": { "enum": ["compact", "comfortable", "spacious"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shape" }, "value": { "enum": ["rounded", "square", "squircle", "bevel", "notch", "scoop"] } } }
         ]

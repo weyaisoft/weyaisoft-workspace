@@ -14,7 +14,7 @@ import { Component, createContext, useCallback, useContext, useEffect, useId, us
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
-import { shellsOf, withTargets } from './place-in'
+import { layoutLocked, shellsOf, withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
@@ -47,6 +47,7 @@ import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
 import { AppMissing, appTiles, openingApp } from './launcher'
 import './style.css'
+import './workbench.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
@@ -584,8 +585,8 @@ export function distributeWeight(available: number | undefined,
 // always the sequence's first ones. Each measurement takes one step from the children's own widths, never the shares
 // the weight gives them: another gives way while the row is wider than the host, and the last one comes back when its
 // full width, remembered from before it gave way, fits again. So one width always settles on the same row.
-function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
-  sequence: readonly string[]; framed?: boolean;
+function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, tracks, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
+  sequence: readonly string[]; framed?: boolean; tracks?: string;
   children: (rows: HostRows, flows: Map<string, CSSProperties>, gave: ReadonlySet<string>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
@@ -762,7 +763,8 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     }
   }, [owner, host, gap, structure, image, framed, children, sequence, count])
   return framed ? children(layout, flows, gave) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows, gave)}</div>
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap, gridTemplateColumns: tracks }}>
+    {children(layout, flows, gave)}</div>
 }
 
 // What the drawing components draw from: the image, its scene and locale, and what is worked out once per image. They
@@ -916,7 +918,12 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       // The placed children that can give way in a one-row host, in the order they do (ticket 2427).
       const sequence = collapseSequence(image.capsules, placed.filter(child => child.form === 'full' &&
         image.capsules[child.id].renderer !== 'bar').map(child => child.id))
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}>
+      // Issue #659: layout.columns lays the host's children out in that many columns, each as wide as its share of
+      // the first row's layout.weight (a summary beside a wider chart).
+      const columns = Math.min(12, Math.max(1, Math.round(numberSetting(capsule, 'layout.columns', 1))))
+      const tracks = columns > 1 ? Array.from({ length: columns }, (_, n) =>
+        `minmax(0, ${Math.max(1, placed[n] ? numberSetting(image.capsules[placed[n].id], 'layout.weight', 1) : 1)}fr)`).join(' ') : undefined
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed} tracks={tracks}>
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
@@ -1020,10 +1027,13 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
+      data-editing={id === frame.root && !layoutLocked(image, id) ? '' : undefined}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),
         ...(numberSetting(capsule, 'layout.padding', -1) >= 0 ? { padding: numberSetting(capsule, 'layout.padding', -1) } : {}),
+        // Issue #659: a capsule's layout.min_height above the catalogue's 40 px floor is the least height it is drawn at.
+        ...(numberSetting(capsule, 'layout.min_height', 40) > 40 ? { minHeight: numberSetting(capsule, 'layout.min_height', 40) } : {}),
         ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
         '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`, '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}

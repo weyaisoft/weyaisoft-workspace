@@ -2722,6 +2722,9 @@ export namespace design {
     radius?: Box;
     shadow?: PropertiesShadow;
     font_family?: PropertiesFontFamily;
+    /**
+     * A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
+     */
     font_size?: PropertiesFontSize;
     font_weight?: PropertiesFontWeight;
     letter_spacing?: number;
@@ -2746,6 +2749,9 @@ export namespace design {
 
   export type PropertiesFontFamilyV0 = "inter" | "system" | "serif" | "mono";
 
+  /**
+   * A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
+   */
   export type PropertiesFontSize = number | TokenRef;
 
   export type PropertiesFontWeight = 300 | 400 | 500 | 600 | 700 | 800;
@@ -4076,7 +4082,7 @@ export namespace theme {
 
   export type ThemeTokensValueWallpaperKind = "wallpaper";
 
-  export type ThemeTokensValueWallpaperValue = "none" | "dots" | "grid" | "wash";
+  export type ThemeTokensValueWallpaperValue = "none" | "dots" | "grid" | "wash" | "ruled";
 
   export interface ThemeTokensValueDensity {
     kind: ThemeTokensValueDensityKind;

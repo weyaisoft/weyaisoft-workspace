@@ -425,6 +425,7 @@
   "theme.light": "Light",
   "theme.market": "Market",
   "theme.steeped": "Steeped",
+  "theme.ledger": "Ledger",
   "theme.blueprint": "Blueprint",
   "type.app": "App",
   "type.app.locked_reason": "Fixed for app capsules: the type sets this, so it can't be changed here.",

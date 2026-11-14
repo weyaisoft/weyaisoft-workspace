@@ -1,21 +1,50 @@
 {
   "schema": "capsuleer/capsule@1",
   "id": "cas.pages.settings.layout-lock",
-  "type": { "id": "setting_field", "version": 1 },
-  "revision": 1,
-  "owner": { "kind": "system", "id": "capsuleer" },
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
   "text": {
     "title_key": "cas.pages.settings.layout-lock.title",
     "help_key": "cas.pages.settings.layout-lock.help"
   },
-  "home": { "capsule": "cas.pages.settings", "host": "main" },
+  "home": {
+    "capsule": "cas.pages.settings",
+    "host": "main"
+  },
   "family": {
     "of": "cas.pages.settings",
-    "binding": { "kind": "setting", "key": "cas.app/layout.locked" }
+    "binding": {
+      "kind": "setting",
+      "key": "cas.shell/layout.locked"
+    }
   },
-  "values": { "placement.order": 4, "placement.display": "full", "behaviour.foldable": false },
+  "values": {
+    "placement.order": 4,
+    "placement.display": "full",
+    "behaviour.foldable": false
+  },
   "state_fields": {
-    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
   },
-  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793588400000 }
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793588400000
+  }
 }

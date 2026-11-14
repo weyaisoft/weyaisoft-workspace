@@ -25,7 +25,9 @@ const animations: Record<string, string> = { none: 'none', pulse: 'capsule-pulse
 const wallpapers: Record<string, string> = { none: 'none',
   dots: 'radial-gradient(circle, var(--theme-line_2) 1px, transparent 1.5px) 0 0 / 16px 16px fixed',
   grid: 'linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed, linear-gradient(90deg, var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed',
-  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed' }
+  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed',
+  // Issue #659: Ledger's ruled paper, a faint line every 28px and a margin rule in the loss colour.
+  ruled: 'linear-gradient(90deg, transparent 63px, color-mix(in srgb, var(--theme-loss) 12%, transparent) 63px 64px, transparent 64px) 0 0 / 100% 100% fixed, linear-gradient(transparent 27px, color-mix(in srgb, var(--theme-line_2) 28%, transparent) 27px) 0 0 / 100% 28px fixed' }
 const densities: Record<string, string> = { compact: '0.75', comfortable: '1', spacious: '1.5' }
 export const SHAPES = ['rounded', 'square', 'squircle', 'bevel', 'notch', 'scoop'] as const
 const named = (list: Record<string, string>, value: unknown) =>
@@ -38,7 +40,7 @@ const kinds: Record<TokenKind, (value: unknown) => string | undefined> = {
   colour: value => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(value) ? value : undefined,
   px: value => whole(value, 0, 400) ? `${value}px` : undefined,
   font: value => named(fonts, value),
-  font_size: value => whole(value, 8, 72) ? `${value}px` : undefined,
+  font_size: value => whole(value, 8, 160) ? `${value}px` : undefined,
   shadow: value => named(shadows, value),
   animation: value => named(animations, value),
   wallpaper: value => named(wallpapers, value),

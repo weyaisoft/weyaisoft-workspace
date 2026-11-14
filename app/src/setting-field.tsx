@@ -21,7 +21,9 @@
 // disabled and its description says why.
 // Goal 1: a setting that refers to a theme (appearance.theme) offers every theme the image carries, by name, and Try a
 // theme… beneath it, which checks a theme file with the store and saves it, so it joins the choices.
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { glyphFor } from './forms'
+import { loadHistory, undoChangeSet } from './store'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
 import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, themeName, tryTheme, type StoredValueError } from './store'
 import { readTheme, type Theme } from './theme'
@@ -348,6 +350,47 @@ function Control({ field, id, described, editable, inverted = false }: { field: 
 }
 
 // The field's parts, below its title heading (src/renderers.tsx), which appearance.show_title hides as on any capsule.
+// Issue #659: while an Edit layout switch is on, a bar at the foot of the screen says the layout is being edited. Undo
+// undoes the person's newest change set saved since editing began (a move or a resize), one at a time, through the
+// store's own undo; Done turns the switch off. Without a store there is nothing to undo.
+const EDIT_WORDS = { title: ['cas.editing.title', 'Editing the layout'], hint: ['cas.editing.hint', 'Drag a handle to move a capsule, or its corner to resize it.'],
+  undo: ['cas.editing.undo', 'Undo'], done: ['cas.editing.done', 'Done'], none: ['cas.editing.none', 'Nothing to undo yet.'] } as const
+function EditingBar({ view, field }: { view: RendererView; field: BoundSetting }) {
+  const edits = useContext(SettingEditContext)
+  const say = ([key, english]: readonly [string, string]) => { try { return view.word(key) } catch { return english } }
+  const store = edits.store, saving = edits.pending.has(field.field)
+  // The store's revision once the switch's own save has landed: change sets after it are the edit's.
+  const [since, setSince] = useState<number>()
+  useEffect(() => { if (!saving && since === undefined && store) setSince(store.revision) }, [saving, since, store])
+  const skip = useRef(new Set<number>())
+  const [said, setSaid] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  const undo = async () => {
+    if (!store || since === undefined || busy) return
+    setBusy(true); setSaid(undefined)
+    try {
+      const own = (await loadHistory(store.address, 20)).filter(entry => entry.revision > since && entry.made_by.id === store.address.profile
+        && !skip.current.has(entry.revision))
+      if (!own.length) { setSaid(say(EDIT_WORDS.none)); return }
+      skip.current.add(own[0].revision)
+      await undoChangeSet(store.address, own[0].revision)
+      // The undo is a change set of its own: it is never undone in turn.
+      const [made] = await loadHistory(store.address, 1)
+      if (made) skip.current.add(made.revision)
+      await store.refresh?.().catch(() => undefined)
+    } catch (error) { setSaid((error as Error).message) }
+    finally { setBusy(false) }
+  }
+  return <div className="editing-bar" role="region" aria-label={say(EDIT_WORDS.title)}>
+    <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('pencil')}</svg>
+    <strong>{say(EDIT_WORDS.title)}</strong>
+    <span className="editing-hint">{said ?? say(EDIT_WORDS.hint)}</span>
+    <button type="button" className="editing-undo" data-focus-stop="" disabled={!store || busy} onClick={() => void undo()}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('undo')}</svg>{say(EDIT_WORDS.undo)}</button>
+    <button type="button" className="editing-done" data-focus-stop="" onClick={() => edits.save(field, true)}>{say(EDIT_WORDS.done)}</button>
+  </div>
+}
+
 export function SettingField(v: RendererView) {
   const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
@@ -375,8 +418,13 @@ export function SettingField(v: RendererView) {
   // capsule's boundary shows "Missing text in <locale>." as its error, as a menu's missing word does.
   const inverted = v.inputs.inverted === true
   // Issue #659: drawn as a control, it is its title and its editor only, as a switch in a navigation bar is; its
-  // provenance, why it can't be changed and any refusal still describe the editor.
+  // provenance, why it can't be changed and any refusal still describe the editor. An inverted switch that is on (Edit
+  // layout, while the layout is unlocked) also draws the bar that says so, with Undo and Done.
+  const shownOn = field.type.kind === 'bool' && inverted && (edits.pending.has(field.field) ? edits.pending.get(field.field) : field.value) !== true
   if (v.form === 'control') return <div className="setting-field setting-control">
+    {v.readSetting('appearance.icon') !== 'capsule' && typeof v.readSetting('appearance.icon') === 'string' &&
+      <svg className="setting-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(v.readSetting('appearance.icon') as string)}</svg>}
+    {shownOn && <EditingBar view={v} field={field} />}
     <label htmlFor={control} {...v.part('label')}>{v.title}</label>
     <span className="setting-value" {...v.part('value')}>
       <Control field={field} id={control} described={described} editable={!blocked} inverted={inverted} /></span>

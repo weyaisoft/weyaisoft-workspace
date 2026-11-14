@@ -5,7 +5,7 @@
     "id": "page",
     "version": 1
   },
-  "revision": 1,
+  "revision": 3,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,7 +17,7 @@
     "description": "An expenses list built from capsules: a button asks you to pick a CSV file, its rows are previewed with those that don't fit listed and why, Import keeps them for your profile, and Export writes them to a file you choose once you approve a preview."
   },
   "home": {
-    "capsule": "cas.app",
+    "capsule": "expenses.app",
     "host": "contents"
   },
   "state_fields": {
@@ -36,5 +36,10 @@
       "id": "claude"
     },
     "created_ms": 1795132800000
+  },
+  "content": {
+    "props": {
+      "lead_key": "cas.pages.spending.lead"
+    }
   }
 }

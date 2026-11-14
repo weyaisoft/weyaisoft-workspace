@@ -2,10 +2,10 @@
   "schema": "capsuleer/capsule@1",
   "id": "tea.header",
   "type": {
-    "id": "bar",
+    "id": "group",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -20,16 +20,12 @@
     "capsule": "tea.app",
     "host": "contents"
   },
-  "content": {
-    "props": {
-      "about": true
-    }
-  },
   "values": {
-    "layout.edge": "top",
-    "layout.thickness": 72,
-    "behaviour.closed": "strip",
-    "layout.child_gap": 8
+    "placement.target": "cas.sidebar/body",
+    "placement.order": 10,
+    "placement.display": "plain",
+    "layout.child_gap": 2,
+    "behaviour.foldable": false
   },
   "state_fields": {
     "folded": {

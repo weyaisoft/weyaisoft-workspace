@@ -5,7 +5,7 @@
     "id": "tab",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -15,8 +15,8 @@
     "help_key": "cas.navigation.gallery.help"
   },
   "home": {
-    "capsule": "cas.navigation",
-    "host": "body"
+    "capsule": "cas.navigation.workspace",
+    "host": "members"
   },
   "family": {
     "of": "cas.navigation",
@@ -25,7 +25,10 @@
       "key": "cas.pages.showcase"
     }
   },
-  "values": { "placement.order": 4 },
+  "values": {
+    "placement.order": 3,
+    "appearance.icon": "gallery"
+  },
   "state_fields": {
     "folded": {
       "value_type": {

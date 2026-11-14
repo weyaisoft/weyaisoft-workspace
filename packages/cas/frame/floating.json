@@ -1,28 +1,51 @@
 {
-    "schema": "capsuleer/capsule@1",
-    "id": "cas.floating",
-    "type": { "id": "text", "version": 1 },
-    "revision": 1,
-    "owner": { "kind": "system", "id": "capsuleer" },
-    "home": { "capsule": "cas.pages.home", "host": "main" },
-    "text": {
-      "title_key": "cas.floating.title",
-      "help_key": "cas.floating.help",
-      "intent": "Show a floating capsule over the Home page.",
-      "description": "A screen-check fixture for viewport-clamped floating placement."
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.floating",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "home": {
+    "capsule": "cas.pages.home",
+    "host": "main"
+  },
+  "text": {
+    "title_key": "cas.floating.title",
+    "help_key": "cas.floating.help",
+    "intent": "Show a floating capsule over the Home page.",
+    "description": "A screen-check fixture for viewport-clamped floating placement."
+  },
+  "values": {
+    "placement.target": "float",
+    "placement.order": 99,
+    "placement.float_x": 180,
+    "placement.float_y": 470,
+    "placement.float_width": 220,
+    "placement.float_layer": 5,
+    "behaviour.foldable": false,
+    "appearance.opacity": 100,
+    "placement.shown": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "system",
+      "id": "capsuleer"
     },
-    "values": {
-      "placement.target": "float",
-      "placement.order": 99,
-      "placement.float_x": 180,
-      "placement.float_y": 470,
-      "placement.float_width": 220,
-      "placement.float_layer": 5,
-      "behaviour.foldable": false,
-      "appearance.opacity": 100
-    },
-    "state_fields": {
-      "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
-    },
-    "origin": { "made_by": { "kind": "system", "id": "capsuleer" }, "created_ms": 1793059200000 }
+    "created_ms": 1793059200000
+  }
 }

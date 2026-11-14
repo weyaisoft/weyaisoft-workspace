@@ -5,7 +5,7 @@
     "id": "text",
     "version": 1
   },
-  "revision": 1,
+  "revision": 3,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A text whose body names the last CSV file opened, how many rows it had and, when it was refused whole, why, each filled from a session variable."
   },
   "home": {
-    "capsule": "cas.pages.spending",
-    "host": "main"
+    "capsule": "cas.pages.spending.form",
+    "host": "children"
   },
   "content": {
     "props": {
@@ -79,8 +79,10 @@
     }
   ],
   "values": {
-    "placement.order": 3,
-    "behaviour.foldable": false
+    "placement.order": 9,
+    "behaviour.foldable": false,
+    "placement.display": "plain",
+    "appearance.show_title": false
   },
   "state_fields": {
     "folded": {

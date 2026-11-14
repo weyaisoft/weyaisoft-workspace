@@ -1,0 +1,33 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "expenses.app",
+  "type": {
+    "id": "app",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "expenses.app.title",
+    "help_key": "expenses.app.help",
+    "intent": "Keep expenses from bank statements, in an app of its own.",
+    "description": "Expenses: import a bank statement from a CSV file, keep its rows for your profile and export them, in its own Ledger look. Its script, records and tests are its own.",
+    "purpose_key": "expenses.app.purpose"
+  },
+  "values": {
+    "appearance.icon": "receipt",
+    "appearance.theme": "ledger",
+    "appearance.show_status_line": true,
+    "appearance.show_title": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

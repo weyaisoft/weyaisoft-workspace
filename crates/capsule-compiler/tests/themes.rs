@@ -19,8 +19,8 @@ fn refused(docs: &[(String, Value)]) -> Vec<String> {
 fn the_image_carries_every_shipped_theme_and_its_default_as_theme() {
     let image: Value = serde_json::from_slice(&emit(&themes_world()).unwrap_or_else(|r| panic!("{:?}", reasons(&r)))).unwrap();
     let ids: Vec<_> = image["themes"].as_object().unwrap().keys().cloned().collect();
-    // Goal 28f ships Market and Steeped, the Shopping and Tea apps' looks, beside dark and light.
-    assert_eq!(ids, ["dark", "light", "market", "steeped"]);
+    // Goal 28f ships Market and Steeped, the Shopping and Tea apps' looks, and issue #659 Ledger, Expenses', beside dark and light.
+    assert_eq!(ids, ["dark", "ledger", "light", "market", "steeped"]);
     for id in &ids { assert_eq!(image["themes"][id], read(&format!("themes/{id}.json"))); }
     assert_eq!(image["theme"], image["themes"]["dark"], "theme stays appearance.theme's default");
     assert_eq!(image_errors(&schema_set(), &image), Vec::<String>::new());

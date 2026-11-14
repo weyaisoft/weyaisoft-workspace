@@ -1,0 +1,81 @@
+{
+  "schema": "capsuleer/theme@1",
+  "id": "ledger",
+  "version": 1,
+  "label_key": "theme.ledger",
+  "colour_scheme": "light",
+  "tokens": {
+    "surface": {
+      "kind": "colour",
+      "value": "#f3f4f8"
+    },
+    "surface_2": {
+      "kind": "colour",
+      "value": "#ffffff"
+    },
+    "text": {
+      "kind": "colour",
+      "value": "#1b1f3b"
+    },
+    "text_2": {
+      "kind": "colour",
+      "value": "#535a78"
+    },
+    "line_2": {
+      "kind": "colour",
+      "value": "#d6d9e4"
+    },
+    "accent": {
+      "kind": "colour",
+      "value": "#3640b8"
+    },
+    "warning": {
+      "kind": "colour",
+      "value": "#8a5a00"
+    },
+    "gain": {
+      "kind": "colour",
+      "value": "#137a3a"
+    },
+    "loss": {
+      "kind": "colour",
+      "value": "#b3262d"
+    },
+    "radius": {
+      "kind": "px",
+      "value": 6
+    },
+    "pad": {
+      "kind": "px",
+      "value": 12
+    },
+    "body_font": {
+      "kind": "font",
+      "value": "system"
+    },
+    "title_size": {
+      "kind": "font_size",
+      "value": 15
+    },
+    "panel_shadow": {
+      "kind": "shadow",
+      "value": "none"
+    },
+    "attention": {
+      "kind": "animation",
+      "value": "fade_in"
+    },
+    "wallpaper": {
+      "kind": "wallpaper",
+      "value": "ruled"
+    },
+    "density": {
+      "kind": "density",
+      "value": "comfortable"
+    },
+    "shape": {
+      "kind": "shape",
+      "value": "rounded"
+    }
+  }
+}

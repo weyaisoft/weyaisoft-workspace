@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation.workspace",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.workspace.title",
+    "help_key": "cas.navigation.workspace.help",
+    "intent": "Group CAS's workspace pages under a heading.",
+    "description": "A heading and the Map, History and Gallery tabs."
+  },
+  "home": {
+    "capsule": "cas.navigation",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 3,
+    "layout.child_gap": 2,
+    "behaviour.foldable": false,
+    "appearance.frameless": true
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

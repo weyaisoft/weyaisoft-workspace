@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.steep_card",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.steep_card.title",
+    "intent": "Hold the countdown and its controls in one large card.",
+    "description": "The steep card: the time left, then Steep for a minute and the pots made."
+  },
+  "home": {
+    "capsule": "cas.pages.tea",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 1,
+    "behaviour.foldable": false,
+    "layout.weight": 3,
+    "layout.min_height": 746
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

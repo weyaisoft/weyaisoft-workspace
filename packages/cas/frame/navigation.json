@@ -2,10 +2,10 @@
   "schema": "capsuleer/capsule@1",
   "id": "cas.navigation",
   "type": {
-    "id": "bar",
+    "id": "group",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -14,17 +14,18 @@
     "title_key": "cas.navigation.title",
     "help_key": "cas.navigation.help",
     "intent": "Find the six CAS pages.",
-    "description": "The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door."
+    "description": "CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot."
   },
   "home": {
     "capsule": "cas.app",
     "host": "contents"
   },
   "values": {
-    "layout.edge_order": 4,
-    "layout.thickness": 224,
-    "behaviour.opens": "selection",
-    "placement.phone": "bottom"
+    "placement.target": "cas.sidebar/body",
+    "placement.order": 10,
+    "placement.display": "plain",
+    "layout.child_gap": 2,
+    "behaviour.foldable": false
   },
   "state_fields": {
     "folded": {

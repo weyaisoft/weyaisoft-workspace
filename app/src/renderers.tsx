@@ -12,7 +12,7 @@ import type { ComponentType, ReactNode } from 'react'
 import type { BoxOf } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
-import { drawsBody, Icon } from './forms'
+import { drawsBody, glyphFor, Icon } from './forms'
 import { STATE_WORDS } from './capsule-state'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
@@ -100,7 +100,8 @@ export const outerPart = (renderer: string, form: string) =>
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
 // plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
-function Surface({ view, head, title, brand, lead, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; lead?: string; children?: ReactNode }) {
+function Surface({ view, head, title, brand, lead, glyph, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; lead?: string
+  glyph?: boolean; children?: ReactNode }) {
   const badge = view.count !== undefined
     ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
   if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
@@ -129,6 +130,8 @@ function Surface({ view, head, title, brand, lead, children }: { view: RendererV
     onClick={event => event.currentTarget.dispatchEvent(new Event('capsule-about', { bubbles: true }))}>{view.title}</button> : view.title
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
+    {glyph && typeof view.readSetting('appearance.icon') === 'string' && view.readSetting('appearance.icon') !== 'capsule' &&
+      <svg className="capsule-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(view.readSetting('appearance.icon') as string)}</svg>}
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
     {mark}{badge}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
@@ -151,7 +154,8 @@ function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" t
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
 // A control draws as its kind (src/interact.tsx); closed to an icon it draws only its icon.
 function ControlRenderer(v: RendererView) { return v.form === 'icon' ? <Surface view={v} title="label" /> : <ControlKinds {...v} /> }
-function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+// A tab draws its icon before its label when its appearance.icon names one (issue #659: the side bar's page tabs).
+function TabRenderer(v: RendererView) { return <Surface view={v} title="label" glyph /> }
 // The title, then the body_key text with each {placeholder} filled from its input port, blank lines splitting paragraphs.
 function TextRenderer(v: RendererView) {
   const key = typeof v.inputs.body_key === 'string' ? v.inputs.body_key : undefined

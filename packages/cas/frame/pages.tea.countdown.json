@@ -5,7 +5,7 @@
     "id": "text",
     "version": 1
   },
-  "revision": 1,
+  "revision": 4,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A text whose body fills in the pot's left output, which counts down each second on its own."
   },
   "home": {
-    "capsule": "cas.pages.tea",
-    "host": "main"
+    "capsule": "cas.pages.tea.time",
+    "host": "members"
   },
   "content": {
     "props": {
@@ -46,43 +46,23 @@
     }
   ],
   "values": {
-    "placement.order": 2,
+    "placement.order": 1,
     "behaviour.foldable": false,
     "design.parts": {
-      "frame": {
-        "base": {
-          "background": {
-            "token": "surface"
-          },
-          "border_width": 0,
-          "padding": [
-            4,
-            4,
-            4,
-            4
-          ]
-        }
-      },
-      "title": {
-        "base": {
-          "font_size": 13,
-          "font_weight": 600,
-          "text_colour": {
-            "token": "text_2"
-          }
-        }
-      },
       "body": {
         "base": {
-          "font_size": 44,
-          "font_weight": 700,
-          "letter_spacing": -1,
+          "font_size": 132,
+          "font_weight": 400,
+          "letter_spacing": -2,
           "text_colour": {
-            "token": "text"
+            "token": "accent"
           }
         }
       }
-    }
+    },
+    "appearance.show_title": false,
+    "layout.weight": 3,
+    "placement.display": "plain"
   },
   "state_fields": {
     "folded": {

@@ -5,7 +5,7 @@
     "id": "program",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A program drawn compact whose status line counts 1 to 4 and back, a step each second, from a cycle."
   },
   "home": {
-    "capsule": "cas.pages.tea",
-    "host": "main"
+    "capsule": "cas.pages.tea.side",
+    "host": "members"
   },
   "ports": [
     {
@@ -64,7 +64,7 @@
     }
   ],
   "values": {
-    "placement.order": 4,
+    "placement.order": 2,
     "placement.display": "compact",
     "behaviour.foldable": false,
     "behaviour.pop_out": false,
@@ -87,7 +87,8 @@
           "font_weight": 600
         }
       }
-    }
+    },
+    "layout.min_height": 512
   },
   "state_fields": {
     "folded": {

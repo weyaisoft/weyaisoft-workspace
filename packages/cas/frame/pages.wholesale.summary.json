@@ -5,7 +5,7 @@
     "id": "text",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A text whose body names this month's cafés, bags, revenue, growth on October, orders awaiting payment and on the roaster, and the order in focus, each filled from a shared variable."
   },
   "home": {
-    "capsule": "cas.pages.wholesale",
-    "host": "main"
+    "capsule": "cas.pages.wholesale.top",
+    "host": "members"
   },
   "content": {
     "props": {
@@ -148,20 +148,6 @@
     "placement.order": 1,
     "behaviour.foldable": false,
     "design.parts": {
-      "frame": {
-        "base": {
-          "background": {
-            "token": "surface"
-          },
-          "border_width": 0,
-          "padding": [
-            4,
-            4,
-            4,
-            4
-          ]
-        }
-      },
       "title": {
         "base": {
           "font_size": 13,
@@ -173,14 +159,15 @@
       },
       "body": {
         "base": {
-          "font_size": 21,
+          "font_size": 18,
           "font_weight": 400,
           "text_colour": {
             "token": "text"
           }
         }
       }
-    }
+    },
+    "layout.weight": 2
   },
   "state_fields": {
     "folded": {

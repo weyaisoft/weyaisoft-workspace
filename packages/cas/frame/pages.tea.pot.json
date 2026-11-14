@@ -5,7 +5,7 @@
     "id": "program",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A program drawn compact whose status line says what to do with the pot; its left output is the time until the steep ends, from the clock."
   },
   "home": {
-    "capsule": "cas.pages.tea",
-    "host": "main"
+    "capsule": "cas.pages.tea.side",
+    "host": "members"
   },
   "ports": [
     {

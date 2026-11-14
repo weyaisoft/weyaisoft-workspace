@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.sidebar.foot.help",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.sidebar.foot.help.title",
+    "help_key": "cas.sidebar.foot.help.help"
+  },
+  "home": {
+    "capsule": "cas.sidebar.foot",
+    "host": "members"
+  },
+  "family": {
+    "of": "cas.sidebar.foot",
+    "binding": {
+      "kind": "record",
+      "key": "cas.pages.help"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "appearance.icon": "help"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

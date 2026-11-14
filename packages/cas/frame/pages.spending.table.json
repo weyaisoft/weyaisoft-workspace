@@ -5,7 +5,7 @@
     "id": "table",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -79,14 +79,14 @@
     }
   ],
   "values": {
-    "placement.order": 6,
+    "placement.order": 3,
     "content.table.columns": [
       "date",
+      "reference",
       "description",
-      "amount",
-      "reference"
+      "amount"
     ],
-    "content.table.page_size": 10,
+    "content.table.page_size": 15,
     "design.parts": {
       "title": {
         "base": {
@@ -108,7 +108,13 @@
           }
         }
       }
-    }
+    },
+    "content.table.sort": [
+      {
+        "column": "date",
+        "desc": true
+      }
+    ]
   },
   "state_fields": {
     "folded": {

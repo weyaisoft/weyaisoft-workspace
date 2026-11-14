@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rail.requests",
+  "type": {
+    "id": "requests",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.rail.requests.title",
+    "help_key": "cas.rail.requests.help",
+    "intent": "Show what waits for the person in the app that is open.",
+    "description": "Requests as an icon with how many wait; it opens the saves and notices in a panel from the right, and opens by itself when a save arrives."
+  },
+  "home": {
+    "capsule": "cas.rail",
+    "host": "body"
+  },
+  "values": {
+    "placement.display": "icon",
+    "placement.order": 1,
+    "appearance.icon": "inbox",
+    "behaviour.foldable": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

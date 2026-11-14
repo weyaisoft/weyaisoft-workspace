@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "expenses.pages.how",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "expenses.pages.how.title",
+    "help_key": "expenses.pages.how.help",
+    "intent": "Explain importing and exporting expenses on a page of its own.",
+    "description": "The Expenses app's second page: how a statement is read, what is kept and how export asks first."
+  },
+  "home": {
+    "capsule": "expenses.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  },
+  "content": {
+    "props": {
+      "lead_key": "expenses.pages.how.lead"
+    }
+  }
+}

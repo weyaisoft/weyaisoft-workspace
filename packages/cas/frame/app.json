@@ -5,7 +5,7 @@
     "id": "app",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -18,7 +18,8 @@
     "description": "The CAS frame holds navigation, pages, edge bars and the workspace dock."
   },
   "values": {
-    "appearance.show_status_line": true
+    "appearance.show_status_line": true,
+    "appearance.show_title": false
   },
   "origin": {
     "made_by": {
