@@ -1,0 +1,248 @@
+# Evo Auth spec: review 15 (2026-11-14)
+
+The spec author's design for the first gaps of stage 1 of `.design/competitor-gap-list.md`, asked for by the lead after the owner's direction of 14 November 2026 that Evo Auth is to compete with the established sign-in products and earn money (`decisions.json`). Features the spec left out of version 1 are no longer out for that reason; each is designed here before it is built.
+
+The author numbered these rulings 15.1 to 15.4. They are sections 1 to 4 here, so that "review 15 section 2" cannot be mistaken for review 14's section 15.2. Gap numbers are the gap list's. Gap 2 is built before gap 1, because sign-up verification and password reset both send email; gap 5 is independent.
+
+Sources the author read: the OWASP Password Storage Cheat Sheet, NIST SP 800-63B-4, and the discovery documents of Microsoft, Apple, GitLab, Slack, Twitch and LinkedIn.
+
+## 1. Gap 2: email sending, one-time codes and magic links
+
+### The sending interface
+
+**Ruling:** the app supplies the sender, and core never sends mail itself.
+
+- **The config.** `email: { sender, templates? }`.
+- **What the sender is.** `sender(message): Promise<void>`. Any mail account or API key lives in the sender's own closure, never in core.
+- **On Convex,** `sender` is one of the app's actions, which the HTTP action runs with `ctx.runAction`. That's the same pattern as the invitation hook in section 13.
+- **When it runs.** Always after the operation commits. A failure is logged as `email.send_failed`, and the route still gives its normal answer, so a failure can't be used to tell which addresses have accounts.
+- **The message.** `{ type, to, subject, text, html, code?, url?, expiresAt }`. The type is one of `sign_in`, `sign_up`, `verify_address`, `reset_password`, `existing_account_notice` or `invitation`.
+- **A built-in sender, when one is built.** It ships in its own package, such as `@evo-auth/email` with `smtp()` and an API sender, each returning a `sender`. A hosted service passes its own sender object. Core imports none of them.
+- **Testing.** `memorySender()` in `@evo-auth/core/testing` captures messages. The example apps get a development-only mailbox page, so the three-browser suite can read codes with no mail account.
+
+### Content rules
+
+- Core writes each message from built-in templates. `templates[type]` may override the subject, text and HTML.
+- Every message has a plain-text part.
+- Display names are escaped. Links point only to the app's own `signInUrl`, or to the invitation page for invitations.
+- There are no tracking pixels and no images from other sites.
+- The code never goes in the subject line, so it doesn't show on a locked screen.
+- A message never contains a password, and never says whether an address has an account, apart from the notice sent to that address itself.
+
+### Codes and links
+
+- **One message carries both:** a 6-digit code and a link.
+- **Lifetime and use:** 10 minutes, single use, and 5 wrong guesses void the challenge.
+- **Storage.** Both are stored only as HMAC hashes, keyed by HKDF from `EVO_AUTH_SECRET` with their own label. A plain hash of a 6-digit code could be reversed in moments from a stolen database.
+- **Same browser.** The challenge is bound to a sealed `__Host-evo_email` cookie in the browser that asked. The code is typed there, and the link completes only there.
+  - Opened in another browser, the link page says to open it where you asked, or type the code there. It signs nobody in.
+  - Opening the link shows a button, and only the button's POST completes it. Mail scanners that pre-fetch links then can't use them up.
+- **Address in the link.** The link goes to the app's page with `?evo_email_link=` and the token. The token travels only in POST bodies afterwards and is removed from the address bar, as with invitations.
+- **What completing does.** A sign-in code or link creates a session exactly as a provider sign-in does: new session id, the replaced session revoked, `sign_in` recorded. A verify code marks the address verified for the flow that asked.
+
+### Invitations
+
+Yes, an invitation may now be sent to an address. It's delivery only. Acceptance stays a bearer link plus sign-in, never matched or bound to the address, so the email rule holds. Sending counts against the email limits.
+
+### Limits
+
+New buckets:
+- `email_send` per client address: 10 an hour;
+- `email_recipient` per normalised address: 5 an hour, which stops mail-bombing;
+- per challenge: 5 code attempts.
+
+### What stays out
+
+SMS; a built-in sender in core; tracking; links that work in any browser; codes longer than 10 minutes.
+
+### NIST note
+
+NIST 800-63B-4 says "Email SHALL NOT be used for out-of-band authentication", and only exempts confirmation and recovery codes. Signing in by email code is therefore not NIST-grade. It's still offered because 17 of 23 competitors do, and anyone with the mailbox can already reset a password. The docs should say so plainly.
+
+**The check**
+- `memorySender` tests on all adapters.
+- Three-browser: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge.
+- No table, log line, event or job argument holds a code, link token or URL.
+- The recipient bucket trips.
+- An unknown and a known address get the same answer. Assert the same code path runs, never timing.
+
+**Review size:** security. Confidence: 80%.
+
+## 2. Gap 1: email and password
+
+### Where it sits
+
+Its own module beside passkeys, not a Provider: it isn't OAuth. In the UI it shows as one more way in.
+
+The config is `emailAuth: { password, code, link, signUp }`, all booleans, plus `password: { minLength, breachCheck }`. It needs `email.sender`. publicConfig gains `emailAuth` (the booleans only); the tolerant reader from IMP-0081 covers older packages.
+
+### One account per address
+
+- A verified address is an `accounts` row with provider `email` and providerUserId set to the normalised address. Codes, links and the password all sign in to that same account.
+- **Normalising:** trim, NFC, lower-case. No dot or plus removal.
+- **The email rule stands.** A user is found only by that row (provider plus providerUserId), exactly like any provider. A GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes that.
+- **No account until the address is verified.** Sign-up stores a pending challenge holding the address and the password's hash. The user, account, password and session are created only when the code or link is verified. That stops anyone squatting an address they don't own.
+
+### Password hashing
+
+- **Scheme:** PBKDF2-HMAC-SHA256 with 600,000 iterations, OWASP's figure, a 16-byte random salt and a 32-byte output, through WebCrypto `deriveBits`.
+- **Why PBKDF2:** Argon2id and scrypt aren't in WebCrypto. Using them would mean either a dependency or crypto written by hand, and PBKDF2 is the one acceptable scheme native in Convex, Node and browsers alike. OWASP lists it for exactly this case.
+- **Pepper.** A post-hash HMAC-SHA256 over the PBKDF2 output, keyed by its own variable, `EVO_AUTH_PASSWORD_PEPPER`.
+  - `evo-auth init` and `evo-auth-server init` generate it, and it's required when passwords are on. NIST says the secret key should be "stored separately from the hashed passwords".
+  - It isn't derived from `EVO_AUTH_SECRET`, because that secret can be replaced and has no previous value. Deriving the pepper from it would force every password to be reset.
+  - If the pepper leaks, replacing it means every user resets their password. The docs should say so.
+- **Format.** A self-describing string, for example `$evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>`. A sign-in that verifies against older parameters rehashes in the same operation. The verifier dispatches on the prefix, so gap 10's import can add other schemes when it is built.
+- **Where hashing runs.** In the HTTP action or the server's handler, never in a Convex mutation. Only the finished hash crosses into storage.
+
+### Password rules
+
+- **Minimum 15 characters by default, configurable down to 8.** NIST 800-63B-4 requires 15 for a password that is the only factor, and allows 8 when it's one of several. An app turning on a second factor (gap 3) may lower it.
+- Maximum 128. Each Unicode code point counts as one character.
+- No composition rules, and no forced expiry.
+- **Breached-password check:** Have I Been Pwned's Pwned Passwords range API.
+  - Only the first 5 hex characters of the SHA-1 go out, with padding requested.
+  - It's on by default. `breachCheck: false` turns it off.
+  - When the API is unreachable, the check is skipped and `password.breach_check_unavailable` logged. The service needs no account. A refused password says why, as NIST requires.
+
+### Throttling and lockout
+
+- Bucket `password_sign_in_account`: 10 failures per 15 minutes per account.
+- Bucket `password_sign_in_address`: 30 per 15 minutes per client address.
+- After 100 consecutive failures, the password is disabled until reset by email. NIST sets 100 as the ceiling. It's slow to reach through the account bucket, so it can't easily be used to lock someone out.
+- Sign-up: 10 an hour per client address.
+
+### Enumeration protection
+
+- **Sign-in.** An unknown address and a wrong password give the same `invalid_credentials`. An unknown address runs PBKDF2 against a fixed dummy hash, so the work done is the same.
+- **Sign-up and reset requests** always answer "we've sent an email if…". An existing address gets the `existing_account_notice` instead of a code.
+- **Adding an address to a signed-in account** says the address belongs to someone else only after the code proves the person controls the mailbox.
+
+### Storage
+
+Kept in step across the three adapters by the contract suite. SQLite moves to the next schema version.
+- **`passwords`:** `userId`, `accountId`, `hash`, `failedCount`, `disabledAt?`, `updatedAt`. Index `by_accountId` (unique). It's kept apart from `accounts`, so account views, webhooks and the admin page never carry a hash.
+- **`emailChallenges`:** `purpose` (sign_in, sign_up, verify_address, reset_password), `emailLower`, `userId?`, `codeHash`, `linkHash`, `attempts`, `binding` (the cookie's challenge id), `pendingPasswordHash?`, `expiresAt`.
+  - Indexes: `by_linkHash` (unique), `by_emailLower` and `by_expiresAt`.
+  - A sweep removes expired rows.
+- **Operations:** the flows below, all inside one transaction each, with the existing session issue and revoke code reused.
+
+### Routes
+
+All POST, fixed paths and ids in the body, per section 7:
+- `/email/sign-up`
+- `/email/sign-in/password`
+- `/email/sign-in/code`, which sends the code and link
+- `/email/verify`, for a code
+- `/email/verify-link`
+- `/email/reset/request`
+- `/email/reset/complete`
+- `/email/password/change`, signed in, with reverification
+- `/email/add`, signed in, with reverification, and its verify
+- removing the address goes through the existing unlink, with the last-method rule
+
+On reset and on password change, every other session of the user ends, by the section 16.2 rule. The reset also signs in the browser that completed it.
+
+### Audit events
+
+`sign_up`, `password_set`, `password_changed`, `password_reset`, `password_disabled`, plus `account_linked` and `account_unlinked` with provider `email`. A password change fires no webhook, since the password isn't in the payload.
+
+### React
+
+- `SignIn` gains an email field, then a password or code step, and "Forgot password?".
+- A new `SignUp` component.
+- The email-link landing is handled by `SignIn` when it reads `evo_email_link`.
+- `UserProfile` gets "Email addresses" (add, remove) and "Password" (set, change) sections.
+- The admin user page shows the email account, and whether a password is set and disabled.
+- All of these need mockups first.
+
+### What stays out
+
+- Linking by email.
+- Composition rules and periodic expiry.
+- Security questions.
+- Lockout without a reset route.
+- Plain-text or reversible storage.
+- Bot checks, which are gap 20.
+
+**The check**
+- Spike first: PBKDF2-SHA256 at 600,000 iterations in a Convex HTTP action and on Node, timed, and a fetch to Pwned Passwords from a Convex action. If Convex is too slow or lacks PBKDF2, tell me before building.
+- Then, on all adapters:
+  - sign-up, then the code, then signed in;
+  - an existing address gets the notice and the same answer;
+  - unknown address and wrong password give the same answer, with the dummy hash run;
+  - 10 failures trip the bucket, and 100 disable the password;
+  - reset ends other sessions;
+  - a breached password is refused through a fake range API, and an unreachable API lets it through with the log;
+  - raising the iteration count rehashes on the next sign-in;
+  - no hash appears in any account view, webhook, log or event.
+- Three-browser: sign-up, sign-in, reset, add an address.
+
+**Review size:** security. Confidence: 75%. What holds it down: PBKDF2's speed on Convex is unmeasured, and whether a 15-character minimum puts users off.
+
+## 3. Gap 5: named sign-in providers
+
+### The first ten, as you proposed
+
+Auth details come from each provider's discovery document, which I read this session where one exists. Those marked "confirm" have no discovery document, and the task confirms them from the provider's own docs.
+
+| Preset | Kind | What it needs |
+|---|---|---|
+| `microsoft()` | oidc | Issuer `https://login.microsoftonline.com/{tenantid}/v2.0` is a template. Option `tenant`: `common` by default, `organizations`, `consumers` or a tenant id. `iss` must equal the template with the token's `tid`. Its `email` claim is unverified, so it's always stored as not verified. |
+| `apple()` | oidc | `client_secret_post` only. The client secret is an ES256 JWT built per exchange from a team key: `EVO_AUTH_APPLE_PRIVATE_KEY`, plus team id and key id options. Asking for name or email forces `response_mode=form_post`. Apple sends the name only on the first sign-in. |
+| `gitlab()` | oidc | Issuer `https://gitlab.com`. Option `issuer` for self-hosted GitLab. |
+| `slack()` | oidc | Issuer `https://slack.com`. Its discovery lists only `sub`, `auth_time` and `iss` as claims, so profile fields need confirming. |
+| `twitch()` | oidc | `client_secret_post` only. Claims are requested through the `claims` authorize parameter. |
+| `linkedin()` | oidc | Issuer `https://www.linkedin.com/oauth`. Its discovery names no token auth method: confirm. |
+| `discord()` | oauth2 | Profile from `/users/@me`. The avatar URL is built from the id and avatar hash: confirm. |
+| `facebook()` | oauth2 | Profile from Graph `/me?fields=id,name,email,picture`: confirm. Its OIDC is iOS-only. |
+| `x()` | oauth2 | PKCE, profile from `/2/users/me`. Email isn't requested: confirm. |
+| `spotify()` | oauth2 | Profile from `/v1/me`: confirm. |
+
+### What the machinery lacks, built once before the presets
+
+1. **`tokenAuth: "post"`** (`client_secret_post`) on `oidc()` and `oauth2()`. Today `oidc()` accepts only `basic` (`oidc.ts:210`).
+2. **An issuer template** with a named claim substituted, for Microsoft.
+3. **A provider-level `clientSecret(credentials, now)`** that computes the secret per exchange, for Apple. Core already signs ES256.
+4. **form_post** for Apple:
+   - a POST callback route answers with a 303 to the GET callback, with `code` and `state` in the query;
+   - a top-level GET carries the Lax flow cookie, so the state check works unchanged;
+   - Apple's `user` field goes into a sealed `__Host-` cookie lasting 60 seconds, set on that 303 and read once.
+5. **`authorizationParams`** for fixed extra authorize parameters, such as Twitch's `claims`.
+6. **An `oauth2()` profile map** that can derive fields such as Discord's avatar URL.
+
+**No discovery at run time.** Presets fix their endpoints in code, and `evo-auth check` compares them with the live discovery document. Fetching it at run time would add a network step on every cold start, and a trust question with it, to save editing endpoints that rarely change.
+
+**Account rule:** unchanged. Every preset finds accounts by `(provider, sub)` only.
+
+**Logos:** by sections 15.1 and 15.5.
+- Each preset's task downloads that brand's official mark from the brand's own page, checks its usage rules, and ships it unmodified as a data URI of at most 8 KB, at equal weight.
+- Where a brand's rules forbid that use, or no official file fits, the preset keeps the letter tile. The task records the source and the rule.
+
+**Proof without ten real apps.**
+- One fake provider per preset in the test suite, reproducing its quirk: Microsoft's tenant issuer, Apple's form_post and its client-secret JWT checked by the fake, Twitch's post-only token endpoint, Discord's avatar URL.
+- Unit tests on each machinery piece.
+- `evo-auth check` run against the real discovery documents.
+- Real-account checks only for the presets the owner chooses. Apple needs a paid Apple Developer membership, which is a purchase and his call.
+
+### What stays out
+
+Discovery at run time; the other providers, which any standard provider still covers through `oidc()` and `oauth2()`; keeping provider access tokens for an app's own API calls; Facebook Limited Login; Sign in with Apple JS.
+
+**The check:** each preset's fake test signs in and maps the profile, plus the machinery unit tests. `evo-auth check` agrees with the live discovery documents of the six OIDC presets.
+
+**Review size:** security for the machinery (token auth, issuer template, client secret, form_post); normal for each preset's map. Confidence: 80%.
+
+## 4. Order of stage 1
+
+1. **Spike:** PBKDF2 and Pwned Passwords on Convex. Gap 1 depends on it.
+2. **Gap 2 (sending, codes, links):** before gap 1, which needs the sender for verification and reset.
+3. **Gap 1 (email and password):** reuses gap 2's email account and challenges.
+4. **Gap 5 (providers):** the machinery and presets touch provider files only, so they can run alongside 2 and 3.
+5. **Gap 3 (second factor):**
+   - authenticator codes and backup codes, with the secret sealed under its own HKDF label;
+   - a passkey as second factor;
+   - a step-up an app can demand for its own actions, by exposing `requireRecentVerification`.
+
+   After gap 1, because a second factor mostly protects passwords. It also lets apps lower the minimum to 8.
+6. **Gap 4 (passkey sign-up and autofill):** after gap 2, so sign-up by passkey can verify an address first, and autofill lives on the new email field.
+7. **Gap 6 (username sign-in):** after gap 1. It's a second identifier for the same password account.
