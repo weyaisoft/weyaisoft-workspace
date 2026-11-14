@@ -550,7 +550,14 @@ must name a timer owned by the same script, and every flow path to cancellation 
 timer_start for that timer. A foreign timer, an unstarted timer and a branch or trigger that bypasses
 the start are refused. A start's catch/finally route does not establish a successful start.
 
-`core.json.trigger_kinds` is the closed list: call, event, button, clock and change. Packages cannot add
+A timer trigger (`on: timer`, goal 28d) names one of its own script's timer rules in `ref` and starts a run with
+no payload when that timer comes due; the run takes the due, so a one-shot timer stops and a repeating one is next
+due one period after the due time it passed. A timer trigger without `ref` is refused with `L_TRIGGER`, and one
+naming a timer another script owns, or anything but a timer, with `L_TIMER_OWNER`. A script's running timer is a
+lasting value the host keeps on the device, under the timer's id, until it comes due or is cancelled, so it keeps its
+phase across a store refresh, Hide and Restore, a reload and an app restart.
+
+`core.json.trigger_kinds` is the closed list: call, event, button, clock, change and timer. Packages cannot add
 kinds. Existing event and button triggers retain their catalogued payloads. A change trigger declares
 `source: variable` with ref naming the variable, or `source: state` with ref naming the instance and
 field naming its declared field. Its payload is the engine's catalogued `state.changed` event:
@@ -638,6 +645,7 @@ An input is required unless marked `?`. An optional value is written `optional<T
 | `time_add(fn: add/sub)` | `at: timestamp, duration: Duration, zone: zone` → `out: timestamp`; declare `duration` as a duration descriptor |
 | `time_at()` | `date: date, time: time_of_day, zone: zone` → `out: timestamp` |
 | `time_parts()` | `at: timestamp, zone: zone` → `date: date, time: time_of_day` |
+| `time_between()` | `from: timestamp, to: timestamp` → `out: Duration`, the time left until `to`, zero once it isn't after `from`; declare `out` as a duration descriptor |
 | `format(value_type: object, text_key)` | `args: V` → `out: text` (plain, at most 16384 UTF-8 bytes) |
 
 Record field and union case names must exist. `record_make` reserves `out` for its result; use

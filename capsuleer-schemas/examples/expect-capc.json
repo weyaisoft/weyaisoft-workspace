@@ -2577,7 +2577,7 @@
  "state-trigger-kind.json": {
   "code": "S_ENUM",
   "path": ".put[0].capsule.logic.op.on",
-  "message": "value is not in [\"call\",\"event\",\"button\",\"clock\",\"change\"]"
+  "message": "value is not in [\"call\",\"event\",\"button\",\"clock\",\"change\",\"timer\"]"
  },
  "state-variable-audience.json": {
   "code": "S_ENUM",
@@ -2758,6 +2758,21 @@
   "code": "S_ENUM",
   "path": ".tokens.wallpaper.value",
   "message": "value is not in [\"none\",\"dots\",\"grid\",\"wash\"]"
+ },
+ "time-between-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[2].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
+ "timer-trigger-foreign.json": {
+  "code": "L_TIMER_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a timer trigger wakes on a timer owned by the same script"
+ },
+ "timer-trigger-unnamed.json": {
+  "code": "L_TRIGGER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a timer trigger names the timer it wakes on (ref)"
  },
  "token-wrong-kind.json": {
   "code": "T_TOKEN",

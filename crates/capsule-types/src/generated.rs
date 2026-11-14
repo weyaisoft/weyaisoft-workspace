@@ -2004,6 +2004,8 @@ pub mod capsule {
         TimeAt,
         #[serde(rename = "time_parts")]
         TimeParts,
+        #[serde(rename = "time_between")]
+        TimeBetween,
         #[serde(rename = "format")]
         Format,
         #[serde(rename = "state_get")]
@@ -2362,7 +2364,7 @@ pub mod capsule {
         IntervalMake(OpIntervalMake),
         IntervalReadIntervalContains(OpIntervalReadIntervalContains),
         IntervalMath(OpIntervalMath),
-        DateAddTimeAtTimeParts(OpDateAddTimeAtTimeParts),
+        DateAddEtc(OpDateAddEtc),
         TimeAdd(OpTimeAdd),
         Format(OpFormat),
         Branch(OpBranch),
@@ -2694,19 +2696,21 @@ pub mod capsule {
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpDateAddTimeAtTimeParts {
+    pub struct OpDateAddEtc {
         #[serde(rename = "name")]
-        pub name: OpDateAddTimeAtTimePartsName,
+        pub name: OpDateAddEtcName,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpDateAddTimeAtTimePartsName {
+    pub enum OpDateAddEtcName {
         #[serde(rename = "date_add")]
         DateAdd,
         #[serde(rename = "time_at")]
         TimeAt,
         #[serde(rename = "time_parts")]
         TimeParts,
+        #[serde(rename = "time_between")]
+        TimeBetween,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3023,7 +3027,7 @@ pub mod capsule {
         OpUseEach = r#"true"#
     );
 
-    /// What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.
+    /// What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds; timer: its script's timer rule (ref) comes due. Its output ports are the event's payload.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpTrigger {
@@ -3532,6 +3536,8 @@ pub mod core_schema {
         Clock,
         #[serde(rename = "change")]
         Change,
+        #[serde(rename = "timer")]
+        Timer,
     }
 
     /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).

@@ -399,6 +399,12 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             }
             _ => Err(refused("time_add needs a timestamp, a duration and a zone")),
         },
+        // A duration is never negative, so a to at or before from gives zero. Timestamps are safe integers from 0 up, so the
+        // difference of two always fits a duration's safe range.
+        "time_between" => match (get(ins, "from")?, get(ins, "to")?) {
+            (Value::Timestamp(from), Value::Timestamp(to)) => known("out", Value::Duration(to.checked_sub(*from).filter(|d| *d <= MAX_SAFE).ok_or_else(overflow)?.max(0))),
+            _ => Err(refused("time_between needs two timestamps")),
+        },
         "time_at" => match (get(ins, "date")?, get(ins, "time")?, get(ins, "zone")?) {
             (Value::Date(d), Value::TimeOfDay(ms), Value::Zone(z)) => {
                 let local = d.0.checked_mul(DAY_MS).and_then(|x| x.checked_add(*ms)).ok_or_else(overflow)?;

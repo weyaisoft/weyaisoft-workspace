@@ -3541,7 +3541,7 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
         "effect" => Some("compensate"),
         "state_get" | "state_set" => Some("capsule"),
         "timer_start" | "timer_cancel" => Some("timer"),
-        "trigger" if ["button", "change"].contains(&s(&o["on"])) => Some("ref"),
+        "trigger" if ["button", "change", "timer"].contains(&s(&o["on"])) => Some("ref"),
         _ => None,
     };
     if let Some(f) = field {
