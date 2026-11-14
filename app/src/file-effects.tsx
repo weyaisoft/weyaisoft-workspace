@@ -2,7 +2,7 @@
 // Goal 28e (BRN-0041): the files handler. An app reaches the person's files only through the file effects its scripts
 // declare, and only a file the person picks:
 // - open_file shows the browser's file picker (the File System Access API's showOpenFilePicker in Chromium, else a file
-//   input). The pick grants this one read: the app reads the file as UTF-8 text, keeps its content once by its SHA-256
+//   input). The pick grants this one read: the app reads the file as text (UTF-8, else Windows-1252), keeps its content once by its SHA-256
 //   in the store's file storage, and raises file.opened with a handle (name, type, size, hash) and the content given to
 //   the runs, which read it only through csv_read. Picking nothing reads nothing.
 // - save_file is an outside action previewed before it commits, on the same path as a command's effects (goal 25c): the
@@ -27,6 +27,15 @@ function bytesOf(text: string, max: number) {
   let out = ''
   for (const ch of text) { if (new TextEncoder().encode(out + ch).length > max) break; out += ch }
   return out
+}
+// A picked file's bytes as text: UTF-8 when they are strictly that, else Windows-1252 (a UK bank's export writes £ as
+// the byte A3), which any bytes decode as, so a file holding control characters other than tab and line ends is no text
+// and undefined. The text is what is kept and hashed, as csv_read reads it.
+export function textOf(bytes: ArrayBuffer): string | undefined {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { /* not UTF-8 */ }
+  const text = new TextDecoder('').decode(bytes)
+  // eslint-disable-next-line no-control-regex
+  return /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/.test(text) ? undefined : text
 }
 // A file handle as a request's or effect's port gives it, or undefined when it isn't one.
 export function handleOf(value: unknown): FileHandle | undefined {
@@ -170,9 +179,8 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   const opened = async (capsule: string, file: File) => {
     const { word, notice, address } = now.current
     if (file.size > MAX_FILE_BYTES) { notice(`${word('cas.files.too_big', 'That file is too big to open here; the most is 1 MB:')} ${file.name}`); return }
-    let text: string
-    try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()) }
-    catch { notice(`${word('cas.files.not_text', 'That file isn\'t UTF-8 text, so it wasn\'t opened:')} ${file.name}`); return }
+    const text = textOf(await file.arrayBuffer())
+    if (text === undefined) { notice(`${word('cas.files.not_text', 'That file isn\'t text, so it wasn\'t opened:')} ${file.name}`); return }
     const hash = await contentHash(text)
     // The store keeps the content by its hash; without one the page holds it.
     if (address) {

@@ -1196,7 +1196,7 @@
     "cas.files.not_saved": "Not saved:",
     "cas.files.not_opened": "The file wasn't opened:",
     "cas.files.too_big": "That file is too big to open here; the most is 1 MB:",
-    "cas.files.not_text": "That file isn't UTF-8 text, so it wasn't opened:",
+    "cas.files.not_text": "That file isn't text, so it wasn't opened:",
     "cas.files.not_kept": "The file could not be kept, so it wasn't opened:",
     "cas.files.no_session": "The app's logic isn't running, so the file wasn't opened:",
     "cas.files.not_asked": "The save could not wait for your approval, so nothing was saved:",

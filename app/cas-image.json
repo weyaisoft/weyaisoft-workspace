@@ -12831,7 +12831,7 @@
    "cas.files.not_kept": {"source":{"path":"/entries/cas.files.not_kept","text":"en-GB"},"text":"The file could not be kept, so it wasn't opened:"},
    "cas.files.not_opened": {"source":{"path":"/entries/cas.files.not_opened","text":"en-GB"},"text":"The file wasn't opened:"},
    "cas.files.not_saved": {"source":{"path":"/entries/cas.files.not_saved","text":"en-GB"},"text":"Not saved:"},
-   "cas.files.not_text": {"source":{"path":"/entries/cas.files.not_text","text":"en-GB"},"text":"That file isn't UTF-8 text, so it wasn't opened:"},
+   "cas.files.not_text": {"source":{"path":"/entries/cas.files.not_text","text":"en-GB"},"text":"That file isn't text, so it wasn't opened:"},
    "cas.files.row": {"source":{"path":"/entries/cas.files.row","text":"en-GB"},"text":"row"},
    "cas.files.rows": {"source":{"path":"/entries/cas.files.rows","text":"en-GB"},"text":"rows"},
    "cas.files.save_help": {"source":{"path":"/entries/cas.files.save_help","text":"en-GB"},"text":"Nothing is written until you approve and choose where to save it."},

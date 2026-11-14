@@ -70,12 +70,25 @@ test('picking nothing reads nothing; without the picker a file input asks', asyn
   expect(document.querySelector('input[type=file]')).toBeNull()
 })
 
-test('a file that isn\'t UTF-8 text is not opened', async () => {
+test('a file that isn\'t text, in UTF-8 or Windows-1252, is not opened', async () => {
   ;(window as Pickers).showOpenFilePicker = vi.fn(async () => [{ getFile: async () => new File([new Uint8Array([0xff, 0xfe, 0x00])], 'x.csv') }])
   const { hand, raise } = setUp()
   hand(open)
-  expect(await screen.findByRole('status')).toHaveTextContent("That file isn't UTF-8 text, so it wasn't opened: x.csv")
+  expect(await screen.findByRole('status')).toHaveTextContent("That file isn't text, so it wasn't opened: x.csv")
   expect(raise).not.toHaveBeenCalled()
+})
+
+test('a statement saved in Windows-1252 opens as the text it holds', async () => {
+  // "£12.50" and "Café" as a UK bank's Windows-1252 export writes them: £ is the byte A3 and é is E9, neither UTF-8.
+  const bytes = new Uint8Array([...new TextEncoder().encode('Date,Description,Amount\r\n01/11/2026,Caf'), 0xe9, ...new TextEncoder().encode(','), 0xa3,
+    ...new TextEncoder().encode('12.50\r\n')])
+  ;(window as Pickers).showOpenFilePicker = vi.fn(async () => [{ getFile: async () => new File([bytes], 'statement.csv', { type: 'text/csv' }) }])
+  const { hand, raise } = setUp()
+  hand(open)
+  await waitFor(() => expect(raise).toHaveBeenCalled())
+  const text = 'Date,Description,Amount\r\n01/11/2026,Café,£12.50\r\n'
+  expect(raise).toHaveBeenCalledWith('file.opened', { capsule: 'app.script', file: { name: 'statement.csv', type: 'text/csv',
+    size: new TextEncoder().encode(text).length, hash: await contentHash(text) } }, true, [text])
 })
 
 test('save_file waits for approval of a preview; Approve writes to the file chosen, Deny writes nothing', async () => {
