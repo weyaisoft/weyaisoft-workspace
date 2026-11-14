@@ -135,7 +135,7 @@ export function AdminPage() {
 
 Mount it inside `AuthProvider` on a page of its own. It calls the [admin routes](server-api.md#the-admin-routes) with the signed-in user's access token and shows what they answer:
 
-- the users, newest first, 100 a page, with an exact search by user id, login or email and a filter for banned users;
+- the users, newest first, 100 a page, with a search that runs as you type, by the start of a login or email or by a full user id, and a filter for banned users;
 - a user's details, linked accounts, public metadata (read-only), live sessions with Revoke and "Revoke all sessions", and events;
 - Ban, Unban and Delete user, each behind a confirmation;
 - while passkeys are on, the user's passkeys, each with a remove control behind a confirmation;
@@ -318,7 +318,7 @@ A key that names a provider the public config does not list is never read.
 
 ### Admin page strings
 
-`AdminPanel`'s own strings are overridden the same way, in the provider's `localization` or the panel's. It also uses `cancel`, `close`, `retry`, `loading`, `accountsTitle`, `accountLinked`, `sessionsTitle`, `sessionDevice`, `sessionUnknown`, `revokeSession`, `revokeSessionLabel`, `revoking`, `revokingSessionLabel`, `deleteReverifyAgain`, `reverifyStart`, `userIdLabel`, `copyUserId`, `copiedUserId` and, for passkeys, `passkeysTitle`, `passkeySynced`, `passkeySyncedHelp`, `passkeyDeviceOnly`, `passkeyDeviceOnlyHelp`, `passkeyCreated`, `passkeyLastUsed`, `passkeyNeverUsed`, `removePasskeyLabel`, `passkeySummary`, `removePasskeyConfirm`, `removingPasskey`, `confirmIdentityNeeded`, `confirmWith`, `usePasskey`, `passkeyWaiting` and `passkeyReverifyFailed` from the table above. Its keys and their English text are in `packages/react/src/admin/strings.ts`, for example `adminTitle` (Admin), `searchPlaceholderLogin` (Exact login, such as adalovelace), `notAvailableTitle` (Not available), `banTitle` (Ban {name}?) and `banReturned` (You confirmed with {provider}. Confirm once more to ban {name}.).
+`AdminPanel`'s own strings are overridden the same way, in the provider's `localization` or the panel's. It also uses `cancel`, `close`, `retry`, `loading`, `accountsTitle`, `accountLinked`, `sessionsTitle`, `sessionDevice`, `sessionUnknown`, `revokeSession`, `revokeSessionLabel`, `revoking`, `revokingSessionLabel`, `deleteReverifyAgain`, `reverifyStart`, `userIdLabel`, `copyUserId`, `copiedUserId` and, for passkeys, `passkeysTitle`, `passkeySynced`, `passkeySyncedHelp`, `passkeyDeviceOnly`, `passkeyDeviceOnlyHelp`, `passkeyCreated`, `passkeyLastUsed`, `passkeyNeverUsed`, `removePasskeyLabel`, `passkeySummary`, `removePasskeyConfirm`, `removingPasskey`, `confirmIdentityNeeded`, `confirmWith`, `usePasskey`, `passkeyWaiting` and `passkeyReverifyFailed` from the table above. Its keys and their English text are in `packages/react/src/admin/strings.ts`, for example `adminTitle` (Admin), `searchPlaceholderLogin` (Start of a login, such as ada), `notAvailableTitle` (Not available), `banTitle` (Ban {name}?) and `banReturned` (You confirmed with {provider}. Confirm once more to ban {name}.).
 
 ## With Convex
 

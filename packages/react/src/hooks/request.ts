@@ -26,22 +26,22 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-async function attempt(getToken: GetToken, url: string, method: string, json: string | undefined, options?: GetTokenOptions): Promise<Answer | null> {
+async function attempt(getToken: GetToken, url: string, method: string, json: string | undefined, options?: GetTokenOptions, signal?: AbortSignal): Promise<Answer | null> {
   const token = await getToken(options);
   if (token === null) return null;
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   if (json !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(url, { method, headers, body: json, credentials: "same-origin", cache: "no-store" });
+  const response = await fetch(url, { method, headers, body: json, credentials: "same-origin", cache: "no-store", ...(signal === undefined ? {} : { signal }) });
   return { status: response.status, body: await readBody(response) };
 }
 
 /**
  * One request with a Bearer token. A 401 gets one more attempt with a token from getToken({ force: true }); the answer
  * to that attempt is returned whatever it is. Null means nobody is signed in: getToken gave no token. A network
- * failure rejects.
+ * failure rejects, and so does a request whose `signal` is aborted.
  */
-export async function authedRequest(getToken: GetToken, url: string, method: "GET" | "POST", json?: string): Promise<Answer | null> {
-  const first = await attempt(getToken, url, method, json);
+export async function authedRequest(getToken: GetToken, url: string, method: "GET" | "POST", json?: string, signal?: AbortSignal): Promise<Answer | null> {
+  const first = await attempt(getToken, url, method, json, undefined, signal);
   if (first === null || first.status !== 401) return first;
-  return attempt(getToken, url, method, json, { force: true });
+  return attempt(getToken, url, method, json, { force: true }, signal);
 }

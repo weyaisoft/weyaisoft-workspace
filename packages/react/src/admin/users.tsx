@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0091 REQ-0098 REQ-0102 ARC-0047 IMP-0062
 // The user list (ARC-0047): a page of users newest first with next and previous (previous pages kept as a list of
-// cursors here), the exact search with the field it matches chosen beside it (searchBy, always sent with a search),
-// and the banned filter, which combines with either by AND. Each row opens the user. The list shows what each entry
+// cursors here), the search with the field it matches chosen beside it (searchBy, always sent with a search), and the
+// banned filter, which combines with either by AND. The search runs as the admin types (review 14 section 15.2): login
+// and email match from the start, a user id in full, and a search pages with next and previous as the list does. Each row opens the user. The list shows what each entry
 // carries and nothing else; the email column shows an entry's email when the response has one.
 
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar } from "../components/avatar.js";
 import { formatMessage } from "../localization/index.js";
@@ -14,11 +15,12 @@ import { Badge, Button, EmptyState, ProviderChip, Skeleton, StatusBadge } from "
 import { type PanelSection, usePanel } from "./context.js";
 import { day, isoOf, loginText } from "./format.js";
 import { AdminIcon, type AdminIconName } from "./icons.js";
+import { useLatestAnswer, useTypingPause } from "./search.js";
 import type { AdminLocalizationKey } from "./strings.js";
 
 /** The list's query, kept by the panel so it survives opening a user and coming back. */
 export interface UsersQuery {
-  /** The submitted search term, or null for the plain list. */
+  /** The search term being shown, trimmed, or null for the plain list. */
   readonly search: string | null;
   readonly searchBy: SearchBy;
   readonly banned: boolean;
@@ -173,12 +175,16 @@ function Toolbar({ query, onQuery, disabled }: { readonly query: UsersQuery; rea
   const inputRef = useRef<HTMLInputElement>(null);
   const scope = scopeOf(query.searchBy);
 
-  useEffect(() => setDraft(query.search ?? ""), [query.search]);
+  // The box follows a search set from elsewhere (the result bar's clear), but never rewrites what is being typed.
+  useEffect(() => setDraft((current) => (current.trim() === (query.search ?? "") ? current : (query.search ?? ""))), [query.search]);
+
+  const search = (term: string): void => onQuery({ ...query, search: term === "" ? null : term, cursors: [null] });
+  // As the admin types: once typing pauses. Enter searches at once.
+  useTypingPause(draft.trim(), query.search ?? "", search);
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const term = draft.trim();
-    onQuery({ ...query, search: term === "" ? null : term, cursors: [null] });
+    if (draft.trim() !== (query.search ?? "")) search(draft.trim());
   };
 
   const clear = (): void => {
@@ -363,23 +369,24 @@ export function UsersView({ query, onQuery, onSection }: { readonly query: Users
   const [attempt, setAttempt] = useState(0);
   const cursor = query.cursors[query.cursors.length - 1] ?? null;
 
-  // The first load shows placeholders; a later one keeps the rows on screen, marked busy, until the answer comes.
+  // The first load shows placeholders; a later one keeps the rows on screen, marked busy, until the answer comes. Only
+  // the newest request's answer is shown: a newer one cancels it (useLatestAnswer).
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setBusy(true);
-    setLoad((current) => (current.state === "done" ? current : { state: "loading" }));
-    void api.users({ search: query.search, searchBy: query.searchBy, banned: query.banned, cursor: query.search === null ? cursor : null }).then((outcome: Outcome<UsersPage>) => {
-      if (!live) return;
-      setBusy(false);
-      if (outcome.kind === "ok") setLoad({ state: "done", page: outcome.value });
-      else if (outcome.kind === "not-found" || outcome.kind === "signed-out") lost();
-      else setLoad({ state: "failed", reason: outcome.kind === "reverify" ? "failed" : outcome.kind });
-    });
-    return () => {
-      live = false;
-    };
-  }, [api, lost, query.search, query.searchBy, query.banned, cursor, attempt]);
+  const request = useCallback(
+    (signal: AbortSignal): Promise<Outcome<UsersPage>> => {
+      setBusy(true);
+      setLoad((current) => (current.state === "done" ? current : { state: "loading" }));
+      return api.users({ search: query.search, searchBy: query.searchBy, banned: query.banned, cursor }, signal);
+    },
+    // attempt is the retry button's count: a new value asks again.
+    [api, query.search, query.searchBy, query.banned, cursor, attempt],
+  );
+  useLatestAnswer(request, (outcome) => {
+    setBusy(false);
+    if (outcome.kind === "ok") setLoad({ state: "done", page: outcome.value });
+    else if (outcome.kind === "not-found" || outcome.kind === "signed-out") lost();
+    else setLoad({ state: "failed", reason: outcome.kind === "reverify" ? "failed" : outcome.kind });
+  });
 
   const scope = scopeOf(query.searchBy);
   const searching = query.search !== null;
@@ -419,6 +426,17 @@ export function UsersView({ query, onQuery, onSection }: { readonly query: Users
   } else {
     const { users, nextCursor } = load.page;
     const count = users.length;
+    const pager = (
+      <>
+        <span data-evo-grow="" />
+        <Button variant="secondary" small icon="chevronLeft" disabled={query.cursors.length <= 1} onClick={() => onQuery({ ...query, cursors: query.cursors.slice(0, -1) })}>
+          {text.previousPage}
+        </Button>
+        <Button variant="secondary" small trailing="chevronRight" disabled={nextCursor === null} onClick={() => nextCursor !== null && onQuery({ ...query, cursors: [...query.cursors, nextCursor] })}>
+          {text.nextPage}
+        </Button>
+      </>
+    );
     const table =
       count > 0 ? (
         <table className={part("table")}>
@@ -455,6 +473,7 @@ export function UsersView({ query, onQuery, onSection }: { readonly query: Users
         <div className={part("footer")}>
           <AdminIcon name="info" size={14} />
           <span>{text.searchFooter}</span>
+          {pager}
         </div>
       </>
     ) : (
@@ -467,13 +486,7 @@ export function UsersView({ query, onQuery, onSection }: { readonly query: Users
         <div className={part("footer")}>
           <AdminIcon name="clock" size={14} />
           <span>{query.banned ? text.listFooterBanned : text.listFooter}</span>
-          <span data-evo-grow="" />
-          <Button variant="secondary" small icon="chevronLeft" disabled={query.cursors.length <= 1} onClick={() => onQuery({ ...query, cursors: query.cursors.slice(0, -1) })}>
-            {text.previousPage}
-          </Button>
-          <Button variant="secondary" small trailing="chevronRight" disabled={nextCursor === null} onClick={() => nextCursor !== null && onQuery({ ...query, cursors: [...query.cursors, nextCursor] })}>
-            {text.nextPage}
-          </Button>
+          {pager}
         </div>
       </>
     );

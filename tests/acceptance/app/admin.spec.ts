@@ -4,7 +4,9 @@
 // user is signed in in two other contexts. The admin finds them by login, revokes one session (that context loses access
 // at its next refresh, within a token lifetime), bans them through reverification and the confirm click (they cannot
 // sign in), unbans and deletes them (they are gone), and reads the site-wide events, which name the admin as actor. A
-// signed-in user who is not listed, and everyone while the list is empty, sees only the not-available state.
+// signed-in user who is not listed, and everyone while the list is empty, sees only the not-available state. The search
+// runs as the admin types (review 14 section 15.2): a login prefix in another letter case filters the list with no
+// Enter, and a pasted id finds its user.
 
 import type { Page } from "@playwright/test";
 
@@ -89,7 +91,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     await page.getByRole("menuitemradio", { name: "Login" }).click();
     await page.getByLabel("Search users by login").fill(target.login.toUpperCase());
     await page.getByLabel("Search users by login").press("Enter");
-    await expect(page.locator(".evo-admin-result-bar")).toContainText(`1 user with login ${target.login.toUpperCase()}`);
+    await expect(page.locator(".evo-admin-result-bar")).toContainText(`1 user whose login starts with ${target.login.toUpperCase()}`);
     await page.getByRole("row", { name: `Open ${target.name}` }).click();
     await expect(page.locator(".evo-admin-user-name")).toContainText(target.name);
     await expect(page.locator(".evo-admin-id-chip")).toContainText(targetId);
@@ -99,7 +101,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     const sessionRows = page.locator("li.evo-admin-session-row");
     await expect(sessionRows).toHaveCount(2);
     await sessionRows.filter({ hasText: short(firstSession) }).getByRole("button", { name: /^Revoke the session on / }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText("Session revoked", { timeout: 30_000 });
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText("Session revoked", { timeout: 30_000 });
     await expect(sessionRows).toHaveCount(1);
     // That context loses access at its next refresh, within a token lifetime.
     await first.clock.runFor(285_000);
@@ -114,7 +116,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     await page.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });
     await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to ban ${target.name}.`, { timeout: 30_000 });
     await dialog.getByRole("button", { name: "Ban user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} is banned`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} is banned`);
     await expect(page.locator(".evo-admin-banner")).toContainText(`${target.name} is banned`);
 
     // The banned user's other session has ended, and they cannot sign in.
@@ -133,11 +135,11 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // Unban, then delete: the reverification is still recent, so each takes one confirm click.
     await page.getByRole("button", { name: "Unban", exact: true }).click();
     await dialog.getByRole("button", { name: "Unban user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} is unbanned`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} is unbanned`);
     await expect(page.locator(".evo-admin-banner")).toHaveCount(0);
     await page.getByRole("button", { name: "Delete user", exact: true }).click();
     await dialog.getByRole("button", { name: "Delete user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} was deleted`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} was deleted`);
 
     // The deleted user is gone.
     await page.getByLabel("Search users by login").fill(target.login);
@@ -166,4 +168,76 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
 
   // With the list empty again, the admin too sees only the not-available state.
   await expectNotAvailable(page);
+});
+
+test("the admin's search filters the user list as a login prefix is typed, with no Enter", async ({ page, newContext, stack }) => {
+  test.setTimeout(300_000);
+  const admin = fakeUser(7201);
+  // Two logins that start with the same letters in different letter case, and one that does not.
+  const marta: FakeUser = { id: 7202, login: "marta7202", name: "Marta Quill" };
+  const mark: FakeUser = { id: 7203, login: "Mark7203", name: "Mark Ode" };
+  const zed: FakeUser = { id: 7204, login: "zed7204", name: "Zed Ash" };
+  const others: Page[] = [];
+  const park = async (): Promise<void> => {
+    for (const each of others) await each.goto("about:blank");
+    await settle(page);
+    await page.goto("about:blank");
+  };
+
+  await signIn(page, stack, admin, "/profile");
+  const adminId = await ownId(page);
+  let martaId = "";
+  for (const user of [marta, mark, zed]) {
+    const other = await (await newContext()).newPage();
+    others.push(other);
+    await signIn(other, stack, user, "/profile");
+    if (user === marta) martaId = await ownId(other);
+  }
+
+  try {
+    await park();
+    await stack.listAdmins([adminId]);
+    await page.goto("/admin");
+    await settle(page);
+    await expect(page.getByRole("heading", { name: "Admin", exact: true })).toBeVisible({ timeout: 30_000 });
+    const box = page.getByLabel("Search users by login");
+    await expect(box).toHaveAttribute("placeholder", "Start of a login, such as ada");
+    const rows = page.locator("tr.evo-admin-user-row");
+    await expect(rows.filter({ hasText: zed.name })).toHaveCount(1);
+
+    // Typing, and no Enter: the list narrows to the logins that start with the text, in any letter case.
+    await clickWhenHydrated(box);
+    await box.pressSequentially("mAR", { delay: 60 });
+    await expect(page.locator(".evo-admin-result-bar")).toContainText("2 users whose login starts with mAR");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: marta.name })).toHaveCount(1);
+    await expect(rows.filter({ hasText: mark.name })).toHaveCount(1);
+    await expect(rows.filter({ hasText: zed.name })).toHaveCount(0);
+    await expect(box).toHaveValue("mAR");
+
+    // One letter more narrows it again; a prefix nobody has shows the empty state.
+    await box.pressSequentially("t", { delay: 60 });
+    await expect(page.locator(".evo-admin-result-bar")).toContainText("1 user whose login starts with mARt");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(marta.name);
+    await box.pressSequentially("x", { delay: 60 });
+    await expect(page.getByRole("heading", { name: "No user matches" })).toBeVisible();
+
+    // A pasted full id finds that user on the same pause.
+    await page.getByRole("button", { name: /^by / }).click();
+    await page.getByRole("menuitemradio", { name: "User ID" }).click();
+    const idBox = page.getByLabel("Search users by user id");
+    await idBox.fill(martaId);
+    await expect(page.locator(".evo-admin-result-bar")).toContainText(`1 user with user id ${martaId}`);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(marta.name);
+
+    // Emptying the box brings back the plain list.
+    await idBox.fill("");
+    await expect(page.locator(".evo-admin-result-bar")).toHaveCount(0);
+    await expect(rows.filter({ hasText: zed.name })).toHaveCount(1);
+  } finally {
+    await park();
+    await stack.listAdmins([]);
+  }
 });

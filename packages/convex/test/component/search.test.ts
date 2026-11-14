@@ -3,7 +3,8 @@
 // completeSignIn, a banned one, a deleted one, a user with two matching accounts, an account row written without the
 // lowercase forms, a login that looks like an email, more than 100 users on one email) is made on the component and on
 // the in-memory adapter, and each search runs as the component's adminListUsers query. Each case checks what the
-// search finds and that the component gives the same answer as the in-memory adapter once ids are named by role.
+// search finds and that the component gives the same answer as the in-memory adapter once ids are named by role. Since
+// review 14 section 15.2 a search by login or email is a prefix match that pages with a cursor.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { StorageContractAdapter } from "@evo-auth/core/testing";
@@ -100,15 +101,28 @@ afterAll(() => {
 
 type Search = NonNullable<AdminListUsersInput["search"]>;
 
-/** Runs one search on both adapters; expects the same answer and returns it, with ids named by role. */
-async function both(search: Search, banned = false): Promise<{ users: Record<string, unknown>[]; truncated: boolean }> {
-  const onComponent = named(component, await component.adapter.adminListUsers({ search, banned, cursor: null }));
-  const inMemory = named(memory, await memory.adapter.adminListUsers({ search, banned, cursor: null }));
-  expect(onComponent).toEqual(inMemory);
-  const { outcome, ...rest } = onComponent as { outcome: string; users: Record<string, unknown>[]; truncated: boolean };
-  expect(outcome).toBe("search");
-  return rest;
+interface Found {
+  users: Record<string, unknown>[];
+  /** Whether a next page exists; each adapter's own cursor is in `cursors`, since it names that adapter's row. */
+  next: boolean;
+  cursors: { component: string | null; memory: string | null };
 }
+
+/**
+ * Runs one search on both adapters, each from its own cursor; expects the same users and the same next-page answer,
+ * and returns them with ids named by role.
+ */
+async function both(search: Search, banned = false, cursors: Found["cursors"] = { component: null, memory: null }): Promise<Found> {
+  const onComponent = (await component.adapter.adminListUsers({ search, banned, cursor: cursors.component })) as Any;
+  const inMemory = (await memory.adapter.adminListUsers({ search, banned, cursor: cursors.memory })) as Any;
+  expect(onComponent.outcome).toBe("search");
+  expect(inMemory.outcome).toBe("search");
+  expect(named(component, onComponent.users)).toEqual(named(memory, inMemory.users));
+  expect(onComponent.nextCursor === null).toBe(inMemory.nextCursor === null);
+  return { users: named(component, onComponent.users) as Record<string, unknown>[], next: onComponent.nextCursor !== null, cursors: { component: onComponent.nextCursor, memory: inMemory.nextCursor } };
+}
+
+const none = { users: [], next: false, cursors: { component: null, memory: null } };
 
 const roles = (result: { users: Record<string, unknown>[] }) => result.users.map((user) => user.id);
 
@@ -133,9 +147,17 @@ describe("TST-0097 the admin search by login and by email on the component", () 
     expect(roles(await both({ by: "email", text: "ada.lovelace@example.com" }))).toEqual(["ada"]);
   });
 
-  it("finds nobody by a prefix of a login or an email", async () => {
-    expect(await both({ by: "login", text: "Ada-Love" })).toEqual({ users: [], truncated: false });
-    expect(await both({ by: "email", text: "Ada.Lovelace@Example" })).toEqual({ users: [], truncated: false });
+  it("finds a user by the start of a login or an email, in any letter case", async () => {
+    expect(roles(await both({ by: "login", text: "Ada-Love" }))).toEqual(["ada"]);
+    expect(roles(await both({ by: "login", text: "aDA" }))).toEqual(["ada"]);
+    expect(roles(await both({ by: "email", text: "Ada.Lovelace@Example" }))).toEqual(["ada"]);
+    expect(await both({ by: "login", text: "Lovelace" })).toEqual(none);
+    expect(await both({ by: "email", text: "Ada.Lovelace@Example.COM.uk" })).toEqual(none);
+  });
+
+  it("lists what a prefix finds in the order of the lowercase forms", async () => {
+    expect(roles(await both({ by: "login", text: "T" }))).toEqual(["team-1", "team-2", "team-3", "twin"]);
+    expect(roles(await both({ by: "login", text: "crowd-1" }))).toEqual(["crowd-1", "crowd-10", "crowd-100", "crowd-101", ...Array.from({ length: 9 }, (_, i) => `crowd-1${i + 1}`)]);
   });
 
   it("finds every user who shares a login or an email, once each, in the order their accounts were made", async () => {
@@ -158,15 +180,22 @@ describe("TST-0097 the admin search by login and by email on the component", () 
     expect(roles(await both({ by: "login", text: "Ada-Lovelace" }, true))).toEqual([]);
   });
 
-  it("answers 100 users and truncated when more than 100 match", async () => {
-    const result = await both({ by: "email", text: "crowd@example.com" });
-    expect(result.truncated).toBe(true);
-    expect(roles(result)).toEqual(Array.from({ length: 100 }, (_, i) => `crowd-${i}`));
+  it("pages more than 100 matches with each adapter's cursor", async () => {
+    const first = await both({ by: "email", text: "crowd@example.com" });
+    expect(first.next).toBe(true);
+    expect(roles(first)).toEqual(Array.from({ length: 100 }, (_, i) => `crowd-${i}`));
+    const second = await both({ by: "email", text: "crowd@" }, false, first.cursors);
+    expect(second).toEqual({ users: [expect.objectContaining({ id: "crowd-100" }), expect.objectContaining({ id: "crowd-101" })], next: false, cursors: { component: null, memory: null } });
+    // A cursor whose account the other search's text does not start is refused, on both.
+    for (const built of [component, memory]) {
+      const cursor = built === component ? first.cursors.component : first.cursors.memory;
+      expect(await built.adapter.adminListUsers({ search: { by: "email", text: "holder" }, banned: false, cursor })).toEqual({ outcome: "invalid_cursor" });
+    }
   });
 
   it("does not find an account row written without the lowercase forms", async () => {
-    expect(await both({ by: "login", text: "old-timer" })).toEqual({ users: [], truncated: false });
-    expect(await both({ by: "email", text: "old@example.com" })).toEqual({ users: [], truncated: false });
+    expect(await both({ by: "login", text: "old-timer" })).toEqual(none);
+    expect(await both({ by: "email", text: "old@example.com" })).toEqual(none);
   });
 
   it("finds by login only what logins hold, and by email only what emails hold", async () => {

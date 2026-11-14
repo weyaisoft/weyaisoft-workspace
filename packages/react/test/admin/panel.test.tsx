@@ -1,11 +1,12 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0091 REQ-0098 REQ-0102 IMP-0062 TST-0091
 // TST-0091, AdminPanel under jsdom against a stub of the admin routes in their final shapes: the list with paging,
-// search by each field and the banned filter; a user's page with its details, sessions and events; revoking one and all
+// search by each field and the banned filter, the search as the admin types (review 14 section 15.2: after a pause, a
+// newer search cancelling the older, an answer out of order dropped, paging); a user's page with its details, sessions and events; revoking one and all
 // sessions; 429 and 503; the not-available state on 404; no write control on yourself or another admin; the events'
 // names from the users map and the id where the map has none; keyboard operation and focus return; no style attribute;
 // and partial localization and appearance overrides. Ban, unban and delete through reverification are in reverify.test.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { click, focus, inlineCode, makeContext, press, settle } from "../components/setup.js";
 import {
@@ -118,8 +119,8 @@ describe("the user list", () => {
 
   it.each([
     ["id", "User ID", ADA, "with user id"],
-    ["login", "Login", "ada", "with login"],
-    ["email", "Email", "ada@example.com", "with email"],
+    ["login", "Login", "ada", "whose login starts with"],
+    ["email", "Email", "ada@example.com", "whose email starts with"],
   ] as const)("searches by %s: sends search and searchBy, and the result line names the field", async (by, label, term, line) => {
     const tab = await openPanel();
     // Choose the field from the menu.
@@ -145,7 +146,7 @@ describe("the user list", () => {
     routes.current.on("GET", "/admin/users", searchPage([]));
     await submit(input);
     expect(text(tab.container)).toContain("No user matches");
-    expect(text(tab.container)).toContain("Check the login");
+    expect(text(tab.container)).toContain("No login starts with that");
     routes.current.on("GET", "/admin/users", usersPage([ADA_ENTRY]));
     await click(button($(tab.container, ".evo-admin-result-bar"), "Clear search"));
     expect(routes.current.to("GET", "/admin/users").at(-1)?.url).toBe("/api/auth/admin/users");
@@ -165,6 +166,97 @@ describe("the user list", () => {
     const call = routes.current.to("GET", "/admin/users").at(-1);
     expect([call?.query.get("search"), call?.query.get("searchBy"), call?.query.get("banned")]).toEqual(["aturing", "login", "1"]);
     expect(text($(tab.container, ".evo-admin-result-bar"))).toContain("who is banned");
+  });
+});
+
+describe("the search as the admin types", () => {
+  // Only the timers are fake: the pause is the clock's, and promises and React run as usual.
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const input = (root: HTMLElement): HTMLInputElement => $(root, "input.evo-admin-search-input") as HTMLInputElement;
+
+  async function advance(ms: number): Promise<void> {
+    const { act } = await import("react");
+    await act(async () => {
+      vi.advanceTimersByTime(ms);
+    });
+    await settle();
+  }
+
+  it("searches once typing pauses, with no Enter, and only for the last text typed", async () => {
+    const tab = await openPanel();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = routes.current.to("GET", "/admin/users").length;
+    routes.current.on("GET", "/admin/users", searchPage([ADA_ENTRY]));
+    await setInput(input(tab.container), "a");
+    await advance(200);
+    await setInput(input(tab.container), "Ad");
+    await advance(249);
+    expect(routes.current.to("GET", "/admin/users")).toHaveLength(before);
+    await advance(1);
+    const calls = routes.current.to("GET", "/admin/users").slice(before);
+    expect(calls.map((call) => [call.query.get("search"), call.query.get("searchBy")])).toEqual([["Ad", "login"]]);
+    expect(text($(tab.container, ".evo-admin-result-bar"))).toBe("1 user whose login starts with AdClear search");
+    expect(input(tab.container).value).toBe("Ad");
+    // Emptying the box goes back to the plain list after the same pause.
+    routes.current.on("GET", "/admin/users", usersPage([ADA_ENTRY, TURING_ENTRY]));
+    await setInput(input(tab.container), "");
+    await advance(250);
+    expect(routes.current.to("GET", "/admin/users").at(-1)?.url).toBe("/api/auth/admin/users");
+    expect($$(tab.container, "tr.evo-admin-user-row")).toHaveLength(2);
+  });
+
+  it("searches by a pasted id on the same pause", async () => {
+    const tab = await openPanel();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click($(tab.container, "button.evo-admin-search-scope"));
+    await click(button(tab.container, "User ID"));
+    routes.current.on("GET", "/admin/users", searchPage([ADA_ENTRY]));
+    await setInput(input(tab.container), ADA);
+    await advance(250);
+    const call = routes.current.to("GET", "/admin/users").at(-1);
+    expect([call?.query.get("search"), call?.query.get("searchBy")]).toEqual([ADA, "id"]);
+    expect($$(tab.container, "tr.evo-admin-user-row")).toHaveLength(1);
+  });
+
+  it("cancels the search still in flight when a newer one starts, and drops its answer when it comes late", async () => {
+    const tab = await openPanel();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const first = routes.current.hold("GET", "/admin/users");
+    routes.current.on("GET", "/admin/users", searchPage([TURING_ENTRY]));
+    await setInput(input(tab.container), "a");
+    await advance(250);
+    await setInput(input(tab.container), "al");
+    await advance(250);
+    const [older, newer] = routes.current.to("GET", "/admin/users").slice(-2);
+    expect([older?.query.get("search"), newer?.query.get("search")]).toEqual(["a", "al"]);
+    expect(older?.signal?.aborted).toBe(true);
+    expect(newer?.signal?.aborted).toBe(false);
+    expect(text(tab.container)).toContain("Alan Turing");
+    // The first answer arrives after the second: the list still shows the second.
+    first(searchPage([ADA_ENTRY, KJ_ENTRY]));
+    await settle();
+    expect($$(tab.container, "tr.evo-admin-user-row")).toHaveLength(1);
+    expect(text($(tab.container, ".evo-admin-result-bar"))).toBe("1 user whose login starts with alClear search");
+    expect(text(tab.container)).not.toContain("Katherine Johnson");
+  });
+
+  it("pages a search with its nextCursor, the same as the list", async () => {
+    const tab = await openPanel();
+    const field = input(tab.container);
+    await setInput(field, "a");
+    routes.current.on("GET", "/admin/users", searchPage([ADA_ENTRY], "s1"), searchPage([TURING_ENTRY]), searchPage([ADA_ENTRY], "s1"));
+    await submit(field);
+    expect(button(tab.container, "Previous").disabled).toBe(true);
+    await click(button(tab.container, "Next"));
+    expect(text(tab.container)).toContain("Alan Turing");
+    expect(button(tab.container, "Next").disabled).toBe(true);
+    await click(button(tab.container, "Previous"));
+    expect(text(tab.container)).toContain("Ada Lovelace");
+    const calls = routes.current.to("GET", "/admin/users").slice(-3);
+    expect(calls.map((call) => [call.query.get("search"), call.query.get("cursor")])).toEqual([["a", null], ["a", "s1"], ["a", null]]);
   });
 });
 
@@ -433,7 +525,7 @@ describe("keyboard", () => {
     await press("Escape");
     expect($$(tab.container, "[role=menu]")).toEqual([]);
     expect(document.activeElement).toBe(scope);
-    expect(($(tab.container, "input.evo-admin-search-input") as HTMLInputElement).placeholder).toBe("Exact email address");
+    expect(($(tab.container, "input.evo-admin-search-input") as HTMLInputElement).placeholder).toBe("Start of an email address");
   });
 });
 

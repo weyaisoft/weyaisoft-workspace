@@ -45,6 +45,7 @@ import {
 // The passkey operations' input types are not names of the storage entry: an adapter needs only the record and
 // answer types (ARC-0076, ARC-0077).
 import type { PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
+import { prefixRange } from "../storage/records.js";
 
 /** The test functions the suite needs; vitest's describe and it fit. */
 export interface ContractTestApi {
@@ -745,6 +746,49 @@ export function runStorageContract(
       same(await ids("by_emailLower", { eq: ["same@example.com"] }), [inserted.both], "emailLower equality, no longer value");
       same(await ids("by_loginLower", { eq: ["Same"] }), [], "equality is exact: another letter case is another value");
       same(await ids("by_emailLower", { eq: ["same@example"] }), [], "equality is exact: a prefix is no match");
+    });
+
+    always("finds accounts by the prefix range core computes on loginLower and emailLower, non-ASCII text included, and pages through it", async () => {
+      // Review 14 section 15.2: the admin search reads [searchForm(term), next) through the index, and every adapter
+      // orders text the same way, so the range holds exactly the forms that start with the term.
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const account = (n: number, loginLower: string, emailLower: string) => ({
+        userId: `users:prefix-${n}`,
+        provider: "github",
+        providerUserId: `prefix-${n}`,
+        login: `Login-${n}`,
+        linkedAt: now,
+        loginLower,
+        emailLower,
+      });
+      const inserted = await adapter.transact(async (tx) => ({
+        zoey: await tx.insert("accounts", account(1, "zoëy", "zoë@example.com")),
+        plain: await tx.insert("accounts", account(2, "zoe", "zoe@example.com")),
+        diaeresis: await tx.insert("accounts", account(3, "zoë", "zoë.b@example.com")),
+        bound: await tx.insert("accounts", account(4, "zoì", "日本@example.com")),
+        acute: await tx.insert("accounts", account(5, "zoé", "日本語@example.com")),
+        past: await tx.insert("accounts", account(6, "zp", "旦@example.com")),
+        none: await tx.insert("accounts", { userId: "users:prefix-7", provider: "github", providerUserId: "prefix-7", login: "zoë-old", linkedAt: now }),
+      }));
+      const ids = (index: "by_loginLower" | "by_emailLower", term: string, page: { limit?: number; after?: string } = {}) =>
+        adapter.transact(async (tx) => (await tx.query("accounts", index, { ...prefixRange(term), ...page })).map((row) => row._id));
+      same(prefixRange("ZOË"), { gte: "zoë", lt: "zoì" }, "the range of a term ending in a non-ASCII character");
+      same(await ids("by_loginLower", "ZOË"), [inserted.diaeresis, inserted.zoey], "a non-ASCII prefix in any letter case, its bound left out");
+      const zo = [inserted.plain, inserted.acute, inserted.diaeresis, inserted.zoey, inserted.bound];
+      same(await ids("by_loginLower", "zo"), zo, "an ASCII prefix finds the non-ASCII forms after it, in code point order");
+      same(await ids("by_emailLower", "zoë"), [inserted.diaeresis, inserted.zoey], "a non-ASCII email prefix");
+      same(await ids("by_emailLower", "日本"), [inserted.bound, inserted.acute], "a prefix of three-byte characters");
+      same(await ids("by_emailLower", "日"), [inserted.bound, inserted.acute], "a one-character prefix, the next character's form left out");
+      same(await ids("by_loginLower", "zoì"), [inserted.bound], "the bound's own form is found by its own prefix");
+      const paged: string[] = [];
+      for (let pages = 0; pages <= zo.length; pages += 1) {
+        const last = paged[paged.length - 1];
+        const found = await ids("by_loginLower", "zo", last === undefined ? { limit: 2 } : { limit: 2, after: last });
+        if (found.length === 0) break;
+        paged.push(...found);
+      }
+      same(paged, zo, "the prefix range paged two at a time with after");
     });
 
     contractCase("cleanupBatch deletes the user's own events and keeps those an admin wrote, reading no kept row",["deleteUserStart", "cleanupBatch", "recordEvent"], async () => {

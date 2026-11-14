@@ -224,6 +224,8 @@ describe("TST-0087 admin routes: who gets in, and the order of checks", () => {
       "/admin/users?cursor=not%20a%20cursor",
       "/admin/users?cursor=users.bm9uZQ",
       "/admin/users?search=x&searchBy=id&cursor=users.bm9uZQ",
+      "/admin/users?search=x&searchBy=login&cursor=users.bm9uZQ",
+      "/admin/users?search=x&searchBy=email&cursor=accounts.bm9uZQ",
       "/admin/user",
       "/admin/user?userId=",
       `/admin/user?userId=${"u".repeat(65)}`,

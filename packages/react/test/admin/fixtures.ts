@@ -32,6 +32,8 @@ export interface Call {
   readonly body: unknown;
   readonly authorization: string | undefined;
   readonly url: string;
+  /** The request's AbortSignal, when it was given one. */
+  readonly signal: AbortSignal | undefined;
 }
 
 /** The routes under ADMIN_CONFIG.basePath, each answering from its own queue by method and path (the query aside). */
@@ -67,7 +69,7 @@ export class Routes {
     const path = parsed.pathname.startsWith(ADMIN_CONFIG.basePath) ? parsed.pathname.slice(ADMIN_CONFIG.basePath.length) : parsed.pathname;
     const headers = (init?.headers ?? {}) as Record<string, string>;
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as unknown) : undefined;
-    this.calls.push({ method, path, query: parsed.searchParams, body, authorization: headers.Authorization, url });
+    this.calls.push({ method, path, query: parsed.searchParams, body, authorization: headers.Authorization, url, signal: init?.signal ?? undefined });
     const next = this.#queues.get(`${method} ${path}`)?.shift();
     if (next === undefined) {
       this.unexpected.push(`${method} ${path}${parsed.search}`);
@@ -129,7 +131,7 @@ export const KJ_ENTRY = entry(KJ, "Katherine Johnson", { login: "k.johnson@harbo
 export const ME_ENTRY = entry(ME, "Grace Hopper", { login: "ghopper", isAdmin: true });
 
 export const usersPage = (users: readonly ListEntry[], nextCursor: string | null = null): Reply => ok({ users, nextCursor });
-export const searchPage = (users: readonly ListEntry[], truncated = false): Reply => ok({ users, truncated });
+export const searchPage = (users: readonly ListEntry[], nextCursor: string | null = null): Reply => ok({ users, nextCursor });
 
 export interface DetailAccount {
   readonly provider: string;

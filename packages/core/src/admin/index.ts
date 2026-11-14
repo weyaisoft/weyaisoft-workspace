@@ -355,8 +355,8 @@ type UsersQuery = AdminListUsersInput;
 type SearchField = NonNullable<UsersQuery["search"]>["by"];
 
 /**
- * The values of searchBy: the one field a search matches. id is the stored user id exactly; login and email are an
- * account's, in any letter case. The result is shown to the admin and nothing more: every route that acts on a user
+ * The values of searchBy: the one field a search matches. id is the stored user id exactly; login and email match an
+ * account's from the start, in any letter case (review 14 section 15.2). The result is shown to the admin and nothing more: every route that acts on a user
  * names them by the stored id through resolveUser, never by a search.
  */
 const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email"];
@@ -367,7 +367,7 @@ function isSearchField(value: string): value is SearchField {
 
 /**
  * GET /admin/users: search with searchBy, banned=1 and cursor, each optional. searchBy is given exactly when search
- * is, and names one of SEARCH_FIELDS; a search takes no cursor.
+ * is, and names one of SEARCH_FIELDS. A cursor is the nextCursor of the same list or search; storage checks it.
  */
 function parseUsersQuery(url: URL): UsersQuery | null {
   const query = readQuery(url, ["search", "searchBy", "banned", "cursor"]);
@@ -381,7 +381,6 @@ function parseUsersQuery(url: URL): UsersQuery | null {
   if (searchBy !== null && !isSearchField(searchBy)) return null;
   if (banned !== undefined && banned !== "1") return null;
   if (cursor !== null && !isCursor(cursor)) return null;
-  if (search !== null && cursor !== null) return null;
   return { search: search === null || searchBy === null ? null : { by: searchBy, text: search }, banned: banned === "1", cursor };
 }
 
@@ -513,7 +512,7 @@ async function users(c: Context, url: URL): Promise<Response> {
     case "page":
       return success({ users: result.users.map((entry) => userEntry(c, entry)), nextCursor: result.nextCursor });
     case "search":
-      return success({ users: result.users.map((entry) => userEntry(c, entry)), truncated: result.truncated === true });
+      return success({ users: result.users.map((entry) => userEntry(c, entry)), nextCursor: result.nextCursor });
     case "invalid_cursor":
       return refuse(c, "invalid_request");
     default:
@@ -949,7 +948,7 @@ async function organizationInvitation(c: Context, route: AdminRouteName, request
 
 /**
  * Runs one admin route. The handler has already matched the path and method and, for a POST, passed the Origin check.
- * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin}, with
+ * Answers: the reads 200 with their bodies ({users, nextCursor}, for a search too; {user, accounts, isAdmin}, with
  * passkeys while they are on and memberships while organisations are; {organizations, nextCursor}; {organization,
  * members, nextCursor, invitations, invitationsTruncated};
  * {sessions, truncated}; {events, users, nextCursor}), the writes 200 {done: true}; 404 not_found for a failed admin
