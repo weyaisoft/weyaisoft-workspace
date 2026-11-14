@@ -108,6 +108,16 @@ export interface FakeOidcOptions {
   readonly alg?: FakeOidcAlg;
   /** The current time in milliseconds since the epoch, for every time claim; Date.now by default. */
   readonly clock?: () => number;
+  /**
+   * With "post", the token endpoint takes client_secret_post only and refuses Basic as invalid_client, and the discovery
+   * document lists only client_secret_post (review 15 section 3: Apple and Twitch). Either by default.
+   */
+  readonly clientAuthMethod?: "basic_or_post" | "post";
+  /**
+   * Checks the presented client secret in place of comparing it with clientSecret, for a client secret computed per
+   * exchange (Apple's signed JWT). Given the secret, the presented client id and the fake's clock in seconds.
+   */
+  readonly checkClientSecret?: (secret: string, clientId: string, nowSeconds: number) => Promise<boolean>;
 }
 
 export interface FakeOidc {
@@ -131,6 +141,13 @@ export interface FakeOidc {
   setDiscovery(members: Readonly<Record<string, unknown>>): void;
   /** Every authorize request that passed validation, oldest first. */
   readonly authorizeRequests: readonly FakeOidcAuthorizeRequest[];
+  /** The whole query of every authorize request that passed validation, oldest first. */
+  readonly authorizeQueries: readonly URLSearchParams[];
+  /**
+   * The user field an authorize request with response_mode=form_post posts beside the code and state, or null for none
+   * (Apple sends it on the first sign-in only).
+   */
+  setFormPostUser(user: string | null): void;
   /** The client authentication of each token request that reached the credential check, oldest first. */
   readonly clientAuths: readonly FakeOidcClientAuth[];
   /** The method and path of every request received, oldest first. */
@@ -273,6 +290,9 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
   const codes = new Map<string, StoredCode>();
   const tokens = new Map<string, FakeOidcUser>();
   const authorizeLog: FakeOidcAuthorizeRequest[] = [];
+  const authorizeQueryLog: URLSearchParams[] = [];
+  const postOnly = options.clientAuthMethod === "post";
+  let formPostUser: string | null = null;
   const clientAuthLog: FakeOidcClientAuth[] = [];
   const received: { method: string; path: string }[] = [];
   const sockets = new Set<Socket>();
@@ -300,7 +320,7 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
       response_types_supported: ["code"],
       subject_types_supported: ["public"],
       id_token_signing_alg_values_supported: ["RS256", "ES256"],
-      token_endpoint_auth_methods_supported: [publicClient ? "none" : "client_secret_basic"],
+      token_endpoint_auth_methods_supported: [publicClient ? "none" : postOnly ? "client_secret_post" : "client_secret_basic"],
       code_challenge_methods_supported: ["S256"],
     };
     // The hub has no user-info endpoint: its claims travel in the id_token.
@@ -423,8 +443,20 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     // The hub's rule: the client id is an origin and the redirect must be on it.
     if (publicClient && target.origin !== clientId) return send(response, 400, "text/plain; charset=utf-8", "the redirect_uri is not on the client's origin");
     authorizeLog.push(request);
+    authorizeQueryLog.push(new URLSearchParams(params));
     const code = random(24);
     codes.set(code, { request, authTime: nowSeconds(), used: false });
+    if (params.get("response_mode") === "form_post") {
+      // The service's page that makes the browser POST the answer to the redirect_uri, as Apple's does.
+      const fields: [string, string][] = [
+        ["code", code],
+        ["state", request.state],
+      ];
+      if (formPostUser !== null) fields.push(["user", formPostUser]);
+      const escape = (text: string): string => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const inputs = fields.map(([name, value]) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join("");
+      return send(response, 200, "text/html; charset=utf-8", `<form method="post" action="${escape(request.redirectUri)}">${inputs}</form>`);
+    }
     target.searchParams.set("code", code);
     target.searchParams.set("state", request.state);
     response.writeHead(302, { location: target.toString(), "cache-control": "no-store" });
@@ -462,8 +494,12 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
       const presentedId = basic !== null ? basic.id : form.get("client_id");
       const presentedSecret = basic !== null ? basic.secret : form.get("client_secret");
       const idOk = await same(presentedId, clientId);
-      const secretOk = await same(presentedSecret, clientSecret);
+      const secretOk =
+        options.checkClientSecret === undefined
+          ? await same(presentedSecret, clientSecret)
+          : presentedSecret !== null && (await options.checkClientSecret(presentedSecret, presentedId ?? "", nowSeconds()));
       if (clientAuth === "both" || clientAuth === "none" || !idOk || !secretOk) return refuse("invalid_client");
+      if (postOnly && clientAuth !== "post") return refuse("invalid_client");
     }
     if (form.get("grant_type") !== "authorization_code" || stored === undefined || !fresh) return refuse("invalid_grant");
     if (form.get("redirect_uri") !== stored.request.redirectUri) return refuse("invalid_grant");
@@ -592,6 +628,12 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     },
     get authorizeRequests() {
       return authorizeLog;
+    },
+    get authorizeQueries() {
+      return authorizeQueryLog;
+    },
+    setFormPostUser(next) {
+      formPostUser = next;
     },
     get clientAuths() {
       return clientAuthLog;

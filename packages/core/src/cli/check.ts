@@ -416,7 +416,8 @@ export function discoveryUrl(issuer: string): string {
  * the provider request rule (no redirect followed, the 10-second timeout, the 1 MiB cap). Each member that differs
  * from the configured value is a problem naming both; userinfo_endpoint only when the config sets one. A
  * token_endpoint_auth_methods_supported list that is present without client_secret_basic is a problem; an absent one
- * means client_secret_basic, the specification's default. For a provider that exchanges without a secret
+ * means client_secret_basic, the specification's default. For tokenAuth post the list must be present and list
+ * client_secret_post. For a provider that exchanges without a secret
  * (tokenAuth none, the evoHub() preset, ARC-0054) the list must be present and list none. Returns the problems,
  * empty when the document matches.
  */
@@ -443,6 +444,14 @@ export async function compareDiscovery(providerId: string, settings: OidcSetting
       problems.push({
         subject,
         problem: "token_endpoint_auth_methods_supported does not list none, the method evoHub() uses (no client secret), so sign-in through this provider cannot work",
+      });
+    }
+  } else if (settings.tokenAuth === "post") {
+    // An absent list means client_secret_basic alone, so a provider that posts its secret needs the list to name it.
+    if (!(Array.isArray(methods) && methods.includes("client_secret_post"))) {
+      problems.push({
+        subject,
+        problem: "token_endpoint_auth_methods_supported does not list client_secret_post, the method this provider uses, so sign-in through it cannot work",
       });
     }
   } else if (methods !== undefined && !(Array.isArray(methods) && methods.includes("client_secret_basic"))) {
