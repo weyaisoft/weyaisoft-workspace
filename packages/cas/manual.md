@@ -2006,3 +2006,101 @@
 - Title: Another capsule moved test
 - Intent: Check the script ignores an event about another capsule.
 - Description: A layout.box event about another capsule goes straight to the end.
+
+### cas.tests.tally.check_in
+
+- Type: test
+- Title: Check one in test
+- Intent: Check Check one in adds one guest to the count.
+- Description: With 47 checked in, pressing Check one in runs the check-in path and sets the count to 48.
+
+### cas.tests.tally.details
+
+- Type: test
+- Title: Ticket and date test
+- Intent: Check the ticket type picked and the date entered become tonight's ticket and date.
+- Description: Concession picked in the Ticket field sets the ticket to concession; 21 November 2026 entered in the Date field sets the date to it.
+
+### cas.tests.tally.group
+
+- Type: test
+- Title: Group size test
+- Intent: Check a group's size adds the whole group to the count.
+- Description: With 47 checked in, a group of 4 sent from the Group field sets the count to 51.
+
+### cas.tests.tally.named
+
+- Type: test
+- Title: Named guest test
+- Intent: Check a guest's name is kept as the last guest and adds one to the count.
+- Description: With 47 checked in, the name Ada Lovelace sent from the Guest field sets the last guest to it and the count to 48.
+
+### cas.tests.tally.tonight
+
+- Type: test
+- Title: Tonight's line test
+- Intent: Check tonight's status line counts the guests in and the places left.
+- Description: 47 checked in of a capacity of 120 give the line 47 in · 73 places left of 120.
+
+### cas.tests.tally.undo
+
+- Type: test
+- Title: Undo one test
+- Intent: Check Undo one takes one guest off the count.
+- Description: With 47 checked in, pressing Undo one runs the undo path and sets the count to 46.
+
+### cas.tests.tally.undo_empty
+
+- Type: test
+- Title: Undo at nobody test
+- Intent: Check Undo one never takes the count below 0.
+- Description: With nobody checked in, pressing Undo one sets the count to 0, not -1.
+
+### cas.tests.tea.breath
+
+- Type: test
+- Title: Breath line test
+- Intent: Check the breath program's status line starts at the cycle's first level, 1.
+- Description: One test run is one evaluation, so the cycle shows its first level and the line reads Breathe in for four, out for four: 1.
+
+### cas.tests.tea.busy
+
+- Type: test
+- Title: Steep while steeping test
+- Intent: Check pressing Steep again while the tea steeps neither restarts the timer nor changes the pot.
+- Description: With the tea steeping, pressing Steep takes the busy branch straight to the end.
+
+### cas.tests.tea.pot
+
+- Type: test
+- Title: Fresh pot test
+- Intent: Check a fresh pot's status line says to start the steep and no time is left on it.
+- Description: Before any steep the line is Put the kettle on, then start the steep. and the time left until the ready time, which is in the past, is 0.
+
+### cas.tests.tea.ready
+
+- Type: test
+- Title: Tea ready test
+- Intent: Check the timer wakes the script when the minute is up, says the tea is ready and adds a pot.
+- Description: Steep pressed at 15:00 starts the timer; its wake at 15:01 sets steeping off, the line to Ready. Pour it now. and the pots from 2 to 3.
+
+### cas.tests.tea.steep
+
+- Type: test
+- Title: Start the steep test
+- Intent: Check the steep button starts the timer and marks the pot steeping until a minute on.
+- Description: With no tea steeping, pressing Steep at 15:00 starts the timer, sets steeping, the ready time to 15:01 and the line to Steeping. Leave it be.
+
+### cas.tests.wholesale.monthly
+
+- Type: test
+- Title: Monthly revenue test
+- Intent: Check the monthly program's months output is the year of revenue by channel the chart draws.
+- Description: The months output is the 12 monthly records, from 2025-11-01 to 2026-10-01, with wholesale, online and café revenue in pounds.
+
+### cas.tests.wholesale.on_select
+
+- Type: test
+- Title: Order picked test
+- Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
+- Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.

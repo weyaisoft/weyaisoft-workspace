@@ -417,6 +417,9 @@ pub mod test {
         pub capsule: super::value_types::DottedId,
         #[serde(rename = "payload")]
         pub payload: std::collections::BTreeMap<String, serde_json::Value>,
+        /// This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start.
+        #[serde(rename = "at", default, deserialize_with = "crate::present")]
+        pub at: Option<Timestamp>,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -424,6 +427,9 @@ pub mod test {
     pub struct TestExpect {
         #[serde(rename = "outputs", default, deserialize_with = "crate::present")]
         pub outputs: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+        /// A script test's expected variable values: for each variable named, the value the last set step to run in any of the test's runs gave it. A variable no run sets fails as not set. Only a variable a set step in the target sets can be named.
+        #[serde(rename = "writes", default, deserialize_with = "crate::present")]
+        pub writes: Option<std::collections::BTreeMap<String, serde_json::Value>>,
         /// Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.
         #[serde(rename = "exits", default, deserialize_with = "crate::present")]
         pub exits: Option<Vec<TestExpectExitsItem>>,

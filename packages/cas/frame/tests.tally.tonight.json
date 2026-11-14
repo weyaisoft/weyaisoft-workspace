@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tally.tonight",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tally.tonight.title",
+    "help_key": "cas.tests.tally.tonight.help",
+    "intent": "Check tonight's status line counts the guests in and the places left.",
+    "description": "47 checked in of a capacity of 120 give the line 47 in · 73 places left of 120."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tally.tonight",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.tally.tonight.figures",
+        "port": "count",
+        "value": "47"
+      },
+      {
+        "capsule": "cas.pages.tally.tonight.figures",
+        "port": "capacity",
+        "value": "120"
+      },
+      {
+        "capsule": "cas.pages.tally.tonight.left",
+        "port": "a",
+        "value": "120"
+      },
+      {
+        "capsule": "cas.pages.tally.tonight.left",
+        "port": "b",
+        "value": "47"
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "47 in · 73 places left of 120"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

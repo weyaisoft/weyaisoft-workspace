@@ -1,0 +1,96 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tea.ready",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tea.ready.title",
+    "help_key": "cas.tests.tea.ready.help",
+    "intent": "Check the timer wakes the script when the minute is up, says the tea is ready and adds a pot.",
+    "description": "Steep pressed at 15:00 starts the timer; its wake at 15:01 sets steeping off, the line to Ready. Pour it now. and the pots from 2 to 3."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tea.brew_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.tea.brew_script.busy",
+        "port": "when",
+        "value": false
+      },
+      {
+        "capsule": "cas.pages.tea.brew_script.plus_one",
+        "port": "a",
+        "value": "2"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.tea.brew_script.pressed",
+        "payload": {
+          "capsule": "cas.pages.tea.steep"
+        }
+      },
+      {
+        "capsule": "cas.pages.tea.brew_script.done",
+        "payload": {},
+        "at": 1794668460000
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.tea.pot.steeping": false,
+        "cas.pages.tea.pot.said": "Ready. Pour it now.",
+        "cas.pages.tea.pot.pots": "3"
+      },
+      "exits": [
+        {
+          "capsule": "cas.pages.tea.brew_script.start",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tea.brew_script.done",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tea.brew_script.set_rested",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tea.brew_script.set_ready",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tea.brew_script.set_pots",
+          "exit": "next"
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794668400000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}
