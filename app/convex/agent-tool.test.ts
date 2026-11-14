@@ -8,6 +8,8 @@ import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { httpStore } from '../../scripts/agent-tool/transport.ts'
+import { chooseStore } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -132,4 +134,29 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   expect(history.every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
     'Undo revision 6', 'Undo revision 7'])
+})
+
+test("the store's reason reaches the agent without the access key, though Convex's argument errors quote it", async () => {
+  // The live backend's reply to an undo_change_set with a field its deployed functions don't take (recorded, key swapped).
+  const reply = { status: 'error', errorMessage: `[Request ID: 7cd0d9d64738ae8e] Server Error\nArgumentValidationError: Object contains extra field \`maker\` that is not in the validator.\n\nObject: {key: "${KEY}", maker: "agent", profile: "claude", revision: 3.0}\nValidator: v.object({key: v.optional(v.string()), profile: v.string(), revision: v.float64()})\n` }
+  const store = httpStore('http://127.0.0.1:3299', KEY, async () => new Response(JSON.stringify(reply)))
+  const history = { query: async () => [{ revision: 3, name: 'agent.create', made_by: { kind: 'agent', id: 'claude' }, intent: 'Create panel "main" in Viewport' }] }
+  const result = await callTool({ ...store, ...history }, OPTIONS, 'undo')
+  expect(result.isError).toBe(true)
+  expect(result.content[0].text).toContain('extra field `maker`')
+  expect(result.content[0].text).not.toContain(KEY)
+})
+
+test("the tool changes the blank world it is told to, never CAS's world because CAS started last (issue 681)", () => {
+  // The records scripts/cas.py keeps: CAS's in temp/cas, the blank world's in temp/cas-blank, both answering.
+  const cas = { dir: 'temp/cas', key: 'c'.repeat(64), record: { backend: { port: 3210, db: 'capsuleer-dev' }, databases: { 'capsuleer-dev': { world: 'cas' } } } }
+  const blank = { dir: 'temp/cas-blank', key: KEY, record: { backend: { port: 3299, db: 'capsuleer-blank' }, databases: { 'capsuleer-blank': { world: 'blank' } } } }
+  expect(chooseStore('blank', [cas, blank])).toEqual({ server: 'http://127.0.0.1:3299', db: 'capsuleer-blank', world: 'blank', key: KEY })
+  expect(chooseStore('blank', [blank, cas]).db).toBe('capsuleer-blank')
+  expect(() => chooseStore('blank', [cas])).toThrow("The blank world isn't running, so nothing was changed")
+  // A store recorded before worlds were named holds CAS's world.
+  expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
+  expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas.')
+  expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
 })

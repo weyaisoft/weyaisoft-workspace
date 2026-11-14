@@ -6,56 +6,43 @@
 //   node --experimental-strip-types scripts/agent-tool/server.ts
 //
 // The store: the one scripts/cas.py (or scripts/dev_store.py) started from this checkout, found by the record each
-// keeps in its data folder (dev-store.json: the backend's port and store name) and answering on that port. CAS_DATA_DIR
-// names one data folder instead; with several running, the most recently started is used, and every reply names it.
+// keeps in its data folder (dev-store.json: the backend's port, store name and the world it holds) and answering on
+// that port. It is the blank world unless CAS_WORLD names cas (world.ts): never CAS's world by accident. CAS_DATA_DIR
+// names one data folder instead, whose store must still hold that world. Every reply names the world it changed.
 // The access key is derived from the store's admin key in that folder, as scripts/dev_store.py access_key derives it.
 // It is sent only to the store and never printed, logged or returned. CAS_AGENT_ID names the agent (default claude).
 import { createHmac } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { callTool, StoreError, TOOLS, type Store } from './tools.ts'
+import { callTool, TOOLS } from './tools.ts'
+import { httpStore } from './transport.ts'
+import { chooseStore, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
-// Where scripts/cas.py and scripts/dev_store.py keep their stores, blank world first.
-const DATA_DIRS = ['temp/cas-blank', 'temp/cas', 'temp/dev-store-blank', 'temp/dev-store']
-
-interface Running { server: string; db: string; key: string; started: number }
+// The world the tool changes: blank unless CAS_WORLD names another (world.ts).
+const WORLD = process.env.CAS_WORLD || 'blank'
 
 async function answers(server: string) {
   try { return (await fetch(`${server}/version`, { signal: AbortSignal.timeout(2000) })).ok } catch { return false }
 }
-// The running store this checkout started: its address, name and access key.
-async function findStore(): Promise<Running> {
-  const dirs = process.env.CAS_DATA_DIR ? [resolve(process.env.CAS_DATA_DIR)] : DATA_DIRS.map(d => join(ROOT, d))
-  const found: Running[] = []
+// The running store this checkout started that holds WORLD: its address, name and access key.
+async function findStore(): Promise<Chosen> {
+  const dirs = process.env.CAS_DATA_DIR ? [resolve(process.env.CAS_DATA_DIR)] : (Object.hasOwn(WORLD_DIRS, WORLD) ? WORLD_DIRS[WORLD] : []).map(d => join(ROOT, d))
+  const answering: Answering[] = []
   for (const dir of dirs) {
     const record = join(dir, 'dev-store.json')
     if (!existsSync(record)) continue
-    const backend = JSON.parse(readFileSync(record, 'utf8')).backend as { port?: number; db?: string } | null
+    const state = JSON.parse(readFileSync(record, 'utf8')) as Answering['record']
+    const backend = state.backend
     if (!backend?.port || !backend.db) continue
     const keyFile = join(dir, backend.db, 'admin_key')
-    const server = `http://127.0.0.1:${backend.port}`
-    if (!existsSync(keyFile) || !await answers(server)) continue
+    if (!existsSync(keyFile) || !await answers(`http://127.0.0.1:${backend.port}`)) continue
     const admin = readFileSync(keyFile, 'utf8').trim()
-    found.push({ server, db: backend.db, key: createHmac('sha256', admin).update('capsuleer store access key').digest('hex'), started: statSync(record).mtimeMs })
+    answering.push({ dir, record: state, key: createHmac('sha256', admin).update('capsuleer store access key').digest('hex') })
   }
-  if (!found.length) throw new Error('No running CAS world was found. Start one with scripts/cas.py (add --blank for a blank world), or set CAS_DATA_DIR to its data folder.')
-  return found.sort((a, b) => b.started - a.started)[0]
-}
-
-// The store's functions over Convex's HTTP API, each call carrying the access key; a function that throws is a
-// StoreError holding the store's reason.
-function httpStore(running: Running): Store {
-  const call = async (kind: string, name: string, args: Record<string, unknown>) => {
-    const response = await fetch(`${running.server}/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: `store:${name}`, args: [{ ...args, key: running.key }], format: 'json' }) })
-    const reply = await response.json() as { status: string; value?: unknown; errorData?: unknown; errorMessage?: string }
-    if (reply.status === 'success') return reply.value
-    throw new StoreError(reply.errorData ?? reply.errorMessage ?? `store:${name} answered HTTP ${response.status}`)
-  }
-  return { query: (name, args) => call('query', name, args), mutation: (name, args) => call('mutation', name, args) }
+  return chooseStore(WORLD, answering)
 }
 
 const agent = process.env.CAS_AGENT_ID || 'claude'
@@ -70,10 +57,10 @@ async function handle(message: Message): Promise<unknown> {
     case 'ping': return {}
     case 'tools/list': return { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) }
     case 'tools/call': {
-      let running: Running
+      let running: Chosen
       try { running = await findStore() } catch (error) { return { content: [{ type: 'text', text: (error as Error).message }], isError: true } }
-      const result = await callTool(httpStore(running), { agent }, message.params?.name, message.params?.arguments)
-      result.content.push({ type: 'text', text: `World: ${running.db} at ${running.server}` })
+      const result = await callTool(httpStore(running.server, running.key), { agent }, message.params?.name, message.params?.arguments)
+      result.content.push({ type: 'text', text: `World: ${running.world} (${running.db} at ${running.server})` })
       return result
     }
     default: throw Object.assign(new Error(`Method not found: ${message.method}`), { code: -32601 })
