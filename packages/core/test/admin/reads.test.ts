@@ -126,13 +126,13 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     const { world, admin, crowd } = fixture;
     const user = crowd[10] as Person;
     const found = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId)}&searchBy=id`);
-    expect(Object.keys(found).sort()).toEqual(["truncated", "users"]);
+    expect(Object.keys(found).sort()).toEqual(["nextCursor", "users"]);
     expect((found.users as { id: string }[]).map((entry) => entry.id)).toEqual([user.userId]);
-    expect(found.truncated).toBe(false);
+    expect(found.nextCursor).toBeNull();
     const prefix = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId.slice(0, -1))}&searchBy=id`);
     expect(prefix.users).toEqual([]);
     const nobody = await getJson(world, admin, "/admin/users?search=nobody-at-all&searchBy=id");
-    expect(nobody).toEqual({ users: [], truncated: false });
+    expect(nobody).toEqual({ users: [], nextCursor: null });
   });
 
   it("refuses a read that names a user by a second spelling of their id, and the search finds nobody by one", async () => {
@@ -145,7 +145,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
       for (const path of ["/admin/user", "/admin/user/sessions", "/admin/events"]) {
         await expectRefusal(await world.send(`${path}?userId=${alias}`, { as: A }), 400, "invalid_request");
       }
-      expect(await getJson(world, A, `/admin/users?search=${alias}&searchBy=id`)).toEqual({ users: [], truncated: false });
+      expect(await getJson(world, A, `/admin/users?search=${alias}&searchBy=id`)).toEqual({ users: [], nextCursor: null });
     }
   });
 
@@ -451,10 +451,10 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
     ["login", "x"],
     ["email", "x@example.com"],
   ] as const) {
-    it(`accepts searchBy=${by} and answers a search with no cursor`, async () => {
+    it(`accepts searchBy=${by} and answers a search with no next page`, async () => {
       const world = await createWorld();
       const { A } = world.people;
-      expect(await getJson(world, A, `/admin/users?search=${encodeURIComponent(text)}&searchBy=${by}`)).toEqual({ users: [], truncated: false });
+      expect(await getJson(world, A, `/admin/users?search=${encodeURIComponent(text)}&searchBy=${by}`)).toEqual({ users: [], nextCursor: null });
     });
   }
 
@@ -462,7 +462,7 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
     const world = await createWorld();
     const { A, C } = world.people;
     resolveAliases(world, { "second-spelling-C": C.userId });
-    expect(await getJson(world, A, "/admin/users?search=second-spelling-C&searchBy=id")).toEqual({ users: [], truncated: false });
+    expect(await getJson(world, A, "/admin/users?search=second-spelling-C&searchBy=id")).toEqual({ users: [], nextCursor: null });
     expect(entryOf(await getJson(world, A, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`), C.userId)?.id).toBe(C.userId);
   });
 
@@ -481,7 +481,7 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
     const entry = { id: C.userId, displayName: "C name", avatarUrl: null, createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], ...extra };
     for (const [outcome, path] of [
       [{ outcome: "page", users: [entry], nextCursor: null }, "/admin/users"],
-      [{ outcome: "search", users: [entry], truncated: false }, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`],
+      [{ outcome: "search", users: [entry], nextCursor: null }, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`],
     ] as const) {
       world.replace("adminListUsers", async () => outcome);
       const response = await world.send(path, { as: A });

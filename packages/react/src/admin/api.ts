@@ -39,7 +39,6 @@ export interface ListUser {
 export interface UsersPage {
   readonly users: readonly ListUser[];
   readonly nextCursor: string | null;
-  readonly truncated: boolean;
 }
 
 export interface DetailAccount {
@@ -235,7 +234,7 @@ function readUsers(body: unknown): UsersPage | undefined {
   if (users === undefined) return undefined;
   const nextCursor = body.nextCursor === undefined ? null : nullable(body.nextCursor, str);
   if (nextCursor === undefined) return undefined;
-  return { users, nextCursor, truncated: body.truncated === true };
+  return { users, nextCursor };
 }
 
 function account(entry: unknown): DetailAccount | undefined {
@@ -420,9 +419,9 @@ function readCreated(body: unknown): AdminCreatedInvitation | undefined {
 
 type Answer = Awaited<ReturnType<typeof authedRequest>>;
 
-async function send(getToken: GetToken, url: string, method: "GET" | "POST", json?: string): Promise<Answer | undefined> {
+async function send(getToken: GetToken, url: string, method: "GET" | "POST", json?: string, signal?: AbortSignal): Promise<Answer | undefined> {
   try {
-    return await authedRequest(getToken, url, method, json);
+    return await authedRequest(getToken, url, method, json, signal);
   } catch {
     return undefined;
   }
@@ -465,7 +464,8 @@ function query(path: string, params: Readonly<Record<string, string | null | und
 
 /** The admin routes under basePath, each answering an Outcome. */
 export interface AdminApi {
-  users(input: { readonly search: string | null; readonly searchBy: SearchBy; readonly banned: boolean; readonly cursor: string | null }): Promise<Outcome<UsersPage>>;
+  /** A search by login or email pages with its own nextCursor, as the list does; `signal` cancels the request. */
+  users(input: { readonly search: string | null; readonly searchBy: SearchBy; readonly banned: boolean; readonly cursor: string | null }, signal?: AbortSignal): Promise<Outcome<UsersPage>>;
   user(userId: string): Promise<Outcome<UserDetail>>;
   sessions(userId: string): Promise<Outcome<SessionList>>;
   events(userId: string | null, cursor: string | null): Promise<Outcome<EventsPage>>;
@@ -490,8 +490,8 @@ export interface AdminApi {
 export function adminApi(getToken: GetToken, basePath: string): AdminApi {
   const base = `${basePath}/admin`;
   return {
-    users: ({ search, searchBy, banned, cursor }) =>
-      call(getToken, query(`${base}/users`, search === null ? { banned: banned ? "1" : null, cursor } : { search, searchBy, banned: banned ? "1" : null }), "GET", readUsers),
+    users: async ({ search, searchBy, banned, cursor }, signal) =>
+      outcomeOf(await send(getToken, query(`${base}/users`, search === null ? { banned: banned ? "1" : null, cursor } : { search, searchBy, banned: banned ? "1" : null, cursor }), "GET", undefined, signal), readUsers),
     user: (userId) => call(getToken, query(`${base}/user`, { userId }), "GET", readDetail),
     sessions: (userId) => call(getToken, query(`${base}/user/sessions`, { userId }), "GET", readSessions),
     events: (userId, cursor) => call(getToken, query(`${base}/events`, { userId, cursor }), "GET", readEvents),

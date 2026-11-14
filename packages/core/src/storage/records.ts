@@ -107,6 +107,29 @@ export function searchForm(text: string): string {
   return text.toLowerCase();
 }
 
+/** An index range over search forms: from `gte` up to, and not including, `lt`; no `lt` means no upper bound. */
+export interface PrefixRange {
+  readonly gte: string;
+  readonly lt?: string;
+}
+
+/**
+ * The index range of the search forms that start with searchForm(term) (review 14 section 15.2), computed here once
+ * so no adapter computes it: from that form up to, and not including, the form with its last character replaced by
+ * the next one. A character is a code point, the order the SQLite and Convex adapters compare text in (UTF-8 bytes),
+ * so the bound never splits a surrogate pair; after U+D7FF the next is U+E000. A last character with no next one
+ * (U+10FFFF) is dropped and the one before it moved on instead; with none left there is no upper bound.
+ */
+export function prefixRange(term: string): PrefixRange {
+  const gte = searchForm(term);
+  const characters = Array.from(gte);
+  while (characters.length > 0) {
+    const last = (characters.pop() as string).codePointAt(0) as number;
+    if (last < 0x10ffff) return { gte, lt: characters.join("") + String.fromCodePoint(last === 0xd7ff ? 0xe000 : last + 1) };
+  }
+  return { gte };
+}
+
 /** An account's emailVerified as a reader sees it: true only when the stored value is true, so an old row reads false. */
 export function emailVerifiedOf(account: Pick<AccountFields, "emailVerified">): boolean {
   return account.emailVerified === true;

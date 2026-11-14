@@ -214,9 +214,9 @@ export interface AdminUserEntry {
 }
 
 /**
- * adminListUsers' input: an exact search or null, the banned filter, and a page cursor or null. A search names the one
- * field it matches, `by`, and the text it must equal: the stored user id exactly, or an account's login or email in
- * any letter case.
+ * adminListUsers' input: a search or null, the banned filter, and a page cursor or null. A search names the one field
+ * it matches, `by`, and its text: the stored user id exactly, or the start of an account's login or email in any
+ * letter case (review 14 section 15.2). A search by login or email pages with the nextCursor of its own last page.
  */
 export interface AdminListUsersInput {
   readonly search: { readonly by: "id" | "login" | "email"; readonly text: string } | null;
@@ -227,7 +227,7 @@ export interface AdminListUsersInput {
 /** `page` for the plain or banned list, `search` for a search, `invalid_cursor` for a cursor this code did not write. */
 export type AdminListUsersOutcome =
   | { readonly outcome: "page"; readonly users: readonly AdminUserEntry[]; readonly nextCursor: string | null }
-  | { readonly outcome: "search"; readonly users: readonly AdminUserEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "search"; readonly users: readonly AdminUserEntry[]; readonly nextCursor: string | null }
   | { readonly outcome: "invalid_cursor" };
 
 /**
