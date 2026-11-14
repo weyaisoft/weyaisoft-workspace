@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "input.number"
+      "ref": "input.number",
+      "from": [
+        "cas.pages.shop.form.qty"
+      ]
     }
   },
   "values": {

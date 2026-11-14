@@ -2115,7 +2115,7 @@ mod chain_integration {
             compiler_support::capsule_mut(&mut docs,CLOCKED)["logic"]["op"]["max_effects"] = json!(2);
             if generic {
                 compiler_support::capsule_mut(&mut docs,changed)["logic"]["op"] =
-                    json!({"name":"trigger","on":"event","ref":"state.changed"});
+                    json!({"name":"trigger","on":"event","ref":"state.changed","from":[VARIABLE]});
             }
             let wait = probe(&docs,"step",await_change,
                 json!({"name":"wait","event":"state.changed","timeout_ms":1000}),Some(CLOCKED));

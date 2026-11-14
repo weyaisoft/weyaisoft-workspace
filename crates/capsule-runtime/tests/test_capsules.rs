@@ -130,7 +130,7 @@ fn triggers_fire_in_declared_order_and_stubs_cover_repeated_invocations() {
 #[test]
 fn a_trigger_uses_its_declared_payload_instead_of_the_interface_snapshot() {
     let image = fixture(|docs| {
-        compiler_support::capsule_mut(docs,GO)["logic"]["op"] = json!({"name":"trigger","on":"event","ref":"gesture.press"});
+        compiler_support::capsule_mut(docs,GO)["logic"]["op"] = json!({"name":"trigger","on":"event","ref":"gesture.press","from":[SCRIPT]});
         let script = compiler_support::capsule_mut(docs,SCRIPT);
         script["ports"][1]["value_type"] = json!({"kind":"ref","to":"capsule"});
         script["wires"] = json!([wire(GO,"capsule",END,"out")]);
@@ -540,7 +540,7 @@ fn an_earlier_output_mismatch_is_not_hidden_by_a_matching_final_trigger() {
         let last = capsule(docs,"step",end2,Some(json!({"name":"return"})),Some(SCRIPT));
         docs.push((end2.into(),last));
         for id in [GO,AGAIN] {
-            compiler_support::capsule_mut(docs,id)["logic"]["op"] = json!({"name":"trigger","on":"event","ref":"gesture.press"});
+            compiler_support::capsule_mut(docs,id)["logic"]["op"] = json!({"name":"trigger","on":"event","ref":"gesture.press","from":[GO,SCRIPT]});
         }
         let script = compiler_support::capsule_mut(docs,SCRIPT);
         script["ports"][1]["value_type"] = json!({"kind":"ref","to":"capsule"});

@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "layout.box"
+      "ref": "layout.box",
+      "from": [
+        "cas.pages.showcase.where"
+      ]
     }
   },
   "values": {

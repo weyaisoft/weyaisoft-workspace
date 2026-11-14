@@ -61,7 +61,10 @@
             "port": "capsule"
           }
         }
-      ]
+      ],
+      "values": {
+        "behaviour.signal_visible": true
+      }
     },
     {
       "schema": "capsuleer/capsule@1",
@@ -95,7 +98,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "signal.visible"
+          "ref": "signal.visible",
+          "from": [
+            "signalseen.s"
+          ]
         }
       },
       "ports": [
@@ -342,7 +348,13 @@
             "port": "capsule"
           }
         }
-      ]
+      ],
+      "values": {
+        "behaviour.signal_changed": true,
+        "behaviour.signal_moved": true,
+        "behaviour.signal_focused": true,
+        "behaviour.signal_status": true
+      }
     },
     {
       "schema": "capsuleer/capsule@1",
@@ -376,7 +388,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "signal.changed"
+          "ref": "signal.changed",
+          "from": [
+            "signalseen.t"
+          ]
         }
       }
     },
@@ -459,7 +474,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "signal.moved"
+          "ref": "signal.moved",
+          "from": [
+            "signalseen.t"
+          ]
         }
       }
     },
@@ -542,7 +560,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "signal.focused"
+          "ref": "signal.focused",
+          "from": [
+            "signalseen.t"
+          ]
         }
       }
     },
@@ -625,7 +646,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "signal.status"
+          "ref": "signal.status",
+          "from": [
+            "signalseen.t"
+          ]
         }
       }
     },

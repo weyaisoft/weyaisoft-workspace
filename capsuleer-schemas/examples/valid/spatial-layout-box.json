@@ -44,7 +44,10 @@
           "exit": "next",
           "to": "spatialbox.s.end"
         }
-      ]
+      ],
+      "values": {
+        "behaviour.spatial": true
+      }
     },
     {
       "schema": "capsuleer/capsule@1",
@@ -78,7 +81,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "layout.box"
+          "ref": "layout.box",
+          "from": [
+            "spatialbox.s"
+          ]
         }
       },
       "ports": [

@@ -209,9 +209,10 @@ export interface CapsuleMachines {
   // The page's kept values changed outside this session's runs (a store read, a reset, a refused save, another page on
   // this device): the session takes exactly them, so a value the page no longer holds goes back to its declared value.
   retake(): void
-  // Goal 14 (ARC-0020): runs each script that starts on the catalogued event, from its trigger step, with the payload,
-  // in the step after the host raised it. Its effects reach the app as a machine run's do, under the capsule the payload
-  // names; a run that fails or is refused keeps why there, by script, until that script's next run for it finishes.
+  // Goal 14 (ARC-0020): runs each script that starts on the catalogued event from the capsule the payload names (its
+  // trigger's from, #584), from its trigger step, with the payload, in the step after the host raised it. Its effects
+  // reach the app as a machine run's do, under the capsule the payload names; a run that fails or is refused keeps why
+  // there, by script, until that script's next run for it finishes.
   // Returns how many scripts it ran, so the host draws again only when something may have changed. Each script's run
   // for the capsule continues the causal chain its last one gave back (decision host_raised_chains), unless fresh says
   // an independent input came first; a person's event to any machine ends every chain.
@@ -456,8 +457,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     return shared.has(variable) ? shared.get(variable) : image.capsules[variable]?.declaration.logic?.op?.value
   }
   // Each script that starts on an event, with its trigger step, found once for the session; and each that starts on a
-  // button trigger, by the capsule it names.
+  // button trigger, by the capsule it names. An event trigger hears the event only from the capsules it names (from).
   const listeners = new Map<string, [string, string][]>(), buttons = new Map<string, [string, string][]>()
+  const sources = new Map<string, string[]>()
   // Goal 28d: each script's timer triggers, by the timer they wake on.
   const wakers = new Map<string, [string, string][]>()
   // The chain each script's last raised run for a capsule gave back, by capsule and script.
@@ -469,10 +471,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const heard = op?.name === 'trigger' && typeof op.ref === 'string'
       ? op.on === 'event' ? listeners : op.on === 'button' ? buttons : op.on === 'timer' ? wakers : undefined : undefined
     if (heard) heard.set(op!.ref as string, [...heard.get(op!.ref as string) ?? [], [script, trigger!]])
+    if (heard === listeners && Array.isArray(op!.from)) sources.set(trigger!, op!.from)
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false) {
-    return runScripts(listeners.get(event) ?? [], event, payload, fresh)
+    const hearing = (listeners.get(event) ?? []).filter(([, trigger]) => sources.get(trigger)?.includes(payload.capsule) ?? true)
+    return runScripts(hearing, event, payload, fresh)
   }
   // Each run is recorded at the wall clock's time (a wake's at its timer's due time, if that is later), so the timers
   // and clock reads in a script see the time it ran at.

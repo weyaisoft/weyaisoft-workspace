@@ -81,7 +81,8 @@ fn edge(graph: &mut Graph, from: &str, to: &str) {
     graph.entry(from.into()).or_default().push(to.into());
 }
 /// Whether a script's write (an emit, set or state_set op) fires a trigger op: an emit of the event it waits for, a
-/// write to the variable or state field it watches, or any write when it waits for the engine's state.changed.
+/// write to the variable or state field it watches, or a write to a capsule it listens to (from) when it waits for the
+/// engine's state.changed.
 fn fires(write: &Value, trigger: &Value) -> bool {
     let event = waits_for(trigger);
     if write["name"] == "emit" {
@@ -91,7 +92,9 @@ fn fires(write: &Value, trigger: &Value) -> bool {
         return false;
     }
     if trigger["on"] == "event" {
-        return trigger["ref"] == "state.changed";
+        let written = if write["name"] == "set" { &write["variable"] } else { &write["capsule"] };
+        return trigger["ref"] == "state.changed"
+            && (trigger.get("from").is_none() || list(&trigger["from"]).contains(written));
     }
     trigger["on"] == "change"
         && if trigger["source"] == "variable" {
@@ -209,6 +212,39 @@ pub(super) fn exits(w: &World, o: &Value) -> Vec<String> {
         w.get("op", kind).map(|e| list(&e["exits"]).iter().map(|v| s(v).into()).collect())
             .unwrap_or_default()
     }
+}
+
+/// Whether the capsule raises the catalogued event, so an event trigger may name it in from: a table its row selection,
+/// an input the input.* event of its own kind, a capsule that declares the setting switching it on (behaviour.signal_*
+/// or behaviour.spatial) its signal.* or layout.box, a variable or a capsule with state fields state.changed, and a
+/// drawn capsule any other.
+pub(super) fn sends(w: &World, id: &str, event: &str) -> bool {
+    let Some(c) = w.get("capsule", id) else { return false };
+    let Some(t) = w.get("type", s(&c["type"]["id"])) else { return false };
+    let renderer = s(&t["renderer"]);
+    // The setting as declared: the capsule's own value, else its type's default, else the catalogue's.
+    let switched = |setting: &str| {
+        c["values"].get(setting).or_else(|| t["defaults"].get(setting))
+            .or_else(|| w.get("setting", setting).and_then(|d| d.get("default"))) == Some(&Value::Bool(true))
+    };
+    if event == "table.row_selected" {
+        renderer == "table"
+    } else if let Some(kind) = event.strip_prefix("input.") {
+        renderer == "input" && c["content"]["props"]["kind"].as_str().unwrap_or("text") == kind
+    } else if event == "layout.box" {
+        switched("behaviour.spatial")
+    } else if let Some(signal) = event.strip_prefix("signal.") {
+        switched(&format!("behaviour.signal_{signal}"))
+    } else if event == "state.changed" {
+        w.op(c)["name"] == "variable" || c["state_fields"].is_object()
+    } else {
+        !renderer.is_empty()
+    }
+}
+/// Whether an event trigger on the event names the capsules it listens to (from): every event whose payload names the
+/// capsule it came from.
+pub(super) fn sourced(event: &Value) -> bool {
+    list(&event["payload"]).iter().any(|p| p["name"] == "capsule")
 }
 
 struct Logic<'a> {
@@ -840,6 +876,9 @@ impl<'a> Logic<'a> {
         }
         if kind == "trigger" {
             let on = s(&o["on"]);
+            // An event that names the capsule it came from (its payload's capsule) is heard only from the capsules the
+            // trigger names, so a script never runs on another table's or another app's event.
+            let sourced = on == "event" && self.w.get("event", s(&o["ref"])).is_some_and(sourced);
             let message = if ["event", "button"].contains(&on) && o.get("ref").is_none() {
                 Some("an event or button trigger names what it listens to (ref)")
             } else if on == "timer" && o.get("ref").is_none() {
@@ -856,11 +895,25 @@ impl<'a> Logic<'a> {
                 Some("a change trigger needs source variable or state")
             } else if on == "change" && o["source"] == "variable" && o.get("field").is_some() {
                 Some("variable change triggers cannot declare field")
+            } else if sourced && o.get("from").is_none() {
+                Some("an event trigger names the capsules it listens to (from)")
+            } else if !sourced && o.get("from").is_some() {
+                Some("from is only for event triggers on an event that names the capsule it came from")
             } else {
                 None
             };
             if let Some(message) = message {
                 issue(errors, "L_TRIGGER", id, &at, message);
+            } else if sourced {
+                let event = s(&o["ref"]);
+                for (i, source) in list(&o["from"]).iter().enumerate() {
+                    let source = s(source);
+                    if !sends(self.w, source, event) {
+                        let why = if self.w.get("capsule", source).is_none() { "is no capsule" } else { "doesn't raise it" };
+                        issue(errors, "L_TRIGGER_SOURCE", id, &format!("{at}.from[{i}]"), format!("{event} trigger listens to {source}, which {why}"));
+                        errors.last_mut().unwrap().fix = "Name in from only capsules that raise the event: a table for table.row_selected, an input of that kind for input.*, a capsule declaring the setting on for signal.* or layout.box, a variable or stateful capsule for state.changed, a drawn capsule for any other.".into();
+                    }
+                }
             } else if on == "timer" {
                 // A timer trigger wakes on one of its own script's timers: the run it starts takes that timer's due.
                 let timer = s(&o["ref"]);
@@ -2072,6 +2125,21 @@ mod tests {
         }
         assert!(errors.is_empty(), "{errors:?}");
         (w, schemas)
+    }
+    /// Issue 584: a layout.box trigger may name a capsule whose type switches behaviour.spatial on by default, as the
+    /// app draws it spatial; with the setting off at every layer, the same trigger is refused.
+    #[test]
+    fn a_type_default_switches_on_the_event_a_trigger_names_its_capsule_for() {
+        let (mut w, schemas) = world();
+        let capsule = &mut w.tables.get_mut("capsule").unwrap().get_mut("spatialbox.s").unwrap().value;
+        capsule["values"].as_object_mut().unwrap().remove("behaviour.spatial");
+        let mut errors = vec![];
+        check(&w, &schemas, &mut errors);
+        assert!(errors.iter().any(|e| e.code == "L_TRIGGER_SOURCE" && e.capsule == "spatialbox.s.start"), "{errors:?}");
+        w.tables.get_mut("type").unwrap().get_mut("script").unwrap().value["defaults"]["behaviour.spatial"] = json!(true);
+        errors.clear();
+        check(&w, &schemas, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
     }
     #[test]
     fn a_loop_back_is_the_shortest_way_round_through_another_node() {

@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "signal.focused"
+      "ref": "signal.focused",
+      "from": [
+        "cas.pages.showcase.signals"
+      ]
     }
   },
   "values": {
