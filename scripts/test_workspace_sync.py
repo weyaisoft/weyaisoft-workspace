@@ -23,7 +23,7 @@ class WorkspaceSync(unittest.TestCase):
         self.tmp = Path(tmp.name)
         self.bare, self.proj, self.other = self.tmp / 'mono.git', self.tmp / 'proj', self.tmp / 'other'
         sh('git', 'init', '--quiet', '--bare', '-b', 'main', str(self.bare), cwd=self.tmp)
-        sh('git', 'init', '--quiet', '-b', 'master', str(self.proj), cwd=self.tmp)
+        sh('git', 'init', '--quiet', '-b', 'main', str(self.proj), cwd=self.tmp)
         (self.proj / 'scripts').mkdir()
         shutil.copy(Path(__file__).with_name('workspace_sync.py'), self.proj / 'scripts')
         (self.proj / '.gitignore').write_text('/temp/*\n.env\n', encoding='utf-8')
@@ -70,23 +70,23 @@ class WorkspaceSync(unittest.TestCase):
         sh('git', 'checkout', '--quiet', '-b', 'feat', cwd=self.proj)
         self.commit('B')
         self.ws.send(None, 'T', 'B')
-        sh('git', 'checkout', '--quiet', 'master', cwd=self.proj)
+        sh('git', 'checkout', '--quiet', 'main', cwd=self.proj)
 
     def test_first_land_keeps_other_projects_out_of_master(self):
         self.send_feature_then_back_to_master()
         self.other_project_commit()
         self.ws.merge('feat')
-        self.assertEqual(sh('git', 'log', '--format=%s', 'master', cwd=self.proj).splitlines(), ['B', 'A'])
+        self.assertEqual(sh('git', 'log', '--format=%s', 'main', cwd=self.proj).splitlines(), ['B', 'A'])
 
     def test_land_skips_branches_checked_out_in_a_worktree(self):
         self.send_feature_then_back_to_master()
-        sh('git', 'worktree', 'add', '--quiet', '-b', 'agent', str(self.tmp / 'wt'), 'master', cwd=self.proj)
+        sh('git', 'worktree', 'add', '--quiet', '-b', 'agent', str(self.tmp / 'wt'), 'main', cwd=self.proj)
         self.ws.merge('feat')
         self.assertEqual(sh('git', 'branch', '--format=%(refname:short)', cwd=self.proj).splitlines(),
-                         ['agent', 'master'])
+                         ['agent', 'main'])
 
     def deep_history_ending_in_a_merge(self, depth):
-        """Branch feat: `depth` commits on master, then a merge of two commits that branch from the last of them.
+        """Branch feat: `depth` commits on main, then a merge of two commits that branch from the last of them.
         Written with fast-import, so the deep history costs no working-tree commits. Returns feat's head."""
         stream, marks = [], iter(range(1, depth + 4))
 
@@ -101,7 +101,7 @@ class WorkspaceSync(unittest.TestCase):
             stream.append(f'M 644 inline {name}.txt\ndata {len(name)}\n{name}\n')
             return f':{mark}'
 
-        commit('refs/heads/feat', 'c1', parent=sh('git', 'rev-parse', 'master', cwd=self.proj))
+        commit('refs/heads/feat', 'c1', parent=sh('git', 'rev-parse', 'main', cwd=self.proj))
         for i in range(2, depth + 1):
             commit('refs/heads/feat', f'c{i}')
         side = commit('refs/heads/side', 'side', parent=':' + str(depth))
@@ -117,7 +117,7 @@ class WorkspaceSync(unittest.TestCase):
         head = self.deep_history_ending_in_a_merge(300)
         self.ws.send('feat', 'T', 'B')
         self.ws.merge('feat')
-        self.assertEqual(sh('git', 'rev-parse', 'master', cwd=self.proj), head)
+        self.assertEqual(sh('git', 'rev-parse', 'main', cwd=self.proj), head)
 
 
 if __name__ == '__main__':

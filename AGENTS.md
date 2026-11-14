@@ -27,7 +27,7 @@ Load the `workflow` skill before briefing, building, reviewing or merging, `test
 
 ## What is particular to this repository
 
-- **GitHub is a monorepo folder.** On GitHub this repository is the `Evo_Auth/` folder of the private monorepo `weyaisoft/weyaisoft-workspace` (`main`); this checkout keeps its own layout and branch `master`. Pushes, pull requests, merges and pulls go through `scripts/workspace_sync.py` (the `workspace-sync` skill), never plain `git push`, `gh pr create` or `gh pr merge`. Pull requests merge with a merge commit only. Branches are still reviewed locally first, as the workflow says. There is no issue tracker and no CI: triage findings are written into the task's item in `PRD/implementation.json` when the task is marked built.
+- **GitHub is a monorepo folder.** On GitHub this repository is the `Evo_Auth/` folder of the private monorepo `weyaisoft/weyaisoft-workspace` (`main`); this checkout keeps its own layout and its local branch `main`. Pushes, pull requests, merges and pulls go through `scripts/workspace_sync.py` (the `workspace-sync` skill), never plain `git push`, `gh pr create` or `gh pr merge`. Pull requests merge with a merge commit only. Branches are still reviewed locally first, as the workflow says. There is no issue tracker and no CI: triage findings are written into the task's item in `PRD/implementation.json` when the task is marked built.
 - **Publishing needs the owner's go-ahead each time:** a release tag, a tarball upload, npm. Never run the release script's tag-and-upload step without it.
 - **Design gaps are settled with the spec's author** (DEC-0001), from the spec and its reviews under `.design/`, not by asking the owner. Product direction is the owner's (`decisions.json`).
 - **The planning records** are `PRD/brainstorm.json`, `prd.json`, `architecture.json` and `implementation.json` (`PRD/README.md`). Check them with `scripts/validate_planning.py --base <ref>` and `scripts/validate_records.py`. Requirement tracing is retired: `PRD/traceability.json`, its scripts and `trace:` comments are unused and not maintained. Hand-kept tracking is retired too: `memory.json`, `changelog.json` and `patterns.json` are unused; progress is read from Git, durable choices go in `decisions.json` and known traps in `pitfalls.json`.
@@ -38,7 +38,7 @@ Load the `workflow` skill before briefing, building, reviewing or merging, `test
 ## Project facts
 
 - A pnpm workspace on Node 26.3 and pnpm 10.16, strict TypeScript. Packages: `packages/core` (`@evo-auth/core`, no runtime dependency, Web-standard globals only), `packages/convex`, `packages/react`, `packages/server` (Node HTTP and SQLite). Examples: `examples/tanstack-convex`, `examples/tanstack-server`. Browser tests: `tests/acceptance/`. Guides: `docs/`. Scratch: `temp/` (ignored).
-- Default branch `master`.
+- Default branch `main`.
 - Install and build: `pnpm install --frozen-lockfile`, `pnpm build`.
 - Tests by package, with a folder to narrow and `--bail 1` to fail fast: `pnpm test:core test/tokens --bail 1`, `pnpm test:convex`, `pnpm test:react`, `pnpm test:server`. Browser cases: `pnpm exec playwright test <spec files>`, headless only.
 - Other checks: `pnpm lint`, `pnpm check:docs`, `pnpm check:snippets`, `node tests/acceptance/exports/check-exports.mjs` (after a build).
