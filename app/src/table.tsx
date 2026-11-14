@@ -9,7 +9,8 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { STATE_WORDS } from './capsule-state'
-import { bools, compare, fill, recordFields, records, shown, words, type Bools, type ValueType } from './content'
+import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
+import { drawn } from './text-body'
 
 type Sort = { column: string; desc: boolean }[]
 const NUMERIC = new Set(['int', 'decimal'])
@@ -66,10 +67,9 @@ export function Table({ view }: { view: RendererView }) {
   }
   const first = at * size + 1, last = at * size + shownRows.length
   // Issue 596: the pager's words come from the text table (cas.table.*), its numbers marked as filled values.
-  const say = (key: string, english: string) => { try { return view.word(key) } catch { return english } }
+  const say = sayFrom(view.word)
   const filled = (key: string, english: string, values: Record<string, number>) =>
     fill(say(key, english), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
-  const yesNo = bools(view.word)
   return <div className="table-view">
     <div className="table-scroll">
       <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1}>
@@ -90,7 +90,7 @@ export function Table({ view }: { view: RendererView }) {
           return <tr key={place} tabIndex={0} data-focus-stop="" aria-selected={selected === place} data-pinned={isPinned || undefined}
             onClick={() => choose(record, place)} onKeyDown={event => keyed(event, record, place)}
             {...view.part(isPinned ? 'pinned_row' : 'row')}>
-            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} yesNo={yesNo} />)}
+            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say} />)}
           </tr>
         })}</tbody>
       </table>
@@ -107,9 +107,10 @@ export function Table({ view }: { view: RendererView }) {
 }
 
 // One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value.
-// Issue 596: a cell's text is its row's value, marked data-filled as a filled value is.
-function Cell({ view, value, type, tones, yesNo }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; yesNo: Bools | undefined }) {
-  const text = shown(value, type, yesNo)
+// Issue 596: a cell's text is its row's value, marked data-filled as a filled value is, any word of the table in it
+// (a month, Yes or No) marked data-word.
+function Cell({ view, value, type, tones, say }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; say: Say }) {
+  const text = drawn(shownParts(value, type, say))
   if (type?.kind === 'choice' && typeof value === 'string')
     return <td {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
   return <td data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} data-filled="" {...view.part('cell')}>{text}</td>

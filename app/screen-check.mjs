@@ -128,9 +128,11 @@ const drawable = image => {
     for (const setting of Object.keys(capsule.settings ?? {})) settingWords(setting)
     const bound = capsule.renderer === 'setting_field' && /^[^/]+\/([^/]+)$/.exec(capsule.family?.binding?.key ?? '')?.[1]
     if (bound) settingWords(bound)
-    // Issue 596: the frame draws any capsule's loading, stale or empty state in the table's cas.state.* words
-    // (src/renderers.tsx Surface), so every capsule may draw them.
-    for (const prefix of ['cas.state.', ...shared[capsule.renderer] ?? []])
+    // Issue 596: the frame draws any capsule's loading or stale mark in the table's cas.state.* words (src/renderers.tsx
+    // Surface), and the empty state only for a data renderer's (src/capsule-state.ts isEmpty).
+    const states = ['cas.state.loading', 'cas.state.stale', ...['table', 'chart', 'menu', 'logic_graph'].includes(capsule.renderer) ? ['cas.state.empty'] : []]
+    for (const key of states) tableWords(key).forEach(add)
+    for (const prefix of shared[capsule.renderer] ?? [])
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
     for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
     // Ticket 2682: its status line is its own status output's value (src/status-line.ts), so it may draw the strings
@@ -486,8 +488,9 @@ try {
         return words.has(text) || units.has(text) || templates.some(template => template.test(text))
       }
       // Issue 596: text inside a [data-filled] element is a value the renderer drew from its bound data (a filled
-      // placeholder, a table cell, a chart's tick), not a word, so it is not checked against the capsule's words.
-      const data = parent => parent.closest('[data-filled], [data-capsule-id]')?.hasAttribute('data-filled')
+      // placeholder, a table cell, a chart's tick), not a word, so it is not checked against the capsule's words; a word
+      // of the table the renderer adds to a value (a month, Yes or No, a tick's k) is marked [data-word] and is checked.
+      const data = parent => parent.closest('[data-filled], [data-word], [data-capsule-id]')?.hasAttribute('data-filled')
       // Issue 588: an element holding [data-filled] values beside its own text is read whole, each value as FILLED, and
       // must be one of its capsule's units exactly, so a literal beside or between the values that its word lacks fails.
       const filledUnit = unit => {

@@ -102,6 +102,22 @@ test('a fixed word planted in a chart axis is refused', async () => {
   expect(result.stderr).toContain('cas.pages.wholesale.channels: unkeyed text inside a capsule: "Plantedaxis"')
 })
 
+// A word of the table the renderer adds to a bound value (a date's month, an axis tick's k) is marked data-word inside
+// the value's data-filled element and checked as a word: a fixed word in its place is refused.
+test("a fixed word planted as a table date's month is refused", async () => {
+  const anchor = 'say(`cas.content.month.${month.format(date)}`, part.value)'
+  const result = await planted('src/content.ts', anchor, () => `'Plantedmonth'`)
+  expect(result.code, result.stdout).toBe(1)
+  expect(result.stderr).toContain('cas.pages.wholesale.table: unkeyed text inside a capsule: "Plantedmonth"')
+})
+
+test("a fixed word planted as a chart tick's thousands is refused", async () => {
+  const anchor = "say('cas.chart.thousands', 'k')"
+  const result = await planted('src/chart.tsx', anchor, () => `'Plantedk'`)
+  expect(result.code, result.stdout).toBe(1)
+  expect(result.stderr).toContain('cas.pages.wholesale.channels: unkeyed text inside a capsule: "Plantedk"')
+})
+
 // Issue 588: a chart's or table's label_keys map holds a text key under each field, so its words are the capsule's own.
 // The Wholesale chart's wholesale label is given a word nothing else in the image holds, so it passes only by that key;
 // with the key gone the chart falls back to the field's name, which no key gives, and is refused.
