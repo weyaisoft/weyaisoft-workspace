@@ -101,7 +101,7 @@ class ShippedCatalogueTests(unittest.TestCase):
         # catalogue_release), so each version from 2 below the shipped one keeps its exact catalogue in releases/.
         records = {record["version"]: record["sha256"] for record in self.ledger["versions"]}
         releases = sorted(path.name for path in (CATALOGUE / "releases").glob("*.json"))
-        self.assertEqual(releases, [f"settings-{v}.json" for v in range(2, self.catalogue["version"])])
+        self.assertEqual(releases, sorted(f"settings-{v}.json" for v in range(2, self.catalogue["version"])))
         for version in range(2, self.catalogue["version"]):
             with self.subTest(version=version):
                 release = read(f"releases/settings-{version}.json")

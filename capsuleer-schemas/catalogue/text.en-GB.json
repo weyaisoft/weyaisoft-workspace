@@ -345,6 +345,8 @@
   "setting.layout.on_top.label": "On top",
   "setting.layout.padding.help": "Padding (layout): a whole number from 0 to 200, in px. It can be set for everyone or just for you.",
   "setting.layout.padding.label": "Padding",
+  "setting.layout.place_contents.help": "Place contents (layout): start keeps what this capsule holds at its start; centre puts it in the middle of the capsule, both ways. It can be set for everyone or just for you.",
+  "setting.layout.place_contents.label": "Place contents",
   "setting.layout.resizable.help": "Resizable (layout): on or off. It can be set for everyone or just for you.",
   "setting.layout.resizable.label": "Resizable",
   "setting.layout.locked.label": "Layout locked",

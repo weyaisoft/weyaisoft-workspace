@@ -2,7 +2,7 @@
  "built_against": {
   "core": 19,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 10
+  "setting_catalogue": 11
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -14788,6 +14788,8 @@
    "setting.layout.on_top.label": {"source":{"path":"/entries/setting.layout.on_top.label","text":"en-GB"},"text":"On top"},
    "setting.layout.padding.help": {"source":{"path":"/entries/setting.layout.padding.help","text":"en-GB"},"text":"Padding (layout): a whole number from 0 to 200, in px. It can be set for everyone or just for you."},
    "setting.layout.padding.label": {"source":{"path":"/entries/setting.layout.padding.label","text":"en-GB"},"text":"Padding"},
+   "setting.layout.place_contents.help": {"source":{"path":"/entries/setting.layout.place_contents.help","text":"en-GB"},"text":"Place contents (layout): start keeps what this capsule holds at its start; centre puts it in the middle of the capsule, both ways. It can be set for everyone or just for you."},
+   "setting.layout.place_contents.label": {"source":{"path":"/entries/setting.layout.place_contents.label","text":"en-GB"},"text":"Place contents"},
    "setting.layout.resizable.help": {"source":{"path":"/entries/setting.layout.resizable.help","text":"en-GB"},"text":"Resizable (layout): on or off. It can be set for everyone or just for you."},
    "setting.layout.resizable.label": {"source":{"path":"/entries/setting.layout.resizable.label","text":"en-GB"},"text":"Resizable"},
    "setting.layout.resize_x.help": {"source":{"path":"/entries/setting.layout.resize_x.help","text":"en-GB"},"text":"Resize x (layout): on or off. It can be set for everyone or just for you."},
