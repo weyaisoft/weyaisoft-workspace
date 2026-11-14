@@ -398,6 +398,23 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .launcher-here { font-size: 0.75em; color: var(--theme-accent); }
 .launcher-purpose { color: var(--theme-text_2); line-height: 1.4; overflow-wrap: anywhere; }
 .launcher-none { color: var(--theme-text_2); }
+/* Issue #648 (src/launcher.tsx AppMissing): an address naming an app the store doesn't hold, in the launcher app's theme. */
+.app-missing { min-height: 100dvh; display: grid; place-items: center; padding: 24px; color: var(--theme-text);
+  background: var(--theme-wallpaper, none), var(--theme-surface); font-family: var(--theme-body_font); }
+.app-missing-card { width: min(540px, 100%); padding: 32px 32px 28px; background: var(--theme-surface_2);
+  border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); box-shadow: var(--theme-panel_shadow); }
+.app-missing-mark { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 20px; border-radius: 14px;
+  color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, transparent); }
+.app-missing-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.app-missing-title { margin: 0 0 10px; font-size: calc(var(--theme-title_size) * 1.4); font-weight: 600; line-height: 1.25; }
+.app-missing-asked, .app-missing-hint { margin: 0 0 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.app-missing-hint { color: var(--theme-text_2); margin-bottom: 20px; }
+.app-missing-asked code { padding: 1px 6px; border-radius: 6px; background: var(--theme-surface); border: 1px solid var(--theme-line_2);
+  font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+.app-missing-all { display: inline-flex; align-items: center; gap: 4px; color: var(--theme-accent); font-weight: 600; text-decoration: none; }
+.app-missing-all:hover { text-decoration: underline; }
+.app-missing-all:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 3px; border-radius: 4px; }
+.app-missing-all svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* The history (src/history.tsx, ticket 2759): one row per saved change set, its revision, time, maker, intent and
    counts wrapping onto more lines on a narrow screen rather than overflowing it. */
 .history-list { list-style: none; margin: 0; padding: 0; }

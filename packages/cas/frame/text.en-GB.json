@@ -1099,6 +1099,10 @@
     "shop.pages.using.title": "How it works",
     "shop.pages.using.help": "How the shopping list works.",
     "cas.launcher.here": "Open now",
-    "cas.launcher.none": "No apps say what they are for yet."
+    "cas.launcher.none": "No apps say what they are for yet.",
+    "cas.launcher.missing.title": "This app isn't in this store",
+    "cas.launcher.missing.asked": "The address asks for {app}.",
+    "cas.launcher.missing.hint": "No app here has that name: it may have been removed, or the link may be mistyped. All apps lists every app this store holds.",
+    "cas.launcher.missing.all": "All apps"
   }
 }

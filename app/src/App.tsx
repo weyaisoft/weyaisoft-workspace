@@ -45,7 +45,7 @@ import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } f
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
-import { appTiles, openingApp } from './launcher'
+import { AppMissing, appTiles, openingApp } from './launcher'
 import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
@@ -492,6 +492,11 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     const raw = (id: string) => { const entry = table[id]; return object(entry) ? entry : undefined }
     const why = refusedEntriesOf(compiled ?? saved).filter(entry => appId !== undefined ? entry.id === appId
       : !object(raw(entry.id)?.home)).map(entry => ` ${entry.message}`).join('')
+    // Issue #648: an address naming an app the store doesn't hold, with nothing refused to say why, is a link that went
+    // stale or was mistyped: it says so and leads to the store's launcher.
+    const home = appId === undefined || why ? undefined : openingApp(source, locale, roots)
+    if (home !== undefined && home !== appId && roots.includes(home))
+      return <>{notices}<AppMissing image={source} locale={locale} asked={appId!} home={home} /></>
     return <>{notices}<p role="alert">{`The image has no matching app capsule.${why}`}</p></>
   }
   if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
