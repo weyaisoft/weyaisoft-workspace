@@ -807,7 +807,12 @@ impl World {
         for (id, e) in capsules.iter() {
             if held_of(id).is_some() { continue; }
             let Some(Some(own)) = tops.get(id.as_str()).copied() else { continue };
-            for (path, target) in self.capsule_refs(&e.value) {
+            // A content capsule's output binding (<program id>/<port>) reads that program, and so the data it reads.
+            let outputs = list(&e.value["bindings"]).iter().enumerate()
+                .filter(|(_, b)| b["source"]["kind"] == "output")
+                .map(|(i, b)| (format!("bindings[{i}].source.ref"), s(&b["source"]["ref"]).rsplit_once('/').map_or("", |(p, _)| p).to_string()))
+                .collect::<Vec<_>>();
+            for (path, target) in self.capsule_refs(&e.value).into_iter().chain(outputs) {
                 if path == "home.capsule" { continue; }
                 let Some((&target, Some(other))) = tops.get_key_value(target.as_str()).map(|(k, v)| (k, *v)) else { continue };
                 if path == "logic.op.component" && !app(other) { continue; }

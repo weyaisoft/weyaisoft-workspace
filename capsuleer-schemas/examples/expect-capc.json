@@ -29,6 +29,11 @@
   "path": ".put[0].capsule.logic.op.ref",
   "message": "pair.kettle.on_boil.jotted is in app pair.kettle.app and names pair.jot.add, a capsule of app pair.jot.app"
  },
+ "app-reach-output.json": {
+  "code": "R_APP_REACH",
+  "path": ".put[2].capsule.bindings[0].source.ref",
+  "message": "pair.kettle.takings is in app pair.kettle.app and names pair.jot.monthly, a capsule of app pair.jot.app"
+ },
  "app-with-home.json": {
   "code": "R_HOME_ROOT",
   "path": ".capsules[0].home",

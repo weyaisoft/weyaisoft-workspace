@@ -203,10 +203,11 @@ chain ends anywhere else is loose, and joins the app its references reach.
 
 capc keeps each app's logic and data to itself with `R_APP_REACH`: every reference a capsule makes (as
 `capsule_references` lists them: a trigger's `from` or `ref`, a set's variable, a state read or write, a wire, a
-variable binding, a flow, a timer, a machine's actions and guard), except its own `home` and a use of a loose component
-(a shared program or script, which runs in its caller's run), ties its app to the target's. A capsule in one app that
-names a capsule in another is refused, and so is loose logic that two apps both reach
-(`examples/invalid/app-reach-other-app.json`, `examples/invalid/app-reach-loose.json`;
+variable binding, a flow, a timer, a machine's actions and guard), and a content capsule's output binding (the program
+it reads), except its own `home` and a use of a loose component (a shared program or script, which runs in its caller's
+run), ties its app to the target's. A capsule in one app that names a capsule in another is refused, and so is loose
+logic that two apps both reach (`examples/invalid/app-reach-other-app.json`, `examples/invalid/app-reach-loose.json`,
+`examples/invalid/app-reach-output.json`;
 `examples/valid/several-apps.json` holds two apps that keep to themselves). A tab bound to another app's root (family
 binding `record`, key the root's id) is navigation, not a reference: it opens that app.
 
