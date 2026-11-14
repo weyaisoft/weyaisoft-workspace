@@ -16,10 +16,7 @@
     "intent": "Keep a shopping list that lasts for each profile.",
     "description": "A shopping list built from capsules: inputs and buttons add, change and remove items, a table shows them, and the list is kept in the store for the profile, so it survives a reload and a restart and each profile has its own."
   },
-  "home": {
-    "capsule": "cas.app",
-    "host": "contents"
-  },
+  "home": { "capsule": "shop.app", "host": "contents" },
   "state_fields": {
     "folded": {
       "value_type": {

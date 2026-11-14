@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.home.apps",
+  "type": {
+    "id": "launcher",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.home.apps.title",
+    "help_key": "cas.pages.home.apps.help",
+    "intent": "Open any app in the store.",
+    "description": "The store's apps as tiles, each with its mark, name and purpose; choosing one opens it."
+  },
+  "home": {
+    "capsule": "cas.pages.home",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 2,
+    "appearance.frameless": true,
+    "behaviour.foldable": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

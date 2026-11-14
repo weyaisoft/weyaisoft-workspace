@@ -1,8 +1,8 @@
 {
   "schema": "capsuleer/capsule@1",
-  "id": "cas.header.tea",
+  "id": "tea.pages.guide.text",
   "type": {
-    "id": "tab",
+    "id": "text",
     "version": 1
   },
   "revision": 1,
@@ -11,22 +11,19 @@
     "id": "capsuleer"
   },
   "text": {
-    "title_key": "cas.header.tea.title",
-    "help_key": "cas.header.tea.help"
+    "title_key": "tea.pages.guide.text.title",
+    "help_key": "tea.pages.guide.text.help",
+    "intent": "Give the steeping times.",
+    "description": "Water temperature and steeping time for each kind of tea."
   },
   "home": {
-    "capsule": "cas.header",
-    "host": "body"
+    "capsule": "tea.pages.guide",
+    "host": "main"
   },
-  "family": {
-    "of": "cas.header",
-    "binding": {
-      "kind": "record",
-      "key": "cas.pages.tea"
+  "content": {
+    "props": {
+      "body_key": "tea.pages.guide.text.body"
     }
-  },
-  "values": {
-    "placement.order": 9
   },
   "state_fields": {
     "folded": {
@@ -43,6 +40,6 @@
       "kind": "agent",
       "id": "claude"
     },
-    "created_ms": 1795046400000
+    "created_ms": 1795132800000
   }
 }

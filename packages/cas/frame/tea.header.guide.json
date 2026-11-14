@@ -1,0 +1,48 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.header.guide",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.header.guide.title",
+    "help_key": "tea.header.guide.help"
+  },
+  "home": {
+    "capsule": "tea.header",
+    "host": "body"
+  },
+  "family": {
+    "of": "tea.header",
+    "binding": {
+      "kind": "record",
+      "key": "tea.pages.guide"
+    }
+  },
+  "values": {
+    "placement.order": 2
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

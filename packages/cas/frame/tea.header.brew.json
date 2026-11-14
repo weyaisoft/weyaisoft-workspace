@@ -1,6 +1,6 @@
 {
   "schema": "capsuleer/capsule@1",
-  "id": "cas.navigation.shop",
+  "id": "tea.header.brew",
   "type": {
     "id": "tab",
     "version": 1
@@ -11,24 +11,22 @@
     "id": "capsuleer"
   },
   "text": {
-    "title_key": "cas.navigation.shop.title",
-    "help_key": "cas.navigation.shop.help",
-    "intent": "Open the Shopping page.",
-    "description": "The navigation entry for the Shopping page."
+    "title_key": "tea.header.brew.title",
+    "help_key": "tea.header.brew.help"
   },
   "home": {
-    "capsule": "cas.navigation",
+    "capsule": "tea.header",
     "host": "body"
   },
   "family": {
-    "of": "cas.navigation",
+    "of": "tea.header",
     "binding": {
       "kind": "record",
-      "key": "cas.pages.shop"
+      "key": "cas.pages.tea"
     }
   },
   "values": {
-    "placement.order": 10
+    "placement.order": 1
   },
   "state_fields": {
     "folded": {
@@ -45,6 +43,6 @@
       "kind": "agent",
       "id": "claude"
     },
-    "created_ms": 1795046400000
+    "created_ms": 1795132800000
   }
 }

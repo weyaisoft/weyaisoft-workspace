@@ -505,6 +505,21 @@ test('a left-out app entry says why there is no app', async () => {
     .toEqual(['The image has no matching app capsule. Invalid compiled capsule entry: climate.app.'])
 })
 
+// Issue #648: an address naming an app the store doesn't hold (unknown, removed, or not an app) names what it asked for
+// in the table's words and links to the store's launcher, not a dead end.
+test('an address naming no app of the store says so and links to All apps', async () => {
+  const image = await readImage(cas)
+  for (const asked of ['nope', 'cas.pages.tea', '__proto__']) {
+    const { container } = render(<ImageView image={image} appId={asked} />)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("This app isn't in this store")
+    expect(container.querySelector('.app-missing-asked')!.textContent).toBe(`The address asks for ${asked}.`)
+    const all = screen.getByRole('link', { name: 'All apps' })
+    expect(new URL(all.getAttribute('href')!, 'http://localhost/').searchParams.get('app')).toBe('cas.app')
+    cleanup()
+  }
+})
+
 // A container whose own content fails (here the navigation bar, its ports malformed) still draws its children below
 // its alert, each in its own boundary.
 test('a failed container still draws its children below its alert', async () => {

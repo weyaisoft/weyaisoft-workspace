@@ -29,7 +29,8 @@ there is one exact dependency set. The compiler remains responsible for validati
 `?locale=en-GB` selects the image's locale table (the default is `en-GB`). There is no fallback to another locale
 or to raw key text. Missing text is an error inside the capsule that requested it.
 
-`?app=cas.app` selects CAS's root app; otherwise the first app by id is used. Children follow their
+`?app=tea.app` selects the app drawn (goal 28f); with none, the app holding the store's launcher (CAS) is drawn
+(`src/launcher.tsx`, capsuleer-schemas/README.md "Several apps in one store"). Children follow their
 compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
 compiled home. A well-formed target naming a capsule that isn't loaded, or a host that capsule doesn't have, isn't
 an error: the capsule draws at its home in its own order, and moves to the target when a later image (a live

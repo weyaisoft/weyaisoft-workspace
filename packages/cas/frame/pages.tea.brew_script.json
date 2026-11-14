@@ -10,6 +10,7 @@
     "kind": "system",
     "id": "capsuleer"
   },
+  "home": { "capsule": "tea.app", "host": "logic" },
   "text": {
     "title_key": "cas.pages.tea.brew_script.title",
     "help_key": "cas.pages.tea.brew_script.help",

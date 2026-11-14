@@ -10,6 +10,7 @@
     "kind": "system",
     "id": "capsuleer"
   },
+  "home": { "capsule": "shop.app", "host": "logic" },
   "text": {
     "title_key": "cas.pages.shop.draft_qty.title",
     "help_key": "cas.pages.shop.draft_qty.help",

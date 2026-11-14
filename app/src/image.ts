@@ -250,3 +250,69 @@ export function opName(capsule: Capsule): string | undefined {
   const own = capsule.declaration.logic?.op?.name
   return typeof own === 'string' ? own : core.types.find(t => t.id === capsule.declaration.type.id)?.logic?.op
 }
+
+// The capsules a declaration names, with the path it names each at: capc's capsule_references (resolve.rs), less the
+// home, and a content capsule's output binding, which names the program it reads.
+function names(d: Fields): [string, string][] {
+  const out: [string, string][] = [], list = (v: unknown) => Array.isArray(v) ? v as Fields[] : []
+  const at = (path: string, v: unknown) => { if (typeof v === 'string') out.push([path, v]) }
+  at('family.of', (d.family as Fields | undefined)?.of); at('verdict.capsule', (d.verdict as Fields | undefined)?.capsule); at('finally', d.finally)
+  const op = ((d.logic as Fields | undefined)?.op ?? {}) as Fields
+  const field = ['use', 'map', 'filter', 'reduce', 'group'].includes(op.name as string) ? 'component' : op.name === 'set' ? 'variable'
+    : op.name === 'effect' ? 'compensate' : ['state_get', 'state_set'].includes(op.name as string) ? 'capsule'
+    : ['timer_start', 'timer_cancel'].includes(op.name as string) ? 'timer'
+    : op.name === 'trigger' && ['button', 'change', 'timer'].includes(op.on as string) ? 'ref' : undefined
+  if (field) at(field, op[field])
+  if (op.name === 'trigger' && op.on === 'event') for (const from of list(op.from)) at('from', from)
+  for (const wire of list(d.wires)) for (const end of ['from', 'to']) at('wire', (wire[end] as Fields | undefined)?.capsule)
+  for (const binding of list(d.bindings)) {
+    const source = (binding.source ?? {}) as Fields
+    if (source.kind === 'variable') at('binding', source.ref)
+    if (source.kind === 'output' && typeof source.ref === 'string') at('binding', source.ref.split('/')[0])
+  }
+  for (const step of list(d.flow)) for (const end of ['from', 'to']) at('flow', step[end])
+  const machine = (d.machine ?? {}) as Fields
+  for (const state of list(machine.states)) for (const phase of ['entry', 'exit']) for (const action of list(state[phase])) at('machine', action)
+  for (const transition of list(machine.transitions)) at('machine', (transition.guard as Fields | undefined)?.capsule)
+  return out
+}
+
+// Goal 28f: the app each capsule is the app's of, as capc's R_APP_REACH has it: the app at the top of its chain of homes,
+// or, for a loose capsule, the app its references reach, through other loose capsules (capc refuses a reach to two apps).
+// A use of a loose component doesn't tie: a shared program or script runs in its caller's run.
+export function appsByReach(image: AppImage): (id: string) => string | undefined {
+  const tops = new Map<string, string | undefined>()
+  for (const id of Object.keys(image.capsules)) {
+    const seen = new Set<string>()
+    let at: string | undefined = id
+    while (at !== undefined && Object.hasOwn(image.capsules, at) && !seen.has(at)) { seen.add(at); const up: string | undefined = image.capsules[at].home?.capsule; if (up === undefined) break; at = up }
+    tops.set(id, at !== undefined && Object.hasOwn(image.capsules, at) && !image.capsules[at].home ? at : undefined)
+  }
+  const isApp = (top: string | undefined) => top !== undefined && image.capsules[top].renderer === 'app'
+  const group = new Map<string, string>()
+  const find = (top: string): string => { let at = top; while (group.has(at) && group.get(at) !== at) at = group.get(at)!; return at }
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    const own = tops.get(id)
+    if (own === undefined || id.includes('@')) continue
+    for (const [path, target] of names(capsule.declaration as unknown as Fields)) {
+      const other = tops.get(target)
+      if (other === undefined || (path === 'component' && !isApp(other))) continue
+      const [a, b] = [find(own), find(other)]
+      if (a !== b) group.set(isApp(a) ? b : a, isApp(a) ? a : b)
+    }
+  }
+  return id => { const top = tops.get(id); if (top === undefined) return undefined; const root = find(top); return isApp(root) ? root : undefined }
+}
+
+// The app a capsule is part of: the app capsule at the top of its chain of homes, or none (a loose capsule, a loop).
+export function appOf(image: AppImage, id: string): string | undefined {
+  const seen = new Set<string>()
+  let at = id
+  while (Object.hasOwn(image.capsules, at) && !seen.has(at)) {
+    seen.add(at)
+    const home = image.capsules[at].home?.capsule
+    if (home === undefined) return image.capsules[at].renderer === 'app' ? at : undefined
+    at = home
+  }
+  return undefined
+}

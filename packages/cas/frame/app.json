@@ -13,10 +13,13 @@
   "text": {
     "title_key": "cas.app.title",
     "help_key": "cas.app.help",
+    "purpose_key": "cas.app.purpose",
     "intent": "The capsule application shell.",
     "description": "The CAS frame holds navigation, pages, edge bars and the workspace dock."
   },
-  "values": { "appearance.show_status_line": true },
+  "values": {
+    "appearance.show_status_line": true
+  },
   "origin": {
     "made_by": {
       "kind": "agent",

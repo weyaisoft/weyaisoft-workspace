@@ -19,9 +19,9 @@ fn refused(docs: &[(String, Value)]) -> Vec<String> {
 fn the_image_carries_every_shipped_theme_and_its_default_as_theme() {
     let image: Value = serde_json::from_slice(&emit(&themes_world()).unwrap_or_else(|r| panic!("{:?}", reasons(&r)))).unwrap();
     let ids: Vec<_> = image["themes"].as_object().unwrap().keys().cloned().collect();
-    assert_eq!(ids, ["dark", "light"]);
-    assert_eq!(image["themes"]["dark"], read("themes/dark.json"));
-    assert_eq!(image["themes"]["light"], read("themes/light.json"));
+    // Goal 28f ships Market and Steeped, the Shopping and Tea apps' looks, beside dark and light.
+    assert_eq!(ids, ["dark", "light", "market", "steeped"]);
+    for id in &ids { assert_eq!(image["themes"][id], read(&format!("themes/{id}.json"))); }
     assert_eq!(image["theme"], image["themes"]["dark"], "theme stays appearance.theme's default");
     assert_eq!(image_errors(&schema_set(), &image), Vec::<String>::new());
     let mut invalid = image.clone();
@@ -79,9 +79,10 @@ fn a_default_theme_the_world_doesnt_hold_is_refused() {
         "{reasons:?}");
 }
 
-/// Ticket 2697: the theme world without the light theme, as a store built before ticket 2679 holds it, checked.
+/// Ticket 2697: the theme world without the light theme, as a store built before ticket 2679 holds it, checked. It holds
+/// only dark, so it has none of the themes shipped since (goal 28f's Market and Steeped).
 fn without_light() -> capsule_compiler::Session {
-    let docs: Vec<_> = themes_world().into_iter().filter(|(p, _)| p != "themes/light.json").collect();
+    let docs: Vec<_> = themes_world().into_iter().filter(|(p, _)| !p.starts_with("themes/") || p == "themes/dark.json").collect();
     let mut session = session(&docs);
     let baseline = session.check_documents(&[], 0);
     assert!(baseline.accepted(), "{:?}", reasons(&baseline));

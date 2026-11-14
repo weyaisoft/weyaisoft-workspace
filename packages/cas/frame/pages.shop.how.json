@@ -16,10 +16,7 @@
     "intent": "Say how to use the shopping list.",
     "description": "A short note on adding, changing and removing items."
   },
-  "home": {
-    "capsule": "cas.pages.shop",
-    "host": "main"
-  },
+  "home": { "capsule": "shop.pages.using", "host": "main" },
   "content": {
     "props": {
       "body_key": "cas.pages.shop.how.body"

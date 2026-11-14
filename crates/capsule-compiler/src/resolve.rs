@@ -773,6 +773,69 @@ impl World {
     fn capsule_refs(&self, c: &Value) -> Vec<(String, String)> {
         capsule_references(c)
     }
+    /// Goal 28f (#629): a store holds several apps, and each keeps its logic and data to itself. A capsule belongs to the
+    /// app at the top of its home chain; a chain that ends at anything else is loose, and joins the app its references
+    /// reach. Every reference but a capsule's own home (which is how it joins) and a use of a loose component (a shared
+    /// program or script, whose runs are the caller's) ties the two ends together, and no tie may join two apps: a
+    /// capsule in one app that names one in another, or loose logic that both name, is refused with R_APP_REACH.
+    fn app_reach(&self, errors: &mut Vec<Diagnostic>) {
+        let capsules = self.table("capsule");
+        let mut tops: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+        for id in capsules.keys() {
+            let (mut at, mut seen) = (id.as_str(), BTreeSet::new());
+            let top = loop {
+                if !seen.insert(at) { break None; }
+                match capsules.get(at) {
+                    None => break None,
+                    Some(e) => match e.value["home"]["capsule"].as_str() { Some(up) => at = up, None => break Some(at) },
+                }
+            };
+            tops.insert(id, top);
+        }
+        let app = |top: &str| capsules.get(top).is_some_and(|e| e.value["type"]["id"] == "app");
+        // Each group of tied chains, by its first top, with the app it holds, if any.
+        let mut group: BTreeMap<&str, &str> = BTreeMap::new();
+        fn find<'a>(group: &BTreeMap<&'a str, &'a str>, mut at: &'a str) -> &'a str {
+            while let Some(&up) = group.get(at) { if up == at { break; } at = up; }
+            at
+        }
+        let mut holds: BTreeMap<&str, &str> = BTreeMap::new();
+        for &top in tops.values().flatten() {
+            group.entry(top).or_insert(top);
+            if app(top) { holds.insert(top, top); }
+        }
+        for (id, e) in capsules.iter() {
+            if held_of(id).is_some() { continue; }
+            let Some(Some(own)) = tops.get(id.as_str()).copied() else { continue };
+            // A content capsule's output binding (<program id>/<port>) reads that program, and so the data it reads.
+            let outputs = list(&e.value["bindings"]).iter().enumerate()
+                .filter(|(_, b)| b["source"]["kind"] == "output")
+                .map(|(i, b)| (format!("bindings[{i}].source.ref"), s(&b["source"]["ref"]).rsplit_once('/').map_or("", |(p, _)| p).to_string()))
+                .collect::<Vec<_>>();
+            for (path, target) in self.capsule_refs(&e.value).into_iter().chain(outputs) {
+                if path == "home.capsule" { continue; }
+                let Some((&target, Some(other))) = tops.get_key_value(target.as_str()).map(|(k, v)| (k, *v)) else { continue };
+                if path == "logic.op.component" && !app(other) { continue; }
+                let (a, b) = (find(&group, own), find(&group, other));
+                if a == b { continue; }
+                match (holds.get(a).copied(), holds.get(b).copied()) {
+                    (Some(x), Some(y)) => {
+                        let message = if app(own) && app(other) {
+                            format!("{id} is in app {own} and names {target}, a capsule of app {other}")
+                        } else {
+                            format!("{id} names {target}, which ties app {x} to app {y}")
+                        };
+                        issue(errors, "R_APP_REACH", id, &format!("{}.{path}", e.path), message,
+                            "Keep each app's logic and data in it: name only capsules of the same app, and put logic two apps need in each.");
+                    }
+                    (x, y) => {
+                        group.insert(b, a);
+                        if let Some(app) = x.or(y) { holds.insert(a, app); }
+                    }
+                }
+            }
+        }
+    }
     /// Held revisions (decision use_revision_latest): each holds an earlier revision of a component that an exact
     /// use still pins, whole, with the component's copy at that revision and every other copy homed under it.
     fn holds(&self, errors: &mut Vec<Diagnostic>) {
@@ -861,6 +924,7 @@ impl World {
             self.need(errors, "event", "gesture.press", "", "catalogue.events");
         }
         self.holds(errors);
+        self.app_reach(errors);
         for e in self.table("setting").values() {
             let d = &e.value;
             if machine_contract(s(&d["id"])).is_some() {

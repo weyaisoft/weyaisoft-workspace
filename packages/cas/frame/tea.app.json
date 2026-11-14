@@ -1,0 +1,32 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.app",
+  "type": {
+    "id": "app",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.app.title",
+    "help_key": "tea.app.help",
+    "purpose_key": "tea.app.purpose",
+    "intent": "Time a pot of tea, in an app of its own.",
+    "description": "Tea: a steep timer and a breathing count on one page, a brewing guide on another, in its own Steeped look. Its script, timer and pot count are its own."
+  },
+  "values": {
+    "appearance.icon": "cup",
+    "appearance.theme": "steeped",
+    "appearance.show_status_line": true
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

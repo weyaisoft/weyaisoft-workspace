@@ -80,6 +80,12 @@
 - Label: Keymap
 - Purpose: Hotkeys as a capsule: a set of bindings any capsule can use, shown as a cheat sheet.
 
+### launcher
+
+- Version: 1
+- Label: Launcher
+- Purpose: Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it.
+
 ### layout
 
 - Version: 1
@@ -320,13 +326,6 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
-### cas.header.shop
-
-- Type: tab
-- Title: Shopping
-- Intent: Open the Shopping page.
-- Description: The top-bar tab for the Shopping page.
-
 ### cas.header.spending
 
 - Type: tab
@@ -338,13 +337,6 @@
 
 - Type: tab
 - Title: Door
-- Intent: Brand, title and page tabs for CAS.
-- Description: The top bar holds the app title and one tab for each page.
-
-### cas.header.tea
-
-- Type: tab
-- Title: Tea
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
@@ -516,13 +508,6 @@
 - Intent: Find the six CAS pages.
 - Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
-### cas.navigation.shop
-
-- Type: tab
-- Title: Shopping
-- Intent: Open the Shopping page.
-- Description: The navigation entry for the Shopping page.
-
 ### cas.navigation.spending
 
 - Type: tab
@@ -537,13 +522,6 @@
 - Intent: Open the Door page.
 - Description: The navigation entry for the Door page.
 
-### cas.navigation.tea
-
-- Type: tab
-- Title: Tea
-- Intent: Open the Tea page.
-- Description: The navigation entry for the Tea page.
-
 ### cas.navigation.wholesale
 
 - Type: tab
@@ -557,6 +535,13 @@
 - Title: Home
 - Intent: The starting page for the workspace.
 - Description: Home introduces the shell and its navigation.
+
+### cas.pages.home.apps
+
+- Type: launcher
+- Title: Your apps
+- Intent: Open any app in the store.
+- Description: The store's apps as tiles, each with its mark, name and purpose; choosing one opens it.
 
 ### cas.pages.home.text
 
@@ -666,7 +651,7 @@
 ### cas.pages.shop
 
 - Type: page
-- Title: Shopping
+- Title: List
 - Intent: Keep a shopping list that lasts for each profile.
 - Description: A shopping list built from capsules: inputs and buttons add, change and remove items, a table shows them, and the list is kept in the store for the profile, so it survives a reload and a restart and each profile has its own.
 
@@ -2451,7 +2436,7 @@
 ### cas.pages.tea
 
 - Type: page
-- Title: Tea
+- Title: Brew
 - Intent: Time a pot of tea.
 - Description: A tea timer built from capsules: a button starts a one-minute steep, a countdown runs down on its own, the page says when to pour, and a breathing count steps while you wait.
 
@@ -3049,3 +3034,94 @@
 - Title: Order picked test
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
+
+### shop.app
+
+- Type: app
+- Title: Shopping
+- Intent: Keep a shopping list, in an app of its own.
+- Description: Shopping: a list kept for your profile, with a page on how it works, in its own Market look. Its list, drafts and script are its own.
+
+### shop.header
+
+- Type: bar
+- Title: Shopping
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.apps
+
+- Type: tab
+- Title: All apps
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.how
+
+- Type: tab
+- Title: How it works
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.list
+
+- Type: tab
+- Title: List
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.pages.using
+
+- Type: page
+- Title: How it works
+- Intent: Say how the shopping list works.
+- Description: A page with the note on adding, changing and removing items.
+
+### tea.app
+
+- Type: app
+- Title: Tea
+- Intent: Time a pot of tea, in an app of its own.
+- Description: Tea: a steep timer and a breathing count on one page, a brewing guide on another, in its own Steeped look. Its script, timer and pot count are its own.
+
+### tea.header
+
+- Type: bar
+- Title: Tea
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.apps
+
+- Type: tab
+- Title: All apps
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.brew
+
+- Type: tab
+- Title: Brew
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.guide
+
+- Type: tab
+- Title: Guide
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.pages.guide
+
+- Type: page
+- Title: Guide
+- Intent: Say how long each tea steeps.
+- Description: A short guide to water and steeping times by tea.
+
+### tea.pages.guide.text
+
+- Type: text
+- Title: Steeping times
+- Intent: Give the steeping times.
+- Description: Water temperature and steeping time for each kind of tea.

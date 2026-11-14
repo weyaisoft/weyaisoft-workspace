@@ -1,0 +1,584 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "pair",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.app",
+      "type": {
+        "id": "app",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.app.title",
+        "intent": "Keep a running count of notes jotted.",
+        "description": "An app of its own: a page with a button, a launcher listing the store's apps, and its logic and data in its logic host."
+      },
+      "values": {
+        "appearance.icon": "notes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.home",
+      "type": {
+        "id": "page",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.home.title",
+        "intent": "The page Jot opens on.",
+        "description": "Holds the jot button and the launcher."
+      },
+      "home": {
+        "capsule": "pair.jot.app",
+        "host": "contents"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.apps",
+      "type": {
+        "id": "launcher",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.apps.title",
+        "intent": "Open another app in the store.",
+        "description": "A launcher: one tile per app in the store, Jot marked as the one open."
+      },
+      "home": {
+        "capsule": "pair.jot.home",
+        "host": "main"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.add",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.add.title",
+        "intent": "Count one more note.",
+        "description": "A button whose script counts a note."
+      },
+      "home": {
+        "capsule": "pair.jot.home",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "button"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.count",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.count.title",
+        "intent": "Keep how many notes were jotted.",
+        "description": "Jot's own count, kept on this device, in Jot's logic host so no other app can name it."
+      },
+      "home": {
+        "capsule": "pair.jot.app",
+        "host": "logic"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          },
+          "value": "0",
+          "lifetime": "device",
+          "audience": "shared"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.on_add",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.on_add.title",
+        "intent": "Hear the jot button.",
+        "description": "Starts when Jot one is pressed and ends at once; it sits in Jot's logic host."
+      },
+      "home": {
+        "capsule": "pair.jot.app",
+        "host": "logic"
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "pair.jot.on_add.pressed",
+          "exit": "next",
+          "to": "pair.jot.on_add.end"
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.on_add.pressed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.on_add.pressed.title",
+        "intent": "Start on Jot one.",
+        "description": "The button trigger for jot.add."
+      },
+      "home": {
+        "capsule": "pair.jot.on_add",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "button",
+          "ref": "pair.jot.add"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.jot.on_add.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.jot.on_add.end.title",
+        "intent": "End the run.",
+        "description": "Ends each run as soon as it starts."
+      },
+      "home": {
+        "capsule": "pair.jot.on_add",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.app",
+      "type": {
+        "id": "app",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.app.title",
+        "intent": "Boil the kettle, in an app of its own.",
+        "description": "A second app in the same store, with its own page, header and logic; its header has a tab back to Jot."
+      },
+      "values": {
+        "appearance.icon": "activity"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.header",
+      "type": {
+        "id": "bar",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.header.title",
+        "intent": "Hold Kettle's tabs.",
+        "description": "The top bar with a tab back to Jot."
+      },
+      "home": {
+        "capsule": "pair.kettle.app",
+        "host": "contents"
+      },
+      "values": {
+        "layout.edge": "top"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.header.jot",
+      "type": {
+        "id": "tab",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.header.jot.title",
+        "intent": "Open the Jot app.",
+        "description": "A tab bound to another app's root opens that app."
+      },
+      "home": {
+        "capsule": "pair.kettle.header",
+        "host": "body"
+      },
+      "family": {
+        "of": "pair.kettle.header",
+        "binding": {
+          "kind": "record",
+          "key": "pair.jot.app"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.brew",
+      "type": {
+        "id": "page",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.brew.title",
+        "intent": "The page Kettle opens on.",
+        "description": "Holds the boil button."
+      },
+      "home": {
+        "capsule": "pair.kettle.app",
+        "host": "contents"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.boil",
+      "type": {
+        "id": "control",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.boil.title",
+        "intent": "Boil the kettle.",
+        "description": "A button whose script hears it."
+      },
+      "home": {
+        "capsule": "pair.kettle.brew",
+        "host": "main"
+      },
+      "content": {
+        "props": {
+          "kind": "button"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.on_boil",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.on_boil.title",
+        "intent": "Hear the boil button.",
+        "description": "Starts when Boil is pressed and ends at once; it sits in Kettle's logic host."
+      },
+      "home": {
+        "capsule": "pair.kettle.app",
+        "host": "logic"
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "pair.kettle.on_boil.pressed",
+          "exit": "next",
+          "to": "pair.kettle.on_boil.end"
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.on_boil.pressed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.on_boil.pressed.title",
+        "intent": "Start on Boil.",
+        "description": "The button trigger for kettle.boil."
+      },
+      "home": {
+        "capsule": "pair.kettle.on_boil",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "button",
+          "ref": "pair.kettle.boil"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "pair.kettle.on_boil.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "pair"
+      },
+      "text": {
+        "title_key": "capsule.pair.kettle.on_boil.end.title",
+        "intent": "End the run.",
+        "description": "Ends each run as soon as it starts."
+      },
+      "home": {
+        "capsule": "pair.kettle.on_boil",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "created_ms": 1794960000000
+      }
+    }
+  ],
+  "text": {
+    "capsule.pair.jot.app.title": "Jot",
+    "capsule.pair.jot.home.title": "Home",
+    "capsule.pair.jot.apps.title": "Apps",
+    "capsule.pair.jot.add.title": "Jot one",
+    "capsule.pair.jot.count.title": "Jotted",
+    "capsule.pair.jot.on_add.title": "On jot",
+    "capsule.pair.jot.on_add.pressed.title": "Pressed",
+    "capsule.pair.jot.on_add.end.title": "End",
+    "capsule.pair.kettle.app.title": "Kettle",
+    "capsule.pair.kettle.header.title": "Kettle header",
+    "capsule.pair.kettle.header.jot.title": "Back to Jot",
+    "capsule.pair.kettle.brew.title": "Brew",
+    "capsule.pair.kettle.boil.title": "Boil",
+    "capsule.pair.kettle.on_boil.title": "On boil",
+    "capsule.pair.kettle.on_boil.pressed.title": "Pressed",
+    "capsule.pair.kettle.on_boil.end.title": "End"
+  }
+}

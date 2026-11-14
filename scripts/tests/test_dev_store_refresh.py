@@ -1163,7 +1163,9 @@ class CatalogueStepTests(unittest.TestCase):
         output = self.run_refresh()
         self.assertEqual(len(self.publishes()), 1)
         step, *later = self.host.changes
-        self.assertEqual(step["themes"], [self.shipped_theme("light")], "the theme comes in the first catalogue step's set")
+        # Every shipped theme it lacks: light, and goal 28f's Market and Steeped.
+        self.assertEqual(step["themes"], [self.shipped_theme(key) for key in ("light", "market", "steeped")],
+                         "the themes come in the first catalogue step's set")
         self.assertEqual(step["catalogues"][0]["version"], 2)
         self.assertEqual([("themes" in change, change["catalogues"][0]["version"]) for change in later],
                          [(False, 3), (False, 4), (False, 5), (False, 6), (False, 7), (False, 8), (False, 9), (False, 10)])
@@ -1172,9 +1174,9 @@ class CatalogueStepTests(unittest.TestCase):
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
         self.assertEqual(catalogue["version"], 10)
         image = json.loads(self.host.image()["image"])
-        self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light")})
+        self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light", "market", "steeped")})
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
-        self.assertIn("themes: added 1, replaced 0", output)
+        self.assertIn("themes: added 3, replaced 0", output)
         # A second refresh: the store holds both themes and the shipped catalogue, so nothing is written.
         self.fresh()
         self.host.changes.clear()
@@ -1194,9 +1196,11 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual(len(self.publishes()), 1, "the module may predate themes")
         (step,) = self.host.changes
         self.assertNotIn("catalogues", step)
-        self.assertEqual((step["themes"], step["put"], step["delete"], step["text"]), ([self.shipped_theme("light")], [], [], {}))
-        self.assertEqual(set(self.host.themes()), {"dark", "light"})
-        self.assertIn("CAS refresh brought in the shipped themes; themes: added 1, replaced 0", output)
+        # light, and goal 28f's Market and Steeped.
+        lacked = [self.shipped_theme(key) for key in ("light", "market", "steeped")]
+        self.assertEqual((step["themes"], step["put"], step["delete"], step["text"]), (lacked, [], [], {}))
+        self.assertEqual(set(self.host.themes()), {"dark", "light", "market", "steeped"})
+        self.assertIn("CAS refresh brought in the shipped themes; themes: added 3, replaced 0", output)
         self.fresh()
         self.host.changes.clear()
         before = self.state()

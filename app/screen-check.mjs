@@ -91,7 +91,9 @@ const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
   command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
   // Issue 596: the content renderers' own words (a table's pager, a chart's months and label, a bool's Yes and No).
-  text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'] }
+  text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'],
+  // Goal 28f: the launcher's own words (Open now, and what it says with no apps to list).
+  launcher: ['cas.launcher.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
@@ -155,6 +157,12 @@ const drawable = image => {
     // Ticket 2707: an app map draws every capsule in the image, each by its title (its id when it has none) and its id.
     if (capsule.renderer === 'app_map') for (const [other, each] of Object.entries(image.capsules)) {
       add(other); tableWords(each.text?.title_key).forEach(add)
+    }
+    // Goal 28f: a launcher (src/launcher.tsx) draws each app the store holds by its title (its id when it has none) and
+    // its purpose, words of that app's own text keys.
+    if (capsule.renderer === 'launcher') for (const [other, each] of Object.entries(image.capsules)) {
+      if (each.renderer !== 'app' || each.home) continue
+      add(other); tableWords(each.text?.title_key).forEach(add); tableWords(each.text?.purpose_key).forEach(add)
     }
     const words = [...found].filter(Boolean)
     out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)), units: [...units] }
@@ -556,8 +564,8 @@ try {
           e.hasAttribute('data-map-diagram-box') ? `map-diagram:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
-          // a table's headings, rows and pager buttons (src/table.tsx).
-          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+          // a table's headings, rows and pager buttons (src/table.tsx). Goal 28f: a launcher's app tiles (src/launcher.tsx).
+          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"], [data-renderer="launcher"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
             [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
@@ -1001,13 +1009,12 @@ try {
   if (sent < 50 * 49) throw Error(`1440px fixture: value updates did not keep pace (${sent} sent)`)
   await page.evaluate(() => window.screenHarness.stop())
   // Each update reaches the drawing: within a second of the last one the image the app drew holds the newest stored value for
-  // every capsule.
-  await page.waitForFunction(() => {
-    const image = window.capsuleImage(), values = window.screenHarness.values()
-    return window.screenHarness.targets.every((t, i) => image.capsules[t.capsule]?.settings?.[t.setting]?.layers?.shared?.value === values[i])
-  }, undefined, { timeout: 1000 }).catch(async () => {
-    const late = await page.evaluate(() => { const image = window.capsuleImage(), values = window.screenHarness.values()
-      return window.screenHarness.targets.filter((t, i) => image.capsules[t.capsule]?.settings?.[t.setting]?.layers?.shared?.value !== values[i]).map(t => `${t.capsule} ${t.setting}`) })
+  // every capsule. A value is compared as JSON, so an object value (design.parts) matches the one stored.
+  const reached = () => { const image = window.capsuleImage(), values = window.screenHarness.values()
+    return window.screenHarness.targets.map((t, i) =>
+      JSON.stringify(image.capsules[t.capsule]?.settings?.[t.setting]?.layers?.shared?.value) === JSON.stringify(values[i])) }
+  await page.waitForFunction(`(${reached})().every(Boolean)`, undefined, { timeout: 1000 }).catch(async () => {
+    const late = await page.evaluate(`(${reached})()`).then(each => targets.filter((_, i) => !each[i]).map(t => `${t.capsule} ${t.setting}`))
     throw Error(`1440px fixture: stored values did not reach the drawn capsules: ${late.slice(0, 5).join(', ')}`)
   })
   await page.close()
