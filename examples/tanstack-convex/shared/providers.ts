@@ -3,14 +3,14 @@
 // The example's sign-in providers (ARC-0024), built in this one module so a copy of the app can swap them by replacing
 // this file alone.
 //
-// google() (ARC-0072) is listed only when EVO_AUTH_GOOGLE_CLIENT_ID is set where this config is built, so the example
-// signs in with GitHub alone until a Google client is configured. The config is built on both sides, so set the client
-// id, which is public, on the Convex deployment and on the app server, whose sign-in page lists the buttons; set
-// EVO_AUTH_GOOGLE_CLIENT_SECRET on the Convex deployment only, where createAuth refuses to start without it. This
-// module is not in the browser build; the guard keeps it harmless if it ever were.
+// GitHub alone, so the example deploys with the six variables of .env.example. To add Google (ARC-0072): make a Google
+// client (docs/providers.md, google()), set EVO_AUTH_GOOGLE_CLIENT_ID and EVO_AUTH_GOOGLE_CLIENT_SECRET on the Convex
+// deployment, import google beside github and make the list [github(), google()], then deploy. The app server needs
+// neither variable: its sign-in page shows a button for each provider in this list.
+//
+// The list reads no environment variable on purpose. Convex evaluates the auth config, which imports this module, when
+// it accepts a push, and refuses the push if that evaluation reads a variable the deployment does not have.
 
-import { github, google } from "@evo-auth/core";
+import { github } from "@evo-auth/core";
 
-const googleClientId = typeof process === "undefined" ? undefined : process.env["EVO_AUTH_GOOGLE_CLIENT_ID"];
-
-export const providers = googleClientId === undefined || googleClientId === "" ? [github()] : [github(), google()];
+export const providers = [github()];

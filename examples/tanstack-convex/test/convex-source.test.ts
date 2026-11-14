@@ -3,9 +3,9 @@
 // A scan of the example's own source: registerRoutes is called once, the hooks and admin.ban are internal functions,
 // the hooks declare their arguments with the package's validators, the invitation hook neither schedules, logs nor
 // stores the link, nothing is public except the identity query and the organisation settings functions, each of which
-// checks the settings permission with requireMembership before anything else, the shared config reads no environment
-// variable and its provider module only EVO_AUTH_GOOGLE_CLIENT_ID (to list google() once a Google client is
-// configured), and no file imports the testing entry. The scan is by text because the generated api is a proxy at run time (TST-0074 checks the types).
+// checks the settings permission with requireMembership before anything else, neither the shared config nor its
+// provider module reads an environment variable (Convex refuses a push whose auth config reads one that is not set),
+// and no file imports the testing entry. The scan is by text because the generated api is a proxy at run time (TST-0074 checks the types).
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -137,18 +137,17 @@ describe("the example's Convex source", () => {
     expect(hooks.match(/\bv\.\w+\(\)/g)).toEqual(["v.string()", "v.string()", "v.string()", "v.string()"]);
   });
 
-  it("reads no environment variable in the shared config, and only the Google client id in its provider module", () => {
+  it("reads no environment variable in the shared config or its provider module", () => {
     expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/providers.ts", "shared/settings.ts"]);
     for (const [path, text] of shared) {
       expect(text, path).not.toMatch(/import\.meta\.env/);
-      const reads = [...text.matchAll(/\bprocess\b(\.env(\[[^\]]*\]|\.\w+)?)?/g)].map((match) => match[0]);
-      expect(reads, path).toEqual(path === "shared/providers.ts" ? ["process", 'process.env["EVO_AUTH_GOOGLE_CLIENT_ID"]'] : []);
+      expect(text, path).not.toMatch(/\bprocess\b/);
     }
   });
 
-  it("builds github(), and google() only when its client id is set, and imports no file from the testing entry", () => {
+  it("builds github() alone, and imports no file from the testing entry", () => {
     const providers = shared.find(([path]) => path === "shared/providers.ts")?.[1] ?? "";
-    expect(providers).toMatch(/export const providers = googleClientId === undefined \|\| googleClientId === "" \? \[github\(\)\] : \[github\(\), google\(\)\];/);
+    expect(providers).toMatch(/export const providers = \[github\(\)\];/);
     expect(everything.filter(([, text]) => /@evo-auth\/core\/testing/.test(text)).map(([path]) => path)).toEqual([]);
   });
 });
