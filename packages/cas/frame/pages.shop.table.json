@@ -1,0 +1,137 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.table",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.table.title",
+    "help_key": "cas.pages.shop.table.help",
+    "intent": "Show the shopping list.",
+    "description": "A table of the profile's shopping list: item, quantity and status, needed first. Picking a row raises table.row_selected with the item's id, which the list script picks."
+  },
+  "home": {
+    "capsule": "cas.pages.shop",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "key": "id",
+      "tones": {
+        "needed": "warning",
+        "bought": "gain"
+      },
+      "label_keys": {
+        "item": "cas.pages.shop.table.item",
+        "qty": "cas.pages.shop.table.qty",
+        "status": "cas.pages.shop.table.status"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "id": {
+              "kind": "int",
+              "min": 1,
+              "max": 100000,
+              "unit": "count"
+            },
+            "item": {
+              "kind": "text",
+              "max_bytes": 1024,
+              "format": "plain"
+            },
+            "qty": {
+              "kind": "decimal",
+              "unit": "none"
+            },
+            "status": {
+              "kind": "choice",
+              "values": [
+                "needed",
+                "bought"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "item",
+            "qty",
+            "status"
+          ]
+        },
+        "max_items": 100
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.shop.items"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 3,
+    "content.table.columns": [
+      "item",
+      "qty",
+      "status"
+    ],
+    "content.table.page_size": 10,
+    "design.parts": {
+      "title": {
+        "base": {
+          "font_size": 15,
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "row": {
+        "hover": {
+          "background": {
+            "token": "surface"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

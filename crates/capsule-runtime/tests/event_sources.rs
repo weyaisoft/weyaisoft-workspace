@@ -1,7 +1,7 @@
 //! Issue 584: an event trigger hears its event only from the capsules it names (from). On the CAS image, which also
 //! carries the schema examples' apps, Wholesale's selection script runs for a row of Wholesale's own table and is
-//! refused for any other table's; Door's guest-name script runs for Door's guest field and is refused for Door's group
-//! field and for the examples' own text input.
+//! refused for any other table's (Shopping's among them); Door's guest-name script runs for Door's guest field and is
+//! refused for Door's group field, Shopping's item field and the examples' own text input.
 use capsule_runtime::{Image, Inputs, Session};
 use serde_json::{json, Value as Json};
 
@@ -24,8 +24,10 @@ fn a_row_selected_in_another_table_does_not_run_wholesales_script() {
     let (script, start) = ("cas.pages.wholesale.on_select", "cas.pages.wholesale.on_select.start");
     let own = run(script, start, json!({"capsule": "cas.pages.wholesale.table", "row": 1, "key": "AR-1141"}));
     assert!(own.as_ref().is_ok_and(|steps| steps.contains(&"cas.pages.wholesale.on_select.focus".to_string())), "{own:?}");
-    assert_eq!(run(script, start, json!({"capsule": "sales.table", "row": 0, "key": "A-1"})),
-        Err(format!("R_TRIGGER {start} listens only to cas.pages.wholesale.table, and the event came from sales.table")));
+    for other in ["sales.table", "cas.pages.shop.table"] {
+        assert_eq!(run(script, start, json!({"capsule": other, "row": 0, "key": "A-1"})),
+            Err(format!("R_TRIGGER {start} listens only to cas.pages.wholesale.table, and the event came from {other}")));
+    }
 }
 
 #[test]
@@ -33,7 +35,7 @@ fn text_entered_in_another_input_does_not_run_doors_guest_script() {
     let (script, named) = ("cas.pages.tally.tally_script", "cas.pages.tally.tally_script.named");
     let own = run(script, named, json!({"capsule": "cas.pages.tally.add.guest", "value": "Ada"}));
     assert!(own.is_ok(), "{own:?}");
-    for other in ["cas.pages.tally.add.group", "tally.guest"] {
+    for other in ["cas.pages.tally.add.group", "cas.pages.shop.form.item", "tally.guest"] {
         assert_eq!(run(script, named, json!({"capsule": other, "value": "Ada"})),
             Err(format!("R_TRIGGER {named} listens only to cas.pages.tally.add.guest, and the event came from {other}")));
     }

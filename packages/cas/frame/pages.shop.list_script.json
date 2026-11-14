@@ -1,0 +1,911 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.title",
+    "help_key": "cas.pages.shop.list_script.help",
+    "intent": "Keep the shopping list.",
+    "description": "Starts on the Item and Quantity fields, the three buttons and a row picked, and adds, changes or removes the item records; its own state counts the next id and holds the row picked."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    },
+    "next": {
+      "value_type": {
+        "kind": "int",
+        "min": 1,
+        "max": 100000,
+        "unit": "count"
+      },
+      "default": 1,
+      "lifetime": "person",
+      "audience": "local"
+    },
+    "picked": {
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 256,
+        "format": "plain"
+      },
+      "default": "",
+      "lifetime": "session",
+      "audience": "local"
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.shop.list_script.typed",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.item_mine"
+    },
+    {
+      "from": "cas.pages.shop.list_script.item_mine",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.item_picked"
+    },
+    {
+      "from": "cas.pages.shop.list_script.item_mine",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.typed_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.item_picked",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.keep_added"
+    },
+    {
+      "from": "cas.pages.shop.list_script.keep_added",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.count"
+    },
+    {
+      "from": "cas.pages.shop.list_script.count",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.clear_item"
+    },
+    {
+      "from": "cas.pages.shop.list_script.clear_item",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.typed_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.item_picked",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.keep_renamed"
+    },
+    {
+      "from": "cas.pages.shop.list_script.keep_renamed",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.show_name"
+    },
+    {
+      "from": "cas.pages.shop.list_script.show_name",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.typed_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.counted",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.qty_mine"
+    },
+    {
+      "from": "cas.pages.shop.list_script.qty_mine",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.show_qty"
+    },
+    {
+      "from": "cas.pages.shop.list_script.qty_mine",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.counted_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.show_qty",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.qty_picked"
+    },
+    {
+      "from": "cas.pages.shop.list_script.qty_picked",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.keep_recounted"
+    },
+    {
+      "from": "cas.pages.shop.list_script.qty_picked",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.counted_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.keep_recounted",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.counted_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.flipped",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.flip_picked"
+    },
+    {
+      "from": "cas.pages.shop.list_script.flip_picked",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.keep_marked"
+    },
+    {
+      "from": "cas.pages.shop.list_script.flip_picked",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.flipped_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.keep_marked",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.flipped_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.removed",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.remove_picked"
+    },
+    {
+      "from": "cas.pages.shop.list_script.remove_picked",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.keep_dropped"
+    },
+    {
+      "from": "cas.pages.shop.list_script.remove_picked",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.removed_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.keep_dropped",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.unpick"
+    },
+    {
+      "from": "cas.pages.shop.list_script.unpick",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.clear_removed"
+    },
+    {
+      "from": "cas.pages.shop.list_script.clear_removed",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.reset_removed"
+    },
+    {
+      "from": "cas.pages.shop.list_script.reset_removed",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.removed_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.fresh",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.unpick_fresh"
+    },
+    {
+      "from": "cas.pages.shop.list_script.unpick_fresh",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.clear_fresh"
+    },
+    {
+      "from": "cas.pages.shop.list_script.clear_fresh",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.reset_qty"
+    },
+    {
+      "from": "cas.pages.shop.list_script.reset_qty",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.fresh_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.chose",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.table_mine"
+    },
+    {
+      "from": "cas.pages.shop.list_script.table_mine",
+      "exit": "then",
+      "to": "cas.pages.shop.list_script.pick"
+    },
+    {
+      "from": "cas.pages.shop.list_script.table_mine",
+      "exit": "else",
+      "to": "cas.pages.shop.list_script.chose_end"
+    },
+    {
+      "from": "cas.pages.shop.list_script.pick",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.fill_item"
+    },
+    {
+      "from": "cas.pages.shop.list_script.fill_item",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.fill_qty"
+    },
+    {
+      "from": "cas.pages.shop.list_script.fill_qty",
+      "exit": "next",
+      "to": "cas.pages.shop.list_script.chose_end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.next_id",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.after",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.after",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.picked",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "key"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.blank",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "fallback"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.id_of",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.item_of",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.qty_of",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chosen",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.status_of",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.typed",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.item_same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.item_me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.item_same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.item_same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.item_mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "found"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.item_picked",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.next_id",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.added_record",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.typed",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.added_record",
+        "port": "item"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.needed",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.added_record",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.added_record",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.added_list",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.added_list",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.keep_added",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.after",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.count",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.blank_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.clear_item",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.id_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.renamed_record",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.typed",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.renamed_record",
+        "port": "item"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.qty_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.renamed_record",
+        "port": "qty"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.status_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.renamed_record",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.renamed_record",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.renamed_list",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.renamed_list",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.keep_renamed",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.typed",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.show_name",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.counted",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.qty_same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.qty_me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.qty_same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.qty_same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.qty_mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.counted",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.show_qty",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "found"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.qty_picked",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.id_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.recounted_record",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.item_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.recounted_record",
+        "port": "item"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.counted",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.recounted_record",
+        "port": "qty"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.status_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.recounted_record",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.recounted_record",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.recounted_list",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.recounted_list",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.keep_recounted",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "found"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.flip_picked",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.status_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.was_bought",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.bought_status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.was_bought",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.was_bought",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.flip",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.needed",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.flip",
+        "port": "then"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.bought_status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.flip",
+        "port": "else"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.id_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.marked_record",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.item_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.marked_record",
+        "port": "item"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.qty_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.marked_record",
+        "port": "qty"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.flip",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.marked_record",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.marked_record",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.marked_list",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.marked_list",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.keep_marked",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.find",
+        "port": "found"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.remove_picked",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.picked",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.dropped",
+        "port": "key"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.dropped",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.keep_dropped",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.no_pick",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.unpick",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.blank_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.clear_removed",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.one_qty",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.reset_removed",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.no_pick",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.unpick_fresh",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.blank_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.clear_fresh",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.one_qty",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.reset_qty",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chose",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.table_same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.table_me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.table_same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.table_same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.table_mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.chose",
+        "port": "key"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.pick",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.item_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.fill_item",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.shop.list_script.qty_of",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.shop.list_script.fill_qty",
+        "port": "value"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

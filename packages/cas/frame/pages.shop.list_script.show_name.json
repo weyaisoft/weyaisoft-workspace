@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script.show_name",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.show_name.title",
+    "help_key": "cas.pages.shop.list_script.show_name.help",
+    "intent": "Show the new name.",
+    "description": "Sets the item typed to the new name."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.shop.draft_item"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

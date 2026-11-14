@@ -78,6 +78,7 @@ pub struct Recording {
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
     kept: BTreeMap<String, Runtime>,
+    state_held: BTreeMap<String, Runtime>,
     throttle_windows: BTreeMap<String, i64>,
     chain: Option<crate::queue::Chain>,
     image: u64,
@@ -231,6 +232,7 @@ struct Undo {
     locals: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
     kept: BTreeMap<String, Runtime>,
+    state: BTreeMap<String, Runtime>,
     stack: Vec<String>,
     _byte_values: Vec<Rc<crate::ValueBytes>>,
 }
@@ -379,10 +381,12 @@ impl<'a> Session<'a> {
             for variable in kept.keys() {
                 self.touch("kept", variable);
             }
-            committed = !changed.is_empty() || !kept.is_empty();
+            let state = self.commit_state(writes.state);
+            committed = !changed.is_empty() || !kept.is_empty() || !state.is_empty();
             self.kept.extend(kept);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
+            self.queue_state_writes(inputs, &state);
         }
         let crossed = self.settle(vec![], &format!("{script}/"), script);
         self.bytes = None;
@@ -406,6 +410,7 @@ impl<'a> Session<'a> {
             previous: public(&self.previous, own("previous")),
             shared: public(&self.shared, |key| !self.marked("shared", key)),
             kept: public(&self.kept, |key| !self.marked("kept", key)),
+            state_held: public(&self.state_held, |key| !self.marked("statefield", key)),
             throttle_windows: public(&self.throttle_windows, own("throttle")),
             chain: self.chain_so_far(), image: self.image.loaded }
     }
@@ -422,6 +427,7 @@ impl<'a> Session<'a> {
         session.previous = recording.previous.clone();
         session.shared = recording.shared.clone();
         session.kept = recording.kept.clone();
+        session.state_held = recording.state_held.clone();
         session.throttle_windows = recording.throttle_windows.clone();
         session.queue = recording.chain.clone().map(|chain| crate::queue::Queue::replaying(&recording.script, chain, recording.inputs.at));
         session.run(&recording.script, &recording.trigger, &recording.inputs)
@@ -487,7 +493,7 @@ impl<'a> Session<'a> {
         for mut undo in std::mem::take(&mut w.undos).into_iter().rev() {
             w.compensating = Some(undo.original);
             let stack = std::mem::replace(&mut w.stack, undo.stack);
-            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared, kept: undo.kept });
+            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared, kept: undo.kept, state: undo.state });
             let valid = self.image.body(&undo.frame.script).members.contains(&undo.target)
                 && self.image.capsules[&undo.target].op["name"] == "effect";
             let result = if valid { self.step(&mut undo.frame, &undo.target, w) }
@@ -521,7 +527,7 @@ impl<'a> Session<'a> {
                 .filter(|(key,_)| held.contains(key) || key.starts_with("@write:"))
                 .map(|(_,charge)| charge.clone()).collect()).unwrap_or_default();
             w.undos.push(Undo { original: id.into(), target: target.into(), frame: f.clone(),
-                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), kept: writes.kept.clone(), stack: w.stack.clone(), _byte_values: pinned });
+                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), kept: writes.kept.clone(), state: writes.state.clone(), stack: w.stack.clone(), _byte_values: pinned });
         }
     }
 
@@ -697,6 +703,13 @@ impl<'a> Session<'a> {
                 let value = needed(id, "value", first(&ins, "value"))?;
                 self.set(&f.path, id, variable, value,read.owners.get("value").cloned().unwrap_or_default())?;
                 // Bindings can read variables without wires. Recompute values on their next read after a write.
+                f.worked.clear();
+                Ok("next")
+            }
+            "state_set" => {
+                let value = needed(id, "value", first(&ins, "value"))?;
+                self.state_set(id, s(&op["capsule"]), s(&op["field"]), value, read.owners.get("value").cloned().unwrap_or_default())?;
+                // State reads take no wires either: recompute them on their next read after a write.
                 f.worked.clear();
                 Ok("next")
             }
@@ -965,6 +978,22 @@ impl<'a> Session<'a> {
         let writes = self.writes.as_mut().expect("a script run keeps its writes");
         let to = if shared { &mut writes.shared } else { writes.locals.last_mut().expect("a running script has its locals") };
         to.insert(variable.into(), Runtime::Known(v));
+        Ok(())
+    }
+
+    /// A state_set step: the capsule's field takes the value once the run ends without an error, as a shared variable
+    /// does; until then a local field reads it as the run's working state, and a shared one as the run found it.
+    fn state_set(&mut self, id: &str, capsule: &str, field: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
+        let Some(f) = self.state_declaration(capsule, field) else {
+            return Err(fail(REFUSED, format!("{id} writes {capsule}.{field}, which is not a state field in the image")));
+        };
+        if let Err(fault) = v.held(&f["value_type"]) {
+            return Err(fail(fault.code, format!("{id}.value doesn't match {capsule}.{field}'s type: {}", fault.reason)));
+        }
+        let key = crate::state_key(capsule, field);
+        self.byte_publish("",&format!("@state:{key}"),&Outs::from([("value".into(),Runtime::Known(v.clone()))]),crate::ByteOwners::from([("value".into(),owners)]))
+            .map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        self.writes.as_mut().expect("a script run keeps its writes").state.insert(key, Runtime::Known(v));
         Ok(())
     }
 

@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script.marked_record",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.marked_record.title",
+    "help_key": "cas.pages.shop.list_script.marked_record.help",
+    "intent": "Make the item marked.",
+    "description": "The record with the picked item's status flipped in place."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "record_make",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "id": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "item": {
+            "kind": "text",
+            "max_bytes": 1024,
+            "format": "plain"
+          },
+          "qty": {
+            "kind": "decimal",
+            "unit": "none"
+          },
+          "status": {
+            "kind": "choice",
+            "values": [
+              "needed",
+              "bought"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "qty",
+          "status"
+        ]
+      }
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

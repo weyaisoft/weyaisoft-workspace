@@ -562,7 +562,7 @@ same way (its next due time, on the clock its evaluations are given), so a new s
 kinds. Existing event and button triggers retain their catalogued payloads.
 
 An event trigger on an event whose payload names the capsule it came from (every core event does) names the capsules
-it listens to in `from` (core 16, issue #584), and the event starts its script only when the payload's capsule is one
+it listens to in `from` (core 17, issue #584), and the event starts its script only when the payload's capsule is one
 of them, so several apps in one image never run each other's scripts: a row of one table runs that table's scripts,
 and an input's value only the scripts naming that input. capc refuses such a trigger without `from`, and `from` on any
 other trigger, with `L_TRIGGER`, and a named capsule that doesn't exist or doesn't raise the event with
@@ -591,6 +591,19 @@ directly is not refused again for a longer loop.
 Causal-chain limits continue to bound event chains that don't loop. `examples/valid/state-and-time.json` covers the declarations and all new ops;
 the state-*.json refused examples and their expect-capc.json pins cover invalid contracts. Executing timers,
 keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
+
+**state_set at run time (goal 28c).** The runtime runs state_set and state_get by the variable rule above. A state_set
+write applies when the run ends without an error; until then a local field reads it as the run's working state (a
+state_get after the write sees it) and a shared one reads the field as the run found it. A run-lifetime field never
+keeps a write past its run. A session, device or person field is held by the Session and reaches the host the way a
+lasting variable does: the host gives what it kept (`Session::keep_state`; the wasm ABI's `kept` takes
+`{capsule, field, value}` beside variables) and reads back what runs left (`Session::held_state`; each run's `lasting`
+carries `{capsule, field, lifetime, value}` after the variables). CAS keeps session state in page memory, device state in
+the device's storage and person state in the store's person-state rows for the profile (the change set's `state`
+entries, above), so a script's counter survives a reload and a restart and each profile has its own. The store keeps
+person state only, so capc refuses a state_set of a world-lifetime field (`L_STATE_WORLD`,
+`examples/invalid/state-set-world.json`); a value for everyone belongs in a world-lifetime variable. A committed write
+starts the change triggers on its field (`source: state`) as a shared variable's write starts those on the variable.
 
 ## Data value types
 
@@ -716,6 +729,28 @@ maximum effects are multiplied by max_items when checking its caller; ordinary c
 existing signatures and timeout checks. The calls are a batch: a `use.each` of a script that can move money
 needs its own `batch_approval: true`, or a batched loop around it on every path, as the Scripts section
 describes. `batch_approval` is valid only with each.
+
+**Saved records (goal 28c).** Records a script adds to, changes and removes are a shared variable whose value type is a
+list of records, with the lifetime the records should have: `person` keeps them in the store for the active profile,
+so they survive a reload and a restart and another profile sees its own (`world` keeps one list for everyone, `device`
+one per device). The store keeps the whole list as the variable's one lasting value. A table shows it by binding its
+`rows` port to the variable. Three rules work on such a list, each naming the `key` field that identifies an item: a
+required text, int, choice or date field, matched by its value as text, exactly as a table's key is, so the key a
+`table.row_selected` gives wires straight in.
+
+| Op and parameters | Inputs → outputs |
+|---|---|
+| `records_find(value_type: list of records, key)` | `items: V, key: text` (plain, up to 256 bytes) → `found: bool, out: optional<V.item>`: the first item whose key is `key` |
+| `records_put(value_type: list of records, key)` | `items: V, record: V.item` → `out: V`: the first item with record's key replaced in place, else record added at the end |
+| `records_remove(value_type: list of records, key)` | `items: V, key: text` → `out: V`: every item whose key is `key` dropped, the rest in order |
+
+A put past the list's `max_items`, or a removal below its `min_items`, is refused when the result is checked against
+`V`. A script reads the list through a variable binding on `items` and keeps the result with a `set`; new ids usually
+come from the script's own state (state_set, above). capc refuses a value type whose item isn't a record
+(`T_RECORDS_ITEM`) and a key that isn't a required text, int, choice or date field of it (`T_RECORDS_KEY`, with the
+nearest field names). `examples/valid/records-and-state.json` adds, renames and removes records and counts ids in the
+script's own state; `records-item-not-record`, `records-key-unknown` and `records-key-kind` in `examples/invalid/` are
+pinned in `expect-capc.json`. CAS's Shopping page (`packages/cas/frame/pages.shop*.json`) is built from them.
 
 `examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
 returns, loop index and list application of programs and scripts. Each new op has a refused signature

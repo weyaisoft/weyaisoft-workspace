@@ -2089,6 +2089,21 @@
   "path": ".values.behaviour.pop_out_machine",
   "message": "behaviour.pop_out_machine names casmachines.bar, whose states hidden, visible are not exactly docked, floating"
  },
+ "records-item-not-record.json": {
+  "code": "T_RECORDS_ITEM",
+  "path": ".capsules[23].logic.op.value_type.item",
+  "message": "records_remove needs a list of records, not of text"
+ },
+ "records-key-kind.json": {
+  "code": "T_RECORDS_KEY",
+  "path": ".capsules[14].logic.op.key",
+  "message": "records_find's key done is a bool field; a key is a text, int, choice or date field, as a table's is"
+ },
+ "records-key-unknown.json": {
+  "code": "T_RECORDS_KEY",
+  "path": ".capsules[14].logic.op.key",
+  "message": "records_find's key title is not a field of its records"
+ },
  "request-action-no-approval.json": {
   "code": "L_APPROVAL",
   "path": ".effects[0]",
@@ -2533,6 +2548,11 @@
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"decimal\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"unit\":\"ms\"}"
+ },
+ "state-set-world.json": {
+  "code": "L_STATE_WORLD",
+  "path": ".capsules[13].logic.op",
+  "message": "state_set writes a world-lifetime state field, which the store doesn't keep; keep a world value in a world-lifetime variable"
  },
  "state-throttle-edge.json": {
   "code": "S_ENUM",

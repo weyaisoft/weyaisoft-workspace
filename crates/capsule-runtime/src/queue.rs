@@ -328,14 +328,31 @@ impl Session<'_> {
         }
     }
 
+    /// State fields a successful run wrote with state_set, by state_key, become state.changed events for change triggers
+    /// on that field (`source: state`), as shared writes do for variables.
+    pub(crate) fn queue_state_writes(&mut self, inputs: &Inputs, written: &[String]) {
+        for key in written {
+            let Ok((capsule, field)) = serde_json::from_str::<(String, String)>(key) else { continue };
+            let payload = BTreeMap::from([
+                ("capsule".into(), Runtime::Known(crate::Value::Ref(capsule.clone()))),
+                ("field".into(), Runtime::Known(crate::Value::Text(field.clone()))),
+            ]);
+            self.queue_triggers(inputs, &payload, |op| op["on"] == "change" && op["source"] == "state"
+                && op["ref"].as_str() == Some(capsule.as_str()) && op["field"].as_str() == Some(field.as_str()));
+        }
+    }
+
     fn queue_event(&mut self, inputs: &Inputs, event: &str, payload: &BTreeMap<String, Runtime>, variable: Option<&str>) {
+        self.queue_triggers(inputs, payload, |op| (op["on"] == "event" && s(&op["ref"]) == event && crate::hears(op, payload))
+            || (op["on"] == "change" && op["source"] == "variable" && variable == op["ref"].as_str()));
+    }
+
+    /// Offers a run to each of the queue owner's triggers `listens` accepts, with the payload as its outputs.
+    fn queue_triggers(&mut self, inputs: &Inputs, payload: &BTreeMap<String, Runtime>, listens: impl Fn(&serde_json::Value) -> bool) {
         let Some(queue) = self.queue.as_mut().filter(|q| q.script) else { return; };
         if !queue.chains[&queue.active_chain].exhausted {
             for trigger in self.image.triggers(&queue.owner) {
-                let op = &self.image.capsules[trigger].op;
-                let listens = (op["on"] == "event" && s(&op["ref"]) == event && crate::hears(op, payload))
-                    || (op["on"] == "change" && op["source"] == "variable" && variable == op["ref"].as_str());
-                if !listens { continue; }
+                if !listens(&self.image.capsules[trigger].op) { continue; }
                 let mut next = inputs.clone();
                 next.at = queue.now;
                 next.clock.clear();

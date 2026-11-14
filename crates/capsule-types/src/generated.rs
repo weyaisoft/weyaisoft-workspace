@@ -2014,6 +2014,12 @@ pub mod capsule {
         TimeBetween,
         #[serde(rename = "format")]
         Format,
+        #[serde(rename = "records_find")]
+        RecordsFind,
+        #[serde(rename = "records_put")]
+        RecordsPut,
+        #[serde(rename = "records_remove")]
+        RecordsRemove,
         #[serde(rename = "state_get")]
         StateGet,
         #[serde(rename = "state_set")]
@@ -2364,6 +2370,7 @@ pub mod capsule {
         RecordMake(OpRecordMake),
         MapFilterGroup(OpMapFilterGroup),
         Reduce(OpReduce),
+        RecordsFindRecordsPutRecordsRemove(OpRecordsFindRecordsPutRecordsRemove),
         Sort(OpSort),
         OptionalMakeOptionalRead(OpOptionalMakeOptionalRead),
         UnionMakeUnionRead(OpUnionMakeUnionRead),
@@ -2572,6 +2579,27 @@ pub mod capsule {
     pub enum OpReduceName {
         #[serde(rename = "reduce")]
         Reduce,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpRecordsFindRecordsPutRecordsRemove {
+        #[serde(rename = "name")]
+        pub name: OpRecordsFindRecordsPutRecordsRemoveName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "key")]
+        pub key: super::value_types::Token,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpRecordsFindRecordsPutRecordsRemoveName {
+        #[serde(rename = "records_find")]
+        RecordsFind,
+        #[serde(rename = "records_put")]
+        RecordsPut,
+        #[serde(rename = "records_remove")]
+        RecordsRemove,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3837,12 +3865,12 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PortSignatureTypeValueTypeEtc {
-        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items.
+        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
         #[serde(rename = "from")]
         pub from: PortSignatureTypeValueTypeEtcFrom,
     }
 
-    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items.
+    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum PortSignatureTypeValueTypeEtcFrom {
         #[serde(rename = "value_type")]
@@ -3869,6 +3897,10 @@ pub mod core_schema {
         ResultType,
         #[serde(rename = "state_field")]
         StateField,
+        #[serde(rename = "list_item")]
+        ListItem,
+        #[serde(rename = "optional_item")]
+        OptionalItem,
     }
 
     /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
