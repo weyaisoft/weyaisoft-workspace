@@ -1214,7 +1214,7 @@
     "cas.files.approve": "Approve and choose where to save",
     "cas.files.deny": "Deny",
     "cas.files.saved": "Saved",
-    "cas.files.no_choice": "Not saved: no file was chosen. It still waits for you.",
+    "cas.files.no_choice": "Not saved: no file was chosen.",
     "cas.files.not_saved": "Not saved:",
     "cas.files.not_opened": "The file wasn't opened:",
     "cas.files.too_big": "That file is too big to open here; the most is 1 MB:",

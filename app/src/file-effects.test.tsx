@@ -117,17 +117,24 @@ test('save_file waits for approval of a preview; Approve writes to the file chos
   expect(saver).toHaveBeenCalledTimes(1)
 })
 
-test('choosing no file to save writes nothing and the save still waits', async () => {
+test('choosing no file once the save is approved writes nothing and ends the save failed', async () => {
   const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  const made = Date.now()
+  const fake = fakeStore({ requests: [{ id: 1, profile: PROFILE, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }),
+    state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' }] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/api/action')
+    ? new Response(JSON.stringify({ status: 'success', value: WRITTEN, logLines: [] }), { headers: { 'content-type': 'application/json' } })
+    : fake.fetch(input, init)))
   ;(window as Pickers).showSaveFilePicker = vi.fn(async () => { throw Object.assign(new Error('cancelled'), { name: 'AbortError' }) })
-  const { hand } = setUp()
-  hand({ action: 'save_file', ports: { file: known({ name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }) }, files: { [hash]: WRITTEN } })
+  setUp({ store: STORE, db: DB, profile: PROFILE })
   fireEvent.click(await screen.findByRole('button', { name: 'Approve and choose where to save' }))
-  expect(await screen.findByText('Not saved: no file was chosen. It still waits for you.')).toBeInTheDocument()
-  expect(screen.getByRole('region', { name: /Save this file/ })).toBeInTheDocument()
+  expect(await screen.findByText('Not saved: no file was chosen.')).toBeInTheDocument()
+  await waitFor(() => expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', 'no file was chosen']]))
+  await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
 })
 
-test('an approval of a save that no longer waits writes nothing; one that waits is chosen, settled, then written', async () => {
+test('an approval of a save that no longer waits writes nothing; one that waits is settled, chosen, then written', async () => {
   const hash = await contentHash(WRITTEN)
   const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
   const written: string[] = []
@@ -147,6 +154,28 @@ test('an approval of a save that no longer waits writes nothing; one that waits 
   expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
   expect(written).toEqual([WRITTEN])
   await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+})
+
+test('an existing file is never emptied for a save whose approval the store refuses (#647)', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  // Chromium's save picker empties the chosen file before it returns (File System Access, showSaveFilePicker step 7.7).
+  let disk: string | undefined = 'the statement the person already had'
+  const saver = vi.fn(async () => {
+    disk = ''
+    return { name: 'statement.csv', getFile: async () => new File([disk ?? ''], 'statement.csv'), remove: async () => { disk = undefined },
+      createWritable: async () => ({ write: async (blob: Blob) => { disk = await blobText(blob) }, close: async () => {} }) }
+  })
+  ;(window as Pickers).showSaveFilePicker = saver
+  const { hand } = setUp()
+  hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Deny' }))
+  await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+  // The command line's Approve of the same request, denied meanwhile: the store refuses the approval.
+  hand({ action: 'save_file', ports: { file: known(file) }, request: 1 })
+  expect(await screen.findByText('Not saved: Effect request 1 is not awaiting.')).toBeInTheDocument()
+  expect(saver).not.toHaveBeenCalled()
+  expect(disk).toBe('the statement the person already had')
 })
 
 test('a write that fails after the approval leaves the request failed, saying why, and removes the empty file chosen', async () => {

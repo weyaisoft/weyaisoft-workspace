@@ -12949,7 +12949,7 @@
    "cas.files.missing": {"source":{"path":"/entries/cas.files.missing","text":"en-GB"},"text":"Its content is no longer kept, so it can only be denied."},
    "cas.files.missing_save": {"source":{"path":"/entries/cas.files.missing_save","text":"en-GB"},"text":"Its content is no longer kept, so nothing was saved:"},
    "cas.files.more_rows": {"source":{"path":"/entries/cas.files.more_rows","text":"en-GB"},"text":"more rows"},
-   "cas.files.no_choice": {"source":{"path":"/entries/cas.files.no_choice","text":"en-GB"},"text":"Not saved: no file was chosen. It still waits for you."},
+   "cas.files.no_choice": {"source":{"path":"/entries/cas.files.no_choice","text":"en-GB"},"text":"Not saved: no file was chosen."},
    "cas.files.no_session": {"source":{"path":"/entries/cas.files.no_session","text":"en-GB"},"text":"The app's logic isn't running, so the file wasn't opened:"},
    "cas.files.not_asked": {"source":{"path":"/entries/cas.files.not_asked","text":"en-GB"},"text":"The save could not wait for your approval, so nothing was saved:"},
    "cas.files.not_kept": {"source":{"path":"/entries/cas.files.not_kept","text":"en-GB"},"text":"The file could not be kept, so it wasn't opened:"},

@@ -226,37 +226,35 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     if (address) await settleRequest(address, id, state, reason)
     else {
       const row = local.current.requests.find(r => r.id === id)
-      if (!row || (row.state !== 'awaiting' && !(row.state === 'done' && state === 'failed'))) throw Error(`Effect request ${id} is not awaiting.`)
+      if (!row || (row.state !== 'awaiting' && !(row.effect === 'save_file' && row.state === 'done' && state === 'failed'))) throw Error(`Effect request ${id} is not awaiting.`)
       Object.assign(row, { state, reason, ended_ms: Date.now() })
     }
   }
-  // Writes an approved save, from the panel or the command line. The file is chosen first, inside the press; then the
-  // request settles done, so the store holds the approval before a byte is written, and a request no longer awaiting
-  // (denied or expired elsewhere) writes nothing; then the content is written, and a write that fails turns it failed.
+  // Writes an approved save, from the panel or the command line. The request settles done first, so the store holds the
+  // approval before the file is chosen: Chromium's save picker empties the chosen file before it returns (File System
+  // Access, showSaveFilePicker step 7.7), so a request no longer awaiting (denied or expired elsewhere) must not reach
+  // it. Then the file is chosen and written; no choice, or a choice or write that fails, turns the request failed.
   const write = async (requestId: number, file: FileHandle) => {
     const { word, notice, address } = now.current
     const notSaved = (error: unknown) => notice(`${word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
+    const failed = async (reason: string) => { try { await settle(requestId, 'failed', reason) } catch { /* the notice says it wasn't saved */ } }
     const why = (error: unknown) => (error as Error).message.slice(0, 200) || 'the file could not be written'
     let text = contents.current.get(file.hash)
     if (text === undefined && address) { try { text = await readFile(address, file.hash) } catch { /* said below */ } }
     try {
       if (text === undefined) {
         notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`)
-        try { await settle(requestId, 'failed', 'its content is no longer kept') } catch { /* it may have expired */ }
+        await failed('its content is no longer kept')
         return
       }
+      try { await settle(requestId, 'done') } catch (error) { notSaved(error); return }
       let target: SaveTarget | undefined
-      try { target = await chooseSaveFile(file.name, file.type) } catch (error) {
-        notSaved(error)
-        try { await settle(requestId, 'failed', why(error)) } catch { /* it may have expired */ }
-        return
-      }
-      if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen. It still waits for you.')); return }
-      try { await settle(requestId, 'done') } catch (error) { notSaved(error); await target.discard(); return }
+      try { target = await chooseSaveFile(file.name, file.type) } catch (error) { notSaved(error); await failed(why(error)); return }
+      if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen.')); await failed('no file was chosen'); return }
       try { await target.write(text) } catch (error) {
         notSaved(error)
         await target.discard()
-        try { await settle(requestId, 'failed', why(error)) } catch { /* the notice says it wasn't saved */ }
+        await failed(why(error))
         return
       }
       notice(`${word('cas.files.saved', 'Saved')} ${file.name}`)
