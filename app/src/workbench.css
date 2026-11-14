@@ -263,12 +263,11 @@ a.launcher-tile:hover { border-color: var(--theme-accent); }
 [data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]) {
   outline: 1px dashed color-mix(in srgb, var(--theme-accent) 70%, transparent); outline-offset: 3px; }
 [data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]):focus { outline: 2px solid var(--theme-accent); }
-/* The side bar and the rail keep their handles out of sight, as does a plain group that only lays out what it holds. */
-[data-edge] [data-docked-grip], [data-form="plain"] > [data-docked-grip] { display: none; }
+/* The side bar and the rail keep their handles out of sight; capsules on a page keep theirs. */
+[data-edge] [data-docked-grip] { display: none; }
 /* With those grips hidden, the room style.css keeps beside them for the grip goes too, so nothing narrows in edit mode. */
 [data-edge] [data-capsule-id][data-renderer]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
 [data-edge="left"] [data-capsule-id][data-renderer]:has(> [data-docked-grip]) > .capsule-heading { padding-right: calc(var(--theme-title_size) * 0.67); }
-.host-main [data-capsule-id][data-form="plain"]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
 [data-editing] [data-docked-grip] { border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-line_2)); color: var(--theme-accent); }
 
 /* A setting field drawn as a toolbar (the shell's "Editing the layout" capsule) is a bar at the foot of the screen while
