@@ -57,7 +57,7 @@ fn steps() -> [(&'static str, Step); 4] {
             let c = change(s, "ann", json!([]), json!([]), json!([]), json!([{"capsule":PANEL.0,"field":PANEL.1,"profile":"ann","revision":1}]));
             apply(s, &c)
         }),
-        ("undo", |s| undo_change_set(s, 2, "mia", &mut NoMeter)),
+        ("undo", |s| undo_change_set(s, 2, &Maker::person("mia"), &mut NoMeter)),
     ]
 }
 /// The store as rows and log: what a restart keeps, without the checkpoint or the cached session.

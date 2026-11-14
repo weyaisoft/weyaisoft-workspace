@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
-//! Ticket 2782: the store undoes one logged change set of a person's own setting saves as a new change set, named
-//! undo.<revision>, that puts back what its set and reset entries replaced; it is checked and logged like any other set,
-//! with the person as its maker. Anything it can't undo is refused with the reason, and nothing is written.
+//! Ticket 2782 and REQ-0004: the store undoes one logged change set of a person's or an agent's own as a new change
+//! set, named undo.<revision>, that puts back the values, capsules and text it changed; it is checked and logged like
+//! any other set, with the one undoing as its maker. Anything it can't undo is refused with the reason, and nothing is written.
 use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
@@ -40,7 +40,7 @@ fn set_width(store: &mut MemoryStore, person: &str, value: u64, replaces: Option
     save(store, person, json!([{"value":width(Some(person), value, replaces.unwrap_or(0) + 1),"replaces_revision":replaces}]), json!([]));
 }
 fn undo(store: &mut MemoryStore, revision: u64, profile: &str) -> Result<String, String> {
-    undo_change_set(store, revision, profile, &mut NoMeter)
+    undo_change_set(store, revision, &Maker::person(profile), &mut NoMeter)
 }
 /// The stored value and revision at an address, if any.
 fn held(store: &MemoryStore, at: &str) -> Option<(Value, u64)> {
@@ -160,18 +160,70 @@ fn another_profiles_entry_or_the_systems_is_refused() {
     refused(&mut store, 2, "mia", "Revision 2 isn't mia's own change");
 }
 
-#[test]
-fn an_entry_with_puts_or_text_is_refused_naming_its_kinds() {
-    let mut store = loaded();
-    let mut set = change(&store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
-    set["put"] = json!([{"replaces_revision":null,"capsule":{"schema":"capsuleer/capsule@1","id":"spec.undo.map",
-        "type":{"id":"app_map","version":1},"revision":1,"owner":{"kind":"system","id":"capsuleer"},
+/// A capsule the agent `builder` makes: an app map, titled by `spec.undo.title`, with `values` of its own.
+fn map(revision: u64, values: Value) -> Value {
+    json!({"schema":"capsuleer/capsule@1","id":"spec.undo.map","type":{"id":"app_map","version":1},"revision":revision,
+        "owner":{"kind":"agent","id":"builder"},"values":values,
         "text":{"title_key":"spec.undo.title","intent":"Show the shell as a tree.","description":"A map for the undo test."},
-        "origin":{"made_by":{"kind":"agent","id":"spec"},"created_ms":SAVED_MS}}}]);
-    set["text"] = json!({"en-GB":{"spec.undo.title":"Undo test"}});
-    apply_change_set(&mut store, "mixed", &set.to_string(), &mut NoMeter).unwrap();
-    refused(&mut store, 1, "mia", "This change can't be undone yet: it changes capsules put, text");
-    // Person state alone is refused too, and a set that changes no values has nothing to undo.
+        "origin":{"made_by":{"kind":"agent","id":"builder"},"created_ms":SAVED_MS}})
+}
+/// A change set the agent `builder` makes, with the given puts, deletes and text, at the store's current revision.
+fn agent_change(store: &mut MemoryStore, put: Value, delete: Value, text: Value) {
+    let set = json!({"schema":"capsuleer/change-set@1","id":"agent.change","made_by":{"kind":"agent","id":"builder"},
+        "intent":"Build the map","base_world_revision":store.metadata.revision,"check_only":false,"put":put,"delete":delete,"text":text});
+    apply_change_set(store, "agent", &set.to_string(), &mut NoMeter).unwrap();
+}
+fn agent_undo(store: &mut MemoryStore, revision: u64) -> Result<String, String> {
+    undo_change_set(store, revision, &Maker::agent("builder"), &mut NoMeter)
+}
+fn body(store: &MemoryStore, id: &str) -> Option<Value> { store.capsules.get(id).map(|row| serde_json::from_str(&row.body).unwrap()) }
+fn title(store: &MemoryStore) -> Option<String> { store.text.get(&text_id("en-GB", "spec.undo.title")).map(|row| row.value.clone()) }
+
+#[test]
+fn an_agents_capsule_and_text_changes_are_undone_and_redone_by_the_agent() {
+    let mut store = loaded();
+    agent_change(&mut store, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
+    agent_change(&mut store, json!([{"capsule":map(2, json!({"appearance.show_title":false})),"replaces_revision":1}]), json!([]),
+        json!({"en-GB":{"spec.undo.title":"Renamed"}}));
+    // Only the agent that made it undoes it, not a person of the same name.
+    refused(&mut store, 2, "builder", "Revision 2 isn't builder's own change");
+    // Revision 2 undone: the capsule's definition and its title before it, in a new revision made by the agent.
+    agent_undo(&mut store, 2).unwrap();
+    assert_eq!((body(&store, "spec.undo.map"), title(&store).as_deref()), (Some(map(3, json!({}))), Some("Map")));
+    let undone = &history(&store, 1, None).unwrap()[0];
+    assert_eq!((undone.revision, undone.name.as_str(), undone.made_by.kind.as_str(), undone.intent.as_str()), (3, "undo.2", "agent", "Undo revision 2"));
+    // The undo undone (a redo) puts revision 2's definition and title back.
+    agent_undo(&mut store, 3).unwrap();
+    assert_eq!((body(&store, "spec.undo.map"), title(&store).as_deref()), (Some(map(4, json!({"appearance.show_title":false}))), Some("Renamed")));
+    // Revision 1 is behind the later changes, so it is refused with the revision that changed it.
+    let before = store.clone();
+    let error = agent_undo(&mut store, 1).unwrap_err();
+    assert!(refusal(&error).contains("spec.undo.map changed again at revision 4"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
+    // A delete is undone by putting the capsule back.
+    agent_change(&mut store, json!([]), json!([{"id":"spec.undo.map","revision":4}]), json!({}));
+    agent_undo(&mut store, 5).unwrap();
+    assert_eq!(body(&store, "spec.undo.map"), Some(map(4, json!({"appearance.show_title":false}))));
+    // Undoing the put that made a capsule removes it; the title it added stays, unused.
+    let mut fresh = loaded();
+    agent_change(&mut fresh, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
+    agent_undo(&mut fresh, 1).unwrap();
+    assert_eq!((body(&fresh, "spec.undo.map"), title(&fresh).as_deref()), (None, Some("Map")));
+}
+
+#[test]
+fn what_an_undo_cant_reach_is_refused_naming_why() {
+    let mut store = loaded();
+    // A capsule loaded with the world, which no logged change set wrote, can't go back to before the agent's change.
+    let mut main = serde_json::from_str::<Value>(&store.capsules["rooms.main"].body).unwrap();
+    let held = main["revision"].as_u64().unwrap();
+    main["revision"] = json!(held + 1);
+    agent_change(&mut store, json!([{"capsule":main,"replaces_revision":held}]), json!([]), json!({}));
+    let before = store.clone();
+    let error = agent_undo(&mut store, 1).unwrap_err();
+    assert!(refusal(&error).contains("rooms.main was last written before the log began"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
+    // Person state is refused, and a set that changes nothing has nothing to undo.
     let mut fold = change(&store, "mia", json!([]), json!([]));
     fold["state"] = json!([{"capsule":"lifetimes.panel","field":"person","profile":"mia","value":true,"replaces_revision":null}]);
     apply_change_set(&mut store, "fold", &fold.to_string(), &mut NoMeter).unwrap();
@@ -179,7 +231,7 @@ fn an_entry_with_puts_or_text_is_refused_naming_its_kinds() {
     let nothing = change(&store, "mia", json!([]), json!([]));
     apply_change_set(&mut store, "nothing", &nothing.to_string(), &mut NoMeter).unwrap();
     let revision = store.metadata.revision;
-    refused(&mut store, revision, "mia", &format!("Revision {revision} changes no values, so there is nothing to undo"));
+    refused(&mut store, revision, "mia", &format!("Revision {revision} changes nothing, so there is nothing to undo"));
 }
 
 #[test]
