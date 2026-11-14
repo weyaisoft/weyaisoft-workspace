@@ -246,3 +246,25 @@ Discovery at run time; the other providers, which any standard provider still co
    After gap 1, because a second factor mostly protects passwords. It also lets apps lower the minimum to 8.
 6. **Gap 4 (passkey sign-up and autofill):** after gap 2, so sign-up by passkey can verify an address first, and autofill lives on the new email field.
 7. **Gap 6 (username sign-in):** after gap 1. It's a second identifier for the same password account.
+
+## 5. Rulings after the spike and the records pass (2026-11-14)
+
+Asked by the lead after the spike (`docs/spikes/password-hashing.md`) and records pass 27. The spike found PBKDF2 at 600,000 iterations available and fast on Convex and Node, so the hashing ruling of section 2 stands.
+
+**The iteration cap.** Convex's default runtime refuses an iteration count somewhere between 2 and 3 million. The iteration count stays fixed by core (600,000) and is never an app setting; only a release raises it. The verifier refuses a stored hash whose count is above 2,000,000, so an imported or tampered hash cannot make Convex throw or burn CPU. Gap 10's import uses the same bound. Confidence: 85%.
+
+**1. Sign-up by code or link.**
+- With `signUp: false`, a code or link signs in existing email accounts only. An unknown address gets the same "we've sent a code" answer and no mail is sent: a "no account" notice would let anyone mail arbitrary addresses through the app.
+- With `signUp: true`, a code or link for an unknown address is the sign-up, whether `password` is on or off. Verifying the code creates the user and the email account with no password, and one can be set from the profile afterwards.
+
+Confidence: 85%.
+
+**2. `microsoft()` tenant check.** Yes, `tid` must equal a fixed tenant id, and it is also checked against the `iss` template. `consumers` requires the personal-account tenant id, `9188040d-6c67-4c5b-b112-36a304b66dad`, which the preset's task confirms from Microsoft's documentation; `organizations` refuses that id; `common` accepts any. Confidence: 85%.
+
+**3. The invitation form.** Yes: an optional address field, shown only when `email.sender` is configured. It is delivery only: the link is still shown for copying, the hook still fires, and acceptance is never bound to the address. Confidence: 75%.
+
+**Readings of the records pass.**
+- a. Confirmed. Every `emailAuth` boolean defaults to false, opt-in like organisations and passkeys. `password: { minLength, breachCheck }` sits beside `emailAuth` and applies only when `emailAuth.password` is true. Confidence: 90%.
+- b. Confirmed. SQLite goes to schema version 4 with `emailChallenges` and to 5 with `passwords`, which depends on gap 2 merging before gap 1. Confidence: 85%.
+- c. Confirmed, with two notes. The HKDF label follows the style of the labels already in core. For Apple, the team id and key id are not secret, so they are `apple()` options; the credentials reader returns the client id and the private key under Apple's variable names. Confidence: 85%.
+- d. Corrected. A password reset or change ends the user's other sessions with a new revoke reason, `credential_changed`, not `credential_removed`, which would mislead whoever reads the admin events after a reset. Confidence: 75%.
