@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docks and buttons</title>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+  /* Every colour, corner, edge and font below is a theme token (--t-*) or a desk token (--d-*), set from the
+     records at the bottom of this page. Nothing here names a colour of its own. */
+  body { background: var(--d-wall-3); font-family: var(--t-font); }
+  ::selection { background: color-mix(in srgb, var(--t-accent) 40%, transparent); color: var(--d-ink); }
+  #review { z-index: 40; font-family: var(--t-font); box-shadow: var(--t-shadow); }
+  #review a:focus-visible, #review input:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+
+  main.sheet { position: relative; min-height: 100vh; min-width: 1280px; padding: 0; overflow: hidden;
+    background: radial-gradient(120% 95% at 12% 8%, var(--d-wall-1) 0, var(--d-wall-2) 48%, var(--d-wall-3) 100%);
+    color: var(--d-ink); font: 13px/1.45 var(--t-font); }
+  svg.i { display: block; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* A faint app window on the desk, so the docks' see-through backing has something to show over. */
+  .appwin { position: absolute; left: 33%; top: 404px; width: 35%; height: 548px; border-radius: 10px;
+    background: var(--d-window); opacity: .6; box-shadow: var(--t-shadow); }
+  .appwin::before { content: ""; display: block; height: 30px; border-radius: 10px 10px 0 0;
+    background: color-mix(in srgb, var(--d-window) 80%, var(--d-ink)); }
+  .appwin i { display: block; height: 10px; margin: 18px 28px 0; border-radius: 5px;
+    background: color-mix(in srgb, var(--d-window) 86%, var(--d-ink)); }
+  .appwin i:nth-child(2) { width: 58%; } .appwin i:nth-child(3) { width: 72%; } .appwin i:nth-child(4) { width: 44%; }
+
+  /* Page heading and the theme switch */
+  .head { position: absolute; left: 32px; top: 26px; width: 720px; }
+  .head h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+  .head p { margin: 6px 0 0; max-width: 64ch; color: var(--d-muted); font-size: 13.5px; }
+  .themes { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .seg { display: inline-flex; padding: 2px; gap: 2px; border: var(--t-edge) solid var(--t-line);
+    border-radius: calc(var(--t-radius) * .8); background: color-mix(in srgb, var(--t-paper) 90%, transparent);
+    backdrop-filter: blur(16px); box-shadow: var(--t-shadow); }
+  .seg button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 8px; border: 0;
+    border-radius: calc(var(--t-radius) * .6); background: none; color: var(--t-muted); font: 500 12.5px/1.4 var(--t-font); cursor: pointer; }
+  .seg button:hover { color: var(--t-ink); background: color-mix(in srgb, var(--t-ink) 7%, transparent); }
+  .seg button[aria-checked=true] { color: var(--t-ink); background: var(--t-soft); }
+  .seg button:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 1px; }
+  .seg .sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--t-line); }
+  .count { color: var(--d-muted); font-size: 12.5px; }
+
+  /* Captions sit on the desk, outside the HUD */
+  .cap { display: flex; flex-direction: column; gap: 1px; }
+  .cap b { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .cap span { color: var(--d-muted); font-size: 12px; line-height: 1.4; }
+
+  /* Docks placed on the desk by their own placement setting */
+  .anchor { position: absolute; display: flex; gap: 8px; }
+  .anchor-top_right { top: 26px; right: 32px; align-items: flex-start; }
+  .anchor-bottom_centre { bottom: 72px; left: 50%; transform: translateX(-50%); }
+  .fig { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .anchor-top_right .fig { align-items: flex-end; text-align: right; }
+  .anchor-bottom_centre .fig { flex-direction: column-reverse; align-items: center; text-align: center; }
+
+  /* The dock kind */
+  .dock { position: relative; display: inline-flex; flex-direction: column; width: max-content; color: var(--t-ink);
+    background: color-mix(in srgb, var(--t-paper) var(--d-op), transparent); border: var(--t-edge) solid var(--t-line);
+    border-radius: var(--t-radius); backdrop-filter: blur(var(--d-blur)) saturate(1.15); box-shadow: var(--t-shadow); }
+  .dock.edit { border-color: var(--t-accent); }
+  .dock .row { display: flex; gap: var(--d-gap); padding: var(--d-pad); }
+  .dock[data-orientation=column] .row { flex-direction: column; }
+  .tbar { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 9px; min-width: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--t-line) 70%, transparent); }
+  .tbar .ttl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--t-accent); font-size: 12px; font-weight: 600; }
+  .tbar .grp { display: inline-flex; flex: none; padding: 1px; border-radius: min(999px, calc(var(--t-radius) * 10));
+    border: 1px solid color-mix(in srgb, var(--t-line) 85%, transparent); background: color-mix(in srgb, var(--t-ink) 5%, transparent); }
+  .ib { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; font-size: 14px;
+    border-radius: min(999px, calc(var(--t-radius) * 10)); background: none; color: var(--t-muted); cursor: pointer; }
+  .ib:hover, .ib:focus-visible { color: var(--t-accent); background: color-mix(in srgb, var(--t-accent) 14%, transparent); outline: none; }
+  .grip { position: absolute; right: 1px; bottom: 1px; font-size: 12px; color: var(--t-muted); opacity: .7; }
+
+  /* The button kind: one square size, every look from the kind's looks record */
+  .key { position: relative; display: grid; place-items: center; flex: none; width: var(--d-key); height: var(--d-key);
+    padding: 0; border: 1px solid var(--k-edge); border-radius: calc(var(--t-radius) * .7);
+    background: linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); color: var(--k-icon);
+    box-shadow: inset 0 0 0 2px var(--k-ring); font: 600 calc(var(--d-icon) * .9)/1 var(--t-font); cursor: pointer;
+    transition: transform 120ms cubic-bezier(.2,.8,.2,1), border-color 120ms, background 120ms; }
+  .key .ic { font-size: var(--d-icon); line-height: 1; }
+  .key .letter { font-size: calc(var(--d-icon) * .95); line-height: 1; color: var(--k-icon); }
+  .key:hover, .key[data-force=hover] { border-color: var(--h-edge);
+    background: linear-gradient(var(--h-tint), var(--h-tint)), linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); }
+  .key:active, .key[data-force=pressed] { transform: scale(var(--p-scale)); border-color: var(--p-edge);
+    background: linear-gradient(var(--p-tint), var(--p-tint)), linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); }
+  .key:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+  .pip { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--k-pip); }
+  .pip.pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; transform: scale(.7); } }
+  .badge { position: absolute; top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: min(8px, var(--t-radius)); background: var(--t-alert); color: var(--t-paper);
+    font: 700 10px/15px var(--t-font); font-variant-numeric: tabular-nums; text-align: center; }
+  .key.ring .ic { transform-origin: 50% 12%; animation: ring 1.4s ease-out .5s 1; }
+  @keyframes ring { 10% { transform: rotate(14deg); } 22% { transform: rotate(-12deg); } 34% { transform: rotate(8deg); }
+    46% { transform: rotate(-5deg); } 58% { transform: rotate(2deg); } 70%, 100% { transform: rotate(0); } }
+
+  /* Tooltip and the menu kind */
+  .tip { position: absolute; z-index: 30; max-width: 280px; padding: 7px 10px 8px; color: var(--t-ink);
+    background: color-mix(in srgb, var(--t-paper) 96%, transparent); border: var(--t-edge) solid var(--t-line);
+    border-radius: calc(var(--t-radius) * .6); box-shadow: var(--t-shadow); font-size: 12px; line-height: 1.4; pointer-events: none; }
+  .tip .tl { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .tip .d { margin-top: 2px; color: var(--t-muted); }
+  kbd { margin-left: auto; padding: 0 5px; border: 1px solid var(--t-line); border-bottom-width: 2px;
+    border-radius: calc(var(--t-radius) * .35); background: var(--t-code); color: var(--t-muted);
+    font: 500 11px/16px var(--t-font); white-space: nowrap; }
+  .menu { position: absolute; z-index: 30; width: 268px; padding: 4px; color: var(--t-ink);
+    background: color-mix(in srgb, var(--t-paper) 95%, transparent); border: var(--t-edge) solid var(--t-line);
+    border-radius: var(--t-radius); backdrop-filter: blur(var(--d-blur)); box-shadow: var(--t-shadow); font-size: 12.5px; }
+  .menu .mt { display: flex; align-items: center; gap: 8px; padding: 6px 8px 7px; font-weight: 600; }
+  .menu .mt .ic { color: var(--t-accent); font-size: 15px; }
+  .menu .mt small { margin-left: auto; padding: 0 7px; border-radius: min(999px, calc(var(--t-radius) * 10));
+    background: color-mix(in srgb, var(--t-accent) 16%, transparent); color: var(--t-accent); font-size: 11px; font-weight: 600; }
+  .menu .sec { border-top: 1px solid color-mix(in srgb, var(--t-line) 80%, transparent); padding: 4px 0; }
+  .menu .sh { padding: 3px 8px 2px; color: var(--t-muted); font-size: 11.5px; }
+  .mi { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 9px; width: 100%;
+    min-height: 30px; padding: 4px 8px; border: 0; border-radius: calc(var(--t-radius) * .5); background: none;
+    color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
+  .mi:hover, .mi:focus-visible { background: var(--t-soft); outline: none; }
+  .mi:focus-visible { box-shadow: inset 0 0 0 1px var(--t-accent); }
+  .mi .ic { color: var(--t-muted); font-size: 15px; }
+  .mi .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mi .val { display: inline-flex; align-items: center; gap: 2px; color: var(--t-muted); font-size: 12px; white-space: nowrap; }
+  .mi .val .ic { font-size: 13px; }
+  .mi.alert, .mi.alert .ic { color: var(--t-alert); }
+  .tg { position: relative; width: 28px; height: 16px; border-radius: 8px; border: 1px solid var(--t-line); background: var(--t-soft); }
+  .tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--t-muted); transition: transform 150ms cubic-bezier(.2,.8,.2,1); }
+  .tg.on { background: var(--t-accent); border-color: var(--t-accent); }
+  .tg.on::after { transform: translateX(12px); background: var(--t-paper); }
+  .opts { display: inline-flex; padding: 1px; border: 1px solid var(--t-line); border-radius: calc(var(--t-radius) * .5); }
+  .opts span { padding: 0 7px; border-radius: calc(var(--t-radius) * .4); color: var(--t-muted); font-size: 11.5px; line-height: 18px; }
+  .opts span.on { background: var(--t-soft); color: var(--t-ink); box-shadow: inset 0 0 0 1px var(--t-accent); }
+  .rng { display: inline-flex; align-items: center; gap: 6px; }
+  .rng input { width: 84px; margin: 0; accent-color: var(--t-accent); }
+  .rng output { min-width: 34px; text-align: right; color: var(--t-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .fld { width: 110px; padding: 1px 6px; border: var(--t-edge) solid var(--t-line); border-radius: calc(var(--t-radius) * .45);
+    background: var(--t-code); color: var(--t-ink); font: inherit; font-size: 12px; }
+
+  /* Specimen sections */
+  .states { position: absolute; left: 32px; right: 32px; top: 196px; }
+  .strip { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin-top: 18px; }
+  .spec { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .spec .cap b { font-size: 12.5px; }
+  .editcell { position: absolute; left: 32px; top: 404px; width: 520px; }
+  .pair { display: flex; align-items: flex-start; gap: 40px; margin-top: 18px; }
+  .pair .fig { gap: 10px; }
+  .pair .fig > span { color: var(--d-muted); font-size: 12px; }
+  .reccell { position: absolute; right: 32px; top: 404px; width: 452px; }
+  .rec { margin-top: 14px; color: var(--t-ink); background: color-mix(in srgb, var(--t-paper) 90%, transparent);
+    border: var(--t-edge) solid var(--t-line); border-radius: var(--t-radius); backdrop-filter: blur(16px);
+    box-shadow: var(--t-shadow); overflow: hidden; }
+  .rec .rh { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+    border-bottom: 1px solid color-mix(in srgb, var(--t-line) 70%, transparent); }
+  .rec .rh .ic { color: var(--t-accent); font-size: 14px; }
+  .rec .rh small { margin-left: auto; color: var(--t-muted); font-weight: 400; font-size: 12px; }
+  .rec pre { margin: 0; padding: 10px 12px 12px; max-height: 420px; overflow: auto; background: color-mix(in srgb, var(--t-code) 60%, transparent);
+    font: 11.5px/1.55 "Cascadia Mono", Consolas, ui-monospace, monospace; color: var(--t-ink); white-space: pre-wrap; }
+  .rec pre .k { color: var(--t-muted); } .rec pre .s { color: var(--t-accent); } .rec pre .n { color: var(--t-ok); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pip.pulse, .key.ring .ic { animation: none; }
+    .key, .tg::after { transition: none; }
+  }
+</style>
+</head>
+<body data-requirement="REQ-0014">
+<main class="sheet" id="sheet">
+  <div class="appwin" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header class="head">
+    <h1 id="title"></h1>
+    <p id="lede"></p>
+    <div class="themes">
+      <div class="seg" role="radiogroup" aria-label="Theme" id="themeSwitch"></div>
+      <span class="count" id="count"></span>
+    </div>
+  </header>
+  <div class="anchor anchor-top_right" id="anchor-top_right"></div>
+  <section class="states" aria-labelledby="statesCap"><div class="cap" id="statesCap"></div><div class="strip" id="strip"></div></section>
+  <section class="editcell" aria-labelledby="editCap"><div class="cap" id="editCap"></div><div class="pair" id="pair"></div></section>
+  <section class="reccell" aria-labelledby="recCap"><div class="cap" id="recCap"></div><div class="rec" id="rec"></div></section>
+  <div class="anchor anchor-bottom_centre" id="anchor-bottom_centre"></div>
+  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="menu" id="menu" role="menu"></div>
+</main>
+
+<script type="application/json" id="records">
+{
+  "kinds": [
+    {"id": "dock", "description": "Every dock and window.",
+     "defaults": {"orientation": "row", "buttons_show": "icons", "key_size": 34, "icon_size": 18, "gap": 4, "padding": 4,
+                  "opacity": 0.9, "blur": 16, "title_bar": "edit_only", "locked": false},
+     "menu": "menu.dock"},
+    {"id": "button", "description": "Every icon and button.",
+     "defaults": {"tooltip": ["label", "hotkey", "description"], "badge_max": 99},
+     "menu": "menu.button",
+     "looks": {
+       "normal":  {"fill": "soft", "icon": "ink"},
+       "hover":   {"tint": ["ink", 8], "edge": "accent"},
+       "pressed": {"tint": ["ink", 16], "edge": "accent", "scale": 0.92},
+       "on":      {"fill": "soft", "tint": ["accent", 22], "icon": "accent"},
+       "off":     {"fill": "soft", "icon": "muted"},
+       "idle":    {"fill": "soft", "icon": "ink"},
+       "open":    {"fill": "soft", "tint": ["accent", 38], "icon": "ink", "ring": "accent"},
+       "running": {"fill": "soft", "tint": ["accent", 12], "icon": "ink", "pip": "accent", "pulse": true},
+       "done":    {"fill": "soft", "icon": "ink", "pip": "ok"},
+       "failed":  {"fill": "soft", "tint": ["alert", 12], "icon": "alert", "edge": "alert", "pip": "alert"},
+       "waiting": {"fill": "soft", "icon": "ink", "badge": true, "ring_once": true}
+     }},
+    {"id": "menu", "description": "Every right-click menu.", "defaults": {"width": 268}}
+  ],
+
+  "nodes": [
+    {"id": "dock.bell", "parent_id": null, "kind": "dock", "label": "Notifications", "description": "Hide everything, the voice and the attention bell.", "order": 0, "icon": null, "states": [], "menu": "menu.dock", "settings": {"placement": {"anchor": "top_right"}}},
+    {"id": "dock.control", "parent_id": null, "kind": "dock", "label": "Control", "description": "The HUD's own controls.", "order": 1, "icon": null, "states": [], "menu": "menu.dock", "settings": {"placement": {"anchor": "top_right"}}},
+    {"id": "dock.programs", "parent_id": null, "kind": "dock", "label": "Programs", "description": "Programs the owner starts often.", "order": 2, "icon": null, "states": [], "menu": "menu.dock", "settings": {"placement": {"anchor": "bottom_centre"}}},
+    {"id": "dock.scripts", "parent_id": null, "kind": "dock", "label": "Scripts", "description": "Scripts and their last run.", "order": 3, "icon": null, "states": [], "menu": "menu.dock", "settings": {"placement": {"anchor": "left"}}},
+
+    {"id": "btn.control.docks", "parent_id": "dock.control", "kind": "button", "label": "Docks", "description": "Opens the docks list to show, hide or add a dock.", "order": 0, "icon": "icon.dock", "hotkey": null, "states": [{"id": "idle", "label": "Docks", "look": "normal"}], "menu": null},
+    {"id": "btn.control.edit", "parent_id": "dock.control", "kind": "button", "label": "Edit", "description": "Turns edit mode on, so every dock and window can be moved and resized.", "order": 1, "icon": "icon.move", "hotkey": "Ctrl+Alt+E", "state": "off", "states": [{"id": "off", "label": "Edit: move and resize parts", "look": "normal"}, {"id": "on", "label": "Stop editing", "look": "on"}], "menu": null},
+    {"id": "btn.control.layout", "parent_id": "dock.control", "kind": "button", "label": "Layout", "description": "Opens Layout to switch or save the arrangement of docks and windows.", "order": 2, "icon": "icon.layout", "hotkey": null, "states": [{"id": "idle", "label": "Layout", "look": "normal"}], "menu": null},
+    {"id": "btn.control.theme", "parent_id": "dock.control", "kind": "button", "label": "Theme", "description": "Opens the theme picker. The theme you pick redraws every dock and window.", "order": 3, "icon": "icon.theme", "hotkey": "Ctrl+Alt+T", "states": [{"id": "idle", "label": "Theme", "look": "normal"}], "menu": null},
+    {"id": "btn.control.services", "parent_id": "dock.control", "kind": "button", "label": "Services", "description": "Shows the services Synapse runs and lets you start or stop them.", "order": 4, "icon": "icon.service", "hotkey": null, "states": [{"id": "idle", "label": "Services", "look": "normal"}], "menu": null},
+    {"id": "btn.control.monitor", "parent_id": "dock.control", "kind": "button", "label": "Stack monitor", "description": "Shows the stack monitor strip: processor, graphics, memory and services.", "order": 5, "icon": "icon.monitor", "hotkey": null, "states": [{"id": "idle", "label": "Stack monitor", "look": "normal"}], "menu": null},
+    {"id": "btn.control.cameras", "parent_id": "dock.control", "kind": "button", "label": "Cameras", "description": "Opens the camera list to show a camera window.", "order": 6, "icon": "icon.camera", "hotkey": null, "states": [{"id": "idle", "label": "Cameras", "look": "normal"}], "menu": null},
+    {"id": "btn.control.screens", "parent_id": "dock.control", "kind": "button", "label": "Screens", "description": "Opens the screens list to move a window to another monitor.", "order": 7, "icon": "icon.screen", "hotkey": null, "states": [{"id": "idle", "label": "Screens", "look": "normal"}], "menu": null},
+    {"id": "btn.control.lights", "parent_id": "dock.control", "kind": "button", "label": "Lights", "description": "Opens the lights controls.", "order": 8, "icon": "icon.light", "hotkey": null, "states": [{"id": "idle", "label": "Lights", "look": "normal"}], "menu": null},
+    {"id": "btn.control.settings", "parent_id": "dock.control", "kind": "button", "label": "Settings", "description": "Opens Settings.", "order": 9, "icon": "icon.cog", "hotkey": null, "states": [{"id": "idle", "label": "Settings", "look": "normal"}], "menu": null},
+
+    {"id": "btn.bell.hide", "parent_id": "dock.bell", "kind": "button", "label": "Hide everything", "description": "Hides every dock and window until you press it again.", "order": 0, "icon": "icon.hide", "hotkey": "Ctrl+Alt+H", "states": [{"id": "idle", "label": "Hide everything", "look": "normal"}], "menu": null},
+    {"id": "btn.bell.voice", "parent_id": "dock.bell", "kind": "button", "label": "Voice", "description": "Mutes or unmutes the voice that reads messages aloud.", "order": 1, "icon": "icon.voice", "hotkey": null, "state": "on", "states": [{"id": "on", "label": "Mute the voice", "icon": "icon.voice", "look": "on"}, {"id": "off", "label": "Unmute the voice", "icon": "icon.mute", "look": "off"}], "menu": null},
+    {"id": "btn.bell.attention", "parent_id": "dock.bell", "kind": "button", "label": "Attention", "description": "Opens the items waiting for you, oldest first.", "order": 2, "icon": "icon.bell", "hotkey": null, "state": "waiting", "count": 3, "states": [{"id": "clear", "label": "Nothing waiting", "look": "normal"}, {"id": "waiting", "label": "{count} items waiting", "look": "waiting"}], "menu": null},
+
+    {"id": "btn.prog.terminal", "parent_id": "dock.programs", "kind": "button", "label": "Terminal", "description": "Starts Terminal in D:\\Projects, or brings it to the front if it is open.", "order": 0, "icon": "icon.terminal", "hotkey": null, "state": "open", "states": [{"id": "idle", "label": "Terminal", "look": "idle"}, {"id": "open", "label": "Terminal, open", "look": "open"}], "menu": "menu.program"},
+    {"id": "btn.prog.browser", "parent_id": "dock.programs", "kind": "button", "label": "Browser", "description": "Starts the web browser with your usual tabs.", "order": 1, "icon": "icon.browser", "hotkey": null, "state": "idle", "states": [{"id": "idle", "label": "Browser", "look": "idle"}, {"id": "open", "label": "Browser, open", "look": "open"}], "menu": "menu.program"},
+    {"id": "btn.prog.files", "parent_id": "dock.programs", "kind": "button", "label": "Files", "description": "Opens File Explorer at D:\\Projects.", "order": 2, "icon": "icon.files", "hotkey": null, "state": "open", "states": [{"id": "idle", "label": "Files", "look": "idle"}, {"id": "open", "label": "Files, open", "look": "open"}], "menu": "menu.program"},
+    {"id": "btn.prog.notes", "parent_id": "dock.programs", "kind": "button", "label": "Notes", "description": "Opens today's note.", "order": 3, "icon": "icon.notes", "hotkey": null, "state": "idle", "states": [{"id": "idle", "label": "Notes", "look": "idle"}, {"id": "open", "label": "Notes, open", "look": "open"}], "menu": "menu.program"},
+    {"id": "btn.prog.music", "parent_id": "dock.programs", "kind": "button", "label": "Music", "description": "Starts the music player in the background.", "order": 4, "icon": "icon.music", "hotkey": null, "state": "idle", "states": [{"id": "idle", "label": "Music", "look": "idle"}, {"id": "open", "label": "Music, open", "look": "open"}], "menu": "menu.program"},
+    {"id": "btn.prog.recorder", "parent_id": "dock.programs", "kind": "button", "label": "Recorder", "description": "Starts the screen recorder. Its icon asset is missing, so it shows its first letter.", "order": 5, "icon": "icon.recorder", "hotkey": null, "state": "idle", "states": [{"id": "idle", "label": "Recorder", "look": "idle"}, {"id": "open", "label": "Recorder, open", "look": "open"}], "menu": "menu.program"},
+
+    {"id": "btn.script.backup", "parent_id": "dock.scripts", "kind": "button", "label": "Nightly backup", "description": "Runs backup.ps1 to copy D:\\Projects to the NAS.", "order": 0, "icon": "icon.backup", "hotkey": null, "state": "running", "states": [{"id": "idle", "label": "Nightly backup", "look": "idle"}, {"id": "running", "label": "Nightly backup, running", "look": "running"}, {"id": "done", "label": "Nightly backup, done", "look": "done"}, {"id": "failed", "label": "Nightly backup, failed", "look": "failed"}], "menu": null},
+    {"id": "btn.script.sync", "parent_id": "dock.scripts", "kind": "button", "label": "Sync notes", "description": "Runs sync_notes.py to push notes to the phone.", "order": 1, "icon": "icon.sync", "hotkey": null, "state": "failed", "states": [{"id": "idle", "label": "Sync notes", "look": "idle"}, {"id": "running", "label": "Sync notes, running", "look": "running"}, {"id": "done", "label": "Sync notes, done", "look": "done"}, {"id": "failed", "label": "Sync notes, failed", "look": "failed"}], "menu": null},
+    {"id": "btn.script.build", "parent_id": "dock.scripts", "kind": "button", "label": "Build site", "description": "Runs build.cmd for the website.", "order": 2, "icon": "icon.script", "hotkey": null, "state": "done", "states": [{"id": "idle", "label": "Build site", "look": "idle"}, {"id": "running", "label": "Build site, running", "look": "running"}, {"id": "done", "label": "Build site, done", "look": "done"}, {"id": "failed", "label": "Build site, failed", "look": "failed"}], "menu": null},
+    {"id": "btn.script.clean", "parent_id": "dock.scripts", "kind": "button", "label": "Clean temp", "description": "Runs clean_temp.ps1 to empty the scratch folders.", "order": 3, "icon": "icon.trash", "hotkey": null, "state": "idle", "states": [{"id": "idle", "label": "Clean temp", "look": "idle"}, {"id": "running", "label": "Clean temp, running", "look": "running"}, {"id": "done", "label": "Clean temp, done", "look": "done"}, {"id": "failed", "label": "Clean temp, failed", "look": "failed"}], "menu": null},
+
+    {"id": "menu.button", "parent_id": null, "kind": "menu", "label": "Button", "description": "Every button's menu.", "order": 0, "icon": null, "states": [], "menu": null,
+     "sections": [
+       {"label": "Button", "entries": [
+         {"kind": "picker", "label": "Move to dock", "icon": "icon.dock", "tip": "Moves the button with its action, menu and permissions.", "setting": "parent_id", "value": "{dock}"},
+         {"kind": "choice", "label": "Show as", "icon": "icon.layout", "options": ["Icon", "Label", "Both"], "value": "Icon", "setting": "buttons_show"}]},
+       {"label": null, "entries": [
+         {"kind": "action", "label": "Remove from dock", "icon": "icon.trash", "tone": "alert", "confirm": "Remove {label} from {dock}?", "behaviour": "remove_node"}]}
+     ]},
+    {"id": "menu.program", "parent_id": null, "kind": "menu", "label": "Program", "description": "A program button's menu: the button menu plus its own entries.", "order": 1, "icon": null, "states": [], "menu": null,
+     "extends": "menu.button", "omit": [],
+     "sections": [
+       {"label": "Program", "entries": [
+         {"kind": "action", "label": "Bring to front", "icon": "icon.open", "behaviour": "program_front"},
+         {"kind": "action", "label": "Close {label}", "icon": "icon.close", "behaviour": "program_close"},
+         {"kind": "toggle", "label": "Start in the background", "icon": "icon.hide", "value": true, "setting": "start_background"}]}
+     ]},
+    {"id": "menu.dock", "parent_id": null, "kind": "menu", "label": "Dock", "description": "Every dock's menu.", "order": 2, "icon": null, "states": [], "menu": null,
+     "sections": [
+       {"label": "Dock", "entries": [
+         {"kind": "field", "label": "Name", "icon": "icon.notes", "value": "{label}", "max_length": 32, "setting": "label"},
+         {"kind": "slider", "label": "Opacity", "icon": "icon.theme", "min": 30, "max": 100, "step": 5, "unit": "%", "value": 90, "setting": "opacity"},
+         {"kind": "toggle", "label": "Lock size and place", "icon": "icon.lock", "value": false, "setting": "locked"}]},
+       {"label": null, "entries": [
+         {"kind": "action", "label": "Reset size", "icon": "icon.sync", "behaviour": "reset_size"}]}
+     ]}
+  ],
+
+  "assets": [
+    {"id": "icon.dock", "svg": "<rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 15h18M8 18h.01M12 18h.01M16 18h.01'/>"},
+    {"id": "icon.move", "svg": "<path d='M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'/>"},
+    {"id": "icon.layout", "svg": "<rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18M9 21V9'/>"},
+    {"id": "icon.theme", "svg": "<path d='M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-3.5 3H16a2 2 0 0 0-1.6 3.2A2 2 0 0 1 12 22z'/><circle cx='7.5' cy='10.5' r='1'/><circle cx='12' cy='7' r='1'/><circle cx='16.5' cy='10.5' r='1'/>"},
+    {"id": "icon.service", "svg": "<rect x='3' y='3' width='18' height='7' rx='2'/><rect x='3' y='14' width='18' height='7' rx='2'/><path d='M7 6.5h.01M7 17.5h.01'/>"},
+    {"id": "icon.monitor", "svg": "<path d='M3 12h4l3-8 4 16 3-8h4'/>"},
+    {"id": "icon.camera", "svg": "<rect x='2' y='6' width='14' height='12' rx='2'/><path d='M16 10l6-3v10l-6-3z'/>"},
+    {"id": "icon.screen", "svg": "<rect x='2' y='3' width='20' height='14' rx='2'/><path d='M8 21h8M12 17v4'/>"},
+    {"id": "icon.light", "svg": "<path d='M9 18h6M10 22h4'/><path d='M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z'/>"},
+    {"id": "icon.cog", "svg": "<circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/>"},
+    {"id": "icon.hide", "svg": "<path d='M3 3l18 18'/><path d='M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.6'/><path d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/>"},
+    {"id": "icon.voice", "svg": "<rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8'/>"},
+    {"id": "icon.mute", "svg": "<path d='M2 2l20 20'/><path d='M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 5.1 2.1'/><path d='M19 10v1a7 7 0 0 1-.9 3.4M5 10v1a7 7 0 0 0 11.6 5.3M12 18v4M8 22h8'/>"},
+    {"id": "icon.bell", "svg": "<path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/><path d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/>"},
+    {"id": "icon.terminal", "svg": "<rect x='2' y='4' width='20' height='16' rx='2'/><path d='M6 9l3 3-3 3M12 15h5'/>"},
+    {"id": "icon.browser", "svg": "<circle cx='12' cy='12' r='10'/><path d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/>"},
+    {"id": "icon.files", "svg": "<path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/>"},
+    {"id": "icon.notes", "svg": "<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6M8 13h8M8 17h5'/>"},
+    {"id": "icon.music", "svg": "<path d='M9 18V5l12-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='18' cy='16' r='3'/>"},
+    {"id": "icon.backup", "svg": "<path d='M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 9.5a4.5 4.5 0 0 1-1 8.5'/><path d='M12 12v9M9 15l3-3 3 3'/>"},
+    {"id": "icon.sync", "svg": "<path d='M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M3 21v-5h5'/>"},
+    {"id": "icon.script", "svg": "<path d='M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16'/>"},
+    {"id": "icon.trash", "svg": "<path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/>"},
+    {"id": "icon.lock", "svg": "<rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/>"},
+    {"id": "icon.unlock", "svg": "<rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 7.8-1.3'/>"},
+    {"id": "icon.more", "svg": "<circle cx='5' cy='12' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/>"},
+    {"id": "icon.close", "svg": "<path d='M6 6l12 12M18 6L6 18'/>"},
+    {"id": "icon.open", "svg": "<path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/>"},
+    {"id": "icon.chev", "svg": "<path d='M9 6l6 6-6 6'/>"},
+    {"id": "icon.grip", "svg": "<path d='M20 12l-8 8M20 17l-3 3'/>"},
+    {"id": "icon.record", "svg": "<path d='M4 4h16v16H4z'/><path d='M8 9h8M8 13h8M8 17h4'/>"}
+  ],
+
+  "themes": [
+    {"theme_id": "midnight", "label": "Midnight glass", "scheme": "dark",
+     "tokens": {"ink": "#e8ecf4", "muted": "#9aa6bd", "accent": "#7ca2ff", "alert": "#ff7b7b", "ok": "#6fd38a",
+                "paper": "#141a26", "code": "#1c2333", "line": "#2f3a52", "soft": "#222b3d"},
+     "font": "Segoe UI Variable", "radius": 12, "edge": 1, "shadow": "0 10px 30px rgb(0 0 0 / .38)",
+     "desk": {"wall": ["#30496f", "#1b2842", "#0d1424"], "ink": "#eef2f9", "muted": "#b9c5da", "window": "#2c3a59"}},
+    {"theme_id": "daylight", "label": "Daylight", "scheme": "light",
+     "tokens": {"ink": "#1d2433", "muted": "#5b6475", "accent": "#2f5bd3", "alert": "#c62828", "ok": "#2e7d32",
+                "paper": "#ffffff", "code": "#f3f5f8", "line": "#d9dde5", "soft": "#eef3ff"},
+     "font": "Segoe UI", "radius": 0, "edge": 2, "shadow": "0 8px 24px rgb(20 33 58 / .18)",
+     "desk": {"wall": ["#e4edf8", "#c4d5ec", "#a8bfdf"], "ink": "#14213a", "muted": "#3a4a66", "window": "#ffffff"}}
+  ],
+
+  "scene": {
+    "title": "How docks and their buttons look",
+    "lede": "Every dock, button and menu on this page is drawn from the records inside it: one dock kind, one button kind, one menu kind and a theme's tokens. Switch the theme and all of it is redrawn from the new tokens alone.",
+    "placed": [
+      {"dock": "dock.bell", "caption": "Notifications dock", "note": "3 items waiting on the bell"},
+      {"dock": "dock.control", "caption": "Control dock", "note": "Tooltip showing on Theme"},
+      {"dock": "dock.programs", "caption": "Program dock", "note": "Terminal and Files are open. Recorder has no icon, so it shows its first letter. Right-click menu open on Terminal."}
+    ],
+    "tooltip": {"button": "btn.control.theme"},
+    "menu": {"button": "btn.prog.terminal"},
+    "states": {"caption": "Every button state", "note": "Each key is a button record drawn in one state. On and off, idle and open each take the label and icon of their own state.",
+      "items": [
+        {"button": "btn.control.layout", "state": "idle", "force": null, "caption": "Normal"},
+        {"button": "btn.control.layout", "state": "idle", "force": "hover", "caption": "Hover"},
+        {"button": "btn.control.layout", "state": "idle", "force": "pressed", "caption": "Pressed"},
+        {"button": "btn.bell.voice", "state": "on", "force": null, "caption": "On"},
+        {"button": "btn.bell.voice", "state": "off", "force": null, "caption": "Off"},
+        {"button": "btn.prog.browser", "state": "idle", "force": null, "caption": "Program idle"},
+        {"button": "btn.prog.browser", "state": "open", "force": null, "caption": "Program open"},
+        {"button": "btn.script.backup", "state": "running", "force": null, "caption": "Running"},
+        {"button": "btn.script.sync", "state": "failed", "force": null, "caption": "Failed"},
+        {"button": "btn.prog.recorder", "state": "idle", "force": null, "caption": "No icon"}
+      ]},
+    "edit": {"dock": "dock.scripts", "caption": "Edit mode", "note": "Out of edit mode a dock is its buttons only. In edit mode it gains a title bar with its title, padlock, menu and close, and a resize corner.",
+      "out": "Out of edit mode", "in": "In edit mode"},
+    "record": {"caption": "The record behind a button", "note": "Click or right-click any key to see its record."}
+  }
+}
+</script>
+
+<script>
+(() => {
+  const R = JSON.parse(document.getElementById('records').textContent);
+  const sheet = document.getElementById('sheet');
+  const kinds = Object.fromEntries(R.kinds.map(k => [k.id, k]));
+  const nodes = Object.fromEntries(R.nodes.map(n => [n.id, n]));
+  const assets = Object.fromEntries(R.assets.map(a => [a.id, a.svg]));
+  const S = R.scene;
+  const ui = { theme: R.themes[0].theme_id, hover: null, menuFor: null, record: S.menu.button };
+  const params = new URLSearchParams(location.search);
+  if (R.themes.some(t => t.theme_id === params.get('theme'))) ui.theme = params.get('theme');
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const icon = id => { if (!assets[id]) return null; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = assets[id]; return s; };
+  const icSpan = id => { const sp = el('span', 'ic'); const s = icon(id); if (s) sp.append(s); return sp; };
+  const tok = name => name ? `var(--t-${name})` : 'transparent';
+  const mix = pair => pair ? `color-mix(in srgb, var(--t-${pair[0]}) ${pair[1]}%, transparent)` : 'transparent';
+  const children = id => R.nodes.filter(n => n.parent_id === id).sort((a, b) => a.order - b.order);
+  const fill = (text, node) => text.replace('{count}', node.count ?? '').replace('{label}', node.label)
+    .replace('{dock}', nodes[node.parent_id] ? nodes[node.parent_id].label : '');
+  const stateOf = (node, id) => node.states.find(s => s.id === (id || node.state)) || node.states[0];
+  const settingsOf = node => ({ ...kinds[node.kind].defaults, ...(node.settings || {}) });
+
+  function applyTheme() {
+    const t = R.themes.find(x => x.theme_id === ui.theme), r = document.documentElement.style;
+    for (const [k, v] of Object.entries(t.tokens)) r.setProperty('--t-' + k, v);
+    r.setProperty('--t-font', `"${t.font}", "Segoe UI", system-ui, sans-serif`);
+    r.setProperty('--t-radius', t.radius + 'px'); r.setProperty('--t-edge', t.edge + 'px'); r.setProperty('--t-shadow', t.shadow);
+    t.desk.wall.forEach((c, i) => r.setProperty('--d-wall-' + (i + 1), c));
+    r.setProperty('--d-ink', t.desk.ink); r.setProperty('--d-muted', t.desk.muted); r.setProperty('--d-window', t.desk.window);
+    // The approval bar takes the same tokens.
+    const bar = { '--bg': t.desk.wall[2], '--fg': t.tokens.ink, '--muted': t.tokens.muted, '--line': t.tokens.line,
+                  '--bar': t.tokens.paper, '--ok': t.tokens.ok, '--no': t.tokens.alert };
+    for (const [k, v] of Object.entries(bar)) r.setProperty(k, v);
+    r.colorScheme = t.scheme;
+  }
+
+  // The button kind: one structure for every key.
+  function key(node, stateId, force, place) {
+    const st = stateOf(node, stateId), looks = kinds.button.looks, lk = looks[st.look] || looks.normal;
+    const b = el('button', 'key');
+    b.type = 'button'; b.dataset.node = node.id; b.dataset.state = st.id; b.dataset.place = place;
+    if (force) b.dataset.force = force;
+    b.setAttribute('aria-label', fill(st.label, node));
+    b.style.cssText = `--k-fill:${tok(lk.fill || 'soft')};--k-tint:${mix(lk.tint)};--k-icon:${tok(lk.icon || 'ink')};` +
+      `--k-edge:${tok(lk.edge)};--k-ring:${tok(lk.ring)};--k-pip:${tok(lk.pip)}`;
+    const glyph = icon(st.icon || node.icon);
+    if (glyph) { const sp = el('span', 'ic'); sp.append(glyph); b.append(sp); }
+    else b.append(el('span', 'letter', node.label.trim().charAt(0).toUpperCase()));
+    if (lk.pip) b.append(el('span', 'pip' + (lk.pulse ? ' pulse' : '')));
+    if (lk.badge && node.count) { const max = kinds.button.defaults.badge_max;
+      b.append(el('span', 'badge', node.count > max ? max + '+' : String(node.count))); }
+    if (lk.ring_once) b.classList.add('ring');
+    return b;
+  }
+
+  // The dock kind: one structure for every dock and window.
+  function dock(node, opts = {}) {
+    const s = settingsOf(node), looks = kinds.button.looks, d = el('section', 'dock');
+    d.dataset.node = node.id; d.dataset.orientation = s.orientation;
+    d.setAttribute('aria-label', node.label + ' dock');
+    d.style.cssText = `--d-key:${s.key_size}px;--d-icon:${s.icon_size}px;--d-gap:${s.gap}px;--d-pad:${s.padding}px;` +
+      `--d-op:${Math.round(s.opacity * 100)}%;--d-blur:${s.blur}px;` +
+      `--h-tint:${mix(looks.hover.tint)};--h-edge:${tok(looks.hover.edge)};` +
+      `--p-tint:${mix(looks.pressed.tint)};--p-edge:${tok(looks.pressed.edge)};--p-scale:${looks.pressed.scale}`;
+    const showBar = s.title_bar === 'always' || (s.title_bar === 'edit_only' && opts.edit);
+    if (opts.edit) d.classList.add('edit');
+    if (showBar) {
+      const bar = el('div', 'tbar'); bar.append(el('span', 'ttl', node.label));
+      const grp = el('span', 'grp');
+      [['icon.unlock', 'Lock size and place'], ['icon.more', node.label + ' menu'], ['icon.close', 'Close ' + node.label]].forEach(([ic, lb]) => {
+        const ib = el('button', 'ib'); ib.type = 'button'; ib.setAttribute('aria-label', lb); ib.title = lb; ib.append(icon(ic)); grp.append(ib); });
+      bar.append(grp); d.append(bar);
+    }
+    const row = el('div', 'row');
+    const items = opts.items || children(node.id).filter(n => n.kind === 'button').map(n => ({ node: n }));
+    items.forEach(it => row.append(key(it.node, it.state, it.force, opts.place || 'placed')));
+    d.append(row);
+    if (showBar && !s.locked) { const g = el('span', 'grip'); g.append(icon('icon.grip')); d.append(g); }
+    return d;
+  }
+
+  function caption(title, note) { const c = el('div', 'cap'); c.append(el('b', null, title)); if (note) c.append(el('span', null, note)); return c; }
+
+  // The menu kind: a node's menu is its own sections before the ones it extends, less any it omits.
+  function menuSections(menuId) {
+    const m = nodes[menuId]; if (!m) return [];
+    const base = m.extends ? menuSections(m.extends) : [];
+    return [...m.sections, ...base].map(sec => ({ ...sec, entries: sec.entries.filter(e => !(m.omit || []).includes(e.label)) }));
+  }
+  function menu(node) {
+    const box = document.getElementById('menu'); box.replaceChildren();
+    const st = stateOf(node);
+    const mt = el('div', 'mt'); mt.append(icSpan(node.icon)); mt.append(el('span', null, node.label));
+    if (st && st.look === 'open') mt.append(el('small', null, 'Open'));
+    box.append(mt); box.setAttribute('aria-label', node.label + ' menu');
+    for (const sec of menuSections(node.menu || kinds[node.kind].menu)) {
+      const s = el('div', 'sec');
+      if (sec.label) s.append(el('div', 'sh', sec.label));
+      for (const e of sec.entries) {
+        const mi = el('button', 'mi'); mi.type = 'button'; mi.setAttribute('role', 'menuitem');
+        if (e.tip) mi.title = e.tip;
+        mi.append(icSpan(e.icon)); mi.append(el('span', 'lb', fill(e.label, node)));
+        let trail = el('span');
+        if (e.kind === 'toggle') { mi.setAttribute('role', 'menuitemcheckbox'); mi.setAttribute('aria-checked', String(!!e.value));
+          trail = el('span', 'tg' + (e.value ? ' on' : '')); mi.addEventListener('click', () => { e.value = !e.value; menu(node); }); }
+        else if (e.kind === 'choice') { trail = el('span', 'opts');
+          e.options.forEach(o => trail.append(el('span', o === e.value ? 'on' : '', o))); }
+        else if (e.kind === 'picker') { trail = el('span', 'val'); trail.append(el('span', null, fill(e.value, node))); trail.append(icSpan('icon.chev')); }
+        else if (e.kind === 'slider') { trail = el('span', 'rng'); const r = el('input'); r.type = 'range';
+          Object.assign(r, { min: e.min, max: e.max, step: e.step, value: e.value }); r.setAttribute('aria-label', e.label);
+          const o = el('output', null, e.value + e.unit); r.addEventListener('input', () => { e.value = +r.value; o.textContent = r.value + e.unit; });
+          trail.append(r, o); }
+        else if (e.kind === 'field') { trail = el('input', 'fld'); trail.value = fill(e.value, node); trail.maxLength = e.max_length; trail.setAttribute('aria-label', e.label); }
+        if (e.tone === 'alert') mi.classList.add('alert');
+        if (e.confirm) mi.title = fill(e.confirm, node);
+        mi.append(trail);
+        s.append(mi);
+      }
+      box.append(s);
+    }
+  }
+
+  function tooltip(node) {
+    const tip = document.getElementById('tip'); tip.replaceChildren();
+    const st = stateOf(node), show = kinds.button.defaults.tooltip;
+    const tl = el('div', 'tl'); tl.append(el('span', null, fill(st.label, node)));
+    if (show.includes('hotkey') && node.hotkey) tl.append(el('kbd', null, node.hotkey));
+    tip.append(tl);
+    if (show.includes('description')) tip.append(el('div', 'd', node.description));
+  }
+
+  function record(node) {
+    const box = document.getElementById('rec'); box.replaceChildren();
+    const rh = el('div', 'rh'); rh.append(icSpan('icon.record')); rh.append(el('span', null, node.label));
+    rh.append(el('small', null, node.id)); box.append(rh);
+    const view = { id: node.id, parent_id: node.parent_id, kind: node.kind, label: node.label, description: node.description,
+      order: node.order, icon: node.icon, hotkey: node.hotkey, state: node.state, states: node.states, menu: node.menu };
+    if (node.count != null) view.count = node.count;
+    // One line per state, so the record reads at a glance.
+    const json = JSON.stringify(view, (k, v) => k === 'states' ? v.map(s => '\u0001' + JSON.stringify(s).replace(/,"/g, ', "').replace(/":/g, '": ')) : v, 2)
+      .replace(/"\\u0001(.*)"/g, (m, s) => s.replace(/\\"/g, '"'));
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const pre = el('pre');
+    pre.innerHTML = esc(json).replace(/("[^"]+")(:)/g, '<span class="k">$1</span>$2')
+      .replace(/: ("[^"]*")/g, ': <span class="s">$1</span>').replace(/: (-?\d+|null|true|false)/g, ': <span class="n">$1</span>');
+    box.append(pre);
+  }
+
+  function place(box, target, mode) {
+    const s = sheet.getBoundingClientRect(), a = target.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    const dockRect = target.closest('.dock').getBoundingClientRect();
+    let left = mode === 'tip' ? a.left - s.left + a.width / 2 - w / 2 : a.left - s.left - 4;
+    left = Math.max(16, Math.min(left, s.width - w - 16));
+    const up = a.bottom + h + 12 > s.bottom - 60;
+    const top = up ? dockRect.top - s.top - h - 8 : (mode === 'tip' ? a.bottom - s.top + 10 : dockRect.bottom - s.top + 8);
+    box.style.left = left + 'px'; box.style.top = top + 'px';
+  }
+
+  function overlays() {
+    const tipNode = nodes[ui.hover || S.tooltip.button];
+    const tipKey = (ui.hover && sheet.querySelector('.key.live')) || sheet.querySelector(`.key[data-node="${tipNode.id}"][data-place=placed]`);
+    const menuNode = nodes[ui.menuFor ? ui.menuFor.node : S.menu.button];
+    const menuKey = ui.menuFor ? ui.menuFor.el : sheet.querySelector(`.key[data-node="${menuNode.id}"][data-place=placed]`);
+    menu(menuNode); place(document.getElementById('menu'), menuKey, 'menu');
+    const tip = document.getElementById('tip');
+    tip.style.visibility = tipKey === menuKey || ui.menuFor ? 'hidden' : 'visible';
+    tooltip(tipNode); place(tip, tipKey, 'tip');
+  }
+
+  function render() {
+    applyTheme();
+    document.getElementById('title').textContent = S.title;
+    document.getElementById('lede').textContent = S.lede;
+    const sw = document.getElementById('themeSwitch'); sw.replaceChildren();
+    for (const t of R.themes) {
+      const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(t.theme_id === ui.theme));
+      const dot = el('span', 'sw'); dot.style.background = `linear-gradient(135deg, ${t.tokens.paper} 50%, ${t.tokens.accent} 50%)`;
+      b.append(dot, el('span', null, t.label));
+      b.addEventListener('click', () => { ui.theme = t.theme_id; render(); });
+      sw.append(b);
+    }
+    const count = k => R.nodes.filter(n => n.kind === k).length;
+    document.getElementById('count').textContent =
+      `Drawn from ${count('dock')} docks, ${count('button')} buttons, ${count('menu')} menus, ${R.assets.length} icons and ${R.themes.length} themes.`;
+
+    // Docks placed on the desk by their own placement setting.
+    for (const a of ['top_right', 'bottom_centre']) document.getElementById('anchor-' + a).replaceChildren();
+    for (const p of S.placed) {
+      const n = nodes[p.dock], anchor = document.getElementById('anchor-' + settingsOf(n).placement.anchor);
+      const f = el('figure', 'fig'); f.append(caption(p.caption, p.note)); f.append(dock(n)); anchor.append(f);
+    }
+
+    document.getElementById('statesCap').replaceChildren(...caption(S.states.caption, S.states.note).childNodes);
+    const strip = document.getElementById('strip'); strip.replaceChildren();
+    for (const it of S.states.items) {
+      const n = nodes[it.button], sp = el('div', 'spec');
+      sp.append(dock(nodes[n.parent_id], { items: [{ node: n, state: it.state, force: it.force }], place: 'spec' }));
+      sp.append(caption(it.caption, fill(stateOf(n, it.state).label, n)));
+      strip.append(sp);
+    }
+
+    document.getElementById('editCap').replaceChildren(...caption(S.edit.caption, S.edit.note).childNodes);
+    const pair = document.getElementById('pair'); pair.replaceChildren();
+    for (const [label, edit] of [[S.edit.out, false], [S.edit.in, true]]) {
+      const f = el('figure', 'fig'); f.append(el('span', null, label)); f.append(dock(nodes[S.edit.dock], { edit, place: edit ? 'edit' : 'plain' })); pair.append(f);
+    }
+
+    document.getElementById('recCap').replaceChildren(...caption(S.record.caption, S.record.note).childNodes);
+    record(nodes[ui.record]);
+    overlays();
+  }
+
+  // Live behaviour: hover or focus shows a key's tooltip, right-click opens its menu, click changes its state.
+  const live = k => { sheet.querySelectorAll('.key.live').forEach(x => x.classList.remove('live')); k.classList.add('live'); ui.hover = k.dataset.node; overlays(); };
+  sheet.addEventListener('pointerover', e => { const k = e.target.closest('.key'); if (k) live(k); });
+  sheet.addEventListener('focusin', e => { const k = e.target.closest('.key'); if (k) live(k); });
+  sheet.addEventListener('pointerout', e => { const k = e.target.closest('.key'); if (!k || k.contains(e.relatedTarget)) return;
+    k.classList.remove('live'); ui.hover = null; overlays(); });
+  sheet.addEventListener('contextmenu', e => { const k = e.target.closest('.key'); if (!k) return; e.preventDefault();
+    ui.menuFor = { node: k.dataset.node, el: k }; ui.record = k.dataset.node; record(nodes[ui.record]); overlays(); });
+  sheet.addEventListener('click', e => {
+    const k = e.target.closest('.key');
+    if (k) {
+      const n = nodes[k.dataset.node], ids = n.states.map(s => s.id);
+      const pairs = [['idle', 'open'], ['on', 'off'], ['off', 'on']];
+      const cycle = k.dataset.place !== 'spec' && pairs.find(p => ids.length === 2 && p.every(x => ids.includes(x)));
+      ui.record = n.id;
+      if (cycle) { const cur = n.state || ids[0]; n.state = cycle[(cycle.indexOf(cur) + 1) % 2]; ui.menuFor = null; ui.hover = null; render(); }
+      else record(n);
+      return;
+    }
+    if (!e.target.closest('.menu') && ui.menuFor) { ui.menuFor = null; overlays(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.menuFor) { ui.menuFor = null; overlays(); } });
+  window.addEventListener('resize', overlays);
+
+  render();
+})();
+</script>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+</body>
+</html>
