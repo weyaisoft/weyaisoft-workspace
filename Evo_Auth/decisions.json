@@ -184,6 +184,15 @@
         "scripts/workspace_sync.py",
         "AGENTS.md"
       ]
+    },
+    {
+      "date": "2026-11-14",
+      "text": "Evo Auth is to be developed into a real competitor to the established sign-in products and to earn money, alongside the owner's use of it in his own apps. The first step was research of 23 competitors and a gap list, .design/competitor-gap-list.md, with the research beside it. Features the spec ruled out for version 1 (passwords, email codes, a second factor, company single sign-on, a hosted service and the rest of that list) are no longer out for that reason; each still goes to the spec's author for its design before it is built.",
+      "why": "The owner, 14 November 2026: 'that shouldn't stop us developing it to be used the way i want it or to make me money' and 'Research thoroughly all the other competitors and create a gap list we can use to make this truly a competitor'. The build order in the gap list is the lead's reading, for the owner to change.",
+      "files": [
+        ".design/competitor-gap-list.md",
+        ".design/research/competitors-2026-11-14/matrix.tsv"
+      ]
     }
   ]
 }
