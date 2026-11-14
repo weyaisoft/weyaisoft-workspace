@@ -132,6 +132,11 @@
       "date": "2026-11-13",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-14",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Added scripts/code_map.py; the SessionStart brief rebuilds the git-ignored .fleet/codemap.md. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
     }
   ]
 }

@@ -19,7 +19,7 @@
     "scripts/fleet_hook.sh": "52999e505bc3da45079e3b03d58a697aa2e827eb55a42a45d7b74dc39274eb26",
     "scripts/fleet_hook.ps1": "14df0f35d30fc17fa14ead2caf87fffbe392e4535af9b827ece5040fb61adda0",
     ".githooks/pre-commit": "6a284848d1adf2e9768de981baaa9d8449b39ebcb86c776c7f6b366b76079b73",
-    "scripts/fleet_hard_lines.py": "8d9f50f5a373b024f40e6b216eedfe30aee3cb0cc00cfeaa6892bd72d4a19caa",
+    "scripts/fleet_hard_lines.py": "def698178659890744bf75d49e2f2d66d41cc02540886dfd1937f4b13bcbbab1",
     "scripts/fleet_prose.py": "799d36b743f97e76528759bf3124b8ed803501d7a44d756015bb62dc9a9a1022",
     ".agents/skills/audit/SKILL.md": "13a1520b9f4e761741eff86e2ed6a934c151928761fe57e5e6cdd93ac261cc11",
     ".agents/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
