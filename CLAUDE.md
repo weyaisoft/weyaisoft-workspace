@@ -5,4 +5,5 @@
 `AGENTS.md` holds the shared repository rules. Keep only Claude-specific instructions here.
 
 - In T3 Code, start sub-agents with its `delegate_task` tool by the roles in `agents.json`. InterChat and roadshow-progress are not used there.
+- Before pushing, opening or merging a pull request, or pulling main, load the `workspace-sync` skill: plain `git push` and `gh pr` do not work here.
 - `scripts/session_brief.py` prints the session brief. Preserve existing hooks, and use `update-config` when changing them.

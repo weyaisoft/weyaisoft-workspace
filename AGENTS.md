@@ -20,15 +20,15 @@ Load the `workflow` skill before briefing, building, reviewing or merging, `test
 - Trivial: the orchestrator's own review. Normal: reviewer A; B checks A's fixes only if they change behaviour.
 - Security, permissions, data loss, and tokens, sessions, cookies and keys: A and B alternate while fixes happen, at most 5 loops. A security finding is never dismissed as an edge case.
 - Critical and security findings and ordinary bugs are fixed in the review. Edge cases are listed as triage, not fixed. Handle a case only if it has happened, or if a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case says how a real user gets there.
-- The orchestrator's final review looks at anything visible on screen, at desktop size, then merges locally into `master`.
+- The orchestrator's final review looks at anything visible on screen, at desktop size, then merges through `scripts/workspace_sync.py` (the `workspace-sync` skill).
 - Tests are scoped to the change, the fewest that prove it. The full suite (`pnpm check:repo`, with the three-browser Playwright suite) runs only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or when the owner asks (DEC-0011). Say what ran and why the rest did not.
 - Done means the owner can see and use it.
 - Sub-agents run by this repository's `agents.json`: auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5, mechanical work to Haiku 5.5. At most 3 at once.
 
 ## What is particular to this repository
 
-- **No remote.** There are no pull requests, no issue tracker and no CI: branches are reviewed and merged locally. Triage findings are written into the task's item in `PRD/implementation.json` when the task is marked built. When a remote exists, tracking moves to its issues, branches and pull requests.
-- **Publishing needs the owner's go-ahead each time:** a git remote, a push, a release tag, a tarball upload, npm. Never run the release script's tag-and-upload step without it.
+- **GitHub is a monorepo folder.** On GitHub this repository is the `Evo_Auth/` folder of the private monorepo `weyaisoft/weyaisoft-workspace` (`main`); this checkout keeps its own layout and branch `master`. Pushes, pull requests, merges and pulls go through `scripts/workspace_sync.py` (the `workspace-sync` skill), never plain `git push`, `gh pr create` or `gh pr merge`. Pull requests merge with a merge commit only. Branches are still reviewed locally first, as the workflow says. There is no issue tracker and no CI: triage findings are written into the task's item in `PRD/implementation.json` when the task is marked built.
+- **Publishing needs the owner's go-ahead each time:** a release tag, a tarball upload, npm. Never run the release script's tag-and-upload step without it.
 - **Design gaps are settled with the spec's author** (DEC-0001), from the spec and its reviews under `.design/`, not by asking the owner. Product direction is the owner's (`decisions.json`).
 - **The planning records** are `PRD/brainstorm.json`, `prd.json`, `architecture.json` and `implementation.json` (`PRD/README.md`). Check them with `scripts/validate_planning.py --base <ref>` and `scripts/validate_records.py`. Requirement tracing is retired: `PRD/traceability.json`, its scripts and `trace:` comments are unused and not maintained. Hand-kept tracking is retired too: `memory.json`, `changelog.json` and `patterns.json` are unused; progress is read from Git, durable choices go in `decisions.json` and known traps in `pitfalls.json`.
 - **UI is desktop only.** A new screen in the approved look gets a mockup under `PRD/mockups/`, is shown to the owner and built.
