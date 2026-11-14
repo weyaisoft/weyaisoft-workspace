@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.expenses.status",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.expenses.status.title",
+    "help_key": "cas.pages.expenses.status.help",
+    "intent": "Say what was opened last.",
+    "description": "A text whose body names the last CSV file opened and how many rows it had, each filled from a session variable."
+  },
+  "home": {
+    "capsule": "cas.pages.expenses",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.pages.expenses.status.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "name",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.expenses.opened"
+      }
+    },
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.expenses.read"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 3,
+    "behaviour.foldable": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

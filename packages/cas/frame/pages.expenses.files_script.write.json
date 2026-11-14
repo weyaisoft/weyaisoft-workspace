@@ -1,0 +1,90 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.expenses.files_script.write",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.expenses.files_script.write.title",
+    "help_key": "cas.pages.expenses.files_script.write.help",
+    "intent": "Write the expenses as CSV.",
+    "description": "csv_write: the expenses as CSV content, a header row then one row each, with a handle to it."
+  },
+  "home": {
+    "capsule": "cas.pages.expenses.files_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "csv_write",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "reference": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "date": {
+              "kind": "date"
+            },
+            "description": {
+              "kind": "text",
+              "max_bytes": 200,
+              "format": "plain"
+            },
+            "amount": {
+              "kind": "decimal",
+              "unit": "none"
+            }
+          },
+          "required": [
+            "reference",
+            "date",
+            "description",
+            "amount"
+          ]
+        },
+        "max_items": 500
+      }
+    }
+  },
+  "bindings": [
+    {
+      "port": "items",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.expenses.items"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

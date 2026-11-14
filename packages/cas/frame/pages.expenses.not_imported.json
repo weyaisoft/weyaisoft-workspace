@@ -1,0 +1,117 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.expenses.not_imported",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.expenses.not_imported.title",
+    "help_key": "cas.pages.expenses.not_imported.help",
+    "intent": "Show the rows that don't fit.",
+    "description": "A table of each row of the last CSV file opened that doesn't fit an expense record, with why."
+  },
+  "home": {
+    "capsule": "cas.pages.expenses",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "label_keys": {
+        "row": "cas.pages.expenses.not_imported.row",
+        "reason": "cas.pages.expenses.not_imported.reason"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "row": {
+              "kind": "int",
+              "min": 1,
+              "max": 1048576,
+              "unit": "count"
+            },
+            "reason": {
+              "kind": "text",
+              "max_bytes": 200,
+              "format": "plain"
+            }
+          },
+          "required": [
+            "row",
+            "reason"
+          ]
+        },
+        "max_items": 1000
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.expenses.refused"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 5,
+    "content.table.columns": [
+      "row",
+      "reason"
+    ],
+    "content.table.page_size": 10,
+    "design.parts": {
+      "title": {
+        "base": {
+          "font_size": 15,
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "row": {
+        "hover": {
+          "background": {
+            "token": "surface"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.expenses.export",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.expenses.export.title",
+    "help_key": "cas.tests.expenses.export.help",
+    "intent": "Check Export asks to save.",
+    "description": "Export to CSV pressed writes the expenses as CSV and takes save_file, stubbed here, which waits for approval."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.expenses.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.expenses.files_script.write",
+        "port": "items",
+        "value": [
+          {
+            "reference": "TX1001",
+            "date": "2026-11-01",
+            "description": "Tesco Superstore",
+            "amount": "-42.18"
+          },
+          {
+            "reference": "TX1003",
+            "date": "2026-11-03",
+            "description": "Smith, J refund",
+            "amount": "25.00"
+          }
+        ]
+      },
+      {
+        "capsule": "cas.pages.expenses.files_script.merged",
+        "port": "items",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.expenses.files_script.merged",
+        "port": "initial",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.expenses.files_script.export",
+        "payload": {
+          "capsule": "cas.pages.expenses.form.export"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.expenses.files_script.save",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.export_end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.expenses.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

@@ -44,7 +44,8 @@ export interface BarRuntime {
   // False when no session is open to take it. One raise per session: a caller that sees a new raise knows the session is
   // new and hasn't been told anything yet.
   // fresh: an independent input (a window resize) came since the last raise, so no run before it caused this one.
-  raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
+  // Goal 28e: files is the content of the files the person picked that the runs may read (file.opened's).
+  raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean, files?: string[]): boolean
   // Goal 28b: a button control pressed runs the scripts whose button triggers name it; false when no session is open.
   press?(id: string): boolean
   // An input's value typed or picked (src/capsule-machines.ts enter): why its capsule doesn't take it, or undefined once
@@ -75,9 +76,11 @@ export interface BarRuntime {
   onEffect?(take: (effect: HandedEffect) => void): () => void
   // Hands effects to everyone onEffect has given them to, as a run of the capsule's machine does: how a command's effect
   // runs once the person approves it (goal 25c).
-  hand?(effects: Effect[], capsule: string): void
+  // request names the effect request the person approved, when the effect is one (goal 28e's file save runs on it).
+  hand?(effects: Effect[], capsule: string, files?: Record<string, string>, request?: number): void
 }
-export type HandedEffect = Effect & { capsule: string }
+// files: the content the run's csv_write made, by hash (goal 28e); request: the approved request it carries out.
+export type HandedEffect = Effect & { capsule: string; files?: Record<string, string>; request?: number }
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
@@ -97,8 +100,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const lasting = useRef<LastingHost | undefined>(undefined)
   const [version, redraw] = useState(0)
   const takers = useRef(new Set<(effect: HandedEffect) => void>())
-  const hand = useCallback((effects: Effect[], capsule: string) => {
-    for (const effect of effects) for (const take of [...takers.current]) take({ ...effect, capsule })
+  const hand = useCallback((effects: Effect[], capsule: string, files?: Record<string, string>, request?: number) => {
+    for (const effect of effects) for (const take of [...takers.current])
+      take({ ...effect, capsule, ...files && { files }, ...request !== undefined && { request } })
   }, [])
   const onEffect = useCallback((take: (effect: HandedEffect) => void) => {
     takers.current.add(take)
@@ -161,9 +165,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // sees a new raise knows the session is new and tells it everything (src/spatial.ts). Machines on their way out may take
   // one more, which their replacement doesn't inherit. Any script that ran may have set what capsules show, or what the
   // capsule's alert says, so the frame draws again; an event no script starts on draws nothing.
-  const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean) => {
+  const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean, files?: string[]) => {
     if (!machines) return false
-    if (machines.raise(event, payload, fresh) > 0) redraw(previous => previous + 1)
+    if (machines.raise(event, payload, fresh, files) > 0) redraw(previous => previous + 1)
     return true
   }, [machines])
   // A press or a set changes what the page shows (a script's outputs, a variable a chip reads), so the frame draws again.

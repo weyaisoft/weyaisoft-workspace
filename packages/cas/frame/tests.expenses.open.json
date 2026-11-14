@@ -1,0 +1,147 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.expenses.open",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.expenses.open.title",
+    "help_key": "cas.tests.expenses.open.help",
+    "intent": "Check a picked statement is previewed.",
+    "description": "A three-row statement picked for the page: two rows fit and are previewed, the row with no description is listed with why, and the name and row count are kept."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.expenses.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "files": [
+      "Date,Reference,Description,Amount,Balance\r\n2026-11-01,TX1001,Tesco Superstore,-42.18,1957.82\r\n2026-11-02,TX1002,,-3.50,1954.32\r\n2026-11-03,TX1003,\"Smith, J refund\",25.00,1979.32\r\n"
+    ],
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.expenses.files_script.merged",
+        "port": "items",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.expenses.files_script.merged",
+        "port": "initial",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.expenses.files_script.write",
+        "port": "items",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.expenses.files_script.opened",
+        "payload": {
+          "capsule": "cas.pages.expenses.files_script",
+          "file": {
+            "name": "statement.csv",
+            "type": "text/csv",
+            "size": 179,
+            "hash": "3fcf3ddc70d1e1f01ae8b6b681b27d03a9b601be603f7a46ff1ea089d69777d7"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.expenses.files_script.mine",
+          "exit": "then"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.keep_preview",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.keep_refused",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.keep_name",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.keep_rows",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.opened_end",
+          "exit": null
+        }
+      ],
+      "writes": {
+        "cas.pages.expenses.preview": [
+          {
+            "reference": "TX1001",
+            "date": "2026-11-01",
+            "description": "Tesco Superstore",
+            "amount": "-42.18"
+          },
+          {
+            "reference": "TX1003",
+            "date": "2026-11-03",
+            "description": "Smith, J refund",
+            "amount": "25.00"
+          }
+        ],
+        "cas.pages.expenses.refused": [
+          {
+            "row": 3,
+            "reason": "description is empty"
+          }
+        ],
+        "cas.pages.expenses.opened": "statement.csv",
+        "cas.pages.expenses.read": 3
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.expenses.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.expenses.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

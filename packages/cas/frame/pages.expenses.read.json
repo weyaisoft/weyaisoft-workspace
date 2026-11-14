@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.expenses.read",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.expenses.read.title",
+    "help_key": "cas.pages.expenses.read.help",
+    "intent": "Count the rows read.",
+    "description": "How many data rows the last CSV file opened has, which the status line shows."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+      },
+      "value": 0,
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

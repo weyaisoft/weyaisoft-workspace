@@ -237,16 +237,51 @@ test('every entry point but the revision notice refuses a call without the store
 })
 
 test('only the revision notice and the module\'s answers are public; the owner read and the job queue are internal', async () => {
-  const functions = Object.entries(store).filter(([, f]) => typeof f === 'function' && ('isQuery' in f || 'isMutation' in f)) as unknown as
+  const functions = Object.entries(store).filter(([, f]) => typeof f === 'function' && ('isQuery' in f || 'isMutation' in f || 'isAction' in f)) as unknown as
     [string, { isPublic?: boolean; isInternal?: boolean; exportArgs(): string }][]
   // Each public one but the notice takes the access key.
   expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
-  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['kick_jobs', 'owner_tables', 'run_jobs'])
+  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'keep_file', 'kick_jobs', 'owner_tables', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
     'apply_command', 'client_world', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
-    'person_state', 'read_store_audit', 'read_world_revision', 'record_live_state', 'rollback_capsules', 'rollback_plan',
-    'setting_values', 'setting_values_as_of', 'setting_values_as_of_time', 'settle_request', 'undo_change_set'])
+    'person_state', 'put_file', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state', 'request_effects',
+    'rollback_capsules', 'rollback_plan', 'setting_values', 'setting_values_as_of', 'setting_values_as_of_time', 'settle_request',
+    'undo_change_set'])
   // The notice the app subscribes to holds the revisions only: nothing of a capsule, setting, person or text.
   const t = await loaded()
   expect(Object.keys(await notice(t)).sort()).toEqual(['image_revision', 'singleton', 'world_revision'])
+})
+
+// Goal 28e: file content is kept once by the SHA-256 of its bytes in Convex file storage, and read back by that hash, only
+// with the store's access key; a run's save_file waits as the profile's request, numbered by the store's counter.
+test('file content is kept once by its hash and read only with the access key; a run\'s save waits as a request', async () => {
+  const t = await loaded()
+  const content = 'date,payee,amount\r\n2026-11-01,"Smith, J",-12.50\r\n'
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('')
+  const size = new TextEncoder().encode(content).length
+  expect(await t.action(api.store.put_file, { key: KEY, content })).toEqual({ hash, size })
+  // The same content again keeps no second copy.
+  expect(await t.action(api.store.put_file, { key: KEY, content })).toEqual({ hash, size })
+  expect(await t.run(ctx => ctx.db.query('file').collect())).toHaveLength(1)
+  expect(await t.action(api.store.read_file, { key: KEY, hash })).toBe(content)
+  expect(await t.action(api.store.read_file, { key: KEY, hash: 'f'.repeat(64) })).toBeNull()
+  for (const key of [undefined, '', 'b'.repeat(64)]) {
+    await expect(t.action(api.store.read_file, { key, hash })).rejects.toThrow(/access key/)
+    await expect(t.action(api.store.put_file, { key, content: 'other' })).rejects.toThrow(/access key/)
+  }
+  await expect(t.action(api.store.put_file, { key: KEY, content: 'x'.repeat(1_048_577) })).rejects.toThrow(/at most 1048576 bytes/)
+  const file = { name: 'expenses.csv', type: 'text/csv', size, hash }
+  const before = await rowsOf(t)
+  await roundTrip(t, 'request_effects', { profile: 'mia', requests: JSON.stringify([{ effect: 'save_file', ports: { file } }]) }, 'mia')
+  const requests = await t.query(api.store.effect_requests, { key: KEY, profile: 'mia', since_ms: 0 }) as { id: number; revision: number; effect: string; state: string; ports: string }[]
+  expect(requests.map(r => [r.revision, r.effect, r.state, JSON.parse(r.ports)])).toEqual([[0, 'save_file', 'awaiting', { file }]])
+  expect(await t.mutation(api.store.request_effects, { key: KEY, profile: 'mia', requests: JSON.stringify([{ effect: 'save_file', ports: { file } }]) }))
+    .toEqual([requests[0].id + 1])
+  // A run can't ask for an effect that isn't a file save, and a refusal keeps nothing.
+  const held = await rowsOf(t)
+  await expect(t.mutation(api.store.request_effects, { key: KEY, profile: 'mia',
+    requests: JSON.stringify([{ effect: 'notify', ports: { to: 'mia', message: 'cas.command.saved' } }]) })).rejects.toThrow(/not an effect a run can ask/)
+  expect(await rowsOf(t)).toEqual(held)
+  expect((before as { requests: unknown[] }).requests).toEqual([])
 })

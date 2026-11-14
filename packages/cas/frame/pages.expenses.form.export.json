@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.expenses.form.export",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.expenses.form.export.title",
+    "help_key": "cas.pages.expenses.form.export.help",
+    "intent": "Export the expenses.",
+    "description": "A button whose press asks to save your expenses as a CSV file; it waits for your approval of a preview."
+  },
+  "home": {
+    "capsule": "cas.pages.expenses.form",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "text_colour": {
+            "token": "text"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

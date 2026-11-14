@@ -56,7 +56,10 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
 
 type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // The store's entry points (app/convex/store.ts) that write: Convex mutations. Every other one is a query.
-const WRITES = new Set(['apply_change_set', 'apply_command', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'settle_request'])
+const WRITES = new Set(['apply_change_set', 'apply_command', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'settle_request',
+  'request_effects'])
+// Goal 28e: the entry points that keep and read file content in Convex file storage are actions.
+const ACTIONS = new Set(['put_file', 'read_file'])
 // The store's refusal of a call, with its reason: a compiler report's JSON for a refused change set, or the store's words.
 export class StoreRefused extends Error {
   constructor(readonly reason: string, message: string) { super(message) }
@@ -96,6 +99,7 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
   let value: unknown
   try {
     value = WRITES.has(name) ? await client.mutation(makeFunctionReference<'mutation'>(`store:${name}`), sent)
+      : ACTIONS.has(name) ? await client.action(makeFunctionReference<'action'>(`store:${name}`), sent)
       : await client.query(makeFunctionReference<'query'>(`store:${name}`), sent)
   } catch (error) {
     if (!(error instanceof ConvexError)) throw error
@@ -744,7 +748,7 @@ export async function saveCommand(address: StoreAddress, base: number, text: str
 // revision is the world revision the command's change set made.
 export const REQUEST_STATES = ['awaiting', 'done', 'failed', 'refused', 'expired'] as const
 export interface EffectRequest {
-  id: number; revision: number; effect: string; ports: Record<string, string>; state: typeof REQUEST_STATES[number]
+  id: number; revision: number; effect: string; ports: Record<string, string | Record<string, unknown>>; state: typeof REQUEST_STATES[number]
   made_ms: number; expires_ms: number; ended_ms: number; reason: string
 }
 // EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
@@ -756,9 +760,10 @@ function effectRequestRow(value: unknown, profile: string): EffectRequest {
       ![value.made_ms, value.expires_ms, value.ended_ms].every(n => unsigned(n)) || !text(value.reason)) throw Error(message)
   let ports: unknown
   try { ports = JSON.parse(value.ports) } catch { throw Error(message) }
-  if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string')) throw Error(message)
+  // A command's ports are text; a run's file save carries a file handle (goal 28e).
+  if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string' || object(port))) throw Error(message)
   const { id, revision, effect, state, made_ms, expires_ms, ended_ms, reason } = value as unknown as EffectRequest
-  return { id, revision, effect, ports: ports as Record<string, string>, state, made_ms, expires_ms, ended_ms, reason }
+  return { id, revision, effect, ports: ports as EffectRequest['ports'], state, made_ms, expires_ms, ended_ms, reason }
 }
 // The profile's effect requests, through the store's effect_requests procedure: every one awaiting, and those that ended
 // at or after sinceMs, oldest first. Anything malformed, or another profile's, is refused.
@@ -775,6 +780,29 @@ export async function settleRequest(address: StoreAddress, id: number, state: 'd
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
   if (!unsigned(id, 1)) throw Error('An effect request id is a whole number from 1.')
   await post(address, 'settle_request', { id, profile: address.profile, state, reason }, fetcher)
+}
+
+// Goal 28e: keeps a file's content once in the store's file storage, by the SHA-256 of its bytes, and gives that hash
+// and its size in bytes; the same content kept again keeps no second copy.
+export async function putFile(address: StoreAddress, content: string, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ hash: string; size: number }> {
+  const reply = await call(address, 'put_file', { content }, fetcher)
+  if (!object(reply) || typeof reply.hash !== 'string' || !unsigned(reply.size)) throw Error('The store\'s put_file reply is not a hash and size.')
+  return { hash: reply.hash, size: reply.size }
+}
+// The content the store keeps under a hash, or undefined when it keeps none.
+export async function readFile(address: StoreAddress, hash: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<string | undefined> {
+  const reply = await call(address, 'read_file', { hash }, fetcher)
+  if (reply !== null && typeof reply !== 'string') throw Error('The store\'s read_file reply is not text.')
+  return reply ?? undefined
+}
+// A script run's effects that wait for the profile's approval (a file save), kept as requests through the store's
+// request_effects: the ids it gave them, in order.
+export async function requestEffects(address: StoreAddress, requests: { effect: string; ports: Record<string, unknown> }[],
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number[]> {
+  const reply = await call(address, 'request_effects', { profile: address.profile, requests: JSON.stringify(requests) }, fetcher)
+  if (!Array.isArray(reply) || !reply.every(id => unsigned(id, 1))) throw Error('The store\'s request_effects reply is not a list of ids.')
+  return reply
 }
 
 // ---------- value types ----------

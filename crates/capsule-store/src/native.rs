@@ -159,6 +159,14 @@ impl Backend for MemoryStore {
         *kept = row;
         Ok(())
     }
+    fn add_requests(&mut self, rows: Vec<EffectRequest>) -> Result<Vec<u64>, String> {
+        Ok(rows.into_iter().map(|mut row| {
+            self.request_seq += 1;
+            row.id = self.request_seq;
+            self.requests.insert(row.id, row);
+            self.request_seq
+        }).collect())
+    }
     fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }

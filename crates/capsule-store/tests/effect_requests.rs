@@ -117,3 +117,35 @@ fn a_request_settles_once_by_its_profile_and_reads_expired_after_its_lifetime() 
     store.clock_ms = SAVED_MS + 2000;
     assert_eq!(states(&store, at + 1), vec![(3, "awaiting".into(), 0, String::new())]);
 }
+
+/// Goal 28e: a script run's save_file waits as a request too, so it outlasts a restart. It makes no change set, so it
+/// has revision 0; only a files effect with a request lifetime can be asked this way, and its file must be a handle that
+/// fits: exactly its fields, a size in range and a 64-digit lowercase hex hash.
+#[test]
+fn a_runs_file_save_waits_for_approval_without_a_change_set() {
+    let mut store = loaded();
+    let revision = store.metadata.revision;
+    let file = json!({"name":"expenses.csv","type":"text/csv","size":42,"hash":"a".repeat(64)});
+    let ids = request_effects(&mut store, "mia", &json!([{"effect":"save_file","ports":{"file":file}}]).to_string()).unwrap();
+    assert_eq!(ids, vec![1]);
+    assert_eq!(store.metadata.revision, revision, "a run's request saves no change set");
+    let row = &effect_requests(&store, "mia", 0)[0];
+    assert_eq!((row.revision, row.effect.as_str(), row.state.as_str(), row.expires_ms), (0, "save_file", "awaiting", SAVED_MS + HOUR));
+    assert_eq!(serde_json::from_str::<Value>(&row.ports).unwrap(), json!({"file":file}));
+    settle_request(&mut store, 1, "mia", "done", "").unwrap();
+    for (requests, why) in [
+        (json!([{"effect":"notify","ports":{"to":"mia","message":"cas.command.saved"}}]), "is not an effect a run can ask approval for"),
+        (json!([{"effect":"open_file","ports":{"capsule":"rooms.main","accept":".csv"}}]), "is not an effect a run can ask approval for"),
+        (json!([{"effect":"save_file","ports":{}}]), "takes exactly its ports"),
+        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":42,"hash":"A".repeat(64)}}}]), "doesn't fit"),
+        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":-1,"hash":"a".repeat(64)}}}]), "doesn't fit"),
+        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","size":1,"hash":"a".repeat(64)}}}]), "doesn't fit"),
+        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":1,"hash":"a".repeat(64),"path":"C:/x"}}}]), "doesn't fit"),
+        (json!([]), "at least one"),
+    ] {
+        let refused = request_effects(&mut store, "mia", &requests.to_string()).unwrap_err();
+        assert!(refused.contains(why), "{requests}: {refused}");
+    }
+    assert_eq!(effect_requests(&store, "mia", 0).len(), 1, "a refused request keeps nothing");
+    assert!(request_effects(&mut store, "", &json!([{"effect":"save_file","ports":{"file":file}}]).to_string()).is_err());
+}
