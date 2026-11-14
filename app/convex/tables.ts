@@ -28,6 +28,7 @@ export const NEEDS: Record<string, Table[]> = {
   rollback_plan: [...WORLD, 'log'],
   record_live_state: ['capsules', 'settings', 'image', 'live', 'counters'],
   settle_request: ['requests'],
+  request_effects: ['counters'],
   load_world_batch: WORLD,
   adopt_shipped_core: WORLD,
   persist_checked_state: WORLD,
@@ -279,6 +280,11 @@ export async function applyWrites(db: Writer, scheduler: Scheduler, writes: Row[
       await deleteKey(db, 'audit_state', 0)
       if (write.state) await insert(db, 'audit_state', write.state as Row)
       if (write.more) await schedule(db, scheduler, 'audit', running)
+    } else if ('add_requests' in write) {
+      // Goal 28e: a run's requests, numbered by the store's counter as a command's are.
+      const rows = write.add_requests as Row[]
+      for (const row of rows) await insertNew(db, 'requests', row)
+      if (rows.length) await setCounters(db, { request_seq: Math.max(...rows.map(r => r.id as number)) })
     } else if ('settle' in write) {
       const row = write.settle as Row
       if (!await find(db, 'requests', row.id)) throw new Error(`Effect request ${row.id} is not kept`)

@@ -7,7 +7,7 @@
 // refusal throws a ConvexError whose data is the store's reason (a compiler report's JSON for a refused change set), and
 // Convex keeps none of the call's writes. The scheduled jobs (checkpoint, image emit, audit) run as run_job.
 import { ConvexError, v } from 'convex/values'
-import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
+import { action, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
 import { applyWrites, ownerTables, readTables, type Kind, type Run } from './tables'
 import { storeCall } from './wasm'
 import { internal } from './_generated/api'
@@ -64,6 +64,10 @@ export const rollback_capsules = mutation({ args: { ...KEY, revision: v.number()
 export const record_live_state = mutation({
   args: { ...KEY, profile: v.string(), capsule: v.string(), record: v.string(), retention: v.string(), fresh: v.boolean() },
   handler: (ctx, args) => write(ctx, 'record_live_state', args, args.profile) })
+// Goal 28e: a script run's save_file, kept as a request awaiting the profile's approval (lib.rs request_effects); gives the
+// ids the store numbered them with.
+export const request_effects = mutation({ args: { ...KEY, profile: v.string(), requests: v.string() },
+  handler: async (ctx, args) => (await runStore(ctx, 'request_effects', unlock(args), { profile: args.profile })).result as number[] })
 export const settle_request = mutation({ args: { ...KEY, id: v.number(), profile: v.string(), state: v.string(), reason: v.string() },
   handler: (ctx, args) => write(ctx, 'settle_request', args, args.profile) })
 // The load and the core adoption take nothing a client could use against the world: a load is refused once the world is
@@ -142,6 +146,38 @@ export const kick_jobs = internalMutation({
     return true
   },
 })
+
+// Goal 28e (BRN-0041): file content, kept once by the SHA-256 of its bytes in Convex file storage, beside the capsule
+// store. put_file keeps the content of a file the person picked, or one a run wrote for save_file, and gives its hash;
+// read_file gives the content kept under a hash. Both take the access key, so nothing kept is readable without it, and
+// no storage URL ever leaves the store. Content is text of at most 1 MiB, the size a file handle allows.
+const MAX_FILE_BYTES = 1_048_576
+const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('')
+const keptFile = (ctx: QueryCtx, hash: string) => ctx.db.query('file').withIndex('by_hash', q => q.eq('hash', hash)).first()
+export const file_by_hash = internalQuery({ args: { hash: v.string() }, handler: (ctx, { hash }) => keptFile(ctx, hash) })
+// Another call may have kept the same content since this one looked: the first row stands and this copy goes.
+export const keep_file = internalMutation({ args: { hash: v.string(), size: v.number(), storage: v.id('_storage') },
+  handler: async (ctx, row) => {
+    if (await keptFile(ctx, row.hash)) await ctx.storage.delete(row.storage)
+    else await ctx.db.insert('file', row)
+  } })
+export const put_file = action({ args: { ...KEY, content: v.string() }, handler: async (ctx, args) => {
+  const { content } = unlock(args) as { content: string }
+  const bytes = new TextEncoder().encode(content)
+  if (bytes.length > MAX_FILE_BYTES) throw new ConvexError(`A file holds at most ${MAX_FILE_BYTES} bytes; this one has ${bytes.length}.`)
+  const hash = hex(await crypto.subtle.digest('SHA-256', bytes))
+  if (!await ctx.runQuery(internal.store.file_by_hash, { hash })) {
+    const storage = await ctx.storage.store(new Blob([bytes], { type: 'text/plain' }))
+    await ctx.runMutation(internal.store.keep_file, { hash, size: bytes.length, storage })
+  }
+  return { hash, size: bytes.length }
+} })
+export const read_file = action({ args: { ...KEY, hash: v.string() }, handler: async (ctx, args): Promise<string | null> => {
+  const { hash } = unlock(args) as { hash: string }
+  const row = await ctx.runQuery(internal.store.file_by_hash, { hash })
+  const blob = row && await ctx.storage.get(row.storage)
+  return blob ? await blob.text() : null
+} })
 
 // The world's own rows as the store keeps them, for scripts/dev_store.py's CAS refresh: internal, so only a caller with
 // the admin key reads them (they hold every person's saved values).

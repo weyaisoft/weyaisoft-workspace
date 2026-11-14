@@ -1,0 +1,48 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.how",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.how.title",
+    "help_key": "cas.pages.spending.how.help",
+    "intent": "Say how to import and export expenses.",
+    "description": "A short note on picking a CSV file, the preview, Import and Export."
+  },
+  "home": {
+    "capsule": "cas.pages.spending",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.pages.spending.how.body"
+    }
+  },
+  "values": {
+    "placement.order": 1
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

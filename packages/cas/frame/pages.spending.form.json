@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.form",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.form.title",
+    "help_key": "cas.pages.spending.form.help",
+    "intent": "Hold the page's buttons.",
+    "description": "A panel of the three buttons that open, import and export."
+  },
+  "home": {
+    "capsule": "cas.pages.spending",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 2,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "appearance.frameless": true
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

@@ -1304,6 +1304,38 @@
         "capsule": "errorcases.s",
         "host": "steps"
       }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.file_unavailable",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.file_unavailable.title",
+        "intent": "Declares the error-handling contract for failure.file_unavailable.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "file_unavailable",
+          "reason_key": "errorcases.reason.file_unavailable"
+        }
+      }
     }
   ],
   "text": {
@@ -1342,6 +1374,8 @@
     "capsule.errorcases.failure.chain_budget.title": "failure chain_budget",
     "errorcases.reason.queue_full": "The run failed with queue full.",
     "capsule.errorcases.failure.queue_full.title": "failure queue_full",
+    "errorcases.reason.file_unavailable": "The run failed with file unavailable.",
+    "capsule.errorcases.failure.file_unavailable.title": "failure file_unavailable",
     "capsule.errorcases.helper.title": "helper",
     "capsule.errorcases.helper.go.title": "helper go",
     "capsule.errorcases.helper.end.title": "helper end",

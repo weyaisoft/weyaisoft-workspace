@@ -25,6 +25,10 @@ pub use resolve::capsule_references;
 pub fn canonical_digest(v: &serde_json::Value) -> String {
     canonical::sha256(canonical::json(v).as_bytes())
 }
+/// The SHA-256, in lowercase hex, of a file's bytes: the hash a file's content is kept and read by (goal 28e).
+pub fn content_hash(bytes: &[u8]) -> String {
+    canonical::sha256(bytes)
+}
 use serde_json::{json, Value};
 use std::{
     collections::BTreeSet,

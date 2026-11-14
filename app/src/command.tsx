@@ -163,8 +163,12 @@ export function requestedEffect(request: EffectRequest): Effect | undefined {
     ports: Object.fromEntries(Object.entries(request.ports).map(([port, value]) => [port, { state: 'known', value }])) }
 }
 // An effect as the command names it: its id, then each port by name and its value, quoted where it isn't one token.
-const named = ({ effect, ports }: CommandEffect) =>
-  [effect, ...Object.entries(ports).map(([port, value]) => `${port} ${/^[A-Za-z0-9._-]+$/.test(value) ? value : JSON.stringify(value)}`)].join(' ')
+// A run's file save (goal 28e) carries a file handle, named by its file name.
+const named = ({ effect, ports }: { effect: string; ports: Record<string, unknown> }) =>
+  [effect, ...Object.entries(ports).map(([port, given]) => {
+    const value = typeof given === 'string' ? given : typeof (given as { name?: unknown })?.name === 'string' ? (given as { name: string }).name : JSON.stringify(given)
+    return `${port} ${/^[A-Za-z0-9._-]+$/.test(value) ? value : JSON.stringify(value)}`
+  })].join(' ')
 
 type Said = { kind: 'running' } | { kind: 'saved'; asked?: boolean } | { kind: 'changed' } | { kind: 'refused'; reason: string; choices: string[] }
 // An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
@@ -187,7 +191,7 @@ export interface CommandLines {
   line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
   parse?: CommandParse; preview?: CommandStep[]; focused(section: Element): string | undefined
   requests?: { list: EffectRequest[]; error?: string }; watch?(): void; reread?(error?: string): void
-  hand?(effects: Effect[], capsule: string): void
+  hand?(effects: Effect[], capsule: string, files?: Record<string, string>, request?: number): void
   rollback?: RollbackState; setRollback?(patch: (state: RollbackState) => Partial<RollbackState>): void
 }
 // A runtime session on the compiled image, kept open while it is the image; a new image's session replaces it once open.
@@ -208,7 +212,7 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
   return session
 }
 export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB',
-  hand?: (effects: Effect[], capsule: string) => void): CommandLines {
+  hand?: (effects: Effect[], capsule: string, files?: Record<string, string>, request?: number) => void): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const [requests, setRequests] = useState<{ list: EffectRequest[]; error?: string }>({ list: [] })
   const [watched, setWatched] = useState(false)
@@ -432,6 +436,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       if (!await settle(request, 'failed', said(view.word, WORDS.cannot_run))) setRefocus({ id: request.id, failed: true })
       return
     }
+    // A file save (goal 28e) goes to the files handler unsettled: it settles the request done, then moves focus to its own
+    // Choose where to save, whose press opens the save picker and writes the content the request names.
+    if (effect.handler === 'files') { lines.hand([effect], capsule, undefined, request.id); return }
     if (await settle(request, 'done')) lines.hand([effect], capsule)
     else setRefocus({ id: request.id, failed: true })
   }
@@ -495,7 +502,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
               <button type="button" className="reset-link" data-focus-stop="" disabled={settling === request.id}
                 onClick={() => void deny(request)}>{said(view.word, WORDS.deny)}</button>
             </>}
-            {request.state !== 'awaiting' && request.state !== 'done' && store && view.world && <>{' '}
+            {request.state !== 'awaiting' && request.state !== 'done' && request.revision > 0 && store && view.world && <>{' '}
               <button type="button" className="reset-link command-request-rollback" data-focus-stop=""
                 aria-expanded={opened} aria-controls={opened ? panel : undefined}
                 onClick={() => toggleRollback(request.id)}>{fill(said(view.word, ROLLBACK_WORDS.before), { revision: String(request.revision) })}</button>

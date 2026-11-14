@@ -1,0 +1,151 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.spending.import",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.spending.import.title",
+    "help_key": "cas.tests.spending.import.help",
+    "intent": "Check Import keeps the preview.",
+    "description": "Two previewed rows over two kept expenses: TX1001 is replaced, TX1003 added at the end, TX0999 kept, and the preview cleared."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.spending.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "items",
+        "value": [
+          {
+            "reference": "TX1001",
+            "date": "2026-11-01",
+            "description": "Tesco Superstore",
+            "amount": "-42.18"
+          },
+          {
+            "reference": "TX1003",
+            "date": "2026-11-03",
+            "description": "Smith, J refund",
+            "amount": "25.00"
+          }
+        ]
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "initial",
+        "value": [
+          {
+            "reference": "TX1001",
+            "date": "2026-11-01",
+            "description": "Tesco",
+            "amount": "-42.18"
+          },
+          {
+            "reference": "TX0999",
+            "date": "2026-10-31",
+            "description": "Rent",
+            "amount": "-1100.00"
+          }
+        ]
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.write",
+        "port": "items",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.spending.files_script.import",
+        "payload": {
+          "capsule": "cas.pages.spending.form.import"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.spending.files_script.keep_items",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.clear_preview",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.import_end",
+          "exit": null
+        }
+      ],
+      "writes": {
+        "cas.pages.spending.items": [
+          {
+            "reference": "TX1001",
+            "date": "2026-11-01",
+            "description": "Tesco Superstore",
+            "amount": "-42.18"
+          },
+          {
+            "reference": "TX0999",
+            "date": "2026-10-31",
+            "description": "Rent",
+            "amount": "-1100.00"
+          },
+          {
+            "reference": "TX1003",
+            "date": "2026-11-03",
+            "description": "Smith, J refund",
+            "amount": "25.00"
+          }
+        ],
+        "cas.pages.spending.preview": []
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.spending.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

@@ -164,6 +164,13 @@ impl Backend for Snapshot {
         self.writes.push(json!({"settle": row}));
         Ok(())
     }
+    fn add_requests(&mut self, rows: Vec<EffectRequest>) -> Result<Vec<u64>, String> {
+        self.need("counters");
+        let ids = self.store.add_requests(rows)?;
+        let rows: Vec<&EffectRequest> = ids.iter().map(|id| &self.store.requests[id]).collect();
+        self.writes.push(json!({"add_requests": rows}));
+        Ok(ids)
+    }
 }
 
 /// A call's outcome: its result and the writes to make, or its refusal (the store's reason, nothing to write).
@@ -192,6 +199,7 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
             .map(|_| Value::Null),
         "record_live_state" => record_live_state(s, &arg::<String>(args, "profile")?, &arg::<String>(args, "capsule")?, &arg::<String>(args, "record")?,
             &arg::<String>(args, "retention")?, arg(args, "fresh")?).map(|_| Value::Null),
+        "request_effects" => request_effects(s, &arg::<String>(args, "profile")?, &arg::<String>(args, "requests")?).map(|ids| json!(ids)),
         "settle_request" => unit(settle_request(s, arg(args, "id")?, &arg::<String>(args, "profile")?, &arg::<String>(args, "state")?, &arg::<String>(args, "reason")?)),
         "load_world_batch" => unit(load_world_batch(s, &arg::<String>(args, "batch")?, arg(args, "finish")?)),
         "adopt_shipped_core" => adopt_shipped_core(s).map(Value::String),

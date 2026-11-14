@@ -1660,3 +1660,89 @@ decisions:
     consequences:
       - "tests/refusal_codes.rs fails when a code a document can cause has no pinned refused example, when a NO_EXAMPLE code gets one, stops being given or is named by no test."
       - "TST-0007 is verified on its examples for the codes documents can cause and on the naming tests for the rest."
+  - id: file_content_is_a_run_input
+    date: "2026-11-14"
+    title: A picked file's content goes to the run as an input, not fetched by hash while it runs
+    status: accepted
+    context: >-
+      BRN-0041 has logic hold a file as a handle (name, type, size, hash) and the content kept once by hash in the store's
+      file storage. A run that fetched content by hash while it ran would read the store, so a re-run (again) or a
+      recording's replay could read something else, or nothing once the content was gone.
+    decision: >-
+      Decided by the builder in goal 28e (owner can overturn). The host gives a run the content of each file the person
+      picked as the run input files, keyed by its SHA-256; csv_read reads one only through a handle whose hash and size
+      match it. The run records it with its other inputs, so again and replay read the same bytes. Only file.opened from
+      the person's pick gives content; no other raise does.
+    consequences:
+      - "crates/capsule-runtime/src/files.rs (content), lib.rs (Inputs::file), crates/capsule-runtime-wasm/src/lib.rs (inputs files); app/src/capsule-machines.ts and bar-runtime.ts (raise's files)."
+      - "A recording in the runtime's memory holds the content it was given; nothing writes recordings or file content to the change set, history or logs."
+  - id: run_requests_revision_zero
+    date: "2026-11-14"
+    title: A run's file save waits as an effect request with revision 0, and only a files-handler effect may
+    status: accepted
+    context: >-
+      Goal 25c's effect requests come from a command and name the world revision its change set made, which Rollback
+      offers to go back before. A script run's save_file makes no change set but must still wait for the person's
+      approval of a preview and outlast a reload and a restart.
+    decision: >-
+      Decided by the builder in goal 28e, narrowed in its security review (owner can overturn). request_effects keeps a
+      run's request at revision 0, and takes only an effect the shipped core gives a request lifetime and the files
+      handler runs (save_file), its ports exactly the effect's and each fitting its type. The app reads a revision-0 row
+      only for such an effect, refuses any other as malformed, and offers Rollback only above revision 0.
+    consequences:
+      - "crates/capsule-store/src/lib.rs (request_effects, run_requestable); app/convex/store.ts (request_effects); app/src/store.ts (effectRequestRow); app/src/command.tsx (no Rollback at revision 0)."
+      - "Approval, settling once by its profile and expiry are the same as a command's request; there is no change set to roll back."
+  - id: save_file_choose_settle_write
+    date: "2026-11-14"
+    title: A file save is written only after the person chose where and the store holds its approval
+    status: accepted
+    context: >-
+      The browser's save picker must open inside the press that approves, and the store must hold the approval before
+      anything leaves the app. Goal 28e's first build wrote the file and then settled the request, so a save denied or
+      expired elsewhere was still written; the command line settled first, so cancelling the picker lost the save.
+    decision: >-
+      Decided in goal 28e's security review (owner can overturn). Approve, in the save panel or the command line, asks
+      where to save first, then settles the request done, then writes the content kept under the request's hash, which
+      is the content its preview showed. A request no longer awaiting writes nothing; a cancelled picker leaves it
+      waiting.
+    consequences:
+      - "app/src/file-effects.tsx (chooseSaveFile, write); app/src/command.tsx (a files request is handed unsettled); app/src/effect-handlers.tsx and App.tsx (the command line's list reads again after a save settles)."
+  - id: csv_columns_dates_and_formula_cells
+    date: "2026-11-14"
+    title: CSV declares its columns and how it writes dates and amounts, and exported text can't run as a formula
+    status: accepted
+    context: >-
+      The compiled image keeps a record's fields in name order, so csv_write's first build wrote amount, date,
+      description, reference whatever order the page showed or the file came in. A UK bank statement writes dates
+      dd/mm/yyyy and may write amounts with £ and thousands commas, which csv_read refused. A payee or reference in a
+      statement is set by whoever paid, and an exported cell starting = + - @ runs as a formula when the file opens in
+      a spreadsheet.
+    decision: >-
+      Decided in goal 28e's review on the orchestrator's brief (owner can overturn). An op's optional csv declares
+      date_format (yyyy-mm-dd or dd/mm/yyyy); for csv_read a currency symbol and thousands commas a decimal may carry; for
+      csv_write the columns in order, which capc checks name each field once (T_CSV_FIELD). csv_write puts a ' before a
+      text cell starting = + - @, a tab or a carriage return, and csv_read takes it off, so the file round-trips. The
+      Expenses page reads dd/mm/yyyy, £ and commas and exports in its table's column order.
+    consequences:
+      - "crates/capsule-runtime/src/files.rs (read, write, cell_value, plain_amount, iso_date); crates/capsule-compiler/src/types.rs (columns); capsuleer-schemas/schemas/capsule.schema.json (csv); catalogue/core.json (core 18's csv params)."
+      - "A text cell that genuinely starts with ' then = + - @ reads back without its '."
+  - id: script_declaring_open_is_a_file_opened_source
+    date: "2026-11-14"
+    title: A file.opened trigger names in from the scripts that open files
+    status: accepted
+    context: >-
+      Event triggers name the capsules they listen to (from, #584), and capc checks each one raises the event. open_file
+      names the capsule its file.opened is for, which is a script, not a drawn capsule.
+    decision: >-
+      Decided by the builder in goal 28e (owner can overturn). capc accepts a script that declares files ["open"] as a
+      source of file.opened.
+    consequences:
+      - "crates/capsule-compiler/src/logic.rs (sends)."
+  - id: expenses_page_ids_spending
+    date: "2026-11-14"
+    title: The Expenses page's capsules are cas.pages.spending.*
+    status: accepted
+    context: CAS orders its pages by id, and an Expenses page under cas.pages.expenses would sort before Home.
+    decision: Decided by the builder in goal 28e (owner can overturn). The page is cas.pages.spending, its tab and navigation entry header.spending and navigation.spending, and its title reads Expenses, so Home stays first.
+    consequences:
+      - "packages/cas/frame/*.spending*.json; app/cas-image.json."

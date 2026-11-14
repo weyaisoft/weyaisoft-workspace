@@ -180,6 +180,10 @@ export namespace test {
    */
   export interface Test {
     /**
+     * Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content.
+     */
+    files?: Array<string>;
+    /**
      * Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.
      */
     bindings: Array<TestBindingsItem>;
@@ -1498,7 +1502,7 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
-  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "records_find" | "records_put" | "records_remove" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "records_find" | "records_put" | "records_remove" | "csv_read" | "csv_write" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
 
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1726,7 +1730,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpCsvRead | OpCsvWrite | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1812,6 +1816,43 @@ export namespace capsule {
   }
 
   export type OpRecordsFindRecordsPutRecordsRemoveName = "records_find" | "records_put" | "records_remove";
+
+  /**
+   * csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
+   */
+  export interface OpCsvRead {
+    name: OpCsvReadName;
+    value_type: value_types.ListType;
+    csv?: OpCsvReadCsv;
+  }
+
+  export type OpCsvReadName = "csv_read";
+
+  export interface OpCsvReadCsv {
+    date_format?: OpCsvReadCsvDateFormat;
+    currency?: string;
+    thousands?: boolean;
+  }
+
+  export type OpCsvReadCsvDateFormat = "yyyy-mm-dd" | "dd/mm/yyyy";
+
+  /**
+   * csv: how the file writes dates (date_format), and the columns in the order written, each field once.
+   */
+  export interface OpCsvWrite {
+    name: OpCsvWriteName;
+    value_type: value_types.ListType;
+    csv?: OpCsvWriteCsv;
+  }
+
+  export type OpCsvWriteName = "csv_write";
+
+  export interface OpCsvWriteCsv {
+    date_format?: OpCsvWriteCsvDateFormat;
+    columns?: Array<value_types.Token>;
+  }
+
+  export type OpCsvWriteCsvDateFormat = "yyyy-mm-dd" | "dd/mm/yyyy";
 
   export interface OpSort {
     name: OpSortName;
@@ -1981,14 +2022,17 @@ export namespace capsule {
   export type OpSelectFallbackReturnName = "select" | "fallback" | "return";
 
   /**
-   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.
+   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.
    */
   export interface OpScript {
     name: OpScriptName;
     max_effects: number;
+    files?: Array<OpScriptFilesItem>;
   }
 
   export type OpScriptName = "script";
+
+  export type OpScriptFilesItem = "open" | "save";
 
   /**
    * Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.
@@ -2358,9 +2402,9 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change" | "timer";
 
   /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
    */
-  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals";
+  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files";
 
   /**
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -2591,7 +2635,7 @@ export namespace core_schema {
     id: value_types.DottedId;
     purpose: string;
     /**
-     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
+     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
      */
     handler: EffectActionHandler;
     ports: Array<EffectParameter>;

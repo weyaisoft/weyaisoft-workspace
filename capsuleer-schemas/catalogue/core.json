@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 17,
+ "version": 18,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -109,6 +109,10 @@
   {
    "id": "queue_full",
    "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
+  },
+  {
+   "id": "file_unavailable",
+   "description": "A run read a file whose content the host didn't give it with the run, or gave content that doesn't match the file's hash or size."
   }
  ],
  "renderers": [
@@ -4239,7 +4243,8 @@
    "name": "script",
    "purpose": "A capsule of steps run in flow order from a trigger. Its ports are its own interface, declared on it.",
    "params": {
-    "max_effects": "The most effects one run may take."
+    "max_effects": "The most effects one run may take.",
+    "files": "Optional: the file effects the script may take, open (open_file, and csv_read of what it opens) and save (save_file); a script that takes one it doesn't list is refused."
    },
    "ports": [],
    "ports_from": {
@@ -4389,11 +4394,29 @@
   },
   {
    "name": "set",
-   "purpose": "Sets its variable to its value input.",
+   "purpose": "Sets its variable to its value input. When the value can't be worked out (a rule it reads failed, such as csv_read refusing a file), its catch exit gives the code and reason.",
    "params": {
     "variable": "The variable it sets."
    },
    "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    },
     {
      "name": "value",
      "direction": "in",
@@ -4749,6 +4772,166 @@
      "direction": "out",
      "type": {
       "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "csv_read",
+   "purpose": "Parses a file the person picked as CSV into records typed by value_type: its header row names the fields, each later row becomes one record, and a row that doesn't fit the record is left out and listed in refused with its row number and why. The only way logic reads a file's content.",
+   "params": {
+    "value_type": "The exact list of records the rows become; every field is text, int, decimal, date, bool or choice, and the header must name each required field.",
+    "csv": "Optional: date_format, yyyy-mm-dd (the default) or dd/mm/yyyy; currency, a symbol a decimal's number may carry (-£12.50 or £-12.50); thousands, true when it may group thousands with commas (1,100.00)."
+   },
+   "ports": [
+    {
+     "name": "file",
+     "direction": "in",
+     "type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "records",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    },
+    {
+     "name": "refused",
+     "direction": "out",
+     "type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "row": {
+         "kind": "int",
+         "min": 1,
+         "max": 1048576,
+         "unit": "count"
+        },
+        "reason": {
+         "kind": "text",
+         "max_bytes": 200,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "row",
+        "reason"
+       ]
+      },
+      "max_items": 1000
+     }
+    },
+    {
+     "name": "rows",
+     "direction": "out",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1048576,
+      "unit": "count"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "csv_write",
+   "purpose": "Writes records as CSV content, a header row naming the columns (csv's columns in order, else the field names in name order) and one row per item, and gives a handle to it named name, for save_file to write to a file the person picks. A text cell a spreadsheet would run as a formula (starting = + - @, a tab or a carriage return) is written after a ', which csv_read takes off.",
+   "params": {
+    "value_type": "The exact list of records written; every field is text, int, decimal, date, bool or choice.",
+    "csv": "Optional: columns, each field of the record once, in the order written; date_format, yyyy-mm-dd (the default) or dd/mm/yyyy, as csv_read reads it."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "file",
+     "direction": "out",
+     "type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
      }
     }
    ],
@@ -6587,6 +6770,59 @@
      "purpose": "The value it sent."
     }
    ]
+  },
+  {
+   "id": "file.opened",
+   "purpose": "The person picked a file an open_file effect asked for, and the app read it and kept its content once by hash. A script that starts on this event reads the file through csv_read; a script that serves one open among several compares capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the open_file effect named."
+    },
+    {
+     "name": "file",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The file picked: its name, type and size, and the hash its content is kept by."
+    }
+   ]
   }
  ],
  "effects": [
@@ -6669,6 +6905,78 @@
    ],
    "moves_money": false,
    "needs_approval": false
+  },
+  {
+   "id": "open_file",
+   "purpose": "Asks the person to pick one file from their computer. Picking it grants this one read: the app reads the file, keeps its content once by its hash and raises file.opened with a handle to it. Nothing is read when they pick nothing.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the file is for; file.opened names it."
+    },
+    {
+     "name": "accept",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "purpose": "The file types offered, as a file input's accept: extensions or media types separated by commas, such as .csv,text/csv."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "save_file",
+   "purpose": "Writes a file's content to a file the person picks. It waits as a request until the person has seen a preview of what will be written and approved it; picking where to save grants this one write.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "file",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The content to write, as csv_write gives it; its name is the name offered."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": true,
+   "request_lifetime_ms": 3600000
   }
  ],
  "actions": [

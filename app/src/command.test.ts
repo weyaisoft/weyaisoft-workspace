@@ -138,8 +138,13 @@ test('an effect request reply that is malformed, or another profile\'s, is refus
     made_ms: 1, expires_ms: 2, ended_ms: 0, reason: '' }
   const read = (rows: unknown) => loadEffectRequests(address, 0, fakeStore({ image: cas, reply: { effect_requests: { body: JSON.stringify(rows) } } }).fetch)
   expect(await read([row])).toHaveLength(1)
+  // Goal 28e: a run's file save has no change set, so revision 0, and a file handle for its port.
+  const file = { name: 'expenses.csv', type: 'text/csv', size: 3, hash: 'a'.repeat(64) }
+  expect((await read([{ ...row, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }) }]))[0]).toMatchObject({ revision: 0, ports: { file } })
   const { reason: _, ...unreasoned } = row
-  for (const bad of [{ ...row, profile: 'someone' }, { ...row, state: 'approved' }, { ...row, ports: '{"to":3}' }, { ...row, ports: 'x' }, unreasoned,
+  // Only a files-handler effect the store keeps as a request (one with a request lifetime) is a run's: any other request
+  // at revision 0 would offer no rollback, so it is refused, as is open_file, which is never a request.
+  for (const bad of [{ ...row, revision: 0 }, { ...row, revision: 0, effect: 'open_file', ports: '{}' },{ ...row, profile: 'someone' }, { ...row, state: 'approved' }, { ...row, ports: '{"to":3}' }, { ...row, ports: 'x' }, unreasoned,
     Object.values(row)])
     await expect(read([bad])).rejects.toThrow('A store effect request is malformed.')
   await expect(read({})).rejects.toThrow('not a list of requests')

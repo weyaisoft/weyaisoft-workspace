@@ -93,9 +93,14 @@ thread_local! {
 
 fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
     let Some(v) = v else { return Ok(Inputs::new()); };
-    fields(v, &["at","clock","events","completions","ports","values","state","stored"])?;
+    fields(v, &["at","clock","events","completions","ports","values","state","stored","files"])?;
     let mut inputs = Inputs::new();
     if let Some(at) = v.get("at") { inputs = inputs.at(integer(at)?); }
+    // Goal 28e: the content of each file the person picked that the run may read, each a string kept by its hash.
+    for file in array(v,"files")? {
+        let content = file.as_str().ok_or_else(|| bad("each file is its content as text"))?;
+        inputs = inputs.file(content);
+    }
     inputs = inputs.clock(array(v,"clock")?.iter().map(integer).collect::<Result<Vec<_>,_>>()?);
     for (key, name, data) in [("events","event","payload"),("completions","step","outputs")] {
         for record in array(v,key)? {
@@ -177,7 +182,8 @@ fn script(run: ScriptRun) -> Json {
     json!({"script":run.script,"trigger":run.trigger,"steps":run.steps,"values":ports,
         "outputs":values(&run.outputs),"effects":effects(&run.effects),"emits":emits(&run.emits),
         "failure":run.failure.as_ref().map(Runtime::to_json),
-        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
+        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>(),
+        "files":run.files})
 }
 
 /// What a kept entry names: a variable (and machine instance), or a capsule's state field.

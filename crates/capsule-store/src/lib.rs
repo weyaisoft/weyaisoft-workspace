@@ -348,6 +348,9 @@ pub trait Backend {
     fn requests(&self, profile: &str) -> Vec<EffectRequest>;
     /// Replaces the effect request with `row`'s id by `row`.
     fn settle(&mut self, row: EffectRequest) -> Result<(), String>;
+    /// Adds effect requests a run asked for (goal 28e), each given the store's next id, in one transaction. Returns the
+    /// ids given, in order.
+    fn add_requests(&mut self, rows: Vec<EffectRequest>) -> Result<Vec<u64>, String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
 pub trait Meter { fn start(&mut self, phase: &'static str); fn end(&mut self); }
@@ -1948,14 +1951,73 @@ fn command_requests(store: &impl Backend, profile: &str, text: &str) -> Result<V
             state:"awaiting".into(), made_ms:now, expires_ms:now.saturating_add(lifetime), ended_ms:0, reason:String::new() })
     }).collect()
 }
+/// The effects a script run may ask the person to approve (goal 28e): the shipped core's effects with a request lifetime
+/// that the files handler runs, such as save_file.
+fn run_requestable(id: &str) -> Option<Value> {
+    requestable(id).filter(|effect| effect["handler"] == "files")
+}
+/// Whether a port's value fits its declared type, for the shapes a run's request carries: text within max_bytes, a whole
+/// number within its range, and a record holding exactly its fields, each required one present and fitting.
+fn run_port_fits(vt: &Value, value: &Value) -> bool {
+    match vt["kind"].as_str() {
+        Some("text") => value.as_str().is_some_and(|text| vt["max_bytes"].as_u64().is_none_or(|max| text.len() as u64 <= max)),
+        Some("int") => value.as_i64().is_some_and(|n| vt["min"].as_i64().is_none_or(|min| n >= min) && vt["max"].as_i64().is_none_or(|max| n <= max)),
+        Some("object") => {
+            let (Some(fields), Some(given)) = (vt["fields"].as_object(), value.as_object()) else { return false };
+            given.keys().all(|k| fields.contains_key(k))
+                && list(&vt["required"]).iter().all(|r| r.as_str().is_some_and(|r| given.contains_key(r)))
+                && given.iter().all(|(k, v)| run_port_fits(&fields[k], v))
+        }
+        _ => false,
+    }
+}
+/// Keeps the effects a script run asked for (goal 28e) as requests awaiting `profile`'s approval, as a command's are
+/// (goal 25c), so they outlast a restart: each {effect, ports}, an effect a run may request, its ports exactly the
+/// effect's and each fitting its type, a file's hash 64 lowercase hex digits. A run makes no change set, so a request it
+/// makes has revision 0 and offers no rollback. Anything else refuses them all, naming the request by its place. Returns
+/// the ids given, in order.
+pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) -> Result<Vec<u64>,String> {
+    if profile.is_empty() { return Err("A run's requests need the profile they are for.".into()); }
+    let requests: Value = serde_json::from_str(requests).map_err(|e| format!("A run's requests are not JSON: {e}"))?;
+    let Some(requests) = requests.as_array().filter(|r| !r.is_empty()) else { return Err("A run's requests are a JSON array of at least one.".into()) };
+    let now = store.now_ms();
+    let rows = requests.iter().enumerate().map(|(at, request)| {
+        let Some(entry) = request.as_object().filter(|o| o.len() == 2 && o.contains_key("effect") && o.contains_key("ports")) else {
+            return Err(format!("Request {at} is not {{effect, ports}}."));
+        };
+        let id = entry["effect"].as_str().unwrap_or_default();
+        let effect = run_requestable(id).ok_or_else(|| format!("Request {at}: {} is not an effect a run can ask approval for.", entry["effect"]))?;
+        let ports = entry["ports"].as_object().ok_or_else(|| format!("Request {at}: its ports are not an object."))?;
+        let declared = list(&effect["ports"]);
+        if ports.len() != declared.len() || declared.iter().any(|p| !ports.contains_key(p["name"].as_str().unwrap_or_default())) {
+            return Err(format!("Request {at}: {id} takes exactly its ports."));
+        }
+        for port in declared {
+            let name = port["name"].as_str().unwrap_or_default();
+            let value = &ports[name];
+            let hex = |h: &str| h.len() == 64 && h.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+            let hash_ok = value.get("hash").is_none_or(|h| h.as_str().is_some_and(hex));
+            if !run_port_fits(&port["value_type"], value) || !hash_ok {
+                return Err(format!("Request {at}: {value} doesn't fit {id}'s {name}."));
+            }
+        }
+        let lifetime = effect["request_lifetime_ms"].as_u64().unwrap_or_default();
+        Ok(EffectRequest { id:0, profile:profile.into(), revision:0, effect:id.into(), ports:entry["ports"].to_string(),
+            state:"awaiting".into(), made_ms:now, expires_ms:now.saturating_add(lifetime), ended_ms:0, reason:String::new() })
+    }).collect::<Result<Vec<_>,String>>()?;
+    store.add_requests(rows)
+}
 /// Settles an awaiting effect request (goal 25c): done once the person approved it and the app ran it, failed with the
 /// reason when it ran and failed, refused when they denied it. Only its profile settles it, only while it awaits, and not
-/// once it has expired.
+/// once it has expired. A file save settled done may still turn failed, with the reason: the app settles it done before
+/// it opens the save picker, so that one denied or expired elsewhere touches no file (goal 28e), and a save then not
+/// chosen or not written says so. Any other effect settled done stays done.
 pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
     let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
-    if row.state != "awaiting" { return Err(format!("Effect request {id} is already {}.", row.state)); }
+    let failed_after = row.effect == "save_file" && row.state == "done" && state == "failed";
+    if row.state != "awaiting" && !failed_after { return Err(format!("Effect request {id} is already {}.", row.state)); }
     let now = store.now_ms();
-    if now > row.expires_ms { return Err(format!("Effect request {id} expired before it was settled.")); }
+    if now > row.expires_ms && !failed_after { return Err(format!("Effect request {id} expired before it was settled.")); }
     match (state, reason.is_empty()) {
         ("done" | "refused", true) | ("failed", false) => {}
         ("failed", true) => return Err("A failed effect request names why it failed.".into()),

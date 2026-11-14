@@ -56,4 +56,7 @@ export default defineSchema({
   job: defineTable({ kind: v.string() }).index('by_kind', ['kind']),
   // Pieces of a `big` text, in order, by the row and field that owns them.
   chunk: defineTable({ owner: v.string(), seq: v.number(), text: v.string() }).index('by_owner', ['owner', 'seq']),
+  // Goal 28e: a file's content, kept once in Convex file storage by the SHA-256 of its bytes (store.ts put_file). Only the
+  // store's functions read it, and only with the access key: no storage URL is ever handed out.
+  file: defineTable({ hash: v.string(), size: v.number(), storage: v.id('_storage') }).index('by_hash', ['hash']),
 })

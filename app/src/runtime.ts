@@ -20,6 +20,8 @@ export interface ScriptRun {
   // (decision host_raised_chains); a failure counts as a change, as does a success the run was told clears a failure the
   // host shows. The host passes it back as it came.
   chain?: RunChain | null
+  // Goal 28e: the content csv_write made in the run, by the SHA-256 of its bytes, for a save_file that names it.
+  files?: Record<string, string>
 }
 export type RunChain = Record<string, unknown>
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
@@ -83,7 +85,9 @@ export interface RuntimeSession {
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
   // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
   // timer must be due (goal 28d).
-  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number): ScriptRun
+  // files is the content of each file the person picked that the run may read (goal 28e): csv_read reads one only through
+  // a handle with its hash, and the run records them with its other inputs.
+  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number, files?: string[]): ScriptRun
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
   evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
   command(text: string, stored?: StoredRow[], focus?: string): CommandReply
@@ -166,8 +170,8 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         inputs: recorded(inputs), ...trace !== undefined && { trace } }),
       event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
         inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      run: (script, trigger, inputs, chain, failedBefore, at) =>
-        request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...chain && { chain },
+      run: (script, trigger, inputs, chain, failedBefore, at, files) =>
+        request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files } }, ...chain && { chain },
           ...failedBefore && { failed_before: true } }),
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
