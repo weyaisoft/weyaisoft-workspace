@@ -2817,12 +2817,25 @@
   white-space: nowrap;
 }
 
+/* a long name shortens with an ellipsis inside its column; the avatar and the Admin tag stay whole */
 :where(.evo-admin-event-row [data-evo-actor]) {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--evo-space-2);
+  min-width: 0;
   font-size: var(--evo-font-size-sm);
   white-space: nowrap;
+}
+
+:where(.evo-admin-event-row [data-evo-actor] > *) {
+  flex: none;
+}
+
+:where(.evo-admin-event-row [data-evo-actor] > [data-evo-name]) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 :where(.evo-admin-event-row [data-evo-actor] > .evo-avatar) {

@@ -47,7 +47,7 @@ function Actor({ id, names }: { readonly id: string; readonly names: ReadonlyMap
       ) : (
         <>
           <Avatar name={name.displayName} picture={null} />
-          {name.displayName}
+          <span data-evo-name="">{name.displayName}</span>
         </>
       )}
       <span data-evo-actor-tag="">{text.actorTag}</span>

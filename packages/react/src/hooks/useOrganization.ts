@@ -10,7 +10,8 @@
 //
 // useOrganizationList: the user's organisations and whether they may create one, from GET {basePath}/organizations;
 // setActive(id or null) goes through POST {basePath}/organizations/active, whose answer replaces the held access token;
-// create({ name, slug, imageUrl? }) through POST {basePath}/organizations. After a create the list loads again.
+// create({ name, slug, imageUrl? }) through POST {basePath}/organizations. After a create, rename, delete or leave
+// anywhere on the page (the provider's organisation changes signal) the list and the active detail load again.
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -25,6 +26,7 @@ import {
   parseOrganizationList,
 } from "../organizations/api.js";
 import { useAuthContext } from "../provider/index.js";
+import { useOrganizationChanges } from "../provider/organizationChanges.js";
 import { useIdentityResource } from "./resource.js";
 
 export type {
@@ -90,6 +92,9 @@ export function useOrganization(): UseOrganizationResult {
     seen.current = { id: activeId, role: claimRole };
     if (enabled && before.id === activeId && before.role !== claimRole) restart();
   }, [enabled, activeId, claimRole, restart]);
+  // Renamed, deleted or left elsewhere on the page: the name, or the organisation itself, may have changed.
+  const changes = useOrganizationChanges();
+  useEffect(() => changes.subscribe(restart), [changes, restart]);
   const detail = enabled && value !== undefined && value.organization.id === activeId ? value : undefined;
   const permissions = detail?.permissions ?? NONE;
   const has = useCallback((permission: string) => permissions.includes(permission), [permissions]);
@@ -111,15 +116,11 @@ export function useOrganizationList(): UseOrganizationListResult {
   const { isLoaded, isSignedIn, getToken, publicConfig, setActiveOrganization } = useAuthContext();
   const enabled = publicConfig.organizations.enabled;
   const { value, failed, reload, restart } = useIdentityResource("/organizations", parseOrganizationList, enabled);
-  const mounted = useRef(true);
+  const changes = useOrganizationChanges();
   const { basePath } = publicConfig;
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  // Created, renamed, deleted or left anywhere on the page: every list loads again.
+  useEffect(() => changes.subscribe(restart), [changes, restart]);
 
   const setActive = useCallback(
     async (organizationId: string | null): Promise<OrganizationResult<null>> => {
@@ -134,10 +135,10 @@ export function useOrganizationList(): UseOrganizationListResult {
     async (input: { readonly name: string; readonly slug: string; readonly imageUrl?: string | null }): Promise<OrganizationResult<CreatedOrganization>> => {
       if (!enabled) return OFF;
       const result = await createOrganization(getToken, basePath, input);
-      if (result.ok && mounted.current) restart();
+      if (result.ok) changes.changed();
       return result;
     },
-    [enabled, getToken, basePath, restart],
+    [enabled, getToken, basePath, changes],
   );
 
   return useMemo(

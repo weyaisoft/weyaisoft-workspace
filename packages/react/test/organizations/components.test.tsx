@@ -128,6 +128,34 @@ describe("OrganizationSwitcher", () => {
     await settle();
     expect(tab.container.querySelector("dialog")).toBeNull();
   });
+
+  // Regression: the switcher loaded its list once, so after a rename or a delete on the profile page beside it, it kept
+  // the old name and offered the deleted organisation until a reload.
+  it("a rename or a delete on the profile page beside it shows in the switcher at once", async () => {
+    const renamed = { ...HARBOUR, name: "Harbour Lights Studio" };
+    api.current.on("GET", "/organizations", listReply(), ok({ organizations: [{ ...renamed, role: "admin" }, { ...KESTREL, role: "member" }], canCreate: true }));
+    const afterDelete = api.current.hold("GET", "/organizations");
+    queueProfile(MANAGE);
+    const tab = await mountWith(context(), () => createElement(Fragment, null, createElement(OrganizationSwitcher), createElement(OrganizationProfile)));
+    const trigger = (): HTMLElement => q(tab.container, "button.evo-org-trigger");
+    expect(trigger().textContent).toContain("Harbour Lights");
+    await click(all(tab.container, '[role="tab"]')[2] as HTMLElement);
+    await type(all(tab.container, "[data-evo-settings] input")[0], renamed.name);
+    api.current.on("POST", "/organizations/update", ok({ organization: renamed }));
+    await click(q(tab.container, "[data-evo-settings] button[type=submit]"));
+    expect(trigger().textContent).toContain(renamed.name);
+    api.current.on("POST", "/organizations/delete", ok({}));
+    await click(q(tab.container, "button.evo-delete-button"));
+    await click(q(tab.container, "dialog .evo-confirm-button"));
+    expect(tab.container.textContent).toContain(formatMessage(en.orgDeleted, { name: renamed.name }));
+    // The delete makes no organisation active, as the provider's new token says, before the list answers.
+    await tab.setContext(context({ organization: null }));
+    await act(async () => afterDelete(ok({ organizations: [{ ...KESTREL, role: "member" }], canCreate: true })));
+    await settle();
+    await click(trigger());
+    expect(all(tab.container, '[role="menuitemradio"]').map((item) => item.querySelector("[data-evo-text]")?.textContent)).toEqual(["PersonalAda Lovelace", "KestrelMember"]);
+    expect(api.current.count("GET", "/organizations")).toBe(3);
+  });
 });
 
 describe("CreateOrganization", () => {

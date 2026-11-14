@@ -125,7 +125,7 @@ export const entry = (id: string, displayName: string, over: Partial<ListEntry> 
 
 export const ADA_ENTRY = entry(ADA, "Ada Lovelace", { login: "ada", providers: ["lumen", "github"], email: "ada@example.com" });
 export const TURING_ENTRY = entry(TURING, "Alan Turing", { login: "aturing", bannedAt: NOW - 3_600_000 });
-export const KJ_ENTRY = entry(KJ, "Katherine Johnson", { login: "kjohnson", providers: ["harbor"], isAdmin: true, email: null });
+export const KJ_ENTRY = entry(KJ, "Katherine Johnson", { login: "k.johnson@harbor.example", providers: ["harbor"], isAdmin: true, email: null });
 export const ME_ENTRY = entry(ME, "Grace Hopper", { login: "ghopper", isAdmin: true });
 
 export const usersPage = (users: readonly ListEntry[], nextCursor: string | null = null): Reply => ok({ users, nextCursor });

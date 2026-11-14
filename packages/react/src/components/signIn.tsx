@@ -12,6 +12,10 @@
 // user is on, and the provider reads the new session on that page load. A cancelled prompt returns the card to its normal
 // state with nothing more sent; any other failure shows one refusal line on the card.
 //
+// A sign-in that did not finish comes back to this page with error=<code> (a refusal at the provider, a cancel there, a
+// failed callback). The card shows that in the same refusal line, read from the page's own address after mount, until a
+// passkey sign-in is started.
+//
 // The shared sign-in server's link (ARC-0055): a hub's sign-in page is reached from its chooser with
 // ?redirect=<the way back to authorize>, and for a re-confirmation with intent=reverify as well. The page's own address is
 // read after mount. redirect counts only as a single relative path the redirect rule accepts; anything else is ignored
@@ -41,10 +45,11 @@ export interface SignInProps {
 
 type PasskeyState = "idle" | "waiting" | "refused";
 
-/** What the page's own address asks of the card: a way back, and whether it is a re-confirmation. */
+/** What the page's own address asks of the card: a way back, whether it is a re-confirmation, and whether a sign-in failed. */
 interface PageLink {
   readonly back: string | null;
   readonly reverify: boolean;
+  readonly failed: boolean;
 }
 
 /** The single value of a query parameter, or null when it is absent or repeated. */
@@ -57,7 +62,7 @@ function readPageLink(): PageLink {
   const params = new URLSearchParams(window.location.search);
   const redirect = single(params, "redirect");
   const back = redirect !== null && isRelativeRedirect(redirect) ? redirect : null;
-  return { back, reverify: back !== null && single(params, "intent") === "reverify" };
+  return { back, reverify: back !== null && single(params, "intent") === "reverify", failed: params.has("error") };
 }
 
 export function SignIn({ redirect }: SignInProps): ReactNode {
@@ -80,7 +85,16 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
   }
   if (!isLoaded || isSignedIn) return null;
   const given = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : undefined;
-  return <SignInCard redirect={redirect ?? link?.back ?? undefined} back={given ?? link?.back ?? null} offerPasskey={publicConfig.passkeys && supported} localization={localization} mounted={mounted} />;
+  return (
+    <SignInCard
+      redirect={redirect ?? link?.back ?? undefined}
+      back={given ?? link?.back ?? null}
+      offerPasskey={publicConfig.passkeys && supported}
+      returnedFailed={link?.failed === true}
+      localization={localization}
+      mounted={mounted}
+    />
+  );
 }
 
 interface SignInCardProps {
@@ -89,21 +103,26 @@ interface SignInCardProps {
   /** Where a passkey sign-in lands, or null for the page the user is on. */
   readonly back: string | null;
   readonly offerPasskey: boolean;
+  /** The page's address says a sign-in did not finish (error=<code>). */
+  readonly returnedFailed: boolean;
   readonly localization: unknown;
   readonly mounted: { readonly current: boolean };
 }
 
-function SignInCard({ redirect, back, offerPasskey, localization, mounted }: SignInCardProps): ReactNode {
+function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization, mounted }: SignInCardProps): ReactNode {
   const { publicConfig } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
   const rootRef = useVariablesRef();
   const titleId = useId();
   const [state, setState] = useState<PasskeyState>("idle");
+  const [triedPasskey, setTriedPasskey] = useState(false);
   const waiting = state === "waiting";
+  const refusal = state === "refused" ? text.passkeySignInFailed : returnedFailed && !triedPasskey ? text.signInFailed : null;
 
   const startPasskey = (): void => {
     if (waiting) return;
+    setTriedPasskey(true);
     setState("waiting");
     void signInWithPasskey(publicConfig.basePath).then((result) => {
       if (!mounted.current) return;
@@ -128,10 +147,10 @@ function SignInCard({ redirect, back, offerPasskey, localization, mounted }: Sig
           {text.signInTitle}
         </h2>
       </div>
-      {state === "refused" ? (
+      {refusal !== null ? (
         <p role="alert" className={part("message")} data-evo-refusal="">
           <Icon name="alertCircle" />
-          <span>{text.passkeySignInFailed}</span>
+          <span>{refusal}</span>
         </p>
       ) : null}
       <ul className={part("providerList")}>

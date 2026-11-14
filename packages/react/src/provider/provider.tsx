@@ -8,6 +8,7 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useState
 
 import { checkInitialState, checkPublicConfig } from "./config.js";
 import { TokenManager } from "./manager.js";
+import { OrganizationChangesContext, createOrganizationChanges } from "./organizationChanges.js";
 import type { Appearance, AuthContextValue, InitialState, Localization, PublicConfig } from "./types.js";
 
 export interface AuthProviderProps {
@@ -26,6 +27,7 @@ AuthContext.displayName = "EvoAuthContext";
 export function AuthProvider({ initialState, publicConfig, appearance, localization, children }: AuthProviderProps): ReactNode {
   // Checked once: later changes to these two props are not read.
   const [manager] = useState(() => new TokenManager(checkPublicConfig(publicConfig), checkInitialState(initialState)));
+  const [organizationChanges] = useState(createOrganizationChanges);
   const snapshot = useSyncExternalStore(manager.subscribe, manager.getSnapshot, manager.getServerSnapshot);
 
   useEffect(() => {
@@ -52,7 +54,11 @@ export function AuthProvider({ initialState, publicConfig, appearance, localizat
     [snapshot, manager, appearance, localization],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <OrganizationChangesContext.Provider value={organizationChanges}>{children}</OrganizationChangesContext.Provider>
+    </AuthContext.Provider>
+  );
 }
 
 /** The provider's context value; throws when called outside an <AuthProvider>. */
