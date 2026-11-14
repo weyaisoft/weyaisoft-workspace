@@ -2650,11 +2650,11 @@
 }
 
 :where(.evo-admin-event-row[data-evo-columns="site"]) {
-  grid-template-columns: 56px minmax(0, 1.5fr) minmax(0, 1.3fr) 128px minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: 72px minmax(0, 1.5fr) minmax(0, 1.3fr) 128px minmax(0, 0.9fr) minmax(0, 1.1fr);
 }
 
 :where(.evo-admin-event-row[data-evo-columns="user"]) {
-  grid-template-columns: 56px minmax(0, 1.6fr) 128px minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: 72px minmax(0, 1.6fr) 128px minmax(0, 1fr) minmax(0, 1.2fr);
 }
 
 :where(.evo-admin-event-row:hover) {
@@ -2691,6 +2691,7 @@
 :where(.evo-admin-event-row > [data-evo-time]) {
   color: var(--evo-color-text-muted);
   font-size: var(--evo-font-size-sm);
+  white-space: nowrap;
 }
 
 :where(.evo-admin-event-row [data-evo-kind]) {
