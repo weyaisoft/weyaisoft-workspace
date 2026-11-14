@@ -73,3 +73,14 @@ test('a text fills each placeholder of its body from its input ports, formatted 
     '3 orders are waiting for payment and 3 are on the roaster. Order in focus: AR-1139.')
   expect(container.querySelectorAll('.text-body p')).toHaveLength(2)
 })
+
+test('a duration fills a placeholder as a timer face, rounded up to the second', () => {
+  const face = (left: number) => {
+    const { container } = render(<renderers.text {...view('cas.pages.tea.countdown', { left })} />)
+    const said = container.querySelector('.text-body')!.textContent
+    cleanup()
+    return said
+  }
+  expect([face(60_000), face(42_001), face(1), face(0), face(3_723_000)]).toEqual(['1:00 left in the steep',
+    '0:43 left in the steep', '0:01 left in the steep', '0:00 left in the steep', '1:02:03 left in the steep'])
+})

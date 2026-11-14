@@ -327,6 +327,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.tea
+
+- Type: tab
+- Title: Tea
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.title
 
 - Type: text
@@ -501,6 +508,13 @@
 - Title: Door
 - Intent: Open the Door page.
 - Description: The navigation entry for the Door page.
+
+### cas.navigation.tea
+
+- Type: tab
+- Title: Tea
+- Intent: Open the Tea page.
+- Description: The navigation entry for the Tea page.
 
 ### cas.navigation.wholesale
 
@@ -1523,6 +1537,279 @@
 - Title: Undo one
 - Intent: Take one guest off.
 - Description: A button whose press runs the tally script, which takes one off the count but not below zero.
+
+### cas.pages.tea
+
+- Type: page
+- Title: Tea
+- Intent: Time a pot of tea.
+- Description: A tea timer built from capsules: a button starts a one-minute steep, a countdown runs down on its own, the page says when to pour, and a breathing count steps while you wait.
+
+### cas.pages.tea.breath
+
+- Type: program
+- Title: While you wait
+- Intent: Pace a slow breath.
+- Description: A program drawn compact whose status line counts 1 to 4 and back, a step each second, from a cycle.
+
+### cas.pages.tea.breath.figures
+
+- Type: rule
+- Title: Figures
+- Intent: Gather the count.
+- Description: The count as the line's one field.
+
+### cas.pages.tea.breath.level
+
+- Type: rule
+- Title: Count
+- Intent: Step the count.
+- Description: A cycle from 1 up to 4 and back down, one step each second.
+
+### cas.pages.tea.breath.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the line.
+- Description: The breathing line with the count in it.
+
+### cas.pages.tea.brew_script
+
+- Type: script
+- Title: Tea
+- Intent: Time the steep.
+- Description: Starts on the steep button, unless the tea is steeping, and starts the one-minute timer; the timer's trigger wakes it when the minute is up, with no input, and it says the tea is ready and counts the pot.
+
+### cas.pages.tea.brew_script.busy
+
+- Type: step
+- Title: Already steeping
+- Intent: Leave a running steep alone.
+- Description: Takes then while the tea steeps, so a second press changes nothing.
+
+### cas.pages.tea.brew_script.done
+
+- Type: step
+- Title: Steep done
+- Intent: Wake when the minute is up.
+- Description: The timer trigger for the steep timer.
+
+### cas.pages.tea.brew_script.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Where every path ends.
+
+### cas.pages.tea.brew_script.ends
+
+- Type: rule
+- Title: Ends at
+- Intent: Work out the end.
+- Description: A minute after the steep starts, the timer's due time.
+
+### cas.pages.tea.brew_script.minute
+
+- Type: rule
+- Title: A minute
+- Intent: Hold the steep's length.
+- Description: One minute, the length of a steep.
+
+### cas.pages.tea.brew_script.no
+
+- Type: rule
+- Title: No
+- Intent: Hold false for steeping.
+- Description: False, for the steeping flag.
+
+### cas.pages.tea.brew_script.now
+
+- Type: rule
+- Title: Now
+- Intent: Read the start time.
+- Description: The run's clock, the time the steep starts.
+
+### cas.pages.tea.brew_script.one
+
+- Type: rule
+- Title: One
+- Intent: Hold the number one.
+- Description: One, for the pots made.
+
+### cas.pages.tea.brew_script.plus_one
+
+- Type: rule
+- Title: One more pot
+- Intent: Add one pot.
+- Description: The pots made plus one.
+
+### cas.pages.tea.brew_script.pressed
+
+- Type: step
+- Title: Steep pressed
+- Intent: Start on the steep button.
+- Description: The button trigger for Steep for a minute.
+
+### cas.pages.tea.brew_script.ready_line
+
+- Type: rule
+- Title: Ready line
+- Intent: Hold the ready line.
+- Description: The line once the tea is ready.
+
+### cas.pages.tea.brew_script.set_pots
+
+- Type: step
+- Title: Count the pot
+- Intent: Count the pot.
+- Description: Sets the pots made one up.
+
+### cas.pages.tea.brew_script.set_ready
+
+- Type: step
+- Title: Say it is ready
+- Intent: Say it is ready.
+- Description: Sets what to do to the ready line.
+
+### cas.pages.tea.brew_script.set_ready_at
+
+- Type: step
+- Title: Set ready at
+- Intent: Keep the end time.
+- Description: Sets ready at to the end time.
+
+### cas.pages.tea.brew_script.set_rested
+
+- Type: step
+- Title: Set not steeping
+- Intent: Mark it over.
+- Description: Sets steeping to false.
+
+### cas.pages.tea.brew_script.set_said
+
+- Type: step
+- Title: Say it steeps
+- Intent: Say it steeps.
+- Description: Sets what to do to the steeping line.
+
+### cas.pages.tea.brew_script.set_steeping
+
+- Type: step
+- Title: Set steeping
+- Intent: Mark it steeping.
+- Description: Sets steeping to true.
+
+### cas.pages.tea.brew_script.start
+
+- Type: step
+- Title: Start the timer
+- Intent: Start the timer.
+- Description: Starts the steep's timer.
+
+### cas.pages.tea.brew_script.steep_line
+
+- Type: rule
+- Title: Steeping line
+- Intent: Hold the steeping line.
+- Description: The line while the tea steeps.
+
+### cas.pages.tea.brew_script.timer
+
+- Type: rule
+- Title: Steep timer
+- Intent: Time the minute.
+- Description: A one-minute timer that wakes the script's timer trigger when it comes due.
+
+### cas.pages.tea.brew_script.utc
+
+- Type: rule
+- Title: UTC
+- Intent: Name the zone.
+- Description: UTC: adding elapsed time needs no zone rules.
+
+### cas.pages.tea.brew_script.yes
+
+- Type: rule
+- Title: Yes
+- Intent: Hold true for steeping.
+- Description: True, for the steeping flag.
+
+### cas.pages.tea.countdown
+
+- Type: text
+- Title: Time left
+- Intent: Show the time left.
+- Description: A text whose body fills in the pot's left output, which counts down each second on its own.
+
+### cas.pages.tea.desk
+
+- Type: panel
+- Title: Steep
+- Intent: Hold the timer controls.
+- Description: A panel with the steep button and the pots made.
+
+### cas.pages.tea.pot
+
+- Type: program
+- Title: The pot
+- Intent: Say what the pot needs.
+- Description: A program drawn compact whose status line says what to do with the pot; its left output is the time until the steep ends, from the clock.
+
+### cas.pages.tea.pot.now
+
+- Type: rule
+- Title: Now
+- Intent: Read the time now.
+- Description: The clock, read each second while the pot is drawn.
+
+### cas.pages.tea.pot.pots
+
+- Type: variable
+- Title: Pots made
+- Intent: Count the pots made.
+- Description: How many steeps have run to the end, kept on this device.
+
+### cas.pages.tea.pot.ready_at
+
+- Type: variable
+- Title: Ready at
+- Intent: Keep when the tea is ready.
+- Description: The time the steep ends, set when it starts, kept on this device.
+
+### cas.pages.tea.pot.said
+
+- Type: variable
+- Title: What to do
+- Intent: Keep what the pot says.
+- Description: The pot's line, set when the steep starts and when it ends, kept on this device.
+
+### cas.pages.tea.pot.steeping
+
+- Type: variable
+- Title: Steeping
+- Intent: Keep whether the tea is steeping.
+- Description: True from the start of a steep until its timer fires, kept on this device.
+
+### cas.pages.tea.pot.until
+
+- Type: rule
+- Title: Time left
+- Intent: Work out the time left.
+- Description: The time from now until the steep ends, zero once it has.
+
+### cas.pages.tea.pots_chip
+
+- Type: control
+- Title: Pots made
+- Intent: Show the pots made.
+- Description: A chip that shows the pots made, one more each time the timer fires.
+
+### cas.pages.tea.steep
+
+- Type: control
+- Title: Steep for a minute
+- Intent: Start the steep.
+- Description: A button whose press runs the tea script, which starts the one-minute timer.
 
 ### cas.pages.wholesale
 

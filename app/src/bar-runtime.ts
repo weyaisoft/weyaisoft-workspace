@@ -136,7 +136,10 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
-        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current, effects: hand })
+        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(),
+          { clocks: clocks.current, lasting: lasting.current, effects: hand, woke: () => redraw(previous => previous + 1) })
+        // The new session wakes script timers from now on; the one it replaces stops (goal 28d).
+        installed.current?.rest()
         installed.current = opened; opening.current = { compiled, locale, inputs }; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
