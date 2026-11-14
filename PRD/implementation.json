@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 97,
+  "revision": 98,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -36505,11 +36505,11 @@
     },
     {
       "id": "IMP-0100",
-      "revision": 1,
+      "revision": 2,
       "kind": "spike",
       "title": "Review 15 section 4 step 1: spike: PBKDF2 at 600,000 iterations and the Pwned Passwords request, on Convex and Node",
       "description": "Settles the unproven facts of ARC-0100 and ARC-0101 (review 15 section 2, The check, and section 4 step 1). Asks: (1) how long does PBKDF2-HMAC-SHA256 take at 600,000 iterations, a 16-byte salt and a 32-byte output through WebCrypto deriveBits, followed by the pepper's HMAC-SHA256, inside a Convex HTTP action on the local backend, and on Node, timed over repeated runs; does Convex have it at all; (2) does a fetch to the Pwned Passwords range API (a 5-hex-character prefix, padding requested) work from a Convex action, and what does an unreachable service look like from it. If Convex is too slow or lacks PBKDF2, the lead tells the spec's author before IMP-0103 is built. The Convex backend runs on the Ubuntu server through the fleet-server skill, local only on 127.0.0.1 with no Convex login or cloud deployment, never on the Windows PC. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: nothing. Paths it may change: docs/spikes/email-password.md (new) and throwaway probes under temp/. Done when: both questions have an answer with its evidence and the timings in docs/spikes/email-password.md, and the lead has recorded the result in IMP-0103's item when that task is briefed. Role: standard-coding. Review: none; it changes no product code. Test it feeds: TST-0155.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -36606,11 +36606,21 @@
           "review_note": "Read ARC-0101 r1: the range request this tries from a Convex action."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/password-hashing.md",
+          "check": "the spike's measurements on the local Convex backend and Node 26.3, written in the report",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Done on 2026-11-14 and merged as bae2280: docs/spikes/password-hashing.md. A spike agent measured, on the pinned local Convex backend at 127.0.0.1 and on Node 26.3 on the owner's PC: PBKDF2-HMAC-SHA256 through WebCrypto works in a Convex HTTP action, in an action in the default runtime, in an action in the Node runtime (run on Node 24, which the local backend needs for that runtime) and on Node 26.3, with the same bytes as Node's pbkdf2Sync; one 32-byte derivation at 600,000 iterations took a median of about 46 ms in Convex's default runtime, 71 ms in a Node-runtime action and 58 ms on Node 26.3; Convex documents 30 minutes for a default-runtime action and 10 for a Node-runtime one, and nothing stopped or warned; the default runtime refuses an iteration count somewhere between 2 and 3 million; the Pwned Passwords range request with padding answered 200 from Convex and from Node. So the hashing ruling of review 15 section 2 stands as written. The lead read the report and did not run the measurements again. Not measured: speed on Convex's hosted machines (the project uses the local backend only), the exact iteration cap, and the range service under load or when it is down."
         }
       ]
     },
@@ -37081,8 +37091,8 @@
         {
           "id": "IMP-0100",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0100 r1: the spike that confirms PBKDF2's speed on Convex."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0100 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0101",
@@ -37804,11 +37814,11 @@
     },
     {
       "id": "TST-0155",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Spike result: PBKDF2 at 600,000 iterations and the Pwned Passwords request on Convex and Node",
       "description": "Review 15 section 2, The check, first item: the spike IMP-0100, done by a spike agent and read by the lead; it is not part of the automated suite and is not run on the Windows PC. Its answer decides whether IMP-0103 starts as designed. If Convex is too slow or lacks PBKDF2, the lead tells the spec's author before anything is built.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -37895,15 +37905,25 @@
         {
           "id": "IMP-0100",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0100 r1: the spike this reads the result of."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0100 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/password-hashing.md",
+          "check": "read by the lead",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Done with IMP-0100 (bae2280): the report docs/spikes/password-hashing.md gives the four answers with their tables, and the lead read it. PBKDF2 exists on Convex and Node and 600,000 iterations are fast there, so no changed ruling was needed from the spec's author."
         }
       ],
       "steps": [
