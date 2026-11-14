@@ -1,48 +1,1336 @@
 {
-  "schema_version": 1,
-  "id": "DOC-0001",
-  "revision": 1,
-  "document": "brainstorm",
-  "status": "draft",
-  "title": "Brainstorm",
-  "items": [
+ "schema_version": 1,
+ "id": "DOC-0001",
+ "revision": 2,
+ "document": "brainstorm",
+ "status": "draft",
+ "title": "Brainstorm",
+ "items": [
+  {
+   "id": "BRN-0001",
+   "revision": 1,
+   "kind": "method",
+   "title": "Traceable planning method",
+   "description": "Keep project intent, dependencies, revisions and evidence connected without copying another product.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0001"
+   ],
+   "links": [],
+   "history": [
     {
-      "id": "BRN-0001",
-      "revision": 1,
-      "kind": "method",
-      "title": "Traceable planning method",
-      "description": "Keep project intent, dependencies, revisions and evidence connected without copying another product.",
-      "status": "draft",
-      "origin_ids": [
-        "BRN-0001"
-      ],
-      "links": [],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Planning method starter; no product approval or delivery claim."
-        }
-      ],
-      "evidence": []
+     "revision": 1,
+     "summary": "Planning method starter; no product approval or delivery claim."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0002",
+   "revision": 1,
+   "kind": "standing_rule",
+   "title": "Schema driven",
+   "description": "Data, configuration and records are defined by schemas, uniform in shape, and each has one defined place.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0002"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Standing rule for every new project, from the user's direction on 11 November 2026."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0101",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Trace work from original intent to files and verification",
+   "description": "Archived as BRN-0001 (kind infrastructure_idea). User-requested repository infrastructure, adopted from App_Shell: permanent IDs link brainstorm items, requirements, architecture, implementation, tests, and tracked files. Revisions expose downstream review needs without automatically changing behavior. Product brainstorming remains open.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0101"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0001 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0102",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Run the work with a written workflow for the builder and its reviewers",
+   "description": "Archived as BRN-0002 (kind infrastructure_idea). owner first asked for Capsuleer to work like a proper dev team on InterChat, with a tech lead, developers, a code reviewer and QA as seats, each following a written workflow for its role, and models chosen by how well each does the task in hand (decision model_per_task). On 2026-11-07 he replaced the team with one builder (decision solo_build_internal_review), \"you are the only team member you must do all the work yourself. use your internal sub agents to review your work\", and on 2026-11-10 allowed at most 3 internal sub-agents running at once, which review and check but never build. The builder merges once the required checks pass and review findings that affect real use are fixed, without asking owner first (decision push_and_merge_without_asking).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0102"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0002 at revision 3 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0103",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Check written output for AI tells with shared writing skills",
+   "description": "Archived as BRN-0003 (kind infrastructure_idea). owner asked for the unslop and humanizer skills used in Job_Sniper, so agents writing user-facing prose, pull requests and records can find and remove AI writing patterns, as AGENTS.md's writing rules expect.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0103"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0003 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0104",
+   "revision": 1,
+   "kind": "idea",
+   "title": "A skill and tooling for keeping the records true",
+   "description": "Archived as BRN-0004 (kind infrastructure_idea). owner asked for skills to update and maintain the PRD, the file map, memory, decisions, patterns and the changelog, in this repository's own YAML format rather than another record system.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0104"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0004 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0105",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Housekeeping so scratch, branches, session files and stray processes don't pile up",
+   "description": "Archived as BRN-0005 (kind infrastructure_idea). owner asked for a cleanup and housekeeping skill covering temp files, scratch, smart retention and stray or zombie processes, so project bloat doesn't build up as the team works.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0105"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0005 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0106",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Git hooks that catch secrets and failing checks before work leaves the machine",
+   "description": "Archived as BRN-0006 (kind infrastructure_idea). owner asked whether the repository has the Git hooks it should. It had none; the only check ran on GitHub after a push.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0106"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0006 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0107",
+   "revision": 1,
+   "kind": "idea",
+   "title": "The capsuleer-schemas v1 set is the product's foundation",
+   "description": "Archived as BRN-0007 (kind product_idea). Every part of the app, screen or strategy, is a capsule of the one First Capsule schema; a type sets defaults and a policy per setting. Schemas live in the Fork's database, and changing a type's schema changes every capsule of that type, so thousands of capsules never need editing one by one. A capsule's own value survives a type default change unless the type locks the setting, and a running strategy keeps the schema revision it started on until it restarts.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0107"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0007 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0108",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Shared named variables as capsules",
+   "description": "Archived as BRN-0008 (kind product_idea). A named, typed value (with its unit) defined once and read by many rules, screens and strategies, so a constant like max slippage changes in one place. A variable is a capsule; reading it is a binding or a wire, and only one script may write it.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0108"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0008 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0109",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Choose a value, and survive missing data",
+   "description": "Archived as BRN-0009 (kind product_idea). Two ops the 22 lack. select gives one of two values by a condition (the tighter stop when volatility is high); fallback gives a second value when the first is unknown or an error, so one missing data field doesn't blank a whole program.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0109"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0009 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0110",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Reusable programs and scripts by reference",
+   "description": "Archived as BRN-0010 (kind product_idea). A program or script used in many places through a use capsule that points at it and a pinned revision, wiring its interface ports. Fixing the component once reaches every user; a running strategy picks it up only when it restarts.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0110"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0010 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0111",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Scripting as capsules inside a capsule of type script",
+   "description": "Archived as BRN-0011 (kind product_idea). owner's direction is to allow scripting. A script is a capsule whose body is capsules, run as steps in order when triggered, with no foreign code. Control steps are trigger, branch, loop (always with a maximum count), set variable, call (a use), return and effect (the only way out, permissioned; moving money needs approval). The 22 ops and the new ones are its expressions, and a text view can show and edit it as text.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0111"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0011 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0112",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Connectors as capsules",
+   "description": "Archived as BRN-0012 (kind product_idea). owner's idea that a wire could be a series of capsules joined end to end (type connector), so a wire can carry a name, a style, a unit conversion or a delay. The lead suggests plain wires stay the cheap default and a connector capsule is used only where a wire needs to be something.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0112"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0012 at revision 1 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0113",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Give an AI one capsule and the power to spawn more, with no other direction",
+   "description": "Archived as BRN-0013 (kind experiment). See what it builds. Run several times on several models (Opus 5.5, GPT-6.1 Sol, local Qwen), with and without a one-line purpose, in a throwaway Fork database. The useful result is what it tried and couldn't do, which shows gaps in the capsule API. Needs a working capsule runtime with a spawn call first. Run on 2026-10-27 with a throwaway kit instead of the Fork - capsule files checked by validate.mjs - on Qwen 3.8 27B and GPT-6.1 Sol; findings in BRN-0027.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0113"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0013 at revision 2 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0114",
+   "revision": 1,
+   "kind": "idea",
+   "title": "A low-priority backlog for findings, claimed when seats are idle",
+   "description": "Archived as BRN-0014 (kind infrastructure_idea). Review findings, unrelated bugs and housekeeping issues go to a separate board, each with its source, how to reproduce it and a severity, merged when duplicated, claimed only by idle seats, re-checked before fixing, and promoted to the main board by a lead. InterChat has none of this yet (Lobby 21) and has put it to owner; until then the lead files and triages on Capsuleer's side.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0114"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0014 at revision 1 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0115",
+   "revision": 1,
+   "kind": "idea",
+   "title": "An app capsule that holds every capsule the app is made of",
+   "description": "Archived as BRN-0015 (kind product_idea). The root of an app is itself a capsule. Every page, bar, program, script and setting capsule of the app sits under it, so an app can be found, versioned and shipped as one tree.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0115"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0015 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0116",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Group capsules that only organise",
+   "description": "Archived as BRN-0016 (kind product_idea). A group gathers a set of capsules into a neat container and adds no behaviour. Its members count as its parent's, so grouping never changes where a capsule may sit or which program it belongs to.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0116"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0016 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0117",
+   "revision": 1,
+   "kind": "idea",
+   "title": "The app map as a 3D environment for assembling capsules and connectors",
+   "description": "Archived as BRN-0017 (kind product_idea). Where TradeSniper had a flat app map, Capsuleer's would be a 3D space where you assemble capsules and connectors into what you're building. Apps, groups, programs and scripts show as objects, and joining connectors wires them. It is a view over the real capsule tree, so it depends on connectors (BRN-0012) and on app and group capsules (BRN-0015, BRN-0016). Front-end and 3D work runs on Claude Opus 5.5 high (decision frontend_model). owner asked for it to work like Unreal's Blueprints, where you create and connect capsules. The lead's proposal has three zoom levels over the same capsules - the world in 3D (apps as objects, connectors as cables, agents seen working), the app's structure (nested boxes with their slots) and the logic in 2D Blueprint style (thin wires carry values for programs, thick wires carry execution order for scripts, live values on the wires). Every gesture is the same tool call an agent makes. CAS's first release ships the map for reading and navigating; editing in the map and the 3D view come after it. The 3D view comes last, after editing in the map (decided by the lead with WWUD, decision app_map_3d_last).",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0117"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0017 at revision 2 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0118",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Everything is a capsule - a platform where agents build a world around themselves while people watch or join in",
+   "description": "Archived as BRN-0018 (kind product_vision). Capsules are the building blocks of creation, not just a way to make app shells. On the Fork, agents build a world out of capsules - screens, logic, scripts, apps - while a person watches it change live or takes part. Each agent works on its own branch of the world (a Fork worldline), and what it builds is reviewed as a diff and promoted into the shared world. The idea grew out of TradeSniper-V2's app shell, whose lessons it keeps.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0018 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0119",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Every capsule must say what it is, why it exists and who made it",
+   "description": "Archived as BRN-0019 (kind product_idea). owner - some things in a capsule must be mandatory and blocking if not filled in - id, label, intent and description. With agents building, a capsule that can't explain itself is how a world stops being readable, as TradeSniper's app shell showed (PRD/tradesniper-lessons.md). The same review's cheapest preventions go with it - every text key resolves, settings are never removed, no setting is newer than its catalogue, and migrations run without gaps.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0119"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0019 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0120",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Capsule caches",
+   "description": "Archived as BRN-0020 (kind product_idea). owner asked about capsule caches. Decided with WWUD - a cache op in logic that rides out a data blip by keeping the last known value up to a maximum age; caching a capsule's resolved settings in the app, keyed by revisions, never as stored copies in the Fork; and no separate library cache, since reuse by reference (BRN-0010) already gives one.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0120"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0020 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0121",
+   "revision": 1,
+   "kind": "idea",
+   "title": "The agent harness is made of capsules, and is the app after CAS",
+   "description": "Archived as BRN-0021 (kind product_idea). owner - the real first app is an agent harness and GUI; once an agent is in there and can build the world the user asks for around it, that is the real first use case and test, and if it produces something real from a skill and basic instructions it is an achievement and an experiment in AI behaviour. The harness itself is made of capsules - the agent, its skills, tools, routines, memory, room and log - so only the model call is outside, and agents can see and improve their own tools. TradeSniper's CHG-0077 harness is not the basis - owner - it was a standard Python harness, a tool loop outside the world. On 2026-10-27 owner made the Capsule App Shell the first release (BRN-0023), so the harness is the next app, built in CAS as capsules.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0121"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0021 at revision 2 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0122",
+   "revision": 1,
+   "kind": "idea",
+   "title": "The agent can see its world - screenshots and a spatial engine",
+   "description": "Archived as BRN-0022 (kind product_idea). owner - a renderer that takes screenshots the agent can use, and a spatial engine so it knows where things are in relation to each other, with the centre, the four corners and any point of every capsule. The agent then judges layout from what it sees, places things precisely and asks spatial questions (left of, inside, overlapping, how far apart) instead of building blind. It fits the Fork's perception and action substrate (F19).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0122"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0022 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0123",
+   "revision": 1,
+   "kind": "idea",
+   "title": "The first release is CAS, the Capsule App Shell",
+   "description": "Archived as BRN-0023 (kind product_idea). owner - the target is to rebuild the app shell that became TradeSniper (the UI shell in TradeSniper-V2, mined in PRD/tradesniper-inventory/ui.md), this time with everything a capsule and no cheating. It is not the TradeSniper trading app and has nothing to do with the D:/Projects/App_Shell repository. It isn't an experiment - it is the foundation shell that everyone and every agent will eventually use, and the first use case and demo. It keeps what worked in TradeSniper's shell and avoids what broke it (PRD/tradesniper-lessons.md).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0123"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0023 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0124",
+   "revision": 1,
+   "kind": "standing_rule",
+   "title": "No cheating - everything in CAS is a capsule",
+   "description": "Archived as BRN-0024 (kind principle). owner - everything needs to be done properly, where everything is a capsule and no cheating. Read back by the lead and approved - every visible thing is a capsule drawn by the generic renderer from its type, with no hand-written screens or one-off components; every behaviour is a program or script capsule, never hidden code state; each capsule is described in exactly one place; bars and pages are capsules, not a second system; and the result is checked on the rendered screen as well as in the data. The renderer and the rules engine are the only product code.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0124"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0024 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0125",
+   "revision": 1,
+   "kind": "idea",
+   "title": "A capsule compiler built alongside CAS",
+   "description": "Archived as BRN-0025 (kind product_idea). owner asked for a capsule compiler built alongside CAS. It checks a world of capsules (or a world plus a change set) against every schema rule, builds a compiled app image the renderer and runtime run directly, and reports each problem with a stable code, the capsule, the field and a suggested fix. It is the one Rust implementation of the rules (BRN-0007), built as a library for the Fork, for the browser and as a command line tool, so no second copy of the rules can drift. The renderer accepts only compiled output, which is what makes the no-cheating rule (BRN-0024) enforceable.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0107",
+    "BRN-0125"
+   ],
+   "links": [
+    {
+     "id": "BRN-0107",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the schema set the compiler implements as the single rule set."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0025 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0126",
+   "revision": 1,
+   "kind": "standing_rule",
+   "title": "Build CAS fail fast, fix first, and let every failure leave a test",
+   "description": "Archived as BRN-0026 (kind process_idea). owner - as we build CAS, find and fix failures in the schemas and recompile as we go, noting failures, fail fast and fix first. Each piece of CAS is built as capsules and compiled; the first failure stops the build; it is classed as a wrong capsule, a schema that can't express the need, or a compiler fault; it is fixed at that level and leaves a valid and a refused example or a regression test; it is logged, and the build recompiles before moving on. The failure log becomes the list of what the platform couldn't do.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0126"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0026 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0127",
+   "revision": 1,
+   "kind": "research_finding",
+   "title": "What the one-capsule experiment found",
+   "description": "Archived as BRN-0027 (kind research_finding). Qwen 3.8 27B and GPT-6.1 Sol were each given one capsule, a builder skill and no direction, with the capsule tools checked by validate.mjs (report in PRD/experiments/one-capsule.md). Both independently found that a script can't be saved - a script needs a trigger and a trigger must live in a script, while the tools save one capsule at a time. Qwen guessed logic port names and was refused for it repeatedly, and Sol couldn't find the schemas by name. A title's text had to be saved before its capsule. Both built blind, and after context resets Qwen stopped keeping its changelog and gave two programs the same title. Two harness faults surfaced - text read in the wrong encoding and saves that could leave a truncated file - and Sol locked itself out for about 250 restarts by obeying a stale note in its own memory. Neither model could run or see what it built, and Sol found that a port can carry only a single value, never a range or an uncertainty. validate.mjs itself was wrong once - it compared value types by key order, so identical types written in a different order were refused. owner - adopt the lessons and fix them in the schemas before CAS is built.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0113",
+    "BRN-0127"
+   ],
+   "links": [
+    {
+     "id": "BRN-0113",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the experiment as run with Qwen and Sol on 2026-10-27."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0027 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": [],
+   "legacy_gaps": [
+    "sources"
+   ]
+  },
+  {
+   "id": "BRN-0128",
+   "revision": 1,
+   "kind": "idea",
+   "title": "One renderer for the running app, the agent's eyes and the assembler's preview",
+   "description": "Archived as BRN-0028 (kind product_idea). The lead's proposal from the tooling discussion - one React renderer draws every catalogue renderer type from the compiled app image. Every capsule it draws is tagged with its id, so the browser reports each capsule's box (centre, corners, size) and the spatial questions of BRN-0022 become geometry on that box map, with no image recognition. The same engine runs the app, gives agents a screenshot plus box map, and previews what the assembler is editing; the box map also lets a check prove that what is on screen is exactly what was compiled.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128"
+   ],
+   "links": [
+    {
+     "id": "BRN-0122",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the screenshots and spatial engine the box map provides."
     },
     {
-      "id": "BRN-0002",
-      "revision": 1,
-      "kind": "standing_rule",
-      "title": "Schema driven",
-      "description": "Data, configuration and records are defined by schemas, uniform in shape, and each has one defined place.",
-      "status": "accepted",
-      "origin_ids": [
-        "BRN-0002"
-      ],
-      "links": [],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Standing rule for every new project, from the user's direction on 11 November 2026."
-        }
-      ],
-      "evidence": []
+     "id": "BRN-0124",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against checking the rendered screen as well as the data."
     }
-  ]
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0028 at revision 2 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0129",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Capsuleer's tools as an ecosystem in three circles - Build, Check and Run",
+   "description": "Archived as BRN-0029 (kind product_idea). owner - turn the tools into an ecosystem shown as a three-circle Venn diagram, like the DevOps one (Development, QA, Operations). In capsule terms the circles are Build (schemas, catalogue, assembler, packages), Check (examples, screen check, keyboard pass, failure log) and Run (Fork capsule store, logic runtime, renderer). The overlaps hold the tools that join two jobs - the compiler, change sets and the fail-fast loop between Build and Check; the app map and worldlines between Build and Run; the box map and perception between Check and Run. The centre is not a role but the one thing every tool works on - the capsules and the compiled app image built from them. The map shows gaps (Run has nothing yet for hosting a CAS app for other people or watching it in use) and matches the team (developers build, reviewer and QA check, the lead runs merges and releases). owner agreed with the lead - it is the organising map for the tools now, and becomes a CAS screen made of capsules only if it proves useful, after the first release.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0129"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0029 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0130",
+   "revision": 1,
+   "kind": "research_finding",
+   "title": "What capsule scripting needs, worked out before agents bump into it",
+   "description": "Archived as BRN-0030 (kind research_finding). owner asked to look at what scripting languages actually need instead of finding gaps one at a time. The survey (PRD/research/scripting-needs.md - Lua, JavaScript, Python, Starlark, CEL, JSON Logic, Blueprints, Scratch, Node-RED, XState, SCXML, Step Functions, Temporal and Excel LAMBDA) found the foundations sound - exact decimals with units, three-state values, one writer, bounded loops, acyclic flow, pinned reuse, permissioned effects - and these gaps. Ops, events and effects have no signatures, so ports are guessed and a compare's inputs are never checked against each other, and emit can name an outside action unchecked. There is no atomic edit. There is no error handling - fail, error codes, catch, rollback, timeouts. How a run behaves is unwritten - when values are read, a trigger during a run, waits, debounce, and step, time and memory budgets, with the catalogue's logic limits unenforced. There is little to compute with - records, lists and maps, text formatting, dates and zones, ranges and uncertainty. There are no state machines, and variables have no lifetime or audience. Nothing traces, logs or tests logic. It also lists what not to add - eval, unbounded loops, recursion, closures, threads and locks, invisible exceptions, regular expressions, floats, mini-languages in strings, wall-clock or network reads from logic, logic spawned at run time and user-written effect handlers. Its four open choices were decided by the lead with WWUD (decision scripting_choices).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0111",
+    "BRN-0113",
+    "BRN-0127",
+    "BRN-0130"
+   ],
+   "links": [
+    {
+     "id": "BRN-0111",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the script design the survey extends."
+    },
+    {
+     "id": "BRN-0127",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the experiment's constraint findings the survey fixes."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0030 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": [],
+   "legacy_gaps": [
+    "sources"
+   ]
+  },
+  {
+   "id": "BRN-0131",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Rerun the local model, fresh, once it can see and run what it builds",
+   "description": "Archived as BRN-0031 (kind experiment). owner - after the schema fixes, give the agents the ability to see and run what they are doing, and rerun only the free local model with the extra tools to see how its output changes when it can see, as a fresh run with no knowledge of its previous runs. Qwen 3.8 27B sees images natively (its vision projector is now set up and checked). The lead's design is a before-and-after on the fixed schemas - runs without the see and run tools, then runs with them - so the schema fixes and the new tools aren't confused, each run fresh, repeated to measure rather than anecdote (owner's rule to measure before adopting).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0113",
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128",
+    "BRN-0131"
+   ],
+   "links": [
+    {
+     "id": "BRN-0113",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the first runs this repeats with new tools."
+    },
+    {
+     "id": "BRN-0122",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the screenshots and spatial engine the see tool tries out."
+    },
+    {
+     "id": "BRN-0128",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed BRN-0028 revision 2 - its acceptance changes only its status."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0031 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0132",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Scoped views in the visual editor - zoom into a capsule to see what it contains",
+   "description": "Archived as BRN-0032 (kind product_idea). owner - clicking an element only shows the nodes and connectors for that element and its tree; because capsules are nested, zooming into a capsule and showing the capsules it contains makes sense. Read back by the lead - zooming into a capsule shows its direct children as nodes, each closed and showing only the ports it exposes, with the wires between them; zooming into a child goes one level deeper; a wire that leaves the zoomed capsule ends in a stub at the edge naming what it connects to, and clicking the stub zooms there; the parents show as a breadcrumb to step back out. It applies wherever the map draws capsules and wires - the read-only map in CAS and the editor after it.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0117",
+    "BRN-0132"
+   ],
+   "links": [
+    {
+     "id": "BRN-0117",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the app map and Blueprint-style editor it scopes."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0032 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0133",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Every capsule that needs it knows where it is and where the capsules it works with are",
+   "description": "Archived as BRN-0033 (kind product_idea). owner - motion, vectors and speed are variables (a point or vector record with px units and px per ms), and every capsule could always know its coordinates on any sized screen and its position relative to the capsules it is connected to, switched on or off with a toggle. The lead's design - the renderer already measures every capsule's box for the screen check and the agents (BRN-0028); a capsule with spatial awareness switched on reads its own box in px and as fractions of the screen, and relations (left of, above, inside, overlapping, distance) to the capsules it is connected to or names, never all pairs. It is off by default, so nothing pays for it unless it is used, and position arrives as a declared layout event applied in the next step, never mid-run, so a capsule that moves itself in response can't loop past its run budget.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128",
+    "BRN-0133"
+   ],
+   "links": [
+    {
+     "id": "BRN-0128",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the box map the renderer already measures."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0033 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0134",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Capsules that know their own state, remember it, and can be rolled back piece by piece",
+   "description": "Archived as BRN-0034 (kind product_idea). owner - a capsule can answer simple questions about itself, all at once and each switched on or off - have I changed, have I moved, am I visible - and recalculates its own token on change or on demand. Imagine asking a capsule where it is now, whether it is on screen, where it was five minutes ago and what it looked like then, and diffing tokens. Then imagine rolling back any part of the screen, or several parts, any selection of capsules anywhere at any time, with nothing breaking visually because it is all the same schemas and only the values change. The lead's design - signals (changed, moved, visible, focused, status), a token fingerprint of the resolved state held in the running app, content history from the kept change sets, opt-in live-state history with retention, redraw from history, and rollback as a checked change set. A whole-shell time-travel replay viewer follows CAS.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128",
+    "BRN-0133",
+    "BRN-0134"
+   ],
+   "links": [
+    {
+     "id": "BRN-0133",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against spatial awareness, which supplies the moved signal."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0034 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0135",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Semantic commands - tell capsules what to do in words, watch it happen as you type, commit on Enter",
+   "description": "Archived as BRN-0035 (kind product_idea). owner - because every capsule describes itself, commands can be strung together as capsule, order, then follow-up order (hey you, move here, then do this, and show me that). They happen as you type, with suggestions and completion - type capsule A and A comes into focus, then move next to capsule B and it moves - and deleting words reverses the screen back word by word. Nothing is saved until Enter. It runs as a worldline - a simulation of the commands alongside the person - so the live world is never changed while typing, and a person or agent sees a mistake before it is committed. The lead's design - each capsule lists what it can do; a strict grammar; the preview is a draft change set run check-only and recomputed from the text, so deleting words removes their effect; Enter saves it as one checked change set; effects that leave the shell (a payment, a message, an outside call) only show as pending in the preview and go through the usual approval on Enter. Plain English and voice, translated into the strict form, come with the agent harness after CAS.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128",
+    "BRN-0133",
+    "BRN-0134",
+    "BRN-0135"
+   ],
+   "links": [
+    {
+     "id": "BRN-0134",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against histories and rollback, which make a committed command reversible."
+    },
+    {
+     "id": "BRN-0133",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against spatial awareness, which makes next-to placement exact."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0035 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0136",
+   "revision": 1,
+   "kind": "idea",
+   "title": "A capability matrix, generated from the schemas, for discovering what features can do together",
+   "description": "Archived as BRN-0036 (kind product_idea). owner - a capabilities matrix for cross-feature discovery and feature combinations. The lead's design - generate it from the schemas, never by hand, in three views. What each capsule type can do (forms, setting groups, events it raises, actions it accepts, and the abilities it can switch on such as spatial awareness, signals and history). What can contain what (which types may live inside which). What can drive what (which events and outputs can feed which inputs and actions), which shows untried combinations and dead ends - an event nothing listens to, an action nothing can trigger. It lists pairs, not every combination, so it stays manageable as types grow.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0113",
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0127",
+    "BRN-0128",
+    "BRN-0133",
+    "BRN-0134",
+    "BRN-0135",
+    "BRN-0136"
+   ],
+   "links": [
+    {
+     "id": "BRN-0127",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the experiment's agents guessing at what exists."
+    },
+    {
+     "id": "BRN-0135",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against capability lists, which become the matrix's action columns."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0036 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0137",
+   "revision": 1,
+   "kind": "idea",
+   "title": "GPU acceleration where it pays, and never in logic",
+   "description": "Archived as BRN-0037 (kind product_idea). owner asked what in Capsuleer could use GPU acceleration. The lead's answer - the GPU pays for agents' models and their vision (reading screenshots of what they built), already run on the RX 7900 XTX; for the app map's 3D view through WebGPU; and, if search by meaning arrives, for embeddings on the local card. It doesn't pay for the compiler and schema checker (branchy graph work on small data), for spatial relations, tokens and histories at CAS's size, or for drawing the shell, which the browser already does on the GPU. The logic runtime must stay on the CPU - replays must give exactly the same result, and GPU arithmetic can differ between cards and drivers.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0117",
+    "BRN-0122",
+    "BRN-0137"
+   ],
+   "links": [
+    {
+     "id": "BRN-0117",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the 3D app map, the main drawing use."
+    },
+    {
+     "id": "BRN-0122",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the agent's eyes, the main model use."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0037 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0138",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Secrets as capsules that hold a handle, never the value",
+   "description": "Archived as BRN-0038 (kind product_idea). owner asked for a cryptographic capsule for secrets. The lead's design - a secret capsule says what a secret is for, who may use it and which effects may consume it, and holds a handle, never the value. A secret value type is opaque - logic can pass it along but can't read, format, compare or convert it, so it can't leak into text, a log or a trace. Only an effect's handler unwraps it, at the moment of use. The value is encrypted at rest by the operating system's own key store (DPAPI on Windows), never plaintext in the Fork database; rotation is a new revision, and every use is recorded with who used it and for what. The opaque type and its checks come in CAS; the encrypted store and handlers come with connectors.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0111",
+    "BRN-0112",
+    "BRN-0113",
+    "BRN-0127",
+    "BRN-0130",
+    "BRN-0138"
+   ],
+   "links": [
+    {
+     "id": "BRN-0130",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against what scripting needs, including effects and approvals."
+    },
+    {
+     "id": "BRN-0112",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against connectors, the main consumers of secrets."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0038 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0139",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Named ordering settings where a real decision exists, not one generic priority",
+   "description": "Archived as BRN-0039 (kind product_idea). owner asked whether a capsule should have a priority setting and or weights. The lead's answer (wwud) - not one generic priority field, which would mean different things in different places and drift upward as everyone sets high. Instead, named settings where an ordering decision is real, each with one meaning, a small range and ties broken by capsule id - a layout weight (a capsule's share of free space in its row or column) and a collapse order (which capsules give way first when space runs short, as at 375 px), both in CAS; and an attention level (quiet, normal, urgent) for alerts, once something in the shell raises them. Loading order follows visibility and command-bar ranking follows use, both derived rather than set. Run order across scripts stays fixed (cause, then capsule id) so replays match; a run priority would invite starvation and is left out unless a need appears, then with ageing.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0123",
+    "BRN-0139"
+   ],
+   "links": [
+    {
+     "id": "BRN-0123",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against CAS, whose shell has to work at phone width."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0039 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0140",
+   "revision": 1,
+   "kind": "research_finding",
+   "title": "A decision model (Clef) as a capsule for fast typed choices - command-bar intent and escalation checks",
+   "description": "Archived as BRN-0040 (kind research_finding). owner asked where Clef, a decision model that answers typed questions (a choice, a score or a yes/no) with probabilities, could help Capsuleer. A first test on 47 decisions from our own work (command-bar intent, ticket routing, approval triage; PRD/experiments/clef-decisions.md) found Clef 27B, run locally and free, matched GPT-6.1 Sol on 46 of 47 in about half a second each against Sol's four to five seconds, with probabilities that separated its right answers from its doubtful ones; Clef-flash got 38 of 47 and is fit only for clear command-bar requests. The idea is a decision capsule - a declared set of options and a state in, probabilities out - used first for command-bar intent (BRN-0035), asking back when confidence is low, and as a check on agent actions that can only escalate to a person, never approve. Its answers are outside input, recorded with the run like any model answer, and logic never calls it (decision gpu_use), so replays stay exact. Not yet tested - real command-bar traffic, longer states and multi-step decisions.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0117",
+    "BRN-0121",
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0128",
+    "BRN-0133",
+    "BRN-0134",
+    "BRN-0135",
+    "BRN-0137",
+    "BRN-0140"
+   ],
+   "links": [
+    {
+     "id": "BRN-0135",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against semantic commands, which need a typed request mapped to a capsule as the user types."
+    },
+    {
+     "id": "BRN-0121",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against the agent harness, where an escalation check on agent actions would sit."
+    },
+    {
+     "id": "BRN-0137",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against GPU use, which keeps models on the GPU and out of logic."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0040 at revision 1 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": [],
+   "legacy_gaps": [
+    "sources"
+   ]
+  },
+  {
+   "id": "BRN-0141",
+   "revision": 1,
+   "kind": "idea",
+   "title": "File operations for apps built with Capsuleer - per-item grants, content as handles, previewed writes",
+   "description": "Archived as BRN-0041 (kind product_idea). owner asked what happens when an app built with Capsuleer needs file operations, then asked the lead to decide (wwud). The platform gives every app one safe way. Files are touched only through platform effects (pick, read, save, list in a granted folder) that an app declares and the checkers permission like any effect; access is granted per file or folder by the person picking it, never ambient disk access. A read yields a file capsule holding a handle to the content, stored once by hash beside the capsule store, with name, type and size; logic turns content into data only through explicit, checked parse ops, as secrets are handles that logic can't read (BRN-0038). Writing is an outside action previewed before it commits, on the same path as other outside effects (BRN-0035). A read is recorded with the run (hash and handle) so replays stay exact. A granted folder is a group capsule (BRN-0016). Out of scope until a real app needs them - sync, watching files and background access. First use - people opening and saving their own files in an app; importing and exporting capsule worlds use the same effects. Not in CAS's first release (REQ-0022); it comes in the release after CAS, beside connectors (REQ-0052). Target - Chromium browsers on Windows, whose file pickers give per-item access that lasts while the app is open. A short spike settles where content is stored, within the Fork's limits, before requirements.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0111",
+    "BRN-0112",
+    "BRN-0113",
+    "BRN-0116",
+    "BRN-0122",
+    "BRN-0124",
+    "BRN-0127",
+    "BRN-0128",
+    "BRN-0130",
+    "BRN-0133",
+    "BRN-0134",
+    "BRN-0135",
+    "BRN-0138",
+    "BRN-0141"
+   ],
+   "links": [
+    {
+     "id": "BRN-0138",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against secrets as handles, the model file content follows."
+    },
+    {
+     "id": "BRN-0116",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against group capsules, which a granted folder becomes."
+    },
+    {
+     "id": "BRN-0135",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Reviewed against semantic commands, whose preview-before-Enter path file writes use."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0041 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0142",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Read the project plan and progress in one HTML page",
+   "description": "Archived as BRN-0042 (kind infrastructure_idea). A professional, tabbed dashboard makes the PRD, tracking records, memory and changelog readable together. Users can inspect every source and watch recorded work become implemented or verified as its files change. Expand details without overwhelming the overview.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0142"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0042 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0143",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Each renderer declares a presentation contract that the screen check verifies",
+   "description": "Archived as BRN-0043 (kind product_idea). Shape and behaviour are already declared and compiled (schemas, renderer input contracts, state machines, policies). Presentation isn't - accessibility, target size and narrow-width behaviour live in rules and per-ticket tests. Each renderer would declare its presentation contract beside its input contract (role, keyboard reach, focus return, minimum target size, the form it takes at each width, placement limits), and the screen check would verify the running app against every declared contract, so presentation is checked data like the other two layers. Raised by owner on 2026-10-31 (shape, behaviour and presentation contracts).",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0143"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0043 at revision 1 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0144",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Tickets and receipts for work done in the app, starting with a receipt log of accepted change sets",
+   "description": "Archived as BRN-0044 (kind product_idea). Work requested in the app, such as an agent asked to spawn and dock capsules, would become a ticket (a capsule with a state machine - open, claimed, done or failed - and its owner and result), and every step would leave an immutable receipt of who did what, why, at which revision and with what result, so the person can see and roll back what was done. It is built from existing primitives as a package, not a core-schema change (decision neutral_core). The first piece is an append-only log of accepted change sets in the store, which fits the histories of REQ-0044 to REQ-0046; it serves the agent harness (BRN-0021). Raised by owner on 2026-10-31.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0144"
+   ],
+   "links": [],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0044 at revision 1 with status draft, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0145",
+   "revision": 1,
+   "kind": "idea",
+   "title": "Build an app live with an agent, starting from one capsule",
+   "description": "The owner's walkthrough of 14 Nov, in his words: Open CAS in a browser. There's a single capsule in the middle of the screen: 'This is your first capsule. Tell your agent what you would like to do with it.' Tell the agent to make capsule 1 fit the whole screen and rename it Viewport. Spawn 2 more capsules inside Viewport side by side and centre them vertically and horizontally, called app 1 and app 2. Spawn banner and main: banner at the top like a website, main as the main content area, and move app 1 and app 2 inside main. Add a capsule called tabs/nav and move it inside banner. Make clicking app 1 or app 2 open a new Page capsule that uses viewport, banner and tabs/nav. Then build 2 different apps inside the app capsules, each built completely from capsules. The agent should be able to build apps itself this way, starting small and building out, adjusting each capsule's dimensions, logic, style, values and hidden/displayed until it has an app made completely from capsules.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145"
+   ],
+   "links": [
+    {
+     "id": "BRN-0118",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "The walkthrough is BRN-0118's agents building a world from capsules while a person watches."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Owner's walkthrough of 14 Nov; he said yes to planning it as the next goal."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0146",
+   "revision": 1,
+   "kind": "decision",
+   "title": "The blank world shows only the first capsule",
+   "description": "A blank world holds the first capsule and nothing else on screen: no CAS sidebar, command line or rail. The agent builds everything else. Agent-made choice (orchestrator, wwud, 14 Nov), not the owner's.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0146"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Settles how the walkthrough's first screen looks."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Decided by the orchestrator when the owner said wwud on 14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0147",
+   "revision": 1,
+   "kind": "decision",
+   "title": "Agent changes land straight away, with undo",
+   "description": "Each agent change is a checked world change set that lands at once, shows live, appears in History and can be undone. Review before accepting comes later with the agent's own copy of the world (BRN-0118's second half). Agent-made choice (orchestrator, wwud, 14 Nov).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Settles how the walkthrough's steps take effect."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Decided by the orchestrator when the owner said wwud on 14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0148",
+   "revision": 1,
+   "kind": "decision",
+   "title": "Order after Goal 29: the agent harness, then the 10 apps",
+   "description": "After Goal 29 comes the agent harness made of capsules (BRN-0121), then the owner's 10 apps, built by agents with the Goal 29 tool. This restores the brainstorm's order (harness after CAS). Agent-made choice (orchestrator, wwud, 14 Nov); the 10 apps themselves are the owner's request.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0121",
+    "BRN-0148"
+   ],
+   "links": [
+    {
+     "id": "BRN-0121",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Puts the harness back after CAS as the brainstorm has it."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Decided by the orchestrator when the owner said wwud on 14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0149",
+   "revision": 1,
+   "kind": "decision",
+   "title": "Goal 29 builds on the existing store and compiler",
+   "description": "The agent tool is TypeScript and talks to the existing self-hosted Convex store through its checked functions (apply_change_set, undo_change_set); the compiler stays the only judge of a change. No second write path. Agent-made default (stack rule).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0149"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Stack for the walkthrough's tool."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Stack default, 14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "BRN-0150",
+   "revision": 1,
+   "kind": "research_finding",
+   "title": "What CAS already has for the walkthrough, and what it lacks",
+   "description": "Checked in code on 14 Nov. Present: a press event (gesture.press) and an open_capsule effect for 'clicking opens a page'; every change set, logic included, is checked by the compiler and refused whole if unsound; change sets can put agent-made capsules; CAS redraws live when the store's image revision rises; undo of a change set; pages in one app share its bars; layout.align centre, layout.width/height, layout.weight. Missing: a blank world (the store's embedded baseline includes examples/valid, so example apps would show); a tool for agents to send change sets (the store's access key is never printed); a supported way for agents to read capsule positions (window.capsuleBoxes exists in the page; shots.mjs can't return it); the command line can't create, delete or edit logic.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0150"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Feasibility of the walkthrough."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Risk check of 14 Nov."
+    }
+   ],
+   "evidence": [],
+   "sources": [
+    {
+     "ref": "capsuleer-schemas/catalogue/core.json",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "app/convex/store.ts",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "app/src/live-store.ts",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "crates/capsule-store/build.rs",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "scripts/dev_store.py",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "app/src/spatial.ts",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "app/shots.mjs",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "crates/capsule-runtime/src/command.rs",
+     "checked": "2026-11-14"
+    },
+    {
+     "ref": "capsuleer-schemas/catalogue/settings.json",
+     "checked": "2026-11-14"
+    }
+   ]
+  }
+ ]
 }
