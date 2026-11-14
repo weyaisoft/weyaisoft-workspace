@@ -25,7 +25,8 @@ Project facts
 - Repo: Capsuleer; default branch main.
 - Layout: README.md is the entry point, scripts/ holds maintained tools, temp/ is ignored scratch, .fleet/ is Fleet runtime (do not edit).
 - Commands, from the repo root. PY is temp/traceability-venv/Scripts/python.exe (setup: README Checks).
-  - Run CAS: PY -B scripts/cas.py (hidden; --stop stops it). First run npm ci --offline --cache vendor/npm in app/.
+  - Run CAS: PY -B scripts/cas.py (hidden; --stop stops it). First run npm ci --offline --cache vendor/npm in app/ (cache app/vendor/npm, tracked).
+  - Node: an official build, 22.18 or later (npm, and TypeScript for the agent tool). Ubuntu's nodejs package lacks both; README Setup fetches the pinned one into temp/node.
   - Python test: PY -B -m unittest -f scripts.tests.<module>
   - Rust test: cargo test --offline -p <crate>
   - App, in app/: npm run build; npm test -- <file> (builds the wasm first).

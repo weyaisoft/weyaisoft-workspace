@@ -101,7 +101,7 @@ temp/cas-blank`, which clears what was built). Stop it with `--blank --stop`. It
 default; give it others (`--port 3399 --app-port 5273`) to run it beside CAS. A store loaded with one world is refused
 when started as the other.
 
-Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`. Each start builds the runtime the app
+Before the first start, run `npm ci --offline --cache vendor/npm` in `app/` (the cache is `app/vendor/npm`, tracked), with an official Node.js 22.18 or later on the `PATH` ([setup](../README.md#setup)). Each start builds the runtime the app
 loads (`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`, which does nothing
 when it is current), so the app never runs a runtime older than the store's image. The launcher reports missing
 dependencies or a failed runtime build without starting either server.
@@ -877,7 +877,7 @@ next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the fol
 
 ## Install, build and test (offline)
 
-Installs run offline, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
+Installs run offline, so `vendor/npm` (here, `app/vendor/npm`) holds every package tarball `package-lock.json` pins, including the
 esbuild and Rollup binaries for both Windows x64 and Linux x64 (glibc). From this folder:
 
 ```text

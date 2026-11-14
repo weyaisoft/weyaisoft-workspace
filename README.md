@@ -14,14 +14,25 @@ CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built
 
 ## Setup
 
-You need Git, Python 3 with venv, Rust (rustup) with the `wasm32-unknown-unknown` target and Node.js 22.12 or later
-(Vite's minimum). Cargo and npm work offline from `vendor/` once these are installed. On Ubuntu 24.04:
+You need Git, Python 3 with venv, Rust (rustup) with the `wasm32-unknown-unknown` target and Node.js 22.18 or later
+from an official build (nodejs.org), which has npm and runs the [agent tool](#agent-tool)'s TypeScript as it is.
+Ubuntu's own `nodejs` package has neither npm nor that TypeScript support, whatever its version. Cargo works offline
+from `vendor/` and npm from `app/vendor/npm` (both tracked) once these are installed. On Ubuntu 24.04:
 
 ```sh
 sudo apt-get update && sudo apt-get install -y git curl build-essential python3-venv
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"
 rustup target add wasm32-unknown-unknown
-# Node.js 22.12 or later, for example from https://nodejs.org/en/download (Ubuntu's own package is too old)
+```
+
+With no such Node on the machine (on Linux x64), put the pinned official build in the checkout's `temp/node`, no
+install needed, and put it first on the `PATH` of each shell that runs CAS or the agent tool:
+
+```sh
+mkdir -p temp/node && curl -fsSL https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.xz -o temp/node.tar.xz
+echo "d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997  temp/node.tar.xz" | sha256sum -c
+tar -xJf temp/node.tar.xz -C temp/node --strip-components=1 && rm temp/node.tar.xz
+export PATH="$PWD/temp/node/bin:$PATH"
 ```
 
 Then, from the repository root (on Windows use `temp/traceability-venv/Scripts/python.exe` for the venv's Python):
@@ -32,6 +43,9 @@ temp/traceability-venv/bin/python -m pip install -r scripts/requirements.lock
 (cd app && npm ci --offline --cache vendor/npm)
 temp/traceability-venv/bin/python -B scripts/cas.py
 ```
+
+The venv is for the checks; `scripts/cas.py` and `scripts/dev_store.py` use only Python's standard library, so on a
+machine without `python3-venv` (such as a shared server) `python3 -B scripts/cas.py` starts CAS just the same.
 
 The first start builds the store and runtime modules and fetches the backend, then prints the address to open in a
 browser. Run it again to reuse what is running; `--stop` stops it, and the store's values stay for the next start.
@@ -55,7 +69,8 @@ browser. Run it again to reuse what is running; `--stop` stops it, and the store
 ## Agent tool
 
 An agent in Claude Code changes the running CAS world through `scripts/agent-tool/`, a local MCP server
-(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`; no install step). `.mcp.json`
+(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`; no install step, but it needs an
+official Node.js 22.18 or later, [setup](#setup): Ubuntu's own `nodejs` refuses it with `ERR_NO_TYPESCRIPT`). `.mcp.json`
 registers it for this project as `cas`, so a Claude Code session started in the repository offers its tools once you
 approve the server. Start a world first, for example `scripts/cas.py --blank`.
 
