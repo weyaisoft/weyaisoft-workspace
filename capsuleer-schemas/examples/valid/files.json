@@ -737,6 +737,14 @@
        ]
       },
       "max_items": 200
+     },
+     "csv": {
+      "columns": [
+       "date",
+       "payee",
+       "amount",
+       "id"
+      ]
      }
     }
    },

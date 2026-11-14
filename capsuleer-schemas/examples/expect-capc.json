@@ -1059,6 +1059,11 @@
   "path": ".type.id",
   "message": "type rule does not make family members"
  },
+ "files-csv-columns.json": {
+  "code": "T_CSV_FIELD",
+  "path": ".capsules[13].logic.op.csv.columns",
+  "message": "csv_write's columns name each field of its record once: balance is no field of the record"
+ },
  "files-csv-field.json": {
   "code": "T_CSV_FIELD",
   "path": ".capsules[8].logic.op.value_type.item.fields.tags",

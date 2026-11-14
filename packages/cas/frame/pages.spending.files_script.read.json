@@ -14,7 +14,7 @@
     "title_key": "cas.pages.spending.files_script.read.title",
     "help_key": "cas.pages.spending.files_script.read.help",
     "intent": "Read the file's rows.",
-    "description": "csv_read: the picked file's content parsed as CSV into expense records, with each row that doesn't fit and why."
+    "description": "csv_read: the picked file's content parsed as CSV into expense records, dates written dd/mm/yyyy and amounts that may carry £ and commas, with each row that doesn't fit and why."
   },
   "home": {
     "capsule": "cas.pages.spending.files_script",
@@ -54,6 +54,11 @@
           ]
         },
         "max_items": 500
+      },
+      "csv": {
+        "date_format": "dd/mm/yyyy",
+        "currency": "£",
+        "thousands": true
       }
     }
   },

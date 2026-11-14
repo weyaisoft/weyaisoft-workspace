@@ -1927,6 +1927,17 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                                 format!("{name} can't put a {} field ({field}) in a CSV cell; a field is text, int, decimal, date, bool or choice", s(&vt["kind"])));
                         }
                     }
+                    // The columns csv_write writes, in order: each a field of the record, and every field written.
+                    if let Some(columns) = o["csv"]["columns"].as_array() {
+                        let fields: Vec<&str> = entries(&item["fields"]).map(|(field, _)| field.as_str()).collect();
+                        let named: Vec<&str> = columns.iter().map(s).collect();
+                        let stray = named.iter().filter(|c| !fields.contains(c)).map(|c| format!("{c} is no field of the record"));
+                        let left = fields.iter().filter(|f| !named.contains(f)).map(|f| format!("it leaves out {f}"));
+                        for why in stray.chain(left) {
+                            issue(errors, "T_CSV_FIELD", id, &format!("{op_path}.csv.columns"),
+                                format!("{name}'s columns name each field of its record once: {why}"));
+                        }
+                    }
                 }
             }
             if RECORDS.contains(&name) {

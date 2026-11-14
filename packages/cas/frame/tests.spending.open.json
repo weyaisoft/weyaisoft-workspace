@@ -23,7 +23,7 @@
     },
     "mode": "isolated",
     "files": [
-      "Date,Reference,Description,Amount,Balance\r\n2026-11-01,TX1001,Tesco Superstore,-42.18,1957.82\r\n2026-11-02,TX1002,,-3.50,1954.32\r\n2026-11-03,TX1003,\"Smith, J refund\",25.00,1979.32\r\n"
+      "Date,Reference,Description,Amount,Balance\r\n01/11/2026,TX1001,Tesco Superstore,-£42.18,\"£1,957.82\"\r\n02/11/2026,TX1002,,-£3.50,\"£1,954.32\"\r\n03/11/2026,TX1003,\"Smith, J refund\",£25.00,\"£1,979.32\"\r\n"
     ],
     "inputs": {},
     "bindings": [

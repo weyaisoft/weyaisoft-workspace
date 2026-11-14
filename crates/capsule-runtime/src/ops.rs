@@ -446,7 +446,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         // Goal 28e: a picked file's content as records, and records as content (src/files.rs).
         "csv_read" => {
             let text = crate::files::content(cx.files, get(ins, "file")?)?;
-            let (records, refused, rows) = crate::files::read(&op["value_type"], text)?;
+            let (records, refused, rows) = crate::files::read(&op["value_type"], &op["csv"], text)?;
             Ok(BTreeMap::from([
                 ("records".into(), Runtime::Known(Value::List(records))),
                 ("refused".into(), Runtime::Known(Value::List(refused))),
@@ -456,7 +456,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         "csv_write" => {
             let Value::List(items) = get(ins, "items")? else { return Err(refused("csv_write needs a list")) };
             let Value::Text(name) = get(ins, "name")? else { return Err(refused("csv_write needs a name")) };
-            let text = crate::files::write(&op["value_type"], items)?;
+            let text = crate::files::write(&op["value_type"], &op["csv"], items)?;
             let file = crate::files::handle(name, "text/csv", &text);
             fx.made.push((capsule_compiler::content_hash(text.as_bytes()), text));
             known("file", file)

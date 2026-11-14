@@ -1730,7 +1730,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpCsvReadCsvWrite | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpCsvRead | OpCsvWrite | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1817,12 +1817,42 @@ export namespace capsule {
 
   export type OpRecordsFindRecordsPutRecordsRemoveName = "records_find" | "records_put" | "records_remove";
 
-  export interface OpCsvReadCsvWrite {
-    name: OpCsvReadCsvWriteName;
+  /**
+   * csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
+   */
+  export interface OpCsvRead {
+    name: OpCsvReadName;
     value_type: value_types.ListType;
+    csv?: OpCsvReadCsv;
   }
 
-  export type OpCsvReadCsvWriteName = "csv_read" | "csv_write";
+  export type OpCsvReadName = "csv_read";
+
+  export interface OpCsvReadCsv {
+    date_format?: OpCsvReadCsvDateFormat;
+    currency?: string;
+    thousands?: boolean;
+  }
+
+  export type OpCsvReadCsvDateFormat = "yyyy-mm-dd" | "dd/mm/yyyy";
+
+  /**
+   * csv: how the file writes dates (date_format), and the columns in the order written, each field once.
+   */
+  export interface OpCsvWrite {
+    name: OpCsvWriteName;
+    value_type: value_types.ListType;
+    csv?: OpCsvWriteCsv;
+  }
+
+  export type OpCsvWriteName = "csv_write";
+
+  export interface OpCsvWriteCsv {
+    date_format?: OpCsvWriteCsvDateFormat;
+    columns?: Array<value_types.Token>;
+  }
+
+  export type OpCsvWriteCsvDateFormat = "yyyy-mm-dd" | "dd/mm/yyyy";
 
   export interface OpSort {
     name: OpSortName;

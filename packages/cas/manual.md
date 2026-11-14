@@ -1900,7 +1900,7 @@
 - Type: rule
 - Title: Read the rows
 - Intent: Read the file's rows.
-- Description: csv_read: the picked file's content parsed as CSV into expense records, with each row that doesn't fit and why.
+- Description: csv_read: the picked file's content parsed as CSV into expense records, dates written dd/mm/yyyy and amounts that may carry £ and commas, with each row that doesn't fit and why.
 
 ### cas.pages.spending.files_script.save
 
@@ -1914,7 +1914,7 @@
 - Type: rule
 - Title: Write the CSV
 - Intent: Write the expenses as CSV.
-- Description: csv_write: the expenses as CSV content, a header row then one row each, with a handle to it.
+- Description: csv_write: the expenses as CSV content, a header row then one row each, in the table's column order with dates written dd/mm/yyyy, so the file imports again; with a handle to it.
 
 ### cas.pages.spending.form
 

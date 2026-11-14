@@ -86,8 +86,8 @@ fn save_file_hands_the_written_content_by_hash_and_waits_for_approval() {
     let effect = &run.effects[0];
     assert_eq!((effect.action.as_str(), effect.handler.as_str(), effect.needs_approval), ("save_file", "files", true));
     let file = effect.ports["file"].known().unwrap().to_json();
-    // The header names the fields in name order, as the compiled image keeps a record's fields.
-    let written = "amount,date,id,payee\r\n-12.50,2026-11-01,t1,Grocer\r\n250.00,2026-11-03,t3,\"Smith, J\"\r\n";
+    // The header names the columns in the order the op's csv lists them, not the order the image keeps a record's fields.
+    let written = "date,payee,amount,id\r\n2026-11-01,Grocer,-12.50,t1\r\n2026-11-03,\"Smith, J\",250.00,t3\r\n";
     assert_eq!(file, json!({"name":"ledger.csv","type":"text/csv","size":written.len(),"hash":sha(written)}));
     assert_eq!(run.files.get(&sha(written)).map(String::as_str), Some(written));
     assert_eq!(run.files.len(), 1);

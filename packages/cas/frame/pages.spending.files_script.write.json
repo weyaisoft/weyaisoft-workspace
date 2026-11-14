@@ -14,7 +14,7 @@
     "title_key": "cas.pages.spending.files_script.write.title",
     "help_key": "cas.pages.spending.files_script.write.help",
     "intent": "Write the expenses as CSV.",
-    "description": "csv_write: the expenses as CSV content, a header row then one row each, with a handle to it."
+    "description": "csv_write: the expenses as CSV content, a header row then one row each, in the table's column order with dates written dd/mm/yyyy, so the file imports again; with a handle to it."
   },
   "home": {
     "capsule": "cas.pages.spending.files_script",
@@ -54,6 +54,15 @@
           ]
         },
         "max_items": 500
+      },
+      "csv": {
+        "date_format": "dd/mm/yyyy",
+        "columns": [
+          "date",
+          "description",
+          "amount",
+          "reference"
+        ]
       }
     }
   },

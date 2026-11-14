@@ -90,8 +90,40 @@ fn field_name(cell: &str) -> String {
     cell.trim().to_lowercase().chars().map(|c| if c == ' ' || c == '-' { '_' } else { c }).collect()
 }
 
-/// One cell as the field's value, by its declared type, or why it doesn't fit.
-fn cell_value(field: &str, vt: &Json, cell: &str) -> Result<Value, String> {
+/// What an exported text cell may start with that a spreadsheet would run as a formula: = + - @, a tab or a carriage
+/// return. csv_write puts a ' before such a cell and csv_read takes it off again, so the content round-trips.
+const FORMULA_START: &[char] = &['=', '+', '-', '@', '\t', '\r'];
+
+/// A cell written dd/mm/yyyy (a day and month of one or two digits) as yyyy-mm-dd, or None when it isn't one.
+fn iso_date(cell: &str) -> Option<String> {
+    let parts: Vec<&str> = cell.split('/').collect();
+    let [d, m, y] = parts[..] else { return None };
+    let digits = |p: &str, sizes: &[usize]| sizes.contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit());
+    (digits(d, &[1, 2]) && digits(m, &[1, 2]) && digits(y, &[4])).then(|| format!("{y}-{m:0>2}-{d:0>2}"))
+}
+
+/// An amount as the op's csv lets it be written, as a plain number: a minus before or after the currency symbol, and
+/// commas between thousands, grouped by three, when thousands is true (1,100.00). None when it isn't written so.
+fn plain_amount(csv: &Json, cell: &str) -> Option<String> {
+    let (mut minus, mut rest) = match cell.strip_prefix('-') { Some(r) => (true, r), None => (false, cell) };
+    if let Some(r) = csv["currency"].as_str().and_then(|symbol| rest.strip_prefix(symbol)) {
+        rest = r;
+        if !minus { if let Some(r) = rest.strip_prefix('-') { minus = true; rest = r; } }
+    }
+    let (whole, fraction) = rest.split_once('.').map_or((rest, None), |(w, f)| (w, Some(f)));
+    let whole = if csv["thousands"] == true && whole.contains(',') {
+        let groups: Vec<&str> = whole.split(',').collect();
+        let fits = (1..=3).contains(&groups[0].len()) && groups[1..].iter().all(|g| g.len() == 3);
+        if !fits || !groups.iter().all(|g| g.bytes().all(|b| b.is_ascii_digit())) { return None; }
+        groups.concat()
+    } else { whole.to_string() };
+    Some(format!("{}{whole}{}", if minus { "-" } else { "" }, fraction.map(|f| format!(".{f}")).unwrap_or_default()))
+}
+
+/// One cell as the field's value, by its declared type and the op's csv (how dates and amounts are written), or why it
+/// doesn't fit.
+fn cell_value(field: &str, vt: &Json, csv: &Json, cell: &str) -> Result<Value, String> {
+    let dmy = csv["date_format"] == "dd/mm/yyyy";
     let written = match vt["kind"].as_str() {
         Some("int") => cell.trim().parse::<i64>().map(|n| json!(n)).map_err(|_| format!("{field} {cell:?} is not a whole number"))?,
         Some("bool") => match cell.trim().to_lowercase().as_str() {
@@ -99,21 +131,27 @@ fn cell_value(field: &str, vt: &Json, cell: &str) -> Result<Value, String> {
             "false" => json!(false),
             _ => return Err(format!("{field} {cell:?} is not true or false")),
         },
-        Some("text") => json!(cell),
+        Some("text") => json!(cell.strip_prefix('\'').filter(|rest| rest.starts_with(FORMULA_START)).unwrap_or(cell)),
+        Some("date") if dmy => json!(iso_date(cell.trim()).unwrap_or_default()),
+        Some("decimal") => json!(plain_amount(csv, cell.trim()).unwrap_or_default()),
         _ => json!(cell.trim()),
     };
     // Say what a cell should look like in a person's words, not the value checker's pattern.
     Value::parse(vt, &written).map_err(|e| match vt["kind"].as_str() {
-        Some("decimal") if crate::Decimal::parse(cell.trim()).is_none() => format!("{field} {cell:?} is not a number like -12.50"),
-        Some("date") => format!("{field} {cell:?} is not a date written 2026-11-01"),
+        Some("decimal") if written.as_str().is_none_or(|w| crate::Decimal::parse(w).is_none()) => {
+            let number = if csv["thousands"] == true { "1,234.50" } else { "12.50" };
+            format!("{field} {cell:?} is not an amount like -{}{number}", csv["currency"].as_str().unwrap_or_default())
+        }
+        Some("date") => format!("{field} {cell:?} is not a date written {}", if dmy { "01/11/2026" } else { "2026-11-01" }),
         Some("choice") => format!("{field} {cell:?} is not one of {}", vt["values"].as_array().map(|v| v.iter().filter_map(Json::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default()),
         _ => format!("{field} {cell:?}: {e}"),
     })
 }
 
-/// csv_read: the records each row makes, the rows refused with why, and how many rows were read. A file whose header
-/// lacks a required field, names a field twice, or isn't CSV at all is refused whole.
-pub(crate) fn read(vt: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64), Runtime> {
+/// csv_read: the records each row makes, the rows refused with why, and how many rows were read. csv is the op's csv:
+/// how the file writes dates and amounts. A file whose header lacks a required field, names a field twice, or isn't CSV
+/// at all is refused whole.
+pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64), Runtime> {
     let item = &vt["item"];
     let refused_whole = |reason: String| Runtime::error(value::REFUSED, reason);
     let mut rows = rows(text).map_err(|e| refused_whole(format!("the file isn't CSV: {e}")))?.into_iter();
@@ -150,7 +188,7 @@ pub(crate) fn read(vt: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64
             for (cell, column) in cells.iter().zip(&columns) {
                 let Some(field) = column else { continue };
                 if cell.trim().is_empty() { continue; }
-                match cell_value(field, &fields[field], cell) {
+                match cell_value(field, &fields[field], csv, cell) {
                     Ok(v) => { record.insert(field.clone(), v); }
                     Err(e) => { problem = Some(e); break; }
                 }
@@ -184,13 +222,19 @@ pub(crate) fn read(vt: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64
     Ok((records, refused, read))
 }
 
-/// One value as a CSV cell, quoted when it holds a comma, quote or line break, or starts or ends with a space.
-fn cell(v: Option<&Value>) -> String {
-    let text = match v.map(Value::to_json) {
+/// One value as a CSV cell: a text one that a spreadsheet would run as a formula after a ', a date as csv's date_format
+/// says, and any cell quoted when it holds a comma, quote or line break, or starts or ends with a space.
+fn cell(vt: &Json, csv: &Json, v: Option<&Value>) -> String {
+    let mut text = match v.map(Value::to_json) {
         None | Some(Json::Null) => String::new(),
         Some(Json::String(s)) => s,
         Some(other) => other.to_string(),
     };
+    if vt["kind"] == "text" && text.starts_with(FORMULA_START) {
+        text.insert(0, '\'');
+    } else if vt["kind"] == "date" && csv["date_format"] == "dd/mm/yyyy" {
+        if let [y, m, d] = text.split('-').collect::<Vec<_>>()[..] { text = format!("{d}/{m}/{y}"); }
+    }
     if text.contains([',', '"', '\n', '\r']) || text.starts_with(' ') || text.ends_with(' ') {
         format!("\"{}\"", text.replace('"', "\"\""))
     } else {
@@ -198,14 +242,19 @@ fn cell(v: Option<&Value>) -> String {
     }
 }
 
-/// csv_write: a header row of the record's field names in the order the image keeps them (name order, since the compiled
-/// image is canonical JSON), then one row per item, each ending CRLF.
-pub(crate) fn write(vt: &Json, items: &[Value]) -> Result<String, Runtime> {
-    let names: Vec<&String> = vt["item"]["fields"].as_object().map(|f| f.keys().collect()).unwrap_or_default();
-    let mut out = names.iter().map(|n| cell(Some(&Value::Text((*n).clone())))).collect::<Vec<_>>().join(",") + "\r\n";
+/// csv_write: a header row naming the columns in the order csv's columns lists them (else the record's field names in the
+/// order the image keeps them, name order), then one row per item, each ending CRLF.
+pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value]) -> Result<String, Runtime> {
+    let fields = &vt["item"]["fields"];
+    let names: Vec<String> = match csv["columns"].as_array() {
+        Some(columns) => columns.iter().filter_map(Json::as_str).map(String::from).collect(),
+        None => fields.as_object().map(|f| f.keys().cloned().collect()).unwrap_or_default(),
+    };
+    let heading = json!({"kind": "text"});
+    let mut out = names.iter().map(|n| cell(&heading, csv, Some(&Value::Text(n.clone())))).collect::<Vec<_>>().join(",") + "\r\n";
     for item in items {
-        let Value::Record(fields) = item else { return Err(Runtime::error(value::REFUSED, format!("an item is a {}, not a record", item.kind()))) };
-        out += &(names.iter().map(|n| cell(fields.get(*n))).collect::<Vec<_>>().join(",") + "\r\n");
+        let Value::Record(record) = item else { return Err(Runtime::error(value::REFUSED, format!("an item is a {}, not a record", item.kind()))) };
+        out += &(names.iter().map(|n| cell(&fields[n], csv, record.get(n))).collect::<Vec<_>>().join(",") + "\r\n");
         if out.len() > MAX_BYTES {
             return Err(Runtime::error("value_size", format!("the CSV would be more than {MAX_BYTES} bytes")));
         }
@@ -235,7 +284,7 @@ mod tests {
     #[test]
     fn a_row_that_doesnt_fit_is_refused_with_its_line_and_why() {
         let text = "\u{feff}Date,Payee,Amount,Balance\n2026-11-01,Grocer,-12.50,100\n2026-11-02,,3,1\n02/11/2026,Bus,-2,1\n\n2026-11-03,Rent,£5,1\n2026-11-04,Pay,1200.00,1\n";
-        let (records, refused, read) = read(&vt(), text).unwrap();
+        let (records, refused, read) = read(&vt(), &Json::Null, text).unwrap();
         assert_eq!(read, 5);
         assert_eq!(records.len(), 2);
         let why: Vec<(i64, String)> = refused.iter().map(|r| match r { Value::Record(f) => (match &f["row"] { Value::Int { value, .. } => *value, _ => 0 }, match &f["reason"] { Value::Text(t) => t.clone(), _ => String::new() }), _ => (0, String::new()) }).collect();
@@ -243,23 +292,23 @@ mod tests {
         assert!(why[0].1.contains("payee is empty"), "{why:?}");
         assert!(why[1].1.starts_with("date"), "{why:?}");
         assert_eq!(why[1].1, "date \"02/11/2026\" is not a date written 2026-11-01");
-        assert_eq!(why[2].1, "amount \"£5\" is not a number like -12.50");
+        assert_eq!(why[2].1, "amount \"£5\" is not an amount like -12.50");
     }
 
     #[test]
     fn a_file_without_a_required_column_or_past_the_list_is_refused() {
-        assert!(matches!(read(&vt(), "date,amount\n2026-11-01,1\n"), Err(Runtime::Error { reason, .. }) if reason.contains("no payee column")));
+        assert!(matches!(read(&vt(), &Json::Null, "date,amount\n2026-11-01,1\n"), Err(Runtime::Error { reason, .. }) if reason.contains("no payee column")));
         let many = "date,payee,amount\n".to_string() + &"2026-11-01,a,1\n".repeat(4);
-        let (records, refused, _) = read(&vt(), &many).unwrap();
+        let (records, refused, _) = read(&vt(), &Json::Null, &many).unwrap();
         assert_eq!((records.len(), refused.len()), (3, 1));
     }
 
     #[test]
     fn written_content_reads_back_as_the_same_records() {
-        let (records, _, _) = read(&vt(), "date,payee,amount,note\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\n2026-11-02,Bus,2,\n").unwrap();
-        let text = write(&vt(), &records).unwrap();
+        let (records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\n2026-11-02,Bus,2,\n").unwrap();
+        let text = write(&vt(), &Json::Null, &records).unwrap();
         assert_eq!(text, "date,payee,amount,note\r\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\r\n2026-11-02,Bus,2,\r\n");
-        assert_eq!(read(&vt(), &text).unwrap().0, records);
+        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records);
     }
 
     #[test]
@@ -271,5 +320,34 @@ mod tests {
         assert!(matches!(content(&BTreeMap::new(), &file), Err(Runtime::Error { code, .. }) if code == "file_unavailable"));
         let wrong = BTreeMap::from([(capsule_compiler::content_hash(text.as_bytes()), "other".to_string())]);
         assert!(content(&wrong, &file).is_err());
+    }
+
+    fn field(r: &Value, f: &str) -> Json {
+        match r { Value::Record(m) => m.get(f).map(Value::to_json).unwrap_or_default(), _ => Json::Null }
+    }
+
+    #[test]
+    fn a_text_cell_a_spreadsheet_would_run_is_written_as_text_and_reads_back() {
+        let file = "date,payee,amount,note\n2026-11-01,\"=HYPERLINK(\"\"x\"\")\",-1,@SUM(A1)\n2026-11-02,+44 20,2,-refund\n";
+        let (records, refused, _) = read(&vt(), &Json::Null, file).unwrap();
+        assert!(refused.is_empty(), "{refused:?}");
+        let text = write(&vt(), &Json::Null, &records).unwrap();
+        assert_eq!(text, "date,payee,amount,note\r\n2026-11-01,\"'=HYPERLINK(\"\"x\"\")\",-1,'@SUM(A1)\r\n2026-11-02,'+44 20,2,'-refund\r\n");
+        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records);
+    }
+
+    #[test]
+    fn a_uk_statement_reads_by_the_formats_its_csv_declares_and_writes_its_columns_in_order() {
+        let csv = json!({"date_format":"dd/mm/yyyy","currency":"£","thousands":true});
+        let file = "Date,Payee,Amount\n04/11/2026,Rent,\"-£1,100.00\"\n4/1/2026,Pay,£2500\n05/11/2026,Bus,£-2.10\n06/11/2026,Odd,\"£1,10.00\"\n2026-11-07,Iso,1\n";
+        let (records, refused, _) = read(&vt(), &csv, file).unwrap();
+        assert_eq!(records.iter().map(|r| (field(r, "date"), field(r, "amount"))).collect::<Vec<_>>(),
+            vec![(json!("2026-11-04"), json!("-1100.00")), (json!("2026-01-04"), json!("2500")), (json!("2026-11-05"), json!("-2.10"))]);
+        let why: Vec<Json> = refused.iter().map(|r| field(r, "reason")).collect();
+        assert_eq!(why, vec![json!("amount \"£1,10.00\" is not an amount like -£1,234.50"), json!("date \"2026-11-07\" is not a date written 01/11/2026")]);
+        let out = json!({"date_format":"dd/mm/yyyy","columns":["date","payee","amount","note"]});
+        let text = write(&vt(), &out, &records).unwrap();
+        assert!(text.starts_with("date,payee,amount,note\r\n04/11/2026,Rent,-1100.00,\r\n"), "{text}");
+        assert_eq!(read(&vt(), &csv, &text).unwrap().0, records);
     }
 }

@@ -2378,7 +2378,8 @@ pub mod capsule {
         MapFilterGroup(OpMapFilterGroup),
         Reduce(OpReduce),
         RecordsFindRecordsPutRecordsRemove(OpRecordsFindRecordsPutRecordsRemove),
-        CsvReadCsvWrite(OpCsvReadCsvWrite),
+        CsvRead(OpCsvRead),
+        CsvWrite(OpCsvWrite),
         Sort(OpSort),
         OptionalMakeOptionalRead(OpOptionalMakeOptionalRead),
         UnionMakeUnionRead(OpUnionMakeUnionRead),
@@ -2610,21 +2611,76 @@ pub mod capsule {
         RecordsRemove,
     }
 
+    /// csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpCsvReadCsvWrite {
+    pub struct OpCsvRead {
         #[serde(rename = "name")]
-        pub name: OpCsvReadCsvWriteName,
+        pub name: OpCsvReadName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ListType,
+        #[serde(rename = "csv", default, deserialize_with = "crate::present")]
+        pub csv: Option<OpCsvReadCsv>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpCsvReadCsvWriteName {
+    pub enum OpCsvReadName {
         #[serde(rename = "csv_read")]
         CsvRead,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvReadCsv {
+        #[serde(rename = "date_format", default, deserialize_with = "crate::present")]
+        pub date_format: Option<OpCsvReadCsvDateFormat>,
+        #[serde(rename = "currency", default, deserialize_with = "crate::present")]
+        pub currency: Option<String>,
+        #[serde(rename = "thousands", default, deserialize_with = "crate::present")]
+        pub thousands: Option<bool>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvReadCsvDateFormat {
+        #[serde(rename = "yyyy-mm-dd")]
+        YyyyMmDd,
+        #[serde(rename = "dd/mm/yyyy")]
+        DdMmYyyy,
+    }
+
+    /// csv: how the file writes dates (date_format), and the columns in the order written, each field once.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvWrite {
+        #[serde(rename = "name")]
+        pub name: OpCsvWriteName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "csv", default, deserialize_with = "crate::present")]
+        pub csv: Option<OpCsvWriteCsv>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvWriteName {
         #[serde(rename = "csv_write")]
         CsvWrite,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvWriteCsv {
+        #[serde(rename = "date_format", default, deserialize_with = "crate::present")]
+        pub date_format: Option<OpCsvWriteCsvDateFormat>,
+        #[serde(rename = "columns", default, deserialize_with = "crate::present")]
+        pub columns: Option<Vec<super::value_types::Token>>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvWriteCsvDateFormat {
+        #[serde(rename = "yyyy-mm-dd")]
+        YyyyMmDd,
+        #[serde(rename = "dd/mm/yyyy")]
+        DdMmYyyy,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
