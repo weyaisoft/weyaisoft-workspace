@@ -36,7 +36,7 @@ test("a reverified user links the second provider from the profile page, and the
   await settle(page);
 
   // The profile names the connected account, both accounts are listed, and the markers are gone from the address.
-  await expect(page.getByRole("status")).toContainText(`Connected ${linked.preferred_username} on ${OIDC_PROVIDER.label}`, { timeout: 30_000 });
+  await expect(page.getByRole("status").filter({ hasText: `Connected ${linked.preferred_username} on ${OIDC_PROVIDER.label}` })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("listitem").filter({ hasText: linked.preferred_username })).toHaveCount(1);
   await expect(page.getByRole("button", { name: `Disconnect ${linked.preferred_username} on ${OIDC_PROVIDER.label}` })).toBeVisible();
   expect(new URL(page.url()).search).not.toMatch(/evo_linked|evo_connect/);
