@@ -240,13 +240,18 @@ th[data-numeric] .table-sort { flex-direction: row-reverse; }
    ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
    beside it. Those controls take 4 px a side. A body of tabs is the way to its pages, so every tab must stay in view:
    when one row can't hold them (CAS's header, with Map's tab its sixth control, ticket 2707, at 320 and 375 px) they
-   wrap to more rows and the bar grows to hold them, its thickness its least height (src/frame.tsx). Any other top or
-   bottom bar's body stays one row that scrolls sideways. */
+   wrap to more rows and the bar grows to hold them, its thickness its least height (src/frame.tsx). So they do at any
+   width (issue #618: CAS's eleven header controls overran 1440 px under wider fonts): beside the name on a wider screen,
+   the tabs take the room the name leaves and wrap within it. Any other top or bottom bar's body stays one row that
+   scrolls sideways. */
 [data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is([data-edge="top"], [data-edge="bottom"])[data-form="full"] > .host-body:has(> [data-renderer="tab"], > [data-stack-anchor] > [data-stack-surface] > [data-renderer="tab"]) {
+  display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; max-width: 100%; }
 @media (max-width: 699px) {
   [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
+  /* On a phone the tabs keep their own width, so when they don't fit beside the name they move to rows below it. */
   :is([data-edge="top"], [data-edge="bottom"])[data-form="full"] > .host-body:has(> [data-renderer="tab"], > [data-stack-anchor] > [data-stack-surface] > [data-renderer="tab"]) {
-    display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    flex: 0 1 auto; }
   [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 4px; }

@@ -246,6 +246,7 @@ impl Session<'_> {
                 self.touch("shared", variable);
             }
             self.shared.extend(writes.shared);
+            self.commit_state(writes.state);
             Current { state, locals: writes.locals.into_iter().next().unwrap_or_default() }
         } else {
             before

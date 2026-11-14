@@ -1,0 +1,1680 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "duties",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.items",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.items.title",
+        "intent": "Keep the profile's duties.",
+        "description": "A list of errand records, kept per profile in the store; scripts add, change and remove them by id."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "value": [],
+          "lifetime": "person",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.title",
+        "intent": "Add, change and remove duties.",
+        "description": "Adds an errand under the next id its own state counts, renames one by its id as text (a table key) and removes one the same way."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "state_fields": {
+        "next": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "person",
+          "audience": "local"
+        },
+        "last": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "session",
+          "audience": "local"
+        }
+      },
+      "ports": [
+        {
+          "name": "task",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "format": "plain",
+            "max_bytes": 256
+          }
+        },
+        {
+          "name": "id",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 256,
+            "format": "plain"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "from": "duties.list.add",
+          "exit": "next",
+          "to": "duties.list.put"
+        },
+        {
+          "from": "duties.list.put",
+          "exit": "next",
+          "to": "duties.list.remember"
+        },
+        {
+          "from": "duties.list.remember",
+          "exit": "next",
+          "to": "duties.list.count"
+        },
+        {
+          "from": "duties.list.count",
+          "exit": "next",
+          "to": "duties.list.end"
+        },
+        {
+          "from": "duties.list.rename",
+          "exit": "next",
+          "to": "duties.list.known"
+        },
+        {
+          "from": "duties.list.known",
+          "exit": "then",
+          "to": "duties.list.put_renamed"
+        },
+        {
+          "from": "duties.list.known",
+          "exit": "else",
+          "to": "duties.list.end"
+        },
+        {
+          "from": "duties.list.put_renamed",
+          "exit": "next",
+          "to": "duties.list.end"
+        },
+        {
+          "from": "duties.list.drop",
+          "exit": "next",
+          "to": "duties.list.put_dropped"
+        },
+        {
+          "from": "duties.list.put_dropped",
+          "exit": "next",
+          "to": "duties.list.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "duties.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "duties.list.new",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.open",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.new",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.new",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.new",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.added",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.added",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.put",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.plus",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.one",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.plus",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.plus",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.count",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.remember",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "duties.list.found",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.found",
+            "port": "found"
+          },
+          "to": {
+            "capsule": "duties.list.known",
+            "port": "when"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.found",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.blank",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.read",
+            "port": "fallback"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.id_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.status_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.id_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.renamed",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "duties.list.renamed",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.status_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.renamed",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.renamed",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.replaced",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.replaced",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.put_renamed",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "duties.list.dropped",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "duties.list.dropped",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "duties.list.put_dropped",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.add",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.add.title",
+        "intent": "Start on a call to add an errand.",
+        "description": "A call trigger: the script's task input names the new errand."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.rename",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.rename.title",
+        "intent": "Start on a call to rename an errand.",
+        "description": "A call trigger: the id input names the errand and task its new name."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.drop",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.drop.title",
+        "intent": "Start on a call to remove an errand.",
+        "description": "A call trigger: the id input names the errand to remove."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.next_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.next_get.title",
+        "intent": "Read the next id number.",
+        "description": "The script's own count of duties added, from its state."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_get",
+          "capsule": "duties.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.one",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.one.title",
+        "intent": "Give the step between ids.",
+        "description": "One, added to the next id number."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "value": 1
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.plus",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.plus.title",
+        "intent": "Count one more errand.",
+        "description": "The next id number plus one."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "add"
+        }
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.open",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.open.title",
+        "intent": "Give the open status.",
+        "description": "A new errand starts open."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "open",
+              "done"
+            ]
+          },
+          "value": "open"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.new",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.new.title",
+        "intent": "Make the new errand.",
+        "description": "Its id, task and open status as one record."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.added",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.added.title",
+        "intent": "Add the errand.",
+        "description": "The duties with the new one added at the end."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "duties.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.put",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.put.title",
+        "intent": "Keep the duties.",
+        "description": "Sets the duties to the list with the new one."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "duties.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.count",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.count.title",
+        "intent": "Count the errand.",
+        "description": "Writes the next id number to the script's own state."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "duties.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.remember",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.remember.title",
+        "intent": "Remember the new errand's id.",
+        "description": "Writes the id added last to the script's own state for this session (1 before any)."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "duties.list",
+          "field": "last"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.found",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.found.title",
+        "intent": "Find the errand.",
+        "description": "Whether an errand has the id, and which."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_find",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                },
+                "done": {
+                  "kind": "bool"
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status",
+                "done"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "done"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "duties.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.known",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.known.title",
+        "intent": "Rename only an errand that exists.",
+        "description": "Takes then when the id names an errand."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.blank",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.blank.title",
+        "intent": "Give an empty errand.",
+        "description": "What the found errand reads as when there is none."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "value": {
+            "id": 1,
+            "task": "",
+            "status": "open"
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.read.title",
+        "intent": "Read the errand found.",
+        "description": "The found errand, else the empty one."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "optional_read",
+          "value_type": {
+            "kind": "optional",
+            "of": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.id_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.id_of.title",
+        "intent": "Read its id.",
+        "description": "A rename keeps the errand's id."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "id"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.status_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.status_of.title",
+        "intent": "Read its status.",
+        "description": "A rename keeps the errand's status."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "status"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.renamed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.renamed.title",
+        "intent": "Make the renamed errand.",
+        "description": "The same id and status with the new task."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.replaced",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.replaced.title",
+        "intent": "Rename the errand.",
+        "description": "The duties with the one of that id replaced in place."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "duties.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.put_renamed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.put_renamed.title",
+        "intent": "Keep the renamed duties.",
+        "description": "Sets the duties to the list with the rename."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "duties.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.dropped",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.dropped.title",
+        "intent": "Remove the errand.",
+        "description": "The duties without the one of that id."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_remove",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "duties.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.put_dropped",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.put_dropped.title",
+        "intent": "Keep the duties left.",
+        "description": "Sets the duties to the list without it."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "duties.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "duties.list.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "duties"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "duties"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.duties.list.end.title",
+        "intent": "End the script.",
+        "description": "Returns once the duties are kept."
+      },
+      "home": {
+        "capsule": "duties.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.duties.items.title": "items",
+    "capsule.duties.list.title": "list",
+    "capsule.duties.list.add.title": "list add",
+    "capsule.duties.list.rename.title": "list rename",
+    "capsule.duties.list.drop.title": "list drop",
+    "capsule.duties.list.next_get.title": "list next get",
+    "capsule.duties.list.one.title": "list one",
+    "capsule.duties.list.plus.title": "list plus",
+    "capsule.duties.list.open.title": "list open",
+    "capsule.duties.list.new.title": "list new",
+    "capsule.duties.list.added.title": "list added",
+    "capsule.duties.list.put.title": "list put",
+    "capsule.duties.list.count.title": "list count",
+    "capsule.duties.list.remember.title": "list remember",
+    "capsule.duties.list.found.title": "list found",
+    "capsule.duties.list.known.title": "list known",
+    "capsule.duties.list.blank.title": "list blank",
+    "capsule.duties.list.read.title": "list read",
+    "capsule.duties.list.id_of.title": "list id of",
+    "capsule.duties.list.status_of.title": "list status of",
+    "capsule.duties.list.renamed.title": "list renamed",
+    "capsule.duties.list.replaced.title": "list replaced",
+    "capsule.duties.list.put_renamed.title": "list put renamed",
+    "capsule.duties.list.dropped.title": "list dropped",
+    "capsule.duties.list.put_dropped.title": "list put dropped",
+    "capsule.duties.list.end.title": "list end"
+  }
+}

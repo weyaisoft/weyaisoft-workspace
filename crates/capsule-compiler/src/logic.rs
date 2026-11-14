@@ -702,6 +702,15 @@ impl<'a> Logic<'a> {
                     "cannot access a local state field from another instance",
                 );
             }
+            if kind == "state_set" && field["lifetime"] == "world" {
+                issue(
+                    errors,
+                    "L_STATE_WORLD",
+                    id,
+                    &at,
+                    "state_set writes a world-lifetime state field, which the store doesn't keep; keep a world value in a world-lifetime variable",
+                );
+            }
         }
         if ["timer_start", "timer_cancel"].contains(&kind) {
             let timer = s(&o["timer"]);
