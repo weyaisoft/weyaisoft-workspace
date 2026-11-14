@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.pages.guide.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.pages.guide.text.title",
+    "help_key": "tea.pages.guide.text.help",
+    "intent": "Give the steeping times.",
+    "description": "Water temperature and steeping time for each kind of tea."
+  },
+  "home": {
+    "capsule": "tea.pages.guide",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "body_key": "tea.pages.guide.text.body"
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

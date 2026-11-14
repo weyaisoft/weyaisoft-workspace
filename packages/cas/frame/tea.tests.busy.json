@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.tests.busy",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.tests.busy.title",
+    "help_key": "tea.tests.busy.help",
+    "intent": "Check pressing Steep again while the tea steeps neither restarts the timer nor changes the pot.",
+    "description": "With the tea steeping, pressing Steep takes the busy branch straight to the end."
+  },
+  "test": {
+    "target": {
+      "capsule": "tea.pages.brew.brew_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "tea.pages.brew.brew_script.busy",
+        "port": "when",
+        "value": true
+      },
+      {
+        "capsule": "tea.pages.brew.brew_script.plus_one",
+        "port": "a",
+        "value": "2"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "tea.pages.brew.brew_script.pressed",
+        "payload": {
+          "capsule": "tea.pages.brew.steep"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "tea.pages.brew.brew_script.busy",
+          "exit": "then"
+        },
+        {
+          "capsule": "tea.pages.brew.brew_script.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794668400000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

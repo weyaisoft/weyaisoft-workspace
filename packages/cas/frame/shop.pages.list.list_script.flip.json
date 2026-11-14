@@ -1,0 +1,91 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "shop.pages.list.list_script.flip",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "shop.pages.list.list_script.flip.title",
+    "help_key": "shop.pages.list.list_script.flip.help",
+    "intent": "Pick the other status.",
+    "description": "Needed when the item was bought, else bought."
+  },
+  "home": {
+    "capsule": "shop.pages.list.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "select"
+    }
+  },
+  "ports": [
+    {
+      "name": "when",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "then",
+      "direction": "in",
+      "value_type": {
+        "kind": "choice",
+        "values": [
+          "needed",
+          "bought"
+        ]
+      }
+    },
+    {
+      "name": "else",
+      "direction": "in",
+      "value_type": {
+        "kind": "choice",
+        "values": [
+          "needed",
+          "bought"
+        ]
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "choice",
+        "values": [
+          "needed",
+          "bought"
+        ]
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

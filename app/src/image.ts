@@ -250,3 +250,16 @@ export function opName(capsule: Capsule): string | undefined {
   const own = capsule.declaration.logic?.op?.name
   return typeof own === 'string' ? own : core.types.find(t => t.id === capsule.declaration.type.id)?.logic?.op
 }
+
+// The app a capsule is part of: the app capsule at the top of its chain of homes, or none (a loose capsule, a loop).
+export function appOf(image: AppImage, id: string): string | undefined {
+  const seen = new Set<string>()
+  let at = id
+  while (Object.hasOwn(image.capsules, at) && !seen.has(at)) {
+    seen.add(at)
+    const home = image.capsules[at].home?.capsule
+    if (home === undefined) return image.capsules[at].renderer === 'app' ? at : undefined
+    at = home
+  }
+  return undefined
+}

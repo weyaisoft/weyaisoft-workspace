@@ -171,7 +171,7 @@ stored.
 
 | Type | Renderer | What it is |
 |---|---|---|
-| app | app | the root of an app: every capsule the app is made of sits under it; it has no home |
+| app | app | the root of an app: every capsule the app is made of sits under it; it has no home. Its logic host holds the app's scripts, programs, variables and machines, never drawn |
 | group | group | organises capsules into a neat container and adds no behaviour; its members count as its parent's |
 | page | page | a page and its main host |
 | bar | bar | an edge bar, which can be a rail, strip, panel or expanded |
@@ -192,6 +192,31 @@ stored.
 | step | logic_node | a script step: trigger, branch, loop, set, return or effect |
 | menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
+| launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it |
+
+### Several apps in one store (goal 28f, core 18)
+
+A store holds any number of apps. Each is an `app` capsule with no home, and a capsule belongs to the app at the top
+of its chain of homes. Logic and data that aren't drawn sit in the app's `logic` host (scripts, programs, variables,
+state machines, uses and secrets), so they are the app's too; the app renderer never draws that host. A capsule whose
+chain ends anywhere else is loose, and joins the app its references reach.
+
+capc keeps each app's logic and data to itself with `R_APP_REACH`: every reference a capsule makes (as
+`capsule_references` lists them: a trigger's `from` or `ref`, a set's variable, a state read or write, a wire, a
+variable binding, a flow, a timer, a machine's actions and guard), except its own `home` and a use of a loose component
+(a shared program or script, which runs in its caller's run), ties its app to the target's. A capsule in one app that
+names a capsule in another is refused, and so is loose logic that two apps both reach
+(`examples/invalid/app-reach-other-app.json`, `examples/invalid/app-reach-loose.json`;
+`examples/valid/several-apps.json` holds two apps that keep to themselves). A tab bound to another app's root (family
+binding `record`, key the root's id) is navigation, not a reference: it opens that app.
+
+The app draws one app at a time, the one the address names (`?app=`). With none, it opens the first app, by id, that
+says what it is for (`text.purpose_key`) and holds a `launcher`; else the first that says what it is for; else the
+first app. A launcher lists the apps that say what they are for (the schema examples a store holds beside them say
+nothing, so they stay out of it): the app it sits in first, marked as open, then the rest by name, each with its
+`appearance.icon` drawn in that app's own theme, its title and its purpose text. Opening one loads the page at that
+app's address, so a reload stays in it, and only that app's scripts start: a button, event or timer of another app's
+script is never heard there, and a timer another app started waits, kept on the device, for that app to open again.
 
 ## Design
 
@@ -750,7 +775,7 @@ come from the script's own state (state_set, above). capc refuses a value type w
 (`T_RECORDS_ITEM`) and a key that isn't a required text, int, choice or date field of it (`T_RECORDS_KEY`, with the
 nearest field names). `examples/valid/records-and-state.json` adds, renames and removes records and counts ids in the
 script's own state; `records-item-not-record`, `records-key-unknown` and `records-key-kind` in `examples/invalid/` are
-pinned in `expect-capc.json`. CAS's Shopping page (`packages/cas/frame/pages.shop*.json`) is built from them.
+pinned in `expect-capc.json`. Shopping (`packages/cas/frame/shop.*.json`) is built from them.
 
 `examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
 returns, loop index and list application of programs and scripts. Each new op has a refused signature

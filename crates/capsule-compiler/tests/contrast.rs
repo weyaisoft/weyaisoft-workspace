@@ -10,7 +10,7 @@ fn capsule(style: Value) -> Value {
     c
 }
 
-const THEMES: [&str; 3] = ["blueprint", "dark", "light"];
+const THEMES: [&str; 5] = ["blueprint", "dark", "light", "market", "steeped"];
 
 #[test]
 fn contrast_fixtures_refuse_exact_pairs_and_unrounded_edges() {
@@ -26,7 +26,7 @@ fn contrast_fixtures_refuse_exact_pairs_and_unrounded_edges() {
         let path = format!("examples/invalid/contrast-{name}.json");
         let report = check(&docs, &[(path.clone(), read(&path))]);
         // A literal pair fails in every theme the world holds alike, so each is refused once per theme (ticket 2679): the
-        // shipped dark and light, and goal 22's example Blueprint, in id order.
+        // shipped dark, light, Market and Steeped (goal 28f), and goal 22's example Blueprint, in id order.
         assert_eq!(
             report.refusals.len(),
             count * THEMES.len(),
@@ -81,8 +81,8 @@ fn contrast_merges_type_and_capsule_properties_before_each_state() {
         .filter(|d| d.code == "T_CONTRAST")
         .collect();
     // One pair, refused in each shipped theme (ticket 2679).
-    assert_eq!(pairs.len(), 2, "{:?}", reasons(&report));
-    for (pair, theme) in pairs.iter().zip(["dark", "light"]) {
+    assert_eq!(pairs.len(), 4, "{:?}", reasons(&report));
+    for (pair, theme) in pairs.iter().zip(["dark", "light", "market", "steeped"]) {
         assert!(pair
             .message
             .contains(&format!("theme {theme} capsule contrast.probe part title state hover")));

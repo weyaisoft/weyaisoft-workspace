@@ -1,0 +1,219 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.pages.brew.brew_script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.pages.brew.brew_script.title",
+    "help_key": "tea.pages.brew.brew_script.help",
+    "intent": "Time the steep.",
+    "description": "Starts on the steep button, unless the tea is steeping, and starts the one-minute timer; the timer's trigger wakes it when the minute is up, with no input, and it says the tea is ready and counts the pot."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "tea.pages.brew.brew_script.pressed",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.busy"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.busy",
+      "exit": "then",
+      "to": "tea.pages.brew.brew_script.end"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.busy",
+      "exit": "else",
+      "to": "tea.pages.brew.brew_script.start"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.start",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_ready_at"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_ready_at",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_steeping"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_steeping",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_said"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_said",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.end"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.done",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_rested"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_rested",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_ready"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_ready",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.set_pots"
+    },
+    {
+      "from": "tea.pages.brew.brew_script.set_pots",
+      "exit": "next",
+      "to": "tea.pages.brew.brew_script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.start",
+        "port": "started"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.timer",
+        "port": "start"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.now",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.ends",
+        "port": "at"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.minute",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.ends",
+        "port": "duration"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.utc",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.ends",
+        "port": "zone"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.ends",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_ready_at",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.yes",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_steeping",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.steep_line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_said",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.no",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_rested",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.ready_line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_ready",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.plus_one",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.brew_script.plus_one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.brew_script.set_pots",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  },
+  "home": {
+    "capsule": "tea.app",
+    "host": "logic"
+  }
+}

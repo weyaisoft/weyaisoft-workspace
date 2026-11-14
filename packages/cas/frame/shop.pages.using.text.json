@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "shop.pages.using.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "shop.pages.using.text.title",
+    "help_key": "shop.pages.using.text.help",
+    "intent": "Say how to use the shopping list.",
+    "description": "A short note on adding, changing and removing items."
+  },
+  "home": {
+    "capsule": "shop.pages.using",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "body_key": "shop.pages.using.text.body"
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

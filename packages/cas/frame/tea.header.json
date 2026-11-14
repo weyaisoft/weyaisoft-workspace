@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.header",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.header.title",
+    "help_key": "tea.header.help",
+    "intent": "Name Tea and hold its page tabs.",
+    "description": "The top bar holds Tea's name, a tab for each of its pages and one back to all apps."
+  },
+  "home": {
+    "capsule": "tea.app",
+    "host": "contents"
+  },
+  "content": {
+    "props": {
+      "about": true
+    }
+  },
+  "values": {
+    "layout.edge": "top",
+    "layout.thickness": 72,
+    "behaviour.closed": "strip",
+    "layout.child_gap": 8
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

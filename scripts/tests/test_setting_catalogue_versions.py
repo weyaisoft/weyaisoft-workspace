@@ -120,7 +120,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
 # and type in place after owner's store was built (1 Nov 2026), and his store never saw them. Version 7 gives use its
 # batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6. Version 15 adds timer triggers and
-# time_between (goal 28d), and version 16 the records_find, records_put and records_remove ops (goal 28c).
+# time_between (goal 28d), and version 16 the records_find, records_put and records_remove ops (goal 28c). Version 18
+# gives the app type its logic host and adds the launcher type (goal 28f).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -136,7 +137,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  14: "bb8ddae623ac2c12acb6585a407a42877777f2736cea6337a56c7098f48b89ec",
                  15: "4b9cabd059e79e033aa9639dc84adef199a289c9e11b2df543781acfbd8e84aa",
                  16: "6983cf19f0c9e742b6f9ddf4834acd9394fedcbe2f798547dcd1212c1386c007",
-                 17: "ad7106a114f9ac5035e342e16d8f56d6d9b910e1ac44ec38ed59e042248b2202"}
+                 17: "ad7106a114f9ac5035e342e16d8f56d6d9b910e1ac44ec38ed59e042248b2202",
+                 18: "31e5a6da321a5a37e8662534400b68d613fcb390ce27701bf2cf2feff9ac73ab"}
 
 
 class ShippedCoreTests(unittest.TestCase):

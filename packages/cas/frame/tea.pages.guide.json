@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.pages.guide",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.pages.guide.title",
+    "help_key": "tea.pages.guide.help",
+    "intent": "Say how long each tea steeps.",
+    "description": "A short guide to water and steeping times by tea."
+  },
+  "home": {
+    "capsule": "tea.app",
+    "host": "contents"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

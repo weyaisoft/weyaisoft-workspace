@@ -69,7 +69,7 @@ fn script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs() {
     assert_eq!(wrong["mismatches"], serde_json::json!([{"kind":"write","subject":"cas.pages.tally.tonight.count","expected":"49","actual":"48"}]), "{wrong}");
     let unset = report("cas.tests.tally.check_in", &writes(serde_json::json!({"cas.pages.tally.tonight.last_guest": "Ada"})));
     assert_eq!(unset["mismatches"], serde_json::json!([{"kind":"write","subject":"cas.pages.tally.tonight.last_guest","expected":"Ada","actual":"not_set"}]), "{unset}");
-    let early = report("cas.tests.tea.ready", &|t: &mut Json| { t["triggers"][1].as_object_mut().unwrap().remove("at"); });
+    let early = report("tea.tests.ready", &|t: &mut Json| { t["triggers"][1].as_object_mut().unwrap().remove("at"); });
     assert_eq!(early["status"], "refused", "{early}");
     assert!(early["refusal"]["reason"].as_str().unwrap().contains("isn't due until"), "{early}");
     // The triggers run in order in one session: a check-in a minute in, then one at the start, would turn the clock back.

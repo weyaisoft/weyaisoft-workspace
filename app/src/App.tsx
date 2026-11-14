@@ -45,6 +45,7 @@ import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } f
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
+import { appTiles, openingApp } from './launcher'
 import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
@@ -135,6 +136,15 @@ interface Scene {
   children: Map<string, Map<string, string[]>>; errors: Map<string, string>; unplaced: Map<string, string>; quiet: Set<string>
   looped: Set<string>; notes: Map<string, string>
 }
+// A capsule in an app's logic host (goal 28f): the app's own scripts, programs, variables and machines, which the app holds
+// but never draws, so the frame places them nowhere and says nothing about them.
+const heldLogic = (image: AppImage, capsule: Capsule) => capsule.home?.host === 'logic'
+  && Object.hasOwn(image.capsules, capsule.home.capsule) && image.capsules[capsule.home.capsule].renderer === 'app'
+// The apps the frame can draw as a root, by id: an app capsule with no home, or one whose home places it nowhere (a loop,
+// a missing capsule or host, goal 6), which can only be drawn as one, its placement error shown on it.
+const rootsIn = (image: AppImage, unplaced: ReadonlyMap<string, string>) => Object.entries(image.capsules)
+  .filter(([id, c]) => c.renderer === 'app' && (!c.home || unplaced.has(id))).map(([id]) => id).sort()
+export const appRoots = (image: AppImage) => rootsIn(image, scene(image).unplaced)
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
   const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
@@ -146,7 +156,7 @@ function scene(image: AppImage): Scene {
   // A host the frame can draw: the capsule is loaded and its type has that host.
   const exists = (id: string, host: string) => { const at = loaded(id); return !!at && hostsFor(at).includes(host) }
   for (const [id, capsule] of Object.entries(image.capsules)) {
-    if (setting(capsule, 'placement.shown') === false) continue
+    if (setting(capsule, 'placement.shown') === false || heldLogic(image, capsule)) continue
     let where
     try {
       where = placement(capsule)
@@ -334,12 +344,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
   }, [previewing, barRuntime, reads, watch, saved])
   const source = fitted.image
-  // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
-  // goal 6), which can only be drawn as one, its placement error shown on it.
-  const nowhere = useMemo(() => scene(source).unplaced, [source])
-  const roots = Object.entries(source.capsules).filter(([id, c]) => c.renderer === 'app' && (!c.home || nowhere.has(id)))
-    .map(([id]) => id).sort()
-  const root = appId ?? roots[0]
+  // The app drawn is the one the address names (?app=); with none, the one holding the store's launcher (src/launcher.tsx).
+  const roots = useMemo(() => appRoots(source), [source])
+  const root = appId ?? openingApp(source, locale, roots)
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
@@ -895,6 +902,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
+        apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
         act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
@@ -1083,7 +1091,10 @@ export function App() {
   const redraw = useRedraw(live.active ? live.view?.store?.address : undefined)
   const then = redraw.state?.drawn
   const shown = then ? { ...view, image: then.image, compiled: then.compiled, errors: then.errors } : view
-  const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store)
+  // Goal 28f: the app the page draws, as ImageView picks it, so only that app's scripts start (src/launcher.tsx).
+  const opened = useMemo(() => shown.image && (query.get('app') ?? openingApp(shown.image, locale, appRoots(shown.image))),
+    [shown.image, query, locale])
+  const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store, opened)
   // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
   const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])
   // Once installed, the frame stays up while a live update's new image opens its session.

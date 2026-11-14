@@ -87,7 +87,9 @@ export type HandedEffect = Effect & { capsule: string }
 // Their steps redraw only the capsules that watch them, never the whole frame.
 // Variables that outlast a run keep their values across every session of the page, and beyond it as their lifetimes say
 // (src/lasting.ts): store is where person and world values are kept.
-export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image, store?: FoldStore): BarRuntime {
+// app: the app the page draws, whose scripts alone start (goal 28f, src/capsule-machines.ts HostClock).
+export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image, store?: FoldStore,
+  app?: string): BarRuntime {
   const bindings = useMemo(() => image ? machineBindings(image) : { show: {}, popOut: {} }, [image])
   const [loaded, setLoaded] = useState<{ machines?: CapsuleMachines; error?: string }>({})
   // The machines on screen, which the next session's machines start from and replace.
@@ -123,12 +125,12 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // new image that changes none of them (a live update of other stored values, or the store's image re-emitted after it)
   // keeps those machines, as the runtime would open the same session (goal 27d, TST-0020: on the CAS world a new session
   // took most of each update's time). After a failure the next image tries again.
-  const opening = useRef<{ compiled?: AppImage; locale?: string; inputs: string }>(undefined)
+  const opening = useRef<{ compiled?: AppImage; locale?: string; inputs: string; app?: string }>(undefined)
   useEffect(() => {
     if (!image) return
     const inputs = machineInputs(image)
     const on = opening.current
-    if (installed.current && on && on.locale === locale && on.inputs === inputs
+    if (installed.current && on && on.locale === locale && on.inputs === inputs && on.app === app
       && (on.compiled === compiled || (on.compiled && compiled && compiledSource(on.compiled) === compiledSource(compiled)))) return
     const controller = new AbortController()
     let cancelled = false, opened: CapsuleMachines | undefined
@@ -137,10 +139,10 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
         opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(),
-          { clocks: clocks.current, lasting: lasting.current, effects: hand, woke: () => redraw(previous => previous + 1) })
+          { clocks: clocks.current, lasting: lasting.current, effects: hand, woke: () => redraw(previous => previous + 1), app })
         // The new session wakes script timers from now on; the one it replaces stops (goal 28d).
         installed.current?.rest()
-        installed.current = opened; opening.current = { compiled, locale, inputs }; setLoaded({ machines: opened }); opened = undefined
+        installed.current = opened; opening.current = { compiled, locale, inputs, app }; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
         if (!cancelled) opening.current = undefined
@@ -149,7 +151,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       }
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }
-  }, [image, compiled, locale])
+  }, [image, compiled, locale, app])
   const watch = useCallback((program: string, notify: () => void) => machines?.watch(program, notify) ?? (() => {}), [machines])
   const draw = useCallback((id: string) => {
     if (machines?.draw(id)) redraw(previous => previous + 1)

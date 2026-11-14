@@ -3162,7 +3162,7 @@ export namespace renderer_contracts {
       app: {
         version: 1;
         props: Record<string, never>;
-        no_props: "Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings.";
+        no_props: "Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings. Its logic host holds the app's scripts, programs, variables and state machines, which it never draws.";
       };
       app_map: {
         version: 1;
@@ -3453,6 +3453,11 @@ export namespace renderer_contracts {
         version: 1;
         props: Record<string, never>;
         no_props: "Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints.";
+      };
+      launcher: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It reads the image: one tile per app root, with the root's appearance.icon as its mark, its title and its purpose_key text (its intent when it has none), the app it sits in first and marked as open, the rest by name; choosing a tile opens that app.";
       };
       logic_graph: {
         version: 1;

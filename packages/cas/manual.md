@@ -80,6 +80,12 @@
 - Label: Keymap
 - Purpose: Hotkeys as a capsule: a set of bindings any capsule can use, shown as a cheat sheet.
 
+### launcher
+
+- Version: 1
+- Label: Launcher
+- Purpose: Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it.
+
 ### layout
 
 - Version: 1
@@ -320,24 +326,10 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
-### cas.header.shop
-
-- Type: tab
-- Title: Shopping
-- Intent: Open the Shopping page.
-- Description: The top-bar tab for the Shopping page.
-
 ### cas.header.tally
 
 - Type: tab
 - Title: Door
-- Intent: Brand, title and page tabs for CAS.
-- Description: The top bar holds the app title and one tab for each page.
-
-### cas.header.tea
-
-- Type: tab
-- Title: Tea
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
@@ -509,26 +501,12 @@
 - Intent: Find the six CAS pages.
 - Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
-### cas.navigation.shop
-
-- Type: tab
-- Title: Shopping
-- Intent: Open the Shopping page.
-- Description: The navigation entry for the Shopping page.
-
 ### cas.navigation.tally
 
 - Type: tab
 - Title: Door
 - Intent: Open the Door page.
 - Description: The navigation entry for the Door page.
-
-### cas.navigation.tea
-
-- Type: tab
-- Title: Tea
-- Intent: Open the Tea page.
-- Description: The navigation entry for the Tea page.
 
 ### cas.navigation.wholesale
 
@@ -543,6 +521,13 @@
 - Title: Home
 - Intent: The starting page for the workspace.
 - Description: Home introduces the shell and its navigation.
+
+### cas.pages.home.apps
+
+- Type: launcher
+- Title: Your apps
+- Intent: Open any app in the store.
+- Description: The store's apps as tiles, each with its mark, name and purpose; choosing one opens it.
 
 ### cas.pages.home.text
 
@@ -648,524 +633,6 @@
 - Title: Follow device
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
-
-### cas.pages.shop
-
-- Type: page
-- Title: Shopping
-- Intent: Keep a shopping list that lasts for each profile.
-- Description: A shopping list built from capsules: inputs and buttons add, change and remove items, a table shows them, and the list is kept in the store for the profile, so it survives a reload and a restart and each profile has its own.
-
-### cas.pages.shop.draft_item
-
-- Type: variable
-- Title: Item typed
-- Intent: Hold what the Item field shows.
-- Description: The picked item's name, or blank when adding a new one; the list script sets it.
-
-### cas.pages.shop.draft_qty
-
-- Type: variable
-- Title: Quantity typed
-- Intent: Hold what the Quantity field shows.
-- Description: The quantity a new item takes, or the picked item's; the list script sets it.
-
-### cas.pages.shop.form
-
-- Type: panel
-- Title: Add or change
-- Intent: Hold the shopping list's inputs and buttons.
-- Description: A panel of the inputs and buttons that act on the list.
-
-### cas.pages.shop.form.bought
-
-- Type: control
-- Title: Bought or needed
-- Intent: Mark the picked item bought or needed.
-- Description: A button whose press flips the picked item between needed and bought.
-
-### cas.pages.shop.form.fresh
-
-- Type: control
-- Title: New item
-- Intent: Start a new item.
-- Description: A button whose press clears the pick and the fields.
-
-### cas.pages.shop.form.item
-
-- Type: input
-- Title: Item
-- Intent: Add an item, or rename the picked one.
-- Description: A text input whose Enter adds the item typed, or renames the picked item.
-
-### cas.pages.shop.form.qty
-
-- Type: input
-- Title: Quantity
-- Intent: Set the quantity.
-- Description: A whole-number input from 1 to 99 whose Enter sets the quantity of the next item, or of the picked one.
-
-### cas.pages.shop.form.remove
-
-- Type: control
-- Title: Remove
-- Intent: Take the picked item off the list.
-- Description: A button whose press removes the picked item.
-
-### cas.pages.shop.how
-
-- Type: text
-- Title: How it works
-- Intent: Say how to use the shopping list.
-- Description: A short note on adding, changing and removing items.
-
-### cas.pages.shop.items
-
-- Type: variable
-- Title: Shopping list
-- Intent: Keep the profile's shopping list.
-- Description: A list of item records (id, item, quantity, status), kept in the store per profile; the list script adds, changes and removes them by id, and the table reads them through its rows binding.
-
-### cas.pages.shop.list_script
-
-- Type: script
-- Title: List script
-- Intent: Keep the shopping list.
-- Description: Starts on the Item and Quantity fields, the three buttons and a row picked, and adds, changes or removes the item records; its own state counts the next id and holds the row picked.
-
-### cas.pages.shop.list_script.added_list
-
-- Type: rule
-- Title: List with a new item
-- Intent: Put the item to add.
-- Description: The list with the record put by its id: replaced in place, or added at the end.
-
-### cas.pages.shop.list_script.added_record
-
-- Type: rule
-- Title: New item
-- Intent: Make the item to add.
-- Description: The record with the new item added at the end.
-
-### cas.pages.shop.list_script.after
-
-- Type: rule
-- Title: Id after
-- Intent: Count one more id.
-- Description: The next id plus one, which the script keeps once an item is added.
-
-### cas.pages.shop.list_script.blank
-
-- Type: rule
-- Title: Blank item
-- Intent: Give a blank item.
-- Description: An empty item, read when no item is picked.
-
-### cas.pages.shop.list_script.blank_text
-
-- Type: rule
-- Title: Blank text
-- Intent: Give blank text.
-- Description: An empty item name, which clears the Item field.
-
-### cas.pages.shop.list_script.bought_status
-
-- Type: rule
-- Title: Bought
-- Intent: Give the bought status.
-- Description: What the Bought or needed button marks a needed item.
-
-### cas.pages.shop.list_script.chose
-
-- Type: step
-- Title: Row picked
-- Intent: Start on a row picked.
-- Description: The table.row_selected trigger, with the row's id as text on its key port.
-
-### cas.pages.shop.list_script.chose_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the pick shows.
-- Description: Ends the run once the pick shows.
-
-### cas.pages.shop.list_script.chosen
-
-- Type: rule
-- Title: Picked item
-- Intent: Read the picked item.
-- Description: The found item, or the blank one when none is picked.
-
-### cas.pages.shop.list_script.clear_fresh
-
-- Type: step
-- Title: Clear Item
-- Intent: Clear the Item field for a new item.
-- Description: Sets the item typed to blank.
-
-### cas.pages.shop.list_script.clear_item
-
-- Type: step
-- Title: Clear Item
-- Intent: Clear the Item field.
-- Description: Sets the item typed to blank.
-
-### cas.pages.shop.list_script.clear_removed
-
-- Type: step
-- Title: Clear Item
-- Intent: Clear the Item field.
-- Description: Sets the item typed to blank.
-
-### cas.pages.shop.list_script.count
-
-- Type: step
-- Title: Count the id
-- Intent: Move the next id on.
-- Description: Writes the next id plus one to the script's own state.
-
-### cas.pages.shop.list_script.counted
-
-- Type: step
-- Title: Quantity typed
-- Intent: Start on a quantity typed.
-- Description: The input.number trigger, with the number on its value port.
-
-### cas.pages.shop.list_script.counted_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the quantity is kept.
-- Description: Ends the run once the quantity is kept.
-
-### cas.pages.shop.list_script.dropped
-
-- Type: rule
-- Title: List without it
-- Intent: Remove the picked item.
-- Description: The list without the item whose id is the one picked.
-
-### cas.pages.shop.list_script.fill_item
-
-- Type: step
-- Title: Show its name
-- Intent: Show the picked item's name.
-- Description: Sets the item typed to the picked item's name.
-
-### cas.pages.shop.list_script.fill_qty
-
-- Type: step
-- Title: Show its quantity
-- Intent: Show the picked item's quantity.
-- Description: Sets the quantity typed to the picked item's quantity.
-
-### cas.pages.shop.list_script.find
-
-- Type: rule
-- Title: Find picked
-- Intent: Find the picked item.
-- Description: The item whose id is the one picked, and whether there is one.
-
-### cas.pages.shop.list_script.flip
-
-- Type: rule
-- Title: Other status
-- Intent: Pick the other status.
-- Description: Needed when the item was bought, else bought.
-
-### cas.pages.shop.list_script.flip_picked
-
-- Type: step
-- Title: Is one picked
-- Intent: Act only on a picked item to mark it.
-- Description: Takes then when the picked id names an item on the list, to mark it.
-
-### cas.pages.shop.list_script.flipped
-
-- Type: step
-- Title: Bought pressed
-- Intent: Start on Bought or needed.
-- Description: The button trigger of Bought or needed.
-
-### cas.pages.shop.list_script.flipped_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the status is kept.
-- Description: Ends the run once the status is kept.
-
-### cas.pages.shop.list_script.fresh
-
-- Type: step
-- Title: New item pressed
-- Intent: Start on New item.
-- Description: The button trigger of New item.
-
-### cas.pages.shop.list_script.fresh_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the fields are clear.
-- Description: Ends the run once the fields are clear.
-
-### cas.pages.shop.list_script.id_of
-
-- Type: rule
-- Title: Picked id
-- Intent: Read the picked item's id.
-- Description: The id of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.item_of
-
-- Type: rule
-- Title: Picked item
-- Intent: Read the picked item's item.
-- Description: The item of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.item_picked
-
-- Type: step
-- Title: Is one picked
-- Intent: Act only on a picked item to rename it.
-- Description: Takes then when the picked id names an item on the list, to rename it.
-
-### cas.pages.shop.list_script.keep_added
-
-- Type: step
-- Title: Keep with a new item
-- Intent: Keep the list to add.
-- Description: Sets the shopping list to the list with the new item added at the end.
-
-### cas.pages.shop.list_script.keep_dropped
-
-- Type: step
-- Title: Keep without it
-- Intent: Keep the list without it.
-- Description: Sets the shopping list to the list without the picked item.
-
-### cas.pages.shop.list_script.keep_marked
-
-- Type: step
-- Title: Keep with the item marked
-- Intent: Keep the list marked.
-- Description: Sets the shopping list to the list with the picked item's status flipped in place.
-
-### cas.pages.shop.list_script.keep_recounted
-
-- Type: step
-- Title: Keep with the quantity changed
-- Intent: Keep the list with its new quantity.
-- Description: Sets the shopping list to the list with the picked item's quantity changed in place.
-
-### cas.pages.shop.list_script.keep_renamed
-
-- Type: step
-- Title: Keep with the item renamed
-- Intent: Keep the list renamed.
-- Description: Sets the shopping list to the list with the picked item renamed in place.
-
-### cas.pages.shop.list_script.marked_list
-
-- Type: rule
-- Title: List with the item marked
-- Intent: Put the item marked.
-- Description: The list with the record put by its id: replaced in place, or added at the end.
-
-### cas.pages.shop.list_script.marked_record
-
-- Type: rule
-- Title: Marked item
-- Intent: Make the item marked.
-- Description: The record with the picked item's status flipped in place.
-
-### cas.pages.shop.list_script.needed
-
-- Type: rule
-- Title: Needed
-- Intent: Give the needed status.
-- Description: A new item starts needed.
-
-### cas.pages.shop.list_script.next_id
-
-- Type: rule
-- Title: Next id
-- Intent: Read the next id.
-- Description: The script's own count of ids given, from its state.
-
-### cas.pages.shop.list_script.no_pick
-
-- Type: rule
-- Title: No pick
-- Intent: Give no pick.
-- Description: A blank id, which clears the pick.
-
-### cas.pages.shop.list_script.one
-
-- Type: rule
-- Title: One
-- Intent: Give the step between ids.
-- Description: The number one, added to the next id.
-
-### cas.pages.shop.list_script.one_qty
-
-- Type: rule
-- Title: One of each
-- Intent: Give a quantity of one.
-- Description: The Quantity field's starting value.
-
-### cas.pages.shop.list_script.pick
-
-- Type: step
-- Title: Hold the pick
-- Intent: Hold the row picked.
-- Description: Writes the row's id to the script's own state.
-
-### cas.pages.shop.list_script.picked
-
-- Type: rule
-- Title: Row picked
-- Intent: Read the row picked.
-- Description: The picked item's id as text, from the script's own state.
-
-### cas.pages.shop.list_script.qty_of
-
-- Type: rule
-- Title: Picked qty
-- Intent: Read the picked item's qty.
-- Description: The qty of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.qty_picked
-
-- Type: step
-- Title: Is one picked
-- Intent: Act only on a picked item to change its quantity.
-- Description: Takes then when the picked id names an item on the list, to change its quantity.
-
-### cas.pages.shop.list_script.recounted_list
-
-- Type: rule
-- Title: List with the quantity changed
-- Intent: Put the item with its new quantity.
-- Description: The list with the record put by its id: replaced in place, or added at the end.
-
-### cas.pages.shop.list_script.recounted_record
-
-- Type: rule
-- Title: Recounted item
-- Intent: Make the item with its new quantity.
-- Description: The record with the picked item's quantity changed in place.
-
-### cas.pages.shop.list_script.remove_picked
-
-- Type: step
-- Title: Is one picked
-- Intent: Act only on a picked item to remove it.
-- Description: Takes then when the picked id names an item on the list, to remove it.
-
-### cas.pages.shop.list_script.removed
-
-- Type: step
-- Title: Remove pressed
-- Intent: Start on Remove.
-- Description: The button trigger of Remove.
-
-### cas.pages.shop.list_script.removed_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the item is gone.
-- Description: Ends the run once the item is gone.
-
-### cas.pages.shop.list_script.renamed_list
-
-- Type: rule
-- Title: List with the item renamed
-- Intent: Put the item renamed.
-- Description: The list with the record put by its id: replaced in place, or added at the end.
-
-### cas.pages.shop.list_script.renamed_record
-
-- Type: rule
-- Title: Renamed item
-- Intent: Make the item renamed.
-- Description: The record with the picked item renamed in place.
-
-### cas.pages.shop.list_script.reset_qty
-
-- Type: step
-- Title: Reset Quantity
-- Intent: Put the quantity back to one.
-- Description: Sets the quantity typed to one.
-
-### cas.pages.shop.list_script.reset_removed
-
-- Type: step
-- Title: Reset Quantity
-- Intent: Put the quantity back to one after a removal.
-- Description: Sets the quantity typed to one.
-
-### cas.pages.shop.list_script.show_name
-
-- Type: step
-- Title: Show the name
-- Intent: Show the new name.
-- Description: Sets the item typed to the new name.
-
-### cas.pages.shop.list_script.show_qty
-
-- Type: step
-- Title: Show the quantity
-- Intent: Keep the quantity typed.
-- Description: Sets the quantity typed, which a new item takes.
-
-### cas.pages.shop.list_script.status_of
-
-- Type: rule
-- Title: Picked status
-- Intent: Read the picked item's status.
-- Description: The status of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.typed
-
-- Type: step
-- Title: Item typed
-- Intent: Start on an item typed.
-- Description: The input.text trigger, with the text on its value port.
-
-### cas.pages.shop.list_script.typed_end
-
-- Type: step
-- Title: End
-- Intent: End the run once the list is kept.
-- Description: Ends the run once the list is kept.
-
-### cas.pages.shop.list_script.unpick
-
-- Type: step
-- Title: Clear the pick
-- Intent: Clear the pick.
-- Description: Writes a blank id to the script's own state.
-
-### cas.pages.shop.list_script.unpick_fresh
-
-- Type: step
-- Title: Clear the pick
-- Intent: Clear the pick for a new item.
-- Description: Writes a blank id to the script's own state.
-
-### cas.pages.shop.list_script.was_bought
-
-- Type: rule
-- Title: Was bought
-- Intent: Check whether the picked item is bought.
-- Description: True when the picked item's status is bought.
-
-### cas.pages.shop.table
-
-- Type: table
-- Title: Shopping list
-- Intent: Show the shopping list.
-- Description: A table of the profile's shopping list: item, quantity and status, needed first. Picking a row raises table.row_selected with the item's id, which the list script picks.
 
 ### cas.pages.showcase
 
@@ -2070,279 +1537,6 @@
 - Intent: Take one guest off.
 - Description: A button whose press runs the tally script, which takes one off the count but not below zero.
 
-### cas.pages.tea
-
-- Type: page
-- Title: Tea
-- Intent: Time a pot of tea.
-- Description: A tea timer built from capsules: a button starts a one-minute steep, a countdown runs down on its own, the page says when to pour, and a breathing count steps while you wait.
-
-### cas.pages.tea.breath
-
-- Type: program
-- Title: While you wait
-- Intent: Pace a slow breath.
-- Description: A program drawn compact whose status line counts 1 to 4 and back, a step each second, from a cycle.
-
-### cas.pages.tea.breath.figures
-
-- Type: rule
-- Title: Figures
-- Intent: Gather the count.
-- Description: The count as the line's one field.
-
-### cas.pages.tea.breath.level
-
-- Type: rule
-- Title: Count
-- Intent: Step the count.
-- Description: A cycle from 1 up to 4 and back down, one step each second.
-
-### cas.pages.tea.breath.line
-
-- Type: rule
-- Title: Line
-- Intent: Write the line.
-- Description: The breathing line with the count in it.
-
-### cas.pages.tea.brew_script
-
-- Type: script
-- Title: Tea
-- Intent: Time the steep.
-- Description: Starts on the steep button, unless the tea is steeping, and starts the one-minute timer; the timer's trigger wakes it when the minute is up, with no input, and it says the tea is ready and counts the pot.
-
-### cas.pages.tea.brew_script.busy
-
-- Type: step
-- Title: Already steeping
-- Intent: Leave a running steep alone.
-- Description: Takes then while the tea steeps, so a second press changes nothing.
-
-### cas.pages.tea.brew_script.done
-
-- Type: step
-- Title: Steep done
-- Intent: Wake when the minute is up.
-- Description: The timer trigger for the steep timer.
-
-### cas.pages.tea.brew_script.end
-
-- Type: step
-- Title: End
-- Intent: End the run.
-- Description: Where every path ends.
-
-### cas.pages.tea.brew_script.ends
-
-- Type: rule
-- Title: Ends at
-- Intent: Work out the end.
-- Description: A minute after the steep starts, the timer's due time.
-
-### cas.pages.tea.brew_script.minute
-
-- Type: rule
-- Title: A minute
-- Intent: Hold the steep's length.
-- Description: One minute, the length of a steep.
-
-### cas.pages.tea.brew_script.no
-
-- Type: rule
-- Title: No
-- Intent: Hold false for steeping.
-- Description: False, for the steeping flag.
-
-### cas.pages.tea.brew_script.now
-
-- Type: rule
-- Title: Now
-- Intent: Read the start time.
-- Description: The run's clock, the time the steep starts.
-
-### cas.pages.tea.brew_script.one
-
-- Type: rule
-- Title: One
-- Intent: Hold the number one.
-- Description: One, for the pots made.
-
-### cas.pages.tea.brew_script.plus_one
-
-- Type: rule
-- Title: One more pot
-- Intent: Add one pot.
-- Description: The pots made plus one.
-
-### cas.pages.tea.brew_script.pressed
-
-- Type: step
-- Title: Steep pressed
-- Intent: Start on the steep button.
-- Description: The button trigger for Steep for a minute.
-
-### cas.pages.tea.brew_script.ready_line
-
-- Type: rule
-- Title: Ready line
-- Intent: Hold the ready line.
-- Description: The line once the tea is ready.
-
-### cas.pages.tea.brew_script.set_pots
-
-- Type: step
-- Title: Count the pot
-- Intent: Count the pot.
-- Description: Sets the pots made one up.
-
-### cas.pages.tea.brew_script.set_ready
-
-- Type: step
-- Title: Say it is ready
-- Intent: Say it is ready.
-- Description: Sets what to do to the ready line.
-
-### cas.pages.tea.brew_script.set_ready_at
-
-- Type: step
-- Title: Set ready at
-- Intent: Keep the end time.
-- Description: Sets ready at to the end time.
-
-### cas.pages.tea.brew_script.set_rested
-
-- Type: step
-- Title: Set not steeping
-- Intent: Mark it over.
-- Description: Sets steeping to false.
-
-### cas.pages.tea.brew_script.set_said
-
-- Type: step
-- Title: Say it steeps
-- Intent: Say it steeps.
-- Description: Sets what to do to the steeping line.
-
-### cas.pages.tea.brew_script.set_steeping
-
-- Type: step
-- Title: Set steeping
-- Intent: Mark it steeping.
-- Description: Sets steeping to true.
-
-### cas.pages.tea.brew_script.start
-
-- Type: step
-- Title: Start the timer
-- Intent: Start the timer.
-- Description: Starts the steep's timer.
-
-### cas.pages.tea.brew_script.steep_line
-
-- Type: rule
-- Title: Steeping line
-- Intent: Hold the steeping line.
-- Description: The line while the tea steeps.
-
-### cas.pages.tea.brew_script.timer
-
-- Type: rule
-- Title: Steep timer
-- Intent: Time the minute.
-- Description: A one-minute timer that wakes the script's timer trigger when it comes due.
-
-### cas.pages.tea.brew_script.utc
-
-- Type: rule
-- Title: UTC
-- Intent: Name the zone.
-- Description: UTC: adding elapsed time needs no zone rules.
-
-### cas.pages.tea.brew_script.yes
-
-- Type: rule
-- Title: Yes
-- Intent: Hold true for steeping.
-- Description: True, for the steeping flag.
-
-### cas.pages.tea.countdown
-
-- Type: text
-- Title: Time left
-- Intent: Show the time left.
-- Description: A text whose body fills in the pot's left output, which counts down each second on its own.
-
-### cas.pages.tea.desk
-
-- Type: panel
-- Title: Steep
-- Intent: Hold the timer controls.
-- Description: A panel with the steep button and the pots made.
-
-### cas.pages.tea.pot
-
-- Type: program
-- Title: The pot
-- Intent: Say what the pot needs.
-- Description: A program drawn compact whose status line says what to do with the pot; its left output is the time until the steep ends, from the clock.
-
-### cas.pages.tea.pot.now
-
-- Type: rule
-- Title: Now
-- Intent: Read the time now.
-- Description: The clock, read each second while the pot is drawn.
-
-### cas.pages.tea.pot.pots
-
-- Type: variable
-- Title: Pots made
-- Intent: Count the pots made.
-- Description: How many steeps have run to the end, kept on this device.
-
-### cas.pages.tea.pot.ready_at
-
-- Type: variable
-- Title: Ready at
-- Intent: Keep when the tea is ready.
-- Description: The time the steep ends, set when it starts, kept on this device.
-
-### cas.pages.tea.pot.said
-
-- Type: variable
-- Title: What to do
-- Intent: Keep what the pot says.
-- Description: The pot's line, set when the steep starts and when it ends, kept on this device.
-
-### cas.pages.tea.pot.steeping
-
-- Type: variable
-- Title: Steeping
-- Intent: Keep whether the tea is steeping.
-- Description: True from the start of a steep until its timer fires, kept on this device.
-
-### cas.pages.tea.pot.until
-
-- Type: rule
-- Title: Time left
-- Intent: Work out the time left.
-- Description: The time from now until the steep ends, zero once it has.
-
-### cas.pages.tea.pots_chip
-
-- Type: control
-- Title: Pots made
-- Intent: Show the pots made.
-- Description: A chip that shows the pots made, one more each time the timer fires.
-
-### cas.pages.tea.steep
-
-- Type: control
-- Title: Steep for a minute
-- Intent: Start the steep.
-- Description: A button whose press runs the tea script, which starts the one-minute timer.
-
 ### cas.pages.wholesale
 
 - Type: page
@@ -2469,13 +1663,6 @@
 - Intent: List this month's wholesale orders, priority orders first.
 - Description: A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected.
 
-### cas.tests.shop.add
-
-- Type: test
-- Title: Adding an item
-- Intent: Check an item typed with nothing picked is added.
-- Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
-
 ### cas.tests.showcase.compact
 
 - Type: test
@@ -2581,41 +1768,6 @@
 - Intent: Check Undo one never takes the count below 0.
 - Description: With nobody checked in, pressing Undo one sets the count to 0, not -1.
 
-### cas.tests.tea.breath
-
-- Type: test
-- Title: Breath line test
-- Intent: Check the breath program's status line starts at the cycle's first level, 1.
-- Description: One test run is one evaluation, so the cycle shows its first level and the line reads Breathe in for four, out for four: 1.
-
-### cas.tests.tea.busy
-
-- Type: test
-- Title: Steep while steeping test
-- Intent: Check pressing Steep again while the tea steeps neither restarts the timer nor changes the pot.
-- Description: With the tea steeping, pressing Steep takes the busy branch straight to the end.
-
-### cas.tests.tea.pot
-
-- Type: test
-- Title: Fresh pot test
-- Intent: Check a fresh pot's status line says to start the steep and no time is left on it.
-- Description: Before any steep the line is Put the kettle on, then start the steep. and the time left until the ready time, which is in the past, is 0.
-
-### cas.tests.tea.ready
-
-- Type: test
-- Title: Tea ready test
-- Intent: Check the timer wakes the script when the minute is up, says the tea is ready and adds a pot.
-- Description: Steep pressed at 15:00 starts the timer; its wake at 15:01 sets steeping off, the line to Ready. Pour it now. and the pots from 2 to 3.
-
-### cas.tests.tea.steep
-
-- Type: test
-- Title: Start the steep test
-- Intent: Check the steep button starts the timer and marks the pot steeping until a minute on.
-- Description: With no tea steeping, pressing Steep at 15:00 starts the timer, sets steeping, the ready time to 15:01 and the line to Steeping. Leave it be.
-
 ### cas.tests.wholesale.monthly
 
 - Type: test
@@ -2629,3 +1781,927 @@
 - Title: Order picked test
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
+
+### shop.app
+
+- Type: app
+- Title: Shopping
+- Intent: Keep a shopping list, in an app of its own.
+- Description: Shopping: a list kept for your profile, with a page on how it works, in its own Market look. Its list, drafts and script are its own.
+
+### shop.header
+
+- Type: bar
+- Title: Shopping
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.apps
+
+- Type: tab
+- Title: All apps
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.how
+
+- Type: tab
+- Title: How it works
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.header.list
+
+- Type: tab
+- Title: List
+- Intent: Name Shopping and hold its page tabs.
+- Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
+
+### shop.pages.list
+
+- Type: page
+- Title: List
+- Intent: Keep a shopping list that lasts for each profile.
+- Description: A shopping list built from capsules: inputs and buttons add, change and remove items, a table shows them, and the list is kept in the store for the profile, so it survives a reload and a restart and each profile has its own.
+
+### shop.pages.list.draft_item
+
+- Type: variable
+- Title: Item typed
+- Intent: Hold what the Item field shows.
+- Description: The picked item's name, or blank when adding a new one; the list script sets it.
+
+### shop.pages.list.draft_qty
+
+- Type: variable
+- Title: Quantity typed
+- Intent: Hold what the Quantity field shows.
+- Description: The quantity a new item takes, or the picked item's; the list script sets it.
+
+### shop.pages.list.form
+
+- Type: panel
+- Title: Add or change
+- Intent: Hold the shopping list's inputs and buttons.
+- Description: A panel of the inputs and buttons that act on the list.
+
+### shop.pages.list.form.bought
+
+- Type: control
+- Title: Bought or needed
+- Intent: Mark the picked item bought or needed.
+- Description: A button whose press flips the picked item between needed and bought.
+
+### shop.pages.list.form.fresh
+
+- Type: control
+- Title: New item
+- Intent: Start a new item.
+- Description: A button whose press clears the pick and the fields.
+
+### shop.pages.list.form.item
+
+- Type: input
+- Title: Item
+- Intent: Add an item, or rename the picked one.
+- Description: A text input whose Enter adds the item typed, or renames the picked item.
+
+### shop.pages.list.form.qty
+
+- Type: input
+- Title: Quantity
+- Intent: Set the quantity.
+- Description: A whole-number input from 1 to 99 whose Enter sets the quantity of the next item, or of the picked one.
+
+### shop.pages.list.form.remove
+
+- Type: control
+- Title: Remove
+- Intent: Take the picked item off the list.
+- Description: A button whose press removes the picked item.
+
+### shop.pages.list.items
+
+- Type: variable
+- Title: Shopping list
+- Intent: Keep the profile's shopping list.
+- Description: A list of item records (id, item, quantity, status), kept in the store per profile; the list script adds, changes and removes them by id, and the table reads them through its rows binding.
+
+### shop.pages.list.list_script
+
+- Type: script
+- Title: List script
+- Intent: Keep the shopping list.
+- Description: Starts on the Item and Quantity fields, the three buttons and a row picked, and adds, changes or removes the item records; its own state counts the next id and holds the row picked.
+
+### shop.pages.list.list_script.added_list
+
+- Type: rule
+- Title: List with a new item
+- Intent: Put the item to add.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### shop.pages.list.list_script.added_record
+
+- Type: rule
+- Title: New item
+- Intent: Make the item to add.
+- Description: The record with the new item added at the end.
+
+### shop.pages.list.list_script.after
+
+- Type: rule
+- Title: Id after
+- Intent: Count one more id.
+- Description: The next id plus one, which the script keeps once an item is added.
+
+### shop.pages.list.list_script.blank
+
+- Type: rule
+- Title: Blank item
+- Intent: Give a blank item.
+- Description: An empty item, read when no item is picked.
+
+### shop.pages.list.list_script.blank_text
+
+- Type: rule
+- Title: Blank text
+- Intent: Give blank text.
+- Description: An empty item name, which clears the Item field.
+
+### shop.pages.list.list_script.bought_status
+
+- Type: rule
+- Title: Bought
+- Intent: Give the bought status.
+- Description: What the Bought or needed button marks a needed item.
+
+### shop.pages.list.list_script.chose
+
+- Type: step
+- Title: Row picked
+- Intent: Start on a row picked.
+- Description: The table.row_selected trigger, with the row's id as text on its key port.
+
+### shop.pages.list.list_script.chose_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the pick shows.
+- Description: Ends the run once the pick shows.
+
+### shop.pages.list.list_script.chosen
+
+- Type: rule
+- Title: Picked item
+- Intent: Read the picked item.
+- Description: The found item, or the blank one when none is picked.
+
+### shop.pages.list.list_script.clear_fresh
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field for a new item.
+- Description: Sets the item typed to blank.
+
+### shop.pages.list.list_script.clear_item
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field.
+- Description: Sets the item typed to blank.
+
+### shop.pages.list.list_script.clear_removed
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field.
+- Description: Sets the item typed to blank.
+
+### shop.pages.list.list_script.count
+
+- Type: step
+- Title: Count the id
+- Intent: Move the next id on.
+- Description: Writes the next id plus one to the script's own state.
+
+### shop.pages.list.list_script.counted
+
+- Type: step
+- Title: Quantity typed
+- Intent: Start on a quantity typed.
+- Description: The input.number trigger, with the number on its value port.
+
+### shop.pages.list.list_script.counted_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the quantity is kept.
+- Description: Ends the run once the quantity is kept.
+
+### shop.pages.list.list_script.dropped
+
+- Type: rule
+- Title: List without it
+- Intent: Remove the picked item.
+- Description: The list without the item whose id is the one picked.
+
+### shop.pages.list.list_script.fill_item
+
+- Type: step
+- Title: Show its name
+- Intent: Show the picked item's name.
+- Description: Sets the item typed to the picked item's name.
+
+### shop.pages.list.list_script.fill_qty
+
+- Type: step
+- Title: Show its quantity
+- Intent: Show the picked item's quantity.
+- Description: Sets the quantity typed to the picked item's quantity.
+
+### shop.pages.list.list_script.find
+
+- Type: rule
+- Title: Find picked
+- Intent: Find the picked item.
+- Description: The item whose id is the one picked, and whether there is one.
+
+### shop.pages.list.list_script.flip
+
+- Type: rule
+- Title: Other status
+- Intent: Pick the other status.
+- Description: Needed when the item was bought, else bought.
+
+### shop.pages.list.list_script.flip_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to mark it.
+- Description: Takes then when the picked id names an item on the list, to mark it.
+
+### shop.pages.list.list_script.flipped
+
+- Type: step
+- Title: Bought pressed
+- Intent: Start on Bought or needed.
+- Description: The button trigger of Bought or needed.
+
+### shop.pages.list.list_script.flipped_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the status is kept.
+- Description: Ends the run once the status is kept.
+
+### shop.pages.list.list_script.fresh
+
+- Type: step
+- Title: New item pressed
+- Intent: Start on New item.
+- Description: The button trigger of New item.
+
+### shop.pages.list.list_script.fresh_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the fields are clear.
+- Description: Ends the run once the fields are clear.
+
+### shop.pages.list.list_script.id_of
+
+- Type: rule
+- Title: Picked id
+- Intent: Read the picked item's id.
+- Description: The id of the picked item, which a change keeps unless it sets it.
+
+### shop.pages.list.list_script.item_of
+
+- Type: rule
+- Title: Picked item
+- Intent: Read the picked item's item.
+- Description: The item of the picked item, which a change keeps unless it sets it.
+
+### shop.pages.list.list_script.item_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to rename it.
+- Description: Takes then when the picked id names an item on the list, to rename it.
+
+### shop.pages.list.list_script.keep_added
+
+- Type: step
+- Title: Keep with a new item
+- Intent: Keep the list to add.
+- Description: Sets the shopping list to the list with the new item added at the end.
+
+### shop.pages.list.list_script.keep_dropped
+
+- Type: step
+- Title: Keep without it
+- Intent: Keep the list without it.
+- Description: Sets the shopping list to the list without the picked item.
+
+### shop.pages.list.list_script.keep_marked
+
+- Type: step
+- Title: Keep with the item marked
+- Intent: Keep the list marked.
+- Description: Sets the shopping list to the list with the picked item's status flipped in place.
+
+### shop.pages.list.list_script.keep_recounted
+
+- Type: step
+- Title: Keep with the quantity changed
+- Intent: Keep the list with its new quantity.
+- Description: Sets the shopping list to the list with the picked item's quantity changed in place.
+
+### shop.pages.list.list_script.keep_renamed
+
+- Type: step
+- Title: Keep with the item renamed
+- Intent: Keep the list renamed.
+- Description: Sets the shopping list to the list with the picked item renamed in place.
+
+### shop.pages.list.list_script.marked_list
+
+- Type: rule
+- Title: List with the item marked
+- Intent: Put the item marked.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### shop.pages.list.list_script.marked_record
+
+- Type: rule
+- Title: Marked item
+- Intent: Make the item marked.
+- Description: The record with the picked item's status flipped in place.
+
+### shop.pages.list.list_script.needed
+
+- Type: rule
+- Title: Needed
+- Intent: Give the needed status.
+- Description: A new item starts needed.
+
+### shop.pages.list.list_script.next_id
+
+- Type: rule
+- Title: Next id
+- Intent: Read the next id.
+- Description: The script's own count of ids given, from its state.
+
+### shop.pages.list.list_script.no_pick
+
+- Type: rule
+- Title: No pick
+- Intent: Give no pick.
+- Description: A blank id, which clears the pick.
+
+### shop.pages.list.list_script.one
+
+- Type: rule
+- Title: One
+- Intent: Give the step between ids.
+- Description: The number one, added to the next id.
+
+### shop.pages.list.list_script.one_qty
+
+- Type: rule
+- Title: One of each
+- Intent: Give a quantity of one.
+- Description: The Quantity field's starting value.
+
+### shop.pages.list.list_script.pick
+
+- Type: step
+- Title: Hold the pick
+- Intent: Hold the row picked.
+- Description: Writes the row's id to the script's own state.
+
+### shop.pages.list.list_script.picked
+
+- Type: rule
+- Title: Row picked
+- Intent: Read the row picked.
+- Description: The picked item's id as text, from the script's own state.
+
+### shop.pages.list.list_script.qty_of
+
+- Type: rule
+- Title: Picked qty
+- Intent: Read the picked item's qty.
+- Description: The qty of the picked item, which a change keeps unless it sets it.
+
+### shop.pages.list.list_script.qty_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to change its quantity.
+- Description: Takes then when the picked id names an item on the list, to change its quantity.
+
+### shop.pages.list.list_script.recounted_list
+
+- Type: rule
+- Title: List with the quantity changed
+- Intent: Put the item with its new quantity.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### shop.pages.list.list_script.recounted_record
+
+- Type: rule
+- Title: Recounted item
+- Intent: Make the item with its new quantity.
+- Description: The record with the picked item's quantity changed in place.
+
+### shop.pages.list.list_script.remove_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to remove it.
+- Description: Takes then when the picked id names an item on the list, to remove it.
+
+### shop.pages.list.list_script.removed
+
+- Type: step
+- Title: Remove pressed
+- Intent: Start on Remove.
+- Description: The button trigger of Remove.
+
+### shop.pages.list.list_script.removed_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the item is gone.
+- Description: Ends the run once the item is gone.
+
+### shop.pages.list.list_script.renamed_list
+
+- Type: rule
+- Title: List with the item renamed
+- Intent: Put the item renamed.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### shop.pages.list.list_script.renamed_record
+
+- Type: rule
+- Title: Renamed item
+- Intent: Make the item renamed.
+- Description: The record with the picked item renamed in place.
+
+### shop.pages.list.list_script.reset_qty
+
+- Type: step
+- Title: Reset Quantity
+- Intent: Put the quantity back to one.
+- Description: Sets the quantity typed to one.
+
+### shop.pages.list.list_script.reset_removed
+
+- Type: step
+- Title: Reset Quantity
+- Intent: Put the quantity back to one after a removal.
+- Description: Sets the quantity typed to one.
+
+### shop.pages.list.list_script.show_name
+
+- Type: step
+- Title: Show the name
+- Intent: Show the new name.
+- Description: Sets the item typed to the new name.
+
+### shop.pages.list.list_script.show_qty
+
+- Type: step
+- Title: Show the quantity
+- Intent: Keep the quantity typed.
+- Description: Sets the quantity typed, which a new item takes.
+
+### shop.pages.list.list_script.status_of
+
+- Type: rule
+- Title: Picked status
+- Intent: Read the picked item's status.
+- Description: The status of the picked item, which a change keeps unless it sets it.
+
+### shop.pages.list.list_script.typed
+
+- Type: step
+- Title: Item typed
+- Intent: Start on an item typed.
+- Description: The input.text trigger, with the text on its value port.
+
+### shop.pages.list.list_script.typed_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the list is kept.
+- Description: Ends the run once the list is kept.
+
+### shop.pages.list.list_script.unpick
+
+- Type: step
+- Title: Clear the pick
+- Intent: Clear the pick.
+- Description: Writes a blank id to the script's own state.
+
+### shop.pages.list.list_script.unpick_fresh
+
+- Type: step
+- Title: Clear the pick
+- Intent: Clear the pick for a new item.
+- Description: Writes a blank id to the script's own state.
+
+### shop.pages.list.list_script.was_bought
+
+- Type: rule
+- Title: Was bought
+- Intent: Check whether the picked item is bought.
+- Description: True when the picked item's status is bought.
+
+### shop.pages.list.table
+
+- Type: table
+- Title: Shopping list
+- Intent: Show the shopping list.
+- Description: A table of the profile's shopping list: item, quantity and status, needed first. Picking a row raises table.row_selected with the item's id, which the list script picks.
+
+### shop.pages.using
+
+- Type: page
+- Title: How it works
+- Intent: Say how the shopping list works.
+- Description: A page with the note on adding, changing and removing items.
+
+### shop.pages.using.text
+
+- Type: text
+- Title: How it works
+- Intent: Say how to use the shopping list.
+- Description: A short note on adding, changing and removing items.
+
+### shop.tests.add
+
+- Type: test
+- Title: Adding an item
+- Intent: Check an item typed with nothing picked is added.
+- Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
+
+### tea.app
+
+- Type: app
+- Title: Tea
+- Intent: Time a pot of tea, in an app of its own.
+- Description: Tea: a steep timer and a breathing count on one page, a brewing guide on another, in its own Steeped look. Its script, timer and pot count are its own.
+
+### tea.header
+
+- Type: bar
+- Title: Tea
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.apps
+
+- Type: tab
+- Title: All apps
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.brew
+
+- Type: tab
+- Title: Brew
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.header.guide
+
+- Type: tab
+- Title: Guide
+- Intent: Name Tea and hold its page tabs.
+- Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.
+
+### tea.pages.brew
+
+- Type: page
+- Title: Brew
+- Intent: Time a pot of tea.
+- Description: A tea timer built from capsules: a button starts a one-minute steep, a countdown runs down on its own, the page says when to pour, and a breathing count steps while you wait.
+
+### tea.pages.brew.breath
+
+- Type: program
+- Title: While you wait
+- Intent: Pace a slow breath.
+- Description: A program drawn compact whose status line counts 1 to 4 and back, a step each second, from a cycle.
+
+### tea.pages.brew.breath.figures
+
+- Type: rule
+- Title: Figures
+- Intent: Gather the count.
+- Description: The count as the line's one field.
+
+### tea.pages.brew.breath.level
+
+- Type: rule
+- Title: Count
+- Intent: Step the count.
+- Description: A cycle from 1 up to 4 and back down, one step each second.
+
+### tea.pages.brew.breath.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the line.
+- Description: The breathing line with the count in it.
+
+### tea.pages.brew.brew_script
+
+- Type: script
+- Title: Tea
+- Intent: Time the steep.
+- Description: Starts on the steep button, unless the tea is steeping, and starts the one-minute timer; the timer's trigger wakes it when the minute is up, with no input, and it says the tea is ready and counts the pot.
+
+### tea.pages.brew.brew_script.busy
+
+- Type: step
+- Title: Already steeping
+- Intent: Leave a running steep alone.
+- Description: Takes then while the tea steeps, so a second press changes nothing.
+
+### tea.pages.brew.brew_script.done
+
+- Type: step
+- Title: Steep done
+- Intent: Wake when the minute is up.
+- Description: The timer trigger for the steep timer.
+
+### tea.pages.brew.brew_script.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Where every path ends.
+
+### tea.pages.brew.brew_script.ends
+
+- Type: rule
+- Title: Ends at
+- Intent: Work out the end.
+- Description: A minute after the steep starts, the timer's due time.
+
+### tea.pages.brew.brew_script.minute
+
+- Type: rule
+- Title: A minute
+- Intent: Hold the steep's length.
+- Description: One minute, the length of a steep.
+
+### tea.pages.brew.brew_script.no
+
+- Type: rule
+- Title: No
+- Intent: Hold false for steeping.
+- Description: False, for the steeping flag.
+
+### tea.pages.brew.brew_script.now
+
+- Type: rule
+- Title: Now
+- Intent: Read the start time.
+- Description: The run's clock, the time the steep starts.
+
+### tea.pages.brew.brew_script.one
+
+- Type: rule
+- Title: One
+- Intent: Hold the number one.
+- Description: One, for the pots made.
+
+### tea.pages.brew.brew_script.plus_one
+
+- Type: rule
+- Title: One more pot
+- Intent: Add one pot.
+- Description: The pots made plus one.
+
+### tea.pages.brew.brew_script.pressed
+
+- Type: step
+- Title: Steep pressed
+- Intent: Start on the steep button.
+- Description: The button trigger for Steep for a minute.
+
+### tea.pages.brew.brew_script.ready_line
+
+- Type: rule
+- Title: Ready line
+- Intent: Hold the ready line.
+- Description: The line once the tea is ready.
+
+### tea.pages.brew.brew_script.set_pots
+
+- Type: step
+- Title: Count the pot
+- Intent: Count the pot.
+- Description: Sets the pots made one up.
+
+### tea.pages.brew.brew_script.set_ready
+
+- Type: step
+- Title: Say it is ready
+- Intent: Say it is ready.
+- Description: Sets what to do to the ready line.
+
+### tea.pages.brew.brew_script.set_ready_at
+
+- Type: step
+- Title: Set ready at
+- Intent: Keep the end time.
+- Description: Sets ready at to the end time.
+
+### tea.pages.brew.brew_script.set_rested
+
+- Type: step
+- Title: Set not steeping
+- Intent: Mark it over.
+- Description: Sets steeping to false.
+
+### tea.pages.brew.brew_script.set_said
+
+- Type: step
+- Title: Say it steeps
+- Intent: Say it steeps.
+- Description: Sets what to do to the steeping line.
+
+### tea.pages.brew.brew_script.set_steeping
+
+- Type: step
+- Title: Set steeping
+- Intent: Mark it steeping.
+- Description: Sets steeping to true.
+
+### tea.pages.brew.brew_script.start
+
+- Type: step
+- Title: Start the timer
+- Intent: Start the timer.
+- Description: Starts the steep's timer.
+
+### tea.pages.brew.brew_script.steep_line
+
+- Type: rule
+- Title: Steeping line
+- Intent: Hold the steeping line.
+- Description: The line while the tea steeps.
+
+### tea.pages.brew.brew_script.timer
+
+- Type: rule
+- Title: Steep timer
+- Intent: Time the minute.
+- Description: A one-minute timer that wakes the script's timer trigger when it comes due.
+
+### tea.pages.brew.brew_script.utc
+
+- Type: rule
+- Title: UTC
+- Intent: Name the zone.
+- Description: UTC: adding elapsed time needs no zone rules.
+
+### tea.pages.brew.brew_script.yes
+
+- Type: rule
+- Title: Yes
+- Intent: Hold true for steeping.
+- Description: True, for the steeping flag.
+
+### tea.pages.brew.countdown
+
+- Type: text
+- Title: Time left
+- Intent: Show the time left.
+- Description: A text whose body fills in the pot's left output, which counts down each second on its own.
+
+### tea.pages.brew.desk
+
+- Type: panel
+- Title: Steep
+- Intent: Hold the timer controls.
+- Description: A panel with the steep button and the pots made.
+
+### tea.pages.brew.pot
+
+- Type: program
+- Title: The pot
+- Intent: Say what the pot needs.
+- Description: A program drawn compact whose status line says what to do with the pot; its left output is the time until the steep ends, from the clock.
+
+### tea.pages.brew.pot.now
+
+- Type: rule
+- Title: Now
+- Intent: Read the time now.
+- Description: The clock, read each second while the pot is drawn.
+
+### tea.pages.brew.pot.pots
+
+- Type: variable
+- Title: Pots made
+- Intent: Count the pots made.
+- Description: How many steeps have run to the end, kept on this device.
+
+### tea.pages.brew.pot.ready_at
+
+- Type: variable
+- Title: Ready at
+- Intent: Keep when the tea is ready.
+- Description: The time the steep ends, set when it starts, kept on this device.
+
+### tea.pages.brew.pot.said
+
+- Type: variable
+- Title: What to do
+- Intent: Keep what the pot says.
+- Description: The pot's line, set when the steep starts and when it ends, kept on this device.
+
+### tea.pages.brew.pot.steeping
+
+- Type: variable
+- Title: Steeping
+- Intent: Keep whether the tea is steeping.
+- Description: True from the start of a steep until its timer fires, kept on this device.
+
+### tea.pages.brew.pot.until
+
+- Type: rule
+- Title: Time left
+- Intent: Work out the time left.
+- Description: The time from now until the steep ends, zero once it has.
+
+### tea.pages.brew.pots_chip
+
+- Type: control
+- Title: Pots made
+- Intent: Show the pots made.
+- Description: A chip that shows the pots made, one more each time the timer fires.
+
+### tea.pages.brew.steep
+
+- Type: control
+- Title: Steep for a minute
+- Intent: Start the steep.
+- Description: A button whose press runs the tea script, which starts the one-minute timer.
+
+### tea.pages.guide
+
+- Type: page
+- Title: Guide
+- Intent: Say how long each tea steeps.
+- Description: A short guide to water and steeping times by tea.
+
+### tea.pages.guide.text
+
+- Type: text
+- Title: Steeping times
+- Intent: Give the steeping times.
+- Description: Water temperature and steeping time for each kind of tea.
+
+### tea.tests.breath
+
+- Type: test
+- Title: Breath line test
+- Intent: Check the breath program's status line starts at the cycle's first level, 1.
+- Description: One test run is one evaluation, so the cycle shows its first level and the line reads Breathe in for four, out for four: 1.
+
+### tea.tests.busy
+
+- Type: test
+- Title: Steep while steeping test
+- Intent: Check pressing Steep again while the tea steeps neither restarts the timer nor changes the pot.
+- Description: With the tea steeping, pressing Steep takes the busy branch straight to the end.
+
+### tea.tests.pot
+
+- Type: test
+- Title: Fresh pot test
+- Intent: Check a fresh pot's status line says to start the steep and no time is left on it.
+- Description: Before any steep the line is Put the kettle on, then start the steep. and the time left until the ready time, which is in the past, is 0.
+
+### tea.tests.ready
+
+- Type: test
+- Title: Tea ready test
+- Intent: Check the timer wakes the script when the minute is up, says the tea is ready and adds a pot.
+- Description: Steep pressed at 15:00 starts the timer; its wake at 15:01 sets steeping off, the line to Ready. Pour it now. and the pots from 2 to 3.
+
+### tea.tests.steep
+
+- Type: test
+- Title: Start the steep test
+- Intent: Check the steep button starts the timer and marks the pot steeping until a minute on.
+- Description: With no tea steeping, pressing Steep at 15:00 starts the timer, sets steeping, the ready time to 15:01 and the line to Steeping. Leave it be.

@@ -73,7 +73,7 @@ fn a_trigger_cannot_start_before_the_trigger_before_it() {
     names.sort();
     for path in names {
         let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        if doc["id"] == "cas.tests.tea.ready" { doc["test"]["triggers"][0]["at"] = json!(1794668520000_i64); }
+        if doc["id"] == "tea.tests.ready" { doc["test"]["triggers"][0]["at"] = json!(1794668520000_i64); }
         docs.push((path.file_name().unwrap().to_string_lossy().into_owned(), doc));
     }
     let report = support::check(&docs, &[]);

@@ -1,0 +1,32 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "shop.app",
+  "type": {
+    "id": "app",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "shop.app.title",
+    "help_key": "shop.app.help",
+    "purpose_key": "shop.app.purpose",
+    "intent": "Keep a shopping list, in an app of its own.",
+    "description": "Shopping: a list kept for your profile, with a page on how it works, in its own Market look. Its list, drafts and script are its own."
+  },
+  "values": {
+    "appearance.icon": "basket",
+    "appearance.theme": "market",
+    "appearance.show_status_line": true
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

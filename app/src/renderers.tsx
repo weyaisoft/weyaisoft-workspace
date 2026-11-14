@@ -19,6 +19,7 @@ import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
+import { Launcher, type AppTile } from './launcher'
 import { CommandLine } from './command'
 import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
 import { Table } from './table'
@@ -73,13 +74,15 @@ export interface RendererView {
   world?: { image: AppImage; locale: string }
   // A control's or input's press, bound variable and input event (goal 28b, src/interact.tsx).
   act?: Act
+  // A launcher's tiles: the store's apps, worked out by the engine from the image (goal 28f, src/launcher.tsx).
+  apps?: readonly AppTile[]
 }
 export type Renderer = ComponentType<RendererView>
 
 // The Design part each renderer's outer element is; the engine marks it.
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
-  group: 'frame', history: 'frame', input: 'field', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
+  group: 'frame', history: 'frame', input: 'field', launcher: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
@@ -172,13 +175,15 @@ function AppMapRenderer(v: RendererView) {
 }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
+// The store's apps as tiles; choosing one opens it (goal 28f, src/launcher.tsx).
+function LauncherRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
 function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 
 // This is the actual registry the engine uses, and the build checks it against both catalogue tables.
 export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
-  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer,
+  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer, launcher: LauncherRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
   setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }

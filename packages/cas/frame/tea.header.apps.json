@@ -1,0 +1,48 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.header.apps",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.header.apps.title",
+    "help_key": "tea.header.apps.help"
+  },
+  "home": {
+    "capsule": "tea.header",
+    "host": "body"
+  },
+  "family": {
+    "of": "tea.header",
+    "binding": {
+      "kind": "record",
+      "key": "cas.app"
+    }
+  },
+  "values": {
+    "placement.order": 3
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

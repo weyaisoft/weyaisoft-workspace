@@ -1,0 +1,128 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "tea.pages.brew.pot",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "tea.pages.brew.pot.title",
+    "help_key": "tea.pages.brew.pot.help",
+    "intent": "Say what the pot needs.",
+    "description": "A program drawn compact whose status line says what to do with the pot; its left output is the time until the steep ends, from the clock."
+  },
+  "home": {
+    "capsule": "tea.pages.brew",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "left",
+      "direction": "out",
+      "value_type": {
+        "kind": "duration",
+        "min_ms": 0,
+        "max_ms": 60000
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "tea.pages.brew.pot.said",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.pot",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.pot.now",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.pot.until",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.pot.ready_at",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.pot.until",
+        "port": "to"
+      }
+    },
+    {
+      "from": {
+        "capsule": "tea.pages.brew.pot.until",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "tea.pages.brew.pot",
+        "port": "left"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 1,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "design.parts": {
+      "status_line": {
+        "base": {
+          "font_size": 26,
+          "font_weight": 700,
+          "letter_spacing": -1,
+          "text_colour": {
+            "token": "text"
+          }
+        }
+      },
+      "title": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_weight": 600
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

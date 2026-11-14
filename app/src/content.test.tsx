@@ -76,7 +76,7 @@ test('a text fills each placeholder of its body from its input ports, formatted 
 
 test('a duration fills a placeholder as a timer face, rounded up to the second', () => {
   const face = (left: number) => {
-    const { container } = render(<renderers.text {...view('cas.pages.tea.countdown', { left })} />)
+    const { container } = render(<renderers.text {...view('tea.pages.brew.countdown', { left })} />)
     const said = container.querySelector('.text-body')!.textContent
     cleanup()
     return said

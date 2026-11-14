@@ -11,6 +11,7 @@ import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
 import type { BarSizes } from './bar-size'
 import { controls, focusStop } from './keys'
+import { openApp } from './launcher'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -172,6 +173,15 @@ export function pageTab(capsule: Capsule, frame: Frame): string | undefined {
   return capsule.renderer === 'tab' && binding?.kind === 'record' && frame.pages.includes(binding.key) ? binding.key : undefined
 }
 
+// Goal 28f: the root a tab is bound to when it names another app the store holds (an app capsule with no home); such a
+// tab opens that app at its own address (src/launcher.tsx).
+export function appTab(image: AppImage, capsule: Capsule, frame: Frame): string | undefined {
+  const binding = capsule.family?.binding
+  if (capsule.renderer !== 'tab' || binding?.kind !== 'record' || binding.key === frame.root) return undefined
+  const target = Object.hasOwn(image.capsules, binding.key) ? image.capsules[binding.key] : undefined
+  return target?.renderer === 'app' && !target.home ? binding.key : undefined
+}
+
 const owns = (event: { target: EventTarget; currentTarget: Element }) =>
   event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget
 // Every frame action runs through this. An event a keymap binding in keys.ts already consumed (a bound key, a pending
@@ -189,6 +199,8 @@ const pressed = (run: () => void) => unconsumed((event: ReactKeyboardEvent<HTMLE
 // Extra attributes and handlers for a capsule's outer element: bar edge, size and opening, page tabs and dock tabs.
 export function frameProps(image: AppImage, id: string, form: Form, parent: string | undefined, frame: Frame): HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> {
   const capsule = image.capsules[id]
+  const app = appTab(image, capsule, frame)
+  if (app) { const open = () => openApp(app); return { 'data-app-tab': app, onClick: clicked(open), onKeyDown: pressed(open) } }
   const page = pageTab(capsule, frame), dock = parent && image.capsules[parent]?.renderer === 'dock' ? parent : undefined
   // A page tab inside a dock is both: activating it chooses it in the dock, then shows its page.
   if (page || dock) {

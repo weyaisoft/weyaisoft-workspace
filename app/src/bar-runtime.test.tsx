@@ -473,9 +473,9 @@ test('two pages that open the bottom bar at once count both openings', async () 
 })
 
 test('two pages that each add an item to the shopping list at once keep both items', async () => {
-  const SCRIPT = 'cas.pages.shop.list_script', ITEM = 'cas.pages.shop.form.item'
+  const SCRIPT = 'shop.pages.list.list_script', ITEM = 'shop.pages.list.form.item'
   const { fake, read, page } = await barCounts({ [SCRIPT]: (cas.capsules as Record<string, unknown>)[SCRIPT] })
-  const items = () => fake.world.lasting.find(row => row.variable === 'cas.pages.shop.items')?.value
+  const items = () => fake.world.lasting.find(row => row.variable === 'shop.pages.list.items')?.value
   try {
     const one = await page(await read()), two = await page(await read())
     act(() => { expect(one.result.current.enter?.(ITEM, 'milk')).toBeUndefined() })

@@ -66,8 +66,15 @@ const glyphs: Record<string, ReactNode> = {
   notes: <path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 10.5h5M5.5 13h3" />,
   activity: <path d="M1 8.5h3l2-5 4 9 2-4h3" />,
   reference: <path d="M3 3.5a2 2 0 0 1 2-2h7.5v10H5a2 2 0 0 0-2 2zM3 13.5a2 2 0 0 0 2 2h7.5v-4" />,
+  // Goal 28f: marks for the apps a store holds (src/launcher.tsx).
+  cup: <path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4zM11.5 7h1a1.75 1.75 0 0 1 0 3.5h-1.2M5.5 1.5v2.5M8 1.5v2.5" />,
+  basket: <path d="M1.5 6.5h13l-1.5 7h-10zM5 6.5l2-5M11 6.5l-2-5M5.5 9v2.5M8 9v2.5M10.5 9v2.5" />,
+  apps: <><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></>,
 }
 export const iconNames = Object.keys(glyphs)
+// The glyph for a name in the set, or the capsule glyph for any other: for a launcher's tile, where one app's bad icon
+// shouldn't stop the others being listed.
+export const glyphFor = (name: string): ReactNode => Object.hasOwn(glyphs, name) ? glyphs[name] : glyphs.capsule
 
 // The glyph the resolved appearance.icon names, named by the capsule's title and marked as its icon Design part.
 // A name outside the set is the capsule's own error, never another glyph.

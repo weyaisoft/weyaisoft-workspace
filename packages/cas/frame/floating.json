@@ -15,7 +15,7 @@
       "placement.target": "float",
       "placement.order": 99,
       "placement.float_x": 180,
-      "placement.float_y": 260,
+      "placement.float_y": 470,
       "placement.float_width": 220,
       "placement.float_layer": 5,
       "behaviour.foldable": false,
