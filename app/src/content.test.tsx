@@ -30,7 +30,7 @@ test('a table draws its rows pinned first, sorted, paged, and a pressed row is s
   // Priority orders first, then newest first; dates, choices and values as a person reads them.
   expect(rows().slice(0, 3).map(row => row[0])).toEqual(['AR-1142', 'AR-1140', 'AR-1141'])
   expect(rows()[2]).toEqual(['AR-1141', 'The Copper Kettle', 'York', '12 Nov 2026', 'Roasting', '36', '882.00'])
-  expect(within(getByRole('navigation')).getByText('1–10 of 18')).toBeInTheDocument()
+  expect(container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
   fireEvent.click(getByRole('button', { name: 'Next page' }))
   expect(rows()).toHaveLength(8)
   // A heading sorts by its column, pressed again the other way; pinned rows stay first.

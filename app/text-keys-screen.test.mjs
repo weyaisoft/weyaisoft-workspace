@@ -68,34 +68,56 @@ test('a literal word inside a capsule is refused, naming the word', async () => 
   } finally { await writeFile(path, source) }
 })
 
-// Issue 588: a text body fills each {placeholder} into its own element, so the check reads a filled paragraph whole
-// against its body_key word. The Wholesale table and chart are left out of this image: they still fail the check for
-// reasons of their own (issue 596), and the walk stops at the first failure.
-async function wholesaleBodyImage() {
-  const image = JSON.parse(await readFile(join(appDirectory, 'cas-image.json'), 'utf8'))
-  for (const id of ['cas.pages.wholesale.table', 'cas.pages.wholesale.channels']) delete image.capsules[id]
-  expect(image.capsules['cas.pages.wholesale.summary'].declaration.content.props.body_key, 'the summary is a filled text body').toBeTypeOf('string')
-  await writeFile(join(appDirectory, 'wholesale-body-image.json'), JSON.stringify(image))
-  return 'wholesale-body-image.json'
+// Plants text in the disposable copy's source file, runs the check on CAS and puts the file back.
+async function planted(file, anchor, replace) {
+  const path = join(appDirectory, file)
+  const source = await readFile(path, 'utf8')
+  expect(source, `${file} holds the planting anchor`).toContain(anchor)
+  await writeFile(path, source.replace(anchor, replace(anchor)))
+  try { return await run('cas-image.json') } finally { await writeFile(path, source) }
 }
 
-test('a text body with its placeholders filled passes as its own word', async () => {
-  const result = await run(await wholesaleBodyImage())
-  expect(result.code, result.stderr).toBe(0)
-  for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px page cas.pages.wholesale passed`)
+// Issue 588: a text body fills each {placeholder} into its own element, so the check reads a filled paragraph whole
+// against its body_key word; every CAS page passing (above) includes the Wholesale summary. A literal beside a filled
+// value, where a template's "any filling" would swallow it, is still refused.
+test('a literal planted beside a filled value in a text body is refused', async () => {
+  const result = await planted('src/text-body.tsx', '<p key={n}>', anchor => `${anchor}Plantedword{' '}`)
+  expect(result.code, result.stdout).toBe(1)
+  expect(result.stderr).toMatch(/summary: unkeyed text inside a capsule: "Plantedword /)
 })
 
-test('a literal planted beside a filled value in a text body is refused', async () => {
-  // Planted at the start of each paragraph, next to the summary's first filled value, where a template's "any filling"
-  // would swallow it.
-  const path = join(appDirectory, 'src/text-body.tsx')
-  const source = await readFile(path, 'utf8')
-  const anchor = '<p key={n}>'
-  expect(source, 'a paragraph of the body is where the word is planted').toContain(anchor)
-  await writeFile(path, source.replace(anchor, `${anchor}Plantedword{' '}`))
-  try {
-    const result = await run(await wholesaleBodyImage())
-    expect(result.code, result.stdout).toBe(1)
-    expect(result.stderr).toMatch(/summary: unkeyed text inside a capsule: "Plantedword /)
-  } finally { await writeFile(path, source) }
+// Issue 596: a table's cells and a chart's ticks are values drawn from bound data, marked data-filled, but a word the
+// renderer writes itself is a word like any other: beside the pager's filled numbers, or loose in the chart's axis.
+test('a fixed word planted beside the table pager numbers is refused', async () => {
+  const anchor = 'fill(say(key, english), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)'
+  const result = await planted('src/table.tsx', anchor, anchor => `['Plantedpager ', ...${anchor}]`)
+  expect(result.code, result.stdout).toBe(1)
+  expect(result.stderr).toMatch(/cas\.pages\.wholesale\.table: unkeyed text inside a capsule: "Plantedpager /)
+})
+
+test('a fixed word planted in a chart axis is refused', async () => {
+  const anchor = `<g className="chart-axis" {...view.part('axis')}>`
+  const result = await planted('src/chart.tsx', anchor, anchor => `${anchor}<text x={PAD.left} y={PAD.top + 12}>Plantedaxis</text>`)
+  expect(result.code, result.stdout).toBe(1)
+  expect(result.stderr).toContain('cas.pages.wholesale.channels: unkeyed text inside a capsule: "Plantedaxis"')
+})
+
+// Issue 588: a chart's or table's label_keys map holds a text key under each field, so its words are the capsule's own.
+// The Wholesale chart's wholesale label is given a word nothing else in the image holds, so it passes only by that key;
+// with the key gone the chart falls back to the field's name, which no key gives, and is refused.
+test('a word reached only through label_keys passes, and the field-name fallback without it is refused', async () => {
+  const image = JSON.parse(await readFile(join(appDirectory, 'cas-image.json'), 'utf8'))
+  const chart = image.capsules['cas.pages.wholesale.channels']
+  const key = chart.declaration.content.props.label_keys.wholesale
+  expect(key, 'the Wholesale chart labels its wholesale line by a key').toBeTypeOf('string')
+  image.text['en-GB'][key].text = 'Zephyrline'
+  expect(JSON.stringify(image).match(/Zephyrline/g)).toHaveLength(1)
+  await writeFile(join(appDirectory, 'label-keys-image.json'), JSON.stringify(image))
+  const keyed = await run('label-keys-image.json')
+  expect(keyed.code, keyed.stderr).toBe(0)
+  for (const props of [chart.declaration.content.props, chart.inputs]) if (props?.label_keys) delete props.label_keys.wholesale
+  await writeFile(join(appDirectory, 'label-keys-image.json'), JSON.stringify(image))
+  const fallback = await run('label-keys-image.json')
+  expect(fallback.code, fallback.stdout).toBe(1)
+  expect(fallback.stderr).toContain('cas.pages.wholesale.channels: unkeyed text inside a capsule: "Wholesale"')
 })

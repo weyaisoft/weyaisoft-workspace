@@ -56,17 +56,22 @@ function decimal(text: string): string {
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const moments = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 export const dateOf = (text: string) => new Date(`${text}T00:00:00Z`)
+// Issue 596: a bool reads as the text table's cas.content.yes and cas.content.no, as a control's does.
+export type Bools = readonly [yes: string, no: string]
+export function bools(word: (key: string) => string): Bools | undefined {
+  try { return [word('cas.content.yes'), word('cas.content.no')] } catch { return undefined }
+}
 // A value as the person reads it, by its value type: grouped numbers, a percent sign, UK dates and times.
-export function shown(value: unknown, type: ValueType | undefined): string {
+export function shown(value: unknown, type: ValueType | undefined, yesNo: Bools = ['Yes', 'No']): string {
   if (value === null || value === undefined) return '—'
   switch (type?.kind) {
     case 'decimal': return typeof value === 'string' ? `${decimal(value)}${type.unit === 'percent' ? '%' : ''}` : String(value)
     case 'int': return typeof value === 'number' ? `${group(String(Math.abs(value))).replace(/^/, value < 0 ? '−' : '')}${type.unit === 'percent' ? '%' : ''}` : String(value)
     case 'date': return typeof value === 'string' ? dates.format(dateOf(value)) : String(value)
     case 'timestamp': return typeof value === 'number' ? moments.format(new Date(value)) : String(value)
-    case 'bool': return value === true ? 'Yes' : value === false ? 'No' : String(value)
+    case 'bool': return value === true ? yesNo[0] : value === false ? yesNo[1] : String(value)
     case 'choice': return typeof value === 'string' ? words(value) : String(value)
-    case 'optional': return shown(value, type.of as ValueType)
+    case 'optional': return shown(value, type.of as ValueType, yesNo)
     default: return typeof value === 'string' ? value : JSON.stringify(value)
   }
 }
@@ -88,7 +93,7 @@ export function compare(a: unknown, b: unknown, type: ValueType | undefined): nu
   return String(a).localeCompare(String(b), 'en-GB')
 }
 // A text's {name}s filled from values, each part tagged so the renderer can mark filled values.
-export function fill(text: string, values: Record<string, unknown>, types: Record<string, ValueType | undefined>):
+export function fill(text: string, values: Record<string, unknown>, types: Record<string, ValueType | undefined>, yesNo?: Bools):
   { text: string; filled: boolean }[] {
   const parts: { text: string; filled: boolean }[] = []
   let rest = text
@@ -97,7 +102,7 @@ export function fill(text: string, values: Record<string, unknown>, types: Recor
     if (close < 0) break
     if (open > 0) parts.push({ text: rest.slice(0, open), filled: false })
     const name = rest.slice(open + 1, close)
-    parts.push({ text: shown(values[name], types[name]), filled: true })
+    parts.push({ text: shown(values[name], types[name], yesNo), filled: true })
     rest = rest.slice(close + 1)
   }
   if (rest) parts.push({ text: rest, filled: false })

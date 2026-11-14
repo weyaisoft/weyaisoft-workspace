@@ -89,7 +89,9 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
-  command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'] }
+  command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
+  // Issue 596: the content renderers' own words (a table's pager, a chart's months and label, a bool's Yes and No).
+  text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
@@ -481,11 +483,13 @@ try {
         const { words, units, templates } = wordsOf(id)
         return words.has(text) || units.has(text) || templates.some(template => template.test(text))
       }
-      // Issue 588: a paragraph holding [data-filled] values is read whole, each value as FILLED, and must be one of its
-      // capsule's units exactly, so a literal beside or between the values that its word lacks still fails.
-      const filledUnit = parent => {
-        const unit = parent.hasAttribute('data-filled') ? parent.parentElement : parent
-        if (!unit?.querySelector(':scope > [data-filled]')) return null
+      // Issue 596: text inside a [data-filled] element is a value the renderer drew from its bound data (a filled
+      // placeholder, a table cell, a chart's tick), not a word, so it is not checked against the capsule's words.
+      const data = parent => parent.closest('[data-filled], [data-capsule-id]')?.hasAttribute('data-filled')
+      // Issue 588: an element holding [data-filled] values beside its own text is read whole, each value as FILLED, and
+      // must be one of its capsule's units exactly, so a literal beside or between the values that its word lacks fails.
+      const filledUnit = unit => {
+        if (!unit.querySelector(':scope > [data-filled]')) return null
         const marked = [...unit.childNodes].map(child =>
           child.nodeType === Node.ELEMENT_NODE && child.hasAttribute('data-filled') ? FILLED : child.textContent).join('')
         return { marked: marked.replace(/\s+/g, ' ').trim(), text: unit.textContent.replace(/\s+/g, ' ').trim() }
@@ -495,7 +499,7 @@ try {
         const parent = node.parentElement
         let text = node.textContent.replace(/\s+/g, ' ').trim()
         const owner = parent?.closest('[data-capsule-id]')
-        if (!text || !owner || parent.closest('script, style')) continue
+        if (!text || !owner || parent.closest('script, style') || data(parent)) continue
         const unit = filledUnit(parent), id = owner.getAttribute('data-capsule-id')
         if (unit ? wordsOf(id).units.has(unit.marked) : keyed(text, id)) continue
         if (unit) text = unit.text
@@ -546,8 +550,9 @@ try {
           e.hasAttribute('data-map-arrived') ? `map-arrived:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-diagram-box') ? `map-diagram:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices.
-          e.matches(':is([data-renderer="control"], [data-renderer="input"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+          // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
+          // a table's headings, rows and pager buttons (src/table.tsx).
+          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
             [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
@@ -802,7 +807,9 @@ try {
       const roots = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()
       const root = roots[0]
       const pages = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'page' && capsule.home?.capsule === root).map(([id]) => id).sort()
-      for (const id of pages) {
+      // Issue 596: a root with one page draws it from the start, checked above as the initial page, and has no other
+      // page for a tab to open, so only a root with pages to choose between needs a tab to each.
+      for (const id of pages.length > 1 ? pages : []) {
         await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         const tabs = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'tab' && capsule.family?.binding?.kind === 'record' && capsule.family.binding.key === id).map(([key]) => key)
         let reached = false

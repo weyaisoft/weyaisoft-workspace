@@ -8,14 +8,17 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { RendererView } from './renderers'
 import { STATE_WORDS } from './capsule-state'
-import { dateOf, numeric, recordFields, records, shown, words, type ValueType } from './content'
+import { bools, dateOf, fill, numeric, recordFields, records, shown, words, type ValueType } from './content'
 
 const COLOURS = ['accent', 'gain', 'warning', 'loss', 'text_2']
 const colour = (n: number) => `var(--theme-${COLOURS[n % COLOURS.length]}, var(--theme-accent))`
 const HOURS: Record<string, number> = { h1: 1, h6: 6, h24: 24 }
 const PAD = { top: 12, right: 12, bottom: 28, left: 56 }
-const months = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })
-const monthYears = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+// Issue 596: month names are the text table's cas.chart.month.<1-12> (short) and cas.chart.month_year.<1-12> (long, with
+// its {year}); these are the words when an image's table lacks them.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
+const MONTH_YEARS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  .map(month => `${month} {year}`)
 const hours = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 
 // Round steps for an axis from lo to hi, about count of them.
@@ -58,6 +61,15 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
     const latest = Math.max(...points.map(p => p[x!] as number))
     points = points.filter(p => (p[x!] as number) >= latest - HOURS[range] * 3_600_000)
   }
+  const say = (key: string, english: string) => { try { return view.word(key) } catch { return english } }
+  const yesNo = bools(view.word)
+  // A date's month in words, the year (long only) a filled value.
+  const month = (date: Date, short: boolean) => {
+    const m = date.getUTCMonth()
+    if (short) return say(`cas.chart.month.${m + 1}`, MONTHS[m])
+    return fill(say(`cas.chart.month_year.${m + 1}`, MONTH_YEARS[m]), { year: date.getUTCFullYear() }, {})
+      .map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
+  }
   const name = (field: string) => { try { return labels[field] ? view.word(labels[field]) : words(field) } catch { return words(field) } }
   const legend = view.readSetting('content.chart.legend') !== false && series.length > 0
     ? <ul className="chart-legend" {...view.part('legend')}>{series.map((field, n) =>
@@ -87,12 +99,19 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
     if (xType?.kind === 'date' && typeof v === 'string') {
       const spanDays = (dateOf(points[n - 1][x] as string).getTime() - dateOf(points[0][x] as string).getTime()) / 86_400_000
       const monthly = spanDays > 60 && points.every(p => String(p[x]).endsWith('-01'))
-      if (monthly) return (short ? months : monthYears).format(dateOf(v))
-      return short && spanDays > 60 ? months.format(dateOf(v)) : shown(v, xType).replace(/ \d{4}$/, short ? '' : '$&')
+      if (monthly || (short && spanDays > 60)) return { word: month(dateOf(v), short) }
+      return { data: shown(v, xType).replace(/ \d{4}$/, short ? '' : '$&') }
     }
-    if (xType?.kind === 'timestamp' && typeof v === 'number') return short ? hours.format(new Date(v)) : shown(v, xType)
-    return shown(v, xType)
+    if (xType?.kind === 'timestamp' && typeof v === 'number') return { data: short ? hours.format(new Date(v)) : shown(v, xType) }
+    return { data: shown(v, xType, yesNo) }
   }
+  // An x label: a month in the table's words, or the point's own value marked as a filled value.
+  const xText = (i: number, at: { x: number; y: number }) => {
+    const label = xLabel(i)
+    return 'word' in label ? <text key={i} x={at.x} y={at.y} textAnchor="middle">{label.word}</text>
+      : <text key={i} x={at.x} y={at.y} textAnchor="middle" data-filled="">{label.data}</text>
+  }
+  const tipLabel = (i: number) => { const label = xLabel(i, false); return 'word' in label ? label.word : <span data-filled="">{label.data}</span> }
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 64))))
   const line = (s: number) => values.map((row, i) => row[s] === undefined ? undefined : `${xAt(i)},${yAt(row[s]!)}`)
     .filter(Boolean).join(' ')
@@ -108,15 +127,14 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   return <div className="chart-view">
     {legend}
     <div className="chart-space" ref={box} {...view.part('chart')} style={{ height }}>
-      {width > 0 && <svg width={width} height={height} role="img" aria-label={`${view.title}: ${series.map(name).join(', ')} by ${name(x)}`}
+      {width > 0 && <svg width={width} height={height} role="img" aria-label={fill(say('cas.chart.label', '{title}: {series} by {x}'), { title: view.title, series: series.map(name).join(', '), x: name(x) }, {}).map(part => part.text).join('')}
         onPointerMove={view.readSetting('content.chart.crosshair') !== false ? move : undefined} onPointerLeave={() => setHover(undefined)}>
         <g className="chart-grid" {...view.part('grid')}>
           {steps.map(step => <line key={step} x1={PAD.left} x2={PAD.left + plotW} y1={yAt(step)} y2={yAt(step)} />)}
         </g>
         <g className="chart-axis" {...view.part('axis')}>
-          {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end">{compact(step)}</text>)}
-          {points.map((_, i) => i % every === 0 &&
-            <text key={i} x={xAt(i)} y={PAD.top + plotH + 18} textAnchor="middle">{xLabel(i)}</text>)}
+          {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end" data-filled="">{compact(step)}</text>)}
+          {points.map((_, i) => i % every === 0 && xText(i, { x: xAt(i), y: PAD.top + plotH + 18 }))}
         </g>
         {series.map((field, s) => kind === 'bar'
           ? <g key={field} className="chart-bars" fill={colour(s)} {...view.part('series')}>
@@ -136,9 +154,9 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
         </g>}
       </svg>}
       {crosshair && <div className="chart-tip" aria-hidden="true" style={{ left: Math.min(xAt(hover!) + 12, Math.max(0, width - 200)) }}>
-        <strong>{xLabel(hover!, false)}</strong>
+        <strong>{tipLabel(hover!)}</strong>
         {series.map((field, s) => <span key={field}><i style={{ background: colour(s) }} aria-hidden="true" />{name(field)}
-          <b>{shown(points[hover!][field], fields.get(field) ?? unitOf)}</b></span>)}
+          <b data-filled="">{shown(points[hover!][field], fields.get(field) ?? unitOf, yesNo)}</b></span>)}
       </div>}
     </div>
   </div>

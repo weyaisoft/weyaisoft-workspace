@@ -671,6 +671,7 @@
     "cas.pages.wholesale.summary.body": "{cafes} cafés have ordered {bags} bags of coffee so far this month, worth £{revenue}. That is {growth} more than October by the same day.\n\n{awaiting} orders are waiting for payment and {roasting} are on the roaster. Order in focus: {selected}.",
     "cas.pages.wholesale.summary.title": "November so far",
     "cas.pages.wholesale.summary.help": "A summary of this month's wholesale orders, with figures kept up to date.",
+    "cas.pages.wholesale.channels.month": "Month",
     "cas.pages.wholesale.channels.wholesale": "Wholesale",
     "cas.pages.wholesale.channels.online": "Online shop",
     "cas.pages.wholesale.channels.cafe": "Roastery café",
