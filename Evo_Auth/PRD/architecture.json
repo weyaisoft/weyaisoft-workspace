@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 48,
+  "revision": 49,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -4247,8 +4247,8 @@
         {
           "id": "REQ-0038",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0038 r7: REQ-0038 now points to review 14's plans for organisations and passkeys; ARC-0029 now says the same of its seams in this pass."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0038 r8: email codes, email and password and ten more presets are no longer left to the owner's pick (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0039",
@@ -5640,10 +5640,10 @@
     },
     {
       "id": "ARC-0040",
-      "revision": 4,
+      "revision": 5,
       "kind": "component",
       "title": "Provider module: oauth2(), oidc(), the public Provider type and the conformance rule",
-      "description": "In packages/core/src/providers (review 11 A1, A2, A5, A7). Public type: @evo-auth/core exports the type Provider (and the input and result types it names) from packages/core/src/providers/types.ts; ARC-0009's shape stays, with these changes (chosen by the records pass, so that one shape serves all three kinds): kind is \"oauth2\" or \"oidc\"; authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate}, where reauthenticate (true for the reverify and link intents) replaces prompt?: \"select_account\" and each provider turns it into its own parameters (github() select_account, oidc() prompt=login and max_age=0, oauth2() nothing), and nonce is ignored by a provider that is not OIDC; ProviderTokens is {accessToken, idToken?}; fetchProfile(tokens, context) takes context {clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter}, reauthenticatedAfter being the reverify start in seconds or null; ProviderProfile gains email? and emailVerified? (ARC-0044). Factories, each in its own file (oauth2.ts, oidc.ts), return a frozen provider object with the options of review 11 A2. oauth2({id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile}): authorize with response_type=code, client_id, redirect_uri, scope (space-joined, left out when empty; scopes default empty, chosen by the records pass), state, code_challenge and code_challenge_method=S256; token exchange as a form POST with grant_type=authorization_code, code, redirect_uri and code_verifier, the client credentials by HTTP Basic (client_secret_basic, the default) or in the body (client_secret_post), Accept: application/json, requiring a JSON object with no error member, a non-empty access_token and a token_type of bearer in any case (as built by IMP-0058); profile by GET userinfoEndpoint with the bearer token, each field read through its claim path (identifiers joined by dots); each claim path is read through own members only, so a path through __proto__ or constructor finds nothing; providerUserId must be text of 1 to 255 characters, used as it is, or a safe integer (zero and negative included), written as decimal text; login, name and avatarUrl are kept only when non-empty text. oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?, tokenAuth?}): the same authorize parameters plus nonce, scopes default openid profile email and must include openid; tokenAuth takes only \"basic\" from an app, client_secret_basic, the default, and any other value, \"none\" included, is refused with a TypeError naming tokenAuth; \"none\", a public client's exchange with client_id in the body and no secret, is reachable only through the evoHub() preset (ARC-0054; review 12 section 3 changed what was A2's oidc with no tokenAuth option, as built by IMP-0068); the token response must carry an id_token, checked by ARC-0041; providerUserId is the id_token's sub; the other fields default to the claims preferred_username (login), name, picture (avatarUrl), email and email_verified, overridable through profile; with userinfoEndpoint set, the user-info response's sub must equal the id_token's and its fields take priority over the id_token's (Clerk's order, BRN-0071). Checks are in two places (review 11 section D). The factory refuses its own options at the call, with a TypeError naming the option and never its value, an id outside the grammar of ARC-0043, an endpoint that is not an absolute https: URL or http: URL on a loopback host, or that carries a user name, password, fragment or query, a scope containing whitespace, an oidc scope list without openid, a claim path that is not identifiers joined by dots, and emailVerified mapped to the constant true; the provider object carries a frozen data member endpoints, the list of its URLs, and validateConfig (ARC-0004) checks every provider's generic shape, whichever way it was made, because an app's own object never passes through a factory: the id grammar of ARC-0043, the label rules (required non-empty text with no control character), the six required members (id, kind \"oauth2\" or \"oidc\", label, and the functions authorizationUrl, exchangeCode and fetchProfile) with their types, the optional seventh and eighth, endpoints and icon (ARC-0092), and duplicate ids, naming the provider, and it refuses any other member; it also refuses a loopback http: endpoint in a provider's endpoints list unless cookies.devMode is on. Every request a factory makes goes through the shared module packages/core/src/providers/request.ts, which github() also uses (IMP-0058), and follows ARC-0009's rules, the 1 MiB response cap included (BRN-0080 ruling 3): redirect: \"error\", the one 10-second timeout, an explicit User-Agent, the client secret sent only to the token endpoint, and every provider or network failure the one oauth_failed carrying no code, verifier, secret, token or response text. Conformance rule: github(), oauth2() and oidc() each pass the one provider conformance suite of ARC-0049. A provider object of the app's own is trusted app code: it gets the input above and its own credentials (providerCredentials(id)) and nothing else, no storage, cookie, session, master secret or other provider's credentials; core makes state, the PKCE verifier and challenge and the nonce, seals the attempt, completes sign-in and makes the session whatever it does; a function of it that throws, returns a promise that rejects, or returns a value of the wrong shape is caught by core and becomes oauth_failed, logged by event name only; its profile is bounded and filtered by the callback as every profile is (ARC-0009). Validation of a custom object is ARC-0004's rule (own data properties, functions kept by reference) plus the generic shape above. Review 14 section 15: oauth2() and oidc() take the optional icon option and pass it through to the provider object, and validateConfig checks every provider's icon by the rule of ARC-0092; github() and google() take selectAccount (ARC-0009, ARC-0072). evoHub() takes no icon.",
+      "description": "In packages/core/src/providers (review 11 A1, A2, A5, A7). Public type: @evo-auth/core exports the type Provider (and the input and result types it names) from packages/core/src/providers/types.ts; ARC-0009's shape stays, with these changes (chosen by the records pass, so that one shape serves all three kinds): kind is \"oauth2\" or \"oidc\"; authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate}, where reauthenticate (true for the reverify and link intents) replaces prompt?: \"select_account\" and each provider turns it into its own parameters (github() select_account, oidc() prompt=login and max_age=0, oauth2() nothing), and nonce is ignored by a provider that is not OIDC; ProviderTokens is {accessToken, idToken?}; fetchProfile(tokens, context) takes context {clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter}, reauthenticatedAfter being the reverify start in seconds or null; ProviderProfile gains email? and emailVerified? (ARC-0044). Factories, each in its own file (oauth2.ts, oidc.ts), return a frozen provider object with the options of review 11 A2. oauth2({id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile}): authorize with response_type=code, client_id, redirect_uri, scope (space-joined, left out when empty; scopes default empty, chosen by the records pass), state, code_challenge and code_challenge_method=S256; token exchange as a form POST with grant_type=authorization_code, code, redirect_uri and code_verifier, the client credentials by HTTP Basic (client_secret_basic, the default) or in the body (client_secret_post), Accept: application/json, requiring a JSON object with no error member, a non-empty access_token and a token_type of bearer in any case (as built by IMP-0058); profile by GET userinfoEndpoint with the bearer token, each field read through its claim path (identifiers joined by dots); each claim path is read through own members only, so a path through __proto__ or constructor finds nothing; providerUserId must be text of 1 to 255 characters, used as it is, or a safe integer (zero and negative included), written as decimal text; login, name and avatarUrl are kept only when non-empty text. oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?, tokenAuth?}): the same authorize parameters plus nonce, scopes default openid profile email and must include openid; tokenAuth takes \"basic\" from an app, client_secret_basic, the default, and, since review 15 section 3, \"post\", client_secret_post (ARC-0105), and any other value, \"none\" included, is refused with a TypeError naming tokenAuth; \"none\", a public client's exchange with client_id in the body and no secret, is reachable only through the evoHub() preset (ARC-0054; review 12 section 3 changed what was A2's oidc with no tokenAuth option, as built by IMP-0068); the token response must carry an id_token, checked by ARC-0041; providerUserId is the id_token's sub; the other fields default to the claims preferred_username (login), name, picture (avatarUrl), email and email_verified, overridable through profile; with userinfoEndpoint set, the user-info response's sub must equal the id_token's and its fields take priority over the id_token's (Clerk's order, BRN-0071). Checks are in two places (review 11 section D). The factory refuses its own options at the call, with a TypeError naming the option and never its value, an id outside the grammar of ARC-0043, an endpoint that is not an absolute https: URL or http: URL on a loopback host, or that carries a user name, password, fragment or query, a scope containing whitespace, an oidc scope list without openid, a claim path that is not identifiers joined by dots, and emailVerified mapped to the constant true; the provider object carries a frozen data member endpoints, the list of its URLs, and validateConfig (ARC-0004) checks every provider's generic shape, whichever way it was made, because an app's own object never passes through a factory: the id grammar of ARC-0043, the label rules (required non-empty text with no control character), the six required members (id, kind \"oauth2\" or \"oidc\", label, and the functions authorizationUrl, exchangeCode and fetchProfile) with their types, the optional seventh and eighth, endpoints and icon (ARC-0092), and duplicate ids, naming the provider, and it refuses any other member; it also refuses a loopback http: endpoint in a provider's endpoints list unless cookies.devMode is on. Every request a factory makes goes through the shared module packages/core/src/providers/request.ts, which github() also uses (IMP-0058), and follows ARC-0009's rules, the 1 MiB response cap included (BRN-0080 ruling 3): redirect: \"error\", the one 10-second timeout, an explicit User-Agent, the client secret sent only to the token endpoint, and every provider or network failure the one oauth_failed carrying no code, verifier, secret, token or response text. Conformance rule: github(), oauth2() and oidc() each pass the one provider conformance suite of ARC-0049. A provider object of the app's own is trusted app code: it gets the input above and its own credentials (providerCredentials(id)) and nothing else, no storage, cookie, session, master secret or other provider's credentials; core makes state, the PKCE verifier and challenge and the nonce, seals the attempt, completes sign-in and makes the session whatever it does; a function of it that throws, returns a promise that rejects, or returns a value of the wrong shape is caught by core and becomes oauth_failed, logged by event name only; its profile is bounded and filtered by the callback as every profile is (ARC-0009). Validation of a custom object is ARC-0004's rule (own data properties, functions kept by reference) plus the generic shape above. Review 14 section 15: oauth2() and oidc() take the optional icon option and pass it through to the provider object, and validateConfig checks every provider's icon by the rule of ARC-0092; github() and google() take selectAccount (ARC-0009, ARC-0072). evoHub() takes no icon.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5708,8 +5708,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0092 r6: tokenAuth post, authorizationParams for presets, a deriving profile entry and ten more presets are added (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0095",
@@ -5753,6 +5753,10 @@
         {
           "revision": 4,
           "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): the public Provider type gains the optional icon, which oauth2() and oidc() take as an option and validateConfig checks; evoHub() takes none."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): oidc()'s tokenAuth now also takes post from an app (ARC-0105); none is still refused from app code. Built behaviour is unchanged until IMP-0105."
         }
       ]
     },
@@ -5838,8 +5842,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0003",
@@ -5970,10 +5974,10 @@
     },
     {
       "id": "ARC-0043",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Credential naming rule: definition, secrets, createAuth, init and check",
-      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without client_secret_basic, the only method oidc() uses (review 11 section D), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials.",
+      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without the method the provider uses, client_secret_basic or, for a provider set to post, client_secret_post (review 11 section D; review 15 section 3, ARC-0105), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials. Review 15 section 3 (ARC-0105): a provider that computes its client secret for each exchange asks for its own variables in place of the secret's; for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6042,8 +6046,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0092 r6: oidc() now also takes tokenAuth post, so evo-auth check expects client_secret_post in the discovery document for such a provider; this item's check rule is brought in line in the same pass. Nothing built changes until IMP-0105."
         },
         {
           "id": "ARC-0004",
@@ -6077,6 +6081,10 @@
         {
           "revision": 3,
           "summary": "Records pass 16 (lead addition): in line with IMP-0068 as built: createAuth and evo-auth check skip the naming rule for a provider the evoHub() preset made (decided by isEvoHubProvider, ARC-0054), whose client id is the origin of publicUrl; init --hub writes no provider variable; check expects none among the preset's token methods."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): evo-auth check's method-list rule now follows the provider's method (client_secret_post for a provider set to post), and a provider that computes its client secret asks for its own variables (apple()). Built behaviour is unchanged until IMP-0105."
         }
       ]
     },
@@ -6162,8 +6170,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "evidence": [],
@@ -6814,8 +6822,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0092 r6: tokenAuth post, authorizationParams for presets, a deriving profile entry and ten more presets are added (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0093",
@@ -6832,8 +6840,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "evidence": [],
@@ -7413,10 +7421,10 @@
     },
     {
       "id": "ARC-0054",
-      "revision": 6,
+      "revision": 7,
       "kind": "component",
       "title": "Hub: the app's evoHub() preset, tokenAuth \"none\", init --hub and check",
-      "description": "Review 12 sections 3 to 5. evoHub({ url, id?, label? }) in packages/core/src/providers/, a root export of core, is a preset over oidc() (ARC-0040): url is the hub's publicUrl, held to hubUrlProblem (below); issuer is url; the endpoints are url plus /oidc/authorize, /oidc/token and /.well-known/jwks.json; no user-info endpoint; scopes openid, profile and email. id defaults to evo (review 12 section 9 choice 10); label defaults to Evo, so the button reads \"Sign in with Evo\", the author's suggested default, which the owner can change by passing label (BRN-0084). Nothing is discovered at run time. oidc() gains the option tokenAuth, which takes only \"basic\" (the default, client_secret_basic as before) and refuses any other value, \"none\" included, with a TypeError naming tokenAuth; \"none\", which sends client_id in the body, no Authorization header and never reads a secret, is reached only through evoHub() (below). The client id is the origin of the app's own publicUrl: the credential naming rule (ARC-0043) does not apply to an evoHub provider, fromEnv and check ask no EVO_AUTH_{ID}_* variable for it, and the handler gives it the credentials {clientId: the origin of publicUrl} (review 12 section 9 choice 10). Every id_token check of ARC-0041 applies unchanged, with the hub's ES256 key. The app's start route does not contact the hub: it seals the attempt and redirects the browser to the hub's authorize address, as for every provider, so with the hub unreachable the browser cannot open that address and no session is made; when the hub fails during the exchange the sign-in ends with the generic oauth_failed; either way a github() beside it still works, and nothing probes the hub first, which would be the health check review 12 section 5 rules out (section 10 point 10, correcting section 5's sentence); a hub account links to an existing user through ARC-0048 like any provider's. evo-auth init --hub <url> writes providers: [evoHub({ url })] into the config it generates and no provider variables; evo-auth check compares the hub's discovery document with the preset's settings, expecting none among token_endpoint_auth_methods_supported in place of client_secret_basic, prints the exact callback address the hub must list in hub.allowedClients, {publicUrl}/{providerId}/callback (review 14 section 16.3, in place of the origin), and says no client secret is needed (section 9 choice 10). Review 12 section 10 point 3 (the lead's ruling, confirmed by the author, 94%): evo-auth check treats an evoHub provider whose discovery document cannot be fetched or does not validate as it treats an oidc() provider in that state: the same severity and exit code 1, whether or not another provider is listed beside it, and it prints both extra lines (the callback address the hub must list; no client secret is needed) either way, since they come from the config alone. For the preset the token_endpoint_auth_methods_supported list must be present and list none: an absent list is a problem, since the specification's default is client_secret_basic, which a public client cannot use. check asks no EVO_AUTH_{ID}_* variable for it and names no callback URL to register with a provider, since the hub has no registration; the address it prints is the one the hub lists. The url rule (hubUrlProblem in packages/core/src/providers/oidc.ts, used by evoHub() and evo-auth init --hub): an absolute https URL, or http on a loopback host (localhost, 127.0.0.0/8 or [::1]), with no user name, password, query, fragment or whitespace; a path, the hub's basePath, other than / and with no trailing slash; written in its normal form, the origin followed by the path (lower-case scheme and host, no default port, no dot segments). A bare origin is refused, and since basePath has at least one segment, a hub at the root of its origin cannot exist; the reason never holds the text. How only the preset reaches tokenAuth \"none\": oidc.ts builds every oidc() provider through a builder private to the module (buildOidc); oidc() passes it \"basic\" only and evoHub() is its one caller with \"none\", so an exchange without a secret exists only inside a provider evoHub() made, bound by its closure to the hub's own token endpoint. How the exemption is decided: isEvoHubProvider(provider) holds only when the provider is of kind oidc, its fetchProfile is found in a module-private WeakMap that evoHub() fills, and its id, authorizationUrl and exchangeCode are those of that same call. validateConfig keeps the functions by reference, so its copy passes, as does a plain copy of the preset's members, which can only send the same exchange to the same endpoint; a forged mark, a provider an app writes with the id evo, an oidc() provider given the hub's settings, the preset re-spread under another id, or an object holding only some of its functions does not pass. A provider made by another copy of @evo-auth/core is no hub provider in this one, so two copies in one app fail closed: it is asked for its variables. Credentials: createAuth's requireProviderCredentials skips a hub provider (packages/core/src/create-auth.ts); the handler calls bindHubClients(secrets, config.providers, publicUrl), which returns the secrets object unchanged when no provider is a hub provider, and otherwise a new frozen auth-role object whose providerCredentials answers each hub provider's id with {clientId: the origin of publicUrl} and no secret, reading no variable even when EVO_AUTH_EVO_* are set; it throws a TypeError when another provider in the list shares a hub provider's id, so the answer reaches the preset alone even for a list validateConfig did not check. The public ProviderCredentials type is unchanged, {clientId, clientSecret: string}: the hub's credentials have their own internal type, HubClientCredentials {clientId}, exported from no entry point, and leave providerCredentials as ProviderCredentials at one commented assertion in packages/core/src/secrets/index.ts, reached only for an id bindHubClients found isEvoHubProvider true for, because the routes carry credentials to exchangeCode under that type. evo-auth init --hub <url> checks url with hubUrlProblem before anything is written (a refusal names --hub and the rule, never the URL); its skeleton keeps the default publicUrl and development cookie mode and lists providers: [evoHub({ url })] in place of github(), and its .env.example has no provider variable. evoHub is a root export and in the export list; EvoHubOptions is not, as OidcOptions is not. As built by IMP-0068 (merged as 430b39a).",
+      "description": "Review 12 sections 3 to 5. evoHub({ url, id?, label? }) in packages/core/src/providers/, a root export of core, is a preset over oidc() (ARC-0040): url is the hub's publicUrl, held to hubUrlProblem (below); issuer is url; the endpoints are url plus /oidc/authorize, /oidc/token and /.well-known/jwks.json; no user-info endpoint; scopes openid, profile and email. id defaults to evo (review 12 section 9 choice 10); label defaults to Evo, so the button reads \"Sign in with Evo\", the author's suggested default, which the owner can change by passing label (BRN-0084). Nothing is discovered at run time. oidc() gains the option tokenAuth, which takes \"basic\" (the default, client_secret_basic as before) and, since review 15 section 3, \"post\" (ARC-0105), and refuses any other value, \"none\" included, with a TypeError naming tokenAuth; \"none\", which sends client_id in the body, no Authorization header and never reads a secret, is reached only through evoHub() (below). The client id is the origin of the app's own publicUrl: the credential naming rule (ARC-0043) does not apply to an evoHub provider, fromEnv and check ask no EVO_AUTH_{ID}_* variable for it, and the handler gives it the credentials {clientId: the origin of publicUrl} (review 12 section 9 choice 10). Every id_token check of ARC-0041 applies unchanged, with the hub's ES256 key. The app's start route does not contact the hub: it seals the attempt and redirects the browser to the hub's authorize address, as for every provider, so with the hub unreachable the browser cannot open that address and no session is made; when the hub fails during the exchange the sign-in ends with the generic oauth_failed; either way a github() beside it still works, and nothing probes the hub first, which would be the health check review 12 section 5 rules out (section 10 point 10, correcting section 5's sentence); a hub account links to an existing user through ARC-0048 like any provider's. evo-auth init --hub <url> writes providers: [evoHub({ url })] into the config it generates and no provider variables; evo-auth check compares the hub's discovery document with the preset's settings, expecting none among token_endpoint_auth_methods_supported in place of client_secret_basic, prints the exact callback address the hub must list in hub.allowedClients, {publicUrl}/{providerId}/callback (review 14 section 16.3, in place of the origin), and says no client secret is needed (section 9 choice 10). Review 12 section 10 point 3 (the lead's ruling, confirmed by the author, 94%): evo-auth check treats an evoHub provider whose discovery document cannot be fetched or does not validate as it treats an oidc() provider in that state: the same severity and exit code 1, whether or not another provider is listed beside it, and it prints both extra lines (the callback address the hub must list; no client secret is needed) either way, since they come from the config alone. For the preset the token_endpoint_auth_methods_supported list must be present and list none: an absent list is a problem, since the specification's default is client_secret_basic, which a public client cannot use. check asks no EVO_AUTH_{ID}_* variable for it and names no callback URL to register with a provider, since the hub has no registration; the address it prints is the one the hub lists. The url rule (hubUrlProblem in packages/core/src/providers/oidc.ts, used by evoHub() and evo-auth init --hub): an absolute https URL, or http on a loopback host (localhost, 127.0.0.0/8 or [::1]), with no user name, password, query, fragment or whitespace; a path, the hub's basePath, other than / and with no trailing slash; written in its normal form, the origin followed by the path (lower-case scheme and host, no default port, no dot segments). A bare origin is refused, and since basePath has at least one segment, a hub at the root of its origin cannot exist; the reason never holds the text. How only the preset reaches tokenAuth \"none\": oidc.ts builds every oidc() provider through a builder private to the module (buildOidc); oidc() passes it \"basic\" or, since review 15 section 3, \"post\" and evoHub() is its one caller with \"none\", so an exchange without a secret exists only inside a provider evoHub() made, bound by its closure to the hub's own token endpoint. How the exemption is decided: isEvoHubProvider(provider) holds only when the provider is of kind oidc, its fetchProfile is found in a module-private WeakMap that evoHub() fills, and its id, authorizationUrl and exchangeCode are those of that same call. validateConfig keeps the functions by reference, so its copy passes, as does a plain copy of the preset's members, which can only send the same exchange to the same endpoint; a forged mark, a provider an app writes with the id evo, an oidc() provider given the hub's settings, the preset re-spread under another id, or an object holding only some of its functions does not pass. A provider made by another copy of @evo-auth/core is no hub provider in this one, so two copies in one app fail closed: it is asked for its variables. Credentials: createAuth's requireProviderCredentials skips a hub provider (packages/core/src/create-auth.ts); the handler calls bindHubClients(secrets, config.providers, publicUrl), which returns the secrets object unchanged when no provider is a hub provider, and otherwise a new frozen auth-role object whose providerCredentials answers each hub provider's id with {clientId: the origin of publicUrl} and no secret, reading no variable even when EVO_AUTH_EVO_* are set; it throws a TypeError when another provider in the list shares a hub provider's id, so the answer reaches the preset alone even for a list validateConfig did not check. The public ProviderCredentials type is unchanged, {clientId, clientSecret: string}: the hub's credentials have their own internal type, HubClientCredentials {clientId}, exported from no entry point, and leave providerCredentials as ProviderCredentials at one commented assertion in packages/core/src/secrets/index.ts, reached only for an id bindHubClients found isEvoHubProvider true for, because the routes carry credentials to exchangeCode under that type. evo-auth init --hub <url> checks url with hubUrlProblem before anything is written (a refusal names --hub and the rule, never the URL); its skeleton keeps the default publicUrl and development cookie mode and lists providers: [evoHub({ url })] in place of github(), and its .env.example has no provider variable. evoHub is a root export and in the export list; EvoHubOptions is not, as OidcOptions is not. As built by IMP-0068 (merged as 430b39a).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7503,8 +7511,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0041",
@@ -7515,8 +7523,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0043 r3: createAuth and check skip the naming rule for a provider the evoHub() preset made, and check expects none for it; the exception this item owns, now also stated there."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0043 r4: the check's method-list rule follows the provider's method, and a provider that computes its secret asks for its own variables (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0023",
@@ -7556,6 +7564,10 @@
         {
           "revision": 6,
           "summary": "Records pass 25 (review 14 section 16.3, DEC-0001): evo-auth check prints the exact callback address the hub must list, not the origin."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): oidc()'s tokenAuth now also takes post from an app (ARC-0105); none is still reached only through evoHub(). Built behaviour is unchanged until IMP-0105."
         }
       ]
     },
@@ -7888,8 +7900,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0005",
@@ -7972,8 +7984,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0006",
@@ -8076,8 +8088,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0058",
@@ -8161,8 +8173,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0058",
@@ -8482,8 +8494,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0034",
@@ -8708,8 +8720,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0115 r3: review 15's features are now planned for the server as for Convex (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0010",
@@ -9519,8 +9531,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0041",
@@ -9531,8 +9543,8 @@
         {
           "id": "ARC-0054",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0054 r6: evo-auth check prints the exact callback address the hub must list (records pass 25, review 14). This item's own contract needs no change; IMP-0098 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0054 r7: oidc() now also takes tokenAuth post from an app, and none is still reached only through evoHub() (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "evidence": [],
@@ -10915,10 +10927,10 @@
     },
     {
       "id": "ARC-0084",
-      "revision": 3,
+      "revision": 4,
       "kind": "component",
       "title": "Organisations: invitations by single-use link",
-      "description": "Review 14 section 4. createInvitation takes a role and expiresInSeconds (default 604,800, at most 2,592,000, a whole number of at least 1) and returns the link once: {organizations.invitationUrl}?evo_invitation={token}, the token 32 random bytes in base64url; the row holds only tokenHash, its SHA-256 in base64url, as authCodes holds codeHash. The token is made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hash crosses into the component mutation or the storage operation (review 13 section 13 ruling 1). The hook onInvitationCreated({ organization, role, url, invitedBy }) runs after the commit, on Convex in the HTTP action, which can call a mail service directly, unlike the data hooks, which stay inside the transaction. If it throws, the invitation still exists, the response still returns the link for the inviter to copy, and invitation.hook_failed is logged without the token or the URL. It fires only for invitations created through the HTTP routes: the server API's createInvitation returns the link to its caller and runs no hook, on every adapter (ruling 5), and docs/server-api.md says so, with one line for Convex: deliver the link from the action that called the mutation, and never pass it to ctx.scheduler, because scheduled functions keep their arguments and would store the token. Nothing logs the token or the URL, and neither is in an auth event. GET /invitations/{token} looks the row up by tokenHash and answers only the organisation's name and the role, or the generic not_found for a missing, expired or used link. acceptInvitation (POST /invitations/accept with { token }, signed in) looks the row up, refuses an expired row and a user who is already a member, adds the membership with the row's role and deletes the row in the same operation, so a link works once. revokeInvitation deletes the row; GET lists an organisation's open invitations without tokens. A fourth guarded sweep, built like the others (ARC-0036), deletes rows past expiresAt, at most 1,000 per run. Invitations are never tied to or matched by email. Auth events invitation_created, invitation_revoked and invitation_accepted. Review 14 sections 16.1 and 16.5: the invitation row gains issuer, member, admin or api (InvitationIssuer in packages/core/src/storage/records.ts), written when the row is made: member by the member's route, admin by an app admin's route, api by the server API's createInvitation; invitedBy stays the issuer's user id. The schema is not released, so there is no migration, and no new table or index on either adapter. previewInvitation and acceptInvitation both re-check the issuer in their own operation, each time the link is used and before anything about the caller: for member, a live member of the organisation, not banned or deleted, whose current role covers the invited role under the rule that nobody grants beyond their own role (review 14 section 11 ruling 1) and who still holds org:invitations:manage; for admin, still listed in admins.userIds and live, with nothing more checked, because an app admin may act on any organisation whatever their organisation role; for api, no check. A link that fails answers not_found from accept and from preview alike, the same as a revoked link. Nothing is voided when people change, so no write is spread across the change paths and a role edited in config is covered too. Single use, the expiry and the managers' revoke stand. docs/security-model.md says a link stops working when its creator loses the right to grant it.",
+      "description": "Review 14 section 4. createInvitation takes a role and expiresInSeconds (default 604,800, at most 2,592,000, a whole number of at least 1) and returns the link once: {organizations.invitationUrl}?evo_invitation={token}, the token 32 random bytes in base64url; the row holds only tokenHash, its SHA-256 in base64url, as authCodes holds codeHash. The token is made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hash crosses into the component mutation or the storage operation (review 13 section 13 ruling 1). The hook onInvitationCreated({ organization, role, url, invitedBy }) runs after the commit, on Convex in the HTTP action, which can call a mail service directly, unlike the data hooks, which stay inside the transaction. Review 15 section 1: when the inviter gives an address, core also sends an invitation message carrying the link to that address through the app's email.sender after the commit, which is delivery only and counts against the email limits; the hook is unchanged (ARC-0094, REQ-0162). If it throws, the invitation still exists, the response still returns the link for the inviter to copy, and invitation.hook_failed is logged without the token or the URL. It fires only for invitations created through the HTTP routes: the server API's createInvitation returns the link to its caller and runs no hook, on every adapter (ruling 5), and docs/server-api.md says so, with one line for Convex: deliver the link from the action that called the mutation, and never pass it to ctx.scheduler, because scheduled functions keep their arguments and would store the token. Nothing logs the token or the URL, and neither is in an auth event. GET /invitations/{token} looks the row up by tokenHash and answers only the organisation's name and the role, or the generic not_found for a missing, expired or used link. acceptInvitation (POST /invitations/accept with { token }, signed in) looks the row up, refuses an expired row and a user who is already a member, adds the membership with the row's role and deletes the row in the same operation, so a link works once. revokeInvitation deletes the row; GET lists an organisation's open invitations without tokens. A fourth guarded sweep, built like the others (ARC-0036), deletes rows past expiresAt, at most 1,000 per run. Invitations are never tied to or matched by email. Auth events invitation_created, invitation_revoked and invitation_accepted. Review 14 sections 16.1 and 16.5: the invitation row gains issuer, member, admin or api (InvitationIssuer in packages/core/src/storage/records.ts), written when the row is made: member by the member's route, admin by an app admin's route, api by the server API's createInvitation; invitedBy stays the issuer's user id. The schema is not released, so there is no migration, and no new table or index on either adapter. previewInvitation and acceptInvitation both re-check the issuer in their own operation, each time the link is used and before anything about the caller: for member, a live member of the organisation, not banned or deleted, whose current role covers the invited role under the rule that nobody grants beyond their own role (review 14 section 11 ruling 1) and who still holds org:invitations:manage; for admin, still listed in admins.userIds and live, with nothing more checked, because an app admin may act on any organisation whatever their organisation role; for api, no check. A link that fails answers not_found from accept and from preview alike, the same as a revoked link. Nothing is voided when people change, so no write is spread across the change paths and a role edited in config is covered too. Single use, the expiry and the managers' revoke stand. docs/security-model.md says a link stops working when its creator loses the right to grant it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10991,8 +11003,8 @@
         {
           "id": "REQ-0143",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item's own contract needs no change; IMP-0096 builds the change."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0143 r3: an invitation may also be sent to an address through the app's sender, as delivery only (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0081",
@@ -11026,6 +11038,10 @@
         {
           "revision": 3,
           "summary": "Records pass 26: review 13 section 13 rulings 1 and 5 had changed this and the record still said the hook runs in the operation's transaction. Now: only the token's hash crosses into storage, the hook runs after the commit, a throwing hook leaves the invitation and logs invitation.hook_failed, and the server API's createInvitation returns the link and runs no hook on any adapter."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): when an address is given, core also sends an invitation message to it through the app's email sender after the commit, as delivery only (ARC-0094, REQ-0162). The hook is unchanged, and built behaviour is unchanged until IMP-0101."
         }
       ]
     },
@@ -11124,8 +11140,8 @@
         {
           "id": "REQ-0143",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item's own contract needs no change; IMP-0096 builds the change."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0143 r3: an invitation may also be sent to an address through the app's sender, as delivery only (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "REQ-0145",
@@ -11988,8 +12004,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0040 r4: ARC-0040 is the public Provider type and the validator this member joins."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oidc() now also takes tokenAuth post from an app (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "ARC-0004",
@@ -12159,6 +12175,2071 @@
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0094",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Email sender: the email config, the message, after-commit sending, templates, memorySender and the development mailbox page",
+      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation; core builds it from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The create-invitation route takes an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0158",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0158 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0159",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0159 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0162",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0162 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: the configuration definition and createAuth that gain the email rows."
+        },
+        {
+          "id": "ARC-0084",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0084 r4: the invitation hook and creation route this sends a message from."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0095",
+      "revision": 1,
+      "kind": "component",
+      "title": "Email codes and links: the challenge, keyed hashes, the __Host-evo_email cookie, the link page and completing",
+      "description": "Review 15 section 1. A challenge is made in one storage operation with a 6-digit code from the random source and a link token of 32 random bytes in base64url, as an invitation's token is (ARC-0084). The two are made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hashes cross into the component mutation or the storage operation (review 13 section 13 ruling 1). Each hash is HMAC-SHA256 keyed by an HKDF key from EVO_AUTH_SECRET with an info string of its own, named like evo-auth/v1/oauth-flow (for example evo-auth/v1/email-challenge), because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge's id goes into the cookie __Host-evo_email, sealed with seal() under its own name as the passkey challenge cookie is (ARC-0075), named by the cookie module from cookies.prefix like the others (so development mode drops the prefix), and lasting as long as the challenge; it is how the browser that asked is recognised. A code is checked against the challenge that cookie names; a link token is looked up by linkHash and completes only when its challenge's binding equals the cookie's id. Every wrong code adds one to attempts in the same operation, and the fifth wrong code voids the challenge; a used, voided or expired challenge answers the generic refusal. The link is {signInUrl}?evo_email_link={token} (the app's page). That page's SignIn reads the parameter and removes it from the address bar, as AcceptInvitation does (ARC-0090), shows a button, and sends the token in a POST body to /email/verify-link only when the button is pressed; a GET never completes anything, so a mail scanner's pre-fetch cannot use the link. When the cookie is missing or names another challenge, the route answers a code that makes the page say to open the link in the browser where the address was asked for, or to type the code there, and nothing is signed in. Completing a sign-in challenge runs completeSignIn as a provider sign-in does (ARC-0009): the account is found or made by (email, normalised address) (ARC-0099), a new session id is issued, the session named in the request's cookies is revoked with reason replaced, and sign_in is recorded. Completing a verify challenge marks the address verified for the flow that asked (ARC-0099). The same code path runs for a known and an unknown address, and the answer is the same, so no assertion about timing is needed or made. No table, log line, event or job argument holds a code, a token or a URL.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0160",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0163",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0163 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0094",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0094 r1: the sender that delivers the message carrying the code and the link."
+        },
+        {
+          "id": "ARC-0035",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0035 r10: the sealed sign-in cookie that seal() and the cookie's own name follow."
+        },
+        {
+          "id": "ARC-0032",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0032 r11: the cookie writer that names and sets __Host-evo_email."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: completeSignIn, which completing a sign-in challenge runs."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0096",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Email challenges: the emailChallenges table on all three adapters and SQLite's next schema version",
+      "description": "Review 15 section 2, Storage, for the table that review 15 section 1's codes and links need. records.ts gains the table emailChallenges: purpose (sign_in, sign_up, verify_address or reset_password), emailLower (the normalised address), userId (optional), codeHash, linkHash, attempts, binding (the id the __Host-evo_email cookie holds), pendingPasswordHash (optional, used by sign-up from IMP-0103 on) and expiresAt. INDEXES gains emailChallenges.by_linkHash, unique, and by_emailLower and by_expiresAt; UNIQUE_INDEXES lists by_linkHash. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 3 to 4, the next version, with a step in MIGRATIONS that creates the table and its indexes (ARC-0061); the passwords table of ARC-0102 takes the next version after it, because the two tables are built by two tasks. A guarded sweep built like the others (ARC-0036) deletes rows past expiresAt. Every operation on the table runs in one transaction with the existing session issue and revoke code reused (ARC-0008). runStorageContract gains cases for the table, so the three adapters stay in step: the unique refusal on a repeated linkHash, reads through all three indexes, the attempts counter, and the sweep. No row holds a code, a link token or a URL, only the two hashes.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0160",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0165",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: the storage interface and record shapes that gain the table."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0060 r3: the SQLite adapter whose tables come from the same lists."
+        },
+        {
+          "id": "ARC-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0061 r2: the schema version and migration machinery this uses."
+        },
+        {
+          "id": "ARC-0081",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0081 r1: schema version 3, which this table follows."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: the guarded sweep this one is built like."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0097",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Email code and link routes: sign-in code, verify and verify-link, and the email_send and email_recipient buckets",
+      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code and the link, /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The createInvitation send to an address passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0160",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0161",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0161 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0095",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0095 r1: the challenge, cookie and completion these routes expose."
+        },
+        {
+          "id": "ARC-0096",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0096 r1: the table the routes read and write."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: the route table the routes are added to."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: the limiter that gains the two buckets."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0098",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Email and password: the emailAuth and password config rows, the pepper variable and the public config field",
+      "description": "Review 15 section 2. The definition table (packages/core/src/config/definition.ts) gains rows for emailAuth.password, emailAuth.code, emailAuth.link and emailAuth.signUp, all booleans that are false until the app sets them, and for password.minLength (an integer, 15 by default, refused below 8, naming password.minLength) and password.breachCheck (a boolean, true by default), the password block placed beside emailAuth as the author wrote it; the generated reference lists them (REQ-0064). validateConfig refuses any of emailAuth switched on without email.sender, naming email.sender, and emailAuth.password switched on without EVO_AUTH_PASSWORD_PEPPER, naming the variable. The pepper is read through fromEnv like the other secrets (ARC-0031); evo-auth init and evo-auth-server init generate it into the env file they write and .env.example lists it, and evo-auth check reports it missing when passwords are on (ARC-0023, ARC-0067). It is its own variable and is not derived from EVO_AUTH_SECRET (ARC-0100). Email and password is not a Provider: PROVIDER_KINDS stays oauth2 and oidc, and the module lives in its own folder beside packages/core/src/passkeys/. publicConfig gains one field, emailAuth: { password, code, link, signUp }, the booleans only, so React knows what to offer; an older React ignores it (ARC-0070, REQ-0125).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0164",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0164 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0167",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0167 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: the configuration definition and createAuth that gain the rows."
+        },
+        {
+          "id": "ARC-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0070 r2: the tolerant reader that lets publicConfig gain a field."
+        },
+        {
+          "id": "ARC-0073",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0073 r1: the passkeys config block and public field, the precedent for a block beside the providers."
+        },
+        {
+          "id": "ARC-0094",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0094 r1: email.sender, which emailAuth needs."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0099",
+      "revision": 1,
+      "kind": "component",
+      "title": "Email accounts: normalising, the email provider row, sign-up that creates nothing until verified, and adding an address",
+      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up) stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge. A sign-in challenge (purpose sign_in) for an address with no account is completed the same way, creating the user and the account on verification. A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0165",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0096",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0096 r1: the challenge table the flows use."
+        },
+        {
+          "id": "ARC-0095",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0095 r1: the challenge, code and link that verify the address."
+        },
+        {
+          "id": "ARC-0048",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0048 r5: explicit linking and unlinking with the last-method rule."
+        },
+        {
+          "id": "ARC-0037",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0037 r11: reverification, required to add an address."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0100",
+      "revision": 1,
+      "kind": "component",
+      "title": "Password hashing: PBKDF2-HMAC-SHA256, the pepper, the stored format, rehash on sign-in, and the dummy hash",
+      "description": "Review 15 section 2. hashPassword(password, pepper) runs in packages/core/src/ beside the email module, using WebCrypto deriveBits with PBKDF2, SHA-256, 600,000 iterations, a 16-byte random salt and a 32-byte output, then an HMAC-SHA256 over that output keyed by the pepper, the value of EVO_AUTH_PASSWORD_PEPPER read as ARC-0031 reads the other secrets. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>; the task fixes its fields once, the iteration count is in the string, and a different layout would take a new prefix. verifyPassword dispatches on the prefix, compares in constant time, and returns whether the stored value was made with older parameters than the current ones; when it was, the same sign-in operation stores a new hash (rehash on sign-in), so raising the iteration count takes effect as people sign in. A value of an unknown prefix fails the check; a later import of other schemes (gap 10) adds prefixes to this dispatch. Hashing and verifying run only in the HTTP action on Convex and in the server's handler, never in a Convex mutation or inside a storage transaction; only the finished hash crosses into storage. For an address with no account, sign-in verifies the password against a fixed dummy hash of the current parameters, so the work done matches a real account, and answers the same invalid_credentials. The pepper is not derived from EVO_AUTH_SECRET: that secret can be replaced and has no previous value, so a derived pepper would force every password to be reset; if the pepper leaks, replacing it means every user resets their password, and docs/security-model.md says so. This design is subject to the spike IMP-0100: if PBKDF2 at 600,000 iterations is too slow in a Convex HTTP action, or Convex lacks it, the spec's author is told before IMP-0103 starts.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0166",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0166 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0168",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9: the core crypto primitives this sits beside."
+        },
+        {
+          "id": "ARC-0031",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0031 r15: fromEnv, which reads the pepper."
+        },
+        {
+          "id": "ARC-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0098 r1: the pepper requirement in validateConfig and init."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0101",
+      "revision": 1,
+      "kind": "component",
+      "title": "Password rules, the Pwned Passwords check, throttling buckets and the 100-failure disable",
+      "description": "Review 15 section 2. checkPassword(password, { minLength, breachCheck }) counts Unicode code points, refuses fewer than minLength (15 by default, down to 8) and more than 128, and applies no composition rule; a refusal carries its reason, which the routes return and SignUp shows. With breachCheck on, it computes SHA-1 of the password, sends only the first 5 hex characters to Have I Been Pwned's Pwned Passwords range API (GET https://api.pwnedpasswords.com/range/{prefix}, with padding requested by the Add-Padding header), looks for the rest of the hash in the answer, and refuses a match with the reason that the password has appeared in a breach. It runs in the HTTP action or the handler, with a timeout as other outgoing requests have, and when the service cannot be reached the check is skipped and password.breach_check_unavailable is logged; no account with the service is needed. Whether it runs and whether it is reachable are settled by IMP-0100 for Convex. Throttling uses the limiter (ARC-0011): the bucket password_sign_in_account, 10 failures per 15 minutes per account, password_sign_in_address, 30 per 15 minutes per client address, and the sign-up bucket, 10 an hour per client address. The passwords row's failedCount counts consecutive failures and goes back to 0 on a success; at 100 disabledAt is set and password sign-in is refused with the generic answer until a reset by email completes, which clears both. The disable is slow to reach through the account bucket, so a stranger cannot easily lock someone out.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0167",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0167 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0168",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0100",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0100 r1: the hash that the rules run in front of and the dummy hash."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: the limiter that gains the three buckets."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0102",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Passwords: the passwords table on all three adapters and SQLite's next schema version",
+      "description": "Review 15 section 2, Storage. records.ts gains the table passwords: userId, accountId, hash, failedCount, disabledAt (optional) and updatedAt. INDEXES gains passwords.by_accountId, and UNIQUE_INDEXES makes it unique. The table is kept apart from accounts so that account views, webhooks and the admin page never carry a hash: no view type, webhook payload, event or log line takes a field from it except whether a password is set and whether it is disabled. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. SCHEMA_VERSION moves to 5 (the next version after emailChallenges' 4, ARC-0096) with a step in MIGRATIONS that creates the table and its index (ARC-0061). The operations run in one transaction each, with the existing session issue and revoke code reused: create the password with the account, change it, record a failure, record a success and reset failedCount, disable, clear on reset, and delete with the account. runStorageContract gains cases so the three adapters stay in step: the unique refusal on a second row for one account, reads through the index, the failure count, the disable, and deletion with the account or the user.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0166",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0166 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0165",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0169",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0169 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0096",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0096 r1: schema version 4 and the challenge table this follows."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: the storage interface and record shapes."
+        },
+        {
+          "id": "ARC-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0061 r2: the migration machinery."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0103",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Email and password routes, other sessions ending on reset and change, and the audit events",
+      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the reason credential_removed; a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0169",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0169 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0165",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0168",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0099 r1: the flows these routes expose."
+        },
+        {
+          "id": "ARC-0101",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0101 r1: the rules, the buckets and the disable."
+        },
+        {
+          "id": "ARC-0102",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0102 r1: the password row the routes write."
+        },
+        {
+          "id": "ARC-0097",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0097 r1: the code and link routes these sit beside."
+        },
+        {
+          "id": "ARC-0093",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0093 r1: revokeForRemovedCredential, reused for reset and change."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0014 r15: the audit event writer that gains the events."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0104",
+      "revision": 1,
+      "kind": "component",
+      "title": "Email in React and on the admin page: SignIn's steps, SignUp, the profile's sections and the admin block",
+      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0163",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0163 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0170",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0170 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0171",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0171 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0095",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0095 r1: the link, button and message SignIn shows."
+        },
+        {
+          "id": "ARC-0103",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0103 r1: the routes the screens call."
+        },
+        {
+          "id": "ARC-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0098 r1: the public config field that decides what is offered."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the React hooks and components that gain these."
+        },
+        {
+          "id": "ARC-0079",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0079 r2: passkeys in React, the precedent for adding a way in to SignIn and UserProfile."
+        },
+        {
+          "id": "ARC-0090",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0090 r2: organisations in React and on the admin page, the precedent for the admin block."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0105",
+      "revision": 1,
+      "kind": "component",
+      "title": "Provider machinery: tokenAuth post, the issuer template, the per-exchange client secret, authorizationParams and the oauth2 profile map",
+      "description": "Review 15 section 3, pieces 1, 2, 3, 5 and 6 (piece 4 is ARC-0106). (1) tokenAuth \"post\" is accepted by oidc() beside \"basic\", as oauth2() already accepts it (ARC-0040): client_secret_post sends client_id and client_secret in the form body and no Authorization header; \"none\" is still refused from app code and reached only through evoHub() (ARC-0054). evo-auth check, for an oidc() provider that uses post, expects client_secret_post in the discovery document's token_endpoint_auth_methods_supported where it now expects client_secret_basic (ARC-0043). (2) The issuer may be a template with a named claim substituted, https://login.microsoftonline.com/{tenantid}/v2.0 for Microsoft: an option names the claim, tid for Microsoft, and the id_token check requires iss to equal the template with that claim's value from the token (ARC-0041); every other check of ARC-0041 is unchanged. (3) A provider may carry clientSecret(credentials, now), a function core calls for each token exchange, with the credentials and the current time, to compute the client secret, in place of sending the stored one; Apple builds an ES256 JWT with it from a team key, and core already signs ES256 (ARC-0003). The public ProviderCredentials type does not change, so every provider an app writes receives what it did before (BRN-0087). A provider that computes its secret asks for its own variables: for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check (ARC-0043). (5) authorizationParams is an object of fixed extra authorize parameters, such as Twitch's claims; core adds them to the authorize URL after its own and refuses, at construction, one that names a parameter core sets itself (state, the PKCE challenge and its method, nonce, redirect_uri, client_id, response_type, scope), because state and PKCE stay in core whatever a provider does (REQ-0092). (6) An oauth2() profile entry may derive a field from the user-info response, such as Discord's avatar URL from the id and the avatar hash; the derived value passes the same checks as a mapped one (kept only as non-empty text, an avatar as an https: URL), and the shape of the entry is fixed once in oauth2.ts. The validator and validateConfig keep every rule of REQ-0092 for these options.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0172",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0172 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oauth2() and oidc() and their tokenAuth, which this extends."
+        },
+        {
+          "id": "ARC-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0041 r2: the id_token checks whose issuer check takes the template."
+        },
+        {
+          "id": "ARC-0043",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0043 r4: the credential naming rule and check, which Apple's variables change."
+        },
+        {
+          "id": "ARC-0054",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0054 r7: tokenAuth none, reached only through evoHub(), which stays so."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0106",
+      "revision": 1,
+      "kind": "component",
+      "title": "Provider machinery: form_post, the POST callback that answers a 303, and the 60-second sealed cookie for Apple's user field",
+      "description": "Review 15 section 3, piece 4. A provider that asks for response_mode=form_post (apple() when it asks for name or email) gets a POST callback route on the same path as its GET callback. The route reads code and state from the form body and, optionally, Apple's user field; it answers 303 to the GET callback with code and state in the query. A 303 is a top-level GET navigation, so the browser sends the Lax flow cookie (ARC-0035) and the state check works unchanged; the GET callback is the only place a code is exchanged. The user field is put into a sealed __Host- cookie of its own name, named by the cookie module from cookies.prefix, lasting 60 seconds and set on that 303; the GET callback opens it once, clears it, and reads the name and email Apple sent only on the first sign-in, so a later sign-in without a name must not clear the name already stored. Apple's POST is cross-site, so this route cannot require the app's own Origin (REQ-0017 is for the app's own POSTs); it reads no cookie, stores nothing and writes nothing except the 303 and the 60-second cookie, and a missing or malformed body answers the generic refusal. Providers that do not use form_post have no POST route. This piece is security-sensitive and is reviewed as such.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0172",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0172 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0035",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0035 r10: the sealed flow cookie the 303's GET carries."
+        },
+        {
+          "id": "ARC-0032",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0032 r11: the cookie writer that names and sets the 60-second cookie."
+        },
+        {
+          "id": "ARC-0105",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0105 r1: the other pieces Apple's preset needs with this one."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0107",
+      "revision": 1,
+      "kind": "component",
+      "title": "The six OpenID Connect presets: microsoft(), apple(), gitlab(), slack(), twitch() and linkedin()",
+      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oidc() provider with its endpoints written in code, as google() does (ARC-0072); nothing is discovered at run time, and evo-auth check compares the endpoints with the live discovery document, as for any oidc() provider (ARC-0043). Credentials follow the naming rule, EVO_AUTH_<ID>_CLIENT_ID and EVO_AUTH_<ID>_CLIENT_SECRET, except apple(). microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 as a template with the claim tid (ARC-0105); option tenant, common by default, or organizations, consumers or a tenant id; its email claim is unverified, so the email is always stored as not verified. apple(): tokenAuth post only; clientSecret builds an ES256 JWT from the team key in EVO_AUTH_APPLE_PRIVATE_KEY with the team id and key id options; asking for name or email sets response_mode=form_post (ARC-0106); the name arrives only on the first sign-in. gitlab(): issuer https://gitlab.com, option issuer for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are confirmed from Slack's documentation by the task. twitch(): tokenAuth post only; the claims it needs are requested through authorizationParams' claims parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so the task confirms it from LinkedIn's documentation. Every item marked confirm is settled the same way, from the provider's own documentation, by the task that builds the preset, and the source is recorded. Every preset finds accounts by (provider, sub) only (ARC-0009), keeps the id_token checks of ARC-0041, and carries a logo or the letter tile by ARC-0109. evo-auth check agrees with the live discovery documents of all six.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0173",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0173 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0105",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0105 r1: tokenAuth post, the issuer template, the client secret function and authorizationParams."
+        },
+        {
+          "id": "ARC-0106",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0106 r1: form_post, which apple() uses."
+        },
+        {
+          "id": "ARC-0072",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0072 r2: google(), the preset on oidc() these follow."
+        },
+        {
+          "id": "ARC-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0041 r2: the id_token checks every oidc() preset keeps."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0108",
+      "revision": 1,
+      "kind": "component",
+      "title": "The four OAuth 2 presets: discord(), facebook(), x() and spotify()",
+      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oauth2() provider with its endpoints and profile map written in code and its credentials by the naming rule. None has a discovery document, so each item marked confirm is settled from the provider's own documentation by the task that builds the preset, and the source is recorded. discord(): the profile from /users/@me, with the avatar URL derived from the id and the avatar hash by the profile map of ARC-0105. facebook(): the profile from Graph /me?fields=id,name,email,picture; Facebook's OpenID Connect is iOS-only, so oauth2() is used. x(): PKCE, the profile from /2/users/me, and the email is not requested. spotify(): the profile from /v1/me. Each finds accounts by (provider, providerUserId) only (ARC-0009), keeps an email the profile returns as display data (ARC-0044), and carries a logo or the letter tile by ARC-0109.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0174",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0174 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0105",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0105 r1: the profile map that derives Discord's avatar URL and tokenAuth post."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0040 r5: oauth2(), which these presets are built on."
+        },
+        {
+          "id": "ARC-0044",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0044 r2: email as display data, which an oauth2 profile's email stays."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0109",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Preset logos: where the marks live, the 8 KB limit, and recording each brand's source and rule",
+      "description": "Review 15 section 3, Logos, by review 14 sections 15.1 and 15.5 (ARC-0092). A preset's mark is set on its provider object from packages/core/src/providers/logos.ts, which holds the unchanged bytes of the brand's official file as a data URI of at most 8 KB, as an SVG or a PNG, drawn by the same two fixed layouts at equal weight. The task for each preset downloads the mark from the brand's own page, reads the brand's usage rules, and commits it unmodified; where the rules forbid this use, or no official file fits, the preset sets none and shows the letter tile. For each preset, with a mark or without one, the task records the source and the rule: TRADEMARKS.md, which ships with @evo-auth/core (REQ-0062), gains a line naming the owner of the mark, and the constant in logos.ts carries a comment with the source and the rule. validateConfig's icon check (REQ-0092) accepts every shipped mark.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0100",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0175",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0175 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0092",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0092 r2: the icon member, its rule and the layouts these marks use."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0110",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Preset proof: one fake provider per preset, unit tests for each machinery piece, and evo-auth check against the live documents",
+      "description": "Review 15 section 3, proof without ten real apps. The fake OIDC provider and the fake OAuth 2 provider of the test suite (ARC-0049) each gain a mode that reproduces one preset's quirk: Microsoft's tenant issuer, Apple's form_post with its client-secret JWT, which the fake verifies, Twitch's post-only token endpoint, and Discord's avatar URL, with the equivalent for the others. The provider conformance suite of ARC-0049 runs for each preset against its fake, and each preset's test signs in and checks the profile it maps. Each of the six machinery pieces has unit tests (ARC-0105, ARC-0106). evo-auth check is run against the real discovery documents of the six OpenID Connect presets by an agent with network access, which is not part of the automated suite; its result is the check. Real-account checks are made only for the presets the owner chooses, and Apple's needs a paid Apple Developer membership, which is a purchase and his call.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "REQ-0173",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0173 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0174",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0174 r1: this item is the design that builds it."
+        },
+        {
+          "id": "REQ-0172",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0172 r1: this item is the design that builds it."
+        },
+        {
+          "id": "ARC-0049",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0049 r1: the fake OIDC provider and the conformance suite this extends."
+        },
+        {
+          "id": "ARC-0105",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0105 r1: the pieces the unit tests cover."
+        },
+        {
+          "id": "ARC-0106",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0106 r1: form_post, which Apple's fake exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
         }
       ]
     }
