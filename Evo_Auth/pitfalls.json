@@ -17,6 +17,15 @@
       "files": [
         "scripts/workspace_sync.py"
       ]
+    },
+    {
+      "date": "2026-11-14",
+      "text": "With the monorepo as origin, Fleet's session-start clean-up (scripts/housekeeping.py) deletes a local master that is not checked out, because all its commits are in origin/main.",
+      "fix": "The local line is main (LOCAL_MAIN in scripts/workspace_sync.py), which the clean-up keeps as the default branch.",
+      "files": [
+        "scripts/workspace_sync.py",
+        "scripts/housekeeping.py"
+      ]
     }
   ]
 }

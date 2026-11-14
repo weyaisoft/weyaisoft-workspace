@@ -1,17 +1,17 @@
 """Sync this folder with its Evo_Auth/ folder in the weyaisoft-workspace monorepo, through git subtree.
 
-This checkout keeps its own layout (project files at the root, branch master). The monorepo on GitHub holds the same
-history under Evo_Auth/ on main. A hidden clone of the monorepo in temp/workspace does the subtree work, so nothing
+This checkout keeps its own layout (project files at the root, local branch main). The monorepo on GitHub holds the same
+history under Evo_Auth/ on its own main. A hidden clone of the monorepo in temp/workspace does the subtree work, so nothing
 outside this folder changes.
 
   C:/Users/owner/.fleet/python/Scripts/python.exe scripts/workspace_sync.py send [BRANCH] [--title T] [--body B]   put BRANCH (default: the current branch) on the
                                                                        monorepo as sync/BRANCH and open its pull request
   C:/Users/owner/.fleet/python/Scripts/python.exe scripts/workspace_sync.py merge BRANCH                           merge sync/BRANCH's pull request with a merge
                                                                        commit, then land
-  C:/Users/owner/.fleet/python/Scripts/python.exe scripts/workspace_sync.py land                                   bring the monorepo's main back into master
+  C:/Users/owner/.fleet/python/Scripts/python.exe scripts/workspace_sync.py land                                   bring the monorepo's main back into the local main
                                                                        (fast-forward only) and delete merged branches
 
-Pull requests must merge with a merge commit: a squash or rebase merge breaks the way land finds master's history.
+Pull requests must merge with a merge commit: a squash or rebase merge breaks the way land finds the local main's history.
 The GitHub token is GITHUB_TOKEN in .env, handed to git and gh only through the environment (gh is git's credential
 helper here); it is never printed, written to disk or put on a command line. Every child process starts hidden.
 """
@@ -28,7 +28,9 @@ REPO = 'weyaisoft/weyaisoft-workspace'
 URL = f'https://github.com/{REPO}.git'
 PREFIX = 'Evo_Auth'
 MAIN = 'main'
-LOCAL_MAIN = 'master'
+# This checkout's own line. Not 'master': with the monorepo as origin, Fleet's session-start clean-up treats a local
+# master as merged into origin/main and deletes it; the default branch (main) is always kept.
+LOCAL_MAIN = 'main'
 WS = ROOT / 'temp' / 'workspace'
 HIDDEN = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
 CRED = ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential']
@@ -119,7 +121,7 @@ def send(branch: str | None, title: str | None, body: str | None) -> None:
     else:
         git('subtree', 'add', '--quiet', f'--prefix={PREFIX}', 'FETCH_HEAD', cwd=WS)
         # subtree add records the monorepo base as git-subtree-mainline, and split then counts every later main commit
-        # without PREFIX/ (other projects' work) as this project's history, so land would pull it into master.
+        # without PREFIX/ (other projects' work) as this project's history, so land would pull it into the local main.
         # Naming the added commit's parent instead keeps split to this project's own commits (split skips it).
         parent = git('rev-parse', '-q', '--verify', f'{head}^', cwd=WS, check=False)
         if parent:

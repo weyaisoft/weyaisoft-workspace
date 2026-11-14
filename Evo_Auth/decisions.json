@@ -175,6 +175,15 @@
         "AGENTS.md",
         ".claude/settings.json"
       ]
+    },
+    {
+      "date": "2026-11-14",
+      "text": "Since 14 November 2026 this checkout's local line is main, not master.",
+      "why": "The lead's choice, taken from the Synapse_HUD thread's report that the clean-up deleted its local master, and confirmed in scripts/housekeeping.py; not the owner's words.",
+      "files": [
+        "scripts/workspace_sync.py",
+        "AGENTS.md"
+      ]
     }
   ]
 }
