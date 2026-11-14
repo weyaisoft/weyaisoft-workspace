@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 49,
+  "revision": 50,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -12384,8 +12384,8 @@
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0094",
@@ -13503,8 +13503,8 @@
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0170",

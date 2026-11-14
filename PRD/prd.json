@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 48,
+  "revision": 49,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -13516,7 +13516,7 @@
     },
     {
       "id": "REQ-0163",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "SignIn: an email field, the code step, the email-link landing, and the examples' development mailbox page",
       "description": "SignIn gains an email field and, after it, a step to type the one-time code (review 15 sections 1 and 2, React); the password step and the Forgot password link come with REQ-0170. SignIn also handles the email-link landing: when it reads evo_email_link it shows the button that completes the link, or the other-browser message (REQ-0160), and removes the token from the address bar. It shows these only when publicConfig says emailAuth is on (REQ-0164). The two example apps get the development-only mailbox page of REQ-0158. The new screens are drawn as mockups first, PRD/mockups/REQ-0163.html, shown to the owner and built to that look, as the passkey screens were (REQ-0135). Check: in three browsers, with the mailbox page, a person types an address, reads the code on the mailbox page, types it and is signed in; opens the link in the same browser, presses the button and is signed in; opens it in another browser and sees the message; the address bar no longer shows the token after the link page loads.",
@@ -13616,8 +13616,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0163.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-14",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 14 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0164",
@@ -14308,8 +14320,8 @@
         {
           "id": "REQ-0163",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: the email field and the code step this adds to."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0169",
