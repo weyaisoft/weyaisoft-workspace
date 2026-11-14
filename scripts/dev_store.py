@@ -31,7 +31,7 @@ this script sets on the backend as CAS_STORE_KEY each time it starts the store a
 scripts/cas.py gives the app; it is never printed either.
 
 A store it loaded is refreshed on the next run through one checked change set containing only the differences in
-the world's package (its last folder: packages/cas/frame/ or packages/blank/), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
+the world's package (packages/cas/frame/; the blank world's packages/blank/ is a seed, loaded once and never refreshed), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
 the old functions and every row stay). Before that, when the checkout ships a newer setting catalogue than the store
 holds, it steps the catalogue through one checked change set per released version, in order, each with `catalogues`
 holding that version's released catalogue (capsuleer-schemas/catalogue/releases/, checked against the ledger) and the
@@ -189,8 +189,10 @@ FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
 BLANK = "packages/blank/"
 # What each world loads after the store's embedded baseline: folders loaded once, then its package, the folder a refresh
-# keeps in step with the checkout. Each folder's JSON files load sorted by name.
-WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME), "blank": ((), BLANK)}
+# keeps in step with the checkout. Each folder's JSON files load sorted by name. The blank world's folder is a seed,
+# loaded once and never refreshed (REQ-0004): its first capsule is the owner's to build on, through their agent, so a
+# restart must not put it back as the checkout ships it.
+WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME), "blank": ((BLANK,), None)}
 BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
@@ -305,8 +307,11 @@ def owner_tables(server, key):
 
 
 def package_change(rows, package=FRAME):
-    """A world's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
+    """A world's package against the owner tables: (world revision, the change set or None, its summary, lines to print).
+    A world with no package (a seed world, WORLDS) is never changed here."""
     notes = []
+    if package is None:
+        return rows["world"][0]["revision"], None, "the world's first contents were a seed, kept as built since", notes
     try:
         revision = rows["world"][0]["revision"]
         if type(revision) is not int or not 0 <= revision < 2 ** 64:
@@ -602,7 +607,7 @@ def world_documents(root=ROOT, world="cas"):
     for folder in folders:
         paths += json_files(schemas / folder)
     once, package = WORLDS[world]
-    for folder in (*once, package):
+    for folder in (*once, *([package] if package else [])):
         paths += json_files(root / folder)
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
 
