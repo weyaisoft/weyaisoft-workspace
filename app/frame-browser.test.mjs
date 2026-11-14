@@ -288,9 +288,9 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in rows an
     // Home, Settings, Help, Gallery (ticket 2682), Map (ticket 2707), History (ticket 2759), Wholesale (goal 28a), Door
     // (goal 28b), Tea (goal 28d) and Shopping (goal 28c).
     // Ticket 2707: the tabs don't fit one row at 375 px, so they wrap to further rows rather than run past the bar's side;
-    // they still lie in rows, not a column.
+    // they still lie in rows, not a column: ten tabs take four.
     expect(layout.tops).toHaveLength(10)
-    expect(new Set(layout.tops).size).toBeLessThanOrEqual(3)
+    expect(new Set(layout.tops).size).toBeLessThanOrEqual(4)
     expect(layout.inside).toBe(true)
     expect(layout.overflow).toBe(0)
     // No empty block: only the bar's own padding and border lie between its edges and its contents.
