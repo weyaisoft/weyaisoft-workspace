@@ -8,6 +8,40 @@ Set `organizations.enabled`, `organizations.roles` and `organizations.invitation
 
 A role the server holds that `roles` does not list is shown by its key.
 
+## Try it in the example
+
+`examples/tanstack-convex` runs with organisations on and the default roles: Admin, who may do everything, and Member, who may see the members. Signed in, its header has the switcher and links to two pages, Organisation (`OrganizationProfile`) and Settings, a note for the organisation's managers behind `<Protect permission="org:profile:manage">`. Links open `/accept-invitation`, the page with `AcceptInvitation`. Signed out, none of this shows.
+
+You need two GitHub accounts, one per person, each in its own browser or private window.
+
+1. **Start the example.** In `examples/tanstack-convex`, run `pnpm convex:dev` and `pnpm dev` with the variables in [Variables](convex.md#variables) set, then open `http://localhost:3000`. To see the steps on the admin page as well, put the first person's user id (Profile shows it under the name) in `admins.userIds` in `shared/auth-config.ts`.
+2. **Sign in as two people**, one in each window.
+3. **Create.** The first person opens the switcher in the header, chooses Create organisation, and gives it a name. It becomes active, and Settings shows the note form.
+4. **Invite.** From the switcher, Manage opens the Organisation page. Under Invitations, Create invitation and then Create link make a link. It is shown once. Copy it.
+5. **Accept.** The second person opens the link, sees the organisation and the role, and chooses Accept invitation. They are a Member now. Settings tells them only managers see it.
+6. **Change a role.** Under Members, the first person sets the second person's role to Admin. After a refresh, the second person's Settings shows the note.
+7. **Remove.** The first person chooses Remove on the second person's row. The second person's Settings and the organisation in their switcher are gone.
+
+Either person can choose Personal in the switcher at any point, and the home page and Settings follow.
+
+The settings page shows how to guard your own data. `<Protect>` hides the form from anyone whose role lacks the permission. `convex/settings.ts` checks the same permission with `requireMembership` on every read and write, because anyone can call a Convex function directly. The example's `onInvitationCreated` is an internal action that runs after the invitation is stored. It sends nothing, because the inviter copies the link, and it neither logs nor stores the link. An app that emails invitations calls its mail service from that action. It never passes the link to `ctx.scheduler`, because scheduled functions keep their arguments.
+
+### What the browser cases prove
+
+`tests/acceptance/app/organizations.spec.ts` and `organizations-refusals.spec.ts` run the example against the local Convex backend in Chromium, Firefox and WebKit, headless, with two people in separate browser contexts. They prove that:
+
+- an organisation created from the switcher becomes active in the switcher, on the home page and in the access token's `o` claim;
+- a link copied from the Organisation page lets the second person join with the invitation's role, and the token leaves the address bar as soon as the page reads it;
+- a Member does not see the settings, and after the first person makes them Admin and they refresh, they do;
+- each person can switch to Personal and back, and the pages and the token follow;
+- after removal the second person sees no settings and has nothing to switch to;
+- after each step the admin page's Organisations section shows the member count and each member's role;
+- the settings query, run on the deployment as each person, refuses whoever the page hides the form from;
+- a slug someone else already took is refused under the slug field, and nothing is created;
+- an invitation link opened a second time says "This invitation link doesn't work".
+
+They do not cover real GitHub sign-in, because a fake provider stands in for it, or sending an invitation by email, because the example sends nothing. Leaving, revoking an invitation, editing or deleting an organisation, and the admin page's own actions are covered by the React package's unit tests, not by these cases.
+
 ## Hooks
 
 ### `useOrganization()`
