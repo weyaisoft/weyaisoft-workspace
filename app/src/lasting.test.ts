@@ -247,6 +247,29 @@ test('two pages on one profile that change a list at once: the later save is ref
   expect(laptop.kept()).toContainEqual({ variable: 'shop.items', instance: null, value: [{ id: 1 }, { id: 2 }] })
 })
 
+// A run made again over the moved value can take another path: a rename of an item another device removed adds it
+// instead, taking the next id from a counter the first run never touched. The counter is saved with the list, or the
+// next add takes the same id and replaces the item.
+test('a run made again saves every person or world value it changes, one the first run left alone included', async () => {
+  const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }, { id: 2 }], revision: 1 },
+    { variable: 'shop.next', instance: '', profile: 'ann', value: 3, revision: 1 }])
+  let errors: StoredValueError[] = []
+  const page = new LastingHost(undefined, shown => { errors = shown })
+  page.adopt(await read())
+  // Another device removes item 2; this page renames it, and made again over that, its run adds it as item 3.
+  fake.world.lasting[0] = { ...fake.world.lasting[0], value: [{ id: 1 }], revision: 2 }
+  const rename = (kept: Kept[]) => {
+    const items = kept.find(entry => !isState(entry) && entry.variable === 'shop.items')?.value as { id: number }[]
+    const next = kept.find(entry => !isState(entry) && entry.variable === 'shop.next')?.value as number
+    return items.some(item => item.id === 2) ? [value('shop.items', 'person', items.map(item => item.id === 2 ? { id: 2, name: 'oats' } : item)), value('shop.next', 'person', next)]
+      : [value('shop.items', 'person', [...items, { id: next, name: 'oats' }]), value('shop.next', 'person', next + 1)]
+  }
+  page.record([value('shop.items', 'person', [{ id: 1 }, { id: 2, name: 'oats' }])], rename)
+  await settled(page)
+  expect(errors).toEqual([])
+  expect(fake.world.lasting.map(row => [row.variable, row.value])).toEqual([['shop.items', [{ id: 1 }, { id: 3, name: 'oats' }]], ['shop.next', 4]])
+})
+
 test('a save refused because the value moved shows as not kept when its run can\'t be made again, or the value moves every time', async () => {
   const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }], revision: 1 }])
   let errors: StoredValueError[] = []
@@ -321,4 +344,17 @@ test('a script\'s state fields are kept as variables are: person state in the pr
   // A state field a session refused is forgotten by the page.
   restarted.forget([{ capsule: 'shop.list', field: 'next' }])
   expect(restarted.kept()).toEqual([{ variable: 'shop.items', instance: null, value: [{ id: 1 }] }])
+})
+
+test('device state fields stay state fields when another page or a timer\'s wake reads the device again', async () => {
+  const one = new LastingHost(window.localStorage), two = new LastingHost(window.localStorage)
+  one.adopt(undefined)
+  two.adopt(undefined)
+  one.record([{ capsule: 'shop.list', field: 'picked', lifetime: 'device', value: '2' }])
+  let changed: boolean | undefined
+  await two.wake('demo.timer', woke => { changed = woke })
+  expect([changed, two.kept()]).toEqual([true, [{ capsule: 'shop.list', field: 'picked', value: '2' }]])
+  const reloaded = new LastingHost(window.localStorage)
+  reloaded.adopt(undefined)
+  expect(reloaded.kept()).toEqual([{ capsule: 'shop.list', field: 'picked', value: '2' }])
 })

@@ -318,7 +318,7 @@ export class LastingHost implements LastingKeeper {
             const read = await snapshot.refresh()
             if (!read) throw error
             this.adopt(read)
-            if (!this.again([...this.runs], values.map(addressOf))) throw error
+            if (!this.again([...this.runs], values.map(addressOf), run)) throw error
           }
         }
         landed = true
@@ -342,18 +342,29 @@ export class LastingHost implements LastingKeeper {
   // leave. A value with no run to make again (one sent after a reload) is sent again only while its stored row is the one
   // it was made over, so it never overwrites a newer value. False when the save can't be sent again: a run fails, is
   // refused or has nothing to make it again, or such a value's row moved.
-  private again(runs: Run[], keys: string[]): boolean {
+  // A person or world value a run changes made again, though the first time it left it alone (the run took another path
+  // over the moved values), is sent too: the save it joins (saving) holds it pending until it settles.
+  private again(runs: Run[], keys: string[], saving: Run): boolean {
     if (!runs.length || runs.some(run => !run.again))
       return keys.every(key => !this.bases.has(key) || this.bases.get(key) === this.revision(key))
     const values = new Map<string, Lasting>(runs[0].before.filter(value => !inStore(value)).map(value => [addressOf(value), value]))
     for (const [key, value] of this.stored(this.snapshot!)) values.set(key, value)
+    const changed = new Set(runs.flatMap(run => run.keys))
     for (const run of runs) {
       const left = run.again!([...values.values()].map(keptEntry))
       if (!left) return false
-      for (const value of left) values.set(addressOf(value), value)
+      for (const value of left) {
+        const key = addressOf(value), given = values.get(key)
+        if (inStore(value) && (!given || canonical(given.value) !== canonical(value.value))) changed.add(key)
+        values.set(key, value)
+      }
+    }
+    for (const key of changed) if (!this.pending.get(key)) {
+      saving.keys.push(key)
+      this.pending.set(key, 1)
     }
     const unsaved = this.unsaved()
-    for (const key of new Set(runs.flatMap(run => run.keys))) {
+    for (const key of changed) {
       const value = values.get(key)
       if (!value || !inStore(value)) continue
       this.held.set(key, value)
