@@ -16,8 +16,9 @@ import { Refused, type Options, type Store } from './tools.ts'
 type Json = Record<string, any>
 const LOCALE = 'en-GB'
 
-/** One drawn capsule in the page's box map, as window.capsuleBoxes gives it. */
-export interface CapsuleBox { id: string; box: Rect; centre: { x: number; y: number }; corners: Record<string, { x: number; y: number }> }
+/** One drawn capsule in the page's box map, as window.capsuleBoxes gives it, with the drawn capsule it is drawn in. */
+export interface CapsuleBox { id: string; box: Rect; centre: { x: number; y: number }; corners: Record<string, { x: number; y: number }>
+  parent: string | null }
 /** The page's box map as shots.mjs's boxes step saves it. */
 export interface BoxMap { page: string; screen: { width: number; height: number }; boxes: CapsuleBox[] }
 /** What the camera took: the PNG's path, and the box map and where it was saved when asked for. */
@@ -51,18 +52,12 @@ const roundPoint = (p: { x: number; y: number }) => ({ x: round(p.x), y: round(p
 
 /**
  * Each capsule's place in the box map: its box, centre and corners in px from the page's top left, the capsule it is
- * inside (its nearest home in the image that is drawn, so a capsule scrolled or spilling out of its host's box is still
- * inside that host), and which capsules inside the same one it is left of, above and overlapping. `only` keeps the
- * entries for those capsules; the relations still count every capsule beside them.
+ * inside (the drawn capsule CAS draws it in, as the box map says: where its placement put it, and still there when it
+ * is scrolled or spills out of that capsule's box), and which capsules inside the same one it is left of, above and
+ * overlapping. `only` keeps the entries for those capsules; the relations still count every capsule beside them.
  */
 export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }, only?: string[]) {
-  const boxes = map.boxes, titles = titlesOf(image), drawn = new Set(boxes.map(b => b.id))
-  const inside = boxes.map(entry => {
-    const seen = new Set([entry.id])
-    let home = homeOf(image, entry.id)
-    while (home && !drawn.has(home) && !seen.has(home)) { seen.add(home); home = homeOf(image, home) }
-    return home && drawn.has(home) ? home : null
-  })
+  const boxes = map.boxes, titles = titlesOf(image), inside = boxes.map(entry => entry.parent ?? null)
   const wanted = only ? new Set(only) : undefined
   const missing = only?.filter(id => !boxes.some(b => b.id === id)) ?? []
   const entries = boxes.flatMap((entry, index) => {

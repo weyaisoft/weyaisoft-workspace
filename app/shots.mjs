@@ -89,10 +89,20 @@ async function step(page, entry, out, timeout) {
 }
 
 // IMP-0004: the page's box map (window.capsuleBoxes, src/App.tsx), the window's size and the page's address, as
-// <name>.boxes.json: each drawn capsule's box, centre and corners in page pixels, in document order.
+// <name>.boxes.json: each drawn capsule's box, centre and corners in page pixels, in document order, and parent: the
+// drawn capsule it is drawn in (null for none), wherever its placement put it and however far it scrolls or spills.
 async function boxes(page, name, out, timeout) {
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout })
-  const map = await page.evaluate(() => ({ screen: { width: window.innerWidth, height: window.innerHeight }, boxes: window.capsuleBoxes() }))
+  const map = await page.evaluate(() => {
+    const boxes = window.capsuleBoxes(), ids = new Set(boxes.map(b => b.id))
+    const up = element => element?.parentElement?.closest('[data-capsule-id]')
+    for (const entry of boxes) {
+      let at = up(document.querySelector(`[data-capsule-id="${CSS.escape(entry.id)}"]`))
+      while (at && !ids.has(at.dataset.capsuleId)) at = up(at)
+      entry.parent = at?.dataset.capsuleId ?? null
+    }
+    return { screen: { width: window.innerWidth, height: window.innerHeight }, boxes }
+  })
   const path = join(out, `${name}.boxes.json`)
   await writeFile(path, `${JSON.stringify({ page: page.url(), ...map }, null, 1)}\n`)
   console.log(path)

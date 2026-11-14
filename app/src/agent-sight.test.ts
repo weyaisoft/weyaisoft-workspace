@@ -53,6 +53,10 @@ test('positions gives each capsule its box, the capsule it is inside and how it 
   const app2 = spilt.boxes.find(b => b.id === 'blank.app-2')!
   app2.box = { ...app2.box, y: 870 }
   expect(positions(spilt, blank, ['blank.app-2']).capsules[0]).toMatchObject({ inside: 'blank.main', above: [], overlapping: [] })
+  // One drawn in another capsule than its home (its placement.target) is inside the capsule it is drawn in, not its home.
+  app2.parent = 'blank.banner'
+  expect(positions(spilt, blank, ['blank.app-2']).capsules[0]).toMatchObject({ inside: 'blank.banner' })
+  expect(positions(spilt, blank, ['blank.app-1']).capsules[0].left_of).toEqual([])
 
   expect(reply(await callTool(store, { agent: 'claude', camera } as never, 'positions', { size: '10x10' })))
     .toEqual({ error: true, text: expect.stringContaining('size must be WIDTHxHEIGHT') })
