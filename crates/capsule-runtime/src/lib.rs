@@ -100,6 +100,7 @@
 //! [`Session::command`] reads strict command text against the image into the steps of one change set (src/command.rs).
 pub mod command;
 mod digest;
+mod files;
 mod machine;
 mod ops;
 mod queue;
@@ -793,6 +794,8 @@ pub struct Inputs {
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
+    /// The content of each file the person picked that the run may read, by the SHA-256 of its bytes (goal 28e).
+    files: BTreeMap<String, String>,
     trace: bool,
 }
 impl Inputs {
@@ -841,6 +844,13 @@ impl Inputs {
     /// A capsule's current state field, in place of its declared default.
     pub fn state(mut self, capsule: &str, field: &str, value: Json) -> Self {
         self.state.insert((capsule.into(), field.into()), value);
+        self
+    }
+    /// The content of a file the person picked, which csv_read reads through a handle with its hash (goal 28e). The
+    /// host gives only the files the person picked; the run records them with its other inputs, so a replay reads the
+    /// same bytes.
+    pub fn file(mut self, content: &str) -> Self {
+        self.files.insert(capsule_compiler::content_hash(content.as_bytes()), content.into());
         self
     }
     /// A stored setting value in one store.
@@ -1270,11 +1280,13 @@ pub struct Session<'a> {
     wrote: BTreeSet<String>,
     /// Whether the run in progress passed a step or rule a secret decides or reached, or read something tainted.
     crossed: std::cell::Cell<bool>,
+    /// Content csv_write made in the run under way, by hash (goal 28e); the run hands it on in ScriptRun::files.
+    made_files: BTreeMap<String, String>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
         Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new() }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1676,7 +1688,7 @@ impl<'a> Session<'a> {
             "map" | "filter" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
-                let cx = Ctx { image, locale: &self.locale, at: inputs.at };
+                let cx = Ctx { image, locale: &self.locale, at: inputs.at, files: &inputs.files };
                 let key = format!("{path}{id}");
                 self.peek("state", &key);
                 let mut state = self.state.remove(&key);
@@ -1714,6 +1726,7 @@ impl<'a> Session<'a> {
         }
         self.queue_emits(inputs, &fx.emit);
         emits.extend(fx.emit);
+        self.made_files.extend(fx.made);
         (outs, fx.failure)
     }
 

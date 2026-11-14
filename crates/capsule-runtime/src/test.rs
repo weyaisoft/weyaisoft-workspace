@@ -151,6 +151,9 @@ impl Session<'_> {
             if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error, at }).is_some() { return refused(id,"duplicate effect stub"); }
         }
         let mut inputs = Inputs::new();
+        for file in crate::list(&declaration["files"]) {
+            inputs = inputs.file(file.as_str().unwrap_or_default());
+        }
         if let Some(recording) = declaration.get("recording").filter(|r| !r.is_null()) {
             let Some(at) = crate::value::integer(&recording["at"]) else { return refused(target,"test recording needs the run's start time (at)"); };
             inputs = inputs.at(at);

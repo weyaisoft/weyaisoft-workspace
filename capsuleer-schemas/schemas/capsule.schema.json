@@ -198,7 +198,7 @@
     "OpName": {
       "enum": ["log", "state_machine", "program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait",
-        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "time_between", "format", "records_find", "records_put", "records_remove", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel", "secret"]
+        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "time_between", "format", "records_find", "records_put", "records_remove", "csv_read", "csv_write", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel", "secret"]
     },
     "Op": {
       "description": "The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.",
@@ -213,6 +213,7 @@
         {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision"],"properties":{"name":{"enum":["map","filter","group"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision","result_type"],"properties":{"name":{"enum":["reduce"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1},"result_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ValueType"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","key"],"properties":{"name":{"enum":["records_find","records_put","records_remove"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"key":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["csv_read","csv_write"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","order"],"properties":{"name":{"enum":["sort"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"order":{"enum":["asc","desc"]}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["optional_make","optional_read"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/OptionalType"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","case"],"properties":{"name":{"enum":["union_make","union_read"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/UnionType"},"case":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
@@ -236,9 +237,10 @@
         { "type": "object", "additionalProperties": false, "required": ["name", "level", "message_key"], "properties": { "name": { "const": "log" }, "level": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "message_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
           "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "return"] } } },
-        { "description": "A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.",
+        { "description": "A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.",
           "type": "object", "additionalProperties": false, "required": ["name", "max_effects"],
-          "properties": { "name": { "const": "script" }, "max_effects": { "type": "integer", "minimum": 0 } } },
+          "properties": { "name": { "const": "script" }, "max_effects": { "type": "integer", "minimum": 0 },
+            "files": { "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": { "enum": ["open", "save"] } } } },
         { "description": "Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.",
           "type": "object", "additionalProperties": false, "required": ["name", "max_age_ms"],
           "properties": { "name": { "const": "cache" }, "max_age_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 } } },

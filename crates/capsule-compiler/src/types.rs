@@ -21,6 +21,10 @@ const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
 const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
 /// The ops on a list of records keyed by one of their fields.
 const RECORDS: &[&str] = &["records_find", "records_put", "records_remove"];
+/// The ops that turn a file's content into records and records into content (goal 28e), and the field kinds a CSV cell
+/// carries.
+const CSV: &[&str] = &["csv_read", "csv_write"];
+const CSV_KINDS: &[&str] = &["text", "int", "decimal", "date", "bool", "choice"];
 const RESERVED: &[&str] = &[
     "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+shift+n", "ctrl+shift+t", "ctrl+shift+w",
     "ctrl+tab", "ctrl+shift+tab", "alt+f4", "ctrl+alt+delete", "meta+l", "meta+d",
@@ -1909,6 +1913,21 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     &op_path,
                     "interval_math requires numeric intervals",
                 );
+            }
+            // Goal 28e: CSV carries a flat record of plain values, one cell each.
+            if CSV.contains(&name) {
+                let item = &o["value_type"]["item"];
+                if item["kind"] != "object" {
+                    issue(errors, "T_CSV_ITEM", id, &format!("{op_path}.value_type.item"),
+                        format!("{name} needs a list of records, not of {}", s(&item["kind"])));
+                } else {
+                    for (field, vt) in entries(&item["fields"]) {
+                        if !CSV_KINDS.contains(&s(&vt["kind"])) {
+                            issue(errors, "T_CSV_FIELD", id, &format!("{op_path}.value_type.item.fields.{field}"),
+                                format!("{name} can't put a {} field ({field}) in a CSV cell; a field is text, int, decimal, date, bool or choice", s(&vt["kind"])));
+                        }
+                    }
+                }
             }
             if RECORDS.contains(&name) {
                 let item = &o["value_type"]["item"];

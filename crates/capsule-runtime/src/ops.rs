@@ -23,11 +23,15 @@ pub(crate) struct Ctx<'a> {
     pub locale: &'a str,
     /// The run's recorded time in ms since 1970, when the host gives one.
     pub at: Option<i64>,
+    /// The content of the files the person picked, by hash, as the host gave them with the run (goal 28e).
+    pub files: &'a BTreeMap<String, String>,
 }
 #[derive(Default)]
 pub(crate) struct Effects {
     pub emit: Option<Emit>,
     pub failure: Option<(String, String)>,
+    /// Content csv_write made, by hash, for the host to keep (goal 28e).
+    pub made: Vec<(String, String)>,
 }
 /// What a stateful node remembers between evaluations.
 #[derive(Clone, Debug, PartialEq)]
@@ -439,6 +443,24 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             Value::Record(args) => known("out", Value::Text(format(node, cx, args)?)),
             v => Err(refused(format!("format needs a record of args, not {}", v.kind()))),
         },
+        // Goal 28e: a picked file's content as records, and records as content (src/files.rs).
+        "csv_read" => {
+            let text = crate::files::content(cx.files, get(ins, "file")?)?;
+            let (records, refused, rows) = crate::files::read(&op["value_type"], text)?;
+            Ok(BTreeMap::from([
+                ("records".into(), Runtime::Known(Value::List(records))),
+                ("refused".into(), Runtime::Known(Value::List(refused))),
+                ("rows".into(), Runtime::Known(Value::Int { value: rows, unit: Some("count".into()) })),
+            ]))
+        }
+        "csv_write" => {
+            let Value::List(items) = get(ins, "items")? else { return Err(refused("csv_write needs a list")) };
+            let Value::Text(name) = get(ins, "name")? else { return Err(refused("csv_write needs a name")) };
+            let text = crate::files::write(&op["value_type"], items)?;
+            let file = crate::files::handle(name, "text/csv", &text);
+            fx.made.push((capsule_compiler::content_hash(text.as_bytes()), text));
+            known("file", file)
+        }
         // A list of records keyed by one of their fields, matched by its value as text, as a table's key is.
         "records_find" | "records_put" | "records_remove" => {
             let Value::List(items) = get(ins, "items")? else { return Err(refused(format!("{} needs a list", op["name"]))) };

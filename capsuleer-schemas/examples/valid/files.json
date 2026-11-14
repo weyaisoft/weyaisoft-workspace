@@ -1,0 +1,840 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ledger",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.rows",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.rows.title",
+    "intent": "Keep the ledger's rows.",
+    "description": "The rows imported from a CSV file, kept for the person."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "person"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.refused",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.refused.title",
+    "intent": "Show the rows the last import left out.",
+    "description": "Each row of the last file that didn't fit, with why."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "row": {
+         "kind": "int",
+         "min": 1,
+         "max": 1048576,
+         "unit": "count"
+        },
+        "reason": {
+         "kind": "text",
+         "max_bytes": 200,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "row",
+        "reason"
+       ]
+      },
+      "max_items": 1000
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.title",
+    "intent": "Import the ledger from a CSV file and save it to one.",
+    "description": "Asks the person to pick a CSV file, reads its rows into the ledger, and writes the ledger to a file they pick once they approve it."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 2,
+     "files": [
+      "open",
+      "save"
+     ]
+    }
+   },
+   "flow": [
+    {
+     "from": "ledger.files.choose",
+     "exit": "next",
+     "to": "ledger.files.open"
+    },
+    {
+     "from": "ledger.files.open",
+     "exit": "next",
+     "to": "ledger.files.end"
+    },
+    {
+     "from": "ledger.files.opened",
+     "exit": "next",
+     "to": "ledger.files.keep"
+    },
+    {
+     "from": "ledger.files.keep",
+     "exit": "next",
+     "to": "ledger.files.note"
+    },
+    {
+     "from": "ledger.files.note",
+     "exit": "next",
+     "to": "ledger.files.end"
+    },
+    {
+     "from": "ledger.files.export",
+     "exit": "next",
+     "to": "ledger.files.save"
+    },
+    {
+     "from": "ledger.files.save",
+     "exit": "next",
+     "to": "ledger.files.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "ledger.files.me",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "ledger.files.open",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.csv",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "ledger.files.open",
+      "port": "accept"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.opened",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "ledger.files.read",
+      "port": "file"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.read",
+      "port": "records"
+     },
+     "to": {
+      "capsule": "ledger.files.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.read",
+      "port": "refused"
+     },
+     "to": {
+      "capsule": "ledger.files.note",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.name",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "ledger.files.write",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "ledger.files.write",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "ledger.files.save",
+      "port": "file"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.choose",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.choose.title",
+    "intent": "Start on a call to pick a file.",
+    "description": "A call trigger that starts a pick of the CSV file to import."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.me",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.me.title",
+    "intent": "Name this script.",
+    "description": "The capsule file.opened names back."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "ledger.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.csv",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.csv.title",
+    "intent": "Offer CSV files.",
+    "description": "The file types the picker offers."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "value": ".csv,text/csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.open.title",
+    "intent": "Ask the person to pick a CSV file.",
+    "description": "open_file: picking the file grants this one read."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_file",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.opened",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.opened.title",
+    "intent": "Start on the file the person picked.",
+    "description": "A file.opened trigger, carrying the handle of the file picked."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "file.opened"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.read",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.read.title",
+    "intent": "Read the file's rows.",
+    "description": "The file's content parsed as CSV into ledger rows."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_read",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     }
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.keep.title",
+    "intent": "Keep the rows.",
+    "description": "Sets the ledger to the rows read."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "ledger.rows"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.note",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.note.title",
+    "intent": "Keep the refused rows.",
+    "description": "Sets the refused rows."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "ledger.refused"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.export",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.export.title",
+    "intent": "Start on a call to save the ledger.",
+    "description": "A call trigger that starts saving the ledger to a file."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.name",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.name.title",
+    "intent": "Name the file.",
+    "description": "The name offered for the saved file."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "value": "ledger.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.write",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.write.title",
+    "intent": "Write the ledger as CSV.",
+    "description": "The ledger's rows as CSV content."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_write",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "items",
+     "source": {
+      "kind": "variable",
+      "ref": "ledger.rows"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.save",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.save.title",
+    "intent": "Save the ledger to a file the person picks.",
+    "description": "save_file: waits for the person's approval of a preview."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "save_file",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ledger.files.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ledger"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ledger"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.ledger.files.end.title",
+    "intent": "End the run.",
+    "description": "Returns once the run has done its part."
+   },
+   "home": {
+    "capsule": "ledger.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.ledger.rows.title": "rows",
+  "capsule.ledger.refused.title": "refused",
+  "capsule.ledger.files.title": "files",
+  "capsule.ledger.files.choose.title": "files choose",
+  "capsule.ledger.files.me.title": "files me",
+  "capsule.ledger.files.csv.title": "files csv",
+  "capsule.ledger.files.open.title": "files open",
+  "capsule.ledger.files.opened.title": "files opened",
+  "capsule.ledger.files.read.title": "files read",
+  "capsule.ledger.files.keep.title": "files keep",
+  "capsule.ledger.files.note.title": "files note",
+  "capsule.ledger.files.export.title": "files export",
+  "capsule.ledger.files.name.title": "files name",
+  "capsule.ledger.files.write.title": "files write",
+  "capsule.ledger.files.save.title": "files save",
+  "capsule.ledger.files.end.title": "files end"
+ }
+}

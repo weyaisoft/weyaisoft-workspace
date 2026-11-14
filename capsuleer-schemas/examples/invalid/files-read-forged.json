@@ -1,0 +1,913 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "books",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.rows",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.rows.title",
+    "intent": "Keep the books's rows.",
+    "description": "The rows imported from a CSV file, kept for the person."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "person"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.refused",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.refused.title",
+    "intent": "Show the rows the last import left out.",
+    "description": "Each row of the last file that didn't fit, with why."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "row": {
+         "kind": "int",
+         "min": 1,
+         "max": 1048576,
+         "unit": "count"
+        },
+        "reason": {
+         "kind": "text",
+         "max_bytes": 200,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "row",
+        "reason"
+       ]
+      },
+      "max_items": 1000
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.title",
+    "intent": "Import the books from a CSV file and save it to one.",
+    "description": "Asks the person to pick a CSV file, reads its rows into the books, and writes the books to a file they pick once they approve it."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 2,
+     "files": [
+      "open",
+      "save"
+     ]
+    }
+   },
+   "flow": [
+    {
+     "from": "books.files.choose",
+     "exit": "next",
+     "to": "books.files.open"
+    },
+    {
+     "from": "books.files.open",
+     "exit": "next",
+     "to": "books.files.end"
+    },
+    {
+     "from": "books.files.opened",
+     "exit": "next",
+     "to": "books.files.keep"
+    },
+    {
+     "from": "books.files.keep",
+     "exit": "next",
+     "to": "books.files.note"
+    },
+    {
+     "from": "books.files.note",
+     "exit": "next",
+     "to": "books.files.end"
+    },
+    {
+     "from": "books.files.export",
+     "exit": "next",
+     "to": "books.files.save"
+    },
+    {
+     "from": "books.files.save",
+     "exit": "next",
+     "to": "books.files.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "books.files.me",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "books.files.open",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.csv",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "books.files.open",
+      "port": "accept"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.forged",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "books.files.read",
+      "port": "file"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.read",
+      "port": "records"
+     },
+     "to": {
+      "capsule": "books.files.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.read",
+      "port": "refused"
+     },
+     "to": {
+      "capsule": "books.files.note",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.name",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "books.files.write",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "books.files.write",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "books.files.save",
+      "port": "file"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.choose",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.choose.title",
+    "intent": "Start on a call to pick a file.",
+    "description": "A call trigger that starts a pick of the CSV file to import."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.me",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.me.title",
+    "intent": "Name this script.",
+    "description": "The capsule file.opened names back."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "books.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.csv",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.csv.title",
+    "intent": "Offer CSV files.",
+    "description": "The file types the picker offers."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "value": ".csv,text/csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.open.title",
+    "intent": "Ask the person to pick a CSV file.",
+    "description": "open_file: picking the file grants this one read."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_file",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.opened",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.opened.title",
+    "intent": "Start on the file the person picked.",
+    "description": "A file.opened trigger, carrying the handle of the file picked."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "file.opened"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.read",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.read.title",
+    "intent": "Read the file's rows.",
+    "description": "The file's content parsed as CSV into books rows."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_read",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     }
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.keep.title",
+    "intent": "Keep the rows.",
+    "description": "Sets the books to the rows read."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "books.rows"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.note",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.note.title",
+    "intent": "Keep the refused rows.",
+    "description": "Sets the refused rows."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "books.refused"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.export",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.export.title",
+    "intent": "Start on a call to save the books.",
+    "description": "A call trigger that starts saving the books to a file."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.name",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.name.title",
+    "intent": "Name the file.",
+    "description": "The name offered for the saved file."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "value": "books.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.write",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.write.title",
+    "intent": "Write the books as CSV.",
+    "description": "The books's rows as CSV content."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_write",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "items",
+     "source": {
+      "kind": "variable",
+      "ref": "books.rows"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.save",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.save.title",
+    "intent": "Save the books to a file the person picks.",
+    "description": "save_file: waits for the person's approval of a preview."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "save_file",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.end.title",
+    "intent": "End the run.",
+    "description": "Returns once the run has done its part."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "books.files.forged",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "books"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "books"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.books.files.forged.title",
+    "intent": "Name the file.",
+    "description": "The name offered for the saved file."
+   },
+   "home": {
+    "capsule": "books.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "value": {
+      "name": "secrets.csv",
+      "type": "text/csv",
+      "size": 3,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.books.rows.title": "rows",
+  "capsule.books.refused.title": "refused",
+  "capsule.books.files.title": "files",
+  "capsule.books.files.choose.title": "files choose",
+  "capsule.books.files.me.title": "files me",
+  "capsule.books.files.csv.title": "files csv",
+  "capsule.books.files.open.title": "files open",
+  "capsule.books.files.opened.title": "files opened",
+  "capsule.books.files.read.title": "files read",
+  "capsule.books.files.keep.title": "files keep",
+  "capsule.books.files.note.title": "files note",
+  "capsule.books.files.export.title": "files export",
+  "capsule.books.files.name.title": "files name",
+  "capsule.books.files.write.title": "files write",
+  "capsule.books.files.save.title": "files save",
+  "capsule.books.files.end.title": "files end",
+  "capsule.books.files.forged.title": "files forged"
+ }
+}
