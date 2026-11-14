@@ -28,6 +28,9 @@
 //   holds the SHA-256 of a 32-byte token, never the token; neither the token nor the link is an argument here, and
 //   onInvitationCreated runs after the operation commits, outside storage (review 14 section 13 ruling 1). Whoever signed in
 //   accepts it once: the membership is added and the row deleted in the same operation. A sweep removes expired rows.
+//   The row records its issuer, and accept and preview re-check it each time, so a link stops working when the member
+//   or admin who made it may no longer grant its role (review 14 section 16.1); such a link is `not_found`, as a
+//   revoked one is.
 // - Deletion removes the row at once, so every read here treats the organisation as gone, then removes its
 //   memberships and invitations in batches of at most ORGANIZATION_CLEANUP_BATCH_SIZE through organizationCleanupBatch,
 //   the scheduled-job pattern of the user deletion (ARC-0036). A membership whose organisation row is missing is
@@ -85,6 +88,7 @@ import {
   isOrganizationSlug,
   type AuthEventType,
   type InvitationDoc,
+  type InvitationIssuer,
   type Metadata,
   type MembershipDoc,
   type MembershipFields,
@@ -984,6 +988,31 @@ function readInvitationInput(input: unknown, caller: string): CreateInvitationIn
   return { organizationId, role, expiresInSeconds, invitedBy, tokenHash };
 }
 
+/** The issuer an invitation row records for each kind of actor that creates it. */
+const ISSUER_OF: Readonly<Record<Actor["kind"], InvitationIssuer>> = { member: "member", admin: "admin", app: "api" };
+
+/**
+ * True when whoever issued the invitation may still grant its role (review 14 section 16.1), checked each time the link
+ * is previewed or accepted, so a link stops working when its creator loses the right: a member must still be a live
+ * member of the organisation whose current role covers the invited role (section 11 ruling 1, the check createInvitation
+ * makes through authorize and mayHandle); an app admin must still be live and in policy.adminUserIds; the server API
+ * always may. A row with any other issuer may not.
+ */
+async function issuerMayGrant(tx: Transaction, invitation: InvitationDoc, organization: OrganizationDoc, policy: Policy): Promise<boolean> {
+  switch (invitation.issuer) {
+    case "api":
+      return true;
+    case "admin":
+      return policy.adminUserIds.has(invitation.invitedBy) && (await liveUser(tx, invitation.invitedBy)) !== null;
+    case "member": {
+      const allowed = await authorize(tx, { kind: "member", userId: invitation.invitedBy }, organization, null, policy);
+      return typeof allowed !== "string" && mayHandle(allowed, policy, invitation.role);
+    }
+    default:
+      return false;
+  }
+}
+
 function invitationEntry(row: InvitationDoc): InvitationEntry {
   return { id: row._id, role: row.role, invitedBy: row.invitedBy, createdAt: row.createdAt, expiresAt: row.expiresAt };
 }
@@ -1016,7 +1045,8 @@ export async function ensureInvitationSweep(tx: Transaction): Promise<void> {
  * 3. A role not in the policy: `unknown_role`. A member inviting for a role that holds a permission their own role
  *    lacks: `forbidden` (review 14 section 11 ruling 1). An app admin and the server API are exempt.
  * 4. invitedBy missing, banned or deleted: `user_not_found`.
- * 5. The row with the token's hash, expiring expiresInSeconds from now; the invitation sweep is made sure of;
+ * 5. The row with the token's hash and the issuer (the actor's kind: member, admin, or api for the server API),
+ *    expiring expiresInSeconds from now; the invitation sweep is made sure of;
  *    invitation_created is recorded with invitedBy (and an admin as actor). The answer carries the organisation's row
  *    for onInvitationCreated, which the caller runs once this operation has committed (review 14 section 13 ruling 1).
  * The operation never receives the token or the link, only the token's hash.
@@ -1043,7 +1073,15 @@ export async function createInvitation(
   if (inviter === null) return { outcome: "user_not_found" };
 
   const now = tx.now();
-  const fields = { organizationId: row._id, role: given.role, tokenHash: given.tokenHash, invitedBy: inviter._id, createdAt: now, expiresAt: now + given.expiresInSeconds * 1000 };
+  const fields = {
+    organizationId: row._id,
+    role: given.role,
+    tokenHash: given.tokenHash,
+    invitedBy: inviter._id,
+    issuer: ISSUER_OF[by.kind],
+    createdAt: now,
+    expiresAt: now + given.expiresInSeconds * 1000,
+  };
   const id = await tx.insert("invitations", fields);
   await ensureInvitationSweep(tx);
   await organizationEvent(tx, "invitation_created", row._id, inviter._id, by);
@@ -1120,21 +1158,26 @@ export async function listInvitations(
 
 /**
  * What an invitation link shows before it is accepted (ARC-0084): the organisation's name and the role's key, from one
- * read through invitations.by_tokenHash and one of the organisation. A missing, expired, revoked or used link, and one
- * whose organisation is gone, are the one `not_found`. Reads only; a tokenHash that is not a string is a fault.
+ * read through invitations.by_tokenHash and one of the organisation. A missing, expired, revoked or used link, one whose
+ * organisation is gone, and one whose issuer may no longer grant its role (review 14 section 16.1), are the one
+ * `not_found`, as acceptInvitation answers them. Reads only; a tokenHash that is not a string is a fault.
  */
-export async function previewInvitation(tx: Transaction, tokenHash: string): Promise<PreviewInvitationOutcome> {
-  if (typeof tokenHash !== "string") throw fault("previewInvitation", "tokenHash", "a string");
+export async function previewInvitation(tx: Transaction, tokenHash: string, policy: OrganizationPolicy): Promise<PreviewInvitationOutcome> {
+  const caller = "previewInvitation";
+  if (typeof tokenHash !== "string") throw fault(caller, "tokenHash", "a string");
+  const p = readPolicy(policy, caller);
   const invitation = await openInvitation(tx, tokenHash);
   if (invitation === null) return NOT_FOUND;
   const organization = await tx.get("organizations", invitation.organizationId);
   if (organization === null) return NOT_FOUND;
+  if (!(await issuerMayGrant(tx, invitation, organization, p))) return NOT_FOUND;
   return { outcome: "found", organizationName: organization.name, role: invitation.role };
 }
 
 /**
  * Accepts an invitation for a signed-in user (ARC-0084, REQ-0143), as one operation: the row is read through
- * invitations.by_tokenHash; a missing, expired, revoked or used link, or one whose organisation is gone, is `not_found`;
+ * invitations.by_tokenHash; a missing, expired, revoked or used link, one whose organisation is gone, and one whose
+ * issuer may no longer grant its role (review 14 section 16.1, checked before anything about the user) are `not_found`;
  * a missing, banned or deleted user is `user_not_found`; a role no longer in the policy is `unknown_role`; a user who is a
  * member already is `already_member`. None of those writes. Otherwise the membership is added with the row's role, the
  * row is deleted, and invitation_accepted is recorded with the user. Two accepts of one link, in one adapter's
@@ -1150,6 +1193,7 @@ export async function acceptInvitation(tx: Transaction, userId: string, tokenHas
   if (invitation === null) return NOT_FOUND;
   const organization = await tx.get("organizations", invitation.organizationId);
   if (organization === null) return NOT_FOUND;
+  if (!(await issuerMayGrant(tx, invitation, organization, p))) return NOT_FOUND;
   const user = await liveUser(tx, id);
   if (user === null) return { outcome: "user_not_found" };
   if (!p.roles.has(invitation.role)) return { outcome: "unknown_role" };

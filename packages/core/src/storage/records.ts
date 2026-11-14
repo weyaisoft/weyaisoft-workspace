@@ -293,17 +293,23 @@ export interface MembershipFields {
 
 /**
  * invitations: a single-use link to join an organisation with a role (ARC-0081, ARC-0084). `tokenHash` is the SHA-256 of
- * the token in base64url, never the token. `invitedBy` is the user it is from. A row is deleted when it is accepted or
- * revoked, and a sweep removes expired ones.
+ * the token in base64url, never the token. `invitedBy` is the user it is from and `issuer` how it was made: `member` on the
+ * member's route, `admin` on the app admin's route, `api` by the server API. Accept and preview re-check that the issuer
+ * may still grant the role (review 14 section 16.1). A row is deleted when it is accepted or revoked, and a sweep
+ * removes expired ones.
  */
 export interface InvitationFields {
   organizationId: string;
   role: string;
   tokenHash: string;
   invitedBy: string;
+  issuer: InvitationIssuer;
   createdAt: number;
   expiresAt: number;
 }
+
+/** Who made an invitation: a member on the member's route, an app admin on the admin route, or the server API. */
+export type InvitationIssuer = "member" | "admin" | "api";
 
 /** The longest organisation slug, in characters. */
 export const MAX_ORGANIZATION_SLUG_LENGTH = 40;

@@ -689,7 +689,8 @@ export type ListInvitationsOutcome =
 
 /**
  * previewInvitation's answer: the organisation's name and the role's key, and nothing else. `not_found` is the one
- * answer for a link that is missing, expired, revoked or used, and for one whose organisation is gone.
+ * answer for a link that is missing, expired, revoked or used, for one whose organisation is gone, and for one whose
+ * issuer may no longer grant its role (review 14 section 16.1).
  */
 export type PreviewInvitationOutcome =
   | { readonly outcome: "found"; readonly organizationName: string; readonly role: string }
@@ -697,7 +698,8 @@ export type PreviewInvitationOutcome =
 
 /**
  * acceptInvitation's answer. `accepted`: the membership is added with the invitation's role and the row deleted.
- * `not_found`: a link that is missing, expired, revoked or used, or whose organisation is gone. `already_member`: the user
+ * `not_found`: a link that is missing, expired, revoked or used, whose organisation is gone, or whose issuer may no longer
+ * grant its role (review 14 section 16.1). `already_member`: the user
  * is a member already. `user_not_found`: the user is missing, banned or deleted. `unknown_role`: the invitation's role
  * is no longer in organizations.roles. Only `accepted` writes.
  */
@@ -905,9 +907,15 @@ export interface Operations {
   ): Promise<RevokeInvitationOutcome>;
   /** The organisation's open invitations, without tokens or hashes; a member needs org:invitations:manage. */
   listInvitations(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<ListInvitationsOutcome>;
-  /** The organisation's name and the role of the open invitation with that token hash; reads only. */
-  previewInvitation(tx: Transaction, tokenHash: string): Promise<PreviewInvitationOutcome>;
-  /** Adds the user with the invitation's role and deletes the row, in one operation, so a link works once. */
+  /**
+   * The organisation's name and the role of the open invitation with that token hash; reads only. The issuer is
+   * re-checked against the policy as acceptInvitation does.
+   */
+  previewInvitation(tx: Transaction, tokenHash: string, policy: OrganizationPolicy): Promise<PreviewInvitationOutcome>;
+  /**
+   * Adds the user with the invitation's role and deletes the row, in one operation, so a link works once, while the
+   * member or admin who issued it may still grant that role.
+   */
   acceptInvitation(tx: Transaction, userId: string, tokenHash: string, policy: OrganizationPolicy): Promise<AcceptInvitationOutcome>;
   /** One run of the guarded sweep of expired invitations (ARC-0036). */
   sweepInvitations(tx: Transaction): Promise<SweepOutcome>;

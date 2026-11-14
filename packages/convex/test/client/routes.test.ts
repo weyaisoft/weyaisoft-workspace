@@ -165,6 +165,7 @@ describe("onInvitationCreated through the routes (review 14 section 13 ruling 1)
 
   it("runs the app's action in the HTTP action after the mutation has committed; the link is in no argument sent to the component and no scheduled function", async () => {
     const world = await createWorld({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
+    control.config = world.config;
     const { browser, bearer, organizationId } = await invite(world);
     const response = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
     expect(response.status).toBe(200);
@@ -181,6 +182,7 @@ describe("onInvitationCreated through the routes (review 14 section 13 ruling 1)
 
   it("an action that throws leaves the invitation and the answer intact, and logs invitation.hook_failed with no token or link", async () => {
     const world = await createWorld({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
+    control.config = world.config;
     const { browser, bearer, organizationId } = await invite(world);
     const warnings = captureWarnings();
     control.throwIn = "onInvitationCreated";

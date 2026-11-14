@@ -23,6 +23,7 @@ export {
   type IndexName,
   type InvitationDoc,
   type InvitationFields,
+  type InvitationIssuer,
   type JsonValue,
   type MembershipDoc,
   type MembershipFields,

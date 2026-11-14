@@ -4145,6 +4145,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         {
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
           tokenHash: string;
         },
         any,

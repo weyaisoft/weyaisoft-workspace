@@ -662,7 +662,8 @@ async function readTokenBody(request: Request): Promise<string | null> {
 /**
  * POST {basePath}/invitations/preview with { token }, no session needed: one self_read hit for the client address (429),
  * then previewInvitation by the token's hash. 200 { organizationName, role }, nothing more. A missing, expired, revoked
- * or used link, and text that is not a token, are the one 404 not_found. 400 invalid_request for a malformed body.
+ * or used link, one whose creator may no longer grant its role (review 14 section 16.1), and text that is not a token,
+ * are the one 404 not_found. 400 invalid_request for a malformed body.
  */
 async function previewInvitation(run: OrganizationRun, request: Request): Promise<Response> {
   const token = await readTokenBody(request);
@@ -670,7 +671,7 @@ async function previewInvitation(run: OrganizationRun, request: Request): Promis
   const limited = await countSelfRead(run.c);
   if (limited !== null) return limited;
   if (!isInvitationToken(token)) return refuse(run.c, "not_found");
-  const found = await run.storage.previewInvitation(await invitationTokenHash(token));
+  const found = await run.storage.previewInvitation(await invitationTokenHash(token), run.policy);
   switch (found?.outcome) {
     case "found":
       return success({ organizationName: found.organizationName, role: found.role });
@@ -685,7 +686,8 @@ async function previewInvitation(run: OrganizationRun, request: Request): Promis
  * POST {basePath}/invitations/accept with { token }: the token and checkSession (401), the body (400), one self_service
  * hit (429), then acceptInvitation for the caller, which adds the membership with the invitation's role and deletes the
  * invitation, so the link works once. 200 { organization: { id, name, slug, imageUrl, createdAt, memberCount }, role }.
- * Refusals: 404 not_found for a missing, expired, revoked or used link, already_member, unknown_role.
+ * Refusals: 404 not_found for a missing, expired, revoked or used link and for one whose creator may no longer grant its
+ * role (review 14 section 16.1), already_member, unknown_role.
  */
 async function acceptInvitation(run: OrganizationRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);

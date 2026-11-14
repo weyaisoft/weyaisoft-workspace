@@ -398,7 +398,7 @@ class Harness {
       revokeInvitation: (actor, organizationId, invitationId, policy) =>
         m("mutations.revokeInvitation")({ actor: plain(actor), organizationId, invitationId, policy: plain(policy) }),
       listInvitations: (actor, organizationId, policy) => q("listInvitations")({ actor: plain(actor), organizationId, policy: plain(policy) }),
-      previewInvitation: (tokenHash) => q("previewInvitation")({ tokenHash }),
+      previewInvitation: (tokenHash, policy) => q("previewInvitation")({ tokenHash, policy: plain(policy) }),
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
     };
