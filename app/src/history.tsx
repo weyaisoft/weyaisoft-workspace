@@ -36,7 +36,7 @@ const TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 
 // A saved time as the page shows it: day, month, year and 24-hour time in Europe/London, e.g. "6 Nov 2026, 14:03".
 export const savedTime = (ms: number) => TIME.format(ms)
 
-// The text keys of the page's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the page's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
   revision: ['cas.history.revision', 'Revision {revision}'], none: ['cas.history.none', 'Nothing has been saved yet.'],
   loading: ['cas.history.loading', 'Reading the history…'], failed: ['cas.history.failed', 'The history could not be read: {reason}'],

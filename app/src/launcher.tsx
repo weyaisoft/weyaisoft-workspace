@@ -71,7 +71,7 @@ export function appTiles(image: AppImage, locale: string, here: string | undefin
   }).sort((a, b) => Number(b.current) - Number(a.current) || collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
-// The words it says (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The words it says (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = { here: ['cas.launcher.here', 'Open now'], none: ['cas.launcher.none', 'No apps say what they are for yet.'],
   missing: ['cas.launcher.missing.title', "This app isn't in this store"],
   asked: ['cas.launcher.missing.asked', 'The address asks for {app}.'],

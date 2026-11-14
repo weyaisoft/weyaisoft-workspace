@@ -359,9 +359,9 @@ test('D4 a remote live name update redraws title and accessible name without rel
 })
 test('D5 CAS publishes the Rename dialog words and its emitted image carries them', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: string) => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8'))
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8'))
   for (const key of Object.keys(RENAME_WORDS)) {
-    expect(source.entries[key], `${key} is in the CAS text file`).toMatch(/\S/)
+    expect(source.entries[key], `${key} is in the catalogue text`).toMatch(/\S/)
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text).toBe(source.entries[key])
   }
 })
@@ -390,9 +390,12 @@ test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a new
   } finally { release() }
 })
 
-test('D2 shipped demo without Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
+test('D2 the demo without its Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
+  // The demo carries the platform's Rename words since issue 696; an image without them still gets usable labels.
   const image = structuredClone(demo) as unknown as AppImage, id = 'climate.app'
-  expect(Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))).toEqual([])
+  const renameKeys = Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))
+  expect(renameKeys.sort()).toEqual(Object.keys(RENAME_WORDS).sort())
+  for (const key of renameKeys) delete image.text['en-GB'][key]
   const original = text(image, 'en-GB', image.capsules[id].text.title_key)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = renameTransport(source)

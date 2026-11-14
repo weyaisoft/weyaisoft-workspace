@@ -51,7 +51,7 @@ let loading: Promise<Runtime> | undefined
 const runtime = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime(response))
   .catch((error: Error) => { loading = undefined; throw error })
 
-// The text keys of the field's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the field's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
   running: ['cas.command.running', 'Running the command…'], saved: ['cas.command.saved', 'Saved'],
   refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],

@@ -30,7 +30,7 @@ type Word = (key: string) => string
 const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
-// The text keys of the panel's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the panel's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const ROLLBACK_WORDS = {
   open: ['cas.history.rollback', 'Roll back to here…'], label: ['cas.history.rollback.label', 'Roll back to here… (revision {revision})'],
   title: ['cas.history.rollback.title', 'Roll back to revision {revision}'],

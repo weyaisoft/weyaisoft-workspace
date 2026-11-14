@@ -96,8 +96,8 @@ function draw(image = fixture(), barRuntime?: BarRuntime) {
 
 test('Done 2: CAS\'s text and the committed images have the grip\'s text key', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
-  expect(source.entries[MOVE], `${MOVE} in packages/cas/frame/text.en-GB.json`).toMatch(/\S/)
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  expect(source.entries[MOVE], `${MOVE} in capsuleer-schemas/catalogue/text.en-GB.json`).toMatch(/\S/)
   expect(moveText(cas as unknown as AppImage), `${MOVE} in cas-image.json`).toBe(source.entries[MOVE])
 })
 

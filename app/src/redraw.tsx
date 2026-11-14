@@ -10,7 +10,7 @@ import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useStat
 import type { AppImage } from './image'
 import { historyAsOf, imageAsOf, withStoredValues, type HistoryEntry, type StoreAddress, type StoredValueError } from './store'
 
-// The text keys of the redraw's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the redraw's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const REDRAW_WORDS = {
   open: ['cas.history.redraw.open', 'How it looked…'],
   label: ['cas.history.redraw.label', 'See how the app looked right after revision {revision}'],

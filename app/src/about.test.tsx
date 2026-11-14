@@ -203,7 +203,7 @@ test('D3 the panel sits outside every capsule and leaves the frame drawn as it w
 // ---------- CAS publishes the words ----------
 test('2141 D3 CAS publishes About {name} in the text source and emitted image', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
   expect.soft(source.entries['cas.about.open_named']).toBe('About {name}')
   expect((cas as unknown as AppImage).text['en-GB']['cas.about.open_named']?.text).toBe('About {name}')
 })
@@ -230,9 +230,9 @@ test('2141 edge: brand interpolation preserves literal replacement syntax and pl
 })
 test('CAS\'s text and the committed image carry the About words', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
   for (const key of KEYS) {
-    expect(source.entries[key] ?? '', `${key} in packages/cas/frame/text.en-GB.json`).toMatch(/\S/)
+    expect(source.entries[key] ?? '', `${key} in capsuleer-schemas/catalogue/text.en-GB.json`).toMatch(/\S/)
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text, `${key} in cas-image.json`).toBe(source.entries[key])
   }
 })
