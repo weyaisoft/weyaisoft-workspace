@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 6,
+  "revision": 8,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -615,6 +615,66 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "REQ-0014",
+      "revision": 2,
+      "kind": "requirement",
+      "status": "accepted",
+      "title": "How docks and their buttons look",
+      "description": "The look of the dock and button kinds, drawn entirely from data: dock, button and menu records plus a theme's tokens, so changing a record or switching theme changes what is drawn with no code change. Shown: the control dock (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings), the notifications dock (Hide everything, Mute the voice, the bell with a count of items waiting) and a program dock; every button state (normal, hover, pressed, on and off with their own icon and label, a program idle and open, running, failed); a tooltip; the first-letter fallback when an icon is missing; a dock in edit mode with its title bar (title, padlock, menu, close); and a button's right-click menu open. Square icon buttons of one size in a row; out of edit mode a dock is its buttons only. Desktop only. Parity: the old overlay's control dock, bell dock and program docks (REQ-0047, REQ-0048, REQ-0050 there) and the look the owner accepted in its mock v2 (DEC-0004 there).",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Draws the dock kind."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Draws the button kind and its states."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Shows a button's right-click menu."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 with its mockup for the owner's approval (agent's next step under WWUD)."
+        },
+        {
+          "revision": 2,
+          "summary": "Mockup approved by the owner on 14 November 2026 with the speaker-icon change; accepted."
+        }
+      ],
+      "evidence": [],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0014.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-14",
+          "note": "Approved by the owner with one change: the voice key uses a speaker icon (voice out), not a microphone; made in the icon records."
+        }
+      }
     }
   ]
 }
