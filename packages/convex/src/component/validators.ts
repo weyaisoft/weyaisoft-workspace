@@ -82,6 +82,9 @@ export const tableFields = {
     previousUsedAt: v.optional(v.number()),
     // The session's active organisation (ARC-0081). Optional, so rows written before it need no backfill.
     activeOrganizationId: v.optional(v.string()),
+    // Set on the session a credential removal was made from, which that removal's revoke-all leaves live (review 14
+    // section 16.2). Optional, so rows written before it need no backfill.
+    sparedAt: v.optional(v.number()),
   },
   rateLimits: {
     key: v.string(),

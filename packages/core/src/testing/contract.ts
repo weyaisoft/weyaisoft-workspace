@@ -193,7 +193,7 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   adminListSessions: (a) => a.adminListSessions("users:0"),
   adminListEvents: (a) => a.adminListEvents({ userId: null, cursor: null }),
   linkAccount: (a) => a.linkAccount(newSessionId(), profile(), 600),
-  unlinkAccount: (a) => a.unlinkAccount("users:0", { provider: "github", providerUserId: newNonce() }),
+  unlinkAccount: (a) => a.unlinkAccount("users:0", { provider: "github", providerUserId: newNonce() }, newSessionId()),
   issueAuthCode: async (a) => a.issueAuthCode(newSessionId(), [], (await newCode()).grant),
   redeemAuthCode: async (a) => a.redeemAuthCode((await newCode()).grant.codeHash),
   sweepAuthCodes: (a) => a.sweepAuthCodes(),
@@ -1022,19 +1022,46 @@ export function runStorageContract(
       const bAccount = (await rows(adapter, "accounts")).find((row) => row.userId === b.userId);
 
       let snapshot = await everything(adapter);
-      same(await adapter.unlinkAccount(a.userId, { provider: bAccount?.provider ?? "", providerUserId: bAccount?.providerUserId ?? "" }), { outcome: "not_found" }, "unlinking B's account from A");
-      same(await adapter.unlinkAccount(a.userId, { provider: "github", providerUserId: newNonce() }), { outcome: "not_found" }, "unlinking a missing account");
+      same(await adapter.unlinkAccount(a.userId, { provider: bAccount?.provider ?? "", providerUserId: bAccount?.providerUserId ?? "" }, a.sessionId), { outcome: "not_found" }, "unlinking B's account from A");
+      same(await adapter.unlinkAccount(a.userId, { provider: "github", providerUserId: newNonce() }, a.sessionId), { outcome: "not_found" }, "unlinking a missing account");
       same(await everything(adapter), snapshot, "the tables after the two not_found answers");
 
-      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "unlinked" }, "unlinking the primary account");
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking the primary account");
       same((await adapter.getUser(a.userId))?.email, "second@example.com", "users.email after the primary account is unlinked");
       same((await rows(adapter, "accounts")).filter((row) => row.userId === a.userId).map((row) => row.provider), ["other"], "A's accounts after the unlink");
       const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "account_unlinked");
       same(events.map((row) => [row.userId, row.provider, row.providerUserId, row.sessionId]), [[a.userId, "github", first.providerUserId, undefined]], "the account_unlinked events");
 
       snapshot = await everything(adapter);
-      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }), { outcome: "last_account" }, "unlinking the last account");
+      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId), { outcome: "last_account" }, "unlinking the last account");
       same(await everything(adapter), snapshot, "the tables after the last account's refusal");
+    });
+
+    contractCase("unlinkAccount from session A ends the user's sessions B and C with reason credential_removed and keeps A, and a later revoke-all ends A too", [...LINK_FLOWS, "unlinkAccount", "revokeAllSessions"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const second = { ...profile(), provider: "other" };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const b = await signIn(adapter, first);
+      const c = await signIn(adapter, first);
+      const stranger = await signIn(adapter);
+      same([b.userId, c.userId], [a.userId, a.userId], "the users of sessions B and C");
+      adapter.clock.advance(60_000);
+
+      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking from session A");
+      const outcomes = async (): Promise<string[]> => Promise.all([a, b, c, stranger].map(async (signed) => (await adapter.checkSession(signed.sessionId)).outcome));
+      same(await outcomes(), ["live", "not_live", "not_live", "live"], "sessions A, B, C and another user's after the unlink");
+      const revoked = (await rows(adapter, "authEvents")).filter((row) => row.type === "session_revoked");
+      same(revoked.map((row) => [row.userId, row.reason, row.sessionId, row.actorUserId]), [[a.userId, "credential_removed", undefined, undefined]], "the session_revoked events");
+
+      // A session from the same moment as the unlink would count as from before it.
+      adapter.clock.advance(1_000);
+      const d = await signIn(adapter, first);
+      same((await adapter.checkSession(d.sessionId)).outcome, "live", "a session started after the unlink");
+      adapter.clock.advance(1_000);
+      same(await adapter.revokeAllSessions(a.userId), { outcome: "revoked" }, "a later sign-out everywhere");
+      same([(await adapter.checkSession(a.sessionId)).outcome, (await adapter.checkSession(d.sessionId)).outcome], ["not_live", "not_live"], "sessions A and D after the later revoke-all");
     });
 
     contractCase("the admin's event list shows account_linked and account_unlinked with provider and providerUserId", [...LINK_FLOWS, "unlinkAccount", "adminListEvents"], async () => {
@@ -1042,7 +1069,7 @@ export function runStorageContract(
       const a = await verifiedUser(adapter);
       const second = { ...profile(), provider: "other" };
       await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS);
-      await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId });
+      await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId);
       const page = await adapter.adminListEvents({ userId: a.userId, cursor: null });
       check(page.outcome === "page", "adminListEvents gave no page");
       const shown = page.events.filter((event) => event.type === "account_linked" || event.type === "account_unlinked");
@@ -1311,7 +1338,7 @@ export function runStorageContract(
       same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the second reverification");
       const two = await addedPasskey(adapter, a);
       // A's provider account can go now: passkeys remain as ways in.
-      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "unlinked" }, "unlinking the only account while passkeys remain");
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking the only account while passkeys remain");
       same((await adapter.getUser(a.userId))?.email, undefined, "users.email with no account left");
 
       let snapshot = await everything(adapter);
@@ -1341,12 +1368,48 @@ export function runStorageContract(
       same(removed.map((event) => [event.userId, event.actorUserId, event.sessionId]), [[a.userId, undefined, undefined], [c.userId, b.userId, undefined]], "the passkey_removed events");
     });
 
+    contractCase("removePasskey from session A ends the user's sessions B and C with reason credential_removed and keeps A; an admin's removal ends all three", [...PASSKEY_FLOWS, "removePasskey"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const one = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the second reverification");
+      const two = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the reverification before the removal");
+      const b = await signIn(adapter, first);
+      const c = await signIn(adapter, first);
+      const admin = await signIn(adapter);
+      adapter.clock.advance(60_000);
+
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "removed" }, "the user's removal from session A");
+      const outcomes = async (sessions: readonly SignedIn[]): Promise<string[]> => Promise.all(sessions.map(async (signed) => (await adapter.checkSession(signed.sessionId)).outcome));
+      same(await outcomes([a, b, c, admin]), ["live", "not_live", "not_live", "live"], "sessions A, B, C and the admin's after the user's removal");
+
+      adapter.clock.advance(1_000);
+      const b2 = await signIn(adapter, first);
+      const c2 = await signIn(adapter, first);
+      same(await outcomes([a, b2, c2]), ["live", "live", "live"], "the user's three sessions before the admin's removal");
+      adapter.clock.advance(1_000);
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: admin.userId }, two.id), { outcome: "removed" }, "the admin's removal");
+      same(await outcomes([a, b2, c2, admin]), ["not_live", "not_live", "not_live", "live"], "the user's three sessions and the admin's after the admin's removal");
+
+      const revoked = (await rows(adapter, "authEvents")).filter((row) => row.type === "session_revoked");
+      same(
+        revoked.map((row) => [row.userId, row.reason, row.sessionId, row.actorUserId]),
+        [
+          [a.userId, "credential_removed", undefined, undefined],
+          [a.userId, "credential_removed", undefined, admin.userId],
+        ],
+        "the session_revoked events",
+      );
+    });
+
     contractCase("unlinkAccount still refuses the last account of a user with no passkey", [...PASSKEY_FLOWS, "unlinkAccount"], async () => {
       const adapter = createAdapter({});
       const only = profile();
       const a = await signIn(adapter, only);
       const snapshot = await everything(adapter);
-      same(await adapter.unlinkAccount(a.userId, { provider: only.provider, providerUserId: only.providerUserId }), { outcome: "last_account" }, "unlinking the last account with no passkey");
+      same(await adapter.unlinkAccount(a.userId, { provider: only.provider, providerUserId: only.providerUserId }, a.sessionId), { outcome: "last_account" }, "unlinking the last account with no passkey");
       same(await everything(adapter), snapshot, "the tables after the refusal");
     });
 

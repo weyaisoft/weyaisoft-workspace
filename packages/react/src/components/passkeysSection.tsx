@@ -74,6 +74,8 @@ export interface PasskeysSectionProps {
   readonly startProviderReverification: (action: ProfileAction) => boolean;
   readonly getToken: GetToken;
   readonly basePath: string;
+  /** Called after a passkey is removed, which signs the user's other devices out (review 14 section 16.2). */
+  readonly onRemoved?: () => void;
 }
 
 type Naming = { readonly name: string; readonly confirmed: "provider" | "passkey" | null };
@@ -81,7 +83,7 @@ type RemoveDialog = { readonly passkey: UserPasskey; readonly returned: boolean;
 type Line = "added" | "renamed" | "removed";
 
 export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
-  const { passkeys, supported, accountCount, provider, returned, onReturnSeen, startProviderReverification, getToken, basePath } = props;
+  const { passkeys, supported, accountCount, provider, returned, onReturnSeen, startProviderReverification, getToken, basePath, onRemoved } = props;
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
@@ -266,6 +268,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
       setRemoval(null);
       setFresh(null);
       setLine("removed");
+      onRemoved?.();
       return;
     }
     if (result.error !== "reverification_required") {
@@ -580,6 +583,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
           }
         >
           <p>{text.removePasskeyBody}</p>
+          <p>{text.otherDevicesSignedOut}</p>
           <div data-evo-passkey-card="">
             <PasskeyTile />
             <div>

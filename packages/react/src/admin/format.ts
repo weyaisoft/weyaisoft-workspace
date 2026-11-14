@@ -79,4 +79,5 @@ export const REASONS: Readonly<Record<string, AdminLocalizationKey>> = Object.fr
   replaced: "reasonReplaced",
   delete: "reasonDelete",
   sign_failed: "reasonSignFailed",
+  credential_removed: "reasonCredentialRemoved",
 });

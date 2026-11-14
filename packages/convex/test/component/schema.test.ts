@@ -50,6 +50,8 @@ const REQ_0020: Record<string, readonly string[]> = {
     "userAgent",
     // activeOrganizationId? from review 14 (ARC-0081): the session's active organisation.
     "activeOrganizationId?",
+    // sparedAt? from review 14 section 16.2: the session a credential removal was made from, left live by its revoke-all.
+    "sparedAt?",
   ],
   rateLimits: ["key", "windowStart", "count", "expiresAt"],
   cleanupJobs: ["key", "jobId"],

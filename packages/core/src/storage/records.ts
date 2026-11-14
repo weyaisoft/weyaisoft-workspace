@@ -21,6 +21,7 @@ export const REVOKE_REASONS = Object.freeze([
   "replaced",
   "delete",
   "sign_failed",
+  "credential_removed",
 ] as const);
 export type RevokeReason = (typeof REVOKE_REASONS)[number];
 
@@ -161,6 +162,12 @@ export interface SessionFields {
   previousUsedAt?: number | undefined;
   /** The session's active organisation, if any (ARC-0081, ARC-0083). */
   activeOrganizationId?: string | undefined;
+  /**
+   * Set when the user removed a way of signing in from this session (an unlink or a passkey removal, review 14
+   * section 16.2): the users.revokedAllAt that removal wrote, which ends every other session of the user but leaves
+   * this one live. A later revoke-all writes a later revokedAllAt, which this no longer equals, so it ends this session.
+   */
+  sparedAt?: number | undefined;
 }
 
 /** rateLimits: one fixed window per key. */

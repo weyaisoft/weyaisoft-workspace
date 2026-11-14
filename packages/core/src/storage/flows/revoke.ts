@@ -11,7 +11,7 @@
 // events, which belong to the actor, until the event sweep removes them. Nothing here logs, and no error quotes a value.
 
 import type { CleanupBatchOutcome, DeleteUserStartOutcome, RevokeAllSessionsOutcome, RevokeSessionOutcome } from "../operations.js";
-import { REVOKE_REASONS, type RevokeReason, type UserDoc } from "../records.js";
+import { REVOKE_REASONS, type RevokeReason, type SessionDoc, type UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
@@ -82,6 +82,23 @@ export async function revokeAllSessions(tx: Transaction, userId: string, actorUs
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" }, actorUserId);
   await userUpdatedSlot(tx, "revokeAllSessions", user._id);
   return { outcome: "revoked" };
+}
+
+/**
+ * Ends the user's other sessions when a way of signing in is removed (review 14 section 16.2), with the same one
+ * user-row write as revokeAllSessions: sets users.revokedAllAt (and updatedAt) to now and, when a session is spared,
+ * that session's sparedAt to the same instant, which sessionIsLive reads as still live. So every session but the spared
+ * one ends, however many there are, and none is read. Records one session_revoked event with the user id, no session
+ * id and reason credential_removed, with the admin as actorUserId when an admin acted. The removal calls it in its own
+ * operation, after deleting the row, so there is no moment at which the credential is gone and the other sessions are
+ * still live. It calls no webhook slot: the removal calls it once afterwards, so the user.updated it sends carries the
+ * new revokedAllAt.
+ */
+export async function revokeForRemovedCredential(tx: Transaction, userId: string, spared: SessionDoc | null, actorUserId?: string): Promise<void> {
+  const now = tx.now();
+  await tx.patch("users", userId, { revokedAllAt: now, updatedAt: now });
+  if (spared !== null) await tx.patch("sessions", spared._id, { sparedAt: now });
+  await recordEvent(tx, { type: "session_revoked", userId, reason: "credential_removed" }, actorUserId);
 }
 
 /**

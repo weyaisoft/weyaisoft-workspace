@@ -599,7 +599,8 @@ async function readUnlinkBody(request: Request): Promise<UnlinkTarget | null> {
  * reverification (403 reverification_required, nothing written), then one self_service hit, then unlinkAccount for the
  * user id checkSession confirmed. An account that does not exist and another user's get the same 404 not_found; the
  * caller's last account is 400 invalid_request; otherwise the row is deleted, users.email follows the earliest-linked
- * account that remains, account_unlinked is recorded, and the answer is 200 {done: true}. Unlinking does not use up the
+ * account that remains, account_unlinked is recorded, every other session of the user ends with reason
+ * credential_removed while the caller's stays, and the answer is 200 {done: true}. Unlinking does not use up the
  * reverification. Other refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited (self_service per session),
  * 503 unavailable. The handler has already matched the method and path and passed the Origin check.
  */
@@ -616,7 +617,7 @@ export async function handleUnlinkAccount(request: Request, ctx: SelfServiceCont
     const limited = await countSelfService(c, caller);
     if (limited !== null) return limited;
 
-    const result = await c.storage.unlinkAccount(caller.userId, target);
+    const result = await c.storage.unlinkAccount(caller.userId, target, caller.sessionId);
     switch (result?.outcome) {
       case "unlinked":
         return success({ done: true });

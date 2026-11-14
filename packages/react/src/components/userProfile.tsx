@@ -442,6 +442,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
         setAction(null);
         setLinkedReturn(false);
         userResult.reload();
+        // The unlink signed the user's other devices out (review 14 section 16.2).
+        sessions.reload();
         return;
       }
     }
@@ -631,6 +633,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
           }}
           getToken={getToken}
           basePath={basePath}
+          onRemoved={sessions.reload}
         />
       ) : null}
 
@@ -737,6 +740,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       {action !== null ? (
         <Dialog
           role={action.kind === "unlink" ? "alertdialog" : "dialog"}
+          icon={action.kind === "unlink" ? <Icon name="link" size={18} /> : undefined}
           title={actionTitle}
           onClose={closeAction}
           returnFocus={actionOpenerRef}
@@ -761,6 +765,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
           }
         >
           <p>{action.kind === "link" ? formatMessage(text.connectConfirmBody, { provider: labelOf(action.provider) }) : text.unlinkConfirmBody}</p>
+          {action.kind === "link" ? null : <p>{text.otherDevicesSignedOut}</p>}
           {choosing ? (
             <IdentityChoices
               intro={text.confirmIdentityNeeded}

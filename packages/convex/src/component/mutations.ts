@@ -101,8 +101,8 @@ export const linkAccount = mutation({
 });
 
 export const unlinkAccount = mutation({
-  args: { ...operationContext, userId: v.string(), account: providerAccount },
-  handler: (ctx, { settings, hooks, userId, account }) => flows.unlinkAccount(mutationTransaction(ctx, settings, hooks), userId, account),
+  args: { ...operationContext, userId: v.string(), account: providerAccount, sessionId: v.string() },
+  handler: (ctx, { settings, hooks, userId, account, sessionId }) => flows.unlinkAccount(mutationTransaction(ctx, settings, hooks), userId, account, sessionId),
 });
 
 export const banUser = mutation({

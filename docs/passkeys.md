@@ -40,6 +40,8 @@ With passkeys on at a hub, its chooser counts the passkey as a way in and links 
 
 The last way to sign in, accounts and passkeys counted together, cannot be removed, by the user or by an admin. An admin who wants to stop a user signing in bans or deletes them instead.
 
+Removing a passkey ends the user's other sessions: the user's own removal signs out every other device, and its confirmation says so; an admin's removal signs the user out everywhere. See [Revocation](security-model.md#revocation).
+
 ## When the browser's prompt does not finish
 
 | What happened | What the user sees |

@@ -143,7 +143,7 @@ describe("every event type is written once with only the allowed fields", () => 
         "user_unbanned",
       ].sort(),
     );
-    expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());
+    expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "credential_removed", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());
   });
 
   const ACCOUNT_EVENTS: readonly string[] = ["account_linked", "account_unlinked"];

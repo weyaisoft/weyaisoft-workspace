@@ -12,7 +12,9 @@ import type { VerifiedCandidate } from "../verified-candidate.js";
 
 /**
  * True when the session is live at `now`: revokedAt unset, `now` before expiresAt, the user neither banned nor
- * deleted, and revokedAllAt unset or earlier than the session's createdAt (ARC-0008). A missing user row is not live.
+ * deleted, and revokedAllAt unset or earlier than the session's createdAt (ARC-0008), unless the session's sparedAt
+ * equals revokedAllAt: the session a credential removal was made from, which that removal's revoke-all leaves live
+ * (review 14 section 16.2). A missing user row is not live.
  * `now` is the calling operation's `tx.now()`, never a clock of its own.
  */
 export function sessionIsLive(user: UserDoc | null, session: SessionDoc, now: number): boolean {
@@ -20,7 +22,7 @@ export function sessionIsLive(user: UserDoc | null, session: SessionDoc, now: nu
   if (session.revokedAt !== undefined) return false;
   if (!(now < session.expiresAt)) return false;
   if (user.bannedAt !== undefined || user.deletedAt !== undefined) return false;
-  if (user.revokedAllAt !== undefined && !(user.revokedAllAt < session.createdAt)) return false;
+  if (user.revokedAllAt !== undefined && !(user.revokedAllAt < session.createdAt) && session.sparedAt !== user.revokedAllAt) return false;
   return true;
 }
 
