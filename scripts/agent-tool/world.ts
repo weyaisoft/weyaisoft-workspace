@@ -11,7 +11,7 @@ export const WORLD_DIRS: Record<string, string[]> = { blank: ['temp/cas-blank', 
 /** A store answering on its port: its data folder, its record (dev-store.json) and its access key. */
 export interface Answering { dir: string; record: Record_; key: string }
 interface Record_ { backend: { port: number; db: string }; databases?: Record<string, { world?: string }> }
-export interface Chosen { server: string; db: string; world: string; key: string }
+export interface Chosen { server: string; db: string; world: string; key: string; dir: string }
 
 // The world a store holds, as scripts/dev_store.py records it when it loads one; a store recorded before worlds were
 // named holds CAS's, as dev_store.py reads it too.
@@ -28,8 +28,8 @@ export function chooseStore(world: string, answering: Answering[]): Chosen {
       `${others.length ? `; running now: ${others.join(', ')}, which this tool leaves alone unless CAS_WORLD names it` : ''}.`)
   }
   if (holding.length > 1) throw new Error(`${name} is running from ${holding.length} data folders (${holding.map(a => a.dir).join(', ')}), so nothing was changed; set CAS_DATA_DIR to the one to change.`)
-  const [{ record: { backend }, key }] = holding
-  return { server: `http://127.0.0.1:${backend.port}`, db: backend.db, world, key }
+  const [{ record: { backend }, key, dir }] = holding
+  return { server: `http://127.0.0.1:${backend.port}`, db: backend.db, world, key, dir }
 }
 
 /** Whether the store answering on a record's port is the one that record's folder holds: it gives the record's store

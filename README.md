@@ -74,8 +74,15 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   and changes nothing, even with another world running, so an agent never changes CAS's world by accident.
 - The server derives the store's access key from its admin key in the data folder. The key is never printed, logged or
   returned, and is cut out of any reason the store gives. Every reply names the world it changed.
+- The agent sees what it built: `screenshot` takes the running world at a window size (`1440x900` by default) and
+  returns the PNG's path; `positions` reads CAS's own box map at that size: each drawn capsule's box, centre and
+  corners in px, the capsule it is drawn inside, and which capsules inside the same one it is left of, above and
+  overlapping; `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host and
+  own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
+  `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
 
-`app/convex/agent-tool.test.ts` runs the tools against the real store module on the blank world.
+`app/convex/agent-tool.test.ts` runs the change tools against the real store module on the blank world;
+`app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the walkthrough and on the CAS image.
 
 ## Checks
 
