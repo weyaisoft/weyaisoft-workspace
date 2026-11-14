@@ -806,6 +806,19 @@ The result prints the host, browser version, build identifier, frame count and d
 host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
 
+Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
+at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
+screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
+
+On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
+257.9–5257.9 ms window,
+with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
+`090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
+
+For keyboard checks, press Tab and Shift+Tab, check the focus outline at both widths, and read
+`window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
+PointerEvent, so the unit tests cover focus order, triggers and records with synthetic events.
+
 ## Screenshots
 
 `shots.mjs` is the way to take screenshots of the app on this PC, for proof in a hand-over or a review. Don't write a
@@ -844,19 +857,6 @@ at the end unless its last step is a shot; `"fullPage": true` captures the whole
 Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
 (`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the
 next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the folder.
-
-Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
-at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
-screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
-
-On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
-257.9–5257.9 ms window,
-with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
-`090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
-
-For keyboard checks, press Tab and Shift+Tab, check the focus outline at both widths, and read
-`window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
-PointerEvent, so the unit tests cover focus order, triggers and records with synthetic events.
 
 ## Install, build and test (offline)
 

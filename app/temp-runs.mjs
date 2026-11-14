@@ -62,15 +62,15 @@ export async function startRun(kind, { root = tmpdir(), signals = false } = {}) 
   const onExit = () => { try { rmSync(folder, { recursive: true, force: true }) } catch { /* the next start clears it */ } }
   const onSignal = signal => { end().finally(() => process.exit(128 + (constants.signals[signal] ?? 1))) }
   let ending
+  // Every close runs even if one fails; the first failure is thrown once the folder is gone, so it isn't hidden.
   const end = () => ending ??= (async () => {
-    try {
-      for (const close of deferred.reverse()) await Promise.resolve().then(close).catch(() => {})
-    } finally {
-      for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value
-      await rm(folder, { recursive: true, force: true, maxRetries: 5 })
-      process.off('exit', onExit)
-      for (const name of names) process.off(name, onSignal)
-    }
+    let failure
+    for (const close of deferred.reverse()) await Promise.resolve().then(close).catch(error => { failure ??= error })
+    for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value
+    await rm(folder, { recursive: true, force: true, maxRetries: 5 })
+    process.off('exit', onExit)
+    for (const name of names) process.off(name, onSignal)
+    if (failure) throw failure
   })()
   process.on('exit', onExit)
   for (const name of names) process.on(name, onSignal)
