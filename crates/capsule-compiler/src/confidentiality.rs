@@ -428,6 +428,12 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
             g.connect(decision(timer), decision(id));
         }
     }
+    // A timer trigger's run starts because its timer came due: whether it runs is as hidden as the timer's way.
+    if name == "trigger" && o["on"] == "timer" {
+        if let Some(timer) = o["ref"].as_str() {
+            g.connect(decision(timer), pc(id));
+        }
+    }
     if name == "state_set" {
         g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
     }

@@ -1481,7 +1481,7 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
-  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
 
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1709,7 +1709,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddTimeAtTimeParts | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1839,11 +1839,11 @@ export namespace capsule {
 
   export type OpIntervalMathFn = "add" | "sub" | "min" | "max";
 
-  export interface OpDateAddTimeAtTimeParts {
-    name: OpDateAddTimeAtTimePartsName;
+  export interface OpDateAddEtc {
+    name: OpDateAddEtcName;
   }
 
-  export type OpDateAddTimeAtTimePartsName = "date_add" | "time_at" | "time_parts";
+  export type OpDateAddEtcName = "date_add" | "time_at" | "time_parts" | "time_between";
 
   export interface OpTimeAdd {
     name: OpTimeAddName;
@@ -2028,7 +2028,7 @@ export namespace capsule {
   export type OpUseEach = true;
 
   /**
-   * What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.
+   * What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds; timer: its script's timer rule (ref) comes due. Its output ports are the event's payload.
    */
   export interface OpTrigger {
     name: OpTriggerName;
@@ -2326,7 +2326,7 @@ export namespace capsule {
  */
 export namespace core_schema {
 
-  export type TriggerKindName = "call" | "event" | "button" | "clock" | "change";
+  export type TriggerKindName = "call" | "event" | "button" | "clock" | "change" | "timer";
 
   /**
    * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).

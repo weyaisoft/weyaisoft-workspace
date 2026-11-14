@@ -212,7 +212,7 @@
         }
       }
     },
-    "TriggerKindName":{ "enum": ["call", "event", "button", "clock", "change"] },
+    "TriggerKindName":{ "enum": ["call", "event", "button", "clock", "change", "timer"] },
     "TypeVarName": {
       "description": "A type variable: one capital letter, then letters or digits (T, From, To).",
       "type": "string",

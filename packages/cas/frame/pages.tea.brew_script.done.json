@@ -1,0 +1,41 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.brew_script.done",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.brew_script.done.title",
+    "help_key": "cas.pages.tea.brew_script.done.help",
+    "intent": "Wake when the minute is up.",
+    "description": "The timer trigger for the steep timer."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.brew_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "timer",
+      "ref": "cas.pages.tea.brew_script.timer"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

@@ -49,6 +49,8 @@ export interface RuntimeValue { state: string; value?: unknown; reason?: string 
 export interface Evaluation {
   program: string; values: Record<string, RuntimeValue>; outputs: Record<string, RuntimeValue>
   verdict: RuntimeValue | null; emits: unknown[]; failure: unknown; nodes: number; wires: number
+  // What the session then holds for values that outlast a run, as a run reports: a program's own timer is one (goal 28d).
+  lasting?: Lasting[]
 }
 export type RuntimeSnapshot = Record<string, { state?: string; instances?: Record<string, { state: string }> }>
 // Ticket 2785: a strict command's reply (crates/capsule-runtime/src/command.rs): its steps, or where and why it was
@@ -69,7 +71,9 @@ export interface RuntimeSession {
   event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
   // Runs the script from its trigger step, whose payload ports inputs gives under the trigger's id (goal 14, layout.box).
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
-  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean): ScriptRun
+  // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
+  // timer must be due (goal 28d).
+  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number): ScriptRun
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
   evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
   command(text: string, stored?: StoredRow[], focus?: string): CommandReply
@@ -152,8 +156,9 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         inputs: recorded(inputs), ...trace !== undefined && { trace } }),
       event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
         inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      run: (script, trigger, inputs, chain, failedBefore) =>
-        request<ScriptRun>('run', { script, trigger, inputs: recorded(inputs), ...chain && { chain }, ...failedBefore && { failed_before: true } }),
+      run: (script, trigger, inputs, chain, failedBefore, at) =>
+        request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...chain && { chain },
+          ...failedBefore && { failed_before: true } }),
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = [], focus) => request<CommandReply>('command', { text, stored, ...focus !== undefined && { focus } }),
