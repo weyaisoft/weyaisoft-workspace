@@ -118,6 +118,13 @@ def send(branch: str | None, title: str | None, body: str | None) -> None:
             cwd=WS)
     else:
         git('subtree', 'add', '--quiet', f'--prefix={PREFIX}', 'FETCH_HEAD', cwd=WS)
+        # subtree add records the monorepo base as git-subtree-mainline, and split then counts every later main commit
+        # without PREFIX/ (other projects' work) as this project's history, so land would pull it into master.
+        # Naming the added commit's parent instead keeps split to this project's own commits (split skips it).
+        parent = git('rev-parse', '-q', '--verify', f'{head}^', cwd=WS, check=False)
+        if parent:
+            git('commit', '--amend', '--quiet', '-m', f"Add '{PREFIX}/' from commit '{head}'\n\n"
+                f'git-subtree-dir: {PREFIX}\ngit-subtree-mainline: {parent}\ngit-subtree-split: {head}', cwd=WS)
     git('push', '--quiet', '-u', 'origin', sync, cwd=WS)
     existing = run('gh', 'pr', 'list', '--repo', REPO, '--head', sync, '--state', 'open', '--json', 'url',
                    '--jq', '.[0].url')
@@ -153,8 +160,10 @@ def land() -> None:
     if not ancestor:
         raise SyncError(f'{LOCAL_MAIN} has commits the monorepo does not; send them, or a squash merge broke the link')
     git('merge', '--quiet', '--ff-only', split)
-    merged = [b.strip() for b in git('branch', '--merged', LOCAL_MAIN, '--format=%(refname:short)').splitlines()]
-    for b in merged:
+    # Skip branches checked out in a worktree (agents' worktrees): git refuses to delete them.
+    merged = git('branch', '--merged', LOCAL_MAIN, '--format=%(if)%(worktreepath)%(then)%(else)%(refname:short)%(end)')
+    for b in merged.splitlines():
+        b = b.strip()
         if b and b != LOCAL_MAIN:
             git('branch', '-d', b)
             print(f'deleted merged branch {b}')
