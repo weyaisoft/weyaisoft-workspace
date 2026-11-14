@@ -2089,6 +2089,11 @@
   "path": ".capsules[0]",
   "message": "unknown field script"
  },
+ "page-placement-locked.json": {
+  "code": "A_SETTING_POLICY",
+  "path": ".capsules[0].values.placement.target",
+  "message": "setting placement.target is locked for type page"
+ },
  "page-setting-off.json": {
   "code": "A_SETTING_POLICY",
   "path": ".capsules[0].values.layout.thickness",
