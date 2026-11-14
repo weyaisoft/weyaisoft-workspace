@@ -6,11 +6,16 @@ fn inputs(dir: &Path) -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "json") && p.file_name().unwrap() != "text.en-GB.json").collect();
     paths.sort(); paths
 }
+// Inputs in one folder are given by name, run from that folder: CAS's documents as absolute paths pass Windows'
+// command-line limit.
 fn capc(output: &Path, paths: &[PathBuf], check: bool) -> Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_capc"));
     cmd.arg("manual").arg("--output").arg(output);
     if check { cmd.arg("--check"); }
-    cmd.args(paths);
+    match paths.first().and_then(|p| p.parent()).filter(|dir| paths.iter().all(|p| p.parent() == Some(*dir))) {
+        Some(dir) => { cmd.current_dir(dir).args(paths.iter().map(|p| p.file_name().unwrap())); }
+        None => { cmd.args(paths); }
+    }
     #[cfg(windows)] { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }
     cmd.output().unwrap()
 }
