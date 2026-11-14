@@ -162,7 +162,7 @@ The example's production policy:
 | `default-src` | `'self'` | Anything not listed comes from the app's own origin only. |
 | `script-src` | `'self' 'nonce-…'` | The app's own scripts and inline scripts that carry this response's nonce. |
 | `style-src` | `'self'` | The app's own stylesheets, `@evo-auth/react/styles.css` included. No inline style. |
-| `img-src` | `'self' https: data:` | The app's images, avatars, which come from the provider over https, and the providers' button logos, which are `data:` images. |
+| `img-src` | `'self' https: data:` | The app's images, avatars, which come from the provider over https, and the providers' button logos, which are `data:` images; `data:` is needed only when a provider has an icon. |
 | `connect-src` | `'self'` plus the Convex origin and its WebSocket origin | The `/auth` proxy and server functions, and the Convex client. |
 | `object-src` | `'none'` | No plugin content. |
 | `base-uri` | `'none'` | No `<base>` element can move where relative script URLs load from. |
@@ -171,7 +171,7 @@ The example's production policy:
 
 Two details to copy:
 
-- `img-src` must allow `https:` or the avatar host, because avatars come from the provider, and `data:`, because the providers' button logos are `data:` images (see [The icon on the button](providers.md#the-icon-on-the-button)); an image is never script, so `data:` here lets nothing run. `style-src 'self'` is enough for the components: they apply their theme variables through the CSSOM, which a strict `style-src` does not block, and render no `style` attribute.
+- `img-src` must allow `https:` or the avatar host, because avatars come from the provider, and `data:` when a provider has an icon, because the providers' button logos are `data:` images (see [The icon on the button](providers.md#the-icon-on-the-button)); an image is never script, so `data:` here lets nothing run. An app whose providers all show letter tiles may leave `data:` out. `style-src 'self'` is enough for the components: they apply their theme variables through the CSSOM, which a strict `style-src` does not block, and render no `style` attribute.
 - With `form-action 'self'`, start sign-in from `SignInButton` or a link and never from a form. Chrome applies the directive to the redirect that follows a form submission, so a form whose answer redirects to the provider's sign-in page would be blocked. Reverification and the account actions are top-level navigations and `fetch` calls, so no page posts a form.
 
 The example's development server also allows `'unsafe-inline'` in `style-src`, for Vite's dev client. Nothing built has it.

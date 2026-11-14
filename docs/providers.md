@@ -216,7 +216,7 @@ export const config = validateConfig({ publicUrl: "https://app.example.com/auth"
 
 `light` is drawn on a light page and `dark`, when you give it, on a dark one; without `dark`, `light` is drawn on both. Each value must be a `data:image/svg+xml` or `data:image/png` URI of at most 8192 characters, the whole URI counted, written with no space, control or non-ASCII character: percent-encode SVG markup with `encodeURIComponent`, or use base64. `validateConfig` refuses anything else, an `https:` address included, naming the provider and what is wrong. A data URI keeps the picture inside the page: the shared sign-in server's page allows images only from `data:` addresses, and no sign-in page asks the network for a picture. Setting `icon: undefined` on a spread of `github()` or `google()` drops its mark.
 
-The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. It fills the tile's square, so draw it square, with its own margin if it needs one.
+The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, so its type decides how it is drawn (the `light` picture's type, when the two differ): a PNG is a whole tile, as Google's sign-in square is, and fills the tile's square, so draw it square with its own margin and corner; an SVG is a mark, as GitHub's is, drawn at the size of a tile's letter, centred on a plain tile with an outline, so draw it square with little or no margin.
 
 ## What a provider object is
 

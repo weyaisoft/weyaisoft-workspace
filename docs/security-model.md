@@ -135,7 +135,7 @@ connect-src 'self' <your Convex origin> <its WebSocket origin>; object-src 'none
 form-action 'self'; frame-ancestors 'none'
 ```
 
-Each directive is explained on the [TanStack Start guide](tanstack-start.md#the-content-security-policy). Send it with `Cache-Control: private, no-store` and `Vary: Cookie` on every page response.
+Each directive is explained on the [TanStack Start guide](tanstack-start.md#the-content-security-policy). `data:` in `img-src` is for the providers' button logos and is needed only when a provider has an icon; an app whose providers all show letter tiles may leave it out. Send it with `Cache-Control: private, no-store` and `Vary: Cookie` on every page response.
 
 ## The twelve limits
 

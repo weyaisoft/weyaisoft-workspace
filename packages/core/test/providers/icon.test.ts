@@ -137,12 +137,15 @@ describe("publicConfig and the hub page carry the icon", () => {
         { label: "GitHub", href: "/auth/github/start", icon: GITHUB_ICON },
         { label: "Acme", href: "/auth/acme/start" },
         { label: "Light only", href: "/auth/light/start", icon: { light: `data:image/svg+xml,"${quoted}` } },
+        { label: "Google", href: "/auth/google/start", icon: GOOGLE_ICON },
       ],
       cancelHref: "https://notes.example.com/auth/evo/callback?error=access_denied",
     });
     const { document } = new JSDOM(html).window;
     const tiles = [...document.querySelectorAll(".pbtn .ptile")];
-    expect(tiles[0]?.className).toBe("ptile plogo");
+    // Equal weight (review 14 section 15.5): GitHub's SVG is a mark on a plain tile, Google's PNG fills its tile.
+    expect(tiles[0]?.className).toBe("ptile plogo pmark");
+    expect(tiles[3]?.className).toBe("ptile plogo");
     expect([...(tiles[0]?.querySelectorAll("img") ?? [])].map((img) => [img.className, img.getAttribute("src"), img.getAttribute("alt")])).toEqual([
       ["plight", GITHUB_ICON.light, ""],
       ["pdark", GITHUB_ICON.dark, ""],

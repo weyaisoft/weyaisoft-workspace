@@ -46,7 +46,7 @@ These are normal and need no fix:
 
 - **Sign-in does nothing, and the console shows a form-action violation.** Sign-in was started from a form. With `form-action 'self'`, Chrome blocks the redirect that follows a form submission. Use `SignInButton` or a link.
 - **Avatars are missing.** `img-src` must allow `https:` or the avatar host.
-- **A provider button shows an empty square, and the console shows an img-src violation.** The provider logos are `data:` images: add `data:` to `img-src`.
+- **A provider button shows an empty square, and the console shows an img-src violation.** The provider logos are `data:` images: add `data:` to `img-src`. It is needed only when a provider has an icon, as `github()` and `google()` do.
 - **Components have no styling, or a style violation appears.** Import `@evo-auth/react/styles.css` from your own origin, and allow `style-src 'self'`.
 - **A hook sees `user.id` as undefined.** A hook receives the stored document: use `user._id`. The server API returns `user.id`.
 - **The page keeps showing the previous user after you signed in as someone else in another tab.** Reload on `useAuth().identityChanged`: [React guide](react.md#another-tab-signs-in-as-someone-else).

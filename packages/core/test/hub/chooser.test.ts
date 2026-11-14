@@ -177,7 +177,7 @@ describe("TST-0103: what the page carries", () => {
     expect(links[0]?.getAttribute("href")).toMatch(/^data:image\/svg\+xml,/);
     // The only images are GitHub's mark on its tile, light and dark, each a data: image (review 14 section 15.1).
     const images = [...document.querySelectorAll("img")];
-    expect(images.map((img) => img.parentElement?.className)).toEqual(["ptile plogo", "ptile plogo"]);
+    expect(images.map((img) => img.parentElement?.className)).toEqual(["ptile plogo pmark", "ptile plogo pmark"]);
     for (const element of document.querySelectorAll("*")) {
       for (const attribute of element.getAttributeNames()) {
         expect(attribute.startsWith("on"), attribute).toBe(false);

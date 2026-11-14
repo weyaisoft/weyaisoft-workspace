@@ -46,7 +46,8 @@ describe("ProviderTile", () => {
     const images = (tile: HTMLElement) => [...tile.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img.getAttribute("alt"), img.dataset["evoTileImage"]]);
 
     const [githubIcon, googleIcon] = [github().icon, google().icon];
-    expect(tiles[0]?.dataset["evoTile"]).toBe("icon");
+    // Equal weight (review 14 section 15.5): an SVG is a mark drawn at a letter's size, a PNG a whole tile.
+    expect(tiles.map((tile) => tile?.dataset["evoTile"])).toEqual(["mark", "icon", "3", "mark"]);
     expect(images(tiles[0] as HTMLElement)).toEqual([[githubIcon?.light, "", "light"], [githubIcon?.dark, "", "dark"]]);
     expect(images(tiles[1] as HTMLElement)).toEqual([[googleIcon?.light, "", "light"], [googleIcon?.dark, "", "dark"]]);
     expect(tiles[2]?.dataset["evoTile"]).toBe("3");

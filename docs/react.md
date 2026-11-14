@@ -175,7 +175,7 @@ To give yourself access, see [Admins](configuration.md#admins): copy the id `Use
 
 The role colours of the light theme name a step of the neutral scale, so setting `--evo-color-neutral-0` also changes `--evo-color-bg` unless you set that too.
 
-Avatars come from the provider over https, so `img-src` must allow `https:` or the avatar host. The providers' button logos are `data:` images, so `img-src` must also allow `data:`, or the buttons of `github()`, `google()` and any provider given an `icon` show an empty tile.
+Avatars come from the provider over https, so `img-src` must allow `https:` or the avatar host. The providers' button logos are `data:` images, so when a provider has an icon (`github()`, `google()` or any provider given an `icon`) `img-src` must also allow `data:`, or its button shows an empty tile. An app whose providers all show letter tiles may leave `data:` out.
 
 ## Strings
 

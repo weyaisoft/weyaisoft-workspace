@@ -491,19 +491,36 @@
 }
 
 /*
- * A provider's icon: the same box with the provider's own picture filling it, on no colour of ours. With a dark picture
- * as well, the theme picks one: prefers-color-scheme, and data-evo-theme over it, as for the tokens.
+ * A provider's icon, at the same weight as a letter (review 14 section 15.5). A PNG ("icon") is a whole tile, such as
+ * Google's button square, and fills the box on no colour of ours. An SVG ("mark"), such as GitHub's, is drawn at the
+ * size of a letter (1em, the tile's glyph size at every tile size), centred on a plain tile drawn like the passkey's.
+ * With a dark picture as well, the theme picks one: prefers-color-scheme, and data-evo-theme over it, as for the tokens.
  */
-:where(.evo-root [data-evo-tile="icon"])::before {
+:where(.evo-root [data-evo-tile="icon"], .evo-root [data-evo-tile="mark"])::before {
   content: none;
 }
 
-:where(.evo-root [data-evo-tile="icon"] > img) {
+:where(.evo-root [data-evo-tile="icon"] > img, .evo-root [data-evo-tile="mark"] > img) {
   grid-area: 1 / 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+:where(.evo-root [data-evo-tile="mark"]) {
+  background: var(--evo-color-bg);
+  box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong);
+}
+
+:where(.evo-root [data-evo-tile="mark"] > img) {
+  width: 1em;
+  height: 1em;
+}
+
+:where(.evo-account-row > [data-evo-tile="mark"], .evo-admin-account > [data-evo-tile="mark"]) {
+  background: var(--evo-color-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
 }
 
 :where(.evo-root [data-evo-tile-image="dark"]) {

@@ -131,7 +131,9 @@ export interface Provider {
  * A provider's tile picture: `light` for a light page, `dark` for a dark one, which falls back to `light`. Each is a
  * data:image/svg+xml or data:image/png URI of at most 8192 characters with no space, control or non-ASCII character
  * (percent-encode SVG markup, or use base64). A data URI keeps the image inside the page: the shared sign-in server's
- * page allows images only from data: addresses, and a sign-in page then asks the network for nothing.
+ * page allows images only from data: addresses, and a sign-in page then asks the network for nothing. Every tile weighs
+ * the same (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size on a
+ * plain tile. The light picture's type decides.
  */
 export interface ProviderIcon {
   readonly light: string;
