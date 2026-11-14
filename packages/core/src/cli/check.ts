@@ -17,8 +17,8 @@
 // A provider the evoHub() preset made (ARC-0054) is compared the same way, expecting none in place of
 // client_secret_basic among token_endpoint_auth_methods_supported, since it exchanges a code without a secret; a
 // document that cannot be read is the same problem as for any oidc() provider, whatever else the config lists. For it
-// check asks no EVO_AUTH_{ID}_* variable, prints the origin the hub must list in hub.allowedClients (this app's
-// own) and says no client secret is needed; it names no callback URL to register, since the hub has no registration.
+// check asks no EVO_AUTH_{ID}_* variable, prints the exact callback address the hub must list in hub.allowedClients
+// (this app's {publicUrl}/{id}/callback, review 14 section 16.3) and says no client secret is needed.
 //
 // On the hub's own deployment, check prints one warning for each wildcard in hub.allowedClients, naming the domain it
 // covers: a wildcard is for a domain the operator owns, and on a shared hosting name it would let every app on that
@@ -649,7 +649,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
       if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);
       // These two hold whether or not the hub answered: they come from the config alone (ARC-0054).
       if (hub && config !== null) {
-        report.note(`Provider ${id} is the shared sign-in server: it must list this app's origin in hub.allowedClients: ${new URL(config.publicUrl).origin}`);
+        report.note(`Provider ${id} is the shared sign-in server: it must list this app's exact callback address in hub.allowedClients: ${config.publicUrl}/${id}/callback`);
         report.note(`Provider ${id} needs no client secret: this app signs in to it as a public client, with its origin as the client id.`);
       }
     }
@@ -659,7 +659,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   if (config !== null) {
     for (const line of wildcardWarnings(config)) report.note(line);
     for (const provider of config.providers) {
-      // The shared sign-in server has nothing to register: it accepts any callback on an origin it allows.
+      // The shared sign-in server's callback address was printed above, as the entry its hub.allowedClients needs.
       if (isEvoHubProvider(provider)) continue;
       report.note(`Register this callback URL with ${provider.label}: ${config.publicUrl}/${provider.id}/callback`);
       if (provider.id === "github") {

@@ -23,7 +23,7 @@ export const DISCOVERY = "/.well-known/openid-configuration";
 export function hubWorld(options: WorldOptions = {}): Promise<World> {
   return createWorld({
     ...options,
-    config: { appId: HUB_APP_ID, hub: { enabled: true, allowedClients: [CLIENT, OTHER_CLIENT, "http://localhost"] }, ...options.config },
+    config: { appId: HUB_APP_ID, hub: { enabled: true, allowedClients: [REDIRECT, OTHER_REDIRECT, "http://localhost/auth/evo/callback"] }, ...options.config },
   });
 }
 

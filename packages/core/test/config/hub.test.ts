@@ -1,5 +1,5 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0106 REQ-0112 REQ-0113 TST-0098
-// TST-0098, hub mode's settings: hub.allowedClients takes the three entry forms of ARC-0050 and refuses every other
+// TST-0098, hub mode's settings: hub.allowedClients takes the three exact callback address forms of ARC-0050 (review 14 section 16.3) and refuses every other
 // entry naming the setting and its position, never the value; hub mode accepts more than one provider and refuses an
 // appId that parses as an origin. With hub.enabled unset the validated config is the one an existing deployment had, plus the
 // two hub settings at their defaults.
@@ -29,9 +29,13 @@ function exposedText(error: ConfigError): string {
   return [error.message, String(error), JSON.stringify(error.issues)].join("\n");
 }
 
-describe("TST-0098: hub.allowedClients", () => {
-  it("accepts an exact origin, a wildcard, the two loopback entries and exact loopback origins with a port", () => {
-    const allowedClients = ["https://app.example.com", "https://*.example.com", "http://localhost", "http://127.0.0.1", "http://localhost:3000", "https://app.example.com:8443"];
+/** The callback path of an app using evoHub() with its default id and basePath. */
+const P = "/auth/evo/callback";
+const APP = `https://app.example.com${P}`;
+
+describe("TST-0098: hub.allowedClients (exact callback addresses, review 14 section 16.3)", () => {
+  it("accepts an exact address, a wildcard address, the two loopback addresses and exact loopback addresses with a port", () => {
+    const allowedClients = [APP, `https://*.example.com${P}`, `http://localhost${P}`, `http://127.0.0.1${P}`, `http://localhost:3000${P}`, `https://app.example.com:8443${P}`, "https://app.example.com/a%20b/Callback"];
     const config = validateConfig(base({ enabled: true, allowedClients }));
     expect(config.hub.allowedClients).toEqual(allowedClients);
     expect(Object.isFrozen(config.hub.allowedClients)).toBe(true);
@@ -39,28 +43,31 @@ describe("TST-0098: hub.allowedClients", () => {
 
   const SENTINEL = "zq-sentinel.example";
   const BAD: readonly (readonly [string, string])[] = [
-    ["a path", `https://app.${SENTINEL}/path`],
-    ["a trailing slash", `https://app.${SENTINEL}/`],
-    ["a second star", `https://*.*.${SENTINEL}`],
-    ["a star that is not the whole first label", `https://a*.${SENTINEL}`],
-    ["a star that is not the first label", `https://app.*.${SENTINEL}`],
-    ["a port on a wildcard", `https://*.${SENTINEL}:8443`],
-    ["http for another host", `http://app.${SENTINEL}`],
-    ["an http wildcard", `http://*.${SENTINEL}`],
-    ["a loopback entry with a trailing slash", "http://localhost/"],
-    ["https on a loopback entry's bare form with a path", "http://127.0.0.1/zq-sentinel"],
-    ["upper case", `https://APP.${SENTINEL.toUpperCase()}`],
-    ["the default port", `https://app.${SENTINEL}:443`],
-    ["user information", `https://zq-user@app.${SENTINEL}`],
-    ["a star in front of a host", `*${SENTINEL}`],
+    ["a query", `https://app.${SENTINEL}/cb?zq=1`],
+    ["an empty query", `https://app.${SENTINEL}/cb?`],
+    ["a fragment", `https://app.${SENTINEL}/cb#zq`],
+    ["a second star", `https://*.*.${SENTINEL}/cb`],
+    ["a star that is not the whole first label", `https://a*.${SENTINEL}/cb`],
+    ["a star that is not the first label", `https://app.*.${SENTINEL}/cb`],
+    ["a star in the path", `https://*.${SENTINEL}/zq*`],
+    ["a port on a wildcard", `https://*.${SENTINEL}:8443/cb`],
+    ["http for another host", `http://app.${SENTINEL}/cb`],
+    ["an http wildcard", `http://*.${SENTINEL}/cb`],
+    ["upper case in the host", `https://APP.${SENTINEL.toUpperCase()}/cb`],
+    ["the default port", `https://app.${SENTINEL}:443/cb`],
+    ["the default port on loopback", "http://localhost:80/zq-cb"],
+    ["a dot segment in the path", `https://app.${SENTINEL}/zq/./cb`],
+    ["a character the URL parser would encode", `https://app.${SENTINEL}/zq cb`],
+    ["user information", `https://zq-user@app.${SENTINEL}/cb`],
+    ["a star in front of a host", `*${SENTINEL}/cb`],
     ["not a URL", "zq-sentinel-not-a-url"],
-    ["an exact origin whose host ends in a dot", `https://app.${SENTINEL}.`],
-    ["an exact loopback origin whose host ends in a dot", "http://localhost.:3000"],
+    ["an exact address whose host ends in a dot", `https://app.${SENTINEL}./cb`],
+    ["an exact loopback address whose host ends in a dot", "http://localhost.:3000/zq-cb"],
   ];
 
   for (const [what, entry] of BAD) {
     it(`refuses an entry with ${what}, naming hub.allowedClients and its position, never the value`, () => {
-      const error = refusal(base({ enabled: true, allowedClients: ["https://app.example.com", entry] }));
+      const error = refusal(base({ enabled: true, allowedClients: [APP, entry] }));
       expect(error.issues.map((issue) => issue.setting)).toEqual(["hub.allowedClients[1]"]);
       const shown = exposedText(error);
       expect(shown).not.toContain(entry);
@@ -68,13 +75,20 @@ describe("TST-0098: hub.allowedClients", () => {
     });
   }
 
+  for (const entry of [`https://app.${SENTINEL}`, `https://app.${SENTINEL}/`, `https://app.${SENTINEL}:8443`, `https://*.${SENTINEL}`, "http://localhost", "http://127.0.0.1/", "http://localhost:3000"]) {
+    it(`refuses the origin-only entry ${entry}, naming the callback address form it needs and never the value`, () => {
+      const error = refusal(base({ enabled: true, allowedClients: [APP, entry] }));
+      expect(error.issues).toEqual([{ setting: "hub.allowedClients[1]", problem: expect.stringContaining("/<provider id>/callback") }]);
+      expect(error.issues[0]?.problem).toContain("origin alone");
+      const shown = exposedText(error);
+      expect(shown).not.toContain(entry);
+      expect(shown).not.toContain("zq-");
+    });
+  }
+
   it("refuses an entry that is not a string, and a list that is not a list", () => {
-    expect(refusal(base({ enabled: true, allowedClients: ["https://app.example.com", 7] })).issues.map((issue) => issue.setting)).toEqual([
-      "hub.allowedClients[1]",
-    ]);
-    expect(refusal(base({ enabled: true, allowedClients: "https://app.example.com" })).issues.map((issue) => issue.setting)).toEqual([
-      "hub.allowedClients",
-    ]);
+    expect(refusal(base({ enabled: true, allowedClients: [APP, 7] })).issues.map((issue) => issue.setting)).toEqual(["hub.allowedClients[1]"]);
+    expect(refusal(base({ enabled: true, allowedClients: APP })).issues.map((issue) => issue.setting)).toEqual(["hub.allowedClients"]);
   });
 
   it("is empty by default", () => {
@@ -85,22 +99,22 @@ describe("TST-0098: hub.allowedClients", () => {
 describe("TST-0098: a wildcard covers only the hub's own parent domain", () => {
   /** The refusal of a single wildcard entry for a hub at `publicUrl`, checked to name only its position. */
   function wildcardRefused(entry: string, publicUrl = "https://auth.example.com/auth", extra: Record<string, unknown> = {}): void {
-    const error = refusal(base({ enabled: true, allowedClients: ["https://app.example.com", entry] }, { publicUrl, ...extra }));
+    const error = refusal(base({ enabled: true, allowedClients: [APP, `${entry}${P}`] }, { publicUrl, ...extra }));
     expect(error.issues).toEqual([{ setting: "hub.allowedClients[1]", problem: expect.stringContaining("wildcard only over the hub's own parent domain") }]);
-    expect(exposedText(error)).not.toContain(entry);
+    expect(exposedText(error)).not.toContain(`${entry}${P}`);
   }
 
-  it("accepts https://*.example.com for a hub at https://auth.example.com", () => {
-    expect(validateConfig(base({ enabled: true, allowedClients: ["https://*.example.com"] })).hub.allowedClients).toEqual(["https://*.example.com"]);
+  it("accepts https://*.example.com/auth/evo/callback for a hub at https://auth.example.com", () => {
+    expect(validateConfig(base({ enabled: true, allowedClients: [`https://*.example.com${P}`] })).hub.allowedClients).toEqual([`https://*.example.com${P}`]);
   });
 
   it("refuses https://*.com for a hub at https://auth.example.com", () => wildcardRefused("https://*.com"));
   it("refuses https://*.co.uk for a hub at https://auth.example.com", () => wildcardRefused("https://*.co.uk"));
   it("refuses https://*.convex.site for a hub at https://auth.example.com", () => wildcardRefused("https://*.convex.site"));
   it("refuses https://*.example.com. (a trailing dot) for a hub at https://auth.example.com", () => {
-    const error = refusal(base({ enabled: true, allowedClients: ["https://app.example.com", "https://*.example.com."] }));
+    const error = refusal(base({ enabled: true, allowedClients: [APP, `https://*.example.com.${P}`] }));
     expect(error.issues.map((issue) => issue.setting)).toEqual(["hub.allowedClients[1]"]);
-    expect(exposedText(error)).not.toContain("https://*.example.com.");
+    expect(exposedText(error)).not.toContain("https://*.example.com./");
   });
   it("refuses https://*.other.example for a hub at https://auth.example.com", () => wildcardRefused("https://*.other.example"));
   it("refuses a wildcard over a deeper or a higher domain than the parent", () => {
@@ -127,9 +141,9 @@ describe("TST-0098: a wildcard covers only the hub's own parent domain", () => {
     wildcardRefused("https://*.example.net", "https://intranet/auth");
   });
 
-  it("keeps exact origins and the loopback entries for a hub that may have no wildcard", () => {
+  it("keeps exact addresses and the loopback addresses for a hub that may have no wildcard", () => {
     const local = validateConfig(
-      base({ enabled: true, allowedClients: ["https://app.example.com", "http://localhost", "http://127.0.0.1"] }, { publicUrl: "http://localhost:3001/auth", cookies: { devMode: true } }),
+      base({ enabled: true, allowedClients: [APP, `http://localhost${P}`, `http://127.0.0.1${P}`] }, { publicUrl: "http://localhost:3001/auth", cookies: { devMode: true } }),
     );
     expect(local.hub.allowedClients).toHaveLength(3);
   });
@@ -179,7 +193,7 @@ describe("TST-0098: hub.enabled", () => {
 
 describe("one spelling per origin: a publicUrl whose host ends in a dot (review 12 section 10)", () => {
   it("is refused in hub mode, naming publicUrl and never its value", () => {
-    const error = refusal(base({ enabled: true, allowedClients: ["https://*.example.com"] }, { publicUrl: "https://auth.example.com./auth" }));
+    const error = refusal(base({ enabled: true, allowedClients: [`https://*.example.com${P}`] }, { publicUrl: "https://auth.example.com./auth" }));
     expect(error.issues).toEqual([{ setting: "publicUrl", problem: expect.stringContaining("must not have a host ending in a dot while hub.enabled is true") }]);
     expect(exposedText(error)).not.toContain("auth.example.com.");
   });

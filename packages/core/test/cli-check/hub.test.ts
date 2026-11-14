@@ -1,7 +1,7 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0107 ARC-0054 TST-0102
 // TST-0102, the check half: evo-auth check with an evoHub() provider, against the fake OIDC provider playing the hub
 // (tokenAuth none). It compares the hub's discovery document as for any oidc() provider, expecting none among
-// token_endpoint_auth_methods_supported; asks no EVO_AUTH_EVO_* variable; prints the origin the hub must list in
+// token_endpoint_auth_methods_supported; asks no EVO_AUTH_EVO_* variable; prints the exact callback address the hub must list in
 // hub.allowedClients and that no client secret is needed, whether or not the hub answers; and reports a hub that does
 // not answer as the same problem, with the same exit code, whether or not another provider is listed beside it. Each
 // case runs the command line in its own throwaway git repository under temp/, with a config that imports the
@@ -93,11 +93,11 @@ async function check(options: { readonly hubUrl?: string; readonly withGithub?: 
   return { code, out: out.join("\n") };
 }
 
-const allowedLine = (): string => `Provider evo is the shared sign-in server: it must list this app's origin in hub.allowedClients: ${appOrigin}`;
+const allowedLine = (): string => `Provider evo is the shared sign-in server: it must list this app's exact callback address in hub.allowedClients: ${appOrigin}/auth/evo/callback`;
 const NO_SECRET_LINE = "Provider evo needs no client secret: this app signs in to it as a public client, with its origin as the client id.";
 
 describe("evo-auth check with evoHub()", () => {
-  it("passes on a matching discovery document, asks no EVO_AUTH_EVO_* variable, and prints the origin and the no-secret line", async () => {
+  it("passes on a matching discovery document, asks no EVO_AUTH_EVO_* variable, and prints the callback address to register at the hub and the no-secret line", async () => {
     const result = await check();
     expect(result.out).not.toContain("problem:");
     expect(result.out).toContain(`The discovery document of provider evo (${urls.discoveryUrl}) matches the config.`);

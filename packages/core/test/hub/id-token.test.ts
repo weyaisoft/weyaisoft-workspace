@@ -31,7 +31,7 @@ interface Hub {
 
 async function hub(): Promise<Hub> {
   const { config, secrets } = await createTestConfig({
-    config: { publicUrl: HUB, appId: "evo-hub", hub: { enabled: true, allowedClients: ["https://*.example.com"] } },
+    config: { publicUrl: HUB, appId: "evo-hub", hub: { enabled: true, allowedClients: ["https://*.example.com/auth/evo/callback"] } },
   });
   return { config, secrets, key: await loadSigningKey(secrets) };
 }

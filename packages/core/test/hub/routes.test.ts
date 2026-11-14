@@ -113,6 +113,9 @@ describe("TST-0100, TST-0103: authorize, refusals before the redirect is validat
   const cases: readonly (readonly [string, Record<string, string | null>])[] = [
     ["a client off the list", { client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" }],
     ["a redirect_uri off the client's origin", { redirect_uri: "https://evil.example.org/auth/evo/callback" }],
+    ["a redirect_uri on another path of the client's origin", { redirect_uri: `${CLIENT}/elsewhere` }],
+    ["a redirect_uri with a query added to the listed address", { redirect_uri: `${REDIRECT}?next=/` }],
+    ["a redirect_uri written with the default port", { redirect_uri: "https://notes.example.net:443/auth/evo/callback" }],
     ["the hub's own origin as the client", { client_id: ORIGIN, redirect_uri: `${ORIGIN}/cb` }],
     ["no client_id", { client_id: null }],
     ["no redirect_uri", { redirect_uri: null }],
@@ -307,8 +310,11 @@ describe("TST-0100: authorize with and without a hub session", () => {
 });
 
 describe("TST-0100: the token route", () => {
+  // The client lists a second callback address, so presenting it passes the client rule and meets the code's binding.
+  const allowedClients = [REDIRECT, OTHER_REDIRECT, `${CLIENT}/elsewhere`];
+
   async function issued(): Promise<{ world: World; browser: Browser; attempt: Attempt; code: string; userId: string }> {
-    const { world, browser, userId } = await signedIn();
+    const { world, browser, userId } = await signedIn(await hubWorld({ config: { hub: { enabled: true, allowedClients } } }));
     const attempt = await newAttempt();
     return { world, browser, attempt, code: await codeFor(browser, attempt), userId };
   }
@@ -377,16 +383,6 @@ describe("TST-0100: the token route", () => {
     });
   }
 
-  it("refuses the authorize request's redirect_uri written with a default port when the token request writes it without", async () => {
-    const { world, browser } = await signedIn();
-    const attempt = await newAttempt({ redirect_uri: "https://notes.example.net:443/auth/evo/callback" });
-    // The Location is the parsed form of redirect_uri, so the code is read from it directly.
-    const response = await sendHub(browser, authorizePath(attempt));
-    expect(response.status).toBe(303);
-    const code = locationOf(response).searchParams.get("code") as string;
-    expect(authCodeRows(world)[0]?.["redirectUri"]).toBe("https://notes.example.net:443/auth/evo/callback");
-    await expectRefusal(await exchange(world, goodForm(code, attempt, { redirect_uri: REDIRECT })), 400, "invalid_request");
-  });
 
   it("refuses a request the client rule refuses before the code store is called, so the code stays usable", async () => {
     const { world, attempt, code } = await issued();

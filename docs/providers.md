@@ -155,7 +155,7 @@ export default validateConfig({
 });
 ```
 
-`url` is the server's own `publicUrl`: its origin followed by its `basePath`. There is no client id or secret to register or set. The app's client id is its own origin, here `https://app.example.com`, and the server must list that origin in its `hub.allowedClients`; `evo-auth check` prints it. There is no callback URL to register either: once the server lists the origin, it accepts a callback on that origin. `evo-auth init --hub https://auth.example.com/auth` writes a config with this line and an `.env.example` with no provider variable.
+`url` is the server's own `publicUrl`: its origin followed by its `basePath`. There is no client id or secret to register or set. The app's client id is its own origin, here `https://app.example.com`. The server lists the app by its exact callback address, `{publicUrl}/{id}/callback`, here `https://app.example.com/auth/evo/callback`, in its `hub.allowedClients`; `evo-auth check` prints it. The server sends codes to that address only: no other path, query or trailing slash. `evo-auth init --hub https://auth.example.com/auth` writes a config with this line and an `.env.example` with no provider variable.
 
 | Option | Required | What it is |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ export default validateConfig({
 
 It is `oidc()` over the server: the issuer is `url`, and the endpoints are `{url}/oidc/authorize`, `{url}/oidc/token` and `{url}/.well-known/jwks.json`, with no user-info endpoint. The scopes are `openid`, `profile` and `email`, and the authorize request carries PKCE with S256 and the nonce, as for `oidc()`. Nothing is looked up when it is made or when it runs. The token request is a public client's: `client_id` in the body, no client secret and no `Authorization` header. Every id_token check of `oidc()` applies unchanged, with the audience being the app's origin. `evoHub()` throws a `TypeError` naming the option, never its value, for a `url` that breaks the rule above, an id or label `oidc()` would refuse, or an option it does not take.
 
-For an `evoHub()` provider, `evo-auth check` compares the server's discovery document as for any `oidc()` provider, except that `token_endpoint_auth_methods_supported` must list `none`, the method `evoHub()` uses. It asks no `EVO_AUTH_EVO_*` variable, prints the origin the server must list in `hub.allowedClients`, and says no client secret is needed. A server that does not answer is a problem, as for any `oidc()` provider, whether or not another provider is listed beside it.
+For an `evoHub()` provider, `evo-auth check` compares the server's discovery document as for any `oidc()` provider, except that `token_endpoint_auth_methods_supported` must list `none`, the method `evoHub()` uses. It asks no `EVO_AUTH_EVO_*` variable, prints the exact callback address the server must list in `hub.allowedClients`, and says no client secret is needed. A server that does not answer is a problem, as for any `oidc()` provider, whether or not another provider is listed beside it.
 
 ### Fallback beside the server
 

@@ -18,7 +18,7 @@ export default validateConfig({
   publicUrl: "https://auth.example.com/auth",
   appId: "my-hub",
   providers: [github()],
-  hub: { enabled: true, allowedClients: ["https://*.example.com", "http://localhost"] },
+  hub: { enabled: true, allowedClients: ["https://*.example.com/auth/evo/callback", "http://localhost/auth/evo/callback"] },
 });
 ```
 
@@ -34,15 +34,17 @@ Set the hub's variables as for any app ([Variables](convex.md#variables)), inclu
 
 ## The sites that may use the hub
 
-An app needs no registration at the hub. Its client id is its own origin (scheme, host and port), it has no client secret, and it must use PKCE. The hub decides which apps may use it with `hub.allowedClients`, whose entries are each one of:
+An app's client id is its own origin (scheme, host and port), it has no client secret, and it must use PKCE. The hub lists each app by the exact callback address it sends the app's code to: the app's `publicUrl` followed by `/{provider id}/callback`, which for an app using `evoHub()` with its default id is `{publicUrl}/evo/callback`, such as `https://notes.example.org/auth/evo/callback`. `evo-auth check` on the app prints it. The entries of `hub.allowedClients` are each one of:
 
-- an exact origin, such as `https://notes.example.org`, written as a browser writes it back (no path, no trailing slash, no default port). It must be https unless its host is `localhost` or `127.0.0.1`;
-- `http://localhost` or `http://127.0.0.1`, which match that host on any port, for apps you run on your own machine;
-- a wildcard over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com` matches `https://notes.example.com` and `https://todo.example.com`, but not `https://example.com` or `https://a.b.example.com`. A wildcard over any other domain (`https://*.com`, `https://*.co.uk`, `https://*.convex.site`) stops the hub from starting.
+- an exact callback address, such as `https://notes.example.org/auth/evo/callback`, written as a browser writes it back (lower-case host, no default port, a path, no query, fragment or dot at the end of the host). It must be https unless its host is `localhost` or `127.0.0.1`, where a port may be written, such as `http://localhost:3000/auth/evo/callback`;
+- `http://localhost/<path>` or `http://127.0.0.1/<path>` with no port, which match that host on any port with that exact path, for apps you run on your own machine;
+- a wildcard address over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com/auth/evo/callback` matches `https://notes.example.com/auth/evo/callback` and `https://todo.example.com/auth/evo/callback`, but not `https://example.com` or `https://a.b.example.com`, and not another path. A wildcard over any other domain (`https://*.com/...`, `https://*.co.uk/...`, `https://*.convex.site/...`) stops the hub from starting.
+
+An entry that is an origin alone, such as `https://notes.example.org`, stops the hub from starting with a message naming the form needed. The hub sends a code only to a `redirect_uri` that equals a matching entry exactly, character for character, with a wildcard's host or a loopback entry's port taken from the app's origin: another path on the same site, an added query, a trailing slash, a default port written out or the same path spelled another way (letter case, percent-encoding, `.` segments) is refused on the refused-site page. So a page on an allowed site that leaks its own address cannot be made to receive a signed-in person's code.
 
 Whatever the list says, the hub never accepts its own origin as a client, nor a client whose host ends in a dot.
 
-**Use a wildcard only for a domain you own.** The rule cannot tell a domain you own from a shared hosting name. A hub at `https://my-hub.vercel.app` has the parent `vercel.app`, so it may list `https://*.vercel.app`, and then every app anyone hosts on `vercel.app` can sign people in through your hub and receive who they are. A hub at `https://myhub.co.uk` listing `https://*.co.uk` is the same case. If your hub runs on a hosting provider's name, list each app as an exact origin. `evo-auth check` prints a warning for every wildcard, naming the domain it covers.
+**Use a wildcard only for a domain you own.** The rule cannot tell a domain you own from a shared hosting name. A hub at `https://my-hub.vercel.app` has the parent `vercel.app`, so it may list `https://*.vercel.app/auth/evo/callback`, and then every app anyone hosts on `vercel.app` can sign people in through your hub and receive who they are. A hub at `https://myhub.co.uk` listing `https://*.co.uk/auth/evo/callback` is the same case. If your hub runs on a hosting provider's name, list each app by its exact callback address. `evo-auth check` prints a warning for every wildcard, naming the domain it covers.
 
 A sign-in request from a site the list does not name is refused on the hub's refused-site page, with the error code `invalid_request`. The person stays on the hub, the page quotes nothing of the request, and nothing is sent back to the site that asked.
 
@@ -54,7 +56,7 @@ With `passkeys.enabled` on the hub, a passkey counts as a way in, so the page sh
 
 The page names only the site's origin, the one the hub checked against `hub.allowedClients` in the same request. It shows no name, logo or text the site sent, because a site could send anything there; the origin is the one thing about the site the hub has verified. There is no consent screen: only the sites you list can use the hub.
 
-Cancel returns the person to the app's callback with `error=access_denied` and the app's `state`, and no session is made. A request the hub refuses before it has checked the site (a site not on the list, a malformed `client_id` or `redirect_uri`, or a `redirect_uri` off the site's origin) shows the refused-site page instead, in the same look, with the error code `invalid_request`, no button and no link back. Any other mistake in the request goes back to the site with `error=invalid_request`.
+Cancel returns the person to the app's callback with `error=access_denied` and the app's `state`, and no session is made. A request the hub refuses before it has checked the site (a site not on the list, a malformed `client_id` or `redirect_uri`, or a `redirect_uri` that is not exactly a callback address listed for the site) shows the refused-site page instead, in the same look, with the error code `invalid_request`, no button and no link back. Any other mistake in the request goes back to the site with `error=invalid_request`.
 
 An app that asks with `prompt=none` never sees the page: a person with no hub session, or one who would need to sign in again, sends the app `error=login_required`. With `prompt=login` or `max_age=0` and no hub session, the page shows and any sign-in on it, passkey included, satisfies the request: the address the buttons return to leaves both parameters out, so the person is not asked again. With either parameter and a hub session, the hub sends the person to the provider of their primary account, the one they linked first, shows no page and never offers another provider. A fresh sign-in at any provider linked to the same user satisfies the rerun, as it would on a first sign-in, so a rerun completed through another linked provider is only as fresh as that provider can make it (an `oauth2()` provider cannot force a new login). Nothing becomes weaker: the person still needs that user's hub session in that browser, and could reach the same provider on a first sign-in.
 
@@ -77,7 +79,7 @@ export default validateConfig({
 });
 ```
 
-`url` is the hub's `publicUrl`: its origin followed by its `basePath`. The button reads "Sign in with Evo"; pass `label` to change it. For a new app, `evo-auth init --hub https://auth.example.com/auth` writes this config, and an `.env.example` with no provider variable. In an app, `evo-auth check` compares the hub's discovery document with what `evoHub()` expects, prints the origin the hub must list in `hub.allowedClients` (here `https://notes.example.com`), and says no client secret is needed. A hub that does not answer is reported as a problem. More detail: [evoHub()](providers.md#evohub-the-shared-sign-in-server).
+`url` is the hub's `publicUrl`: its origin followed by its `basePath`. The button reads "Sign in with Evo"; pass `label` to change it. For a new app, `evo-auth init --hub https://auth.example.com/auth` writes this config, and an `.env.example` with no provider variable. In an app, `evo-auth check` compares the hub's discovery document with what `evoHub()` expects, prints the exact callback address the hub must list in `hub.allowedClients` (here `https://notes.example.com/auth/evo/callback`), and says no client secret is needed. A hub that does not answer is reported as a problem. More detail: [evoHub()](providers.md#evohub-the-shared-sign-in-server).
 
 Browsers keep cookies by host, not by port, so two apps on one host and different ports (such as `localhost:3000` and `localhost:3002`) share cookies: give each its own `cookies.prefix`.
 

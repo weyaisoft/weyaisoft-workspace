@@ -44,7 +44,7 @@ export const hubConfig = validateConfig({
   publicUrl: "http://127.0.0.1:3001/auth",
   appId: "evo-hub-fixture",
   cookies: { devMode: true },
-  hub: { enabled: true, allowedClients: ["http://localhost"] },
+  hub: { enabled: true, allowedClients: ["http://localhost/auth/evo/callback"] },
   providers: [github()],
 });
 

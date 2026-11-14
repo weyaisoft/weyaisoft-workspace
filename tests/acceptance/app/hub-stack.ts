@@ -5,7 +5,8 @@
 // instance of the same fake.
 //
 //   the hub   the example in hub mode on 127.0.0.1:3001 (so its cookies are separate from the app's): publicUrl
-//             http://127.0.0.1:3001/auth, an appId that is not an origin, http://localhost in hub.allowedClients, and
+//             http://127.0.0.1:3001/auth, an appId that is not an origin, the exact callback addresses of the two apps
+//             (and a second one of the first app's, for a refusal case) in hub.allowedClients, and
 //             the fake GitHub as its one provider, or for the sign-in page's cases ("github-and-acme") the fake GitHub
 //             and the fake OIDC provider second, as oidc() with second-provider.spec.ts's id and label. Passkeys, which
 //             the example turns on, stay on at the hub only for the passkey cases (hubPasskeys); otherwise they are
@@ -62,17 +63,26 @@ export const HUB_ORIGIN = `http://127.0.0.1:${HUB_PORT}`;
 export const HUB_URL = `${HUB_ORIGIN}/auth`;
 /** The hub's appId: a name, never an origin, as hub mode requires (ARC-0050). */
 export const HUB_APP_ID = "evo-hub-acceptance";
-/** The sites the hub lets sign in through it: localhost on any port, the app among them. */
-export const HUB_ALLOWED_CLIENTS = ["http://localhost"] as const;
 /** The app's provider id and button label for the hub: evoHub()'s defaults. */
 export const HUB_PROVIDER = { id: "evo", label: "Evo" } as const;
 /** The app's callback for the hub provider, the redirect_uri it sends the hub and repeats at the token endpoint. */
 export const APP_HUB_CALLBACK = `${APP_ORIGIN}/auth/${HUB_PROVIDER.id}/callback`;
+/**
+ * A second address the hub lists for the app, which the app never uses: a code bound to it is a code the app's own
+ * token request, repeating APP_HUB_CALLBACK, cannot redeem (hub-refusals.spec.ts case 2). Nothing on the app serves it.
+ */
+export const APP_OTHER_CALLBACK = `${APP_ORIGIN}/elsewhere/callback`;
 
 /** The second app (hub-only stacks): its port, origin and cookie prefix. */
 export const SECOND_APP_PORT = 3002;
 export const SECOND_APP_ORIGIN = `http://localhost:${SECOND_APP_PORT}`;
 export const SECOND_APP_COOKIE_PREFIX = "evotwo";
+
+/**
+ * The exact callback addresses the hub sends codes to (review 14 section 16.3): each app's {publicUrl}/evo/callback on
+ * its own port, and the first app's second address.
+ */
+export const HUB_ALLOWED_CLIENTS = [APP_HUB_CALLBACK, APP_OTHER_CALLBACK, `${SECOND_APP_ORIGIN}/auth/${HUB_PROVIDER.id}/callback`] as const;
 
 /** Which copy of the app runs on port 3000. */
 export type HubAppKind = "hub-only" | "hub-and-github";

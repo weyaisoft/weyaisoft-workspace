@@ -9,7 +9,7 @@
 //                    file (evo-auth.server.mjs): the shared config, the listen address and the app's webhook endpoint.
 //   the hub          a second evo-auth-server in hub mode on 127.0.0.1:3012, with an options file of its own written in
 //                    a scratch folder: publicUrl http://127.0.0.1:3012/auth, an appId that is not an origin,
-//                    http://localhost in hub.allowedClients, and its own fake GitHub as its one provider. With one
+//                    the app's exact callback address in hub.allowedClients, and its own fake GitHub as its one provider. With one
 //                    provider the hub sends an authorize request straight to that provider's start, so it needs no
 //                    pages of its own.
 //
@@ -140,7 +140,7 @@ function makeHubFolder(github: { readonly loginBase: string; readonly apiBase: s
     "  config: validateConfig({",
     `    publicUrl: ${JSON.stringify(HUB_SERVER_URL)},`,
     `    appId: ${JSON.stringify(HUB_SERVER_APP_ID)},`,
-    '    hub: { enabled: true, allowedClients: ["http://localhost"] },',
+    `    hub: { enabled: true, allowedClients: [${JSON.stringify(`${SERVER_APP_ORIGIN}/auth/evo/callback`)}] },`,
     "    cookies: { devMode: true },",
     `    providers: [githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} })],`,
     "  }),",
