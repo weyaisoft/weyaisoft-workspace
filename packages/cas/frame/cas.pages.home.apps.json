@@ -21,7 +21,9 @@
     "host": "main"
   },
   "values": {
-    "placement.order": 2
+    "placement.order": 2,
+    "appearance.frameless": true,
+    "behaviour.foldable": false
   },
   "state_fields": {
     "folded": {
