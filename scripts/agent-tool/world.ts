@@ -3,6 +3,7 @@
 // CAS_WORLD is blank (the default) or cas, so an agent changes CAS's own world only when it is told to. A store counts
 // only when its record (dev-store.json) says it holds that world; with none running, or two, the tool refuses and
 // says why. No Node code here, so app/convex/agent-tool.test.ts runs it as the server does.
+import type { Store } from './tools.ts'
 
 /** Where scripts/cas.py and scripts/dev_store.py keep each world's store, from the repository root. */
 export const WORLD_DIRS: Record<string, string[]> = { blank: ['temp/cas-blank', 'temp/dev-store-blank'], cas: ['temp/cas', 'temp/dev-store'] }
@@ -29,4 +30,16 @@ export function chooseStore(world: string, answering: Answering[]): Chosen {
   if (holding.length > 1) throw new Error(`${name} is running from ${holding.length} data folders (${holding.map(a => a.dir).join(', ')}), so nothing was changed; set CAS_DATA_DIR to the one to change.`)
   const [{ record: { backend }, key }] = holding
   return { server: `http://127.0.0.1:${backend.port}`, db: backend.db, world, key }
+}
+
+/** Whether the store answering on a record's port is the one that record's folder holds: it gives the record's store
+ * name, and then the folder's key opens it. A store stopped without --stop (killed, or the PC restarted) leaves its
+ * record naming a port another store, CAS's perhaps, may answer on now; the record's world then counts as not running.
+ * The name is asked first, with no key, so a store of another name is never sent this one's key. */
+export async function opens(server: string, db: string, store: Store, fetcher: typeof fetch = fetch): Promise<boolean> {
+  try {
+    if (await (await fetcher(`${server}/instance_name`)).text() !== db) return false
+    await store.query('read_store_audit', {})
+    return true
+  } catch { return false }
 }

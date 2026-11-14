@@ -9,7 +9,7 @@ import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
-import { chooseStore } from '../../scripts/agent-tool/world.ts'
+import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -159,4 +159,20 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
   expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas.')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
+})
+
+test("a blank world's record left behind doesn't count when CAS's store answers on its port", async () => {
+  // The blank world was killed without --stop and CAS started on its port: that store isn't the record's.
+  const t = await loaded()
+  const named = (name: string): typeof fetch => async () => new Response(name)
+  const server = 'http://127.0.0.1:3299'
+  expect(await opens(server, 'capsuleer-blank', storeOf(t), named('capsuleer-blank'))).toBe(true)
+  // CAS's store gives its own name, so it is never sent the blank world's key.
+  const sent: string[] = []
+  expect(await opens(server, 'capsuleer-blank', { ...storeOf(t), query: async name => { sent.push(name); return null } }, named('capsuleer-dev'))).toBe(false)
+  expect(sent).toEqual([])
+  // Another folder's store of the same name refuses this folder's key.
+  expect(await opens(server, 'capsuleer-blank', { ...storeOf(t), query: (name, args) => t.query((api.store as Record<string, any>)[name], { ...args, key: 'b'.repeat(64) }) }, named('capsuleer-blank'))).toBe(false)
+  const page: typeof fetch = async () => new Response('<html>not a store</html>')
+  expect(await opens(server, 'capsuleer-blank', httpStore(server, KEY, page), page)).toBe(false)
 })
