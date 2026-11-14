@@ -48,6 +48,8 @@ export interface BarRuntime {
   raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean, files?: string[]): boolean
   // Goal 28b: a button control pressed runs the scripts whose button triggers name it; false when no session is open.
   press?(id: string): boolean
+  // IMP-0005: whether a script's button trigger names the capsule (src/capsule-machines.ts pressable).
+  pressable?(id: string): boolean
   // An input's value typed or picked (src/capsule-machines.ts enter): why its capsule doesn't take it, or undefined once
   // its event is raised; not_started when no session is open.
   enter?(id: string, value: unknown): Refusal | 'not_started' | undefined
@@ -222,6 +224,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     raise,
     press,
+    pressable: id => machines?.pressable(id) ?? false,
     enter,
     setVariable,
     token,

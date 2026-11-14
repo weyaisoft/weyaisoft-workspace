@@ -8,6 +8,8 @@
 // Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots) and logic operations
 // (IMP-0005: presses, wires, opening pages) join TOOLS the same way: a definition with its input schema and a handler.
 
+import { LOGIC_TOOLS } from './logic.ts'
+
 /** The store's functions, as app/convex/store.ts declares them; the access key is the transport's business. */
 export interface Store {
   query(name: string, args: Record<string, unknown>): Promise<unknown>
@@ -24,8 +26,8 @@ export class Refused extends Error {}
 export interface Options { agent: string; now?: () => number }
 const LOCALE = 'en-GB'
 
-type Json = Record<string, any>
-interface World {
+export type Json = Record<string, any>
+export interface World {
   revision: number
   capsules: Map<string, Json>
   text: Map<string, string>
@@ -34,7 +36,7 @@ interface World {
 }
 
 // The world as the store gives it (client_world): its revision and every document, materialised from its rows.
-async function readWorld(store: Store): Promise<World> {
+export async function readWorld(store: Store): Promise<World> {
   const reply = JSON.parse(await store.query('client_world', { profile: null }) as string) as { world_revision: number; documents: [string, string][] }
   const world: World = { revision: reply.world_revision, capsules: new Map(), text: new Map(), types: new Map(), settings: new Map() }
   for (const [, source] of reply.documents) {
@@ -62,11 +64,11 @@ export function reasonWords(data: unknown): string {
 
 const drawable = (type: Json | undefined) => typeof type?.renderer === 'string'
 // A capsule's title for a change's intent in History: its id when it has none, cut short when it is a sentence.
-const titleOf = (world: World, c: Json) => {
+export const titleOf = (world: World, c: Json) => {
   const title = world.text.get(c.text?.title_key) ?? c.id
   return title.length > 40 ? `${title.slice(0, 39).trimEnd()}…` : title
 }
-function capsule(world: World, id: unknown): Json {
+export function capsule(world: World, id: unknown): Json {
   const found = typeof id === 'string' && world.capsules.get(id)
   if (!found) throw new Refused(`There is no capsule ${JSON.stringify(id)} in this world.`)
   return found
@@ -99,7 +101,7 @@ function newId(world: World, parent: Json, name: string): string {
   return id
 }
 // A text key for `capsule` not used by anything else: `<id>.<part>`, numbered if taken.
-function newKey(world: World, id: string, part: string): string {
+export function newKey(world: World, id: string, part: string): string {
   let key = `${id}.${part}`
   for (let n = 2; world.text.has(key); n++) key = `${id}.${part}-${n}`
   return key
@@ -107,15 +109,15 @@ function newKey(world: World, id: string, part: string): string {
 // Whether any capsule but `id` uses text `key`.
 const shared = (world: World, key: string, id: string) =>
   [...world.capsules.values()].some(c => c.id !== id && Object.values(c.text ?? {}).includes(key))
-const text = (s: unknown, what: string, min = 1) => {
+export const text = (s: unknown, what: string, min = 1) => {
   if (typeof s !== 'string' || s.trim().length < min) throw new Refused(`${what} must be text of at least ${min} characters.`)
   return s.trim()
 }
 
-interface Change { put?: Json[]; delete?: Json[]; text?: Record<string, string> }
+export interface Change { put?: Json[]; delete?: Json[]; text?: Record<string, string> }
 // One complete change set made by the agent at the world's revision, sent through apply_change_set. A refusal is the
 // compiler's reasons in words; nothing is written.
-async function send(store: Store, world: World, options: Options, op: string, intent: string, change: Change) {
+export async function send(store: Store, world: World, options: Options, op: string, intent: string, change: Change) {
   const set = {
     schema: 'capsuleer/change-set@1', id: `agent.${op}`, made_by: { kind: 'agent', id: options.agent }, intent,
     base_world_revision: world.revision, check_only: false, put: change.put ?? [], delete: change.delete ?? [],
@@ -130,7 +132,7 @@ async function send(store: Store, world: World, options: Options, op: string, in
   return { revision: world.revision + 1, intent }
 }
 // The capsule at its next revision, as a put replacing the stored one.
-const reput = (c: Json, edit: (next: Json) => void) => {
+export const reput = (c: Json, edit: (next: Json) => void) => {
   const next = structuredClone(c)
   next.revision = c.revision + 1
   edit(next)
@@ -198,10 +200,18 @@ async function setSetting(store: Store, options: Options, a: Json) {
   if (setting in TEXT_PARTS) {
     change = textChange(world, c, TEXT_PARTS[setting], text(a.value, setting))
   } else if (setting === 'type') {
-    // Its type: a drawable type the world holds, at the version it holds. The compiler checks its children still fit.
+    // Its type: a drawable type the world holds, at the version it holds. A child in a host the new type hasn't got
+    // moves, in the same change, to the new type's first host that takes it (a panel's children to a page's main); the
+    // compiler checks they fit.
     const type = world.types.get(a.value)
     if (!drawable(type)) throw new Refused(`${JSON.stringify(a.value)} isn't a drawable type in this world; list_types names them.`)
-    change = { put: [reput(c, next => { next.type = { id: type!.id, version: type!.version } })] }
+    const hosts: Json[] = type!.hosts ?? []
+    const moved = [...world.capsules.values()].filter(child => child.home?.capsule === c.id && !hosts.some(h => h.name === child.home.host))
+      .map(child => {
+        const host = hosts.find(h => (h.accepts ?? []).includes('*') || (h.accepts ?? []).includes(child.type?.id))
+        return host ? reput(child, next => { next.home = { capsule: c.id, host: host.name } }) : undefined
+      }).filter(Boolean) as Json[]
+    change = { put: [reput(c, next => { next.type = { id: type!.id, version: type!.version } }), ...moved] }
   } else if (setting.startsWith('content.props.')) {
     const prop = setting.slice('content.props.'.length)
     change = { put: [reput(c, next => {
@@ -307,6 +317,7 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
   { name: 'list_types', run: listTypes,
     description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes (value type, default, locked).',
     inputSchema: { type: 'object', properties: { type: { type: 'string' } } } },
+  ...LOGIC_TOOLS,
 ]
 
 /** Runs one tool: its result as JSON text, or the reason it was refused (isError). */
