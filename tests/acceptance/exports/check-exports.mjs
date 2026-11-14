@@ -68,6 +68,7 @@ const LEFT_OUT_EXCEPTIONS = {
     "./storage": new Set([
       "InvitationDoc",
       "InvitationFields",
+      "InvitationIssuer",
       "SetMemberRoleOutcome",
       "AcceptInvitationOutcome",
       "CreateInvitationOutcome",
