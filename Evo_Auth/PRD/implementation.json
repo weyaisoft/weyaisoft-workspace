@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 95,
+  "revision": 96,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -35727,11 +35727,11 @@
     },
     {
       "id": "IMP-0099",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 section 17: the hub honours max_age, refuses request objects, answers invalid_grant, and the docs list its departures",
       "description": "Builds: ARC-0051 and ARC-0055 as review 14 section 17 changes them (REQ-0105, REQ-0112). (17.1) The rerun decision moves from readAuthorize to after the hub session is read: a request is a rerun when prompt contains login, or when max_age is present and the whole seconds since lastSignInAt(session) (packages/core/src/storage/flows/hub.ts, the later of createdAt and lastVerifiedAt, the value issued as auth_time) are greater than max_age, with no skew; max_age=0 always reruns; a rerun takes exactly the prompt=login path, with the same stamp, refusals and start-time check, and the return path still leaves out prompt and max_age; prompt holding none beside another value stays invalid_request, and prompt=none beside a max_age the session is too old for, 0 included, answers login_required with the state; a first sign-in under any max_age is satisfied by that sign-in. (17.2) A request carrying request answers request_not_supported and one carrying request_uri answers request_uri_not_supported, to redirect_uri with the state when the query has a valid one, straight after the client and redirect_uri checks, and neither is read, parsed or fetched; the discovery document adds request_parameter_supported false and request_uri_parameter_supported false. (17.3) A token refusal caused by the code (unknown, used or expired, or a mismatched redirect_uri or code verifier) answers 400 invalid_grant and a malformed request stays 400 invalid_request; docs/hub.md gains the list of the hub's departures from the standard under \"What this version does not do\", with the not-certified line and the line saying it was run against the oidcc test plan with these known departures; docs/security-model.md and any guide that states the old behaviour (only max_age=0 reruns, prompt=none with max_age=0 refused, every token refusal invalid_request) are brought in line. Depends on: IMP-0067, IMP-0070, IMP-0098. Paths it may change: packages/core/src/hub/**, packages/core/src/storage/flows/hub.ts, packages/core/test/hub/**, the adapters (packages/convex/**, packages/server/**) only if a storage flow changes, tests/acceptance/app/hub*.spec.ts, tests/acceptance/app/server-hub.spec.ts, tests/acceptance/app/hub-stack.ts, tests/acceptance/app/server-stack.ts, docs/hub.md, docs/security-model.md and the other guides under docs/ that state the old behaviour. Done when: pnpm test:core test/hub passes; pnpm test:server and pnpm test:convex pass if a storage flow changed, and are not run otherwise; its own spec files (hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts, server-hub.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes when the hub issues a code without a fresh sign-in. Tests it writes: TST-0150, TST-0151, TST-0152; TST-0153 and TST-0154 are run after it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35851,21 +35851,36 @@
           "review_note": "Read IMP-0098 r2: the latest change to the same hub files; this task starts from its result."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/hub/routes.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "docs/hub.md",
+          "check": "pnpm check:docs",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as 8ed9a85 on 2026-11-14 (branch commit 1871277); security review: reviewer A answered Clean, so no second reviewer was needed. On the merged result the lead ran pnpm build, pnpm test:core and pnpm test:convex whole, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint and the export check (temp/merge-17.log, all exit 0), and read the whole change to packages/core/src/hub/routes.ts and the new list in docs/hub.md. The implementor ran the six hub browser files (hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts, server-hub.spec.ts) in Chromium, Firefox and WebKit in a VM on the Ubuntu server with no failure in its log (temp/review14-17/impl-logs); they were not run by the lead and not run again on the merged commit, which differs from 1871277 only in the sync script, the rules files and the planning records. A test delegate ran the OpenID Foundation's conformance plan again in a VM on 1871277 (TST-0154). Neither the whole browser suite nor the full suite was run (DEC-0011); pnpm test:server was not run because no storage flow changed. One addition beyond the ruling's text: a code whose auth_time has become older than max_age between the session read and the code being made is used up unsent and the request reruns. The token route writes invalid_grant itself and does not add it to the error-code table, which feeds the generated error reference. Triage, not fixed: a request carrying both request and request_uri answers request_not_supported, the first check, and the case is not ruled; the departures list in docs/hub.md leaves out display, ui_locales and claims_locales, which OpenID Connect Core section 15.1 expects and the hub ignores, because they are not in the author's list; there is no browser case for max_age above 0, because the browser stack has no clock a test can move."
         }
       ]
     },
     {
       "id": "TST-0150",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub: max_age above 0 reruns the sign-in when the session is too old",
       "description": "Review 14 section 17.1. packages/core/test/hub/routes.test.ts and rerun-prompt-token.test.ts for the route cases, and a case in tests/acceptance/app/hub.spec.ts for the browser path, against a hub with a fake provider and a clock the test moves. Passes when: max_age=1 with a session older than a second reruns the sign-in and the code carries a newer auth_time; max_age=3600 with a recent session returns a code at once, with no visit to the provider; a session whose age equals max_age in whole seconds is not a rerun, and one second older is; max_age=0 always reruns; prompt=none with max_age=1 and an old session answers login_required with the state, and so does prompt=none with max_age=0; prompt=none login stays invalid_request; the way back leaves out prompt and max_age, so the rerun completes once without looping; a rerun the person answers as an account not linked to the hub's user still yields login_required and no code; a first sign-in under max_age is satisfied by that sign-in.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35951,25 +35966,40 @@
         {
           "id": "IMP-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0099 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/rerun-prompt-token.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/hub/routes.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0099 (8ed9a85). The route cases are in packages/core/test/hub/rerun-prompt-token.test.ts and routes.test.ts, on a clock the test moves; the lead ran pnpm test:core whole on the merged result. The browser case this item names in hub.spec.ts was not built: the browser stack has no clock a test can move, and a real wait is against the testing rules. The conformance plan's oidcc-max-age-1 test covers that path with a real second sign-in (TST-0154)."
         }
       ]
     },
     {
       "id": "TST-0151",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub: request and request_uri are refused with their own errors and never fetched",
       "description": "Review 14 section 17.2. packages/core/test/hub/routes.test.ts and a case in tests/acceptance/app/hub-refusals.spec.ts. Passes when: an authorize request carrying request is a 303 to redirect_uri with error=request_not_supported and the state, and one carrying request_uri error=request_uri_not_supported and the state; with no valid state the error carries none; a client off the list or a redirect_uri that does not match still gets the refused-site page and no redirect, whatever else the query holds; a request_uri pointing at a loopback listener the test owns is never fetched, and a request value is not parsed, so a malformed one answers the same; the discovery document says request_parameter_supported and request_uri_parameter_supported are both false.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36061,25 +36091,40 @@
         {
           "id": "IMP-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0099 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/routes.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/hub-refusals.spec.ts",
+          "check": "pnpm exec playwright test hub-refusals.spec.ts hub.spec.ts, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0099 (8ed9a85). The route cases are in packages/core/test/hub/routes.test.ts, run by the lead in pnpm test:core on the merged result. The browser case is case 7 of tests/acceptance/app/hub-refusals.spec.ts, with a loopback listener that must never be called, and hub.spec.ts checks the two discovery fields; the implementor ran both files in three engines in a VM on the Ubuntu server with no failure in its log (temp/review14-17/impl-logs). Not run by the lead."
         }
       ]
     },
     {
       "id": "TST-0152",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub token route: a refusal caused by the code is invalid_grant",
       "description": "Review 14 section 17.3. packages/core/test/hub/routes.test.ts, on the token route, and the refusal cases of tests/acceptance/app/hub-refusals.spec.ts. Passes when: a code exchanged a second time, a code after 61 seconds, an unknown code, a different redirect_uri, a different code_verifier and a different client id each answer 400 {error: invalid_grant}, saying nothing of which check failed; a missing or repeated parameter, a code_verifier of 42 characters and a body past 4,096 bytes stay 400 {error: invalid_request}, and the last two leave the code unused, so the same code then exchanges with the right verifier.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36165,25 +36210,40 @@
         {
           "id": "IMP-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0099 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/routes.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/hub.test.ts",
+          "check": "pnpm test:convex",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0099 (8ed9a85). The token route's cases are in packages/core/test/hub/routes.test.ts, and one line of packages/convex/test/client/hub.test.ts now expects invalid_grant; the lead ran pnpm test:core and pnpm test:convex whole on the merged result. Cases 2 to 4 of tests/acceptance/app/hub-refusals.spec.ts expect invalid_grant; the implementor ran that file in three engines in a VM on the Ubuntu server with no failure in its log. Not run by the lead."
         }
       ]
     },
     {
       "id": "TST-0153",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Hub guide: the list of departures from the OpenID standard",
       "description": "Review 14 section 17.3, the docs wording: docs/hub.md under \"What this version does not do\" lists the hub's departures from the OpenID standard. Read by the reviewer and the lead after IMP-0099, as docs wording is; pnpm check:docs proves the guide's links and drift, not this wording.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36269,15 +36329,25 @@
         {
           "id": "IMP-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0099 r1: the task that writes the docs list."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0099 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/hub.md",
+          "check": "read by the lead and by reviewer A; pnpm check:docs",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Done with IMP-0099 (8ed9a85). The lead read the new list in docs/hub.md under \"What this version does not do\": it says the hub is a small OpenID provider for your own apps and not a certified one, names the oidcc test plan it was run against, and lists ES256 only, the required nonce, no user-info endpoint, no refresh token, the three scopes, no acr and no request objects, each with the section of the standard it departs from. Reviewer A read it in the security review. pnpm check:docs was run by the lead on the merged result."
         }
       ],
       "steps": [
@@ -36290,11 +36360,11 @@
     },
     {
       "id": "TST-0154",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Hub: the OpenID conformance plan run again in a VM after the build",
       "description": "Review 14 section 17: the same oidcc conformance plan as the run of 14 November 2026 (suite commit daca6ad2, plan oidcc-test-plan: code flow, public client, static client, discovery, patched locally to send S256 PKCE and to start without a user-info endpoint), run again after IMP-0099 is merged, in a virtual machine on the Ubuntu server made with the fleet-vm skill, by an agent with the harness saved from that run. It is not part of the automated suite and is not run on the Windows PC. The max_age tests that failed before and the request-object and discovery tests are the ones this run exists for; any failure that remains is reported with the test's name and is either a departure docs/hub.md lists or a fault to fix.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36386,33 +36456,43 @@
         {
           "id": "IMP-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0099 r1: the task whose merged result the plan is run against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0099 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0150",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0150 r1: the automated max_age cases that must pass before the plan is run."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0150 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0151",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0151 r1: the automated request-object cases that must pass before the plan is run."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0151 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0152",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0152 r1: the automated invalid_grant cases that must pass before the plan is run."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0152 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/hub/routes.ts",
+          "check": "the OpenID Foundation's oidcc-test-plan, run by an agent in a VM on the Ubuntu server with the saved harness",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Done on 2026-11-14 by a test delegate, not by the lead: the same oidcc conformance plan (suite commit daca6ad2, the two saved local patches) run again in a VM on the Ubuntu server against the hub built from 1871277, the commit merged as 8ed9a85. Its report (temp/openid-conformance/rerun-1871277/report.md) classes 36 tests: 3 fixed (oidcc-max-age-1, oidcc-codereuse, and the unsigned request object test, which the suite now skips as correctly rejected), 32 the same, 1 changed (oidcc-codereuse-30seconds now fails only for the missing user-info endpoint), none worse. The lead read the suite's own saved results in the exports: CheckSecondIdTokenAuthTimeIsLaterIfPresent is SUCCESS in oidcc-max-age-1 and CheckErrorFromTokenEndpointResponseErrorInvalidGrant is SUCCESS in oidcc-codereuse. The tests that still fail are the departures docs/hub.md lists. The VM was removed. Not done: the suite's four tests that wait for a person to mark an uploaded picture as reviewed, and oidcc-max-age-1 beside them, were left unmarked in the suite; each finished with no failing condition."
         }
       ],
       "steps": [

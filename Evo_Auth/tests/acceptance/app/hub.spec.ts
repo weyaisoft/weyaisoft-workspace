@@ -24,6 +24,9 @@ test.describe("hub: the path a person takes", () => {
     expect(document["jwks_uri"]).toBe(`${HUB_URL}/.well-known/jwks.json`);
     expect(document["token_endpoint_auth_methods_supported"]).toEqual(["none"]);
     expect(document["code_challenge_methods_supported"]).toEqual(["S256"]);
+    // Request objects are not supported, and the document says so for both (review 14 section 17.2).
+    expect(document["request_parameter_supported"]).toBe(false);
+    expect(document["request_uri_parameter_supported"]).toBe(false);
 
     // The hub's own pages are the example's, whose policy forbids framing.
     const home = await page.goto(`${HUB_ORIGIN}/sign-in`);

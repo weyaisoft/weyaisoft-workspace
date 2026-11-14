@@ -118,6 +118,14 @@ export function expectSentToClient(response: Response, redirectUri: string, stat
   expect([...location.searchParams]).toEqual(state === undefined ? [["error", "invalid_request"]] : [["error", "invalid_request"], ["state", state]]);
 }
 
+/** The token route's refusal caused by the code (review 14 section 17.3): 400 with {"error":"invalid_grant"}, exactly. */
+export async function expectInvalidGrant(response: Response): Promise<void> {
+  expect(response.status).toBe(400);
+  expect(response.headers.get("content-type")).toBe("application/json");
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  expect(await response.clone().text()).toBe(JSON.stringify({ error: "invalid_grant" }));
+}
+
 /** Follows a redirect on the hub with the browser: a relative Location resolves against the hub's origin. */
 export function follow(browser: Browser, response: Response): Promise<Response> {
   return browser.send(locationOf(response).href);
