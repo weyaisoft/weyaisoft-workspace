@@ -101,7 +101,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     const sessionRows = page.locator("li.evo-admin-session-row");
     await expect(sessionRows).toHaveCount(2);
     await sessionRows.filter({ hasText: short(firstSession) }).getByRole("button", { name: /^Revoke the session on / }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText("Session revoked", { timeout: 30_000 });
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText("Session revoked", { timeout: 30_000 });
     await expect(sessionRows).toHaveCount(1);
     // That context loses access at its next refresh, within a token lifetime.
     await first.clock.runFor(285_000);
@@ -116,7 +116,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     await page.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });
     await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to ban ${target.name}.`, { timeout: 30_000 });
     await dialog.getByRole("button", { name: "Ban user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} is banned`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} is banned`);
     await expect(page.locator(".evo-admin-banner")).toContainText(`${target.name} is banned`);
 
     // The banned user's other session has ended, and they cannot sign in.
@@ -135,11 +135,11 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // Unban, then delete: the reverification is still recent, so each takes one confirm click.
     await page.getByRole("button", { name: "Unban", exact: true }).click();
     await dialog.getByRole("button", { name: "Unban user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} is unbanned`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} is unbanned`);
     await expect(page.locator(".evo-admin-banner")).toHaveCount(0);
     await page.getByRole("button", { name: "Delete user", exact: true }).click();
     await dialog.getByRole("button", { name: "Delete user" }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} was deleted`);
+    await expect(page.locator(".evo-admin [data-evo-toast-region]")).toHaveText(`${target.name} was deleted`);
 
     // The deleted user is gone.
     await page.getByLabel("Search users by login").fill(target.login);
