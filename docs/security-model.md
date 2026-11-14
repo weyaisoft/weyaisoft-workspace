@@ -130,7 +130,7 @@ Every action that needs a recent confirmation with the provider and is started f
 A strict policy limits what injected script can do. The recipe the example app ships:
 
 ```
-default-src 'self'; script-src 'self' 'nonce-<per-response nonce>'; style-src 'self'; img-src 'self' https:;
+default-src 'self'; script-src 'self' 'nonce-<per-response nonce>'; style-src 'self'; img-src 'self' https: data:;
 connect-src 'self' <your Convex origin> <its WebSocket origin>; object-src 'none'; base-uri 'none';
 form-action 'self'; frame-ancestors 'none'
 ```

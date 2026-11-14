@@ -9,7 +9,8 @@
 //   default-src 'self'                anything not listed below comes from the app's own origin only;
 //   script-src 'self' 'nonce-…'       the app's bundled scripts, and inline scripts carrying this response's nonce;
 //   style-src 'self'                  the app's own stylesheets, @evo-auth/react/styles.css included; no inline style;
-//   img-src 'self' https:             the app's images, and avatars, which come from the provider over https;
+//   img-src 'self' https: data:       the app's images, avatars, which come from the provider over https, and the
+//                                     providers' button logos, which are data: images;
 //   connect-src 'self' <convex>       the app's own origin (the /auth proxy and server functions) and the Convex
 //                                     deployment the browser client talks to, over http(s) and its WebSocket;
 //   object-src 'none'                 no plugin content;
@@ -44,7 +45,7 @@ function productionPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self'",
-    "img-src 'self' https:",
+    "img-src 'self' https: data:",
     `connect-src 'self' ${convex.origin} ${convexSocket}`,
     "object-src 'none'",
     "base-uri 'none'",

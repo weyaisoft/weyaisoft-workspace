@@ -71,7 +71,7 @@ describe.each(MODES)("page requests on the %s server", (mode) => {
         "default-src 'self'",
         `script-src 'self' 'nonce-${nonce}'`,
         style,
-        "img-src 'self' https:",
+        "img-src 'self' https: data:",
         `connect-src 'self' ${convex.origin} ws://${convex.host}`,
         "object-src 'none'",
         "base-uri 'none'",
