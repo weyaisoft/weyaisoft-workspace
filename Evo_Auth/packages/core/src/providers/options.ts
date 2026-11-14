@@ -37,7 +37,39 @@ export interface OptionChecks {
    * is verified is not taken (ARC-0040).
    */
   emailVerifiedPath(option: string, value: unknown): readonly string[];
+  /**
+   * The fixed extra authorize parameters (review 15 section 3): a plain object of names to text, frozen into a list of
+   * pairs; an empty list when the option is absent. A name core sets itself, or one that could override those, is
+   * refused, so an extra parameter only ever adds to the request.
+   */
+  authorizationParams(value: unknown): readonly (readonly [string, string])[];
 }
+
+/** An authorize parameter name: a letter, then letters, digits, _, . or -; 64 characters at most. */
+const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
+/** The longest value of one extra authorize parameter. */
+const MAX_PARAM_VALUE_LENGTH = 2048;
+/**
+ * The authorize parameters core sets or rules on, which authorizationParams may not name, compared without regard to
+ * case. request and request_uri are refused because a request object's values take the place of the query's
+ * (OpenID Connect Core section 6.1), so either could replace state, redirect_uri or the PKCE challenge.
+ */
+const RESERVED_PARAMS: ReadonlySet<string> = new Set([
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "code_challenge",
+  "code_challenge_method",
+  "nonce",
+  "prompt",
+  "max_age",
+  "hd",
+  "response_mode",
+  "request",
+  "request_uri",
+]);
 
 /** The option checks for the factory called `caller`, as its errors name it: "oauth2" or "oidc". */
 export function optionChecks(caller: string): OptionChecks {
@@ -98,6 +130,24 @@ export function optionChecks(caller: string): OptionChecks {
     emailVerifiedPath(option, value) {
       if (value === true) throw fault(option, "must be a claim path, not the constant true");
       return claimPath(option, value);
+    },
+    authorizationParams(value) {
+      if (value === undefined) return Object.freeze([]);
+      if (!isRecord(value)) throw fault("authorizationParams", "must be an object of parameter names to text");
+      const proto: unknown = Object.getPrototypeOf(value);
+      if (proto !== Object.prototype && proto !== null) throw fault("authorizationParams", "must be a plain object");
+      const pairs: (readonly [string, string])[] = [];
+      for (const name of Object.keys(value)) {
+        if (!PARAM_NAME.test(name)) throw fault("authorizationParams", "has a name that is not a parameter name: a letter, then letters, digits, _, . or -");
+        if (RESERVED_PARAMS.has(name.toLowerCase())) throw fault(`authorizationParams.${name}`, "is a parameter core sets itself");
+        const descriptor = Object.getOwnPropertyDescriptor(value, name);
+        const text: unknown = descriptor !== undefined && "value" in descriptor ? descriptor.value : undefined;
+        if (typeof text !== "string" || text === "" || text.length > MAX_PARAM_VALUE_LENGTH || hasControl(text)) {
+          throw fault(`authorizationParams.${name}`, `must be non-empty text of at most ${MAX_PARAM_VALUE_LENGTH} characters with no control character`);
+        }
+        pairs.push(Object.freeze([name, text] as const));
+      }
+      return Object.freeze(pairs);
     },
   };
 }

@@ -37,6 +37,11 @@ export interface ExchangeCodeInput {
   readonly redirectUri: string;
   /** The provider's own client id and secret: the object `providerCredentials(id)` returns for its id. */
   readonly credentials: ProviderCredentials;
+  /**
+   * The current time in whole seconds since the epoch, from core's clock; the callback always passes it. A provider
+   * that computes its client secret for each exchange (review 15 section 3) signs with it; any other ignores it.
+   */
+  readonly nowSeconds?: number;
 }
 
 /**
@@ -66,6 +71,12 @@ export interface FetchProfileContext {
    * whose auth_time is earlier than this minus the skew is refused.
    */
   readonly reauthenticatedAfter: number | null;
+  /**
+   * The `user` form field a provider using response_mode=form_post sent to the callback (review 15 section 3), as the
+   * text it posted, present only when that POST belonged to this very attempt (its state and provider). It is
+   * unsigned, so a provider may read display data from it and nothing else. Absent for every other sign-in.
+   */
+  readonly postedUser?: string;
 }
 
 /** The refusal every provider failure becomes: one oauth_failed AuthError, carrying nothing from the exchange. */

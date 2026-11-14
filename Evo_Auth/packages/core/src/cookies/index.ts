@@ -86,6 +86,19 @@ export interface AuthCookieJar {
   passkey(sealedChallenge: string): string;
   /** The cleared passkey cookie. */
   clearPasskey(): string;
+  /**
+   * The form_post cookie's name (review 15 section 3): {prefix}_formuser, with __Host- outside development cookie mode.
+   * It is not one of `names`, which lists the session and sign-in cookies.
+   */
+  readonly formUserName: string;
+  /** The form_post cookie holding a provider's sealed posted user field for one callback, Max-Age 60. */
+  formUser(sealed: string): string;
+  /** The cleared form_post cookie. */
+  clearFormUser(): string;
+  /** The form_post cookie's value in a Cookie header: null when absent or when its name appears more than once. */
+  readFormUser(header: string | null | undefined): string | null;
+  /** Whether a Cookie header names the form_post cookie at all, once or more, so a response can clear it. */
+  carriesFormUser(header: string | null | undefined): boolean;
   /** Reads the auth cookies of a Cookie header (null or absent: no cookies). */
   read(header: string | null | undefined): ReadCookies;
   /** The refresh values carrying the session id in uat, with no storage lookup (REQ-0081 H1, H2). */
@@ -123,6 +136,8 @@ interface CookieSpec {
 const OAUTH_MAX_AGE = 600;
 /** The passkey cookie's life: the challenge's own, PASSKEY_CHALLENGE_LIFETIME_SECONDS in the passkeys module. */
 const PASSKEY_MAX_AGE = 120;
+/** The form_post cookie's life: long enough for the 303 from the POST callback to reach the GET one, and no longer. */
+export const FORM_USER_MAX_AGE = 60;
 
 // RFC 6265 cookie-octet: visible ASCII except double quote, comma, semicolon and backslash. Anything else in a
 // value is refused rather than encoded, so a bug upstream cannot add an attribute.
@@ -201,6 +216,18 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
   const uat: CookieSpec = { name: names.uat, path: "/", httpOnly: false };
   const oauthSpec: CookieSpec = { name: names.oauth, path: "/", httpOnly: true };
   const passkeySpec: CookieSpec = { name: names.passkey, path: "/", httpOnly: true };
+  const formUserSpec: CookieSpec = { name: `${host}${prefix}_formuser`, path: "/", httpOnly: true };
+
+  /** The values a Cookie header gives the form_post cookie, in header order, compared by name as read() compares. */
+  function formUserValues(header: string | null | undefined): string[] {
+    const found: string[] = [];
+    if (typeof header !== "string") return found;
+    for (const pair of header.split(";")) {
+      const eq = pair.indexOf("=");
+      if (eq >= 0 && trimSpaceTab(pair.slice(0, eq)) === formUserSpec.name) found.push(trimSpaceTab(pair.slice(eq + 1)));
+    }
+    return found;
+  }
 
   // Values reaching here are checked or built by this module; clearing writes an empty value.
   function write(spec: CookieSpec, value: string, maxAge: number): string {
@@ -291,6 +318,14 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     clearOAuth: (): string => clear(oauthSpec),
     passkey: (sealedChallenge: string): string => write(passkeySpec, requireValue(sealedChallenge, "the sealed challenge"), PASSKEY_MAX_AGE),
     clearPasskey: (): string => clear(passkeySpec),
+    formUserName: formUserSpec.name,
+    formUser: (sealed: string): string => write(formUserSpec, requireValue(sealed, "the sealed posted user"), FORM_USER_MAX_AGE),
+    clearFormUser: (): string => clear(formUserSpec),
+    readFormUser: (header: string | null | undefined): string | null => {
+      const values = formUserValues(header);
+      return values.length === 1 ? (values[0] as string) : null;
+    },
+    carriesFormUser: (header: string | null | undefined): boolean => formUserValues(header).length > 0,
     read,
     refreshCandidates,
     verifiedCandidates,

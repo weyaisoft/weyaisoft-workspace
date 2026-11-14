@@ -21,6 +21,7 @@ import type { ProviderCredentials } from "../secrets/index.js";
 import { checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
 import type { ReplacedSession, SignInProfile } from "../storage/index.js";
 import { FLOW_LIFETIME_SECONDS, type FlowAttempt, openFlow, sealRerun } from "./flow-cookie.js";
+import { postedUserFor } from "./form-post.js";
 import {
   type OAuthRouteContext,
   type RouteContext,
@@ -198,8 +199,15 @@ async function guarded<T>(call: () => unknown, member: "tokens" | "profile", rea
   }
 }
 
-function exchange(provider: Provider, code: string, codeVerifier: string, redirectUri: string, credentials: ProviderCredentials): Promise<Guarded<ProviderTokens>> {
-  return guarded(() => provider.exchangeCode({ code, codeVerifier, redirectUri, credentials }), "tokens", readTokens);
+function exchange(
+  provider: Provider,
+  code: string,
+  codeVerifier: string,
+  redirectUri: string,
+  credentials: ProviderCredentials,
+  nowSeconds: number,
+): Promise<Guarded<ProviderTokens>> {
+  return guarded(() => provider.exchangeCode({ code, codeVerifier, redirectUri, credentials, nowSeconds }), "tokens", readTokens);
 }
 
 function profileOf(provider: Provider, tokens: ProviderTokens, context: FetchProfileContext): Promise<Guarded<ProviderProfile>> {
@@ -211,13 +219,15 @@ function profileOf(provider: Provider, tokens: ProviderTokens, context: FetchPro
  * a reverification or a link, both of which asked the provider to reauthenticate, the time it started, which is the
  * sealed exp minus the attempt's lifetime (ARC-0042).
  */
-function profileContext(route: RouteContext, attempt: FlowAttempt): FetchProfileContext {
+function profileContext(route: RouteContext, attempt: FlowAttempt, postedUser: string | null): FetchProfileContext {
   return Object.freeze({
     clientId: route.credentials.clientId,
     nonce: attempt.nonce,
     nowSeconds: Math.floor(route.clock() / 1000),
     clockSkewSeconds: route.config.clockSkewSeconds,
     reauthenticatedAfter: attempt.intent === "signin" ? null : attempt.exp - FLOW_LIFETIME_SECONDS,
+    // Only a form_post POST of this very attempt leaves one (review 15 section 3); every other sign-in has none.
+    ...(postedUser === null ? {} : { postedUser }),
   });
 }
 
@@ -264,10 +274,11 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
   if (params.has("error")) return refuseCounted(route);
 
   // A missing or repeated code is the empty code, which the provider refuses without a request.
-  const exchanged = await exchange(provider, single(params, "code") ?? "", attempt.codeVerifier, callbackUrl(route.config, provider), route.credentials);
+  const nowSeconds = Math.floor(route.clock() / 1000);
+  const exchanged = await exchange(provider, single(params, "code") ?? "", attempt.codeVerifier, callbackUrl(route.config, provider), route.credentials, nowSeconds);
   if (exchanged.kind === "broken") return refuseBroken(route);
   if (exchanged.kind === "refused") return refuseCounted(route);
-  const fetched = await profileOf(provider, exchanged.value, profileContext(route, attempt));
+  const fetched = await profileOf(provider, exchanged.value, profileContext(route, attempt, await postedUserFor(route, request, attempt)));
   if (fetched.kind === "broken") return refuseBroken(route);
   if (fetched.kind === "refused") return refuseCounted(route);
   const profile = fetched.value;
@@ -343,6 +354,16 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
 export async function callback(request: Request, ctx: OAuthRouteContext): Promise<Response> {
   const route = readRouteContext(ctx, "callback", CALLBACK_STORAGE);
   requireRequest(request, "callback");
+  const response = await answer(route, request);
+  // The form_post cookie is read at most once (review 15 section 3): whatever the outcome, a request that carried it
+  // gets it cleared. A request without it gets exactly the headers it always got.
+  if (!route.cookies.carriesFormUser(request.headers.get("cookie"))) return response;
+  const headers = new Headers(response.headers);
+  headers.append("Set-Cookie", route.cookies.clearFormUser());
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function answer(route: RouteContext, request: Request): Promise<Response> {
   try {
     const value = route.cookies.read(request.headers.get("cookie")).oauth;
     if (value === null) return refuseUncounted(route);

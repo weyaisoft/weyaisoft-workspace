@@ -36,8 +36,33 @@ Set its two variables, `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRE
 | `scopes` | no | A list of scope names, sent joined by spaces. Default: none, and then no `scope` parameter is sent. |
 | `tokenAuth` | no | How the client id and secret reach the token endpoint: `"client_secret_basic"` (the default), in an HTTP Basic header, or `"client_secret_post"`, in the request body. Only that one way is used. |
 | `profile` | yes | Where each profile field is in the user-info answer. |
+| `authorizationParams` | no | Fixed extra parameters for every authorize request, as names to text, such as `{ permissions: "0" }`. See [Extra authorize parameters](#extra-authorize-parameters). |
 
 Each field of `profile` is a claim path: names joined by dots, such as `sub` or `data.user.id`, each name a letter or `_` followed by letters, digits or `_`. `providerUserId` is required. Its claim may be text of 1 to 255 characters, used as it is, or a whole number, written as decimal text; anything else ends the sign-in with `oauth_failed`. `login`, `name`, `avatarUrl`, `email` and `emailVerified` are optional, and a claim that is missing, empty or not text is left out. `emailVerified` counts only when its claim is the boolean `true`; the text `"true"`, `1` and anything else are false. It must be a claim path: `emailVerified: true`, a promise that every email is verified, is refused.
+
+`login`, `name` and `avatarUrl` can instead be built from several claims with a template, `{ template: "..." }`, in which each `{claim.path}` is replaced by that claim. A service that gives an avatar as an id and a hash needs this:
+
+```ts mount=node
+import { oauth2 } from "@evo-auth/core";
+
+export const chat = oauth2({
+  id: "chat",
+  label: "Chat",
+  authorizationEndpoint: "https://chat.example/oauth2/authorize",
+  tokenEndpoint: "https://chat.example/api/oauth2/token",
+  userinfoEndpoint: "https://chat.example/api/users/@me",
+  scopes: ["identify"],
+  tokenAuth: "client_secret_post",
+  profile: {
+    providerUserId: "id",
+    login: "username",
+    name: "global_name",
+    avatarUrl: { template: "https://cdn.chat.example/avatars/{id}/{avatar}.png" },
+  },
+});
+```
+
+A claim counts when it is non-empty text or a whole number. When any claim the template names is missing, the field is left out, so a user with no avatar gets none rather than a broken address. In `avatarUrl` each value is percent-encoded, so a value holding `/` or `?` stays one piece of the address; in `login` and `name` it goes in as it is. A template must hold at least one `{claim.path}`, no other brace and no control character, and be at most 512 characters. `providerUserId`, `email` and `emailVerified` are always single claims: an account id or an email is never put together.
 
 Email is display data only. EVO_AUTH stores it on the account and shows the primary account's email as the user's, and no sign-in, link or deduplication reads it: a user is found by the provider's id and `providerUserId` alone, so two provider accounts that give the same verified email are two users. An email longer than 254 characters, or holding a control character, is dropped and the sign-in goes on without it.
 
@@ -47,6 +72,8 @@ Email is display data only. EVO_AUTH stores it on the account and shows the prim
 - an endpoint that is not an absolute `https:` URL, or `http:` on a loopback host (`localhost`, `127.0.0.0/8` or `[::1]`), or one with a user name, password, query string or fragment;
 - a scope that is empty or holds a space, a quote or a backslash;
 - a claim path that is not names joined by dots, such as `a..b`, or no `providerUserId` path;
+- a template that breaks the rule above, or a template for `providerUserId`, `email` or `emailVerified`;
+- an extra authorize parameter that breaks [its rule](#extra-authorize-parameters);
 - a `tokenAuth` other than the two above, or an option that does not exist.
 
 A loopback `http:` endpoint is for local development: `validateConfig` refuses it unless `cookies.devMode` is on.
@@ -89,9 +116,31 @@ As with `oauth2()`, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECR
 | `userinfoEndpoint` | no | When set, the profile is read from it as well, and its fields win over the id_token's. |
 | `scopes` | no | A list of scope names, sent joined by spaces. It must include `openid`. Default: `openid`, `profile` and `email`. |
 | `profile` | no | Where `login`, `name`, `avatarUrl`, `email` and `emailVerified` are read, as claim paths. Defaults: `preferred_username`, `name`, `picture`, `email` and `email_verified`. |
-| `tokenAuth` | no | `"basic"`, the default and the only value `oidc()` takes: the client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`). |
+| `tokenAuth` | no | How the client id and secret reach the token endpoint: `"basic"`, the default, in an HTTP Basic header (`client_secret_basic`), or `"post"`, in the request body (`client_secret_post`), for a service that takes only that. Only that one way is used. |
+| `authorizationParams` | no | Fixed extra parameters for every authorize request, as names to text, such as a `claims` request. See [Extra authorize parameters](#extra-authorize-parameters). |
 
-`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, a `profile` entry for `providerUserId`, which is always `sub`, and `emailVerified: true` in place of a claim path. `oidc()` has no other way to authenticate than `client_secret_basic`, so a service must accept that one. It refuses `tokenAuth: "none"`, a token exchange without a client secret: only [`evoHub()`](#evohub-the-shared-sign-in-server) makes a provider that exchanges that way, and only with the shared sign-in server.
+`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, a `profile` entry for `providerUserId`, which is always `sub`, and `emailVerified: true` in place of a claim path. It refuses a `tokenAuth` other than `"basic"` or `"post"`, and in particular `tokenAuth: "none"`, a token exchange without a client secret: only [`evoHub()`](#evohub-the-shared-sign-in-server) makes a provider that exchanges that way, and only with the shared sign-in server.
+
+### Extra authorize parameters
+
+Some services need a parameter on the authorize request that EVO_AUTH does not send itself, such as a `claims` request asking for the email in the id_token. `authorizationParams` adds fixed ones, the same on every sign-in:
+
+```ts mount=node
+import { oidc } from "@evo-auth/core";
+
+export const stream = oidc({
+  id: "stream",
+  label: "Stream",
+  issuer: "https://id.stream.example",
+  authorizationEndpoint: "https://id.stream.example/oauth2/authorize",
+  tokenEndpoint: "https://id.stream.example/oauth2/token",
+  jwksUri: "https://id.stream.example/oauth2/keys",
+  tokenAuth: "post",
+  authorizationParams: { claims: JSON.stringify({ id_token: { email: null, email_verified: null } }) },
+});
+```
+
+Each name is a letter followed by letters, digits, `_`, `.` or `-`, at most 64 characters, and each value is non-empty text of at most 2,048 characters with no control character. A parameter EVO_AUTH sets or rules on itself is refused, whatever its letter case, so an extra one can only add to the request: `response_type`, `client_id`, `redirect_uri`, `scope`, `state`, `code_challenge`, `code_challenge_method`, `nonce`, `prompt`, `max_age`, `hd` and `response_mode`. `request` and `request_uri` are refused too, because a request object's values would take the place of the state, the redirect and the PKCE challenge. `oauth2()` takes the same option with the same rule.
 
 The authorize request is the one `oauth2()` sends, plus a `nonce`: 32 random bytes EVO_AUTH makes for each sign-in and seals in the sign-in cookie beside the state. The token answer must carry an `id_token`, and EVO_AUTH checks it before it reads anything in it: the algorithm (`RS256` or `ES256` only), the signature against the service's JWKS (fetched at every sign-in, never kept), the issuer, the audience, the times and the nonce. [The security model](security-model.md#openid-connect-id_tokens) lists every check. Any failure ends the sign-in with `oauth_failed`, no session and nothing the token or the service said. When `userinfoEndpoint` is set, its `sub` must equal the id_token's. The email and its verified flag are read from the same answer: the user-info answer when it has an email, the id_token otherwise. As with `oauth2()`, the email is display data only and never finds or links a user.
 
@@ -99,7 +148,18 @@ When a user confirms who they are before a sensitive action, `oidc()` sends `pro
 
 ### What evo-auth check compares
 
-For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
+For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. With `tokenAuth: "post"` the list must be there and include `client_secret_post`. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
+
+### What a named provider can add
+
+A named provider made inside EVO_AUTH, such as `google()`, is `oidc()` with its service's settings written out, plus rules only such a provider can set. They are not options of `oidc()`, because each one either accepts something a plain `oidc()` refuses or runs code at sign-in, and each is written for one service's documented behaviour. Beside Google's (a second issuer form, its account chooser and its hosted-domain check), there are four:
+
+- **An issuer with the tenant put in.** The id_token's `iss` may also equal a template with one of the token's own claims put in, such as `https://login.microsoftonline.com/{tid}/v2.0` with the token's `tid`. The claim counts only when it is 1 to 128 letters, digits, `_` or `-`, so it cannot change the address around it. Every other id_token check is unchanged.
+- **A client secret made for each sign-in.** The secret sent to the token endpoint is computed when the code is exchanged, from the provider's credentials and the current time, such as a short-lived JWT signed with ES256. It is sent the way the provider's `tokenAuth` says and is never kept.
+- **An answer by form POST.** The authorize request asks for `response_mode=form_post`, and the service's page then sends the browser back with a POST to the callback instead of a GET. For such a provider only, EVO_AUTH answers `POST {basePath}/{id}/callback` with a 303 to the GET callback carrying the posted `code` and `state`, and the GET callback does everything it does for any other provider: it checks the state against the sign-in cookie, exchanges the code with the PKCE verifier and checks the id_token and its nonce. The POST reads no cookie and changes nothing stored, so a POST another site makes leads only to that GET, which is refused unless the state is the one sealed in the browser's own sign-in cookie. It is the one POST that does not need an allowed `Origin`, because the service's page is on the service's origin. Every other provider's callback stays GET only.
+- **A name from the posted user field.** Some services send the user's name only once, in a `user` field beside the code. The POST callback seals that field, with the provider and the posted state, into a cookie of its own (`__Host-evo_formuser` with the default prefix) that lasts 60 seconds. The GET callback uses it only when its provider and state are those of the sign-in it completes, takes from it only a display name and only when the id_token gave none, and clears it whatever happens. The field is not signed, so nothing else is read from it.
+
+Your own provider object can do the second and the fourth in its own code. `exchangeCode` gets the current time as `nowSeconds`, and `fetchProfile`'s context carries the posted field as `postedUser`, but only a provider made inside EVO_AUTH with the form POST rule gets the POST callback that fills it.
 
 ## google()
 
@@ -239,9 +299,9 @@ A provider is a plain object with six members, and two optional ones, `endpoints
 
 `authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` and `google()` add `prompt=select_account` (which they also send on every sign-in unless `selectAccount` is `false`), `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
-`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
+`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials, nowSeconds }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair, and `nowSeconds` the current time in seconds, for a service whose client secret is made for each exchange. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
-`fetchProfile` receives those tokens and a context, `{ clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter }`: what an OpenID Connect provider needs to check the id_token. `nonce` is the one sealed at the start, `nowSeconds` the current time in seconds, and `reauthenticatedAfter` the time in seconds the confirmation before a sensitive action started, or `null` for a plain sign-in. A provider that is not OpenID Connect ignores the context. Return `{ ok: true, profile }` or the same failure. `profile` is:
+`fetchProfile` receives those tokens and a context, `{ clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter }`: what an OpenID Connect provider needs to check the id_token. `nonce` is the one sealed at the start, `nowSeconds` the current time in seconds, and `reauthenticatedAfter` the time in seconds the confirmation before a sensitive action started, or `null` for a plain sign-in. For a provider that answers by form POST, the context also holds `postedUser`, the text of the posted `user` field, when the POST belonged to this sign-in (see [What a named provider can add](#what-a-named-provider-can-add)). A provider that is not OpenID Connect ignores the context. Return `{ ok: true, profile }` or the same failure. `profile` is:
 
 | Field | Required | What it is |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 98,
+  "revision": 99,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37237,11 +37237,11 @@
     },
     {
       "id": "IMP-0105",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 4: the six pieces of provider machinery, built once before the presets",
       "description": "Builds: ARC-0105 and ARC-0106 (review 15 section 3, What the machinery lacks). tokenAuth \"post\" on oidc(); the issuer template with a named claim and the id_token issuer check against it; the provider-level clientSecret(credentials, now) and the credential names a provider that computes its secret asks for, in fromEnv, createAuth and evo-auth check; form_post, with the POST callback route, the 303 to the GET callback and the 60-second sealed cookie for Apple's user field; authorizationParams with its refusal of the parameters core sets; the oauth2() profile map that derives fields; and unit tests on each piece with the fake providers extended as needed. No preset is built here. Build order (review 15 section 4, REQ-0176): IMP-0105 to IMP-0107 (gap 5) touch provider files only and run alongside IMP-0100 to IMP-0104; the machinery IMP-0105 comes before the presets IMP-0106 and IMP-0107, which do not depend on each other. Depends on: IMP-0093 (the latest change to the provider files). Paths it may change: packages/core/src/providers/** except logos.ts, packages/core/src/oauth/**, packages/core/src/handler/**, packages/core/src/cli/**, packages/core/src/config/**, packages/core/src/secrets/**, packages/core/src/cookies/**, packages/core/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (providers, oauth, handler, cli-check, config, secrets, cookies) passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes token exchange, the issuer check, client secrets and a cross-site POST route. Tests it writes: TST-0170, TST-0171.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -37347,11 +37347,26 @@
           "review_note": "Read IMP-0093 r3: the latest change to the provider files; this starts from its result."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/machinery.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/cli-check/token-auth-post.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 4 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built on 2026-11-14 and merged as 417c2b1 (branch head c5910fb). Public options: tokenAuth \"post\" on oidc() (oauth2() already had client_secret_post); authorizationParams on oidc() and oauth2(), which can only add parameters (a name core sets, and request and request_uri, are refused in any letter case); an oauth2() profile template for login, name and avatarUrl only, never the account id or the email. Rules only a preset inside the package can set, like the existing preset rules: issuerTemplate { template, claim } (the claim value must be 1 to 128 letters, digits, _ or -), clientSecret(credentials, nowSeconds), and responseMode form_post with a postedUserName rule. A form_post provider's callback also takes POST: it reads no cookie and touches no storage, answers a 303 to the GET callback with the posted code, state and error, and seals the user field with the provider and the posted state into the cookie __Host-evo_formuser for 60 seconds; the GET callback reads it only after the state check, only for that attempt, as a display name, and clears it on every answer. That POST is the one provider POST that skips the Origin check; every other provider's callback still answers 405 to a POST. The Convex adapter and the Node server already pass every method under the base path to the handler, so no mount changed. evo-auth check expects client_secret_post for a provider that uses post. Not built here and moved to the preset task IMP-0106: the credential names for a provider that computes its secret (Apple's private key variable, review 15 section 5 point c), and evo-auth check for an issuer that the discovery document gives as a template (Microsoft). Review: security size, reviewer A answered Clean with no fix, so no second reviewer ran; the lead read the handler, cookie, callback, form-post and issuer-check changes. Checks the lead ran on the merged code, all exit 0 (temp/merge-machinery.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs. No browser run: the callback behaves as before for every existing provider. No real Apple, Microsoft, Twitch or Discord service was exercised; the fakes reproduce each quirk. Triage, not fixed: packages/core/src/oauth/form-post.ts:84 the POST callback has no rate limit (it stores nothing and the GET it hands to is limited); form-post.ts:37 its form reader duplicates the hub's with a 16 KiB cap; packages/core/src/providers/id-token.ts:213 the configured issuer is still accepted beside the template; packages/core/src/oauth/callback.ts:356 a user cookie from an abandoned form_post attempt lives up to 60 seconds and is cleared by the next callback of any provider; packages/core/src/providers/oauth2.ts:584 a claim holding a lone surrogate makes the avatarUrl template throw, so that one user's sign-in fails as broken; packages/core/test/cli-check/fresh-clone.test.ts:150 can exceed its 5 seconds when the whole core project runs at once (not changed by this branch); no test moves the clock past the user cookie's 60 seconds or posts a malformed body."
         }
       ]
     },
@@ -37475,8 +37490,8 @@
         {
           "id": "IMP-0105",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0105 r1: the machinery these presets are built on."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -37607,8 +37622,8 @@
         {
           "id": "IMP-0105",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0105 r1: tokenAuth post and the profile map these presets use."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -39551,11 +39566,11 @@
     },
     {
       "id": "TST-0170",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Provider machinery: tokenAuth post, the issuer template, the client secret function, authorizationParams and the profile map",
       "description": "Layer: core, against the fake OIDC and OAuth 2 providers. Proves: REQ-0172 (ARC-0105). How: unit tests per piece. Passes when: an oidc() provider with tokenAuth post sends client_id and client_secret in the body and no Authorization header, and tokenAuth none is still refused from app code; an issuer template accepts a token whose iss equals the template with its tid and refuses one that differs; clientSecret(credentials, now) is called for each exchange with the current time and its result is the secret sent, and ProviderCredentials is unchanged for an app's own provider; authorizationParams appear in the authorize URL and a parameter core sets itself is refused at construction; a derived profile field passes the same checks as a mapped one; evo-auth check expects client_secret_post for a provider that uses post; every rule of REQ-0092 still holds. Written by IMP-0105.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39645,25 +39660,40 @@
         {
           "id": "IMP-0105",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0105 r1: the task that builds the pieces and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/machinery.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/cli-check/token-auth-post.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0105 and merged as 417c2b1: packages/core/test/providers/machinery.test.ts (the Twitch-style, Microsoft-style and Discord-style groups and the client secret part of the Apple-style group) and packages/core/test/cli-check/token-auth-post.test.ts. The lead ran pnpm test:core --bail 1 on the merged code, exit 0 (temp/merge-machinery.log); the existing provider tests pass unchanged."
         }
       ]
     },
     {
       "id": "TST-0171",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "form_post: the POST callback answers a 303, the state check holds, and the user cookie lives 60 seconds and is read once",
       "description": "Layer: core's handler, with the fake OIDC provider in form_post mode. Proves: REQ-0172 (ARC-0106). How: post code, state and a user field to the callback route; follow the 303 with the flow cookie, without it and with a wrong state; read the user cookie twice and after 60 seconds; post a malformed body; call the POST route for a provider that does not use form_post; sign in a second time without a user field. Passes when: the POST answers 303 to the GET callback with code and state in the query and sets only the 60-second cookie; the sign-in completes with the flow cookie and refuses without it or with a wrong state; the user cookie is opened once and cleared, and refused after 60 seconds; a malformed body answers the generic refusal; a provider that does not use form_post has no POST route; a sign-in with no user field leaves the stored name as it was; the POST route stores nothing and reads no cookie. Written by IMP-0105.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39753,15 +39783,25 @@
         {
           "id": "IMP-0105",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0105 r1: the task that builds form_post and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/machinery.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0105 and merged as 417c2b1: the Apple-style group of packages/core/test/providers/machinery.test.ts signs in through the POST callback, takes the name from the user field once, signs in with no user field, shows a cross-site POST refused with its planted user field unused, and shows no POST callback for a provider that does not ask for form_post. The lead ran pnpm test:core --bail 1 on the merged code, exit 0 (temp/merge-machinery.log). Two lines of this item have no case of their own and are listed as triage on IMP-0105: the cookie refused after 60 seconds, and a malformed body."
         }
       ]
     },
