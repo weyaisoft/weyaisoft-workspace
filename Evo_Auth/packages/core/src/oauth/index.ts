@@ -5,3 +5,4 @@
 
 export { type OAuthRouteContext, start } from "./start.js";
 export { callback } from "./callback.js";
+export { formPostCallback } from "./form-post.js";

@@ -47,6 +47,7 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 | --- | --- |
 | `GET {basePath}/{provider}/start` | Starts the sign-in. Reads `redirect` and `intent`. |
 | `GET {basePath}/{provider}/callback` | The provider's callback. |
+| `POST {basePath}/{provider}/callback` | Only for a provider whose service answers by form POST (`response_mode=form_post`): sends the browser on to the GET callback with the code and state. See [Sign-in providers](providers.md#what-a-named-provider-can-add). |
 | `GET {basePath}/handshake` | Rotates the refresh token for a page request and redirects back once. Reads `redirect`. |
 | `POST {basePath}/token` | Gives the browser a fresh access token. |
 | `POST {basePath}/signout` | Signs out this session. |

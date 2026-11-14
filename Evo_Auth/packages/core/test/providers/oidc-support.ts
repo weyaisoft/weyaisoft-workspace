@@ -47,6 +47,11 @@ export interface OidcWorld {
   readonly cookieNames: { readonly oauth: string; readonly session: string; readonly refresh: string; readonly uat: string };
   /** Sends a GET through the handler with the jar's cookies, and applies the response's Set-Cookie lines. */
   send(url: string): Promise<Response>;
+  /**
+   * Sends a form POST through the handler as a page on `origin` would (review 15 section 3's form_post), with the jar's
+   * cookies, and applies the response's Set-Cookie lines.
+   */
+  post(url: string, form: URLSearchParams, origin: string): Promise<Response>;
   /** The attempt sealed in the jar's oauth cookie, opened with the deployment's key and the given state. */
   sealedAttempt(state: string): Promise<FlowAttempt | null>;
 }
@@ -113,6 +118,14 @@ export async function createOidcWorld(
       apply(jar, response);
       return response;
     },
+    async post(url, form, origin) {
+      const headers = new Headers({ "user-agent": "Test Browser/1.0", origin, "content-type": "application/x-www-form-urlencoded" });
+      if (jar.size > 0) headers.set("cookie", [...jar].map(([name, value]) => `${name}=${value}`).join("; "));
+      const request = new Request(url, { method: "POST", headers, body: form.toString() });
+      const response = await auth.handler(request, { storage, connectionAddress: { source: "connection", address: "127.0.0.1" } });
+      apply(jar, response);
+      return response;
+    },
     async sealedAttempt(state) {
       const opened = await openFlow({ key: flowKey, cookieName: cookieNames.oauth, nowMs: clockMs() }, jar.get(cookieNames.oauth), state);
       return opened.ok ? opened.attempt : null;
@@ -141,6 +154,16 @@ export async function roundTrip(world: OidcWorld, query = "", providerId = PROVI
   if (atFake.status !== 302 || back === null) throw new Error(`the fake's authorize step answered ${atFake.status}`);
   const callback = await world.send(back);
   return { authorizeUrl, sealed, callback, setCookie: callback.headers.getSetCookie() };
+}
+
+/** The form a fake service's form_post page holds: where it posts, and its hidden fields. */
+export function readFormPostPage(html: string): { readonly action: string; readonly fields: URLSearchParams } {
+  const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const action = /<form method="post" action="([^"]*)">/.exec(html)?.[1];
+  if (action === undefined) throw new Error("the page holds no form_post form");
+  const fields = new URLSearchParams();
+  for (const match of html.matchAll(/<input type="hidden" name="([^"]*)" value="([^"]*)">/g)) fields.append(match[1] as string, unescape(match[2] as string));
+  return { action: unescape(action), fields };
 }
 
 /** Whether a callback response is the one refusal: a 303 to the sign-in page with error=oauth_failed. */

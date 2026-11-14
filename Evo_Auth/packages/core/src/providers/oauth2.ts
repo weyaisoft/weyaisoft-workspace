@@ -8,6 +8,9 @@
 // request.ts (no redirect followed, one 10-second timeout, only a 200 JSON object used), and every failure is the one
 // oauth_failed, carrying nothing an endpoint said. It sends no reauthentication parameter, so a reverification through
 // it proves control of the provider session only. It logs nothing and keeps no state between calls.
+// Review 15 section 3 adds two options: authorizationParams, fixed extra authorize parameters that may not name one
+// core sets, and a profile template for login, name and avatarUrl that builds the field from several claims (an avatar
+// address from an id and a hash). The account id, the email and its verified flag stay single claims.
 
 import { basicAuthorization, optionChecks, readClaim } from "./options.js";
 import {
@@ -30,13 +33,26 @@ import type {
   ProviderTokens,
 } from "./types.js";
 
-/** Where each profile field is read from in the user-info answer: a claim path, identifiers joined by dots. */
+/**
+ * A profile field made from several claims (review 15 section 3): text in which each `{claim.path}` is replaced by
+ * that claim of the user-info answer, such as https://cdn.example/avatars/{id}/{avatar}.png. A claim counts when it is
+ * non-empty text or a safe integer; when any named claim is missing, the field is left out. In avatarUrl each value is
+ * percent-encoded, so it stays one piece of the address; in login and name it goes in as it is.
+ */
+export interface OAuth2ProfileTemplate {
+  readonly template: string;
+}
+
+/**
+ * Where each profile field is read from in the user-info answer: a claim path, identifiers joined by dots. login, name
+ * and avatarUrl may instead be a template that builds the field from several claims.
+ */
 export interface OAuth2ProfileMapping {
   /** Required. The claim must be text of 1 to 255 characters, used as it is, or a safe integer, written as decimal text. */
   readonly providerUserId: string;
-  readonly login?: string;
-  readonly name?: string;
-  readonly avatarUrl?: string;
+  readonly login?: string | OAuth2ProfileTemplate;
+  readonly name?: string | OAuth2ProfileTemplate;
+  readonly avatarUrl?: string | OAuth2ProfileTemplate;
   /** Display data only (REQ-0095): never used to find, link or deduplicate a user. */
   readonly email?: string;
   /**
@@ -61,9 +77,25 @@ export interface OAuth2Options {
   readonly scopes?: readonly string[];
   readonly tokenAuth?: OAuth2TokenAuth;
   readonly profile: OAuth2ProfileMapping;
+  /**
+   * Fixed extra parameters added to every authorize request. A name core sets itself (response_type, client_id,
+   * redirect_uri, scope, state, the PKCE pair, nonce, prompt, max_age, hd, response_mode), request or request_uri is
+   * refused. Values are non-empty text of at most 2,048 characters.
+   */
+  readonly authorizationParams?: Readonly<Record<string, string>>;
 }
 
-const OPTIONS = ["id", "label", "authorizationEndpoint", "tokenEndpoint", "userinfoEndpoint", "scopes", "tokenAuth", "profile"] as const;
+const OPTIONS = [
+  "id",
+  "label",
+  "authorizationEndpoint",
+  "tokenEndpoint",
+  "userinfoEndpoint",
+  "scopes",
+  "tokenAuth",
+  "profile",
+  "authorizationParams",
+] as const;
 const ENDPOINTS = ["authorizationEndpoint", "tokenEndpoint", "userinfoEndpoint"] as const;
 const PROFILE_FIELDS = ["providerUserId", "login", "name", "avatarUrl", "email", "emailVerified"] as const;
 const TEXT_FIELDS = ["login", "name", "avatarUrl", "email"] as const;
@@ -77,6 +109,62 @@ function providerUserIdOf(value: unknown): string | undefined {
   if (typeof value === "string") return value !== "" && value.length <= MAX_PROVIDER_USER_ID_LENGTH ? value : undefined;
   if (typeof value === "number" && Number.isSafeInteger(value)) return String(value);
   return undefined;
+}
+
+/** The fields a template may build: display data only, never the account id, the email or its verified flag. */
+const TEMPLATE_FIELDS: readonly string[] = ["login", "name", "avatarUrl"];
+/** The longest template, in characters. */
+const MAX_TEMPLATE_LENGTH = 512;
+
+/** A template split into its literal text and the claim paths between braces, in order. */
+type TemplatePart = { readonly text: string } | { readonly path: readonly string[] };
+
+/** Splits and checks a template: at least one {claim.path}, no other brace, no control character. */
+function parseTemplate(option: string, value: unknown): readonly TemplatePart[] {
+  const record = checks.readPlain(option, value, ["template"]);
+  const template = record["template"];
+  const rule = `must be text of at most ${MAX_TEMPLATE_LENGTH} characters holding at least one {claim.path}, with no other brace and no control character`;
+  const hasControl = (text: string): boolean => [...text].some((char) => char <= "\u001f" || char === "\u007f");
+  if (typeof template !== "string" || template.length > MAX_TEMPLATE_LENGTH || hasControl(template)) throw checks.fault(`${option}.template`, rule);
+  const parts: TemplatePart[] = [];
+  let rest = template;
+  while (rest !== "") {
+    const open = rest.indexOf("{");
+    const close = rest.indexOf("}");
+    if (open < 0) {
+      if (close >= 0) throw checks.fault(`${option}.template`, rule);
+      parts.push(Object.freeze({ text: rest }));
+      break;
+    }
+    if (close < open || rest.slice(0, open).includes("}")) throw checks.fault(`${option}.template`, rule);
+    if (open > 0) parts.push(Object.freeze({ text: rest.slice(0, open) }));
+    parts.push(Object.freeze({ path: checks.claimPath(`${option}.template`, rest.slice(open + 1, close)) }));
+    rest = rest.slice(close + 1);
+  }
+  if (!parts.some((part) => "path" in part)) throw checks.fault(`${option}.template`, rule);
+  return Object.freeze(parts);
+}
+
+/** A claim's value as a template puts it in: non-empty text, or a safe integer as decimal text; else undefined. */
+function templateValue(value: unknown): string | undefined {
+  if (typeof value === "string") return value !== "" ? value : undefined;
+  if (typeof value === "number" && Number.isSafeInteger(value)) return String(value);
+  return undefined;
+}
+
+/** The template filled from the answer, each value percent-encoded when `encode`; undefined when a claim is missing. */
+function fillTemplate(parts: readonly TemplatePart[], body: Readonly<Record<string, unknown>>, encode: boolean): string | undefined {
+  let out = "";
+  for (const part of parts) {
+    if ("text" in part) {
+      out += part.text;
+      continue;
+    }
+    const value = templateValue(readClaim(body, part.path));
+    if (value === undefined) return undefined;
+    out += encode ? encodeURIComponent(value) : value;
+  }
+  return out;
 }
 
 /** Builds a provider from configuration. Throws a TypeError naming the first bad option, never its value. */
@@ -95,11 +183,17 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
   const mapping = checks.readPlain("profile", given["profile"], PROFILE_FIELDS);
   if (mapping["providerUserId"] === undefined) throw checks.fault("profile.providerUserId", "is required");
   const paths: Partial<Record<(typeof PROFILE_FIELDS)[number], readonly string[]>> = {};
+  const templates: Partial<Record<(typeof PROFILE_FIELDS)[number], readonly TemplatePart[]>> = {};
   for (const field of PROFILE_FIELDS) {
-    if (mapping[field] === undefined) continue;
-    paths[field] =
-      field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, mapping[field]) : checks.claimPath(`profile.${field}`, mapping[field]);
+    const entry = mapping[field];
+    if (entry === undefined) continue;
+    if (typeof entry === "object" && entry !== null && TEMPLATE_FIELDS.includes(field)) {
+      templates[field] = parseTemplate(`profile.${field}`, entry);
+      continue;
+    }
+    paths[field] = field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, entry) : checks.claimPath(`profile.${field}`, entry);
   }
+  const extraParams = checks.authorizationParams(given["authorizationParams"]);
   const userIdPath = paths.providerUserId as readonly string[];
   const scope = scopes.join(" ");
   const basic = tokenAuth === "client_secret_basic";
@@ -114,6 +208,8 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
     url.searchParams.set("state", requireText("authorizationUrl: state", args["state"]));
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
+    // Fixed extras, none of them a parameter set here: authorizationParams refuses those names.
+    for (const [name, value] of extraParams) url.searchParams.set(name, value);
     // Plain OAuth 2 has no standard way to ask the user to sign in again, so nothing is sent (ARC-0040).
     readReauthenticate(args["reauthenticate"]);
     return url.href;
@@ -162,7 +258,13 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
     };
     for (const field of TEXT_FIELDS) {
       const path = paths[field];
-      const text = path === undefined ? undefined : optionalText(readClaim(body, path));
+      const template = templates[field];
+      const text =
+        template !== undefined
+          ? optionalText(fillTemplate(template, body, field === "avatarUrl"))
+          : path === undefined
+            ? undefined
+            : optionalText(readClaim(body, path));
       if (text !== undefined) profile[field] = text;
     }
     // Only the boolean true counts: the text "true", 1 and anything else are false (ARC-0044).
