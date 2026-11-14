@@ -166,6 +166,8 @@ async function fakeApp() {
   const root = await mkdtemp(join(directory, 'failure-')), app = join(root, 'app')
   await mkdir(app)
   await cp(join(appSource, 'screen-check.mjs'), join(app, 'screen-check.mjs'))
+  // Issue 660: the CLI takes its temp folder from temp-runs.mjs, so it is part of the CLI's source.
+  await cp(join(appSource, 'temp-runs.mjs'), join(app, 'temp-runs.mjs'))
   await cp(join(appSource, 'demo-image.json'), join(app, 'demo-image.json'))
   const catalogue = join(root, 'capsuleer-schemas', 'catalogue')
   await mkdir(catalogue, { recursive: true })

@@ -59,5 +59,10 @@ cd app; npm test
 
 An app test run keeps its temporary files in a `capsuleer-test-run-<pid>-*` folder of its own under the system temp
 folder (`app/test-temp-run.mjs`). A test file takes its folders with `tempFolder()` from `app/test-temp.mjs`, which
-removes them when the file ends; anything still there when the run ends fails the run. The next run clears the folder
-of a run that died.
+removes them when the file ends; anything still there when the run ends fails the run. The screen check and the
+screenshot tool do the same with `capsuleer-screen-check-run-<pid>-*` and `capsuleer-screenshot-run-<pid>-*`
+(`app/temp-runs.mjs`), also when stopped with Ctrl+C. A run killed outright leaves its folder, and the next start of
+any of the three removes it.
+
+To prove something on screen, take screenshots with `app/shots.mjs` (see [Screenshots](app/README.md#screenshots)),
+not a script of your own: it builds and serves the app, or uses a running CAS, and cleans up after itself.
