@@ -268,3 +268,8 @@ Confidence: 85%.
 - b. Confirmed. SQLite goes to schema version 4 with `emailChallenges` and to 5 with `passwords`, which depends on gap 2 merging before gap 1. Confidence: 85%.
 - c. Confirmed, with two notes. The HKDF label follows the style of the labels already in core. For Apple, the team id and key id are not secret, so they are `apple()` options; the credentials reader returns the client id and the private key under Apple's variable names. Confidence: 85%.
 - d. Corrected. A password reset or change ends the user's other sessions with a new revoke reason, `credential_changed`, not `credential_removed`, which would mislead whoever reads the admin events after a reset. Confidence: 75%.
+
+**Two gaps found while the email screens were drawn (asked later on 2026-11-14).**
+
+- **A new code voids the earlier ones.** A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it, whichever browser asked: otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic "expired or used" answer as any other dead one. Someone could ask for codes for another person's address and void theirs; the limit of 5 an hour per recipient caps that. Confidence: 85%.
+- **`expiresAt` is optional on the message.** It is absent only on `existing_account_notice`, which carries no code and no link, and present on the other five types. A made-up value on a message with nothing to expire would mislead a template that shows it. Confidence: 90%.
