@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 99,
+  "revision": 100,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -36887,8 +36887,8 @@
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: the SignIn email field, code step and link landing."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0158",
@@ -38377,8 +38377,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: SignIn's email field, code step and link landing."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0102",
@@ -38491,8 +38491,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: the screens a person uses."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0102",
@@ -38605,8 +38605,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0163 r1: the screens this compares with the mockup."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0158",
