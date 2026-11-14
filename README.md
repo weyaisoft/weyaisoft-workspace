@@ -1,6 +1,8 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
 # EVO_AUTH
 
+On GitHub this project is the `Evo_Auth/` folder of the private monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace); this folder keeps its own layout. Push, pull requests, merges and pulls go through `scripts/workspace_sync.py` (see the workspace-sync skill).
+
 EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with GitHub, keeps them signed in with three first-party cookies, and issues short-lived signed tokens that your backend (Convex is the supported one) accepts as proof of who the user is. It is three packages: `@evo-auth/core` (no runtime dependency, plus the `evo-auth` command), `@evo-auth/convex` (a Convex component and server API) and `@evo-auth/react` (provider, hooks and components). It is MIT licensed, and nothing is published to npm.
 
 ## Quick start

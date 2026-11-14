@@ -1,4 +1,14 @@
 {
   "schema_version": 1,
-  "pitfalls": []
+  "pitfalls": [
+    {
+      "date": "2026-11-14",
+      "text": "scripts/release.mjs refuses its tag-and-upload step when no git remote exists, and scripts/workspace_sync.py adds the remote origin. With origin present, only the --go-ahead flag stops it, and it would push a bare v<version> tag to the shared monorepo weyaisoft/weyaisoft-workspace, where other projects' tags live.",
+      "fix": "Change scripts/release.mjs before any release (for example, tag under an Evo_Auth-specific name, or publish by another route). Never run its tag-and-upload step as it stands.",
+      "files": [
+        "scripts/release.mjs",
+        "scripts/workspace_sync.py"
+      ]
+    }
+  ]
 }
