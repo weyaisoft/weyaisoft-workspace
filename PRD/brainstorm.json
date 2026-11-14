@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 2,
+  "revision": 3,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -72,6 +72,317 @@
           "checked": "2026-11-14"
         }
       ]
+    },
+    {
+      "id": "BRN-0004",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Everything Synapse_Overlay does",
+      "description": "Synapse_HUD covers everything Synapse_Overlay does (in the owner's words: everything it does), rebuilt from the ground up to be completely schema and data driven.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0003",
+        "BRN-0004"
+      ],
+      "links": [
+        {
+          "id": "BRN-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay's capabilities are listed in the reference finding."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Scope stated by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0005",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "If it can change, it lives in schema, not code",
+      "description": "Synapse_HUD is completely schema and data driven from the ground up. If something can change, it does not belong in code; it belongs in schema or data. Code supplies a fixed set of named capabilities (talking to Windows, adb, iCUE, Kokoro, T3 and so on) that the data refers to by name.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005"
+      ],
+      "links": [
+        {
+          "id": "BRN-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Applies the general schema-driven rule to this product in full."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026; the code and capability split was read back and agreed the same day."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0006",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "One structurally identical schema per kind",
+      "description": "Every dock has a structurally identical schema. Every icon or button has a structurally identical schema. Every right-click menu, for every dock and icon or button, is structurally identical. Every permission or behaviour is structurally identical.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uniform shapes are what make the data, not the code, carry the product."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0007",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Everything is a cascading, recursive tree of nodes",
+      "description": "Everything is a node in one cascading, recursive, modular tree: each node has a clear ID, a parent ID, a kind and a short descriptive description. Records are stored flat with parent IDs and the tree is built from them. Settings set high in the tree (theme, size, show and hide behaviour, permissions) flow down, and any node can override them for itself and below. A new dock is a copy of the empty dock; adding buttons is trivial; moving a button with its entire functionality is changing its parent dock ID.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The tree is built from the uniform kinds."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026 and read back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0008",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Moving a node keeps its own settings and is never a loop",
+      "description": "Moving a node is changing its parent ID. It keeps everything set on itself (its action, icon, menu, permissions, any override) and inherits everything else from its new parent. Example: the T3 program button moved to the control dock works exactly the same and follows the control dock's show and hide behaviour. A move that would put a node inside itself or one of its own descendants is refused with a plain error.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008"
+      ],
+      "links": [
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Defines what a parent ID change does."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Both rules approved by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0009",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Permissions cascade and can only be tightened below",
+      "description": "Permissions cascade down the tree like other settings. A child may tighten a permission it inherits but never loosen it, so moving a node can never give it more power than its new parent allows.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009"
+      ],
+      "links": [
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Permissions are cascading settings on the tree."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Approved by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0010",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Adding to anything is a new kind",
+      "description": "Adding to anything is a new kind wherever possible. Kinds are data: each kind is a schema record saying its fields, which kinds it may sit under and hold, and which code capabilities it may use. New features are a new kind plus nodes of that kind; new code only where a kind needs a capability that does not exist yet.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0010"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Kinds are the uniform schemas, held as data."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0011",
+      "revision": 1,
+      "kind": "decision",
+      "title": "A complete, self-describing framework for agents",
+      "description": "Synapse_HUD is a complete framework for agents, made as trivial for them to use as possible. Every element describes where it is, what it contains, what it can do, and what it can input and output. Agents ask through tools answered from the schemas and data, and the answer is for the asking agent: what it can do, what needs the owner's Approve, what it cannot do. A matrix of every element's inputs, outputs and usable tools is generated from the data, never written by hand. A small set of generic tools (describe, find, act, create, move, delete) covers every element, but tools are not capped: new functionality may add a new type of tool, and tools are themselves described in data. Any agent in any repo with permission can use it, from T3 Code, herdr, Claude Code or Codex.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "BRN-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Tools and elements are kinds in the data."
+        },
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "What an agent may do comes from the cascaded permissions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026; generated matrix, per-caller answers and uncapped generic tools agreed the same day."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0012",
+      "revision": 1,
+      "kind": "decision",
+      "title": "UTCP with an MCP bridge",
+      "description": "Agents reach Synapse_HUD over UTCP: the HUD publishes a UTCP manual, generated from the tool kinds in the data, and agents that speak MCP use it through a UTCP-to-MCP bridge (@utcp/mcp-bridge, the pattern Synapse_Overlay, Training_Assistant and input-cloner already use on this PC). Not a native MCP server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The protocol the agent framework's tools are published over."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "the owner's choice, 14 November 2026, pushing back on MCP only."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0013",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Providers cover only what differs per agent host",
+      "description": "One UTCP manual serves every agent on every host. A provider covers only what differs per host: getting the owner's answer back to the agent (T3: t3 thread send; herdr: herdr agent prompt), identifying the agent (its thread or pane, and repo) and reading its status. Adding a host is adding a provider record, plus adapter code only where the host needs it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013"
+      ],
+      "links": [
+        {
+          "id": "BRN-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Providers sit beside the one UTCP manual."
+        },
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Hosts named in the agent framework."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026; t3 thread send and herdr agent prompt checked on this PC."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
