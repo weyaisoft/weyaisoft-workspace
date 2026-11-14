@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 85,
+  "revision": 86,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30816,11 +30816,11 @@
     },
     {
       "id": "IMP-0092",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 14 step 12: organisations in React and on the admin page, and the three-browser cases",
       "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30959,7 +30959,28 @@
           "review_note": "Read IMP-0090 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/components/organizations/organizationProfile.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/public-config/index.ts",
+          "check": "pnpm test:core test/public-config test/config",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/organizations.spec.ts",
+          "check": "pnpm exec playwright test organizations.spec.ts organizations-refusals.spec.ts in three engines, in a VM (temp/vm-run-orgs-master/run.log)",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-convex/convex/settings.ts",
+          "check": "the example's pnpm typecheck and pnpm test",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -30968,6 +30989,10 @@
         {
           "revision": 2,
           "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented, built in two parts. The React part (branch head f18afdd, merged as ca0d869 on 2026-11-14; normal review: reviewer A fixed one bug, the switcher's Manage dialog staying marked open after the person left or deleted the active organisation, so it opened by itself for the next organisation switched to, with a regression test; reviewer B reviewed that fix commit and answered Clean): publicConfig gains organizations { enabled, roles: [{ key, label }] } with no permission lists, the provider reads the token's o claim and holds setActiveOrganization (POST /organizations/active inside the refresh lock, the answered token adopted and broadcast to the other tabs), useOrganization and useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile (Members, Invitations and Settings tabs showing only what the person's permissions allow, delete through the confirm-identity path), AcceptInvitation and Protect, the admin's Organisations section, an organisation's page and a user's memberships block, and docs/organizations.md. The example and browser part (branch head b71b4d2, merged as c37f1e4 on 2026-11-14; normal review: reviewer A fixed nothing): organisations on in examples/tanstack-convex with the switcher in the header, the pages /organization, /accept-invitation (the config's invitationUrl) and /settings, whose content sits behind Protect for org:profile:manage and whose two Convex functions call requireMembership with that permission before touching data; onInvitationCreated as an internal action that records only who invited; tests/acceptance/app/organizations.spec.ts and organizations-refusals.spec.ts; the export check's two organisation patterns and the exceptions only they needed deleted (review 14 section 7 ruling 4); the guide's walk-through. At the second merge the lead changed two things: the example's page-heading rule no longer restyles a heading inside a package component (the invitation card's title was oversized and wrapped), and the guide's step 7 says the removal shows after a refresh. On the merged results, by the lead: after the first merge pnpm test:react, 38 files and 1694 tests passed, pnpm test:core test/public-config test/config, 10 files and 440 passed, and the export, docs and snippets checks and both examples' typechecks each exit 0; after the second merge the Convex example's unit tests, 14 files and 105 passed, both examples' typechecks exit 0, the export, docs and snippets checks each passed, and pnpm lint printed one warning, in packages/react/test/admin/reverify.test.tsx. The browser spec files were run in a VM on the Ubuntu server by a test delegate on master c37f1e4 (temp/vm-run-orgs-master/run.log, read by the lead): the two files in Chromium, Firefox and WebKit, 10 passed in 3.8 minutes, the run's own teardown reported 6 processes started and 6 gone, and the VM was removed. Neither the whole browser suite nor the full suite was run (DEC-0011). The lead looked at the React screens' screenshots (headless, 1440 by 900, light and dark) and at the example's pages from the VM, the invitation page again after the heading change. Where the built work differs from the mockups: the admin list has no search and no Created by, there is no No admin badge and no private metadata, and the admin's memberships block shows a slug where the mockup has a join date, because the routes do not send those. Choices recorded: AcceptInvitation keeps the link's token in the tab's sessionStorage (one key, with an expiry) while a signed-out visitor signs in, removed from the address at once and from storage when the invitation is accepted, found not to work, or replaced by another link; the example's settings page is proven on the server against the real Convex backend in the browser cases and by a source scan in the example's unit tests, not by a Convex test harness in the example; src/routeTree.gen.ts was written by hand in the generator's format. Outside the task's listed paths: packages/core/src/public-config/index.ts and its test (the new field), packages/core/src/config/definition.ts (the roles setting's text says labels are public), docs/reference (generated) and the README's guide row. Names let through the export check on @evo-auth/react's main entry by the exact list: useOrganization, useOrganizationList, UseOrganizationResult, UseOrganizationListResult, AcceptInvitation, CreateOrganization, OrganizationProfile, OrganizationSwitcher, AcceptInvitationProps, CreatedOrganizationSummary, CreateOrganizationProps, OrganizationProfileProps, OrganizationSwitcherProps, Protect and ProtectProps. Triage, logged and not fixed: (1) provider/manager.ts:350, /organizations/active answering 401 session_ended or invalid_refresh shows that the switch failed and the tab stays signed in until its next refresh fails; (2) organizations/settings.tsx:46, after renaming the active organisation the switcher shows the old name until the page reloads; (3) organizations/organizationProfile.tsx:62, on a page of its own with no organizationId, leaving or deleting the active organisation shows the no-active-organisation state instead of the You left screen; (4) organizations/members.tsx:58, changing your own role reloads the profile's permissions while the app's own useOrganization and Protect keep the old ones until they reload; (5) organizations/organizationProfile.tsx:144, a members list that fails to load says Loading with no retry. Not checked: real GitHub sign-in with two accounts and the walk-through by hand, which is the owner's check TST-0137; leaving, revoking an invitation, and editing or deleting an organisation in a browser, covered only by the React unit tests; whether a removal or role change shows without a refresh (the browser case reloads first); the server example has no organisation pages."
         }
       ]
     },
@@ -32487,11 +32512,11 @@
     },
     {
       "id": "TST-0133",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations in React and on the admin page",
       "description": "Layer: React. Proves: REQ-0148, REQ-0152, REQ-0153, REQ-0154 and REQ-0155 (ARC-0090). How: render each component and the admin tab, page and block against fake endpoints, as an admin and as a member, signed in and out. Passes when: each shows what its requirement says and only the actions the permissions allow, Protect hides its children, and setActive replaces the held token. Written by IMP-0092.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32602,25 +32627,35 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0092 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/organizations/components.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0092 under packages/react/test/ (the hooks, each component and the admin's section, page and block against fake endpoints, as an admin and as a member, signed in and out; setActive replacing the held token; Protect hiding its children; reviewer A's regression test for the switcher's dialog); ran on the merged result by the lead, pnpm test:react, 38 files and 1694 tests passed."
         }
       ]
     },
     {
       "id": "TST-0134",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations in three browsers",
       "description": "Layer: the three-browser suite in Chromium, Firefox and WebKit. Proves: REQ-0141, REQ-0142, REQ-0143, REQ-0148 and REQ-0152 (ARC-0083, ARC-0090). How: create an organisation, invite a second browser's user by link, see them join as a member without settings, make them admin and see settings appear after a refresh, switch between personal and the organisation, remove them and see access go, and see each step on the admin page. Passes when: each step behaves as stated in all three engines. Written by IMP-0092.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32731,15 +32766,30 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0092 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/organizations.spec.ts",
+          "check": "three engines in a VM (temp/vm-run-orgs-master/run.log)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/organizations-refusals.spec.ts",
+          "check": "three engines in a VM (temp/vm-run-orgs-master/run.log)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0092 as tests/acceptance/app/organizations.spec.ts (two people in separate browser contexts: create an organisation, invite by link, accept as a member who does not see the settings, be made admin and see them after a refresh, switch between personal and the organisation, be removed and lose access, each step on the admin page and against the backend) and organizations-refusals.spec.ts (a slug already taken; an invitation link used twice). Run in a VM on the Ubuntu server by a test delegate in Chromium, Firefox and WebKit on master c37f1e4: 10 passed (temp/vm-run-orgs-master/run.log, read by the lead)."
         }
       ]
     },
@@ -33099,8 +33149,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0092 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
