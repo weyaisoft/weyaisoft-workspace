@@ -222,7 +222,11 @@ pub(super) fn sends(w: &World, id: &str, event: &str) -> bool {
     let Some(c) = w.get("capsule", id) else { return false };
     let Some(t) = w.get("type", s(&c["type"]["id"])) else { return false };
     let renderer = s(&t["renderer"]);
-    let switched = |setting: &str| c["values"][setting] == true;
+    // The setting as declared: the capsule's own value, else its type's default, else the catalogue's.
+    let switched = |setting: &str| {
+        c["values"].get(setting).or_else(|| t["defaults"].get(setting))
+            .or_else(|| w.get("setting", setting).and_then(|d| d.get("default"))) == Some(&Value::Bool(true))
+    };
     if event == "table.row_selected" {
         renderer == "table"
     } else if let Some(kind) = event.strip_prefix("input.") {
@@ -2121,6 +2125,21 @@ mod tests {
         }
         assert!(errors.is_empty(), "{errors:?}");
         (w, schemas)
+    }
+    /// Issue 584: a layout.box trigger may name a capsule whose type switches behaviour.spatial on by default, as the
+    /// app draws it spatial; with the setting off at every layer, the same trigger is refused.
+    #[test]
+    fn a_type_default_switches_on_the_event_a_trigger_names_its_capsule_for() {
+        let (mut w, schemas) = world();
+        let capsule = &mut w.tables.get_mut("capsule").unwrap().get_mut("spatialbox.s").unwrap().value;
+        capsule["values"].as_object_mut().unwrap().remove("behaviour.spatial");
+        let mut errors = vec![];
+        check(&w, &schemas, &mut errors);
+        assert!(errors.iter().any(|e| e.code == "L_TRIGGER_SOURCE" && e.capsule == "spatialbox.s.start"), "{errors:?}");
+        w.tables.get_mut("type").unwrap().get_mut("script").unwrap().value["defaults"]["behaviour.spatial"] = json!(true);
+        errors.clear();
+        check(&w, &schemas, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
     }
     #[test]
     fn a_loop_back_is_the_shortest_way_round_through_another_node() {
