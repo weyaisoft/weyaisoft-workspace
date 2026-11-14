@@ -213,7 +213,7 @@ def catalogue_source(name):
     return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
                 or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
 
-def refresh_cas(server, key, package=FRAME):
+def refresh_cas(server, key, package=FRAME, seed=None):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
     holds older or with other content, then diff actual owner tables against the world's package; apply_change_set decides each
     set atomically. The deploy before it gave the store this checkout's functions and module.
@@ -221,7 +221,7 @@ def refresh_cas(server, key, package=FRAME):
     rows = owner_tables(server, key)
     # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
     core = core_step(rows)
-    revision, change, summary, notes = package_change(rows, package)
+    revision, change, summary, notes = package_change(rows, package, seed)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
     taken, replaced, restored = theme_repair(rows)
@@ -243,7 +243,7 @@ def refresh_cas(server, key, package=FRAME):
         else:
             print(f"CAS refresh brought back the shipped themes; {restored}.")
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows, package)
+        revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         stepped = revision
@@ -270,7 +270,7 @@ def refresh_cas(server, key, package=FRAME):
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows, package)
+        revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         if reached and not step and reached - first > 1:
@@ -308,11 +308,18 @@ def owner_tables(server, key):
     return rows
 
 
-def package_change(rows, package=FRAME):
+def package_change(rows, package=FRAME, seed=None):
     """A world's package against the owner tables: (world revision, the change set or None, its summary, lines to print).
-    A world with no package (a seed world, WORLDS) is never changed here."""
+    A world with no package (a seed world, WORLDS) is never changed here; one whose seed came in with the bulk load,
+    before seeds were logged, gets a note saying how to load it again (issue 687)."""
     notes = []
     if package is None:
+        if seed and any(re.fullmatch(re.escape(seed) + r"[^/]+\.json", row["name"]) for row in rows["document"]):
+            notes.append(f"CAS refresh: this store took {seed} in before seeds were logged, so an undo of a change to "
+                         "what the seed put in is refused (issue 687). To load it again from the seed, which clears "
+                         "everything built in it: scripts/cas.py --blank --stop, then scripts/dev_store.py --blank --reset "
+                         "--data-dir temp/cas-blank (the same --data-dir and --db it was started with), then "
+                         "scripts/cas.py --blank.")
         return rows["world"][0]["revision"], None, "the world's first contents were a seed, kept as built since", notes
     try:
         revision = rows["world"][0]["revision"]
@@ -615,7 +622,7 @@ def world_documents(root=ROOT, world="cas"):
 
 
 def seed_change(folder, root=ROOT):
-    """The change set that puts a world's seed folder (WORLDS) into the world just loaded, at revision 0: each capsule
+    """The change set that puts a world's seed folder (WORLDS) into the world just loaded, on revision 0: each capsule
     put new and each text entry added, made by dev-store like a refresh. The store logs it like any change set, so an
     undo of a later change to a seed capsule or its text finds the value before it (issue 687)."""
     put, text = [], {}
@@ -1106,7 +1113,8 @@ def run(args):
     else:
         try:
             deploy(data, server, key)
-            image_revision = refresh_cas(server, key, WORLDS[args.world][1]) or 0
+            _, package, seed = WORLDS[args.world]
+            image_revision = refresh_cas(server, key, package, seed) or 0
         except (Refused, StoreError, URLError, OSError) as error:
             print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
     # A job whose run failed leaves the queue stopped; this runs it again (store.ts kick_jobs).

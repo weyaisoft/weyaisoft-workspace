@@ -1419,8 +1419,21 @@ class SeedWorldTests(unittest.TestCase):
                 "template": "null"}], "capsule": [{"id": "blank.first", "document": 1, "body": json.dumps(built)}],
                 "text_entry": [{"locale": "en-GB", "key": "blank.first.title", "document": 1, "value": "Viewport"}],
                 "setting_value": []}
-        revision, change, _, notes = dev_store.package_change(rows, package)
+        revision, change, _, notes = dev_store.package_change(rows, package, seed)
         self.assertEqual((revision, change, notes), (5, None, []))
+
+    def test_a_blank_store_loaded_before_seeds_were_logged_says_how_to_load_it_again(self):
+        """Issue 687: a store whose seed came in with the bulk load can't undo a change to it; its restart says so, in a
+        line cas.py shows (it shows only lines starting CAS refresh), and still changes nothing."""
+        _, package, seed = dev_store.WORLDS["blank"]
+        first = json.loads((support.ROOT / "packages/blank/first.json").read_text(encoding="utf-8"))
+        rows = {"world": [{"revision": 2}], "document": [{"ordinal": 1, "name": "packages/blank/first.json", "active": True,
+                "template": "null"}], "capsule": [{"id": "blank.first", "document": 1, "body": json.dumps(first)}],
+                "text_entry": [], "setting_value": []}
+        revision, change, _, notes = dev_store.package_change(rows, package, seed)
+        self.assertEqual((revision, change, len(notes)), (2, None, 1))
+        self.assertTrue(notes[0].startswith("CAS refresh: "), notes[0])
+        self.assertIn("scripts/dev_store.py --blank --reset --data-dir temp/cas-blank", notes[0])
 
 
 if __name__ == "__main__":
