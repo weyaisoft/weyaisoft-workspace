@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 46,
+  "revision": 47,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -11893,10 +11893,10 @@
     },
     {
       "id": "ARC-0092",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Provider icons: the icon member, its rule and where it is read",
-      "description": "Review 14 section 15.1. packages/core/src/providers/types.ts gives the public Provider type the optional member icon: { readonly light: string; readonly dark?: string }. validateConfig (ARC-0004, ARC-0040) checks the icon of every provider in config.providers, whichever way the provider was made, because an app's own object never passes through a factory: each of light and dark that is present must be text that starts with data:image/svg+xml or data:image/png and is at most 8 KB, anything else, an https: URL included, is refused naming the provider and icon and never the value, and a provider with no icon is the letter tile. oauth2() and oidc() take icon as an option and pass it to the frozen provider object; github() and google() set it from the official marks, committed as constants in packages/core/src/providers/ from files fetched from GitHub's brand toolkit and Google's sign-in assets, unmodified (GitHub's black on light and white on dark; Google's full-colour G in both); evoHub() sets none. publicConfig(config) (ARC-0004) copies icon into each provider entry when present, so the browser receives it as data, and React's structural PublicConfig type and its check accept it as an optional member of a provider entry, while an older reader ignores it (ARC-0070). The hub chooser (ARC-0055) renders a provider's icon as <img src> from the data URI, with light and dark switched by prefers-color-scheme, inside the policy it already sends (img-src data:), and the letter tile otherwise. @evo-auth/react's ProviderTile renders <img src={icon}> when the provider has an icon, with dark chosen by the colour scheme and falling back to light, and the letter tile otherwise, in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips; it never writes the SVG into the page as markup, because an <img> cannot run script from an SVG an app supplies. A trademark notice beside the licence names the marks as their owners' (REQ-0062).",
+      "description": "Review 14 section 15.1. packages/core/src/providers/types.ts gives the public Provider type the optional member icon: { readonly light: string; readonly dark?: string }. validateConfig (ARC-0004, ARC-0040) checks the icon of every provider in config.providers, whichever way the provider was made, because an app's own object never passes through a factory: each of light and dark that is present must be text that starts with data:image/svg+xml or data:image/png and is at most 8 KB, anything else, an https: URL included, is refused naming the provider and icon and never the value, and a provider with no icon is the letter tile. The rule lives in packages/core/src/providers/icon.ts, which React's config reader repeats, and a stored icon is a frozen copy. github() and google() set it from packages/core/src/providers/logos.ts, which holds the unchanged bytes of the official files as base64 data URIs: GitHub's Invertocat mark as SVG, black on light and white on dark, and Google's own icon-only sign-in button as PNG, its Light file on light and its Dark file on dark, because Google's download holds no G on its own and its SVG buttons are over the limit and not plain drawing markup (section 15.5). oauth2(), oidc() and evoHub() set none; an app adds one by setting the member on the provider object. publicConfig(config) (ARC-0004) copies icon into each provider entry when present, so the browser receives it as data, and React's structural PublicConfig type and its check accept it as an optional member of a provider entry, while an older reader ignores it (ARC-0070). The hub chooser (ARC-0055) renders a provider's icon as <img src> from the data URI, with light and dark switched by prefers-color-scheme, inside the policy it already sends (img-src data:), and the letter tile otherwise. @evo-auth/react's ProviderTile renders <img src={icon}> when the provider has an icon, with dark chosen by the colour scheme and falling back to light, and the letter tile otherwise, in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips; it never writes the SVG into the page as markup, because an <img> cannot run script from an SVG an app supplies. The image's type decides how a tile draws it, so the public member stays { light, dark? } (section 15.5): a PNG fills the tile, and an SVG is drawn at the size of a letter tile's letter, centred on a plain outlined tile; when light and dark differ in type the light one decides. The type only picks one of two fixed layouts; the value itself reaches a page only as an escaped <img> source. TRADEMARKS.md beside the licence names the marks as their owners', and scripts/copy-assets.mjs copies it into packages/core/dist so it ships with @evo-auth/core (REQ-0062). Both examples' content policy sends img-src 'self' https: data:, and the docs' recipe says data: is needed only when a provider has an icon.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -11970,8 +11970,8 @@
         {
           "id": "REQ-0156",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0156 r1: REQ-0156 is the behaviour this interface carries."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0156 r2: brought in line with review 14 section 15.5 (Google's PNG button, equal weight, TRADEMARKS.md, the image policy). This item already agrees; no change needed here."
         },
         {
           "id": "ARC-0040",
@@ -12009,6 +12009,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Brought in line with review 14 section 15.5 (the author's addendum to 15.1) and with the build merged as 14dbdb4: where the rule and the image data live, Google's PNG button, no factory option, the image type deciding between two fixed layouts, TRADEMARKS.md copied into core's package, and the examples' image policy."
         }
       ]
     },
