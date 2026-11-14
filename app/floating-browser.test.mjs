@@ -80,6 +80,9 @@ test('D6 a shipped float passes the screen check with faults within half the pro
         .toBeLessThanOrEqual(budget)
     })
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
+  // The budget's page count is the check's own: it reports one "passed" line for each page it opened at each width.
+  expect(stdout.match(/^cas-image\.json: (?:1440|375)px (?:page \S+ )?passed\r?$/gm)?.length,
+    'the per-page budget counts the pages the screen check opened').toBe(pagesChecked(D6_IMAGE))
   // Fault evidence must belong to the float-bearing image, even if an implementation checks only one image.
   const runs = stdout.split(/(?=^[^\r\n]+\.json: (?:1440|375)px passed\r?$)/m)
   const checkedFloat = floatPaths.find(path => [1440, 375].every(width =>
