@@ -9,7 +9,7 @@ import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
-import { chooseStore } from '../../scripts/agent-tool/world.ts'
+import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -159,4 +159,12 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
   expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas.')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
+})
+
+test("a blank world's record left behind doesn't count when CAS's store answers on its port", async () => {
+  // The blank world was killed without --stop and CAS started on its port: the record's key doesn't open that store.
+  const t = await loaded()
+  expect(await opens(storeOf(t))).toBe(true)
+  expect(await opens({ ...storeOf(t), query: (name, args) => t.query((api.store as Record<string, any>)[name], { ...args, key: 'b'.repeat(64) }) })).toBe(false)
+  expect(await opens(httpStore('http://127.0.0.1:3299', KEY, async () => new Response('<html>not a store</html>')))).toBe(false)
 })
