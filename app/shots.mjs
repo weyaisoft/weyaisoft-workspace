@@ -1,0 +1,142 @@
+// Issue 660: the one maintained way to take screenshots of the app on this PC, so proof runs stop writing their own
+// scripts that build into the system temp folder and leave it there. It builds and serves the app (or uses a running
+// CAS from scripts/cas.py with --url), drives a hidden headless Chrome through the visits asked for and writes a PNG
+// for each into --out. Its build, Vite and Chrome's profile live in one run folder (temp-runs.mjs), removed when it
+// ends, fails or is interrupted; a killed run's folder goes the next time this, a screen check or a test run starts.
+//
+// node shots.mjs --out DIR [--url URL | --image FILE] [--size 1440x900] [--page PATH ...] [--steps FILE] [--timeout MS]
+//
+// --url      a running app (scripts/cas.py prints its address); without it the app is built and served from this checkout
+// --image    an image JSON file to draw, served to the page as /__shots__/image.json (the page is ?image= that file)
+// --page     a page to shoot, relative to the app's address; repeat for more (default: the address itself)
+// --steps    a JSON file listing visits, for clicks, keys and waits before a shot (see app/README.md, Screenshots)
+// --size     the window's width x height for every visit that doesn't set its own (default 1440x900)
+// --timeout  how long a page or step may take, in ms (default 30000)
+import { access, mkdir, readFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-core'
+import { startRun } from './temp-runs.mjs'
+
+const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot']
+
+export function size(text) {
+  const match = /^(\d+)x(\d+)$/.exec(text ?? '')
+  if (!match) throw Error(`size must be WIDTHxHEIGHT, like 1440x900: ${text}`)
+  return { width: Number(match[1]), height: Number(match[2]) }
+}
+
+// Reads the command line into { out, url, image, timeout, visits }, with paths resolved from the caller's folder.
+export async function options(argv, cwd = process.cwd()) {
+  const valued = ['--out', '--url', '--image', '--size', '--page', '--steps', '--timeout'], found = {}, pages = []
+  for (let i = 0; i < argv.length; i += 2) {
+    const [name, value] = [argv[i], argv[i + 1]]
+    if (!valued.includes(name)) throw Error(`unknown argument ${name}`)
+    if (value === undefined || value.startsWith('--')) throw Error(`${name} needs a value`)
+    if (name === '--page') pages.push(value)
+    else if (name in found) throw Error(`${name} given twice`)
+    else found[name] = value
+  }
+  if (!found['--out']) throw Error('--out DIR is required: the folder the PNGs go in')
+  if (found['--steps'] && pages.length) throw Error('--page and --steps don\'t go together; list the pages in the steps file')
+  const timeout = Number(found['--timeout'] ?? 30000), base = size(found['--size'] ?? '1440x900')
+  if (!Number.isInteger(timeout) || timeout <= 0) throw Error(`--timeout must be a whole number of ms: ${found['--timeout']}`)
+  const image = found['--image'] && resolve(cwd, found['--image'])
+  const fallback = image ? `?image=${IMAGE_PATH}` : ''
+  const visits = found['--steps'] ? JSON.parse(await readFile(resolve(cwd, found['--steps']), 'utf8'))
+    : (pages.length ? pages : [fallback]).map((page, i) => ({ name: `page-${i + 1}`, page }))
+  if (!Array.isArray(visits) || !visits.length) throw Error('the steps file must list at least one visit')
+  const names = new Set()
+  for (const visit of visits) {
+    if (!NAME.test(visit?.name ?? '')) throw Error(`each visit needs a name of letters, digits, - _ or .: ${JSON.stringify(visit?.name)}`)
+    visit.page ??= fallback
+    // Git Bash rewrites an argument starting with / into a Windows path (/ becomes C:/Program Files/Git/).
+    if (/^[A-Za-z]:[\\/]/.test(visit.page)) throw Error(`${visit.name}: page ${visit.page} is a Windows path, not a page; `
+      + 'Git Bash rewrote it from /..., so drop the leading / (pages are relative to the address) or use a steps file')
+    visit.size = visit.size ? size(visit.size) : base
+    visit.steps ??= []
+    for (const step of visit.steps) {
+      const kind = STEPS.filter(key => key in (step ?? {}))
+      if (kind.length !== 1) throw Error(`${visit.name}: each step is one of ${STEPS.join(', ')}: ${JSON.stringify(step)}`)
+      if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
+      if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
+    }
+    const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
+    if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
+    for (const shot of shots) {
+      if (names.has(shot)) throw Error(`two shots are named ${shot}`)
+      names.add(shot)
+    }
+  }
+  return { out: resolve(cwd, found['--out']), url: found['--url'], image, timeout, visits }
+}
+
+async function step(page, entry, out, timeout) {
+  if ('click' in entry) await page.click(entry.click)
+  else if ('press' in entry) await page.keyboard.press(entry.press)
+  else if ('fill' in entry) await page.fill(entry.fill, entry.text)
+  else if ('hover' in entry) await page.hover(entry.hover)
+  else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
+  else if ('wait' in entry) await page.waitForTimeout(entry.wait)
+  else return shoot(page, entry.shot, out, entry.fullPage)
+}
+
+// Waits for any element the selector matches to show, not only the first (CAS keeps some capsules hidden).
+const visible = (page, selector, timeout) => page.locator(selector).filter({ visible: true }).first().waitFor({ timeout })
+
+async function shoot(page, name, out, fullPage = false) {
+  const path = join(out, `${name}.png`)
+  await page.screenshot({ path, fullPage })
+  console.log(path)
+}
+
+export async function shots({ out, url, image, timeout, visits }, run) {
+  let server, browser, origin = url
+  run.defer(() => server && new Promise((done, fail) => server.httpServer.close(error => error ? fail(error) : done())))
+  run.defer(() => browser?.close())
+  if (!origin) {
+    // The build reads vite.config.ts and the runtime module relative to app/.
+    process.chdir(APP)
+    await access('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
+      .catch(() => { throw Error('the runtime module is missing: run `npm run build` in app/ first') })
+    const { build, preview } = await import('vite')
+    const outDir = join(run.folder, 'dist')
+    await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'error', build: { outDir, emptyOutDir: true } })
+    server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'error', build: { outDir },
+      preview: { host: '127.0.0.1', port: 0 } })
+    origin = `http://127.0.0.1:${server.httpServer.address().port}/`
+  }
+  const json = image && JSON.parse(await readFile(image, 'utf8'))
+  await mkdir(out, { recursive: true })
+  // The run's signal handlers close the browser before removing its profile, so Playwright's own (which exit at once) are off.
+  browser = await chromium.launch({ headless: true, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  for (const visit of visits) {
+    const context = await browser.newContext({ viewport: visit.size })
+    try {
+      const page = await context.newPage()
+      page.setDefaultTimeout(timeout)
+      page.on('pageerror', error => console.error(`${visit.name}: page error: ${error.message}`))
+      page.on('console', message => { if (message.type() === 'error') console.error(`${visit.name}: console error: ${message.text()}`) })
+      if (json) await page.route(new URL(IMAGE_PATH, origin).href, route => route.fulfill({ json }))
+      await page.goto(new URL(visit.page, origin).href)
+      // CAS draws each capsule with data-capsule-id; a visit with "ready": null shoots whatever loaded.
+      const ready = visit.ready === undefined ? '[data-capsule-id]' : visit.ready
+      if (ready) await visible(page, ready, timeout).catch(error => {
+        throw Error(`${visit.name}: nothing matching ${ready} showed at ${page.url()} (${error.message.split('\n')[0]})`)
+      })
+      for (const entry of visit.steps) await step(page, entry, out, timeout)
+      if (!('shot' in (visit.steps.at(-1) ?? {}))) await shoot(page, visit.name, out, visit.fullPage)
+    } finally { await context.close() }
+  }
+}
+
+async function main() {
+  const wanted = await options(process.argv.slice(2))
+  const run = await startRun('screenshot', { signals: true })
+  try { await shots(wanted, run) } finally { await run.end() }
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url)
+  await main().catch(error => { console.error(`shots: ${error.message}`); process.exitCode = 1 })

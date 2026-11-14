@@ -806,6 +806,45 @@ The result prints the host, browser version, build identifier, frame count and d
 host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
 
+## Screenshots
+
+`shots.mjs` is the way to take screenshots of the app on this PC, for proof in a hand-over or a review. Don't write a
+script of your own that builds the app or starts a browser: those left their folders in the system temp folder
+until it filled the disk (issue 660).
+
+```text
+node shots.mjs --out <folder> [--url <address> | --image <file.json>] [--size 1440x900] [--page <path> ...] [--steps <file.json>] [--timeout 30000]
+```
+
+Without `--url` it builds the app from this checkout (run `npm run build` once first, for the runtime module) and
+serves it locally; with `--url` it uses an app that is already running, such as the address `scripts/cas.py` prints.
+`--image` draws that image file instead of the bundled CAS image. Each `--page` (a path or query relative to the
+address, `/` by default) gives one PNG, `page-1.png`, `page-2.png` and so on, at 1440 by 900 unless `--size` says
+otherwise. It runs a hidden headless Chrome, waits for a capsule to show, prints each PNG's path and writes console
+errors to stderr. It can run from any folder; relative paths are read from where it is run. Git Bash rewrites an
+argument that starts with `/` into a Windows path, so there write pages without it (`--page '?locale=en-GB'`);
+the tool refuses a page that arrives as a Windows path.
+
+For clicks, keys and waits before a shot, list the visits in a JSON file and pass it with `--steps`:
+
+```json
+[
+  { "name": "home", "page": "/" },
+  { "name": "settings-narrow", "page": "/", "size": "1024x768",
+    "steps": [ { "click": "text=Settings" }, { "waitFor": "[data-capsule-id]" }, { "shot": "settings-open" },
+               { "press": "Tab" }, { "hover": "text=Help" }, { "wait": 300 } ] }
+]
+```
+
+Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
+default; `null` to skip). Steps are `click`, `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
+`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds) and `shot` (a name). A visit writes `<name>.png`
+at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names must be unique.
+
+Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
+(`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the
+next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the folder.
+
 Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
 at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
 screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.

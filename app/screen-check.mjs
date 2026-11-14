@@ -3,7 +3,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0014 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...] [--store URL --profile NAME [--db NAME] [--data-dir DIR]]
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { createHash, createHmac } from 'node:crypto'
 import os from 'node:os'
 import { performance } from 'node:perf_hooks'
@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { startRun } from './temp-runs.mjs'
 
 export function measureFrames() {
   return new Promise(resolve => {
@@ -177,8 +178,12 @@ const declaredZero = image => Object.keys(image.capsules).filter(id => {
     if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
   return value === 0
 })
-const outDir = await mkdtemp(join(os.tmpdir(), 'capsuleer-screen-'))
+// Issue 660: the build, Vite and Chrome's profile go in a run folder that is removed when the check ends or is
+// interrupted; starting it also clears the folders of runs that were killed (temp-runs.mjs).
+const temp = await startRun('screen-check', { signals: true }), outDir = join(temp.folder, 'dist')
 let server, browser
+temp.defer(() => server && new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve())))
+temp.defer(() => browser?.close())
 try {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir, emptyOutDir: true,
     rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } },
@@ -188,7 +193,8 @@ try {
       load: id => id === '\0screen-harness-vi' ? 'export const vi = { fn: f => f }' : null }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  // The run's signal handlers close the browser before removing its profile, so Playwright's own (which exit at once) are off.
+  browser = await chromium.launch({ headless: true, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
   // Goal 27c: with --store every page refuses the calls that write (store writes go only through Convex's HTTP mutation
   // route; the WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the
   // check's own and isn't counted as a console error.
@@ -1021,14 +1027,7 @@ try {
 } catch (error) {
   console.error(`screen-check: ${error.message}`)
   process.exitCode = 1
-} finally {
-  try { await browser?.close() }
-  finally {
-    try {
-      if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
-    } finally { await rm(outDir, { recursive: true, force: true }) }
-  }
-}
+} finally { await temp.end() }
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await run()
