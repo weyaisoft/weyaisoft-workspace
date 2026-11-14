@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 41,
+  "revision": 42,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -313,10 +313,10 @@
     },
     {
       "id": "BRN-0009",
-      "revision": 6,
+      "revision": 7,
       "kind": "idea",
       "title": "Sign-in providers: GitHub OAuth first",
-      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call. Amended by review 11 (BRN-0073, BRN-0074): the generic OAuth 2 and OIDC provider is built now as the factories oauth2() and oidc(), an app may pass its own provider object, and email may be read as display data only, never to find or link users; github() still asks for no email scope. Amended by review 14 (BRN-0097 to BRN-0099, DEC-0012): a Google preset, google() on oidc(), and passkeys are now planned (REQ-0127 to REQ-0136); email one-time codes still need a mail sender, the owner's call.",
+      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender (review 1; review 15 section 1 settles it: the app supplies the sender, REQ-0158). Amended by review 11 (BRN-0073, BRN-0074): the generic OAuth 2 and OIDC provider is built now as the factories oauth2() and oidc(), an app may pass its own provider object, and email may be read as display data only, never to find or link users; github() still asks for no email scope. Amended by review 14 (BRN-0097 to BRN-0099, DEC-0012): a Google preset, google() on oidc(), and passkeys are now planned (REQ-0127 to REQ-0136); email one-time codes were not planned then. Amended by review 15 (BRN-0104, the owner's direction in BRN-0103): email one-time codes and links, email and password, and ten more named providers (microsoft, apple, gitlab, slack, twitch, linkedin, discord, facebook, x and spotify) are now planned (REQ-0158 to REQ-0175), with the email sent through a sender the app supplies, so Evo Auth needs no mail account of its own.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -361,6 +361,10 @@
         {
           "revision": 6,
           "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): marked the points review 14 plans: the Google preset and passkeys."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): email one-time codes are no longer waiting for a mail sender and the owner's call: review 15 section 1 plans them on a sender the app supplies (REQ-0158 to REQ-0163), and review 15 sections 2 and 3 plan email and password and ten more named providers (REQ-0164 to REQ-0175). Nothing built changes."
         }
       ],
       "evidence": []
@@ -390,8 +394,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "history": [
@@ -459,8 +463,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "history": [
@@ -976,8 +980,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "history": [
@@ -1710,8 +1714,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         },
         {
           "id": "BRN-0035",
@@ -3823,8 +3827,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "evidence": [],
@@ -4067,8 +4071,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0009 r7: email one-time codes and ten more providers are now planned by review 15 (records pass 27, review 15). Nothing this item states or builds changes."
         }
       ],
       "evidence": [],
@@ -5626,6 +5630,111 @@
         {
           "revision": 1,
           "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0103",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The owner's direction of 14 November 2026: Evo Auth is to compete with the established sign-in products and earn money, and the gap list (records pass 27)",
+      "description": "Source: decisions.json, the entry of 14 November 2026, and .design/competitor-gap-list.md. The owner's direction: Evo Auth is to be developed into a real competitor to the established sign-in products and to earn money, alongside his own use of it in his apps. It stays designed so that a hosted service is possible (BRN-0097). Features the spec left out of version 1 are no longer out for that reason alone; each is still designed by the spec's author (DEC-0001) before it is built. His words are in decisions.json. The lead then had 23 competitors researched against one checklist of 73 features, from their own documentation and pricing pages read on 14 November 2026, and wrote the gap list: 33 gaps in five stages, each with who has it, what Evo Auth has today, where the spec ruled it out and a size. Stage 1 is the sign-in methods people expect (gaps 1 to 6), stage 2 where it can be installed (7 to 12), stage 3 what business customers pay for (13 to 21), stage 4 the hosted service (22 to 29) and stage 5 trust (30 to 33). The build order in the list is the lead's reading, for the owner to change. The research files are under .design/research/competitors-2026-11-14/, with matrix.tsv laying the 24 products side by side; the counts in the list are the research agents' readings and the lead did not re-check them. This item holds the direction and points to the list instead of repeating it. Records pass 27 plans only the first three gaps to be designed: 1 (email and password), 2 (email codes and links, with the email sending they need) and 5 (named sign-in providers), designed in review 15 (BRN-0104). The other 30 gaps stay as the records have them until the author designs them, and the records hold no requirement, task or test for any of them.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103"
+      ],
+      "links": [
+        {
+          "id": "BRN-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0097 r1: the owner's direction of 13 November 2026, a complete product with a hosted service kept possible. This direction builds on it and names the competitors as the measure."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from decisions.json (the entry of 14 November 2026) and .design/competitor-gap-list.md (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0104",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 15: the author's design of email sending with codes and links, email and password, ten more sign-in providers, and the order they are built in (records pass 27)",
+      "description": "Source: .design/evo-auth-spec-review-15.md (main dc73f53), the spec author's rulings of 14 November 2026 on gaps 2, 1 and 5 of stage 1 of the gap list, asked for by the lead after the owner's direction (BRN-0103). The author ruled them; the lead accepted them (DEC-0001). The author numbered them 15.1 to 15.4; the review and these records call them sections 1 to 4, so that review 15 section 2 cannot be mistaken for review 14's section 15.2. Gap numbers are the gap list's. Sources the author read: the OWASP Password Storage Cheat Sheet, NIST SP 800-63B-4, and the discovery documents of Microsoft, Apple, GitLab, Slack, Twitch and LinkedIn. (1) Section 1, gap 2 (80%, security review): the app supplies an email sender and core never sends mail; one message carries a 6-digit code and a link, valid 10 minutes, single use, 5 wrong guesses void it, stored only as keyed hashes and bound to the browser that asked; three limits; an invitation may be sent to an address as delivery only; signing in by email code is not NIST-grade and the docs say so (REQ-0158 to REQ-0163, ARC-0094 to ARC-0097). (2) Section 2, gap 1 (75%, security review; held down because PBKDF2's speed on Convex is unmeasured and because a 15-character minimum might put users off): email and password as a module beside passkeys, one account per verified address with the email rule standing, no account until the address is verified, PBKDF2-HMAC-SHA256 at 600,000 iterations with a pepper, a breached-password check, throttling, a 100-failure disable, enumeration protection, two new tables, and the React side (REQ-0164 to REQ-0171, ARC-0098 to ARC-0104); the hashing ruling is subject to a spike on Convex first. (3) Section 3, gap 5 (80%; security review for the machinery, normal for each preset's map): ten named providers on six pieces of machinery built once, no discovery at run time, the account rule unchanged, official logos where a brand's rules allow, one fake provider per preset as proof (REQ-0172 to REQ-0175, ARC-0105 to ARC-0110). (4) Section 4: the order is the spike, then gap 2, then gap 1, with gap 5 alongside because it touches provider files only; after them come the second factor (gap 3), passkey sign-up and autofill (gap 4) and username sign-in (gap 6), which are not yet designed (REQ-0176). Gap 2 comes before gap 1 because sign-up verification and password reset both send email. These rulings lift, for these three gaps only, the exclusions in BRN-0009, REQ-0038, REQ-0092, REQ-0115, REQ-0143, ARC-0040, ARC-0043, ARC-0054 and ARC-0084, which records pass 27 revises to say what is lifted; every other exclusion in them stands. Build order and tasks: IMP-0100 to IMP-0108.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0103 r1: the owner's direction and the gap list that review 15 designs the first three gaps of."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
         }
       ]
     }
