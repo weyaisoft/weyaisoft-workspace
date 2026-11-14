@@ -57,7 +57,7 @@ test.describe("hub: beside the app's own provider", () => {
     await dialog.getByRole("button", { name: `Continue to ${HUB_PROVIDER.label}` }).click();
     await page.waitForURL((url) => url.origin === APP_ORIGIN && url.pathname === "/profile", { timeout: 60_000 });
     await settle(page);
-    await expect(page.getByRole("status")).toContainText(`Connected ${user.login} on ${HUB_PROVIDER.label}`, { timeout: 30_000 });
+    await expect(page.getByRole("status").filter({ hasText: `Connected ${user.login} on ${HUB_PROVIDER.label}` })).toBeVisible({ timeout: 30_000 });
     const linked = await meOf(page);
     expect(linked.user.id).toBe(before.user.id);
     expect(linked.accounts.map((account) => account.provider).sort()).toEqual(["evo", "github"]);

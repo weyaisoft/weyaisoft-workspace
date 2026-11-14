@@ -82,8 +82,15 @@ export type HubProviders = "github" | "github-and-acme";
 
 /** The example's text the hub's copy rewrites in shared/auth-config.ts, and what it becomes. */
 const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
+const EXAMPLE_INVITATION_URL = 'invitationUrl: "http://localhost:3000/accept-invitation"';
 const EXAMPLE_COOKIES = "cookies: { devMode: true },";
 const EXAMPLE_PASSKEYS = "passkeys: { enabled: true },";
+
+/** The example's organisation invitation address moved to a copy's own origin, which the product requires of a copy whose publicUrl differs. */
+function invitationOn(config: string, origin: string): string {
+  if (!config.includes(EXAMPLE_INVITATION_URL)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_INVITATION_URL}`);
+  return config.replace(EXAMPLE_INVITATION_URL, `invitationUrl: ${JSON.stringify(`${origin}/accept-invitation`)}`);
+}
 
 /** The example's config text with passkeys turned off, for every copy that does not keep them. */
 function passkeysOff(config: string): string {
@@ -154,7 +161,7 @@ function makeCopy(prefix: string, files: Readonly<Record<string, string>>): { re
 function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }, oidcUrls: FakeOidcUrls | undefined, passkeys: boolean): Record<string, string> {
   const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
   if (!example.includes(EXAMPLE_PUBLIC_URL)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_PUBLIC_URL}`);
-  const config = example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS);
+  const config = invitationOn(example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS), HUB_ORIGIN);
   return {
     [CONFIG_FILE]: passkeys ? config : passkeysOff(config),
     [SWAPPED_FILE]: providersModule(
@@ -170,9 +177,12 @@ function secondAppFiles(): Record<string, string> {
   for (const text of [EXAMPLE_PUBLIC_URL, EXAMPLE_COOKIES]) {
     if (!example.includes(text)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${text}`);
   }
-  const config = example
-    .replace(EXAMPLE_PUBLIC_URL, `publicUrl: ${JSON.stringify(`${SECOND_APP_ORIGIN}/auth`)},`)
-    .replace(EXAMPLE_COOKIES, `cookies: { prefix: ${JSON.stringify(SECOND_APP_COOKIE_PREFIX)}, devMode: true },`);
+  const config = invitationOn(
+    example
+      .replace(EXAMPLE_PUBLIC_URL, `publicUrl: ${JSON.stringify(`${SECOND_APP_ORIGIN}/auth`)},`)
+      .replace(EXAMPLE_COOKIES, `cookies: { prefix: ${JSON.stringify(SECOND_APP_COOKIE_PREFIX)}, devMode: true },`),
+    SECOND_APP_ORIGIN,
+  );
   return { ...appFiles("hub-only", undefined), [CONFIG_FILE]: passkeysOff(config) };
 }
 
