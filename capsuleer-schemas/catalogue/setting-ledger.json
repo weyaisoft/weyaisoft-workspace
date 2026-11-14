@@ -188,6 +188,10 @@
   {
    "version": 11,
    "sha256": "08fc6aa28b6fbfe628ce54f2ff6a028f1f0a41f9dcc6739aa79555a78de4e968"
+  },
+  {
+   "version": 12,
+   "sha256": "d8b46ffb753973be8a442678f92789887f0b9db16d8f2f81d2eadb6ce0b42eff"
   }
  ]
 }

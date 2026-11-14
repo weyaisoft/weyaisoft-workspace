@@ -19,8 +19,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 11,
-      "version": 12,
+      "replaces_version": 12,
+      "version": 13,
       "add": [
         {
           "id": "appearance.probe",
@@ -33,7 +33,7 @@
             "shared"
           ],
           "label_key": "setting.appearance.probe.label",
-          "since": 12,
+          "since": 13,
           "help_key": "setting.appearance.probe.help"
         }
       ],

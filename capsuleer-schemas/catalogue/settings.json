@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 11,
+ "version": 12,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -952,7 +952,8 @@
     "kind": "choice",
     "values": [
      "start",
-     "centre"
+     "centre",
+     "fill"
     ]
    },
    "default": "start",
