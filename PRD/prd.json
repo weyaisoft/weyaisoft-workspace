@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 44,
+  "revision": 45,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -799,10 +799,10 @@
     },
     {
       "id": "REQ-0013",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "GitHub sign-in",
-      "description": "Phase 1 signs users in with GitHub OAuth only, as the first implementation of the provider interface (REQ-0059). It uses the authorization code flow with state and PKCE S256, and sends client_secret in the token exchange. The callback is {publicUrl}/github/callback. The state (256 bits from crypto.getRandomValues) and the code_verifier are made in the start request and kept only in the sealed sign-in cookie (REQ-0075); start stores nothing, and the callback compares the state in constant time. The token exchange always sends redirect_uri, equal to the one in the authorize request. What GitHub does when the two differ is unverified (review 3 ruling F), so the docs and evo-auth check tell integrators to turn wildcard redirect matching off on the GitHub OAuth app (REQ-0089, REQ-0060), which is the real fix; PKCE does not close the gap, because an attacker can build an authorize request with no code_challenge. On callback it reads the GitHub numeric id, login, name and avatar URL. It does not request the email scope. Check: against the fake GitHub, a callback with a wrong or missing state, a wrong code_verifier or an already-used code is refused; exchangeCode sends redirect_uri, and the fake GitHub refuses an exchange whose redirect_uri differs from the authorize request's.",
+      "description": "Phase 1 signs users in with GitHub OAuth only, as the first implementation of the provider interface (REQ-0059). It uses the authorization code flow with state and PKCE S256, and sends client_secret in the token exchange. The callback is {publicUrl}/github/callback. The state (256 bits from crypto.getRandomValues) and the code_verifier are made in the start request and kept only in the sealed sign-in cookie (REQ-0075); start stores nothing, and the callback compares the state in constant time. The token exchange always sends redirect_uri, equal to the one in the authorize request. What GitHub does when the two differ is unverified (review 3 ruling F), so the docs and evo-auth check tell integrators to turn wildcard redirect matching off on the GitHub OAuth app (REQ-0089, REQ-0060), which is the real fix; PKCE does not close the gap, because an attacker can build an authorize request with no code_challenge. On callback it reads the GitHub numeric id, login, name and avatar URL. It does not request the email scope. Check: against the fake GitHub, a callback with a wrong or missing state, a wrong code_verifier or an already-used code is refused; exchangeCode sends redirect_uri, and the fake GitHub refuses an exchange whose redirect_uri differs from the authorize request's. Review 14 section 15: github() sets the official GitHub mark as its icon (REQ-0156) and asks which GitHub account on every sign-in, sending prompt=select_account on every authorize request and not only on a reverification; github({ selectAccount: false }) turns that off for an app that wants sign-in to go straight through (REQ-0127 rule 1). A reverification sends prompt=select_account either way. Check: github() puts prompt=select_account in the authorize URL by default and leaves it out with selectAccount: false.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -869,6 +869,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): github() carries the official GitHub mark as icon (REQ-0156) and asks which account on every sign-in unless selectAccount is false; nothing else changes."
         }
       ],
       "evidence": []
@@ -3674,10 +3678,10 @@
     },
     {
       "id": "REQ-0051",
-      "revision": 8,
+      "revision": 9,
       "kind": "requirement",
       "title": "Convex packaging: a component, with a library as the recorded fallback",
-      "description": "The Convex adapter is a Convex component, verified by the Convex spike (BRN-0041). A hook the component calls through a function handle runs in the caller's transaction and can abort it. The app mounts the auth routes from its own convex/http.ts with one registerRoutes call. The component's _generated files are committed, because component codegen needs a deployment. ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in. The component cannot read the app's environment, and no secret reaches it: the routes registerRoutes adds run in the app's context, read the secrets there, and pass the component only hashes, ids and request data; component env is not used (REQ-0033). The package is installed from a release tarball (REQ-0063). A library with prefixed tables is the recorded fallback and not the plan. A component is the plan because isolated tables avoid name clashes and stop the app writing auth tables directly. Check: a test where a throwing hook leaves none of the hook's, the component's or the app's earlier writes; one registerRoutes call serves GET and POST under the prefix; a component function reading an app-only variable gets null; no component function takes an argument that holds a secret.",
+      "description": "The Convex adapter is a Convex component, verified by the Convex spike (BRN-0041). A hook the component calls through a function handle runs in the caller's transaction and can abort it. The app mounts the auth routes from its own convex/http.ts with one registerRoutes call. The component's _generated files are committed, because component codegen needs a deployment. ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in. The component cannot read the app's environment, and no secret reaches it: the routes registerRoutes adds run in the app's context, read the secrets there, and pass the component only hashes, ids and request data; component env is not used (REQ-0033). The package is installed from a release tarball (REQ-0063). A library with prefixed tables is the recorded fallback and not the plan. A component is the plan because isolated tables avoid name clashes and stop the app writing auth tables directly. Check: a test where a throwing hook leaves none of the hook's, the component's or the app's earlier writes; one registerRoutes call serves GET and POST under the prefix; a component function reading an app-only variable gets null; no component function takes an argument that holds a secret. That no caller without the deployment's admin key, a signed-in user included, can run the component's functions directly is held by packages/convex/test/local-backend/component-direct-call.check.ts (review 14 section 16).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3775,6 +3779,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 25 (review 14 section 16, DEC-0001): the direct-call test that holds the component's boundary is named."
         }
       ],
       "evidence": []
@@ -3821,8 +3829,8 @@
         {
           "id": "REQ-0013",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3: state and verifier now live in the sealed cookie; exchangeCode always sends redirect_uri; GitHub's behaviour on a mismatch is unverified, so wildcard matching must be off. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "BRN-0046",
@@ -4346,10 +4354,10 @@
     },
     {
       "id": "REQ-0059",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Provider interface with GitHub first",
-      "description": "Sign-in providers sit behind an interface. The core assumes no particular provider and nothing in core names GitHub. GitHub is the first implementation (REQ-0013). Which providers are enabled is a setting (REQ-0055). A provider has an id, a kind, authorizationUrl, exchangeCode and fetchProfile; this carries GitHub's authorization code flow with PKCE and the profile fields of REQ-0013. Review 11 makes the interface public as the type Provider and adds the factories oauth2() and oidc() (REQ-0092), with credentials by the naming rule of REQ-0094. exchangeCode always sends the redirect_uri of the authorize request. Check: core's sign-in tests pass with a stand-in provider that is not GitHub.",
+      "description": "Sign-in providers sit behind an interface. The core assumes no particular provider and nothing in core names GitHub. GitHub is the first implementation (REQ-0013). Which providers are enabled is a setting (REQ-0055). A provider has an id, a kind, authorizationUrl, exchangeCode and fetchProfile; this carries GitHub's authorization code flow with PKCE and the profile fields of REQ-0013. Review 11 makes the interface public as the type Provider and adds the factories oauth2() and oidc() (REQ-0092), with credentials by the naming rule of REQ-0094. exchangeCode always sends the redirect_uri of the authorize request. Check: core's sign-in tests pass with a stand-in provider that is not GitHub. Review 14 section 15.1 adds one optional member to a provider, icon (REQ-0156); a provider without it is drawn as a letter tile.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4391,8 +4399,8 @@
         {
           "id": "REQ-0013",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3: state and verifier now live in the sealed cookie; exchangeCode always sends redirect_uri; GitHub's behaviour on a mismatch is unverified, so wildcard matching must be off. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "BRN-0045",
@@ -4417,6 +4425,10 @@
         {
           "revision": 4,
           "summary": "Review 11 A1 (BRN-0073): the provider interface is public and the generic provider is built now (REQ-0092); oidc is no longer reserved for phase 2."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): the provider interface gains the optional member icon (REQ-0156)."
         }
       ],
       "evidence": []
@@ -4595,10 +4607,10 @@
     },
     {
       "id": "REQ-0062",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Public-project basics",
-      "description": "The repository carries: a README with a quick start an agent can follow alone; a LICENSE (MIT); an SPDX header in every source file except generated ones, which a tool rewrites (Convex's _generated folder, routeTree.gen.ts); SECURITY.md with the vulnerability response policy of REQ-0087; docs/security-model.md with the points of REQ-0082; a CHANGELOG in Keep a Changelog form; semantic versioning from 0.1.0; and CONTRIBUTING. Check: each file exists, every source file that is not generated has the SPDX header, and the version is 0.1.0 or later.",
+      "description": "The repository carries: a README with a quick start an agent can follow alone; a LICENSE (MIT); an SPDX header in every source file except generated ones, which a tool rewrites (Convex's _generated folder, routeTree.gen.ts); SECURITY.md with the vulnerability response policy of REQ-0087; docs/security-model.md with the points of REQ-0082; a CHANGELOG in Keep a Changelog form; semantic versioning from 0.1.0; and CONTRIBUTING. Check: each file exists, every source file that is not generated has the SPDX header, and the version is 0.1.0 or later. Review 14 section 15.1: the GitHub and Google marks that github() and google() carry are not covered by the MIT licence, so a trademark notice beside it says they are their owners' marks, included only to identify the sign-in provider and not to be modified (REQ-0156).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4657,6 +4669,10 @@
         {
           "revision": 4,
           "summary": "Wording brought in line with lead ruling L4 (BRN-0065) and ARC-0038 r9: generated files get no licence header, because a tool rewrites them. Records pass 9 reported the contradiction. The check as built (IMP-0048) already excepts them; no behaviour changes."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): a trademark notice beside the licence for the provider marks (REQ-0156)."
         }
       ],
       "evidence": []
@@ -5747,8 +5763,8 @@
         {
           "id": "REQ-0013",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3: state and verifier now live in the sealed cookie; exchangeCode always sends redirect_uri; GitHub's behaviour on a mismatch is unverified, so wildcard matching must be off. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "BRN-0046",
@@ -6408,10 +6424,10 @@
     },
     {
       "id": "REQ-0082",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "The security model document states the limits of the design",
-      "description": "docs/security-model.md (REQ-0062) states, each in plain words: a hostile or compromised sibling subdomain can set cookies the app receives, and REQ-0081 is what stops it fixing a session; reverification is only as strong as the user's GitHub session, because GitHub returns at once for a user who is signed in and has already authorised the app, and a script on the app origin can still navigate to reverification, where the account picker then needs a real click on github.com, so reverification limits script injection but does not defeat it; wildcard redirect matching on the GitHub OAuth app must be off (REQ-0089); all code deployed to the app's Convex deployment can read the signing key and the master secret; a client that retries after the grace window has passed is treated as a thief and its session is revoked, and with the window at 0 any lost response does this; the fresh confirm click before account deletion is a safeguard against a stray link, not a defence against injected script, because any script holding the access token can send the delete; users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions (REQ-0019); anyone holding the master secret can forge a refresh token for a known session id, which is not secret, and force that session's revocation, while the nonce is stored hashed so the master secret together with a copy of the database still yields no usable token (review 7 detail 7); changing basePath to a path nested under the old one signs each user out once, because the browser then sends both refresh values and a valid old one is reuse (review 7 ruling A); after a database restore from a backup: a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead, because that sibling carries the restored row's current generation with a nonce the row does not hold (review 7 detail 5, review 8 ruling Q2); a request carrying only junk refresh values still costs one HTTP action call, which is host-level abuse the product does not try to solve (review 7 ruling B); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (review 8 ruling Q1). Check: the document states each of these twelve points.",
+      "description": "docs/security-model.md (REQ-0062) states, each in plain words: a hostile or compromised sibling subdomain can set cookies the app receives, and REQ-0081 is what stops it fixing a session; reverification is only as strong as the user's GitHub session, because GitHub returns at once for a user who is signed in and has already authorised the app, and a script on the app origin can still navigate to reverification, where the account picker then needs a real click on github.com, so reverification limits script injection but does not defeat it; wildcard redirect matching on the GitHub OAuth app must be off (REQ-0089); all code deployed to the app's Convex deployment can read the signing key and the master secret; a client that retries after the grace window has passed is treated as a thief and its session is revoked, and with the window at 0 any lost response does this; the fresh confirm click before account deletion is a safeguard against a stray link, not a defence against injected script, because any script holding the access token can send the delete; users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions (REQ-0019); anyone holding the master secret can forge a refresh token for a known session id, which is not secret, and force that session's revocation, while the nonce is stored hashed so the master secret together with a copy of the database still yields no usable token (review 7 detail 7); changing basePath to a path nested under the old one signs each user out once, because the browser then sends both refresh values and a valid old one is reuse (review 7 ruling A); after a database restore from a backup: a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead, because that sibling carries the restored row's current generation with a nonce the row does not hold (review 7 detail 5, review 8 ruling Q2); a request carrying only junk refresh values still costs one HTTP action call, which is host-level abuse the product does not try to solve (review 7 ruling B); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (review 8 ruling Q1). Check: the document states each of these twelve points. Review 14 section 16.4: the passkey challenge's known limit, that a challenge is used up only in the browser's cookie, stays, and the security model carries one sentence saying why it is accepted (ARC-0075).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6499,6 +6515,10 @@
         {
           "revision": 6,
           "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 25 (review 14 section 16.4, DEC-0001): the security model carries the one sentence on why the passkey challenge limit is accepted."
         }
       ],
       "evidence": []
@@ -7084,10 +7104,10 @@
     },
     {
       "id": "REQ-0092",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Sign-in providers by configuration: oauth2(), oidc() and the public Provider type",
-      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email), optional profile overrides and tokenAuth, whose only value an app may pass is client_secret_basic (\"basic\", the default): an exchange without a client secret (\"none\") is refused from app code and made only by the evoHub() preset (REQ-0107, review 12 section 3); its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses apart from the evoHub() preset (review 11 section D); for the preset the list must be present and include none, since it sends no secret (REQ-0107). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six required members and their types, the optional seventh member endpoints, the list of the provider's URLs, each held to the endpoint rule above, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Discovery at run time and SAML stay out (REQ-0038, REQ-0040); review 14 adds one named preset, google() (REQ-0127), and other named presets stay out. Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document, and a token method list without client_secret_basic for an oidc() provider or without none for evoHub(); passing tokenAuth \"none\" to oidc() is refused naming tokenAuth.",
+      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email), optional profile overrides and tokenAuth, whose only value an app may pass is client_secret_basic (\"basic\", the default): an exchange without a client secret (\"none\") is refused from app code and made only by the evoHub() preset (REQ-0107, review 12 section 3); its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses apart from the evoHub() preset (review 11 section D); for the preset the list must be present and include none, since it sends no secret (REQ-0107). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six required members and their types, the optional seventh member endpoints, the list of the provider's URLs, each held to the endpoint rule above, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() and google() carry an icon and ask which account on every sign-in, with the one option selectAccount (REQ-0013, REQ-0127, REQ-0156); oauth2() and oidc() each take the optional icon of REQ-0156 and otherwise stay as they are, and evoHub() shows the letter tile. Discovery at run time and SAML stay out (REQ-0038, REQ-0040); review 14 adds one named preset, google() (REQ-0127), and other named presets stay out. Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document, and a token method list without client_secret_basic for an oidc() provider or without none for evoHub(); passing tokenAuth \"none\" to oidc() is refused naming tokenAuth. Review 14 section 15.1: validateConfig also checks an icon on any provider, whichever way it was made, and refuses one that is not a data:image/svg+xml or data:image/png URI of at most 8 KB, an https: URL included, naming the provider and icon and never the value (REQ-0156).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7142,8 +7162,8 @@
         {
           "id": "REQ-0059",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0059 r4: the provider interface REQ-0059 kept internal becomes public and gains the two factories."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0059 r5: a provider gains the optional member icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
         }
       ],
       "evidence": [],
@@ -7163,6 +7183,10 @@
         {
           "revision": 4,
           "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): one named preset, google(), is now planned (REQ-0127); other presets stay out."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): github() is no longer unchanged: it and google() carry an icon and take selectAccount; oauth2() and oidc() take the optional icon; validateConfig checks every provider's icon."
         }
       ]
     },
@@ -7232,8 +7256,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0075",
@@ -7322,10 +7346,10 @@
     },
     {
       "id": "REQ-0095",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Email is display data only",
-      "description": "A provider profile may carry email and emailVerified, and the account row stores email (optional) and emailVerified (false unless the provider's claim is the boolean true) (review 11 A5). The user record shows the email of the user's primary account, the earliest linked one. No decision about identity or access reads email (review 11 section D): accounts are matched by provider and providerUserId only (REQ-0014), and no sign-in, link or deduplication uses an email. The admin's exact email search (REQ-0100) is a lookup whose result is shown and never acted on automatically, so it is not an exception. github() still asks for no email scope and returns no email. An email longer than 254 characters or holding a control character is dropped, not stored (chosen by the records pass, with the bounds REQ-0013's profile fields follow). Check: two sign-ins through two providers asserting the same verified email create two users; an account's email appears on the admin page's user detail; an email of 255 characters is not stored; github() sends no email scope.",
+      "description": "A provider profile may carry email and emailVerified, and the account row stores email (optional) and emailVerified (false unless the provider's claim is the boolean true) (review 11 A5). The user record shows the email of the user's primary account, the earliest linked one. No decision about identity or access reads email (review 11 section D): accounts are matched by provider and providerUserId only (REQ-0014), and no sign-in, link or deduplication uses an email. The admin's email search (REQ-0100), by the start of an email, is a lookup whose result is shown and never acted on automatically, so it is not an exception. github() still asks for no email scope and returns no email. An email longer than 254 characters or holding a control character is dropped, not stored (chosen by the records pass, with the bounds REQ-0013's profile fields follow). Check: two sign-ins through two providers asserting the same verified email create two users; an account's email appears on the admin page's user detail; an email of 255 characters is not stored; github() sends no email scope.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7380,8 +7404,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         }
       ],
       "evidence": [],
@@ -7389,15 +7413,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 25 (review 14 section 15.2, DEC-0001): the admin's email search is by prefix, still only a lookup whose result is shown."
         }
       ]
     },
     {
       "id": "REQ-0096",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Two providers, one person: separate users and explicit linking only",
-      "description": "A sign-in through a provider account that is not linked to any user creates a new user, even when another user has the same email (review 11 A6). Linking is explicit only: a signed-in user chooses Connect in UserProfile and picks a provider; this is behind reverification (REQ-0065). The link starts with a same-origin POST, POST {basePath}/{provider}/link, behind the Origin check, the Bearer access token, a live session, a reverification within the window and the self_service bucket; it answers 200 with the provider's authorize URL and the sealed sign-in cookie carrying intent link and the session id. A GET start with intent=link is refused with 400 invalid_request (review 11 section F). Reason, from section F: with a GET start, another site could navigate a freshly reverified user's browser to it and attach the account that browser is signed in to at the provider, possibly the attacker's; another site can neither send the Bearer token nor pass the Origin check. The callback links the provider account to the sealed session's user only while that session is live, its user neither banned nor deleted, and the reverification still recent; it is refused, changing nothing, when that provider account belongs to another user or the user already holds another account at that provider (one account per provider per user); the same account again changes nothing. A link creates, switches and rotates no session, and a completed link uses up the reverification, so a second link needs a fresh one. oauth2() providers may be linked: the return carries evo_linked=1 and UserProfile names the connected account, the one GET /me lists as the most recently linked, never one the address names (review 11 section G point 5), so a wrong one can be disconnected at once. Connect's and Disconnect's reverification round trips carry the pending action in this tab, never in the address, so a link alone opens neither confirmation (review 11 section G point 4, REQ-0028). A signed-in user may unlink an account while at least one other account remains. Linking records the event account_linked and unlinking account_unlinked, each naming the user, the provider and providerUserId, with no session id (review 11 section D). Unlinking the last remaining account is refused. Linking never uses an email. Check: two sign-ins with the same email through two providers make two users; Connect without fresh verification asks for reverification first; a POST link start from another origin or without the access token is refused and a GET start with intent=link is 400; a link to a provider account owned by another user, or a second account at a provider the user already has one at, is refused and changes nothing; after a link, signing in through either account reaches the same user and a second link asks for reverification again; after a link the profile shows which account was connected, the most recently linked one, whatever the address names; unlinking the last account is refused; each link and unlink records its event with the user, the provider and providerUserId and no session id.",
+      "description": "A sign-in through a provider account that is not linked to any user creates a new user, even when another user has the same email (review 11 A6). Linking is explicit only: a signed-in user chooses Connect in UserProfile and picks a provider; this is behind reverification (REQ-0065). The link starts with a same-origin POST, POST {basePath}/{provider}/link, behind the Origin check, the Bearer access token, a live session, a reverification within the window and the self_service bucket; it answers 200 with the provider's authorize URL and the sealed sign-in cookie carrying intent link and the session id. A GET start with intent=link is refused with 400 invalid_request (review 11 section F). Reason, from section F: with a GET start, another site could navigate a freshly reverified user's browser to it and attach the account that browser is signed in to at the provider, possibly the attacker's; another site can neither send the Bearer token nor pass the Origin check. The callback links the provider account to the sealed session's user only while that session is live, its user neither banned nor deleted, and the reverification still recent; it is refused, changing nothing, when that provider account belongs to another user or the user already holds another account at that provider (one account per provider per user); the same account again changes nothing. A link creates, switches and rotates no session, and a completed link uses up the reverification, so a second link needs a fresh one. oauth2() providers may be linked: the return carries evo_linked=1 and UserProfile names the connected account, the one GET /me lists as the most recently linked, never one the address names (review 11 section G point 5), so a wrong one can be disconnected at once. Connect's and Disconnect's reverification round trips carry the pending action in this tab, never in the address, so a link alone opens neither confirmation (review 11 section G point 4, REQ-0028). A signed-in user may unlink an account while at least one other account remains. Linking records the event account_linked and unlinking account_unlinked, each naming the user, the provider and providerUserId, with no session id (review 11 section D). Unlinking the last remaining account is refused. Linking never uses an email. Check: two sign-ins with the same email through two providers make two users; Connect without fresh verification asks for reverification first; a POST link start from another origin or without the access token is refused and a GET start with intent=link is 400; a link to a provider account owned by another user, or a second account at a provider the user already has one at, is refused and changes nothing; after a link, signing in through either account reaches the same user and a second link asks for reverification again; after a link the profile shows which account was connected, the most recently linked one, whatever the address names; unlinking the last account is refused; each link and unlink records its event with the user, the provider and providerUserId and no session id. Review 14 section 16.2: unlinking also ends the user's other sessions in the same operation, keeping the current one (REQ-0157).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7471,6 +7499,10 @@
         {
           "revision": 3,
           "summary": "Records pass 16: IMP-0071 as built (merged as 99e4a20), by review 11 section G points 4 and 5: the Connected line names GET /me's most recently linked account, never one the address names, and Connect's and Disconnect's pending actions travel in this tab, not in the address; the check says so."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 25 (review 14 section 16.2, DEC-0001): unlinking an account ends the user's other sessions (REQ-0157)."
         }
       ]
     },
@@ -7722,10 +7754,10 @@
     },
     {
       "id": "REQ-0100",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "What an admin can read",
-      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers, isAdmin}, with nextCursor: login is the primary account's login (the earliest-linked account, the rule the events users map uses; absent when the user has no account or the account has no login), providers the distinct provider ids of the user's accounts in linking order (each id once: a sign-in or a link can no longer give a user two accounts at one provider, since linking allows one account per provider per user (REQ-0096), but the storage interface itself does not refuse such a row, so a row written outside the flows still lists its provider once), and isAdmin is computed in the route from admins.userIds, whose list never leaves the server (review 11 section E); the same entry serves the plain list, the banned list and a search. An exact search names its one field with searchBy, which is required whenever search is given: id matches the stored user id exactly, and login and email match through indexed equality on the lowercase forms of the accounts' login and email, the term put in the same form, so letter case does not matter (review 11 section D); only that field is matched and there is no path that matches all three; a search without searchBy, a searchBy without a search, or any other value of searchBy is 400 invalid_request (review 11 section E); there is no prefix or partial match, and a search takes no cursor; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact id, login or email, named by searchBy, finds the user, a login or email in other letter case finds it too, a prefix of it finds nothing, and a search without searchBy, a searchBy without a search or another searchBy value is 400 invalid_request; each list entry carries login (when there is one), providers and isAdmin, and email when the user has one; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
+      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers, isAdmin}, with nextCursor: login is the primary account's login (the earliest-linked account, the rule the events users map uses; absent when the user has no account or the account has no login), providers the distinct provider ids of the user's accounts in linking order (each id once: a sign-in or a link can no longer give a user two accounts at one provider, since linking allows one account per provider per user (REQ-0096), but the storage interface itself does not refuse such a row, so a row written outside the flows still lists its provider once), and isAdmin is computed in the route from admins.userIds, whose list never leaves the server (review 11 section E); the same entry serves the plain list, the banned list and a search. A search names its one field with searchBy, which is required whenever search is given: id matches the stored user id exactly, and login and email match by prefix, through an index range on the lowercase forms of the accounts' login and email, the term put in the same form, so letter case does not matter and the start of a login or an email finds its user (review 11 section D; prefix match from review 14 section 15.2); only that field is matched and there is no path that matches all three; a search without searchBy, a searchBy without a search, or any other value of searchBy is 400 invalid_request (review 11 section E); id stays an exact lookup, because a prefix of a random id means nothing, and a display name stays unsearchable, because it has no index; a search pages as the list does, with the same cursor and page size, and its answer carries nextCursor like the list's (review 14 section 15.2); and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact id, login or email, named by searchBy, finds the user, a login or email in other letter case finds it too, the start of a login or an email finds its user, the start of a user id finds nothing, and a search without searchBy, a searchBy without a search or another searchBy value is 400 invalid_request; each list entry carries login (when there is one), providers and isAdmin, and email when the user has one; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login. Review 14 section 15.2: in AdminPanel the search runs as the admin types, after a short pause of about 250 ms and with no Enter, for an id search too; a newer search cancels the one still running and an answer that arrives out of order is dropped; Load more works as before (ARC-0047). Check: typing a few letters filters the list without Enter, and a mixed-case term finds a lower-case login; an email prefix finds its user; a pasted full id finds that user; with the first answer held back and arriving after the second, the list shows the second.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7792,8 +7824,8 @@
         {
           "id": "REQ-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0095 r1: email is shown and searched exactly, never used to link."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0095 r2: the admin's email search is by prefix, still only a lookup (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0021",
@@ -7815,6 +7847,10 @@
         {
           "revision": 3,
           "summary": "Records pass 14: the remark about two accounts at one provider now says that linking allows one account per provider per user (review 11 section F) and that the distinct rule still covers a row the storage interface accepts outside the flows (packages/core/src/storage/flows/admin.ts userEntry, as merged)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 25 (review 14 section 15.2, DEC-0001): login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types."
         }
       ]
     },
@@ -7986,10 +8022,10 @@
     },
     {
       "id": "REQ-0091",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "The admin page: AdminPanel",
-      "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the exact search and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map; a user the map has no entry for (a deleted user) is shown by a shortened id marked Deleted. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. A link alone opens no confirmation: the pending action is bound to the click this administrator made in this tab, and a return address that does not match it is a plain visit (review 11 section G). When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, opens nothing for a crafted return address, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
+      "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the search as you type and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map; a user the map has no entry for (a deleted user) is shown by a shortened id marked Deleted. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. A link alone opens no confirmation: the pending action is bound to the click this administrator made in this tab, and a return address that does not match it is a plain visit (review 11 section G). When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, opens nothing for a crafted return address, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8056,8 +8092,8 @@
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0101",
@@ -8091,6 +8127,10 @@
         {
           "revision": 3,
           "summary": "Records pass 15: review 11 section G (the spec author's ruling of 13 November 2026): a link alone opens no confirmation, with its check; and a user missing from the events' users map is shown by a shortened id marked Deleted, as the merged page does (IMP-0062, bb66482), where this item said by id."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 25 (review 14 section 15.2, DEC-0001): the user list's search runs as you type (REQ-0100)."
         }
       ],
       "mockup": {
@@ -8169,8 +8209,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0093",
@@ -8259,8 +8299,8 @@
         {
           "id": "REQ-0091",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no admin confirmation (review 11 section G), and a deleted user in the events shows a shortened id marked Deleted; goal 2 is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0099",
@@ -8271,8 +8311,8 @@
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0101",
@@ -8364,8 +8404,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         }
       ],
       "evidence": [],
@@ -8386,10 +8426,10 @@
     },
     {
       "id": "REQ-0106",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Hub: no per-app setup, and the list of sites that may use it",
-      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; a wildcard over the hub's own parent domain only, such as https://*.example.com for a hub at https://auth.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. A wildcard over any other domain, such as https://*.com, https://*.co.uk or https://*.convex.site, stops the hub from starting, and evo-auth check warns for every wildcard, naming the domain it covers, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host use it (review 12 section 10 points 1 and 4). Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's refused-site page (status 400, the error code invalid_request, no link back and nothing of the request on it), is never redirected to the requesting site, and nothing is sent to it. Check: with the list empty, start a sign-in from an app and see the hub's refused-site page with the error code invalid_request; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refused-site page on the hub, with no redirect to that origin. Check (review 12 section 10): for a hub at https://auth.example.com, list https://*.com and see the hub refuse to start, naming hub.allowedClients and the entry's position but not the entry; list https://*.example.com instead, run evo-auth check and see a warning naming example.com, then see a sign-in from https://notes.example.com complete.",
+      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients, a list in which each entry is an exact callback address, the address the hub sends that app's code to, such as https://app.example.com/auth/evo/callback (review 14 section 16.3, which replaces origins): an exact address with its path and no query; the same with a wildcard host over the hub's own parent domain only, such as https://*.example.com/auth/evo/callback for a hub at https://auth.example.com, where the star stands for exactly one label and the path is still exact; and http://localhost/<path> or http://127.0.0.1/<path>, which match that host on any port with the path exact. An entry that is only an origin is refused when the config is validated, and the message names the form needed. It is empty by default, which refuses every app. A wildcard over any other domain, such as https://*.com, https://*.co.uk or https://*.convex.site, stops the hub from starting, and evo-auth check warns for every wildcard, naming the domain it covers, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host use it (review 12 section 10 points 1 and 4). Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The client id stays the app's origin, and the redirect_uri must equal a matching entry byte for byte, with the wildcard host replaced by the matched host, so another path on the same origin, an added query and a trailing slash are each refused (review 14 section 16.3). A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not exactly the callback address a matching entry lists, is refused on the hub: the person sees the hub's refused-site page (status 400, the error code invalid_request, no link back and nothing of the request on it), is never redirected to the requesting site, and nothing is sent to it. Check: with the list empty, start a sign-in from an app and see the hub's refused-site page with the error code invalid_request; add the app's callback address and see the same sign-in complete; start one from an origin the list does not name and see the refused-site page on the hub, with no redirect to that origin. Check (review 12 section 10): for a hub at https://auth.example.com, list https://*.com/auth/evo/callback and see the hub refuse to start, naming hub.allowedClients and the entry's position but not the entry; list https://*.example.com/auth/evo/callback instead, run evo-auth check and see a warning naming example.com, then see a sign-in from https://notes.example.com complete. Why exact addresses (review 14 section 16.3): with only origins, a victim's code, and so their id_token with name and email, could be sent to any page on an allowed origin that leaks its address; exact return addresses are what OAuth 2.1 and RFC 9700 ask for. The hub is not publicly released, so the change breaks no outside user, and the example's config moves with it. Check: an exact address passes; another path on the same origin, an added query, a trailing slash and an origin-only config entry are each refused; a wildcard entry passes for a matching host and exact path and refuses another path; the three-browser hub cases pass with the new config, the passkey rerun included.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8473,15 +8513,19 @@
         {
           "revision": 5,
           "summary": "Records pass 19 (the lead's addition): a refused client sees the hub's refused-site page (400, invalid_request, no link back, nothing of the request) and is never redirected to the site, as IMP-0070 built it (5acbfdc, ARC-0055); the check a person can follow brought in line."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 25 (review 14 section 16.3, DEC-0001): hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte."
         }
       ]
     },
     {
       "id": "REQ-0107",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Hub: an app's one line, evoHub({ url }), with init --hub and check",
-      "description": "An app signs in through the hub with one line of config (review 12 section 3): providers: [evoHub({ url })], where url is the hub's publicUrl, its origin followed by its basePath; a bare origin is refused. evoHub() is a preset over oidc() (REQ-0092) that fills in the hub's fixed endpoint paths and its issuer from url, sets the client id to the app's own origin (from publicUrl), and exchanges the code with no client secret (tokenAuth \"none\", which only this preset may use); the id_token checks of REQ-0093 apply unchanged. It discovers nothing at run time and needs no provider variables in the app. Its label defaults to Evo, so its button reads \"Sign in with Evo\", the author's suggested default; the label is the owner's call (BRN-0084), and the preset takes a label as any provider does. A provider an app writes itself with the id evo is not the preset and needs its variables like any other. evo-auth init --hub <url> writes that line into the config it generates. evo-auth check compares the hub's discovery document with the preset's settings, as for any oidc() provider, prints the origin the hub must allow, and says no client secret is needed (review 12 section 9 choice 10); a hub whose discovery document cannot be fetched or does not validate is a problem with exit code 1, as for any oidc() provider, whether or not another provider is listed beside it, and both lines are still printed (review 12 section 10 point 3). Check: run evo-auth init --hub with the hub's address and see the evoHub line in the new config and no provider variables for it; run evo-auth check and see the hub's discovery document compared and a line naming the app's origin for hub.allowedClients. Also check: stop the hub, run evo-auth check and see the hub reported as a problem with exit code 1, and the two lines still printed.",
+      "description": "An app signs in through the hub with one line of config (review 12 section 3): providers: [evoHub({ url })], where url is the hub's publicUrl, its origin followed by its basePath; a bare origin is refused. evoHub() is a preset over oidc() (REQ-0092) that fills in the hub's fixed endpoint paths and its issuer from url, sets the client id to the app's own origin (from publicUrl), and exchanges the code with no client secret (tokenAuth \"none\", which only this preset may use); the id_token checks of REQ-0093 apply unchanged. It discovers nothing at run time and needs no provider variables in the app. Its label defaults to Evo, so its button reads \"Sign in with Evo\", the author's suggested default; the label is the owner's call (BRN-0084), and the preset takes a label as any provider does. A provider an app writes itself with the id evo is not the preset and needs its variables like any other. evo-auth init --hub <url> writes that line into the config it generates. evo-auth check compares the hub's discovery document with the preset's settings, as for any oidc() provider, prints the exact callback address the hub must list, {publicUrl}/{providerId}/callback, and says no client secret is needed (review 12 section 9 choice 10, review 14 section 16.3); a hub whose discovery document cannot be fetched or does not validate is a problem with exit code 1, as for any oidc() provider, whether or not another provider is listed beside it, and both lines are still printed (review 12 section 10 point 3). Check: run evo-auth init --hub with the hub's address and see the evoHub line in the new config and no provider variables for it; run evo-auth check and see the hub's discovery document compared and a line naming the app's callback address for hub.allowedClients. Also check: stop the hub, run evo-auth check and see the hub reported as a problem with exit code 1, and the two lines still printed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8585,6 +8629,10 @@
         {
           "revision": 4,
           "summary": "Records pass 16: in line with IMP-0068 as built (430b39a) and review 12 section 10 point 3: url is the hub's publicUrl with its basePath; the default label Evo; an app-written provider with id evo is not the preset; check's handling of a hub that does not answer, with a check."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 25 (review 14 section 16.3, DEC-0001): evo-auth check prints the exact callback address to register at the hub, not the origin."
         }
       ]
     },
@@ -8644,8 +8692,8 @@
         {
           "id": "REQ-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0095 r1: email is display data only; the hub's claims follow it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0095 r2: the admin's email search is by prefix, still only a lookup (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0014",
@@ -8728,8 +8776,8 @@
         {
           "id": "REQ-0096",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0096 r3: the Connected line names GET /me's most recently linked account, and Connect's and Disconnect's pending actions travel in this tab (review 11 section G points 4 and 5); moving users over by linking is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: unlinking an account ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
         }
       ],
       "evidence": [],
@@ -8877,10 +8925,10 @@
     },
     {
       "id": "REQ-0112",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Hub: the security properties",
-      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients, and is never the hub's own origin; hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes count refusals only, 20 per 600 s each, and never count a success (review 12 section 9 choice 9): authorize per address; token per client and address once the client rule has accepted the client, and per address alone for a request refused before that, so an unchecked client_id never names a bucket (section 10 point 8, which replaces choice 9's per-address token bucket). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider; a rerun that does not renew the hub session's sign-in (the person signs in upstream as an account not linked to the hub's user) yields no code, and the app gets error=login_required with its state (section 10 point 6). prompt=none never shows a page: with a live hub session the app gets a code, and otherwise error=login_required with its state; prompt=none with login or with max_age=0 is invalid_request (section 10 point 7). The token route refuses a code_verifier that is not 43 to 128 unreserved characters (RFC 7636) with the same 400 invalid_request, before the code is looked at, so the code is not used up (section 10 point 9). id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit; the client the list does not name sees the hub's refused-site page, with no redirect to that client. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot gets the hub's refused-site page. Also check: signed in to the hub, start a sign-in from an app with prompt=login and at the provider sign in as an account that is not linked to that hub user: the app is sent back with error=login_required and no code; signed out of the hub, send an authorize request with prompt=none and see the app get error=login_required with no page shown; from one address send 20 refused token requests naming one app and see a second app's code exchange from the same address still served; send a token request whose code_verifier is 42 characters and see 400 invalid_request, then exchange the same code with the right verifier and see it served.",
+      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and matched by an entry of hub.allowedClients, and is never the hub's own origin, and the redirect_uri must equal that entry's callback address byte for byte, the wildcard host replaced by the matched host (review 14 section 16.3: each entry is an exact callback address); hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes count refusals only, 20 per 600 s each, and never count a success (review 12 section 9 choice 9): authorize per address; token per client and address once the client rule has accepted the client, and per address alone for a request refused before that, so an unchecked client_id never names a bucket (section 10 point 8, which replaces choice 9's per-address token bucket). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider; a rerun that does not renew the hub session's sign-in (the person signs in upstream as an account not linked to the hub's user) yields no code, and the app gets error=login_required with its state (section 10 point 6). prompt=none never shows a page: with a live hub session the app gets a code, and otherwise error=login_required with its state; prompt=none with login or with max_age=0 is invalid_request (section 10 point 7). The token route refuses a code_verifier that is not 43 to 128 unreserved characters (RFC 7636) with the same 400 invalid_request, before the code is looked at, so the code is not used up (section 10 point 9). id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit; the client the list does not name sees the hub's refused-site page, with no redirect to that client. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot gets the hub's refused-site page. Also check: signed in to the hub, start a sign-in from an app with prompt=login and at the provider sign in as an account that is not linked to that hub user: the app is sent back with error=login_required and no code; signed out of the hub, send an authorize request with prompt=none and see the app get error=login_required with no page shown; from one address send 20 refused token requests naming one app and see a second app's code exchange from the same address still served; send a token request whose code_verifier is 42 characters and see 400 invalid_request, then exchange the same code with the right verifier and see it served. Review 14 section 16.3: another path on the same origin, an added query and a trailing slash are each refused as a redirect_uri; prompt=none still issues a code with nothing shown, which is safe once the address is exact; PKCE, the byte-for-byte check at the token route and the per-client buckets stand.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8986,15 +9034,19 @@
         {
           "revision": 6,
           "summary": "Records pass 19: the check a person can follow says what IMP-0070 built (5acbfdc): a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, not a redirect."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 25 (review 14 section 16.3, DEC-0001): the redirect_uri must equal a listed callback address byte for byte."
         }
       ]
     },
     {
       "id": "REQ-0113",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Hub: the sign-in chooser page",
-      "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The owner approved it on 13 November 2026 (the mockup field), and IMP-0070 built the page to it (merged as 5acbfdc): the lead compared the built page's screenshots, rendered from the HTML core returns and as a running hub served it in the three-browser stack, with the mockup's and found nothing to fix. The mockup's state 5, the app's own sign-in card, was drawn as context and is not this page. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site page on the hub, with no redirect to that site; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser.",
+      "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The owner approved it on 13 November 2026 (the mockup field), and IMP-0070 built the page to it (merged as 5acbfdc): the lead compared the built page's screenshots, rendered from the HTML core returns and as a running hub served it in the three-browser stack, with the mockup's and found nothing to fix. The mockup's state 5, the app's own sign-in card, was drawn as context and is not this page. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site page on the hub, with no redirect to that site; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser. Review 14 section 15.1: each provider button carries the provider's icon as an <img> when it has one (REQ-0156) and the letter tile otherwise.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9067,6 +9119,10 @@
         {
           "revision": 5,
           "summary": "Records pass 19: the page is built (IMP-0070, 5acbfdc): the lead's comparison of the built page's screenshots with the approved mockup, which found nothing to fix, and the mockup's state 5 named as the app's own card, not this page; the check's refused site sees the refused-site page on the hub, not a redirect. Status unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): the chooser's buttons show a provider's icon (REQ-0156)."
         }
       ],
       "mockup": {
@@ -9163,14 +9219,14 @@
         {
           "id": "REQ-0106",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; the goal is unchanged; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item's own contract needs no change; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0107",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: evo-auth check prints the exact callback address to register at the hub, not the origin (records pass 25, review 14). This item's own contract needs no change; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0108",
@@ -9199,14 +9255,14 @@
         {
           "id": "REQ-0112",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, so the goal is unchanged; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item's own contract needs no change; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0113",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0113 r5: the page is built (IMP-0070, 5acbfdc), the lead found nothing to fix against the approved mockup, the mockup's state 5 is the app's own card, and the check's refused site sees the refused-site page on the hub; the goal is unchanged; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
         }
       ],
       "evidence": [],
@@ -10329,10 +10385,10 @@
     },
     {
       "id": "REQ-0127",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Sign in with Google through a google() preset",
-      "description": "An app adds Google sign-in with google() from @evo-auth/core, an oidc() provider with Google's settings, its client id and secret read by the credential naming rule like any provider (EVO_AUTH_GOOGLE_CLIENT_ID and EVO_AUTH_GOOGLE_CLIENT_SECRET; Google needs the secret even with PKCE) (review 14 section 2). Its four rules: (1) a reverification sends only prompt=select_account, as github() does, never prompt=login or max_age; (2) the id_token's iss may be https://accounts.google.com or accounts.google.com, through an internal list and not a public option; (3) login is mapped to the email through oidc()'s profile option, display only like every login; (4) an optional hostedDomain sends hd and refuses an id_token whose hd claim is not that domain, never judging by the email's domain. What its reverification proves: which Google account the user holds, not that they signed in again; the docs say so and name passkey reverification (REQ-0130) as the strong one. Check: configure google() against the fake OIDC provider set to Google's issuer forms and sign in; start a reverification and see prompt=select_account and no max_age; with hostedDomain set, see an id_token with another hd refused. The owner's own check with a real Google client is TST-0135.",
+      "description": "An app adds Google sign-in with google() from @evo-auth/core, an oidc() provider with Google's settings, its client id and secret read by the credential naming rule like any provider (EVO_AUTH_GOOGLE_CLIENT_ID and EVO_AUTH_GOOGLE_CLIENT_SECRET; Google needs the secret even with PKCE) (review 14 section 2). Its four rules: (1) every authorize request sends prompt=select_account by default, so the user is asked which Google account on every sign-in, and selectAccount: false turns that off for an app that wants sign-in to go straight through (review 14 section 15.4, the same option as github()); a reverification sends only prompt=select_account, never prompt=login or max_age, whatever selectAccount says; (2) the id_token's iss may be https://accounts.google.com or accounts.google.com, through an internal list and not a public option; (3) login is mapped to the email through oidc()'s profile option, display only like every login; (4) an optional hostedDomain sends hd and refuses an id_token whose hd claim is not that domain, never judging by the email's domain. What its reverification proves: which Google account the user holds, not that they signed in again; the docs say so and name passkey reverification (REQ-0130) as the strong one. Check: configure google() against the fake OIDC provider set to Google's issuer forms and sign in; start a reverification and see prompt=select_account and no max_age; with hostedDomain set, see an id_token with another hd refused. The owner's own check with a real Google client is TST-0135. google() takes two options, hostedDomain and selectAccount. It sets the standard full-colour Google G as its icon, in both themes and unmodified (review 14 section 15.1, REQ-0156). Check, review 14 section 15.4: google() puts prompt=select_account in the authorize URL by default and leaves it out with selectAccount: false, and the fake provider in the three-browser suite receives the parameter.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10411,8 +10467,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: REQ-0092 is oidc(), which google() is made from."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0097",
@@ -10426,6 +10482,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): rule 1 now asks which account on every sign-in by default, with selectAccount: false to turn it off; google() carries the Google G as icon; its options are hostedDomain and selectAccount."
         }
       ]
     },
@@ -10695,10 +10755,10 @@
     },
     {
       "id": "REQ-0131",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys: renaming and removing, and the last sign-in method",
-      "description": "A user renames and removes their own passkeys (review 14 section 3). Removing one needs a recent reverification. The rule that a user cannot remove their last way to sign in counts passkeys along with linked accounts: unlinking the last account is allowed while a passkey remains, and removing the last passkey is allowed while an account remains, but the last of all is refused. Removing records passkey_removed and sends user.updated to webhook receivers. A removed passkey no longer signs in. Check: with one GitHub account and one passkey, rename the passkey and see the new name; remove it after confirming your identity and see a sign-in with it refused; then try to unlink the GitHub account, now your last way to sign in, and see it refused.",
+      "description": "A user renames and removes their own passkeys (review 14 section 3). Removing one needs a recent reverification. The rule that a user cannot remove their last way to sign in counts passkeys along with linked accounts: unlinking the last account is allowed while a passkey remains, and removing the last passkey is allowed while an account remains, but the last of all is refused. Removing records passkey_removed and sends user.updated to webhook receivers. A removed passkey no longer signs in. Check: with one GitHub account and one passkey, rename the passkey and see the new name; remove it after confirming your identity and see a sign-in with it refused; then try to unlink the GitHub account, now your last way to sign in, and see it refused. Review 14 section 16.2: removing a passkey also ends the user's other sessions in the same operation, keeping the current one, and an admin's removal ends all of that user's sessions (REQ-0157).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10776,6 +10836,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 25 (review 14 section 16.2, DEC-0001): removing a passkey ends the user's other sessions (REQ-0157)."
         }
       ]
     },
@@ -10956,14 +11020,14 @@
         {
           "id": "REQ-0091",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3: REQ-0091 is the admin page this block joins."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0131",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is removing a passkey, which an admin may do for any user."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
         }
       ],
       "evidence": [],
@@ -11277,8 +11341,8 @@
         {
           "id": "REQ-0131",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is renaming and removing."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
         },
         {
           "id": "REQ-0130",
@@ -11743,10 +11807,10 @@
     },
     {
       "id": "REQ-0143",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations: invitations by single-use link",
-      "description": "A member holding org:invitations:manage creates an invitation with a role and an expiry (7 days by default, at most 30) and receives its link once: {organizations.invitationUrl}?evo_invitation={token} (review 14 section 4). Only a hash of the token is stored, and nothing logs the token or the link. An app may send the link itself through the hook onInvitationCreated({organization, role, url, invitedBy}). Opening the link shows only the organisation's name and the role; a signed-in user who accepts joins with that role, and the link then no longer works; an existing member is refused. Invitations can be listed and revoked, and expired ones are swept. They are never tied to or matched by email. Check: create an invitation, open its link in a second browser signed in as another user, accept and see that user listed with the role; open the link again and see it refused.",
+      "description": "A member holding org:invitations:manage creates an invitation with a role and an expiry (7 days by default, at most 30) and receives its link once: {organizations.invitationUrl}?evo_invitation={token} (review 14 section 4). Only a hash of the token is stored, and nothing logs the token or the link. An app may send the link itself through the hook onInvitationCreated({organization, role, url, invitedBy}). Opening the link shows only the organisation's name and the role; a signed-in user who accepts joins with that role, and the link then no longer works; an existing member is refused. Invitations can be listed and revoked, and expired ones are swept. They are never tied to or matched by email. Check: create an invitation, open its link in a second browser signed in as another user, accept and see that user listed with the role; open the link again and see it refused. An invitation records who issued it: a member, an app admin or the app's own backend through the server API (review 14 sections 16.1 and 16.5). Opening the link to preview it and accepting it both re-check the issuer, so a link stops working when its creator loses the right to grant it, whether they were removed, demoted, banned or deleted, taken off admins.userIds, or their role was changed in config. A member issuer must still be a live member of the organisation, not banned or deleted, whose current role covers the invited role (the invited role holds no permission the issuer's own role lacks, so nobody grants beyond their own role, review 14 section 11 ruling 1) and who still holds org:invitations:manage, because inviting is a right of its own; an admin issuer must still be listed in admins.userIds and live; an api issuer is not checked, because it is the app's own backend. A link that fails the check answers not_found, exactly as a revoked link does, so the person holding it learns nothing more. Nothing is voided when people change: one check on use covers every way a creator can lose the right. Single use, the expiry and the managers' revoke are unchanged. Check: a link whose creator was removed, demoted below the invited role, moved to a role without org:invitations:manage, banned or deleted, or whose admin creator was taken off admins.userIds, is refused at accept and answered the same way at preview as a revoked link; a server-API link still works; the plain case still joins.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -11814,6 +11878,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 25 (review 14 section 16.1 and 16.5, DEC-0001): an invitation records its issuer and preview and accept re-check it; a link whose creator lost the right answers not_found."
         }
       ]
     },
@@ -12200,8 +12268,8 @@
         {
           "id": "REQ-0091",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3: REQ-0091 is the admin page these join."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item's own contract needs no change; IMP-0094 builds the change."
         }
       ],
       "evidence": [],
@@ -12468,10 +12536,10 @@
     },
     {
       "id": "REQ-0152",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Organisations in React: switching, the hooks and Protect",
-      "description": "useOrganization() gives the active organisation, the user's role and has(permission); useOrganizationList() gives the user's memberships, setActive and create (review 14 section 4). OrganizationSwitcher switches between personal and each organisation. <Protect permission role> shows its children only to a user with that permission or role; it only hides UI and protects nothing. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0152.html; the mockup field is set when that file exists and has been shown to him. Check: open the switcher, choose an organisation and see it active; choose personal and see none; see a Protect-wrapped settings link only as an admin.",
+      "description": "useOrganization() gives the active organisation, the user's role and has(permission); useOrganizationList() gives the user's memberships, setActive and create (review 14 section 4). OrganizationSwitcher switches between personal and each organisation. <Protect permission role> shows its children only to a user with that permission or role; it only hides UI and protects nothing. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0152.html; the mockup field is set when that file exists and has been shown to him. Check: open the switcher, choose an organisation and see it active; choose personal and see none; see a Protect-wrapped settings link only as an admin. Review 14 section 15.3: the switcher's Personal state shows a neutral person mark from the product's own icon set and never the user's picture, which appears once, in UserButton; an active organisation still shows its image or its initial. Check: a header screenshot with no organisation active shows one avatar and the person mark.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12548,6 +12616,10 @@
         {
           "revision": 2,
           "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 25 (review 14 section 15.3, DEC-0001): the switcher's Personal state shows a neutral person mark, not the user's picture."
         }
       ],
       "mockup": {
@@ -12719,8 +12791,8 @@
         {
           "id": "REQ-0143",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is invitations, which the profile creates and revokes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item's own contract needs no change; IMP-0096 builds the change."
         },
         {
           "id": "REQ-0146",
@@ -12817,8 +12889,8 @@
         {
           "id": "REQ-0143",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is the invitation being accepted."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item's own contract needs no change; IMP-0096 builds the change."
         }
       ],
       "evidence": [],
@@ -12840,6 +12912,178 @@
           "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
         }
       }
+    },
+    {
+      "id": "REQ-0156",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Provider icons: the optional icon, the official GitHub and Google marks, and where they are drawn",
+      "description": "A sign-in provider may carry an optional icon, { light: string; dark?: string } (review 14 section 15.1). Each value must be a data:image/svg+xml or data:image/png URI of at most 8 KB, and validateConfig refuses anything else, an https: URL included, naming the provider and icon and never the value. It must be a data URI for two reasons: the hub page's content policy allows images only from data:, and an icon then needs no network. dark falls back to light. github() and google() set icon from the official marks, unmodified: GitHub's mark black on light and white on dark (its brand page allows the marks only in white or black and forbids changing the colour or dimensions or combining them with other words), and Google's standard full-colour G in both themes (Google forbids changing its size or colour and monochrome versions). The marks come from the owners' own downloads, GitHub's brand toolkit and Google's sign-in assets, each fetched into its own folder and checked before only the SVG data is committed. oidc() and oauth2() take the optional icon as an option, and a provider the app writes itself may set it; oidc(), oauth2() and evoHub() otherwise show the letter tile. publicConfig's provider entries carry icon, and the tolerant reader of REQ-0125 means an older React package ignores it. The hub's chooser page draws it as an <img> inside its existing content policy, light and dark switched by prefers-color-scheme. @evo-auth/react draws it with ProviderTile as <img src={icon}>, and the letter tile when the provider has none, wherever a tile appears: the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin page's provider chips; it never inlines the SVG markup, so an SVG an app supplies cannot run script. The button wording stays ('Sign in with {provider}' and 'Continue with {provider}'), and so do the size and weight, which are equal for every provider button. A trademark notice beside the MIT licence says the marks are their owners', are included only to identify the sign-in provider and are not to be modified (REQ-0062). Check: in three browsers, in light and dark, the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G; the hub chooser shows both with no refused image in the console; a custom oidc() provider shows its letter tile, and a provider given a data-URI icon shows that icon; validateConfig refuses an https: icon and one over 8 KB.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0100"
+      ],
+      "links": [
+        {
+          "id": "BRN-0100",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0100 r1: BRN-0100 is the ruling this requirement states, review 14 section 15.1."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: REQ-0092 is the public Provider type and the validator the icon joins."
+        },
+        {
+          "id": "REQ-0125",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0125 r1: REQ-0125 is the tolerant reader that lets an older React package ignore the icon in publicConfig."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0157",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Removing a sign-in account or a passkey signs the user's other devices out",
+      "description": "When a user unlinks a sign-in account or removes a passkey, every other live session of theirs ends in the same operation and the current session stays (review 14 section 16.2, S2). An admin's removal of a user's passkey ends all of that user's sessions, since none of them is the admin's. Sessions do not record how they were made, so every other session ends and not only those made through the removed account: someone unlinking because they think the account was compromised wants every intruder out, including one who later confirmed identity some other way. The cost is that unlinking a harmless old account also signs out the user's other devices; it is a rare, deliberate action, and the two confirm dialogs, for unlinking an account and for removing a passkey, say so in one line: \"Your other devices will be signed out.\" Each end is recorded as session_revoked with the new reason credential_removed. The current session, the reverification rules and the last-sign-in-method rule (REQ-0096, REQ-0131) are unchanged. docs/security-model.md says that on Convex an access token already issued keeps working until it expires (300 seconds by default), the same documented limit as signing out everywhere (REQ-0044). Check: with sessions A, B and C of one user, unlinking an account from A ends B and C with reason credential_removed and leaves A; removing a passkey from A does the same; an admin's removal of the passkey ends all three; in three browsers a second browser signed in through GitHub is signed out within one token lifetime after the first browser unlinks GitHub.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0101"
+      ],
+      "links": [
+        {
+          "id": "BRN-0101",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0101 r1: BRN-0101 is the ruling this requirement states, review 14 section 16.2 (S2)."
+        },
+        {
+          "id": "REQ-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: REQ-0096 is the unlinking whose effect on sessions this requirement changes."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: REQ-0131 is the passkey removal whose effect on sessions this requirement changes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
     }
   ]
 }

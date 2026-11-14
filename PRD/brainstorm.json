@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 39,
+  "revision": 40,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5471,6 +5471,112 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0100",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 14 section 15: the owner's real-account session and the author's four rulings (records pass 25)",
+      "description": "Source: .design/evo-auth-spec-review-14.md section 15, the spec author's rulings of 14 November 2026 (DEC-0001), numbered 15 by the author. The owner ran his four own checks by hand with real accounts that day (TST-0095, TST-0106, TST-0135 and TST-0136, all passed), and his session raised four design points; the author ruled on each and the lead accepted the rulings. (1) 15.1, real provider logos (85%): one optional provider field, icon, { light, dark? }, each a data:image/svg+xml or data:image/png URI of at most 8 KB that validateConfig checks and refuses otherwise, https: URLs included; github() and google() set it to the official marks, unmodified; publicConfig carries it; the hub chooser and React draw it only as an <img>, never as inline markup, and show the letter tile otherwise; a trademark notice beside the licence says the marks are their owners'; the button wording, size and weight stay, and oidc(), oauth2() and evoHub() keep the letter tile unless the app passes an icon (REQ-0156, ARC-0092, IMP-0093). (2) 15.2, admin search as you type (85%): login and email become prefix matches that run as the admin types, with the cursor paging the list already has; id stays exact, and a display name stays unsearchable because it has no index (REQ-0100, IMP-0094). (3) 15.3, two pictures in the header (90%): the switcher's Personal state shows a neutral person mark and never the user's picture, which appears once, in UserButton (REQ-0152, IMP-0095). (4) 15.4, which GitHub or Google account (75%, partly taste, which is why there is an option): github() and google() send prompt=select_account on every authorize request by default, and selectAccount: false turns it off; the reason is that the owner signed in as the wrong account twice without being asked, and one extra click costs little because signing in happens once per session lifetime (REQ-0127, IMP-0095). evoHub(), oidc() and oauth2() are unchanged. Order, from the author: 15.3 and 15.4 are small and stand alone; 15.2 touches the admin flow and the contract suite; 15.1 is the largest, touching the provider interface, publicConfig, the hub page and React, and needs the stricter review for the validateConfig icon rule and the hub page.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0100"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design these four rulings follow."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0101",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 14 section 16: the security comparison's findings S1 to S4 and the author's rulings (records pass 25)",
+      "description": "Source: .design/evo-auth-spec-review-14.md section 16 and its addendum 16.5, the spec author's rulings of 14 November 2026 (DEC-0001), numbered 16 by the author. The owner asked for Evo Auth's security to be compared with other open-source auth systems. A researcher read Better Auth, Auth.js, Convex Auth, Lucia, SuperTokens, Ory, Keycloak, Supabase Auth and Logto and their 162 published advisories against this code on 14 November 2026 and reported four findings, S1 to S4. S1, S2 and S3 are real holes and are fixed; S4 is not a hole and the documented limit stays. (1) S1, an invitation outlives its creator (85%, security review): the invitation records its issuer (member, admin or api) and preview and accept re-check it, so a link stops working when its creator loses the right to grant it; one check on use covers removal, demotion, ban, deletion and a role edited in config, with no write spread across change paths (REQ-0143, ARC-0084, IMP-0096). Addendum 16.5 (90%): a member issuer must also still hold org:invitations:manage, at accept and at preview, because inviting is a right of its own; an admin issuer needs only to be listed in admins.userIds and live. (2) S2, unlinking an account or removing a passkey ends no session (80%, security review): the user's other sessions end in the same operation and the current one stays, an admin's passkey removal ends all of that user's sessions, the reason is credential_removed, and the two confirm dialogs say so; all others and not only those made through the removed account, because sessions do not record how they were made and someone unlinking after a compromise wants every intruder out (REQ-0157, ARC-0093, IMP-0097). (3) S3, the hub accepts any return address on an allowed site (85%, security review): each hub.allowedClients entry becomes an exact callback address, a host wildcard over the hub's parent domain kept, the path exact and no query; an origin-only entry is refused by validateConfig; redirect_uri must equal a matching entry byte for byte; evo-auth check prints the address to register; the hub is not publicly released, so no outside user breaks (REQ-0106, ARC-0050, IMP-0098). (4) S4, a passkey challenge is used up only in the browser's cookie (75%, normal review): not a hole, because winning the race needs the victim's HttpOnly cookie and their signed response together, which already lets the holder sign in; the limit stays and the security model gets one sentence saying why, with no code (ARC-0075, IMP-0098). The comparison's one open question, whether anyone outside can call the Convex component's public functions, was settled by a test the same day: neither a stranger nor a signed-in user can (packages/convex/test/local-backend/component-direct-call.check.ts, TST-0149). Order, from the author: S3 first, because it changes a config format; then S1, then S2; S3 is briefed before 15.1's logo work touches the hub page, so the hub's config format and its page change in separate reviews.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0101"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design these findings were compared against."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
         }
       ]
     }
