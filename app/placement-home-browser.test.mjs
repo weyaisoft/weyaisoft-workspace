@@ -4,12 +4,12 @@
 // Expected red at both widths: the vanished target adds an error. Explicit-home controls verify the fixture and Tab path.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 async function fixture(target) {
@@ -39,7 +39,7 @@ async function fixture(target) {
   return image
 }
 
-const outDir = join(tmpdir(), `capsuleer-placement-home-${process.pid}`)
+const outDir = tempFolder('placement-home')
 let server, browser, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

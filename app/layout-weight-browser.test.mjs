@@ -6,7 +6,6 @@
 // Expected red: children keep their content sizes and stored weights are unknown. CAS controls already pass.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { mkdir, readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
@@ -14,13 +13,14 @@ import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { setFixed } from './src/fixtures/compiled'
 import { fakeStore, stored, PROFILE } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
 const WEIGHT = 'layout.weight', ids = ['one', 'two', 'three']
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 const evidence = fileURLToPath(new URL('../temp/ticket-2250/', import.meta.url))
-const outDir = join(tmpdir(), `capsuleer-weight-${process.pid}`)
+const outDir = tempFolder('weight')
 function weight(capsule, value) {
   setFixed(capsule, WEIGHT, value)
   // The setting is not in the base catalogue yet; the test image still needs a valid compiled default slot.

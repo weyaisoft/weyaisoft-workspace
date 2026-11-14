@@ -2,12 +2,12 @@
 // @vitest-environment node
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-motion-browser-${process.pid}`)
+const outDir = tempFolder('motion-browser')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

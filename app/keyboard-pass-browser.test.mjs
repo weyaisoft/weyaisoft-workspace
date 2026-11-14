@@ -25,12 +25,12 @@
 // and the pointer count stays 0.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const heights = { 1440: 900, 375: 812 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as keyboard-reach does.
@@ -43,7 +43,7 @@ const CAS_PAGES = [['cas.header.home', HOME], ['cas.header.settings', SETTINGS],
   ['cas.header.gallery', GALLERY], ['cas.header.map', MAP], ['cas.header.history', HISTORY], ['cas.header.wholesale', 'cas.pages.wholesale'],
   ['cas.header.tally', 'cas.pages.tally']]
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
-const outDir = join(tmpdir(), `capsuleer-keyboard-pass-${process.pid}`)
+const outDir = tempFolder('keyboard-pass')
 const fixture = name => fileURLToPath(new URL(`./fixtures/themes/${name}.json`, import.meta.url))
 const themeFile = async id => JSON.parse(await readFile(new URL(`../capsuleer-schemas/themes/${id}.json`, import.meta.url), 'utf8'))
 let server, browser, origin, cas

@@ -1074,6 +1074,36 @@
   "path": ".type.id",
   "message": "type rule does not make family members"
  },
+ "files-csv-columns.json": {
+  "code": "T_CSV_FIELD",
+  "path": ".capsules[13].logic.op.csv.columns",
+  "message": "csv_write's columns name each field of its record once: balance is no field of the record"
+ },
+ "files-csv-field.json": {
+  "code": "T_CSV_FIELD",
+  "path": ".capsules[8].logic.op.value_type.item.fields.tags",
+  "message": "csv_read can't put a list field (tags) in a CSV cell; a field is text, int, decimal, date, bool or choice"
+ },
+ "files-csv-item.json": {
+  "code": "T_CSV_ITEM",
+  "path": ".capsules[8].logic.op.value_type.item",
+  "message": "csv_read needs a list of records, not of text"
+ },
+ "files-read-forged.json": {
+  "code": "L_FILE_SOURCE",
+  "path": ".capsules[8].logic.op",
+  "message": "books.files.read reads a file only straight from its own script's file.opened trigger, the file the person picked; wire that trigger's file to its file"
+ },
+ "files-save-unapproved.json": {
+  "code": "L_APPROVAL",
+  "path": ".capsules[14].logic.op",
+  "message": "effect cannot drop the catalogue's approval requirement"
+ },
+ "files-save-undeclared.json": {
+  "code": "L_FILE_UNDECLARED",
+  "path": ".capsules[14].logic.op",
+  "message": "books.files.save takes save_file, but its script doesn't declare files: [\"save\"]; a script declares the file effects it takes"
+ },
  "flow-cycle.json": {
   "code": "L_FLOW_CYCLE",
   "path": ".capsules[0].flow",

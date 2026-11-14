@@ -1,0 +1,129 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.files_script.name_of",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.files_script.name_of.title",
+    "help_key": "cas.pages.spending.files_script.name_of.help",
+    "intent": "Read the file's name.",
+    "description": "The name field of the picked file's handle."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.files_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "record_get",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 1048576,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      },
+      "field": "name"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "ports": [
+    {
+      "name": "record",
+      "direction": "in",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 1048576,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+      }
+    }
+  ],
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

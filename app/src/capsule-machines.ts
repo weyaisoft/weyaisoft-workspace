@@ -96,9 +96,10 @@ export type Again = (kept: Kept[]) => Lasting[] | undefined
 // timer of its is heard, so one app's scripts and timers never run, or write, while another is open. A loose script is
 // the app's its references reach (capc keeps one from tying two apps together, R_APP_REACH); one that reaches none is
 // heard as before.
+// files: the content a script run's csv_write made, by hash, for a save_file among its effects (goal 28e).
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
-  effects?: (effects: Effect[], capsule: string) => void
+  effects?: (effects: Effect[], capsule: string, files?: Record<string, string>) => void
   woke?: () => void
   app?: string
 }
@@ -221,7 +222,9 @@ export interface CapsuleMachines {
   // Returns how many scripts it ran, so the host draws again only when something may have changed. Each script's run
   // for the capsule continues the causal chain its last one gave back (decision host_raised_chains), unless fresh says
   // an independent input came first; a person's event to any machine ends every chain.
-  raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): number
+  // Goal 28e: files is the content of the files the person picked that the runs may read (file.opened's), given with
+  // each run and again when a save runs it again, so the run reads the same bytes.
+  raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean, files?: string[]): number
   // Goal 28b: gesture.press on a button control runs each script whose button trigger names it, as raise runs an event's
   // scripts, a person's input starting fresh chains. Returns how many it ran.
   pressed(id: string): number
@@ -482,14 +485,14 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (heard === listeners && Array.isArray(op!.from)) sources.set(trigger!, op!.from)
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
-  function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false) {
+  function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false, files?: string[]) {
     const hearing = (listeners.get(event) ?? []).filter(([, trigger]) => sources.get(trigger)?.includes(payload.capsule) ?? true)
-    return runScripts(hearing, event, payload, fresh)
+    return runScripts(hearing, event, payload, fresh, undefined, undefined, files)
   }
   // Each run is recorded at the wall clock's time (a wake's at its timer's due time, if that is later), so the timers
   // and clock reads in a script see the time it ran at.
   function runScripts(scripts: [string, string][], event: string, payload: { capsule: string } & Record<string, unknown>, fresh: boolean,
-    inputs: (trigger: string) => RuntimeInputs = trigger => ({ [trigger]: payload }), at = now()) {
+    inputs: (trigger: string) => RuntimeInputs = trigger => ({ [trigger]: payload }), at = now(), files?: string[]) {
     const id = payload.capsule
     if (fresh) chains.delete(id)
     for (const [script, trigger] of scripts) {
@@ -497,7 +500,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       // A failure, or a success clearing one the app shows, changes the capsule's status signal, so either keeps the
       // chain going (decision capsule_signals). A run the runtime refuses gives back no chain, so the one it was handed
       // is kept: a capsule whose runs are refused and succeed by turns still stops at its chain budget.
-      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at) }
+      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at, files) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
       if (run?.chain && typeof run.chain === 'object') (chains.get(id) ?? chains.set(id, new Map()).get(id)!).set(script, run.chain)
       else if (run) chains.get(id)?.delete(script)
@@ -508,13 +511,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       } else if (run) {
         // As a machine run's: the lasting values it leaves are kept, and programs read again what it set. Made again, it
         // has the same input and recorded time, so its clock reads and timers (a wake's due among them) see what they saw.
-        if (run.lasting) commit(run.lasting, again(scratch => scratch.run(script, trigger, inputs(trigger), undefined, false, at)))
+        if (run.lasting) commit(run.lasting, again(scratch => scratch.run(script, trigger, inputs(trigger), undefined, false, at, files)))
         reread()
       }
       // A failed run's effects still reach the app, as its compensations do; an app handler that throws is said apart
       // from the script, which did run.
       if (run?.effects?.length) {
-        try { handle?.(run.effects, id) }
+        try { handle?.(run.effects, id, run.files) }
         catch (cause) { said = `${said ? `${said} ` : ''}The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}` }
       }
       if (said === undefined) {

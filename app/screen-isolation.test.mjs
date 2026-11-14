@@ -2,7 +2,7 @@
 // @vitest-environment node
 // Ticket 1985. Expected red: the CLI leaves partial builds behind and both real runs use app/dist.
 // Fault injection changes only dependency boundaries; the CLI source is copied byte-for-byte.
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { access, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
@@ -11,11 +11,12 @@ import { basename, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { SCREEN_PROCESS_TIMEOUT, enforcesTimingBudget } from './browser-test-setup.mjs'
+import { tempFolder } from './test-temp.mjs'
 
 const exec = promisify(execFile), appSource = process.cwd()
-let directory, loader
+const directory = tempFolder('screen-isolation')
+let loader
 beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-screen-isolation-'))
   loader = join(directory, 'dependencies.mjs')
   await writeFile(loader, `
     export async function resolve(specifier, context, next) {
@@ -142,7 +143,6 @@ beforeAll(async () => {
     } }
   `)
 })
-afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 
 async function exists(path) {
   try { await access(path); return true } catch (error) { if (error.code === 'ENOENT') return false; throw error }

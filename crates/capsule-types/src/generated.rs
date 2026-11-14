@@ -332,6 +332,9 @@ pub mod test {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Test {
+        /// Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content.
+        #[serde(rename = "files", default, deserialize_with = "crate::present")]
+        pub files: Option<Vec<String>>,
         /// Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.
         #[serde(rename = "bindings")]
         pub bindings: Vec<TestBindingsItem>,
@@ -2020,6 +2023,10 @@ pub mod capsule {
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+        #[serde(rename = "csv_read")]
+        CsvRead,
+        #[serde(rename = "csv_write")]
+        CsvWrite,
         #[serde(rename = "state_get")]
         StateGet,
         #[serde(rename = "state_set")]
@@ -2371,6 +2378,8 @@ pub mod capsule {
         MapFilterGroup(OpMapFilterGroup),
         Reduce(OpReduce),
         RecordsFindRecordsPutRecordsRemove(OpRecordsFindRecordsPutRecordsRemove),
+        CsvRead(OpCsvRead),
+        CsvWrite(OpCsvWrite),
         Sort(OpSort),
         OptionalMakeOptionalRead(OpOptionalMakeOptionalRead),
         UnionMakeUnionRead(OpUnionMakeUnionRead),
@@ -2600,6 +2609,78 @@ pub mod capsule {
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+    }
+
+    /// csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvRead {
+        #[serde(rename = "name")]
+        pub name: OpCsvReadName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "csv", default, deserialize_with = "crate::present")]
+        pub csv: Option<OpCsvReadCsv>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvReadName {
+        #[serde(rename = "csv_read")]
+        CsvRead,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvReadCsv {
+        #[serde(rename = "date_format", default, deserialize_with = "crate::present")]
+        pub date_format: Option<OpCsvReadCsvDateFormat>,
+        #[serde(rename = "currency", default, deserialize_with = "crate::present")]
+        pub currency: Option<String>,
+        #[serde(rename = "thousands", default, deserialize_with = "crate::present")]
+        pub thousands: Option<bool>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvReadCsvDateFormat {
+        #[serde(rename = "yyyy-mm-dd")]
+        YyyyMmDd,
+        #[serde(rename = "dd/mm/yyyy")]
+        DdMmYyyy,
+    }
+
+    /// csv: how the file writes dates (date_format), and the columns in the order written, each field once.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvWrite {
+        #[serde(rename = "name")]
+        pub name: OpCsvWriteName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "csv", default, deserialize_with = "crate::present")]
+        pub csv: Option<OpCsvWriteCsv>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvWriteName {
+        #[serde(rename = "csv_write")]
+        CsvWrite,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpCsvWriteCsv {
+        #[serde(rename = "date_format", default, deserialize_with = "crate::present")]
+        pub date_format: Option<OpCsvWriteCsvDateFormat>,
+        #[serde(rename = "columns", default, deserialize_with = "crate::present")]
+        pub columns: Option<Vec<super::value_types::Token>>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpCsvWriteCsvDateFormat {
+        #[serde(rename = "yyyy-mm-dd")]
+        YyyyMmDd,
+        #[serde(rename = "dd/mm/yyyy")]
+        DdMmYyyy,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2968,7 +3049,7 @@ pub mod capsule {
         Return,
     }
 
-    /// A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.
+    /// A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpScript {
@@ -2976,11 +3057,21 @@ pub mod capsule {
         pub name: OpScriptName,
         #[serde(rename = "max_effects")]
         pub max_effects: crate::Integer,
+        #[serde(rename = "files", default, deserialize_with = "crate::present")]
+        pub files: Option<Vec<OpScriptFilesItem>>,
     }
 
     json_const!(
         OpScriptName = r#""script""#
     );
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpScriptFilesItem {
+        #[serde(rename = "open")]
+        Open,
+        #[serde(rename = "save")]
+        Save,
+    }
 
     /// Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3577,7 +3668,7 @@ pub mod core_schema {
         Timer,
     }
 
-    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
+    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum EffectActionHandler {
         #[serde(rename = "notice")]
@@ -3588,6 +3679,8 @@ pub mod core_schema {
         Request,
         #[serde(rename = "signals")]
         Signals,
+        #[serde(rename = "files")]
+        Files,
     }
 
     /// What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -4014,7 +4107,7 @@ pub mod core_schema {
         pub id: super::value_types::DottedId,
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
+        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
         #[serde(rename = "handler")]
         pub handler: EffectActionHandler,
         #[serde(rename = "ports")]

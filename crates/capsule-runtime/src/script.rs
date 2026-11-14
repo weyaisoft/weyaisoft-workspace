@@ -60,6 +60,9 @@ pub struct ScriptRun {
     pub(crate) crossed: bool,
     /// The run committed a shared variable or a local that outlasts it.
     pub(crate) committed: bool,
+    /// The content csv_write made in the run, by its SHA-256, for the host to keep before it carries out a save_file
+    /// that names it (goal 28e).
+    pub files: BTreeMap<String, String>,
 }
 
 /// What a traced run started from - its script, trigger and host inputs (the recorded clock, events and effect
@@ -353,6 +356,7 @@ impl<'a> Session<'a> {
             return Err(Refusal::new("R_TRIGGER", format!("{trigger} listens only to {from}, and the event came from {came}")));
         }
         let mut walk = self.walk(script, inputs)?;
+        self.made_files.clear();
         let started = inputs.trace.then(|| self.started(script, trigger, inputs));
         self.start_taint();
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
@@ -393,7 +397,8 @@ impl<'a> Session<'a> {
         // A run a secret decided keeps no recording: run again, it would show what its trace hides. Its trace ends
         // where the secret decided it (mark_crossed), so an ended trace covers every such run.
         let recording = started.filter(|_| !walk.traced.as_deref().is_some_and(crate::trace::ended)).map(Box::new);
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed, committed })
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed, committed,
+            files: std::mem::take(&mut self.made_files) })
     }
 
     /// The session state a run of `script` starting now could read, but none a run that a secret decided left behind,
@@ -607,6 +612,11 @@ impl<'a> Session<'a> {
                     }
                     let catch = image.body(&f.script).edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
                     if catch.is_none() { return Err(Stop::Fail(code, reason)); }
+                    // The handler is told why in the failed value's own words: the step's input it read it through
+                    // (needed's "<step>.<port>: ") is this step's, so it says nothing the handler doesn't know.
+                    let reason = reason.strip_prefix(step.as_str()).and_then(|r| r.strip_prefix('.')).and_then(|r| r.split_once(": "))
+                        .filter(|(port, _)| !port.is_empty() && port.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
+                        .map_or(reason.clone(), |(_, why)| why.to_string());
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
                     // Dispatch is control flow, even when the diagnostic text exceeds the value budget.

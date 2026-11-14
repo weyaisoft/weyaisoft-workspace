@@ -8,14 +8,14 @@
 // lies on its label, and a setting's unit runs under its grip's lower edge.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-const outDir = join(tmpdir(), `capsuleer-grip-overlap-${process.pid}`)
+const outDir = tempFolder('grip-overlap')
 let server, browser, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

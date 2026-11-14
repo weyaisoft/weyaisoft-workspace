@@ -9,13 +9,13 @@
 // Ticket 2529: a long press now opens the capsule's menu, and the menu's Pop out and Dock drive the pop-out machine.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-capsule-machines-${process.pid}`)
+const outDir = tempFolder('capsule-machines')
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', TEXT = 'cas.pages.home.text'
 // A press on the bottom bar itself: its corner, since its open body holds the command line (ticket 2785), which a press
 // on the bar's middle would reach instead.
@@ -79,7 +79,7 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
       await expect.poll(both).toEqual(['open', 'visible'])
       if (round === 0) {
         await capsule(BOTTOM).evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
-        await page.screenshot({ path: join(tmpdir(), `capsule-bar-${width}.png`) })
+        await page.screenshot({ path: join(outDir, `capsule-bar-${width}.png`) })
       }
       await capsule(BOTTOM).click(CORNER)
       await expect.poll(both).toEqual(['closed', 'hidden'])
@@ -251,7 +251,7 @@ for (const width of [1440, 375]) test(`a long press opens a capsule's menu at th
     const floating = await text.getAttribute('aria-label')
     expect(floating).not.toBe(docked)
     expect(floating.toLowerCase()).toContain('floating')
-    await page.screenshot({ path: join(tmpdir(), `capsule-pop-out-${width}.png`) })
+    await page.screenshot({ path: join(outDir, `capsule-pop-out-${width}.png`) })
     // No pop-out window is invented: the page opens nothing new.
     expect(page.context().pages()).toHaveLength(1)
     // A press no longer docks; the menu's Dock does, and Pop out is gone while it floats.

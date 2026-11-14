@@ -593,12 +593,13 @@
           "maxLength": 400
         },
         "handler": {
-          "description": "The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).",
+          "description": "The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).",
           "enum": [
             "notice",
             "navigate",
             "request",
-            "signals"
+            "signals",
+            "files"
           ]
         },
         "ports": {

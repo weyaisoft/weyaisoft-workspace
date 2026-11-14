@@ -7,14 +7,14 @@
 // Run: npm test -- --bail 1 live-store-browser.test.mjs
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-live-store-${process.pid}`)
+const outDir = tempFolder('live-store')
 const fixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 const watcher = fileURLToPath(new URL('./src/store-watch.ts', import.meta.url))
 let server, browser, origin, cas

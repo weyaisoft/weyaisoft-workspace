@@ -5,16 +5,16 @@
 // HTTP store and the generated live connection are replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const ROOT = 'cas.app', SETTING = 'appearance.theme', PERSON = 'ann', HOME = 'cas.pages.home', SETTINGS = 'cas.pages.settings'
 const BAR = 'cas.bar.bottom', NOTE = 'cas.floating'
-const outDir = join(tmpdir(), `capsuleer-theme-${process.pid}`)
+const outDir = tempFolder('theme')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 let cas, browser, server, origin
 beforeAll(async () => {

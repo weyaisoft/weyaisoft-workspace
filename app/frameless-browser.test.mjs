@@ -4,17 +4,17 @@
 // Expected red: own decorations and titles remain, and the fixed float wrapper wins regardless of settings.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setting } from './src/image'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
 const FRAMELESS = 'appearance.frameless', TITLE = 'appearance.show_title', LAYER = 'layout.layer', TOP = 'layout.on_top'
-const outDir = join(tmpdir(), `capsuleer-frameless-browser-${process.pid}`)
+const outDir = tempFolder('frameless-browser')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -95,7 +95,7 @@ for (const width of [1440, 375]) test(`frameless and title-less keeps only its n
       expect(boxes.find(box => box.id === id).box.height).toBeGreaterThan(0)
     }
     await tabsReach(page, [PAGE, TEXT])
-    await page.screenshot({ path: join(tmpdir(), `frameless-content-${width}.png`) })
+    await page.screenshot({ path: join(outDir, `frameless-content-${width}.png`) })
     expect(errors).toEqual([])
   } finally { await page.close() }
 })

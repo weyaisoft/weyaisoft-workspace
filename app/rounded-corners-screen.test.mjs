@@ -2,19 +2,20 @@
 // @vitest-environment node
 // Ticket 2197: each rounded-corner pass is expected red; the checker currently probes only 1px inside the box.
 // Fully covered, undeclared overlay and square-corner controls must keep their existing verdicts.
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cp, readFile, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
 import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { tempFolder } from './test-temp.mjs'
 
 const SUBJECT = 'test.rounded', COVER = 'test.cover'
-let directory, app, css, cas, source
+const directory = tempFolder('rounded-corners')
+let app, css, cas, source
 beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'capsuleer-rounded-corners-')); app = join(directory, 'app')
+  app = join(directory, 'app')
   await cp(process.cwd(), app, { recursive: true,
     filter: path => !['node_modules', 'vendor', 'dist', 'screenshots'].includes(basename(path)) })
   for (const [from, to] of [[resolve('node_modules'), join(app, 'node_modules')],
@@ -23,7 +24,6 @@ beforeAll(async () => {
   css = await readFile('src/style.css', 'utf8'); source = await readFile('screen-check.mjs', 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
 }, 250000)
-afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 
 // Each notch exposes just one corner, including its radius-inset point, but covers the centre and other corners.
 // Different radii catch a checker that uses only borderTopLeftRadius for all four corners.

@@ -194,7 +194,7 @@ stored.
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
 | launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it |
 
-### Several apps in one store (goal 28f, core 18)
+### Several apps in one store (goal 28f, core 19)
 
 A store holds any number of apps. Each is an `app` capsule with no home, and a capsule belongs to the app at the top
 of its chain of homes. Logic and data that aren't drawn sit in the app's `logic` host (scripts, programs, variables,

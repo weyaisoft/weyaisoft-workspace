@@ -8,13 +8,13 @@
 // folds. The expected form of each capsule is read from its resolved settings in the image, never from its id.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
 const GALLERY = 'cas.pages.showcase'
-const outDir = join(tmpdir(), `capsuleer-gallery-browser-${process.pid}`)
+const outDir = tempFolder('gallery-browser')
 let cas, catalogue, server, browser, origin
 
 beforeAll(async () => {

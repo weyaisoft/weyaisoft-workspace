@@ -237,6 +237,9 @@ pub(super) fn sends(w: &World, id: &str, event: &str) -> bool {
         switched(&format!("behaviour.signal_{signal}"))
     } else if event == "state.changed" {
         w.op(c)["name"] == "variable" || c["state_fields"].is_object()
+    } else if event == "file.opened" {
+        // open_file names the script that takes it, and only a script declaring files: ["open"] takes it.
+        w.op(c)["name"] == "script" && list(&w.op(c)["files"]).iter().any(|f| f == "open")
     } else {
         !renderer.is_empty()
     }
@@ -970,6 +973,36 @@ impl<'a> Logic<'a> {
                         "emit cannot lower its event approval requirement",
                     );
                 }
+            }
+        }
+        // Goal 28e: a script reaches files only through the file effects it declares, and reads content only from a file
+        // the person picked for it.
+        let file_use = match kind {
+            "effect" => match s(&o["action"]) { "open_file" => Some("open"), "save_file" => Some("save"), _ => None },
+            "csv_read" => Some("open"),
+            _ => None,
+        };
+        if let Some(need) = file_use {
+            let owner = self.owner(id);
+            let declared = self.kind(owner) == "script" && list(&self.op(owner)["files"]).iter().any(|f| f == need);
+            if !declared {
+                let what = if kind == "csv_read" { "reads a file's content".to_string() } else { format!("takes {}", s(&o["action"])) };
+                issue(errors, "L_FILE_UNDECLARED", id, &at,
+                    format!("{id} {what}, but its script doesn't declare files: [\"{need}\"]; a script declares the file effects it takes"));
+            }
+        }
+        if kind == "csv_read" {
+            let owner = self.owner(id);
+            let into: Vec<&Value> = list(&self.cap(owner)["wires"]).iter()
+                .filter(|w| w["to"]["capsule"] == id && w["to"]["port"] == "file").collect();
+            let picked = |w: &&Value| {
+                let from = s(&w["from"]["capsule"]);
+                let t = self.op(from);
+                w["from"]["port"] == "file" && self.owner(from) == owner && t["name"] == "trigger" && t["on"] == "event" && t["ref"] == "file.opened"
+            };
+            if into.is_empty() || !into.iter().all(picked) {
+                issue(errors, "L_FILE_SOURCE", id, &at,
+                    format!("{id} reads a file only straight from its own script's file.opened trigger, the file the person picked; wire that trigger's file to its file"));
             }
         }
         if kind == "effect" {

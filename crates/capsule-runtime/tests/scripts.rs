@@ -1857,7 +1857,7 @@ fn catalogue_codes() -> Vec<String> {
 #[test]
 fn every_catalogue_error_code_ends_an_uncaught_run_with_it_and_takes_a_catch_exit_that_lists_it() {
     let codes = catalogue_codes();
-    assert_eq!(codes.len(), 15, "{codes:?}");
+    assert_eq!(codes.len(), 16, "{codes:?}");
     for code in &codes {
         let other = if code == "refused" { "cancelled" } else { "refused" };
         let uncaught = error_handling(|json| {

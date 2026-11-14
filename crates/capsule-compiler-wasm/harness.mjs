@@ -88,7 +88,6 @@ function written(size, scratch) {
   return { inputs: manifest.inputs.map(f => join(dir, f)), capsules: manifest.capsules }
 }
 
-const scratch = mkdtempSync(join(tmpdir(), 'capc-wasm-'))
 const commit = (() => { const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', windowsHide: true }); return r.status === 0 ? r.stdout.trim() : 'unknown' })()
 assert(existsSync(CAPC), `build native capc first: ${CAPC}`)
 let module = null, moduleBytes = 0, compileSeconds = 0
@@ -101,6 +100,8 @@ if (!NATIVE_ONLY) {
   compileSeconds = Number(process.hrtime.bigint() - start) / 1e9
 }
 
+// Made just before the try whose finally removes it, so a failed check above leaves nothing in temp (issue 642).
+const scratch = mkdtempSync(join(tmpdir(), 'capc-wasm-'))
 try {
   // Parity: the same verdicts and refusals for check, and the same image bytes for emit.
   const parity = []

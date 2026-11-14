@@ -12,17 +12,17 @@
 // tab stop the page has, each capsule's menu opens with Shift+F10 and Escape returns focus to it.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 const heights = { 1440: 900, 375: 812 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as float-move-browser does.
 const PERSON = 'ann'
-const outDir = join(tmpdir(), `capsuleer-keyboard-reach-${process.pid}`)
+const outDir = tempFolder('keyboard-reach')
 let server, browser, origin, cas
 
 beforeAll(async () => {

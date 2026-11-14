@@ -9,13 +9,13 @@
 // commit: the fold sends no change set, so the store holds no row and the reloaded bar is unfolded.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-fold-store-${process.pid}`)
+const outDir = tempFolder('fold-store')
 const NAV = 'cas.navigation'
 let server, browser, origin, cas
 

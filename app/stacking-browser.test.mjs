@@ -3,12 +3,12 @@
 // trace: ARC-0015 TST-0014
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
 let browser, server, origin, cas, stackingModule
 // Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
@@ -18,10 +18,10 @@ let browser, server, origin, cas, stackingModule
 // cannot masquerade as the layout shift under test.
 const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
 let fontData
+const outDir = tempFolder('stacking')
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json','utf8'))
   fontData = (await readFile(join(fontsDir,'DejaVuSans.ttf'))).toString('base64')
-  const outDir = join(tmpdir(), `capsuleer-stacking-${process.pid}`)
   const result = await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true,
     rollupOptions:{input:{main:'index.html',stacking:'src/stacking.tsx'},preserveEntrySignatures:'strict'} } })
   stackingModule = result.output.find(chunk => chunk.type === 'chunk' && chunk.name === 'stacking' && chunk.isEntry).fileName
@@ -128,7 +128,7 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
   expect(await page.getByRole('menu').evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+8,r.top+8))})).toBe(true)
   await page.keyboard.press('Escape');expect(await panel.evaluate(e=>document.activeElement===e)).toBe(true)
   expect(errors).toEqual([])
-  await page.screenshot({path:join(tmpdir(),`stacking-${kind}-${width}.png`)})
+  await page.screenshot({path:join(outDir, `stacking-${kind}-${width}.png`)})
  } finally {await page.close()}
 })
 
@@ -151,7 +151,7 @@ for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens a
     await expect.poll(()=>overlapPixel(page)).toEqual([166, 0, 0, 255])
     await panel.focus(); expect(await panel.evaluate(e => document.activeElement === e)).toBe(true)
     expect(errors).toEqual([])
-    await page.screenshot({ path: join(tmpdir(), `stacking-shimmer-${width}.png`) })
+    await page.screenshot({ path: join(outDir, `stacking-shimmer-${width}.png`) })
   } finally { await page.close() }
 })
 
@@ -197,7 +197,7 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
     expect(result.translucent).toBe(result.opaque)
     expect(result.opacity).toBeCloseTo(.25)
     expect(result.focused).toBe(true)
-    await page.screenshot({path:join(tmpdir(),`stacking-tie-${priority}-${childLast}-${width}.png`)})
+    await page.screenshot({path:join(outDir, `stacking-tie-${priority}-${childLast}-${width}.png`)})
     await page.evaluate(() => window.stopTieStacking())
   } finally {await page.close()}
 })

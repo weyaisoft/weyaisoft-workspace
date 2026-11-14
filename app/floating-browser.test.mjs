@@ -7,13 +7,13 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { enforcesTimingBudget } from './browser-test-setup.mjs'
 import { promisify } from 'node:util'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { FLOAT, ROOT, HOME, floatingImage } from './src/fixtures/floating'
 import { setting } from './src/image'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 test('D8 app README explains float target and all four settings', async () => {
   const readme = await readFile('README.md', 'utf8')
@@ -99,7 +99,7 @@ test('D6 a shipped float passes the screen check with faults within half the pro
 }, D6_PROCESS_TIMEOUT + 60000)
 
 describe('floating placement in the browser', () => {
-  const outDir = join(tmpdir(), `capsuleer-floating-browser-${process.pid}`)
+  const outDir = tempFolder('floating-browser')
   let server, browser, origin, cas
   beforeAll(async () => {
     cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -208,7 +208,7 @@ describe('floating placement in the browser', () => {
         expect(await at(page, 'float.after').evaluate(e => e === document.activeElement)).toBe(true)
         const mapped = await page.evaluate(id => window.capsuleBoxes().find(box => box.id === id), FLOAT)
         for (const key of ['x', 'y', 'width', 'height']) expect(mapped.box[key]).toBeCloseTo(box[key], 1)
-        await page.screenshot({ path: join(tmpdir(), `float-${width}.png`) })
+        await page.screenshot({ path: join(outDir, `float-${width}.png`) })
       } finally { await page.close() }
     })
 
