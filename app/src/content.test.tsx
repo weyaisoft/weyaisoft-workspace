@@ -44,6 +44,15 @@ test('a table draws its rows pinned first, sorted, paged, and a pressed row is s
   expect(container.querySelectorAll('tbody tr')[2]).toHaveAttribute('aria-selected', 'true')
 })
 
+// Review of PR 597: the footer is a flex row, so its count and word stay one inline element and read "18 rows", not
+// two flex items set apart by the gap.
+test('a table on one page draws its row count as one item of the footer', () => {
+  const v = view('cas.pages.wholesale.table', { rows: variable('cas.pages.wholesale.orders') }, { 'content.table.page_size': 50 })
+  const footer = render(<renderers.table {...v} />).container.querySelector('p.table-pager')!
+  expect(footer.childNodes).toHaveLength(1)
+  expect(footer.textContent).toBe('18 rows')
+})
+
 test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
   const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
   expect(container.querySelector('table')).toBeNull()

@@ -102,7 +102,9 @@ export function Table({ view }: { view: RendererView }) {
       <span className="table-page">{at + 1} / {pages}</span>
       <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label={say('cas.table.next', 'Next page')} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
-    </nav> : <p className="table-pager table-count" {...view.part('pager')}>{filled('cas.table.rows', '{count} rows', { count: ordered.length })}</p>}
+    </nav> : <p className="table-pager table-count" {...view.part('pager')}>
+      {/* One inline element, so the flex pager doesn't set the count and its word apart as two items. */}
+      <span>{filled('cas.table.rows', '{count} rows', { count: ordered.length })}</span></p>}
   </div>
 }
 

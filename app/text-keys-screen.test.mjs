@@ -81,9 +81,10 @@ async function planted(file, anchor, replace) {
 // against its body_key word; every CAS page passing (above) includes the Wholesale summary. A literal beside a filled
 // value, where a template's "any filling" would swallow it, is still refused.
 test('a literal planted beside a filled value in a text body is refused', async () => {
-  const result = await planted('src/text-body.tsx', '<p key={n}>', anchor => `${anchor}Plantedword{' '}`)
+  // Only a paragraph with a placeholder, so the word is met beside a filled value, not alone in a plain paragraph.
+  const result = await planted('src/text-body.tsx', '<p key={n}>', anchor => `${anchor}{/\{[^{}]+\}/.test(paragraph) ? 'Plantedword ' : null}`)
   expect(result.code, result.stdout).toBe(1)
-  expect(result.stderr).toMatch(/summary: unkeyed text inside a capsule: "Plantedword /)
+  expect(result.stderr).toMatch(/: unkeyed text inside a capsule: "Plantedword [^"]/)
 })
 
 // Issue 596: a table's cells and a chart's ticks are values drawn from bound data, marked data-filled, but a word the
