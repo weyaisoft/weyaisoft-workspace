@@ -1039,6 +1039,16 @@
   "path": ".put[0].capsule.logic.op.timeout_ms",
   "message": "outside minimum 1"
  },
+ "event-trigger-unsourced.json": {
+  "code": "L_TRIGGER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "an event trigger names the capsules it listens to (from)"
+ },
+ "event-trigger-wrong-source.json": {
+  "code": "L_TRIGGER_SOURCE",
+  "path": ".put[0].capsule.logic.op.from[0]",
+  "message": "input.number trigger listens to tally.guest, which doesn't raise it"
+ },
  "family-id-prefix.json": {
   "code": "R_FAMILY_ID",
   "path": ".id",
@@ -2688,6 +2698,11 @@
   "code": "X_TEST_RECORDING",
   "path": ".put[0].capsule.test.triggers[0].at",
   "message": "trigger time 1793059199999 is before the start 1793059200000"
+ },
+ "test-trigger-wrong-source.json": {
+  "code": "X_TEST_SOURCE",
+  "path": ".put[0].capsule.test.triggers[0].payload.capsule",
+  "message": "sales.on_select.start listens only to sales.table"
  },
  "test-write-not-set.json": {
   "code": "X_TEST_WRITE",

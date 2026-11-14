@@ -40,8 +40,11 @@ fn evaluates_every_program_of_the_valid_corpus() {
     println!("resolved {settings} listed settings");
 
     // Every script runs from each of its triggers, with every payload field unknown, without a panic or a refusal -
-    // twice, to the same result.
+    // twice, to the same result. An event trigger that names its sources (from, issue 584) hears only them, so its
+    // payload's capsule is the first it names.
     let woken = Inputs::new().at(1_793_059_200_000 + 86_400_000);
+    let declared: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    let source = |trigger: &str| declared["capsules"][trigger]["execution"]["op"]["from"][0].as_str().map(str::to_string);
     let scripts = || {
         let mut session = Session::new(&image, "en-GB");
         let mut runs = vec![];
@@ -49,7 +52,10 @@ fn evaluates_every_program_of_the_valid_corpus() {
             for script in image.scripts() {
                 for trigger in image.triggers(script).into_iter().filter(|t| image.wakes_on_timer(t) == wakes) {
                     let given = image.ports(trigger).iter().filter(|p| !p.input).fold(if wakes { woken.clone() } else { inputs.clone() },
-                        |i, p| i.value(trigger, &p.name, capsule_runtime::Runtime::unknown("the corpus run gives no payload")));
+                        |i, p| match source(trigger).filter(|_| p.name == "capsule") {
+                            Some(from) => i.json(trigger, &p.name, serde_json::json!(from)),
+                            None => i.value(trigger, &p.name, capsule_runtime::Runtime::unknown("the corpus run gives no payload")),
+                        });
                     match session.run(script, trigger, &given) {
                         Ok(run) => runs.push(run),
                         Err(e) if wakes && e.code == "R_TIMER" => {}

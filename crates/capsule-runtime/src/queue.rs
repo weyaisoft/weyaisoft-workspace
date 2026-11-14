@@ -333,7 +333,7 @@ impl Session<'_> {
         if !queue.chains[&queue.active_chain].exhausted {
             for trigger in self.image.triggers(&queue.owner) {
                 let op = &self.image.capsules[trigger].op;
-                let listens = (op["on"] == "event" && s(&op["ref"]) == event)
+                let listens = (op["on"] == "event" && s(&op["ref"]) == event && crate::hears(op, payload))
                     || (op["on"] == "change" && op["source"] == "variable" && variable == op["ref"].as_str());
                 if !listens { continue; }
                 let mut next = inputs.clone();

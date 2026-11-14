@@ -358,7 +358,9 @@ fn emitted_runs_keep_input_snapshots_but_receive_the_emitted_payload_and_time() 
     stopped(&batch(&image,&input.stored("override",ROOT,"logic.chain_length",json!(1))).0,1);
 }
 
-fn write_fixture(generic_event: bool) -> Image {
+/// With a source, the root hears the write through a state.changed event trigger naming that capsule (from); without
+/// one, through a change trigger on the variable.
+fn write_fixture(generic_event: Option<&str>) -> Image {
     let mut docs = declarations(Some(0));
     let variable = probe(&docs,"variable",VARIABLE,json!({"name":"variable","value_type":{"kind":"int","min":0,"max":10,"unit":"count"},
         "value":0,"audience":"shared","lifetime":"session"}),None);
@@ -366,7 +368,7 @@ fn write_fixture(generic_event: bool) -> Image {
     set["bindings"] = json!([binding("value")]);
     *compiler_support::capsule_mut(&mut docs,RAISE) = set;
     compiler_support::capsule_mut(&mut docs,CHILD)["flow"] = json!([edge(CHILD_GO,"next",RAISE),edge(RAISE,"next",CHILD_END)]);
-    let on = if generic_event { json!({"name":"trigger","on":"event","ref":"state.changed"}) }
+    let on = if let Some(source) = generic_event { json!({"name":"trigger","on":"event","ref":"state.changed","from":[source]}) }
         else { json!({"name":"trigger","on":"change","source":"variable","ref":VARIABLE}) };
     let trigger = probe(&docs,"step",CHANGE,on,Some(ROOT));
     docs.extend([(VARIABLE.into(),variable),(CHANGE.into(),trigger)]);
@@ -376,7 +378,7 @@ fn write_fixture(generic_event: bool) -> Image {
 
 #[test]
 fn a_committed_write_starts_a_change_run_in_the_same_chain_under_budget() {
-    let image = write_fixture(false);
+    let image = write_fixture(None);
     let input = input(Some(2),Some(8),false).json(RAISE,"value",json!(1));
     let mut session = Session::new(&image,"en-GB");
     let (runs,errors) = session.run_with_arrivals(ROOT,GO,&input,1,&[]).unwrap();
@@ -391,7 +393,7 @@ fn a_committed_write_starts_a_change_run_in_the_same_chain_under_budget() {
 
 #[test]
 fn a_write_started_change_run_cannot_reset_its_parents_chain_budget() {
-    let image = write_fixture(false);
+    let image = write_fixture(None);
     let (runs,errors) = batch(&image,&input(Some(1),Some(1000),false).json(RAISE,"value",json!(1)));
     assert!(errors.is_empty());
     stopped(&runs,1);
@@ -401,7 +403,7 @@ fn a_write_started_change_run_cannot_reset_its_parents_chain_budget() {
 
 #[test]
 fn a_chain_step_overrun_rolls_back_a_pending_write_and_starts_no_change_run() {
-    let image = write_fixture(false);
+    let image = write_fixture(None);
     let input = input(Some(10),Some(4),false).json(RAISE,"value",json!(1));
     let mut session = Session::new(&image,"en-GB");
     let (runs,errors) = session.run_with_arrivals(ROOT,GO,&input,1,&[]).unwrap();
@@ -413,11 +415,21 @@ fn a_chain_step_overrun_rolls_back_a_pending_write_and_starts_no_change_run() {
 
 #[test]
 fn a_generic_state_changed_listener_also_shares_the_writing_runs_chain() {
-    let image = write_fixture(true);
+    let image = write_fixture(Some(VARIABLE));
     let (runs,errors) = batch(&image,&input(Some(1),Some(1000),false).json(RAISE,"value",json!(1)));
     assert!(errors.is_empty());
     stopped(&runs,1);
     assert_eq!(runs[1].1.trigger,CHANGE);
+}
+
+/// Issue 584: a state.changed listener hears only the capsules it names, so a write to another variable starts nothing.
+#[test]
+fn a_state_changed_listener_naming_another_capsule_does_not_hear_the_write() {
+    let image = write_fixture(Some("lifetimes.run.session"));
+    let (runs,errors) = batch(&image,&input(Some(1),Some(1000),false).json(RAISE,"value",json!(1)));
+    assert!(errors.is_empty());
+    assert_eq!(runs.len(),1,"only the root's own run: {:?}",runs.iter().map(|(_,r)| &r.trigger).collect::<Vec<_>>());
+    assert_eq!(runs[0].1.failure,None);
 }
 
 /// Run only the looping probes in hidden child test processes. A broken runtime cannot hang or leave a worker

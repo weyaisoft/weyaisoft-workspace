@@ -64,7 +64,7 @@ test('a switch and a value field set their variables; a value that does not fit 
 
 test('each input event reaches its script: a name checks a guest in, a group adds its size, a choice and a date are kept', () => {
   const { machines } = door()
-  // Every script that starts on input.text runs, the shared examples' one too (issue #584); the Tally script is one.
+  // Each input reaches only the scripts that name it (issue 584), not the examples' own input scripts.
   expect(machines.enter(`${P}.add.guest`, 'Ana Ruiz')).toBeUndefined()
   expect(machines.enter(`${P}.add.group`, '4')).toBeUndefined()
   expect(machines.enter(`${P}.add.ticket_type`, 'concession')).toBeUndefined()
@@ -82,6 +82,21 @@ test('each input event reaches its script: a name checks a guest in, a group add
   machines.raise('input.date', { capsule: `${P}.add.date`, value: '2026-02-30' }, true)
   expect(value(machines, 'date')).toBe('2026-11-20')
   expect(Object.keys(machines.scriptFailures)).toEqual([`${P}.add.date`])
+  machines.close()
+})
+
+test('an input event reaches only the scripts that name its input, in this app or another', () => {
+  const { machines } = door()
+  // Door's guest name runs Door's tally script and not the examples' input.text script, nor Door's own group script.
+  expect(machines.raise('input.text', { capsule: `${P}.add.guest`, value: 'Ana Ruiz' }, true)).toBe(1)
+  expect([value(machines, 'last_guest'), value(machines, 'count')]).toEqual(['Ana Ruiz', '1'])
+  // The examples' guest field (another app's text input) runs only its own script, and Door's count stays.
+  expect(machines.raise('input.text', { capsule: 'tally.guest', value: 'Bo' }, true)).toBe(1)
+  expect([value(machines, 'last_guest'), value(machines, 'count')]).toEqual(['Ana Ruiz', '1'])
+  // Door's group size runs only the script listening to it.
+  expect(machines.raise('input.number', { capsule: `${P}.add.group`, value: '3' }, true)).toBe(1)
+  expect(value(machines, 'count')).toBe('4')
+  expect(machines.scriptFailures).toEqual({})
   machines.close()
 })
 

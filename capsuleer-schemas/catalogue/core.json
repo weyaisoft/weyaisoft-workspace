@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 15,
+ "version": 16,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -6373,7 +6373,7 @@
   },
   {
    "id": "input.text",
-   "purpose": "A text input sent its text: Enter in the field, with text in it. A script that serves one input among several compares capsule.",
+   "purpose": "A text input sent its text: Enter in the field, with text in it. A script names the inputs it listens to in its trigger's from.",
    "raised_by": [
     "renderer"
    ],
@@ -6399,7 +6399,7 @@
   },
   {
    "id": "input.number",
-   "purpose": "A number input sent its number: Enter in the field, with a number in it. A script that serves one input among several compares capsule.",
+   "purpose": "A number input sent its number: Enter in the field, with a number in it. A script names the inputs it listens to in its trigger's from.",
    "raised_by": [
     "renderer"
    ],
@@ -6424,7 +6424,7 @@
   },
   {
    "id": "input.date",
-   "purpose": "A date input sent its date: Enter in the field, or a date picked, with a whole date in it. A script that serves one input among several compares capsule.",
+   "purpose": "A date input sent its date: Enter in the field, or a date picked, with a whole date in it. A script names the inputs it listens to in its trigger's from.",
    "raised_by": [
     "renderer"
    ],
@@ -6448,7 +6448,7 @@
   },
   {
    "id": "input.choice",
-   "purpose": "A choice input sent the choice made: a new choice picked in it, its value token. A script that serves one input among several compares capsule.",
+   "purpose": "A choice input sent the choice made: a new choice picked in it, its value token. A script names the inputs it listens to in its trigger's from.",
    "raised_by": [
     "renderer"
    ],
@@ -7692,7 +7692,7 @@
   },
   {
    "name": "event",
-   "purpose": "A catalogued event named by ref starts a run with its payload."
+   "purpose": "A catalogued event named by ref starts a run with its payload, when the capsule its payload names is one the trigger names in from."
   },
   {
    "name": "button",

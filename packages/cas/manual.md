@@ -1972,13 +1972,6 @@
 - Intent: Check the signals script stores the signals and retokenises its capsule.
 - Description: A signal.focused event about the signals program goes through the keep and retokenise steps.
 
-### cas.tests.showcase.signals.other
-
-- Type: test
-- Title: Another capsule changed test
-- Intent: Check a signal script ignores another capsule.
-- Description: A signal.changed event about another capsule goes straight to the end.
-
 ### cas.tests.showcase.signals.waiting
 
 - Type: test
@@ -1999,13 +1992,6 @@
 - Title: Where it moved test
 - Intent: Check the script stores the box when the event is about its capsule.
 - Description: A layout.box event about the where-it-is capsule runs through the keep step.
-
-### cas.tests.showcase.where.other
-
-- Type: test
-- Title: Another capsule moved test
-- Intent: Check the script ignores an event about another capsule.
-- Description: A layout.box event about another capsule goes straight to the end.
 
 ### cas.tests.tally.check_in
 

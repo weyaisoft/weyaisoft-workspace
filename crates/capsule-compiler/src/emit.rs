@@ -222,13 +222,15 @@ fn residual(
     for rule in list(&rules["op_params"]) {
         let param = s(&rule["param"]);
         if list(&rule["ops"]).contains(&o["name"])
-            && o[param].is_string()
             && (rule.get("when_on").is_none() || list(&rule["when_on"]).contains(&o["on"]))
         {
-            refs.insert(
-                format!("/declaration/logic/op/{param}"),
-                s(&o[param]).into(),
-            );
+            if o[param].is_string() {
+                refs.insert(format!("/declaration/logic/op/{param}"), s(&o[param]).into());
+            }
+            // A list parameter (an event trigger's from) names a capsule at each position.
+            for (i, id) in list(&o[param]).iter().enumerate() {
+                refs.insert(format!("/declaration/logic/op/{param}/{i}"), s(id).into());
+            }
         }
     }
     for (i, b) in list(&c["bindings"]).iter().enumerate() {

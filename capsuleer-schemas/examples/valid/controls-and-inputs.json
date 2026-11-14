@@ -520,7 +520,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "input.text"
+          "ref": "input.text",
+          "from": [
+            "tally.guest"
+          ]
         }
       },
       "origin": {
@@ -556,7 +559,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "input.number"
+          "ref": "input.number",
+          "from": [
+            "tally.group"
+          ]
         }
       },
       "origin": {
@@ -592,7 +598,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "input.date"
+          "ref": "input.date",
+          "from": [
+            "tally.date"
+          ]
         }
       },
       "origin": {
@@ -628,7 +637,10 @@
         "op": {
           "name": "trigger",
           "on": "event",
-          "ref": "input.choice"
+          "ref": "input.choice",
+          "from": [
+            "tally.ticket"
+          ]
         }
       },
       "origin": {

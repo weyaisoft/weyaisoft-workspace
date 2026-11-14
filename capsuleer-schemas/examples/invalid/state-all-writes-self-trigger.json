@@ -38,7 +38,10 @@
           "op": {
             "name": "trigger",
             "on": "event",
-            "ref": "state.changed"
+            "ref": "state.changed",
+            "from": [
+              "lifetimes.run.session"
+            ]
           }
         },
         "home": {
