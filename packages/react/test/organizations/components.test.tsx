@@ -2,7 +2,7 @@
 // actions send what the routes take and say each refusal in its own sentence; that <Protect> only hides; and that an
 // invitation's token leaves the address at once and travels only in request bodies.
 
-import { act, createElement } from "react";
+import { Fragment, act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AcceptInvitation, CreateOrganization, OrganizationProfile, OrganizationSwitcher, Protect } from "../../src/components/index.js";
@@ -244,6 +244,31 @@ describe("OrganizationProfile", () => {
     const target = `/organization?evo_reverified=organization-${String(pending.nonce)}`;
     expect(assign).toHaveBeenCalledWith(`${CONFIG.basePath}/github/start?intent=reverify&redirect=${encodeURIComponent(target)}`);
   });
+
+  // Regression: the return was read only by the Settings tab, so the person landed on Members with nothing open and the
+  // markers still in the address until they opened Settings themselves.
+  it("back from confirming identity, on a page of its own and in the switcher's dialog, the delete's confirmation is open at once and the markers are gone", async () => {
+    const nonce = "Kq7_x2Lm9PzR4tVb8NcW1y";
+    const cases = [
+      { address: `/organization?tab=org&evo_reverified=organization-${nonce}`, ui: () => createElement(OrganizationProfile) },
+      { address: `/dashboard?tab=org&evo_reverified=organization-${nonce}&evo_profile=organization`, ui: () => createElement(OrganizationSwitcher) },
+    ];
+    for (const { address, ui } of cases) {
+      sessionStorage.setItem(ORGANIZATION_PENDING_KEY, JSON.stringify({ me: "user_a", organizationId: "org_1", nonce, expiresAt: Date.now() + 600_000 }));
+      locate(address);
+      api.current.on("GET", "/organizations", listReply());
+      queueProfile(MANAGE);
+      const tab = await mountWith(context(), ui);
+      const confirmation = all(tab.container, "dialog").find((dialog) => dialog.textContent?.includes(formatMessage(en.orgDeleteConfirmTitle, { name: "Harbour Lights" })));
+      expect(confirmation?.textContent, address).toContain(formatMessage(en.orgDeleteReturned, { provider: "GitHub", name: "Harbour Lights" }));
+      expect(q(tab.container, '[role="tab"][aria-selected="true"]').textContent).toBe(en.orgSettingsTab);
+      expect(currentPath()).toBe(`${address.split("?")[0]}?tab=org`);
+      expect(sessionStorage.getItem(ORGANIZATION_PENDING_KEY)).toBeNull();
+      // The delete itself still waits for a click.
+      expect(api.current.count("POST", "/organizations/delete")).toBe(0);
+      await tab.unmount();
+    }
+  });
 });
 
 describe("the Invitations tab", () => {
@@ -348,6 +373,49 @@ describe("Protect", () => {
       expect(tab.container.textContent, JSON.stringify(props)).toBe(shown ? "secret" : "");
       await tab.unmount();
     }
+  });
+
+  // Regression: the detail was loaded once per organisation, so a member made admin by someone else kept the member's
+  // view until a reload, though the refreshed token named the new role.
+  it("a role changed by someone else shows once the refreshed token names it, with no reload; a refresh with the same role asks nothing", async () => {
+    const member = { ...ACTIVE, role: "member" };
+    const asMember = ok({ organization: HARBOUR, role: "member", permissions: READ });
+    const asAdmin = ok({ organization: HARBOUR, role: "admin", permissions: MANAGE });
+    const membersReply = ok({ members: MEMBERS, nextCursor: null });
+    const base = context({ organization: member });
+    const ui = () => createElement(Fragment, null, createElement(Protect, { permission: "org:profile:manage" }, createElement("p", null, "secret")), createElement(OrganizationProfile));
+    const details = () => api.current.count("GET", at("/organizations/detail"));
+    api.current.on("GET", at("/organizations/detail"), asMember, asMember);
+    api.current.on("GET", at("/organizations/members"), membersReply);
+    const tab = await mountWith(base, ui);
+    expect(tab.container.textContent).not.toContain("secret");
+    expect(all(tab.container, '[role="tab"]')).toHaveLength(0);
+    expect(details()).toBe(2);
+
+    // An ordinary refresh: a new token, the same role.
+    await tab.setContext({ ...base, organization: { ...member } });
+    await settle();
+    expect(details()).toBe(2);
+
+    // Made admin: the refreshed token names the new role, and both the hook and the profile load the detail again.
+    api.current.on("GET", at("/organizations/detail"), asAdmin, asAdmin);
+    api.current.on("GET", at("/organizations/members"), membersReply);
+    api.current.on("GET", at("/organizations/invitations"), ok({ invitations: [], truncated: false }));
+    api.current.on("GET", "/me", meReply());
+    await tab.setContext({ ...base, organization: ACTIVE });
+    await settle();
+    expect(details()).toBe(4);
+    expect(tab.container.textContent).toContain("secret");
+    expect(all(tab.container, '[role="tab"]').map((element) => element.textContent?.replace(/\d+$/, ""))).toEqual([en.orgMembersTab, en.orgInvitationsTab, en.orgSettingsTab]);
+
+    // Made member again: what the admin role allowed goes.
+    api.current.on("GET", at("/organizations/detail"), asMember, asMember);
+    api.current.on("GET", at("/organizations/members"), membersReply);
+    await tab.setContext({ ...base, organization: member });
+    await settle();
+    expect(tab.container.textContent).not.toContain("secret");
+    expect(all(tab.container, '[role="tab"]')).toHaveLength(0);
+    expect(api.current.unexpected).toEqual([]);
   });
 
   it("shows nothing while loading, with no active organisation, or with organisations off", async () => {

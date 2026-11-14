@@ -4,8 +4,9 @@
 //
 // useOrganization: the active organisation is the one the access token's o claim names. Its name, picture and member
 // count, the user's role and the permissions that role gives come from GET {basePath}/organizations/detail for that
-// organisation, never from the role's name: has(permission) is true only for a permission the server listed. It
-// shows UI only; the routes decide every action again.
+// organisation, never from the role's name: has(permission) is true only for a permission the server listed. When a
+// refreshed token names another role for the same organisation, the detail is loaded again. It shows UI only; the
+// routes decide every action again.
 //
 // useOrganizationList: the user's organisations and whether they may create one, from GET {basePath}/organizations;
 // setActive(id or null) goes through POST {basePath}/organizations/active, whose answer replaces the held access token;
@@ -79,7 +80,16 @@ export function useOrganization(): UseOrganizationResult {
     const detail = parseDetail(body);
     return detail !== null && detail.organization.id === activeId ? detail : null;
   }, [activeId]);
-  const { value, failed, reload } = useIdentityResource(detailPath(activeId), parse, enabled);
+  const { value, failed, reload, restart } = useIdentityResource(detailPath(activeId), parse, enabled);
+  // Someone else changed this user's role: the next access token names the new role, so the detail is loaded again
+  // then. Only a change of the claim's role for the same organisation does that, so an ordinary refresh asks nothing.
+  const claimRole = claim?.role ?? null;
+  const seen = useRef({ id: activeId, role: claimRole });
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = { id: activeId, role: claimRole };
+    if (enabled && before.id === activeId && before.role !== claimRole) restart();
+  }, [enabled, activeId, claimRole, restart]);
   const detail = enabled && value !== undefined && value.organization.id === activeId ? value : undefined;
   const permissions = detail?.permissions ?? NONE;
   const has = useCallback((permission: string) => permissions.includes(permission), [permissions]);
