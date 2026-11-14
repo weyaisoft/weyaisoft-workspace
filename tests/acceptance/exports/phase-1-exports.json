@@ -146,6 +146,7 @@
         "InvitationDoc",
         "InvitationEntry",
         "InvitationFields",
+        "InvitationIssuer",
         "IssueAuthCodeOutcome",
         "IssuedSession",
         "JsonValue",
