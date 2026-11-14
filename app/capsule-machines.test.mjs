@@ -669,6 +669,25 @@ test('a program\'s own timer is kept on the device, so a new session keeps its p
   } finally { two.close() }
 })
 
+// A run made again (a save the store refused because a value moved, src/lasting.ts) is made at the time it first ran,
+// with the input it had: a press that reads the clock leaves the same due time, and a timer's wake, which has no input
+// and must be due at its recorded time, is made again rather than refused.
+test('a script run made again later leaves what it left when it ran, a timer\'s wake included', () => {
+  const { lasting, host } = page(deviceStorage()), made = []
+  const record = lasting.record.bind(lasting)
+  lasting.record = (values, again) => { made.push({ before: lasting.kept(), values, again }); record(values, again) }
+  const machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  try {
+    machines.pressed(STEEP)
+    vi.advanceTimersByTime(MINUTE)
+    expect(machines.status(POT)).toBe('Ready. Pour it now.')
+    vi.advanceTimersByTime(5000)
+    const [press, wake] = made.filter(run => run.again)
+    expect(press.again(press.before)).toEqual(press.values)
+    expect(wake.again(wake.before)).toEqual(wake.values)
+  } finally { machines.close() }
+})
+
 // #608: two pages on one device (two tabs) both on screen wake a script timer once between them. The second to wake it
 // finds the device has moved on, and takes what the first left instead of running the script again.
 test('two pages on one device wake a script timer once between them', async () => {

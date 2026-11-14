@@ -281,8 +281,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   let runs = 0
   const traced = () => `cas.run.${++runs}`
   // A run again from the values given, in a session opened from them. Its effects reached the app when it first ran, so
-  // none go anywhere now; the runtime reads no clock and draws no random number in a run, so the same trigger and input
-  // over the same values make the same change.
+  // none go anywhere now; the runtime reads no clock and draws no random number in a run, so the same trigger, input and
+  // recorded time over the same values make the same change.
   const again = (act: (scratch: RuntimeSession, kept: Kept[]) => { failure: unknown; lasting?: Lasting[] } | undefined): Again => kept => {
     let scratch: RuntimeSession | undefined
     try {
@@ -494,8 +494,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         said = `The script ${script} failed on ${event}: ${typeof failure.reason === 'string' ? failure.reason : JSON.stringify(run.failure)}` +
           (typeof failure.code === 'string' ? ` (${failure.code})` : '')
       } else if (run) {
-        // As a machine run's: the lasting values it leaves are kept, and programs read again what it set.
-        if (run.lasting) commit(run.lasting, again(scratch => scratch.run(script, trigger, { [trigger]: payload })))
+        // As a machine run's: the lasting values it leaves are kept, and programs read again what it set. Made again, it
+        // has the same input and recorded time, so its clock reads and timers (a wake's due among them) see what they saw.
+        if (run.lasting) commit(run.lasting, again(scratch => scratch.run(script, trigger, inputs(trigger), undefined, false, at)))
         reread()
       }
       // A failed run's effects still reach the app, as its compensations do; an app handler that throws is said apart
