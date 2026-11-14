@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 3,
+  "revision": 4,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -380,6 +380,83 @@
         {
           "revision": 1,
           "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026; t3 thread send and herdr agent prompt checked on this PC."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0014",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Assets live in stores and are used by ID",
+      "description": "Icons and other assets live in stores. A store is a kind in the node tree holding asset nodes, each with an ID, a short description, a type (icon, image, sound, font and so on) and a source (file, URL or inline SVG). Nodes reference an asset by its ID, never by a path, so changing one asset record changes it everywhere. Asset records are in the database; their files sit in one managed asset folder named by their content, and small SVG icons sit inline in the record. A theme can point at a different store, which is how an icon pack swaps every icon at once. A missing asset shows a fallback asset, which is itself a store entry.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0010",
+        "BRN-0014"
+      ],
+      "links": [
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stores and assets are nodes in the tree."
+        },
+        {
+          "id": "BRN-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A store is a kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Proposed by the owner, 14 November 2026, with both points (files in a managed folder, a fallback asset) approved by him."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0015",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The stores Synapse_HUD uses",
+      "description": "Besides assets, these reusable libraries are stores of the same shape: templates (the empty dock, button and menu that new ones copy), theme tokens (colours, type, spacing, component styles), layouts (where docks sit, per screen and per program), programs (apps a button can start), services (services the owner enables and restarts), voices (Kokoro voices and pronunciation rules), lighting (alert colours per urgency and device profiles), text (every label, tooltip and help line in one place) and modes (capture and approval modes). Two are stores with stricter rules: secrets, sealed so agents can use a secret by name but never read it, and agents and providers, who may connect, with tokens kept only as hashes. Live things (attention items, screens and cameras found now, running services) are state: they use the same node shape but are not stores.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0010",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uses the same store shape as assets."
+        },
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Each store covers something the old overlay already does."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: each store holds something the old overlay already kept in scattered files or code (BRN-0003); the store and state split keeps libraries apart from live state, which the old overlay tangled."
         }
       ],
       "evidence": []
