@@ -145,6 +145,31 @@ def merge(branch: str) -> None:
     land()
 
 
+def split_onto() -> list[str]:
+    """The --onto argument for split: the first parent of the mainline recorded by the first send, or nothing.
+
+    split leaves out of its walk everything reachable from the recorded mainline and split commits, and knows a result
+    only for those two. When the sent head was a merge commit, the second parent's side still reaches a commit it left
+    out with no result, and split then works that out by calling itself once per ancestor, down the whole history,
+    until the shell runs out of stack (a segmentation fault on Windows). --onto says every commit reachable from the
+    given commit is already in the project's own layout and maps to itself, which is true of the mainline's parent
+    (a commit of this checkout); the mainline itself must stay out, as split refuses a commit given a result twice."""
+    log = git('log', '--reverse', '--format=%H%x1f%B%x1e', f'--grep=^git-subtree-dir: {PREFIX}$', f'origin/{MAIN}',
+              check=False)
+    for record in log.split('\x1e'):
+        add, _, body = record.strip().partition('\x1f')
+        mainline = next((l.split(': ', 1)[1].strip() for l in body.splitlines()
+                         if l.startswith('git-subtree-mainline: ')), '')
+        if not mainline:
+            continue
+        # Without the amend in send (a root head) the mainline is the monorepo parent, not one of our commits.
+        if mainline == git('rev-parse', '-q', '--verify', f'{add}^1', check=False):
+            return []
+        onto = git('rev-parse', '-q', '--verify', f'{mainline}^', check=False)
+        return [f'--onto={onto}'] if onto else []
+    return []
+
+
 def land() -> None:
     if git('branch', '--show-current') != LOCAL_MAIN:
         raise SyncError(f'switch to {LOCAL_MAIN} first')
@@ -152,7 +177,7 @@ def land() -> None:
         raise SyncError('commit or stash the changes here first')
     ensure_clone()
     git('fetch', '--quiet', '--prune', 'origin')
-    split = git('subtree', 'split', f'--prefix={PREFIX}', f'origin/{MAIN}')
+    split = git('subtree', 'split', f'--prefix={PREFIX}', *split_onto(), f'origin/{MAIN}')
     if not split:
         raise SyncError(f'origin/{MAIN} has no {PREFIX}/ yet')
     ancestor = subprocess.run(['git', 'merge-base', '--is-ancestor', LOCAL_MAIN, split], cwd=ROOT, env=ENV,
