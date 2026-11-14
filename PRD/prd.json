@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 11,
+  "revision": 12,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -788,6 +788,2559 @@
         {
           "revision": 1,
           "summary": "From the owner, 14 November 2026: render asset sheets of anything including themes. The agent read this back as all 21 themes carried over in full with every token group, and the owner did not object."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0017",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Attention items: notify, ask and review",
+      "description": "An attention item is live state (BRN-0015): one thing an agent or service needs the owner to see or decide, checked against an attention item schema held as data. Fields: kind (notify, ask or review); id, given by Synapse, never by the caller; from, the principal whose token posted it, filled in by Synapse; reply_to (optional: the provider's thread to answer into, REQ-0010); title (plain text, up to 120 characters) and body (plain text, up to 4,000 characters), never markup; urgency (fyi, needs_you or urgent); expires_at (optional, at most 30 days ahead; when absent, the default expiry setting); status (open, answered, withdrawn or expired). The kinds, urgencies, limits and fixed wording live in the schema and settings, not in code. An ask carries its choices as a list and whether free text is allowed. A review carries media (up to 8 images, or one HTML mock) and is answered Approve or Reject with a comment, optional on Approve and required on Reject. A notify needs no answer: the owner dismisses it and nothing goes back to the agent. The answer is stored as {choice, text, answered_at, surface}. Media arrives inside the post as base64 and is checked by type: an image must start as a PNG, JPEG or WebP file does, a mock must be UTF-8, 10 MB decoded in all per item; each file is kept in the media store (REQ-0011) under names made from the ids only, and Synapse never reads a file path a caller names. Media is deleted the media-kept-days setting after the item closes (0 to 90 days, default 7). grant_for (a tool and the SHA-256 of its inputs): Approve marks a grant waiting; the grant is made through REQ-0008's machinery, bound to the poster, that tool and those inputs, only at the poster's first attention_get after the answer and in the same transaction that marks it handed, so it is in that one reply and nowhere else (no thread line, event, log or record); one still waiting when Synapse restarts lapses and the reply says grant_lapsed. Tool records (REQ-0009), each reaching only the caller's own items: attention_post; attention_get (one item with its answer and any grant, waiting up to 300 s while it is open); attention_list (the caller's newest 100, optionally of one status, never a grant); attention_withdraw (closes an open item as withdrawn; nothing is sent). No tool answers, dismisses or expires an item. Items, answers and settings hold plain data and media ids with no Windows-only fields, so a later renderer (another screen, a headset) is a second view of the same state; a setting that only makes sense for one renderer sits in that renderer's own group. Parity: synapse_overlay/attention.py, schemas/attention-item.v1.schema.json, service.py attention tools, archive REQ-0020, REQ-0023, ARC-0014, TST-0029.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay's core purpose is putting items in front of the owner; full scope requires it."
+        },
+        {
+          "id": "REQ-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "An attention item is a node with an owner, a lifetime and self-description."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "grant_for reuses the single-use grant machinery."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The four attention tools are tool records."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Item media lives in a store and is referred to by id."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0018",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The attention panel",
+      "description": "Clicking the bell opens the attention panel, a dock (REQ-0004) owned by Synapse that no client can create, change or answer (its ids are reserved, as asks are). It opens on the display the attention-monitor setting names (default primary), under the bell, drawn in the theme in use like every other dock. Open items are grouped by the thread they answer into (the thread's title as the provider reports it) or by poster when they have none; each is a button. An item's detail shows its title and body as plain text; where its answer goes (the thread's title, or that the agent reads it itself); the media viewer; the choices, or Approve and Reject, or Dismiss for a notify; and the comment box, which is the panel's only field. The comment box takes focus only when the owner clicks into it and gives it back (the field focus rules in REQ-0026). An HTML mock is shown in a sandboxed frame with scripts, network, forms and navigation off; images come only from Synapse's own media store. Answers count only from the owner's clicks in this panel: the panel's key routes the click, and no other surface or tool can answer. The panel records when it first showed each item (seen), which ends lighting alerts and bell come-back timers for that item. Controls stay compact. Parity: synapse_overlay/attention.py (panel, attention-panel key), archive REQ-0021, ARC-0015, store schema version 8 (attention_items.seen).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The panel is how the owner answers today; it must survive cutover."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The panel is a dock owned by Synapse."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Only the owner's click on this trusted surface answers."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Shows and answers attention items."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0019",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The bell and the Notifications dock",
+      "description": "The Notifications dock holds three buttons (REQ-0005) from data: Hide everything (as the hide hotkey), Mute the voice (off state Unmute the voice with its own icon) and the bell. The bell shows the count of open items. It animates (bell-animation, default on) while a needs_you or urgent item is open and stays still for fyi; it chimes once (bell-sound, default off) when a needs_you or urgent item it has not drawn before is open; both follow reduce motion and quiet hours (REQ-0020). The bell itself is never closed: one the owner closes is drawn again at once, a lost one at the next tick. The Notifications dock can be closed (bell-dock setting, default on; its x in edit mode closes it, the control dock's Docks menu opens it again), but while something needs the owner it still comes up, and after a restart with it closed the first item that needs the owner still chimes; the launcher's Attention entry works without it. While everything is hidden the Notifications dock stays as the way back, its Hide key showing everything again; the hide hotkey hides it too, and its own Hide key then remains the way back. Bell timers: with bell-hide-after above 0 (0 to 240 minutes, default 0, 0 for never) the dock hides that many minutes after the latest notification; with bell-back-every above 0 too (0 to 240 minutes, default 0), while a notification is unseen (the panel has not shown it) it comes back after that many minutes, for bell-hide-after minutes, and so on; both timers wait while the attention panel is open, and the timers never hide the way back while everything is hidden. The bell follows its panel opening and closing. Parity: synapse_overlay/dock_keys.json, attention.py, autohide.py, settings bell-dock, bell-animation, bell-sound, bell-hide-after, bell-back-every, commits 054e3f1, 3b3c53c, a00e237, e1ce22d, 0f056e3, archive REQ-0021.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Bell behaviour is proven live in the old overlay."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The bell, Mute and Hide everything are buttons with states."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "REQ-0014 draws the Notifications dock; this adds its behaviour."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The bell counts open attention items."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The bell opens the attention panel."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0020",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Quiet hours, expiry, auto-dismiss and escalation",
+      "description": "Settings in the Attention group, applied by Synapse each tick: quiet-hours (a start and end time HH:MM-HH:MM in UK local time, empty for none, default empty): during quiet hours the bell neither sounds nor animates and nothing escalates, except urgent items, which still animate and still escalate; the voice follows its own quiet-times rule (REQ-0045). fyi-auto-dismiss (0 to 600 s in steps of 5, default 60, 0 keeps them open): an open fyi notify older than that is dismissed with surface auto, and an open fyi ask or review expires. default-expiry (1 to 720 hours, default 24): the expiry of an item whose sender set none. Open items past their expiry end expired. Escalation: escalate-after (0 to 240 minutes in steps of 5, default 0 for never): an open needs_you or urgent item older than that raises one escalation event carrying the item's id, from, title and urgency, never its body or media, to the principal the escalation-route setting names (old default ta), only while that principal is live; during quiet hours only urgent items escalate. The old route target, Training_Assistant, is retired, so the route must name a live principal or provider; with none, nothing escalates and the cog says why. allow-remote-answers (default off) is held here for REQ-0057. Parity: synapse_overlay/attention.py (sweep), settings quiet-hours, fyi-auto-dismiss, default-expiry, escalate-after, escalation-route, allow-remote-answers, archive REQ-0019, REQ-0020, REQ-0021, decisions.json 2026-11-13 (Training_Assistant retired).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Quiet hours and expiry rules are part of the old overlay's attention behaviour."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Acts on attention items' urgency, kind and expiry."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Quiet hours govern the bell's sound and animation."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0021",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Agents call the owner to an item: the bell's places",
+      "description": "A tool record attention_show lets the poster of an open ask or review, or of any open item that is needs_you or urgent, call the owner to it while the agents-call setting (Agents can bring up the bell, default on) is on. bell moves the bell to one of the places the layout in use allows (its bell_places, data on the layout: one cell in from that edge or corner, for example top_left, top, top_right, left, right, bottom_left, bottom, bottom_right, and centre in Quiet), on a named monitor if given; a place the layout does not allow is refused with the list. open brings up the attention panel on the item, unless the owner has it open on another one (panel busy, and the caller's item is listed). The bell goes home when the item is no longer open, when the owner opens the bell, when the switch goes off, or when the layout in use has no such place. A place the owner gave the bell himself wins and the reply says kept_by_owner. With the switch off the tool is refused and nothing moves. Calls are kept oldest first; the newest with a place decides where the bell is. Parity: synapse_overlay/attention.py (attention_show), layouts/*.json bell_places, settings agents-call, archive REQ-0045, ARC-0032, IMP-0026, TST-0027.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "attention_show is one of the old overlay's agent tools."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Builds on the dock show rule for when something needs the owner."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "attention_show is a tool record."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Moves the bell and opens its panel."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0022",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Answer delivery to the agent's thread",
+      "description": "When the owner answers an item that has reply_to, Synapse queues the answer as a new turn in that thread through the item's provider (REQ-0010), delivered when the agent's current turn ends and interrupting nothing, as one fixed plain-text line held as data: '[Synapse] item ID: CHOICE', then ' - COMMENT' when the owner wrote one (its line breaks made spaces, control and bidi control characters dropped), then ' - grant waiting: call attention_get' when Approve made a grant waiting. An ask or review that expires queues '[Synapse] item ID: expired'; withdrawn and notify items queue nothing; Synapse sends nothing else into any thread. reply_to is checked when the item is posted, before anything is stored: it must name this machine's environment and a thread the provider knows (for T3, 't3 thread show --json --messages 1' answers with that thread), and the thread's title is kept for the panel; anything else is refused. For T3 the command is the t3-command setting when set, else T3CODE_CLI_PATH, else t3.cmd under the user's .t3/bin when it exists; none means T3 is not available. The line goes on standard input, never on the command line, ids are checked against the schema's pattern first, and every call runs hidden with no shell and a 30 s limit that ends the whole process tree the command started (t3.cmd starts cmd.exe, which starts T3's program). A worker sends due lines without holding any shared lock and records delivered_at or last_error; a failed send is tried again after 30 s, 2 minutes and 10 minutes, then every 30 minutes while the item's media is not yet due for deletion, then given up with last_error saying so. A send that timed out may have queued the line anyway, so each later try first looks for the line among the thread's latest 20 messages and sends again only once the thread is idle without it. Failures come back as a short reason (exit code and the end of the output, clipped), never raised. attention_get always carries the answer. Parity: synapse_overlay/delivery.py, attention.py, archive REQ-0022, ARC-0015, TST-0011, README (proven once 2026-11-10).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Answers reaching the thread is the old overlay's core loop."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Uses the provider's answer route; this fixes its format, checks and retries."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Delivers attention item answers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0023",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Asks and grants in detail",
+      "description": "Details of REQ-0008's ask and grant that the old overlay has: an ask is a dock owned by Synapse with a reserved id no client can share, kept above every other dock, on the monitor concerned (default the primary), showing the caller's name, the tool's own words and any detail as plain text, with Approve and Deny. Deny, closing the ask (its x), the ask's window being lost and the ask's timeout (default 600 s, set by the caller as timeout_s) all end it cancelled, with an ask event to the caller. Tool records: approval_ask, ask_wait (waits up to timeout_s; when approved the first reply alone carries the grant and grant_expires_in_s) and grant_redeem. A grant is secrets-grade random text of which only the SHA-256 is stored, bound to the service, the tool and inputs_sha256, the SHA-256 of canonical JSON (sorted keys, compact separators, UTF-8, without the grant field); a helper computes it. It is handed over once, only to whoever waits for the ask, and never appears in an event, log, record or any other reply; grant_redeem's schema checks only that it is text, and a malformed one is refused without being repeated. Redeeming is one atomic statement: one row changed means granted, so it redeems once; a mismatched tool, digest or service changes nothing and does not spend it. A button's tool that answers needs_approval (with what it is for) opens an ask; on Approve Synapse calls the tool again with a grant bound to the tool and inputs_sha256 named in the tool's own approval reply (a tool may digest more than the button's inputs). Settings asks carry apply: on Approve Synapse makes the change itself, checks its rules again since things may have moved on, issues no grant, and reports the outcome (applied, deleted, refused or still_there) in the ask's approved event and ask_wait. A request for what is already so answers status unchanged without asking. At every restart pending asks end cancelled, told to whoever awaits them, and every unused grant lapses. Parity: synapse_overlay/approvals.py, hub.py (needs_approval), agent_tools.py, store.py sweep, archive REQ-0012, ARC-0007, DEC-0012, TST-0005.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "These are the old overlay's approval rules in full."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Adds the old overlay's ask and grant details to the permission kind."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "approval_ask, ask_wait and grant_redeem are tool records."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0024",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hiding for full-screen video",
+      "description": "With the video-hide setting on (default on), each tick (once a second) Synapse checks every monitor: a full-screen window in front while Windows reports media playing (its media sessions, as the volume flyout lists them) hides every dock on that monitor, the Notifications dock included, until the window leaves full screen or nothing plays. A full-screen app with nothing playing keeps the HUD. A window counts as full screen only when it covers the monitor exactly; a maximised window with a title bar overhangs the monitor and is not full screen. A full-screen video gone for a moment, or one of Synapse's own windows coming in front, is the same video and does not bring the docks back. A notification that arrives meanwhile brings back the Notifications dock alone (no other dock with it), its click opens the attention panel, and it hides again once its notification is cleared; bell timers (REQ-0019) apply. Every hidden dock answers why it is hidden (video, or the bell's timers) in its self-description and the scene. Detecting full screen and media sessions is a named code capability; which docks hide and what comes back is data. Parity: synapse_overlay/autohide.py, host.py autohide message, settings video-hide, pitfalls.json 2026-11-13 (maximised window), commits 8cfe830, 01317c3, 362abf2, 1eaeeee, 89b5324, README (confirmed live 2026-11-13), issue #13.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Auto-hide over video is proven live and used daily."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "A dock show rule driven by the foreground and media state."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Notifications dock alone comes back over video."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0025",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "the owner's program and scripts docks in detail",
+      "description": "New dock (control dock's Docks menu, or the launcher) offers Empty, one slot that is a +, or Most used, filled with the 10 apps Windows has recorded the owner using most: read from Windows' per-user UserAssist record (no admin; value names ROT13; run count, focus count, focus time and last run), ranked by focus time, then focus count, then run count, then last run, one entry per app under all its names (its AppUserModelID, an .exe path behind a known-folder GUID, a versioned WindowsApps path, or a shortcut), leaving out Windows' own counters and anything no longer installed. Clicking + turns edit mode on and opens the picker (also Add an app on the dock's menu): the Start menu's apps (shell:AppsFolder) with a search box, and Browse (Windows' open-file dialog, opened only by the owner's click) for an .exe or a shortcut to one. Only apps that start without a shell are offered: a packaged app by its AppUserModelID, or a shortcut whose target is an existing .exe, with its arguments split as Windows splits them and the .exe's folder to start in; web links, documents, .bat and .msc files, shell folders and console programs (by the PE header's subsystem) are left out. A slot's icon is the app's own icon taken from the shell as a small image (its first letter when it has none), its name the tooltip. A slot shows open while a process runs its .exe, or its packaged app from that package's folder, with a window the owner sees, however it was started (a headless copy, or one left running after its window shut, is not open), and idle once it ends; one still starting starts nothing more. A slot's right-click menu (in edit mode; out of edit mode REQ-0006 and REQ-0007 apply) holds Start, Bring to front, Close (with the close warning), Restart (close, then start again once every process of it has ended), Move left, Move right, Remove from the dock, Behaviour and Layout (REQ-0028). The dock's menu holds Add an app, Rename (up to 40 characters; the label names the dock on its bar and in the Docks menu, else Programs 1, Programs 2 or Scripts 1 by kind and lowest free number), Fill with most used, Remove this dock (two presses: 'Click again to remove it'), Close this dock, then the window section. A locked dock cannot be moved, resized, added to, reordered or emptied: it offers no Add an app, its slots' menus offer only Start, and those clicks are refused by Synapse too; new docks start unlocked. Closing a dock hides it and it stays closed across restarts until Open on the Docks menu. Scripts docks: Browse picks a .ps1, .bat, .cmd or .py file; a .ps1 runs through PowerShell -NonInteractive -NoProfile -ExecutionPolicy Bypass -File, a .bat or .cmd through cmd /d /c, a .py through Synapse's own Python, each hidden in its own process group in the script's folder, with the open state and close warning (how a script is stopped is REQ-0007's). Docks, labels, slots, lock, behaviour, layout setting and closed state are stored data, written whole with a last good copy kept; a file that fails its schema is refused with its reasons, moved aside, and the last good copy used. Adding a slot never starts it. Reading Windows' apps, icons and usage is a named code capability. Parity: synapse_overlay/docks.py, apps.py, menus.json, archive REQ-0048, REQ-0053, ARC-0034, ARC-0040, commits ed618e9, 181a371.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner's docks are in daily use."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Program and scripts docks are the dock kind."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Slots are buttons with idle and open states."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The slot and dock menus are the menu kind."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Starting a slot is the start-a-program behaviour."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0026",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Agents' own panels, events and controls in detail",
+      "description": "Agents build their own docks of buttons and content elements (REQ-0004, REQ-0012). Every container and item has an owner (the principal whose token created it) and a version that goes up by one with each change; a change inside a container also counts as a change to it. Every change except create and add names the version the caller expects; if the stored version differs, nothing changes and the reply carries the current version and contents. Get and list read back exactly what is stored and shown. A client sees and changes only its own containers, except one its owner marks shared: other clients may add items to it and change, move or remove only their own, and its owner may remove any item in it. A container may carry a group id: closing one closes the owner's others in that group. The owner can close any container; its owner and each item's owner get a closed event. Container ids are chosen by the client, unique per owner; reserved ids are refused. A container holds at most 60 blocks and is drawn while it holds at least one. Events go only to their recipient. events_wait waits up to timeout_s for events after a running number, returning at most 40,000 characters of events with more and last_seq; the last 1,000 events are kept. A command result over 4,000 characters of JSON stays out of its event (result_chars and result_summary) and is read with event_result in pages of up to 40,000 characters while its event is kept; kept long results are bounded at 20,000,000 characters in all, oldest first out. Tool records: container_create, container_list, container_get, container_delete, item_add, item_update, item_move, item_remove, events_wait, event_result, frame_set (opacity 0.2 to 1, locked, click_through and size of a container of the caller's own, kept as the owner's frames are until frame_reset) and frame_reset (one monitor or every monitor). Text inputs hold at most 2,000 characters. Field focus: clicking into a field is the one time a dock takes focus; it gives focus back on Enter (single line), Escape (which restores the value), Tab, a click elsewhere, or the dock closing or hiding; number steppers work without the dock taking focus. A click-through HUD dock may carry one small handle that takes clicks while the rest lets them through. Blocks that need another service's records arrive already resolved as plain blocks with an opaque source reference shown for audit; Synapse never fetches another service's records. Parity: synapse_overlay/hub.py, store.py, service.py container and item tools, archive REQ-0002, REQ-0006, REQ-0009, REQ-0011, REQ-0024 (handle), TST-0003.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Agents' panels are the old overlay's richest agent interaction."
+        },
+        {
+          "id": "REQ-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Owner, version, group, shared and lifetime are node fields named in its parity note."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The container, item, event and frame tools are tool records."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Field focus and stepper rules for content controls."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0027",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Layouts: shipped layouts, saving and frames",
+      "description": "Layouts live in the layouts store (REQ-0011). Shipped layouts: Desk (the default), Gaming (panels hide 10 s after the pointer leaves; the monitor bars hide while the pointer is over them), Wide and Quiet (the monitor bars show only when an agent needs the owner); in every layout the control dock and the bell stay. Each layout holds each dock's place (monitor, anchor and size), its show rule, the bell's allowed places (REQ-0021), and the sizes of the settings window (1100 by 800 in the shipped layouts), launcher (centre, 0.4 of the screen), asks (centre), standing warnings (top right) and camera windows (bottom right, 0.3). The owner's own layouts are his records; one with a shipped layout's id never replaces it. A layout that is gone or refused with no last good copy leaves Desk in use and says why; a broken file keeps its last good copy, which is also kept so a file broken while Synapse was stopped still starts. Save as new layout copies the layout in use as Layout n with which of his docks are open and every dock's place, size, opacity, lock and click-through per monitor, and makes it the layout in use. Each layout keeps its own frames: a move, resize or look change in edit mode goes into the layout in use, and opening or closing a dock goes into its open docks. Each saved layout has a Theme (keep the current one, or a named theme) and a Use theme colours option for the lights (without it the lights keep the colours they show). The owner's frame changes are stored from the dock's nearest edge in logical pixels, so they survive a resolution change, and win over the plan until he resets them. The layout setting is the one truth of which layout is in use; every switch, by the owner or a program, sets it and brings in that layout's frames, docks and theme. Agents' own container layouts: tool records layouts_list, layout_save (the caller's containers with its items and the theme in use) and layout_show (creates them for the caller, replacing those it made from the same layout before, and uses its theme). Parity: synapse_overlay/layout.py, layouts/desk.json, gaming.json, wide.json, quiet.json, program_layouts.py, style.py FrameStore, archive REQ-0043, REQ-0054, ARC-0027, ARC-0030, ARC-0041.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay's layouts and saved frames must carry over."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Layouts set dock placement and show rules."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Layouts are a store."
+        },
+        {
+          "id": "REQ-0021",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Layouts hold the bell's allowed places."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0028",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Layouts per program",
+      "description": "Each program slot has a Layout setting: Off; When it starts (the layout in use now is used while its program runs, and once it has ended the layout from before comes back, unless the owner chose another meanwhile); or When it's in front. In front means the foreground window's program however it got there (Alt+Tab, the taskbar, a click or a dock), leaving out Synapse's own windows, the taskbar, the task switcher, the desktop, notifications and Start. A switch happens only once the program has stayed in front about half a second (0.5 s), so a fast Alt+Tab cycle uses none, and the lights change only after that settle. Programs with no layout stay on the last layout, or, when the layout-fallback setting names one (default stay), go to that layout after the same settle; a program whose setting is When it starts is never sent there. An Auto-switch layouts toggle (layout-auto, default on) in the control dock's Layout menu pauses all switching, by programs starting, ending or coming in front. Watching the foreground is a named code capability on its own thread. Parity: synapse_overlay/program_layouts.py (LayoutSwitch, ForegroundWatch), docks.py layout ops, settings layout-auto and layout-fallback, archive REQ-0054, ARC-0041, IMP-0035, TST-0037.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Per-program layouts are built in the old overlay."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The Layout setting sits on the program button."
+        },
+        {
+          "id": "REQ-0027",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Switches between saved layouts and their themes and lights."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0029",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Themes in full: type roles, lighting, speech colours and safety",
+      "description": "Additions to REQ-0016. Each theme carries a type scale with named roles (title, heading, label, body, value, caption, mono), each a size as a multiple of the dock's text size (0.6 to 2), a weight (300 to 900), a case and letter spacing; a spacing scale; and a style for every component (button, row, tile, meter, dial, toggle, slider, scrollbar). A theme that leaves them out gets shared defaults. One type scale serves the PC's docks and the screens' pages alike: each text takes the role its counterpart on the screen page takes and is drawn there in the same font, size and weight at the same text size. A theme never sets a text size; text size is the setting's (REQ-0031); an older file that carries one still loads with it unused. A theme may carry a lighting block: a colour per zone (keyboard keys, keyboard accent, case and board, GPU, headset, mouse; each a palette name or a colour) and an effect (static or a slow breathe); without it every zone takes the accent (REQ-0040). A theme may carry speech colours (unspoken, spoken, current, marker, done; each a palette name or a colour), defaulting from the palette (muted, ink, accent, accent, ink mixed 72% with muted) (REQ-0044). A theme holds values only, in checked ranges: no CSS, HTML, script or address; a font that is not installed falls back to the system UI font. A skin is a theme plus per-dock-kind changes and an opacity per dock kind; a skin naming a missing theme is refused. The owner's own themes and skins sit beside the built-ins; one with a built-in's id replaces it; the default is Fluent Mica. A file that fails is listed as refused with the reason and never used. Tool records: skins_list (with refused files), skin_set (kept across restarts), theme_save, skin_save. The Theme menu on the control dock is a switch per theme with exactly one on: turning another on switches to it and turns the old one off, turning the one in use off does nothing, and no mark or space sits beside a name. The launcher lists a Themes group, the one in use marked; the themes hotkey (default Ctrl+Alt+T) opens Settings with Theme first, showing a hidden HUD first. A theme change restyles every dock, the screens' pages and camera panels at once. Parity: synapse_overlay/style.py, look.js, skins/, schemas/overlay-theme.v2 and overlay-skin.v1, archive REQ-0010, REQ-0037, REQ-0038, REQ-0040, REQ-0047, ARC-0023, ARC-0025, decisions.json 2026-11-14 (components.speech).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Theme features beyond the token groups are part of the old overlay."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extends the 21 themes with roles, lighting, speech colours and safety rules."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Skin and theme tools are tool records."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0030",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The settings registry",
+      "description": "Every setting the owner can change is defined once in a registry held as schema data: key, label, group (with its icon and description), kind (toggle, slider, value, choice, list, secret, or an object of those drawn as one row per field), default, a slider's minimum, maximum, step and unit, and a line of help; a choice whose options depend on the machine names where its options come from. The same definitions check stored values, so a value outside its definition is refused with the reason. Settings are cascading node data (BRN-0007) whose definitions come from this registry; a value set on a node overrides its parent's. Values are stored in the database and every change raises a settings version. settings_get (tool record, read-only) returns chosen keys or all with the version, never secrets, and can wait up to timeout_s (default 30) for the version to pass one the caller has. Values change only through the owner's clicks on Synapse's own surfaces and Synapse's own writes of lists it keeps itself (cameras, lighting devices), plus approved requests (REQ-0060) and any exception REQ-0008 sets. A stored value that no longer fits its definition, or with which a dock could not be drawn, falls back to the default and is listed; a change that would leave a dock or the settings window undrawable is refused with nothing stored. A registry that fails its schema, uses an unknown keyword or cannot be checked within its bounds is refused with its reasons and the last good copy stays in use. Checks are bounded before any value is checked: patterns run as an automaton, never by backtracking, with caps on distinct patterns, enum size, schema objects applied and total work. A list is rows of one shared shape, added, edited and removed in the window, each checked; a row's secret field moves with a rename and is deleted with the row. A secret is typed in once, sealed for this Windows user, shown only as set or not set, and read only by Synapse's own code. Everything the owner configures is set here, including services, linked hosts, the monitor's cards and alert rules, and tokens; no hand-edited configuration file remains. Parity: synapse_overlay/settings.py (Registry), schemas/overlay-settings.v1.schema.json, archive REQ-0019, REQ-0028, ARC-0013, TST-0010.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The registry carries every setting the old overlay has."
+        },
+        {
+          "id": "BRN-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Settings are cascading node data; the registry defines them."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Setting definitions are schema data like kinds."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "settings_get is a tool record."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Secrets are the sealed store."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0031",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The settings window and the look settings",
+      "description": "The cog opens the settings window, a dock owned by Synapse drawn entirely from the registry (REQ-0030): in a window at least 720 CSS px wide, every group down its side by icon and name with the chosen group beside them under its name and description; narrower, one column of cards. Each group is a card with its name and a short status (the theme in use, the active mode, 'n of m on', a count) as its tooltip or chip; opened, its settings show as rows with real switches, pickers and sliders, each with a label and, where it helps, one line of help not repeated on every row. Find a setting filters across groups; the Theme group comes first. Groups may have sections (tabs in the card) and read-only shows (another list's rows with some fields, or a source's options). Richer controls are a fixed set of generic kinds named in the schema: chips, segmented, thumbnail, readout, summary, cards, weights, preview and table (a table draws as cards in a narrow window); Duplicate copies a row or a shipped item under a free name ('X copy', 'X copy 2'). Warnings show inside the window: a refused registry, values back at their default, the last change refused. Look settings, each a registry entry: overlay-on (Overlay on, default on: off hides everything except the control dock and stays off after a restart); dock-shows (icons, labels or both, default both); dock-opacity (20 to 100% in steps of 5, default 90, for docks an agent shows; the owner's own docks and the control dock use the theme's opacity). Motion: motion-menus (type glide, fade, slide, scale or none; direction auto, above, below, left or right; 0 to 600 ms; feel smooth, springy, gentle or even; default glide, auto, 160 ms, smooth), motion-panels (same, default 200 ms), motion-reduce (default follow Windows; reduce uses a quick fade for every transition); closing takes 70% of the opening time and a menu answers clicks while it is still moving. Placement: dock-edge (default top), dock-align (default start), cog-corner (default top_right), cog-offset (default 12). Spacing: menu-gap (default 10), menu-padding (6), panel-padding (12), row-padding (7). Sizes: tile-min-width (128), menu-min-width (214), panel-width (420), cog-size (32), and text-size (75 to 150% in steps of 5, default 100) for all HUD text, which themes don't change. A tool record settings_open opens the window at a named group; nothing is stored. Parity: synapse_overlay/cog.py, settings_panel.py, settings schema look, motion, placement, spacing and sizes groups, decisions.json 2026-11-13 (x-widget kinds, settings window), archive REQ-0003, REQ-0018, REQ-0041, issue #14 (text size not yet seen live).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The cog is how the owner configures everything today."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The settings window is a dock."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Rows use the content control kinds."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Drawn entirely from the registry."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0032",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hotkeys",
+      "description": "Synapse's own hotkeys are a registry setting (Hotkeys group) with these defaults: Hide everything Ctrl+Alt+Backspace (pressed again, shows everything), Edit mode Ctrl+Alt+Enter, Launcher Ctrl+Alt+L (opens even while everything is hidden), Settings and themes Ctrl+Alt+T. The Hotkeys group lists each action with its key; the owner clicks one and presses the new key, Esc cancels. A key is its modifiers in the order Ctrl, Alt, Shift, Win, then one key, joined by +, and needs Ctrl, Alt or Win, so a plain letter is never one. Refused with the reason: two actions sharing a key; a key a layout gives a dock (Ctrl+Alt+letter); keys Windows or every window needs (Ctrl+Alt+Delete, Win+L, Alt+F4, Alt+Tab, Alt+Space) and that every program uses (Ctrl+C, Ctrl+V); a Ctrl+Alt key that types a character on an installed keyboard layout (AltGr, for example Ctrl+Alt+E is e-acute on a UK keyboard). A change takes effect without a restart; when another program holds the new key, the action stays on its old one and the window says so. One reset puts every key back to its default. Texts and tooltips that name a key name the owner's. No tool sets hotkeys; settings_get reads them. Registering global keys is a named code capability. Parity: synapse_overlay/hotkeys.py, host.py, settings hotkeys, archive REQ-0046, ARC-0033, TST-0028.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Configurable hotkeys are built in the old overlay."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "A button's hotkey uses this format and these refusal rules."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Hotkeys are a registry setting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0033",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stack monitor: strip, host bars and panel",
+      "description": "The stack monitor's bars are click-through HUD docks that never take focus, each a record: this PC's strip (named Windows) shows readouts T3 (health and version), Agents (running and queued), CPU, RAM, VRAM of each GPU and Attention, each shown or hidden by the monitor-strip setting; each linked host gets a bar from the host bar record with the same readouts in the same order as its synapse-host last answered, or unknown with the reason, named from data (linux-host as Ubuntu). Each readout is a record (format, value source, words, tooltip, unknown tooltip, tones by condition); a readout tooltip that does not fit its fields falls back to its label and value and never stops the bars. The bars stack in the layout's one bar area, a row further from its corner each, so a new machine needs no code or layout change; they share the strip's opacity, click-through and look, each is sized on its own with a resize corner, Reset puts back only that bar, and an unsized bar is never cut off. A small handle on the strip, the control dock's Stack monitor button or the launcher entry opens the monitor panel, a dock owned by Synapse on the display monitor-panel-monitor names (default primary), with tabs Overview, Agents, Services, Resources, Logs and Alerts, each shown or hidden by monitor-tabs. Cards are records (overview, threads, T3, services, stray processes, this PC, drives, GPUs, linked hosts, logs, alerts) merged by id with the owner's monitor-cards rows (shown, tab, order), so a card added to the records shows with no code change. Overview: tiles for T3's health, version and uptime, agents running and waiting, open alerts, CPU, RAM, the system drive and each GPU, each with a meter where the figure has a share, then threads waiting on the owner and each service's state. Agents: the T3 server (version, uptime, projects, providers and use, linked machines) and each thread's run state (running, queued, waiting on the owner) with Open (starts T3 on the owner's click) and view. Services: each registered service's health with logs, restart and unload (REQ-0035), and a stray-process card listing processes named in data (llama-server.exe, pythonw.exe, node.exe) with command line, parent and start time, never ending them. Resources: this PC's CPU, RAM, uptime, disk free per drive and each GPU's VRAM with what services report loaded on it, and the same for each linked host. Logs: one tail across the sources services declare, filtered by source and level (lowest level shown monitor-log-level, default info), with search and pause, shown live, never stored, token-like strings masked. Tool records monitor_get and monitor_panel. Parity: synapse_overlay/monitor/monitor.py, monitor.json (items, bar_readouts, bars, host_bar, tabs, cards, stray), settings monitor group, archive REQ-0024, ARC-0017, IMP-0023, commits bf615d6, e057b07, 15e74b7, 73cc390, c3123ab.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The stack monitor is proven live in the old overlay."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Bars and the panel are docks."
+        },
+        {
+          "id": "REQ-0026",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The strip's clickable handle on a click-through dock."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "monitor_get and monitor_panel are tool records."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0034",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stack monitor: sources and alert rules",
+      "description": "A worker refreshes every monitor-refresh seconds (2 to 60, default 5), off the drawing thread and outside any shared lock; a refresh that fails is said on the strip and the panel until one succeeds, and the worker keeps going. Every reader returns a value or why not and never raises. A value whose source does not answer by the next read shows as unknown with the reason, never as healthy. T3: the server from T3's server-runtime file (pid, loopback port, version, start time) and a connection to that port; threads, projects and providers from T3's API with a read token scoped orchestration:read held as the secret t3-read-token; linked machines from 't3 environment list --json'. A T3 figure that can't be read because Synapse has no read token, or T3 refused it, is marked not connected, never a warning, and while T3 answers the panel says so once with Connect, which opens Settings at the token. This PC: CPU, RAM and disks from the OS; each GPU's name and dedicated memory and its use matched by adapter, the integrated GPU labelled as such. Services: their status in one shape (ok, degraded or down, version, uptime, what is loaded on which GPU, a short detail) from the row's status tool or status path on its own loopback host; a reply failing the status schema shows the service unknown with the reason. Linked hosts through REQ-0047. Alert rules are records (id, title, source, metric, comparison, threshold, unit, urgency, when it clears) with the owner's rows (on, threshold, urgency): T3 server down (urgent, threshold 1), run stalled (needs_you, 30 minutes without progress), disk low (needs_you, under 10 GB free), provider at its limit (needs_you, 90%; a provider T3 reports at its limit counts as 100%), service down (needs_you). A rule that holds for an entity (thread, drive, provider, service, T3) posts one notify item from Synapse ('<rule title>: <entity>') with no reply_to, withdrawn when the condition clears, the entity goes, or the rule is switched off at the next refresh; a metric whose source did not answer changes nothing. Entities are keyed by what tells them apart (a thread by its id) and named by label; items still open at start are taken back by title, matched at the first refresh that reads that rule's metric, so a title clipped at 120 characters or shared by two threads is still one item each. The Alerts tab lists them. Reading OS and GPU figures is a named code capability. Parity: synapse_overlay/monitor/sources.py, monitor.py, monitor.json (metrics, alerts), settings monitor-refresh, monitor-alerts, t3-read-token, archive REQ-0025, REQ-0027, ARC-0016, TST-0012, TST-0024.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Monitor alerts and sources are built in the old overlay."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reads T3 status through the provider."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Alerts are attention items posted by Synapse."
+        },
+        {
+          "id": "REQ-0033",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Feeds the strip, bars and panel."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0035",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Services the owner runs and the tools buttons call",
+      "description": "Each service is an entry in the services store (up to 40 rows): name, manual URL, token variable, token (sealed), program to run (absolute .exe), arguments, starts-in folder, enabled, stop tool, status tool, status path, log file, restart tool, unload tool, and whether it keeps items (REQ-0046). Rows change only by the owner's clicks or his Approve of a request. A service that says how to run it can be enabled, disabled and restarted from the control dock's Services menu and the monitor's Services tab. Enable (no ask) marks it enabled and starts it unless it already answers, and Synapse starts it again whenever Synapse starts (start-up waits for the slowest answer check, not their sum); disable and restart ask first on the trusted surface (REQ-0023), naming the target and what will happen; on Approve disable clears the flag and stops it, restart stops it, waits for it to end, then starts it. States: stopped, starting (its manual's host and port not answering yet), running, failed with the reason (could not start, ended by itself with its exit code, or did not answer in time), or running elsewhere (it answers but Synapse holds no process for it). Stopping calls the row's stop tool when it has one (with a grant when the tool asks), waits for the process to end or the service to stop answering, and otherwise ends the process tree Synapse started, forced after the wait. Synapse never ends a process it did not start: the pid is the one its own start holds an open handle to. A service running elsewhere is offered disable and restart only when it names a stop tool; otherwise its row says to stop it where it runs. A clean stop of Synapse stops each service it started. Restart and unload through the owner's own tools ask first; a service with no such tool shows no such control. Tool calls from buttons: each manual is read with the UTCP client on first use and when a button naming it is added or changed, and kept while its manual_version is unchanged; a manual URL or tool URL that is not loopback is refused; call templates may only name the row's token variable, so a manual cannot draw anything else from the environment; the token is never logged, put in an event or reply, and is cut out of any error text. Tool records services_list and service_request (ask first). Parity: synapse_overlay/services_run.py, actions.py, settings services, $defs/service, archive REQ-0025, REQ-0026, REQ-0036, ARC-0006, ARC-0022, TST-0017.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner enables, disables and restarts services in the old overlay."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Run a tool and start a program are behaviours; this adds the service rules."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Services are a store."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Disable, restart and unload ask first."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0036",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Second screens: discovery, tunnels and the screen page",
+      "description": "Any Android phone, tablet or TV with developer options on is found without the owner naming it: every 3 s from adb's device list (each device grouped by its own serial, so a phone on USB and Wi-Fi is one screen), every 5 s from wireless debugging announcements (a wireless transport offline two passes in a row is disconnected), and every 60 s by checking this PC's own private /24 for adb on port 5555 (a range that is not private is refused; a host that answers but does not connect is backed off). A device that has not allowed this PC shows as waiting with 'Allow debugging on the device' and is asked again every 60 s. Each screen's kind (phone, tablet or TV from its features, then smallest width), name (its device name, or Bluetooth name when that is only a model code), cameras and whether it has a touch screen are read once. Its android_id is kept from first sight: a network transport giving the serial with another android_id is refused even while the screen is away; a USB transport with another android_id replaces it. Screens are state; each gets a row in the screens list (up to 10) once when first found, and one the owner removes is not added again. Screens reach the PC only through adb reverse to the PC's loopback, made only for a screen that shows something; nothing on the PC listens on the network. Each screen's page token is a keyed hash of its serial under a key sealed for this user, the same across restarts; every page request must name Synapse's loopback host, any Origin must be the page's own, replies are never cached and carry a content security policy allowing only this origin. The page shows the controls the owner sets on its row, one tab each: Deck (big keys, a grid of at least 3 by 4, set per screen, default 3x4), Capture, Theme, Approvals (pending asks read-only, 'Answer on the PC'), Feed (REQ-0043) and Camera (REQ-0039), live in the current theme. Text size per screen with A- and A+ on the page, kept per screen (tablets start at 150%, others at 100%; the old schema default of 100 disagreed with the code, issue #63). Tilt correction per screen (Upright, or 5 to 40 degrees in steps of 5): lettering is drawn to read upright from in front while keys and layout stay flat and taps land where they look. A phone or tablet has a Full screen switch on the control dock's Screens menu (REQ-0038 does it); a TV has none and is always full screen. A tap is checked against the controls placed on that screen when it arrives; Capture asks the owner on the PC when it widens the mode. Opening rule: a screen is given its page only when it holds a control, is not polling the page now and is awake; it is never woken; a browser that has had the page is never given another tab by a restart, because its page reconnects by itself; the owner's waking a screen is his choice. Without adb Synapse finds nothing, says so once, and looks again each minute without downloading anything. Tool records screens_list and screen_show_request (ask first). adb work is a named code capability. Parity: synapse_overlay/screens/discovery.py, adb.py, screens.py, pages.py, page/screen.js, settings screens, archive REQ-0029, REQ-0030, ARC-0018, TST-0013, PAT-0004, commit 83ff10e, issues #14, #63.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Screens found by themselves are proven live."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "A screen's tabs follow the dock and theme model."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "A screen is a principal in the permission kind with its own token."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Screens restyle with the theme."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0037",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Phone and tablet battery while serving",
+      "description": "While a phone or tablet serves something live (its camera is being read, or it shows a Synapse page), its battery is read over adb (dumpsys battery only: no key event, nothing that wakes the phone) every battery-interval seconds (15 to 600 in steps of 15, default 60); a device serving nothing is never read and its reading and alerts go. The reading (level %, status, charging and source, temperature, health) shows on the camera panel, in the screen page's header and on the stack monitor's devices card; full on its charger says full. Alerts: low (level at or under battery-low, default 20%, while not charging; battery-low-alert, default on) and hot (temperature at or over battery-hot, default 42 C; battery-hot-alert, default on) each post one needs_you notify from Synapse and withdraw it when it clears, with a clearing margin held as data (low: charging, or a set number of points over the threshold; hot: a set number of degrees under) so a reading crossing the line does not post and withdraw at every read; also withdrawn when the alert is switched off or the device stops serving. A restart while still low leaves one open item, not two: stale items a skipped stop left open are withdrawn first. Parity: synapse_overlay/screens/battery.py, settings battery-interval, battery-low, battery-low-alert, battery-hot, battery-hot-alert, archive REQ-0034.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Battery alerts are part of the old overlay's screens."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Alerts are attention items from Synapse."
+        },
+        {
+          "id": "REQ-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Applies to screens that serve something."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0038",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Synapse Screen, the Android app",
+      "description": "A screen whose view intent for an http URL finds no browser (Google TV) uses Synapse Screen, Synapse's own Android app; every other screen keeps its browser until the owner turns its Full screen switch on, after which, while the app is installed there, its page stays in the app (one window, never another browser tab). Synapse installs the app over adb when the screen has no copy or another build, replacing a copy signed with another key; it is installed only when its SHA-256 matches the recorded one and it was built for Synapse's port, since the app loads nothing but http://localhost on that port. It grants the overlay permission with appops and checks it took; a failure is said once on the cog and tried again a minute later; the permission is checked before every panel draw and read again after, and a draw the app refused is drawn again. Full screen: on, the page fills the screen with no status or navigation bar (immersive) and no tap on the device, kept across reloads and reopening; off, the bars show again; each change is sent once, when the screen is there, holds a control and is awake; a TV's page always fills the screen. Overlay panels (the camera first, and any later panel) are drawn only by the app, over whatever is playing, at the corner the screen's row names (default bottom right), without taking the remote's focus, opaque (not-focusable, not-touch-modal, alpha 1, since Android dims click-through overlays), shown again when the corner changes or the screen comes back, removed when no longer wanted or when Synapse stops; panels an earlier run left are removed when the screen is first seen. The app's process id and permission are checked regularly on a screen with panels drawn and the panels redrawn when either changed. The x on a panel shows only on a touch screen that is not a TV and stops it being wanted. The app forwards Back to the page, which the web view never gets. Panel and page commands are accepted only from a caller holding DUMP (adb's shell); URLs are plain loopback paths in single quotes. The app is built without Gradle from pinned tools by a maintained command. Parity: android/screen/ (ScreenActivity.java, OverlayService.java, Allowed.java), synapse_overlay/screens/app.py, scripts/build_screen_app.py, archive REQ-0031, ARC-0019, TST-0014, PAT-0003.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Synapse Screen is how the TV and full-screen tablets show pages today."
+        },
+        {
+          "id": "REQ-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Shows the screen page and its panels."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0039",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Cameras",
+      "description": "Every camera the owner has is found without him naming it and is live state with a row in the cameras list (up to 8): USB cameras on this PC from Windows' device list (webcams opened through DirectShow by name, twins of one model each by its own device path, one with no capture path left unlisted; a PS3 Eye with no camera driver read in user space over WinUSB, matched by USB port), the back and front cameras of each phone and tablet found as a screen (read through a pinned scrcpy-server: at most 1920 wide, 16:9, 30 fps, H.264, no audio), and cameras on linked hosts through synapse-host. A TV has no camera even when its features claim one. Each is named by its device's whole name and position (for example 'Galaxy S22+ back', up to 60 characters, cut only between words), told apart by a number when a name is taken; a camera already listed keeps its name and place; one not found is kept, marked gone (Disconnected); at the cap gone ones are dropped first, oldest first, and the cog says how many more were not listed. Finding a camera never turns it on. The pick (camera-pick, default Automatic): the owner's camera while it is here, and his pick kept while its device is away, said waiting for it; else a phone's back camera at 1080p, one on the cable first, then a phone's front camera, then any camera not on a TV. Camera windows: any listed camera opens in its own window dock (place kept per camera), several at once, from the control dock's Cameras menu or the launcher; opening starts its camera whatever the active mode; Stop turns it off and keeps the window, Start turns it on again, Close ends it; windows are not reopened after a restart; a camera window's size does not change when edit mode comes and goes. Screens show the pick: a Camera tab on a phone or tablet and a panel over a TV (REQ-0038), only while the active mode allows the camera; a screen viewing a camera a window keeps on is sent nothing while the mode does not allow it. The camera is read once on the PC; each viewer gets the newest frame at its own rate, up to 30 a second and set per screen (default 30), so a slow screen skips frames; JPEG is made only when a viewer takes a frame; a camera runs only while something views it and stops a short linger after the last viewer leaves; a reader that fails is restarted while it has viewers, and one still cleaning up is waited for before another starts. The mode gate runs before anything else and fails closed (REQ-0064). Streams are served on Synapse's loopback port only, keyed per window or per screen token. Tool records cameras_list and camera_window. Camera access is a named code capability. Parity: synapse_overlay/camera/ (cameras.py, finders.py, feeds.py, readers.py, phone.py, ps3eye.py, stream.py), settings cameras, camera-pick, decisions.json 2026-11-14 (Cameras menu, TV cameras), archive REQ-0032, REQ-0033, ARC-0020, DEC-0008, PAT-0006, PAT-0008.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Cameras found by themselves are proven live."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Camera windows are docks."
+        },
+        {
+          "id": "REQ-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Phone and tablet cameras come from screens."
+        },
+        {
+          "id": "REQ-0038",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The TV camera panel is drawn by the app."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0040",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "PC lighting: follow the theme and alert",
+      "description": "With lighting-follow on (default off) the PC's devices take the theme's lighting block colours (REQ-0029), or its accent, with its effect. Corsair devices are driven only through iCUE's SDK, taken only when first painted and given back when let go (keyboard keys are keyboard, its edge, light bar and logo keyboard accent; headset, mouse, other devices case). Other devices (GPU, motherboard, mouse) go through OpenRGB 1.1, identified by its exe's SHA-256 (lighting-openrgb, empty for the bundled copy; other versions refused), started hidden with its own config whose detector list enables only the allowed detectors (lighting-openrgb-detectors, defaults ASUS Aura Addressable, ASUS Aura Motherboard and the GPU and Razer mouse detectors); a detector naming Corsair, or one OpenRGB does not know, is never allowed. OpenRGB runs in a Windows job so it never outlives Synapse. A keeper process holds the iCUE session so it outlives Synapse: at a restart, stop or crash the Corsair devices keep Synapse's last colours instead of iCUE's profile; it answers only a peer proving the key in its folder (readable by this user alone). Devices found through either route are kept in lighting-devices (up to 12) like cameras: name, route, zone, Follow theme on or off, Connected; a device missing or refusing is skipped and named, and nothing else stops; while a route opens its devices say reconnecting rather than gone; a route that listed nothing soon after opening is listed again. Colours are sent only when they change. Brightness 5 to 100 in steps of 5 (default 100) scales every colour; Lights off paints every zone black, alerts included; follow off hands the devices back to their own software and ends Synapse's OpenRGB. Alerts per type (fyi, needs_you, urgent notices, asks, reviews): off, breathe or blink, all off by default, in the theme's colour (red urgent, amber needs you and questions, blue the rest); an alert replaces every zone until its item is seen or actioned, then the devices go back to the theme; of two the more urgent shows (urgency, then ask, review, notice, then newest); reduce motion makes blink breathe and the theme's breathe static. Whenever what the lights do changes, a state record says per device its colour, pattern, who controls it and its status, and per route its state. Tool records lights_get and lights_set (with the permission REQ-0008 gives it). iCUE and OpenRGB are named code capabilities. Parity: synapse_overlay/lighting/ (plan.py, drivers.py, keeper.py, lights.py, openrgb-detectors.json), settings lighting group, archive REQ-0038, REQ-0039, ARC-0024, ARC-0028, PAT-0002, DEC-0009.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "PC lighting is proven live with six devices."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Lighting alert colours and device profiles are a store."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uses the theme's lighting block."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Alerts follow attention items' type and seen state."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0041",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Input and output streams and their grants",
+      "description": "Two streams, input and output, of entries in one schema: kind (question, transcript, prompt, message or command for input; answer, update, result or notice for output), text (plain or Markdown, with a format), optional summary, optional spoken text, language, conversation, in_reply_to, urgency (fyi, needs_you, urgent), partial, links, media and expires_at. Synapse fills in id, seq (the stream's running number), stream, from (the poster's principal), posted and the delivery fields (shown where, spoken queued, speaking, done, interrupted or skipped, how far it got, stops with why and where, opened in full); the sender never sends them. Streams are held in memory only and never written to disk; an entry stays readable for the io-keep setting's minutes (5 to 1,440 in steps of 5, default 240) or until its expires_at, and each stream holds a bounded number of entries and characters, oldest first out. A partial entry is changed only by its sender until it sends partial false; each change gives it the stream's next running number under the same id. Tool records: input_post, output_post, io_update, input_read and output_read (entries after a running number, filtered by sender, kind and conversation, able to wait; a number past the newest reads from the start) and io_access_request (asks the owner; his Approve adds or widens the caller's row and dates it, never narrowing it; an Approve after the row changed is refused). Who may use them is the io-grants list (up to 40 rows): repo or service picked from principals that exist, four switches (send input, read input, send output, read output), only these kinds, only its own conversations (reads only what it posted, answers to it and conversations it posted in) and granted date. No row, or the switch off, is refused with no_grant; a read checks the grant again each time it wakes, so a grant taken away ends a waiting read within a second. Every live token may reach io_access_request; the grant is the one real gate. Parity: synapse_overlay/io_hub.py, schemas/io-entry.v1.schema.json, service.py io tools, settings io-grants and io-keep, io REQ-0005, REQ-0006, ARC-0002, decisions.json 2026-11-13 (EVERY_TOKEN, memory only).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The streams are built in the old overlay."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Per-repo grants are permissions; this adds widen-only and live re-checks."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The six stream tools are tool records."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0042",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stream routes",
+      "description": "the owner's io-routes setting is an ordered list (up to 40) in the settings window, each route: name, on, stream (input or output), only from (senders), only these kinds, only this urgency, show on (pc, tablet, phone, tv, or screen:<name>, a screen by its name lower-cased with each run of other characters a hyphen, for example screen:fire-hd-10), pane, read aloud (never, summary, all, spoken), speaker (where it is shown, pc-default, a Windows device, or a screen), when (always, only in a session, not in quiet hours, not over full-screen video) and stop here. Every entry posted or changed goes through the routes top to bottom: each route that is on and matches sends it to its target and pane, and stop here ends the list for that entry. Who sent an entry never decides where it goes. Unmatched entries aren't shown. A route to a pane the screen's layout lacks, or whose view does not take that stream, goes to the first pane that does, else nowhere on that screen. The router keeps per target only entry ids in the order first placed (an update keeps its place, so a streamed answer is replaced where it is), bounded per target; an update no route takes any more leaves the targets it was on; an entry the streams no longer hold is gone from every screen. Speech: the first matching route whose read aloud is not never names what to read, where and when, passed to the voice once per entry when it is complete. Shipped routes: 'Answers to the tablet' (output, tablet pane 2, read summary on pc-default) and 'What I said to the tablet' (input, tablet pane 1, never read). The settings window shows routes as summary rows, only the opened row carrying its values. Parity: synapse_overlay/io_router.py, settings io-routes, $defs/io_route, io REQ-0004, ARC-0003, decisions.json 2026-11-13 and 2026-11-14 (routes up to 40, pane fallback, shipped route speaker).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes are built in the old overlay."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes are a registry list setting."
+        },
+        {
+          "id": "REQ-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes place stream entries."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0043",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The Feed: screen layouts, views and long output",
+      "description": "A Feed tab on every screen page whose row shows the feed, and a PC feed panel (a dock owned by Synapse that opens when an entry is first routed to pc, is drawn again when one changes, and whose x closes it until the next new one). Each screen's row names a screen layout (io_layout); the io-pc-layout setting (default split-qa) names the PC panel's; one naming no usable layout uses the defaults for its kind (tablet split-qa, phone stacked-phone, tv tv-captions, pc split-qa) and the page says why. Screen layouts are data: full screen or split (side by side, stacked, or automatic by orientation), each pane holding a view with a share and an optional filter (senders, kinds). Shipped layouts: Questions | Answers (split-qa, 40/60), Answers only, TV captions, Stacked phone (35/65). Views are data: stream, style, what is shown (sender, time, kind, live text), karaoke on or off, summary over a length, how many entries to keep, text role, whether to keep scrolling while scrolled back. Shipped views: Input log, Answers, TV captions (keep 2, summary over 250), Latest answer (keep 1). View styles are template files listed in a styles record with a thumbnail sketch, using only theme variables: running log, chat bubbles, big captions, latest only, cards with summary; a new style is a new template, stylesheet and record line; a template with a script, style attribute or event handler, or without its pane and entry parts, refuses the list (last good copy kept); the page fills slots with text only. The owner's own views and layouts are registry lists edited in the window; shipped ones are read-only with Duplicate; a view in use by a layout can't be deleted; a file that fails its schema keeps its last good copy. Reading sizes are two type variables (1.5 and 2.6 times body; big captions only on the TV). Long output: an entry longer than the view's limit shows its summary with Full text (the whole entry formatted, Markdown rendered as text-only nodes, links only http or https, scrollable, with Read aloud from here) and Read aloud; summaries and spoken text come from the sender, Synapse calls no model and falls back to the opening sentences; text is clipped for the poll with its length, and Full text always asks the PC for the whole entry. An answer carries the question it answers and the page marks the pair. The page gets the Feed through its existing poll only when the feed's version digest changed. Each place an entry was drawn is added to its delivery (screen:<name>/<view> or pc/<view>) and opening Full text is recorded. Tool record screen_layout_set. Parity: synapse_overlay/feed.py, io_layouts/shipped.json, screens/page/views/ (styles.json and templates), screens/pages.py, settings io-pc-layout, io-my-layouts, io-my-views, io REQ-0002, ARC-0005, decisions.json 2026-11-13 and 2026-11-14.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Feed is built in the old overlay."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The PC feed panel is a dock."
+        },
+        {
+          "id": "REQ-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Feed is a tab on the screen page."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Shows what routes place."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0044",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Voice: Kokoro, speakers, the speech queue and karaoke",
+      "description": "Synapse reads text aloud with Kokoro-82M through kokoro-onnx inside its own process on the CPU (a graphics-card option stays off until proven), using only the model-files-v1.1 export pinned by size and SHA-256 (the only one with the duration output word timing needs; a model without it is refused; the int8 file is left out as about 8 times slower), loaded when first needed and kept warm; the spaCy English model is installed with Synapse, never downloaded at run time. Voice settings (Voice group): voice-on (Speak, default on; off reads nothing anywhere and stops what is being said, screens still show everything); voice-voice (one voice, or a weighted blend of up to four; default bf_isabella 100); voice-language (default en-gb); voice-speed (0.5 to 2.0 in steps of 0.05, default 1.0); voice-volume (10 to 150% in steps of 5, default 80); voice-pauses (after a sentence 0.25 s, after a comma 0.1 s, between entries 0.75 s); voice-flow (smooth long answers, default off, about 1.4 times the work); voice-model (full fp32 or half fp16, default fp32); voice-reading (fallback opening sentences 2; never read code, links, paths, tables, ids and emoji, saying 'There's code on screen.' for a skipped block; normalise on); voice-pronunciation (respellings or misaki phonemes, which win; for example Synapse said SIGH-naps); voice-karaoke (word, sentence or off; style light up, underline or marker; follow on); voice-runtime (threads, default 8; pronouncer misaki with espeak-ng for unknown words, or espeak-ng alone). The voice catalogue (54 voices with language, accent, gender and grade) and speech rules are stores. Speech rules turn abbreviations, money, dates, times, percentages, multipliers, ordinals, ranges, numbers with units and years into UK spoken forms one displayed word at a time, so a date or sum is one lit word; sentence splitting never ends at an abbreviation or inside brackets, and a sentence with too few spoken words joins the next. A rules file that fails makes the voice say why and read nothing. One queue for all speech: the next sentences are made while one plays; Stop stops everything at once, heard within one 50 ms piece, from the PC's speaking panel (a dock shown while speech plays, saying what and where, whose x hides it until the next item) and a bar above each screen's Feed. Speakers: pc-default (Windows' default output, usually the headset), any Windows output by name, or a screen's own speaker (its page plays WAV clips, one tap to allow sound on Android, while the PC keeps time); voice-speakers rows give each speaker its silence before the first word (default 150 ms) and before later sentences (0 ms), in steps of 50, volume (100%) and highlight timing (sync, 0 ms); speakers not listed use the first row; each has a test sentence. A missing device, a switched-off headset, a screen speaker with no page showing or a sentence that cannot be made skips the item, said once in the log, never a crash. Karaoke lights words from real word timing, on the speaker's own audio clock or the PC's play clock shifted by its sync, in theme speech colours (REQ-0029). The Voice page holds Try it, the voice picker and blend, a play per voice and per pronunciation, each speaker's test, and diagnostics (model file and pin, word timing, versions) and timings; the owner's tries cut in and are said in quiet hours and over video. The Notifications dock's Mute key toggles Speak. Tool record voice_set (Speak and volume). Audio playback and Kokoro are named code capabilities. Parity: synapse_overlay/voice/ (engine.py, models.py, rules.py, catalogue.py, audio.py, speech.py, panel.py, cogpage.py, voices.json, speech_rules.json), screens/page/karaoke.js, settings voice group, io REQ-0003, BRN-0009, BRN-0011, BRN-0012, BRN-0013, ARC-0006, ARC-0007, decisions.json 2026-11-14.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The voice is built in the old overlay."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Speak is a behaviour capability."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Voices and speech rules are stores."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Karaoke uses the theme's speech colours."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes say what to read, where and when."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0045",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Speech interruptions, quiet times and the TV remote",
+      "description": "Interruption rules are data-driven settings applied to every speech item. When I speak or type (voice-my-input): the owner's own input (from the input stream, never a microphone Synapse listens to; from the sources mine names, empty meaning any input sender) counts from its first words, a live transcript's first partial included; pause (default) pauses speech at once at the sentence playing and starts nothing new while he talks; when his entry completes it either addressed the assistant (its kind is in addressed_kinds, default question, prompt, command, or it starts with a wake word, default claude, holly) and the paused item stops there, or it did not and speech carries on from the paused sentence resume_after_s later (default 1.5 s); a partial left unchanged for a while counts as finished and not addressed; stop stops all speech on his first words; nothing lets them be. A complete entry that is only a stop word (default stop, quiet, shush, that's enough), after a wake word if one leads, stops all speech whatever the mode. When something new arrives (voice-arrivals): an urgent item cuts in (the playing item pauses, the urgent one is said, the paused one carries on from its sentence and its Feed card opens again), comes after the sentence playing, or waits its turn (default cut in); a newer output item in the same conversation replaces the older (the playing one stops, waiting ones drop) unless it is urgent (default replace); an item still waiting stale_after_s after it was queued or last paused drops (default 120 s). Quiet times (voice-when): in the Attention group's quiet hours, urgent only (default), none or all; over full-screen video, wait (default: items wait and a playing one pauses and carries on when the video stops; urgent still speaks) or normal. Lowering the video's volume is not offered. The owner's own tries always speak. Each stop is recorded on its entry with why and how far it got. TV remote on the Feed: OK holds or resumes the queue (hold shelves the item playing at its sentence and starts nothing new; asked items still play; nothing goes stale while held), Back stops all speech or else leaves Full text, left and right move a sentence back or forward (forward past the last ends it and the queue goes on); a stop by the remote is recorded with why remote; Android forwards Back to the page. Parity: synapse_overlay/voice/interrupt.py, speech.py, screens/page/screen.js, android ScreenActivity.java, settings voice-my-input, voice-arrivals, voice-when, decisions.json 2026-11-14, commits 626a591, 46568c7, c0d1753.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Interruptions and the remote are built in the old overlay."
+        },
+        {
+          "id": "REQ-0020",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uses the quiet hours setting."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uses the full-screen video state."
+        },
+        {
+          "id": "REQ-0044",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Rules the speech queue."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0046",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Capture modes, the override and kept items",
+      "description": "A mode lives in the modes store: mode id, name, the captures it allows (any of mic, pc_audio, screen, region, page_watch, camera and key_input), its keep rules (for example notes and todos) and locked or custom. Synapse holds the active mode and which allowed captures are switched on (switching to a mode turns on every capture it allows); a capture the mode does not list is never on. Two modes ship locked for good: Off (no captures; never hidden or deleted; the fallback whenever the active mode is missing or refused) and Note-taker (mic and pc_audio; keeps notes and todos). The owner's own modes survive restarts; one that fails its schema, uses a shipped id, or takes a name already taken (ignoring case, shipped names included) is refused with the reason and never used. A copy holds the whole definition, never a reference. The owner, in the settings window's Modes and captures group: a toggle the active mode lists switches at once; switching on one it does not list asks on the trusted surface, naming the capture and what the copy keeps, and on yes copies the mode into a new custom mode with it added (named plainly, for example 'Note-taker + Screen', renameable) and switches to it, or offers an existing custom mode with the same captures and keep rules instead; a custom mode with a unique name is locked by its lock icon, and unlocking asks; every delete asks, naming the mode, whether it is locked and that kept items stay; a locked mode can be deleted from that ask; shipped modes can be hidden and shown but not deleted; deleting or hiding the active mode switches to Off first; after a delete Synapse checks the file is gone and the mode no longer listed, or reports it still there. Agents (tool records mode_active, modes_list, mode_request): a switch that turns on nothing beyond what is on now and keeps nothing more applies at once; anything else asks, and Approve switches only if it still adds nothing beyond what the ask named; agents never approve, lock, unlock, edit, set bypass or switch the override. mode_active returns mode id, name, version, captures allowed and on, keep rules and whether the override is on, and can wait for the version to change; every change to the mode, its toggles or the override raises it. Each capturing service enforces the mode itself: confirms it before starting and on every version change, runs only captures switched on, keeps only what keep allows, and stops when it cannot confirm (no reply within its own deadline, an error, or a refused token). The override (testing only): only the owner switches it on, after an ask; a standing warning shows while on, and closing it switches it off; no token can switch it on; while on, services may keep captures and transcripts, each kept item tagged with the mode, a session id and the time. Kept items stay with the service that captured it; the window lists them by service and session (for services whose row keeps items) from the service's kept_list, with Delete per item, per session and all, sent to the service's kept_delete, whose after-check result is shown; replies are schema-checked; deleting a mode never deletes kept items. Parity: synapse_overlay/settings.py, settings_panel.py, modes/off.json, modes/note-taker.json, schemas/overlay-mode.v1 and overlay-kept.v1, archive REQ-0014 to REQ-0018, ARC-0010 to ARC-0012, DEC-0003, TST-0008, TST-0009.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Capture modes are verified in the old overlay."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Modes are a store."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Mode changes are settings asks with apply."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Modes and captures group sits in the settings window."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0047",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Linked hosts and synapse-host",
+      "description": "A linked host (a row in linked-hosts, up to 20: name, SSH target user@host or a host from the owner's SSH config, agent port, sealed token) runs synapse-host, Synapse's own agent: one file, Python 3 standard library only, listening on 127.0.0.1 only with no option to listen elsewhere, answering only a request carrying the host's token as a bearer and a loopback Host header. Its token file must hold at least 32 characters and be readable by its owner only. GET /status: the status shape plus resources (CPU since last ask, RAM, real filesystems, AMD VRAM from sysfs and NVIDIA from nvidia-smi when installed; a part that cannot be read is left out and named in why; another user's mount is left out) and its own T3 (version and uptime from T3's runtime file and port; threads running, queued and waiting on the owner from T3's API with a read token the agent issues itself and keeps owner-readable, renewing it when refused). GET /cameras: V4L2 capture devices with USB vendor and product (a PS3 Eye is 1415:2000); listing opens no camera. GET /camera/<id>.mjpg: the camera as multipart JPEG from ffmpeg, run only while this request is connected, one at a time per camera, opened only while a viewer is connected and the active mode allows the camera. Synapse keeps one SSH local forward per row (Windows' own ssh, hidden, BatchMode so it never asks for a password), loopback to loopback, restarted after it ends; a worker reads each host's status and cameras on a fixed interval with the row's token, refusing a reply that fails its schema. Set up (the owner's click on the row, or his Approve of linked_host_set): makes the token if the row has none and seals it, writes the agent and its systemd user unit over SSH with LF line endings, enables and starts it, and changes nothing else on the host. The monitor shows a bar and a Linked hosts card per host (REQ-0033) and cameras are found through it (REQ-0039). Tool record linked_host_set (ask first; no token taken or given). Parity: synapse_overlay/host_agent/agent.py, link.py, settings linked-hosts, service.py linked_host_set, archive REQ-0025, ARC-0021, DEC-0005, TST-0016, issue #66.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Linked hosts are built in the old overlay."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Feeds the monitor's host bars and cards."
+        },
+        {
+          "id": "REQ-0039",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Linked hosts' cameras join the camera list."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "linked_host_set asks first."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0048",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Scene capture and what the scene withholds",
+      "description": "A tool record scene_capture gives a picture of the HUD as the owner sees it now: the area every dock on screen covers (and 24 pixels round it), with what shows through and whatever other app is on screen there, saved as a PNG on this PC (the newest 20 kept); the HUD's windows are kept out of screen captures and are let in for this picture only, for under a second (3 s at most, after which the host takes them out by itself), so a screen recording running then could show them; the reply gives the area, each dock's key, rectangle and visibility, and those not pictured. This is a real screen capture, alongside REQ-0015's renders. scene_snapshot keeps the newest 10 folders. The scene and every element's self-description for agents never return a secret (only whether one is set), a button's tool, inputs or program (not even the words under a command or program button that name them; only what kind of thing it runs), or a camera stream's address; they return no more than the owner can see. Parity: synapse_overlay/scene.py (capture, part), service.py scene_capture and scene_snapshot, archive REQ-0044, REQ-0049, ARC-0031, ARC-0036.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0017"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "scene_capture and the scene's withholding rules are in the old overlay."
+        },
+        {
+          "id": "REQ-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Limits what a node's self-description returns to agents."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A real capture alongside the render tool."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0049",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The launcher",
+      "description": "The launcher is a dock (REQ-0004) hidden until the owner presses its hotkey (default Ctrl+Alt+L), which opens it even while everything is hidden. It takes focus for a search field, lists its buttons by group (Docks with New dock, Cameras, Themes with the one in use marked, Attention, Stack monitor, and groups other modules give), runs the first match on Enter and closes on Escape, giving focus back to the window that had it. Each group's buttons are handled by the module that gave them; a group that would take it past the 60-block cap is left out. It is drawn at start and comes back at the next tick when lost; one the owner closes stays closed until Synapse starts again. Parity: synapse_overlay/programs.py, host.py (launcher focus), archive REQ-0003, ARC-0022, TST-0017.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The launcher is proven live."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The launcher is a dock."
+        },
+        {
+          "id": "REQ-0032",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Opened by its hotkey."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0050",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The control dock's menus",
+      "description": "Each control dock button but Edit and Settings opens its menu in a dock of its own, at the settings window's place a step in for each menu so none hides another, keeping its own place once moved; a second press on the same button, or its x, shuts that menu alone, and Settings and the other menus stay as they are. Edit toggles edit mode for every dock, as its hotkey does. Stack monitor opens or shuts the monitor panel. Menus are drawn with the settings window's cards and rows, their words and controls from data, and write settings through the registry with every check. Docks: New empty dock, New dock of most used apps, then each of the owner's docks and the Notifications dock by label (else Dock 1, Dock 2) with how many apps it holds and Open or Close. Layout: the saved layouts with Use, Save as new layout, Auto-switch layouts, and each saved layout's Theme (keep current or named) and Use theme colours. Theme: a switch per theme (REQ-0029). Services: each service's state and Enable, Disable and Restart (REQ-0035). Cameras: an Automatic line, then each camera here once with its type, what it is doing (on your screens, window open, camera on) and icon controls (show it on your screens, which sets camera-pick; open or close its window), the owner's own pick whose device is away kept as the current line said waiting, and the other cameras not connected in a shut Not connected card offering nothing. Screens: per phone or tablet, its show switches (deck, capture, theme, approvals, feed, camera) and Full screen; a TV has no Full screen switch. Lights: follow the theme, all off, brightness. Settings these menus set are read-only in the settings window and refused if a click there names them. A click names a line by its position and label as drawn, so a menu drawn before a list changed never acts on another line. These clicks are the owner's own; no tool reaches them. Parity: synapse_overlay/control.py, cog.py, panels.json, decisions.json 2026-11-14 (Cameras menu), archive REQ-0047, ARC-0035, commit 494e62a.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The control dock's menus are how the owner does things today."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Menus are the menu kind with sliders, toggles and pickers."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "REQ-0014 draws the buttons; this gives their menus."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Menus write registry settings."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0051",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Start-up and the service",
+      "description": "Synapse runs as one hidden process per Windows session, held by a named mutex (a second start finds it held, logs that one is running and exits 0) and stopped by a named stop event. A maintained command does start (launch detached and hidden, wait up to 30 s for the port), stop (set the stop event, wait up to 30 s), status (running or not, with pid and port), logon-on (a per-user Task Scheduler task at the owner's logon, without elevation, no time limit, on battery too, one copy) and logon-off. A running record holds the pid and port once the port answers, removed at a clean stop. A config record holds the port (default 8840, 1 to 65535) and the allowed origins; any other key, or a file that is not an object, is refused and start-up exits 2 with the reason logged. On start Synapse restores what the database holds (agents' containers drawn again, except toasts and those whose lifetime ended), shows any standing warning, the control dock, the launcher and the owner's docks, starts the services he enabled, finds screens and cameras, starts routes, the voice and the foreground watch, and ticks once a second. A clean stop, and a start-up failing part way, close in order: screens (tunnels removed), lights (iCUE given back, Synapse's OpenRGB ended), cameras, the server, linked hosts' tunnels, services Synapse started, clients, the drawing host and the database. Live state is in SQLite in WAL mode with one connection owned by Synapse, one transaction per call, forward-only numbered migrations, and a database written by a later version is refused, not guessed. External tools Synapse needs (adb platform-tools, scrcpy-server, Kokoro model files) are fetched by maintained commands into the runtime folder, each checked against a pinned size and SHA-256 before use, archives refusing entries that land outside their folder; Synapse never downloads at run time. A runtime folder option runs a separate copy whose mutex and event names include a digest of that folder, so a test copy never meets the real one. Parity: synapse_overlay/main.py, __main__.py, store.py, scripts/overlay_service.py, get_platform_tools.py, get_scrcpy_server.py, get_kokoro.py, build_screen_app.py, archive REQ-0009, ARC-0002, ARC-0003, IMP-0006.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Start-up and the logon task are proven live."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Records live in the database this defines."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0052",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Security of the service",
+      "description": "The tool server binds to 127.0.0.1 only. Every request needs a valid bearer token, looked up by SHA-256 and compared in constant time, so a revoked token ends at once; tokens are issued, listed (names, scopes and dates, never a token) and revoked with a maintained local command that shows a new token once and works while Synapse is stopped. A request carrying an Origin header (a web page) is refused with 403 unless the owner names that page in the config's allowed origins; a named page gets its preflight answered and readable replies and still needs a token for every call. Inputs are checked against the tool's self-contained schema (no remote references) before anything acts, and refused with the reason. Errors are {error, detail} and never carry a token, inputs or a stack trace. Ids Synapse owns (asks, settings, attention, monitor, programs, cameras) are reserved and refused in every client call, as are Synapse's own block types; no client can answer, dismiss or expire anything. No HTML or script from a client is ever drawn: docks are drawn from fixed pages from data, and blocks reach the page cut to the fields it draws, so a page never sees a tool's inputs. Synapse never reads a file path a caller names. Every page Synapse serves (screen pages, camera streams and panels) requires its loopback Host and own Origin, is never cached, and carries a content security policy allowing only its own origin. The drawing host's messages are strict: unknown types, missing or extra fields are refused, never guessed. The manual's version follows semantic versioning: a change a current client would break on raises the major version. Parity: synapse_overlay/service.py, protocol.py, hub.py, screens/pages.py, camera/stream.py, scripts/overlay_tokens.py, archive REQ-0007, REQ-0008, REQ-0011, ARC-0004, ARC-0005, TST-0004.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay's security rules must hold after cutover."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Adds the transport and token rules to permissions."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Applies to every tool record call."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Tokens are kept only as hashes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0053",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The service log",
+      "description": "Synapse writes one log, a JSON line per entry stamped with local time, rotated at 1 MB with 3 kept: start, stop, every tool call (path, principal, status and an error's code, never a token or the inputs), refused data files with their reasons, a refused registry, values back at their default, a hotkey another program holds, the drawing host's and frame store's reports, delivery failures and skipped speech items (once per reason). No token, secret or input ever reaches it. The stack monitor's log tail reads services' declared logs, not this one, and never stores them. Parity: synapse_overlay/main.py (runtime/logs/service.log), service.py emit, voice/speech.py, archive REQ-0008.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay keeps this log."
+        },
+        {
+          "id": "REQ-0052",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Logging follows the no-token, no-inputs rule."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0054",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Import of Synapse_Overlay's data at cutover",
+      "description": "A maintained command copies the owner's data from Synapse_Overlay's runtime folder into Synapse_HUD once, at cutover: his docks with labels, slots, locks, behaviours, layout settings and closed state; every settings value he changed (look, motion, placement, spacing, sizes, hotkeys, attention, monitor cards and alert rules, screens rows, camera pick, lighting, streams grants and routes, his own screen layouts and views, voice); services rows and linked hosts rows with their sealed tokens re-sealed for Synapse_HUD; his own themes, skins, layouts and their frames per layout; his own capture modes and hidden shipped modes; approval modes; the chosen theme; principals (token hashes and scopes, so existing agents keep working without re-issuing); and open attention items with their media, so nothing waiting is lost. Each file is checked against its schema first and one that fails is refused with the reason; Synapse_Overlay's copy is left in place. The command reports what it copied and what it refused. Parity: scripts/import_ta_overlay.py (the same one-off import from Training_Assistant), archive REQ-0010, ARC-0008, synapse_overlay/main.py (runtime layout), settings.py (services import once).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Cutover must not lose the owner's setup."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Imported data lands in the stores."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Settings values are checked by the registry on import."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0055",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Agents are told when to use the HUD",
+      "description": "The tool records' descriptions in the UTCP manual, which every agent reads, say when to post an attention item (anything the agent needs the owner to see, decide or approve), which kind and urgency to use, and to pass reply_to with its thread (for T3, T3CODE_THREAD_ID), so the answer reaches its thread. Scope is the agents' own asks, attention calls and items for the owner, not a provider's per-tool permission prompts. Agents say what an item is and how urgent; they get no presence tool, and Synapse's logic and the owner's settings decide where it reaches him (REQ-0056). Done when a fresh agent in a T3 thread, given a task that needs the owner, posts through attention_post with reply_to unprompted and his answer arrives as its thread's next turn; and, for the framework as a whole, when an agent in a real thread can tell, ask, get approval, put a mock up for review, chat and show progress, and the owner answers from the PC, the tablet and the TV remote with the answer arriving in the thread. Parity: issues #4 and #5, decisions.json 2026-11-13 (routing; agents' own asks only), docs/features-tools.md gap 1.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Self-describing tools are how agents learn when to use them."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Tells agents to use attention items."
+        },
+        {
+          "id": "REQ-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "reply_to makes answers reach the thread."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0056",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Routing attention items by the owner's settings",
+      "description": "Agents say what an item is and how urgent; Synapse's own logic and the owner's settings decide where and how it reaches him. Attention routes are an ordered list in the settings window, like stream routes: match by kind, urgency, poster and context (the app in front, full-screen video playing, the layout in use, which screens are live, quiet hours, whether a session is open), and send the item to targets: the PC quietly (bell count only), the bell over the video, the attention panel opened, a pop-up on the TV, tablet or phone (REQ-0057), the voice, the lights; stop here ends the list. Changing a route is a data change, never code. Done when an item posted while a film plays full screen follows the owner's rule (for example the bell over the video plus a TV pop-up when the TV is live), changed in the window with no code change. Parity: issue #8, decisions.json 2026-11-13 ('Agents dont decide this the overlays logic and settings do'), docs/features-tools.md gap 3.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes attention items."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Uses the full-screen video state."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Same route shape as stream routes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0057",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Screens show and answer items and agents' panels",
+      "description": "Attention items (notify, ask, review) and agents' own panels show on phones, tablets and TVs as routed (REQ-0056): on a phone or tablet in its page, on a TV as a Synapse Screen panel over what is playing. The owner answers by touch, or on a TV with the remote through D-pad focus on the choices, Approve, Reject and Dismiss; an agent's buttons become deck keys answered the same way and reported through the same events as on the PC. Answers count only from a screen the owner has paired and only while allow-remote-answers is on (default off); an answer from a paired screen issues a grant only if he allows that for the screen. The per-screen page token protects every answer. The answer reaches the agent's thread as REQ-0022 says. Pending approvals on screens stop being read-only once this is on for that screen. Done when an ask posted by an agent pops up on the TV, tablet or phone, the owner answers it by touch or the TV remote, the answer reaches the agent's thread, and the per-screen key protects it, proven by a device screen capture and a photo of the TV. Parity: issue #7, archive REQ-0023 (remote answers and pairing), settings allow-remote-answers, docs/features-tools.md gap 2.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The same answers as the attention panel, on screens."
+        },
+        {
+          "id": "REQ-0026",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Agents' panels shown as deck keys."
+        },
+        {
+          "id": "REQ-0038",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "TV pop-ups are Synapse Screen panels."
+        },
+        {
+          "id": "REQ-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routing decides which screen shows an item."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0058",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Chat with an agent's thread",
+      "description": "A chat dock shows a thread's latest message (as the provider reports it) and sends the owner's typed reply as that thread's next turn through the provider's answer route (for T3, t3 thread send with the text on standard input, run hidden). The text field takes focus only on his click and gives it back. Done when the owner reads an agent's latest message in the HUD and his typed reply arrives as that thread's next turn. Parity: issue #9, docs/features-tools.md gap 4.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Uses the provider to read and send."
+        },
+        {
+          "id": "REQ-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Same hidden, stdin-only send as answer delivery."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0059",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Sessions",
+      "description": "the owner registers a session on the PC or any screen. While one is live, agents can read that they have a live session with him and use live interactions (open a chat, put a mock up for approval now, a needs-your-attention item with set responses, authorise a download); without a session everything queues on the bell. Where an item shows stays Synapse's decision under his settings (REQ-0056), and stream routes' when only in a session uses it. Done when an agent can read that a session is live, use a live interaction during it, and its items queue on the bell when there is none. Parity: issue #6, io_router.py (session when, not known yet), proposal io-hub section 2.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes' only-in-a-session condition needs sessions."
+        },
+        {
+          "id": "REQ-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routing may depend on whether a session is open."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0060",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Agents ask for a setting change",
+      "description": "A tool record settings_request lets an agent ask the owner to change one or more settings: an ask on the trusted surface shows the setting, its current value and the new one; nothing changes until his Approve, then the change is made with the same checks his clicks get and its outcome reaches the agent through the ask's event and ask_wait; his Deny leaves it; a request for what is already so answers unchanged. Secrets and hotkeys cannot be requested. Done when an agent's request appears for the owner, his yes changes the setting live and his no leaves it. Parity: issue #10, docs/features-tools.md gap 5 (the bell timers needed a hand edit on 2026-11-13).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A settings ask with apply."
+        },
+        {
+          "id": "REQ-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Changes registry values with their checks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0061",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Repo plug-ins",
+      "description": "A repo ships a manifest: its UTCP manual, the interaction kinds, buttons, deck keys and docks it adds. The owner approves it once in the settings window; its parts then appear on the PC and the screens as nodes of their kinds, and agents can use them under REQ-0008's permissions. Removing the approval removes its parts. Training_Assistant is another repo: its side is agreed with its owner, never edited from here. Done when Training_Assistant's capture and transcribe show as a Record key and a live transcript dock on the PC and the tablet through the plug-in route. Parity: issue #11.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "BRN-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A plug-in adds kinds and nodes."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "A plug-in's tools are published as tool records."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0062",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stopping a T3 thread and provider use",
+      "description": "The monitor's Agents tab offers Stop on a running thread, using T3's own interrupt over its WebSocket API with an operate token (orchestration:operate) held as the secret t3-operate-token; until the owner provides one the control is not shown. Stop asks first on the trusted surface, naming the thread. The same API supplies each provider's use in percent for the provider-limit alert, in place of counting a provider at its limit as 100%. Issuing the operate token is the owner's decision. Done when the owner has decided and, if yes, Stop runs behind its ask and providers' use shows in percent. Parity: issue #15, archive DEC-0007, REQ-0026, monitor/monitor.py, settings t3-operate-token.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Planned in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Uses the provider's status and control."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Feeds the provider-limit alert."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0063",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Picture-in-picture output docks",
+      "description": "Docks the owner creates or designates as output docks show videos, animations, VM displays and general outputs sent to them, placed and framed like any dock, routed by stream routes or posted by agents with permission. Parity: io BRN-0014 (banked), proposal io-hub section 6.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Banked in the old overlay and in scope."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Output docks are docks."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Routes can send outputs to them."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0064",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Engineering constraints from Synapse_Overlay's lessons",
+      "description": "Rules every build of Synapse_HUD keeps, each from a failure recorded in the old overlay. 1. OpenRGB probes only an explicit detector list; Corsair devices go through iCUE only (probing broke the K95's keys). 2. Android overlays that must be opaque use not-focusable and not-touch-modal with alpha 1 (Android dims click-through overlays to 0.8). 3. Never reopen the page on a browser screen to check it shows; let it reconnect (it stole the screen and stacked tabs). 4. Anything that opens the live runtime folder runs only from the checkout the live service runs; branches build in a worktree with their own runtime (a branch's migration moved the live database forward and the service would not start). 5. A privacy or safety gate in a shared tick runs first, survives other parts failing (try/finally) and treats a read error as not allowed; tested with another part raising. 6. Phone cameras through scrcpy: read both adb output streams (adb 37 answers on stderr), push the server before every run (it deletes itself), one camera has one owner (the S22's back camera 2), and prove a camera by decoding real frames. 7. A window is full screen only when it covers the monitor exactly. 8. Windows refuses focus to background processes: to let a click focus a field, clear no-activate while the pointer is over it, then hand focus back. 9. A layered window with a single alpha showed white; use per-pixel blending on a black backing. 10. HUD pages never become Alt+Tab tiles. 11. Redrawing, fitting, moving or reshowing a window keeps its stacking place; only first show, the owner's mouse-down or an agent's raise brings it in front; docks kept above stay above with the newest on top. 12. The web view toolkit must never take the foreground while it builds or navigates a window, and must refuse navigating away from the page and run only the page's own messages; see-through marks are drawn as per-pixel-alpha images, not web pages. 13. Send lights only when a colour changes (another writer flickers otherwise), and list OpenRGB devices again soon after it opens (it answers before detection ends). 14. A command started through a .cmd wrapper is ended as a whole tree, and a send that timed out may already have arrived. 15. End only processes Synapse started, by the handle it holds (Windows does not reuse a pid while a handle is open). 16. Webcam reads never block (DirectShow waits forever); twin webcams open by device path; a TV listing a camera feature has no camera. 17. Audio libraries that set up COM on import are first imported on their own thread; every thread that plays sets up COM itself; nothing downloads a model or package at run time. 18. A data file that fails its schema keeps the last good copy in use and is moved aside, never deleted. 19. Every check of stored data has a fixed cost bound (no backtracking patterns). 20. A value whose source did not answer is unknown, never healthy; alerts that cross a threshold have a clearing margin; Synapse never wakes a screen. 21. Scope is agents' own asks, never a provider's per-tool prompts; agents get no presence tool. 22. The PS3 Eye user-space driver is GPLv2 and stays only while the repository is private; otherwise it ships under GPLv2 with source, is removed, or the camera is read through a driver. 23. Every child process starts hidden with no shell; no window takes focus except a field the owner clicks into and the launcher on its hotkey, and new window code proves its focus behaviour on a hidden desktop before it runs on the owner's screen. 24. No window ends up off screen; a dock's menu opens as a card over it and never moves or resizes it. Parity: pitfalls.json, archive/patterns.json PAT-0002 to PAT-0006 and PAT-0008, host/host.py (cites PAT-0012), host/patch.py, host/marks.py, lighting/lights.py, delivery.py, services_run.py, camera/readers.py, camera/finders.py, decisions.json 2026-11-13 and 2026-11-14, archive DEC-0008, REQ-0013, REQ-0050, commit 02bee0b.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The old overlay's hard-won lessons are part of doing everything it does without its failures."
+        },
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "These constrain the named code capabilities."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Window focus, stacking and capture rules for docks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 from the feature inventory of Synapse_Overlay (docs/reference/synapse-overlay-features.md, BRN-0019) at the owner's request to add every gap at full scope; for his read-back."
         }
       ],
       "evidence": []
