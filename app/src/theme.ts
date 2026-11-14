@@ -320,6 +320,7 @@ export function opacitySheet(id: string, opacity: number, part?: string): string
 
 // The capsule's design.parts as rules on the parts it draws (data-part, data-part-of; renderers.tsx). Every value is
 // checked here, so a bad one is the capsule's own error even when its renderer doesn't draw that part yet.
+const WINS = ':is(#_, html) '
 export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { part: string; opacity: number; overlay?: boolean }): string {
   if (parts === undefined) return ''
   if (!object(parts)) throw Error('design.parts must map parts to styles.')
@@ -346,7 +347,9 @@ export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { 
       const element = `[data-part-of=${quote(id)}][data-part=${quote(part)}]`, [suffix, holder] = states[state]
       // A capsule state matches the part on the capsule's own element or inside it.
       const capsule = `${surface(id, outer?.overlay ? outer.part : undefined)}${suffix}`
-      const selector = holder === 'part' ? element + suffix : `${capsule}${element}, ${capsule} ${element}`
+      // A capsule's own design wins over the app's stylesheets (style.css, workbench.css), whatever their selectors: each
+      // rule is raised to an id's weight by :is(#_, html), which matches every element inside the page (issue #659).
+      const selector = holder === 'part' ? `${WINS}${element}${suffix}` : `${WINS}${capsule}${element}, ${WINS}${capsule} ${element}`
       if (declarations.length) rules.push(`${selector} { ${declarations.join(' ')} }`)
     }
   }

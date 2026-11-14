@@ -29,7 +29,8 @@ function List({ view, requests, close }: { view: RendererView; requests: Request
     requests.approved && say(view, WORDS.approved).replace('{count}', String(requests.approved))].filter(Boolean).join(', ')
   return <>
     <header className="requests-head" {...view.part('head')}>
-      <h2 className="requests-title" {...view.part('title')}>{view.title}</h2>
+      {/* appearance.show_title false keeps the title as the list's name only, as on any capsule. */}
+      {view.readSetting('appearance.show_title') !== false && <h2 className="requests-title" {...view.part('title')}>{view.title}</h2>}
       {counts && <span className="requests-count">{counts}</span>}
       {close && <button type="button" className="requests-close" data-focus-stop="" aria-label={say(view, WORDS.close)}
         title={say(view, WORDS.close)} onClick={close}><svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('close')}</svg></button>}

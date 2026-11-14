@@ -11,7 +11,7 @@ import type { BarRuntime } from './bar-runtime'
 import type { Capsule, Fields } from './image'
 import { bindingOf } from './content'
 import type { RendererView } from './renderers'
-import { Icon } from './forms'
+import { Icon, glyphFor } from './forms'
 import { bounds, type Refusal } from './entries'
 
 // What a control or input acts on, worked out by the engine for the capsule it draws.
@@ -112,9 +112,13 @@ export function ControlRenderer(v: RendererView) {
   const named = titled ? undefined : v.title
   // The control is drawn in the capsule's heading, where the shell and its menus find every capsule's title.
   const face = (node: ReactNode) => <header className="capsule-heading control-face">{node}</header>
+  // Issue #659: a titled button whose appearance.icon names a glyph draws it before the title (Choose a CSV file).
+  const glyph = v.readSetting('appearance.icon')
   if (kind === 'button')
     return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}>
-      {titled ? v.title : <Icon name={v.readSetting('appearance.icon')} title={v.title} part={v.part('icon')} />}</button>)
+      {titled ? <>{typeof glyph === 'string' && glyph !== 'capsule' &&
+        <svg className="capsule-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(glyph)}</svg>}{v.title}</>
+        : <Icon name={glyph} title={v.title} part={v.part('icon')} />}</button>)
   if (kind === 'switch') {
     const on = act.value === true
     return face(<span className="control-switch-row">

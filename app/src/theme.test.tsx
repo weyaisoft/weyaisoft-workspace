@@ -8,7 +8,7 @@ import { outerParts } from './renderers'
 import { activeTheme, capsuleShape, contrast, designSheet, inWindow, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
 import { settingMisfit } from './store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 
 // jsdom has Crypto but no SubtleCrypto. Use the host's real SHA-256 implementation.
@@ -62,11 +62,12 @@ test('Design values resolve tokens to their custom properties and use literals a
     title: { selected: { font_size: { token: 'title_size' }, text_transform: 'upper' } },
   }, dark)
   expect(sheet.split('\n')).toEqual([
-    '[data-part-of="rooms.main"][data-part="head"] { background: var(--theme-surface_2); font-weight: 600; }',
-    '[data-part-of="rooms.main"][data-part="row"] { padding: 6px var(--theme-pad) 6px 12px; }',
-    '[data-part-of="rooms.main"][data-part="row"]:hover { background: #101010; }',
-    '[data-capsule-id="rooms.main"][data-selected="true"][data-part-of="rooms.main"][data-part="title"], ' +
-      '[data-capsule-id="rooms.main"][data-selected="true"] [data-part-of="rooms.main"][data-part="title"] { font-size: var(--theme-title_size); text-transform: uppercase; }',
+    // Issue #659: each rule is raised by :is(#_, html) so the capsule's design wins over the app's stylesheets.
+    ':is(#_, html) [data-part-of="rooms.main"][data-part="head"] { background: var(--theme-surface_2); font-weight: 600; }',
+    ':is(#_, html) [data-part-of="rooms.main"][data-part="row"] { padding: 6px var(--theme-pad) 6px 12px; }',
+    ':is(#_, html) [data-part-of="rooms.main"][data-part="row"]:hover { background: #101010; }',
+    ':is(#_, html) [data-capsule-id="rooms.main"][data-selected="true"][data-part-of="rooms.main"][data-part="title"], ' +
+      ':is(#_, html) [data-capsule-id="rooms.main"][data-selected="true"] [data-part-of="rooms.main"][data-part="title"] { font-size: var(--theme-title_size); text-transform: uppercase; }',
   ])
   expect(designSheet('x', undefined, dark)).toBe('')
   expect(() => designSheet('x', { head: { base: { background: { token: 'pad' } } } }, dark))
@@ -78,7 +79,7 @@ test('Design values resolve tokens to their custom properties and use literals a
 
 test('a shorthand comes before the longhands that refine it, whatever order the Design value lists them in', () => {
   const sheet = (values: Record<string, unknown>) => designSheet('x', { node: { base: values } }, dark)
-  const pulse = '[data-part-of="x"][data-part="node"] { animation: capsule-pulse 1.6s ease-in-out infinite; animation-duration: 2500ms; }'
+  const pulse = ':is(#_, html) [data-part-of="x"][data-part="node"] { animation: capsule-pulse 1.6s ease-in-out infinite; animation-duration: 2500ms; }'
   expect(sheet({ animation_ms: 2500, animation: 'pulse' })).toBe(pulse)
   expect(sheet({ animation: 'pulse', animation_ms: 2500 })).toBe(pulse)
   // Every Design property at once, listed in reverse: no emitted shorthand follows a longhand of its own.
@@ -102,8 +103,8 @@ test('a drawn capsule styles the parts it names; a token the theme lacks is that
   expect(text.dataset.part).toBe('frame')
   expect(text.querySelector('[data-part="title"]')!.getAttribute('data-part-of')).toBe('cas.pages.home.text')
   expect(text.querySelector('style')!.textContent).toBe([
-    '[data-part-of="cas.pages.home.text"][data-part="title"] { color: var(--theme-accent); }',
-    '[data-part-of="cas.pages.home.text"][data-part="frame"] { border-radius: 0px; }'].join('\n'))
+    ':is(#_, html) [data-part-of="cas.pages.home.text"][data-part="title"] { color: var(--theme-accent); }',
+    ':is(#_, html) [data-part-of="cas.pages.home.text"][data-part="frame"] { border-radius: 0px; }'].join('\n'))
   const notes = container.querySelector<HTMLElement>('[data-capsule-id="cas.dock.notes"]')!
   expect(within(notes).getByRole('alert').textContent).toBe('Design head.base.background names token sunset, which the theme dark lacks.')
   expect(screen.getAllByRole('alert')).toHaveLength(1)
@@ -140,7 +141,7 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
 })
 
 test('in every theme the image carries, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
+  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light', 'lined', 'market', 'steeped'])
   expect(core.frame_pairs.length).toBeGreaterThan(0)
   for (const theme of Object.values(cas.themes).map(readTheme)) {
     const colour = (name: string) => theme.tokens[name].value as string
@@ -376,12 +377,13 @@ const blueprintImage = async (own: [string, 'shared' | 'personal', string][] = [
 test('the picked theme\'s shape frames each capsule that sets none of its own, and a capsule\'s own shape wins', async () => {
   // Rounded set by the person is their own shape too: it wins over the theme's bevel. A host takes a shape that
   // doesn't clip (square) but never a clipped one, its own or the theme's.
-  const image = await blueprintImage([['cas.pages.home.text', 'shared', 'notch'], ['cas.header', 'personal', 'rounded'],
+  // Issue #659: Home draws its launcher and the shell's side bar, not the old text and header.
+  const image = await blueprintImage([['cas.pages.home.apps', 'shared', 'notch'], ['cas.sidebar', 'personal', 'rounded'],
     ['cas.navigation', 'shared', 'square']])
   const { container } = render(<ImageView image={image} appId="cas.app" pageId="cas.pages.home" />)
   const surface = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
-  expect(surface('cas.pages.home.text').dataset.shape).toBe('notch')
-  expect(surface('cas.header').dataset.shape).toBeUndefined()
+  expect(surface('cas.pages.home.apps').dataset.shape).toBe('notch')
+  expect(surface('cas.sidebar').dataset.shape).toBeUndefined()
   expect(surface('cas.navigation').dataset.shape).toBe('square')
   expect(surface('cas.app').style.getPropertyValue('--theme-wallpaper')).toContain('linear-gradient')
   expect(surface('cas.app').style.getPropertyValue('--theme-pad')).toBe('9px')
@@ -405,7 +407,7 @@ test('the app and its pages keep plain corners, and a clipped shape frames only 
 test('switching from Blueprint to a shipped theme clears every shape, the wallpaper and the density with no reload', async () => {
   const { container, rerender } = render(<ImageView image={await blueprintImage()} appId="cas.app" pageId="cas.pages.home" />)
   const app = () => container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!
-  expect(container.querySelector('[data-capsule-id="cas.pages.home.text"]')!.getAttribute('data-shape')).toBe('bevel')
+  expect(container.querySelector('[data-capsule-id="cas.pages.home.apps"]')!.getAttribute('data-shape')).toBe('bevel')
   rerender(<ImageView image={await readImage(layered(['appearance.theme', 'personal', 'dark']))} appId="cas.app" pageId="cas.pages.home" />)
   expect(container.querySelectorAll('[data-shape]')).toHaveLength(0)
   expect([app().style.getPropertyValue('--theme-wallpaper'), app().style.getPropertyValue('--theme-pad')]).toEqual(['none', '12px'])
@@ -443,7 +445,7 @@ test('the Theme field offers each theme by its name and keeps its id as the valu
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Daylight']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Daylight'], ['lined', 'Ledger'], ['market', 'Market'], ['steeped', 'Steeped']])
   expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
 })
 
@@ -456,7 +458,7 @@ test('the Theme field offers every theme the image carries, and a theme it lacks
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['lined', 'Ledger'], ['market', 'Market'], ['mint', 'Mint'], ['steeped', 'Steeped']])
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'mint')).toBeUndefined()
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'sepia')).toBe('value: theme "sepia" is not in the image')
 })

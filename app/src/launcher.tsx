@@ -6,7 +6,7 @@
 // Which apps are listed: those that say what they are for (text.purpose_key), so the schema examples the store holds
 // beside them stay out of the way. The one the launcher sits in comes first, marked as open; the rest follow by name.
 // Each tile's mark is the app's appearance.icon drawn in that app's own theme, so the launcher shows each app's look.
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { glyphFor } from './forms'
 import { appOf, setting, text, type AppImage } from './image'
 
@@ -16,7 +16,7 @@ import { activeTheme, themeStyle, type Theme } from './theme'
 
 export interface AppTile {
   id: string; name: string; purpose: string; icon: string; current: boolean; href: string
-  look: { surface: string; accent: string; line: string; font: string }
+  look: { surface: string; accent: string; line: string; loss: string; font: string }
   // Whether the app holds a launcher drawn in full, so the switcher's All apps leads to it (issue #659).
   launcher: boolean
   // Issue #659: the tile's band in the app's own theme (its surfaces, text colour, wallpaper and the theme's name), and
@@ -103,7 +103,7 @@ export function appTiles(image: AppImage, locale: string, here: string | undefin
         theme: word(image, locale, theme.label_key) ?? theme.id },
       pages: pagesOf(image, locale, id),
       look: { surface: colour(theme, 'surface_2', '#1b1f26'), accent: colour(theme, 'accent', '#4f8cff'),
-        line: colour(theme, 'line_2', '#2a303a'), font: fonts[String(theme.tokens.body_font?.value)] ?? fonts.inter } }
+        line: colour(theme, 'line_2', '#2a303a'), loss: colour(theme, 'loss', '#e85243'), font: fonts[String(theme.tokens.body_font?.value)] ?? fonts.inter } }
   }).sort((a, b) => Number(b.current) - Number(a.current) || collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
@@ -143,7 +143,7 @@ export function Launcher({ view }: { view: RendererView }) {
       // Issue #659: a band in the app's own theme (its surface, wallpaper and text colour) holds its mark and name, with the
       // look's name; the purpose and pages follow below it.
       const band = { '--band-surface': tile.band.surface, '--band-raised': tile.band.raised, '--band-text': tile.band.text,
-        '--band-accent': tile.look.accent, '--band-line': tile.look.line } as CSSProperties
+        '--band-accent': tile.look.accent, '--band-line': tile.look.line, '--band-loss': tile.look.loss } as CSSProperties
       const body = <>
         <span className="launcher-band" data-wallpaper={tile.band.wallpaper} style={band}>
           {tile.current && <span className="launcher-here"><svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('check')}</svg>{say(view, WORDS.here)}</span>}
@@ -154,7 +154,7 @@ export function Launcher({ view }: { view: RendererView }) {
         </span>
         <span className="launcher-words">
           <span className="launcher-purpose" {...view.part('body')}>{tile.purpose}</span>
-          {tile.pages.length > 0 && <span className="launcher-pages">{tile.pages.join(', ')}</span>}
+          {tile.pages.length > 0 && <span className="launcher-pages">{tile.pages.map((name, n) => <Fragment key={n}>{n > 0 && ', '}<span>{name}</span></Fragment>)}</span>}
         </span>
         <svg className="launcher-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
       </>

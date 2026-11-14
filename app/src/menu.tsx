@@ -84,8 +84,10 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
     element.addEventListener('contextmenu', context)
     return () => { element.removeEventListener('capsule-dispatch', raised); element.removeEventListener('contextmenu', context) }
   }, [image, root, elements])
+  // Focus goes back without scrolling: dismissing a menu leaves the view where it was, even when the capsule's own place
+  // is out of view (issue #659: a sticky side bar, or one at the foot of the page on a phone).
   const close = useCallback(() => {
-    if (open) elements.get(open.capsule)?.focus()
+    if (open) elements.get(open.capsule)?.focus({ preventScroll: true })
     setOpen(undefined)
   }, [open, elements])
   // Ticket 2529: Pop out and Dock draw the capsule anew in its other place, so the focus the menu gave back to it follows
