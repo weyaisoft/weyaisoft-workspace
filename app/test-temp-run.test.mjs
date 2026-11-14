@@ -35,8 +35,10 @@ test('a run folder with something left in it fails the run, naming it, and is re
 test('a dead run and day-old test leftovers are cleared; a live run, recent ones and other tools\' stay', async () => {
   const now = Date.now(), old = new Date(now - DAY - 60000)
   const folders = ['capsuleer-test-run-111-aaaaaa', 'capsuleer-test-run-222-bbbbbb', 'capsuleer-menu-browser-4242',
-    'capsuleer-frameless-edges-HBctZN', 'capsuleer-opacity-screen-XyZ123', 'capsuleer-model-bench', 'other-tool-folder']
-  const files = ['capsuleer-resize-1440-base.png', 'capsuleer-screen-sample.lock']
+    'capsuleer-frameless-edges-HBctZN', 'capsuleer-opacity-screen-XyZ123', 'capsuleer-model-bench', 'other-tool-folder',
+    // Other tools' names shaped like a test's: only the names Capsuleer's tests used are cleared.
+    'capsuleer-shots-xgKmVu', 'capsuleer-model-runs-2026', 'capsuleer-test-run-333-results']
+  const files = ['capsuleer-resize-1440-base.png', 'capsuleer-screen-sample.lock', 'capsuleer-chart-1440.png']
   for (const name of folders) await mkdir(join(root, name))
   for (const name of files) await writeFile(join(root, name), '')
   for (const name of [...folders, ...files].filter(name => !/111|XyZ123/.test(name)))
@@ -44,6 +46,7 @@ test('a dead run and day-old test leftovers are cleared; a live run, recent ones
   const removed = await clearStale(root, now, pid => pid === 222)
   expect(removed.sort()).toEqual(['capsuleer-frameless-edges-HBctZN', 'capsuleer-menu-browser-4242',
     'capsuleer-resize-1440-base.png', 'capsuleer-test-run-111-aaaaaa'])
-  expect((await readdir(root)).sort()).toEqual(['capsuleer-model-bench', 'capsuleer-opacity-screen-XyZ123',
-    'capsuleer-screen-sample.lock', 'capsuleer-test-run-222-bbbbbb', 'other-tool-folder'])
+  expect((await readdir(root)).sort()).toEqual(['capsuleer-chart-1440.png', 'capsuleer-model-bench',
+    'capsuleer-model-runs-2026', 'capsuleer-opacity-screen-XyZ123', 'capsuleer-screen-sample.lock', 'capsuleer-shots-xgKmVu',
+    'capsuleer-test-run-222-bbbbbb', 'capsuleer-test-run-333-results', 'other-tool-folder'])
 })
