@@ -133,6 +133,13 @@ fn a_runs_file_save_waits_for_approval_without_a_change_set() {
     assert_eq!((row.revision, row.effect.as_str(), row.state.as_str(), row.expires_ms), (0, "save_file", "awaiting", SAVED_MS + HOUR));
     assert_eq!(serde_json::from_str::<Value>(&row.ports).unwrap(), json!({"file":file}));
     settle_request(&mut store, 1, "mia", "done", "").unwrap();
+    // The app settles a save done before it writes; a write that then fails turns it failed, with why, past its lifetime
+    // too, and only once.
+    store.clock_ms = SAVED_MS + HOUR + 1;
+    assert_eq!(settle_request(&mut store, 1, "mia", "refused", ""), Err("Effect request 1 is already done.".into()));
+    settle_request(&mut store, 1, "mia", "failed", "The disk is full.").unwrap();
+    assert_eq!(states(&store, 0), vec![(1, "failed".into(), SAVED_MS + HOUR + 1, "The disk is full.".into())]);
+    assert_eq!(settle_request(&mut store, 1, "mia", "failed", "again"), Err("Effect request 1 is already failed.".into()));
     for (requests, why) in [
         (json!([{"effect":"notify","ports":{"to":"mia","message":"cas.command.saved"}}]), "is not an effect a run can ask approval for"),
         (json!([{"effect":"open_file","ports":{"capsule":"rooms.main","accept":".csv"}}]), "is not an effect a run can ask approval for"),

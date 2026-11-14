@@ -2009,12 +2009,14 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
 }
 /// Settles an awaiting effect request (goal 25c): done once the person approved it and the app ran it, failed with the
 /// reason when it ran and failed, refused when they denied it. Only its profile settles it, only while it awaits, and not
-/// once it has expired.
+/// once it has expired. One settled done may still turn failed, with the reason: the app settles a file save done before
+/// it writes, so that one denied or expired elsewhere writes nothing (goal 28e), and a write that then fails says so.
 pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
     let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
-    if row.state != "awaiting" { return Err(format!("Effect request {id} is already {}.", row.state)); }
+    let failed_after = row.state == "done" && state == "failed";
+    if row.state != "awaiting" && !failed_after { return Err(format!("Effect request {id} is already {}.", row.state)); }
     let now = store.now_ms();
-    if now > row.expires_ms { return Err(format!("Effect request {id} expired before it was settled.")); }
+    if now > row.expires_ms && !failed_after { return Err(format!("Effect request {id} expired before it was settled.")); }
     match (state, reason.is_empty()) {
         ("done" | "refused", true) | ("failed", false) => {}
         ("failed", true) => return Err("A failed effect request names why it failed.".into()),

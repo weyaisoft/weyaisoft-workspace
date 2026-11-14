@@ -337,7 +337,7 @@ export function fakeStore(store: FakeStore) {
       return applied
     } else if (name === 'settle_request') {
       // settle_request(id, profile, state, reason), as the store's: the profile's awaiting request, before its expiry, as
-      // done or refused with no reason, or failed with one.
+      // done or refused with no reason, or failed with one; or a done one as failed, its effect having failed after.
       if (!Array.isArray(body) || body.length !== 4 || !Number.isSafeInteger(body[0]) || !body.slice(1).every(a => typeof a === 'string'))
         return new Response('settle_request takes a u64 and three strings', { status: 400 })
       const [id, profile, state, reason] = body as [number, string, string, string]
@@ -346,8 +346,9 @@ export function fakeStore(store: FakeStore) {
       if (!request) return no(`"${profile}" has no effect request ${id}.`)
       if (!['done', 'failed', 'refused'].includes(state)) return no(`An effect request settles as done, failed or refused, not "${state}".`)
       if (state === 'failed' ? !reason : reason) return no(state === 'failed' ? 'A failed effect request names why it failed.' : `A ${state} effect request takes no reason.`)
-      if (request.state !== 'awaiting') return no(`Effect request ${id} is already ${request.state}.`)
-      if (now >= request.expires_ms) return no(`Effect request ${id} expired before it was settled.`)
+      const failedAfter = request.state === 'done' && state === 'failed'
+      if (request.state !== 'awaiting' && !failedAfter) return no(`Effect request ${id} is already ${request.state}.`)
+      if (now >= request.expires_ms && !failedAfter) return no(`Effect request ${id} expired before it was settled.`)
       Object.assign(request, { state, reason, ended_ms: now })
       return { value: null }
     } else if (name === 'effect_requests') {

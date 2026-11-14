@@ -53,7 +53,8 @@ function pickerTypes(accept: string) {
 }
 interface Pickers {
   showOpenFilePicker?(options: unknown): Promise<{ getFile(): Promise<File> }[]>
-  showSaveFilePicker?(options: unknown): Promise<{ name: string; createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }> }>
+  showSaveFilePicker?(options: unknown): Promise<{ name: string; createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>
+    getFile?(): Promise<File>; remove?(): Promise<void> }>
 }
 const aborted = (error: unknown) => (error as { name?: string })?.name === 'AbortError'
 
@@ -77,23 +78,31 @@ export function pickFile(accept: string): Promise<File | undefined> {
     input.click()
   })
 }
-// The file the person picks to save to, as what writes text to it: undefined when they pick none. Nothing is written
-// until it is called. Without the save picker the browser downloads it, where the browser's own download setting decides
-// (it asks, or saves to the downloads folder).
-export async function chooseSaveFile(name: string, type: string): Promise<((text: string) => Promise<void>) | undefined> {
+// The file the person picks to save to, as what writes text to it, or discards it when nothing will be: undefined when
+// they pick none. Nothing is written until write is called. Without the save picker the browser downloads it, where the
+// browser's own download setting decides (it asks, or saves to the downloads folder).
+export interface SaveTarget { write(text: string): Promise<void>; discard(): Promise<void> }
+export async function chooseSaveFile(name: string, type: string): Promise<SaveTarget | undefined> {
   const pickers = window as unknown as Pickers
   const blob = (text: string) => new Blob([text], { type: type || 'text/plain' })
   if (typeof pickers.showSaveFilePicker === 'function') {
     let handle: Awaited<ReturnType<NonNullable<Pickers['showSaveFilePicker']>>>
     try { handle = await pickers.showSaveFilePicker({ suggestedName: name, types: pickerTypes(`${name.match(/\.[A-Za-z0-9]+$/)?.[0] ?? ''},${type}`) }) }
     catch (error) { if (aborted(error)) return undefined; throw error }
-    return async text => {
-      const writable = await handle.createWritable()
-      await writable.write(blob(text))
-      await writable.close()
+    return {
+      async write(text) {
+        const writable = await handle.createWritable()
+        await writable.write(blob(text))
+        await writable.close()
+      },
+      // The picker makes the chosen file, empty (and empties one that was there), before anything is written; when nothing
+      // will be, an empty one is removed where the browser can (FileSystemHandle.remove, Chromium), else it stays.
+      async discard() {
+        try { if (handle.remove && (await handle.getFile?.())?.size === 0) await handle.remove() } catch { /* it stays */ }
+      },
     }
   }
-  return async text => {
+  return { discard: async () => {}, write: async text => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob(text))
     link.download = name
@@ -102,7 +111,7 @@ export async function chooseSaveFile(name: string, type: string): Promise<((text
     link.click()
     link.remove()
     setTimeout(() => URL.revokeObjectURL(link.href), 0)
-  }
+  } }
 }
 
 // RFC 4180 rows of CSV text, for the preview.
@@ -217,16 +226,17 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     if (address) await settleRequest(address, id, state, reason)
     else {
       const row = local.current.requests.find(r => r.id === id)
-      if (!row || row.state !== 'awaiting') throw Error(`Effect request ${id} is not awaiting.`)
+      if (!row || (row.state !== 'awaiting' && !(row.state === 'done' && state === 'failed'))) throw Error(`Effect request ${id} is not awaiting.`)
       Object.assign(row, { state, reason, ended_ms: Date.now() })
     }
   }
   // Writes an approved save, from the panel or the command line. The file is chosen first, inside the press; then the
   // request settles done, so the store holds the approval before a byte is written, and a request no longer awaiting
-  // (denied or expired elsewhere) writes nothing; then the content is written.
+  // (denied or expired elsewhere) writes nothing; then the content is written, and a write that fails turns it failed.
   const write = async (requestId: number, file: FileHandle) => {
     const { word, notice, address } = now.current
     const notSaved = (error: unknown) => notice(`${word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
+    const why = (error: unknown) => (error as Error).message.slice(0, 200) || 'the file could not be written'
     let text = contents.current.get(file.hash)
     if (text === undefined && address) { try { text = await readFile(address, file.hash) } catch { /* said below */ } }
     try {
@@ -235,15 +245,20 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
         try { await settle(requestId, 'failed', 'its content is no longer kept') } catch { /* it may have expired */ }
         return
       }
-      let target: ((text: string) => Promise<void>) | undefined
+      let target: SaveTarget | undefined
       try { target = await chooseSaveFile(file.name, file.type) } catch (error) {
         notSaved(error)
-        try { await settle(requestId, 'failed', (error as Error).message.slice(0, 200)) } catch { /* it may have expired */ }
+        try { await settle(requestId, 'failed', why(error)) } catch { /* it may have expired */ }
         return
       }
       if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen. It still waits for you.')); return }
-      try { await settle(requestId, 'done') } catch (error) { notSaved(error); return }
-      try { await target(text) } catch (error) { notSaved(error); return }
+      try { await settle(requestId, 'done') } catch (error) { notSaved(error); await target.discard(); return }
+      try { await target.write(text) } catch (error) {
+        notSaved(error)
+        await target.discard()
+        try { await settle(requestId, 'failed', why(error)) } catch { /* the notice says it wasn't saved */ }
+        return
+      }
       notice(`${word('cas.files.saved', 'Saved')} ${file.name}`)
     } finally { await reread(); now.current.changed?.() }
   }

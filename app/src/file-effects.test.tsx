@@ -10,6 +10,7 @@ import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useEffectHandlers } from './effect-handlers'
 import { contentHash, csvRows } from './file-effects'
 import type { AppImage } from './image'
+import { DB, PROFILE, STORE, fakeStore } from './fixtures/store'
 // Node's File, not jsdom's: jsdom's arrayBuffer() gives a buffer from its own realm, which Node's TextDecoder refuses,
 // so every file would read as not UTF-8 here.
 const File = (await vi.importActual<{ File: typeof globalThis.File }>('node:buffer')).File
@@ -25,11 +26,11 @@ type Pickers = { showOpenFilePicker?: unknown; showSaveFilePicker?: unknown }
 afterEach(() => { cleanup(); delete (window as Pickers).showOpenFilePicker; delete (window as Pickers).showSaveFilePicker; vi.restoreAllMocks() })
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
 
-function setUp() {
+function setUp(address?: { store: string; db: string; profile: string }) {
   const takers = new Set<(effect: HandedEffect) => void>()
   const raise = vi.fn((..._given: unknown[]) => true)
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } }, raise } as unknown as BarRuntime
-  function Host() { return <div>{useEffectHandlers(runtime, image, 'en-GB', [], () => {}, new Map(), undefined, undefined, undefined)}</div> }
+  function Host() { return <div>{useEffectHandlers(runtime, image, 'en-GB', [], () => {}, new Map(), undefined, undefined, address)}</div> }
   render(<Host />)
   const hand = (given: Partial<HandedEffect> & Pick<HandedEffect, 'action' | 'ports'>) => act(() => {
     for (const take of [...takers]) take({ step: 's', handler: 'files', moves_money: false, needs_approval: given.action === 'save_file',
@@ -146,6 +147,28 @@ test('an approval of a save that no longer waits writes nothing; one that waits 
   expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
   expect(written).toEqual([WRITTEN])
   await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+})
+
+test('a write that fails after the approval leaves the request failed, saying why, and removes the empty file chosen', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  const made = Date.now()
+  const fake = fakeStore({ requests: [{ id: 1, profile: PROFILE, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }),
+    state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' }] })
+  // The store keeps the content (its read_file action); the fake answers the rest.
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/api/action')
+    ? new Response(JSON.stringify({ status: 'success', value: WRITTEN, logLines: [] }), { headers: { 'content-type': 'application/json' } })
+    : fake.fetch(input, init)))
+  // Chromium's picker has made the chosen file, empty; the disk is full when it is written.
+  const remove = vi.fn(async () => {})
+  ;(window as Pickers).showSaveFilePicker = vi.fn(async () => ({ name: 'mine.csv', getFile: async () => new File([], 'mine.csv'), remove,
+    createWritable: async () => ({ write: async () => { throw Error('The disk is full.') }, close: async () => {} }) }))
+  setUp({ store: STORE, db: DB, profile: PROFILE })
+  await screen.findByRole('region', { name: /Save this file\? expenses.csv/ })
+  fireEvent.click(screen.getByRole('button', { name: 'Approve and choose where to save' }))
+  expect(await screen.findByText('Not saved: The disk is full.')).toBeInTheDocument()
+  await waitFor(() => expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', 'The disk is full.']]))
+  expect(remove).toHaveBeenCalledTimes(1)
 })
 
 test('csvRows reads quoted cells, doubled quotes and either line end', () => {
