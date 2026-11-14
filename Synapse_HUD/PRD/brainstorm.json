@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 6,
+  "revision": 7,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -556,6 +556,35 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0019",
+      "revision": 1,
+      "kind": "research_finding",
+      "status": "draft",
+      "title": "What the plan does not yet cover from Synapse_Overlay",
+      "description": "A feature-by-feature inventory of Synapse_Overlay against this plan found the framework well covered (docks, buttons, menus, behaviours, permissions and approvals, tools, themes, marks, render) but most of what the old overlay does on the owner's PC and devices without a requirement yet. Ranked by what he would miss at cutover: the attention loop (ask and review items, attention panel, bell behaviour, answer line with retries and expiry, media); quiet hours, bell timers and full-screen-video auto-hide; second screens and Synapse Screen; cameras; the Feed and voice; stack monitor content; the settings window and hotkey recorder; lighting; three conflicts with accepted requirements (instant agent actions such as lights versus REQ-0008's always-ask, click-to-front versus REQ-0007's second-click-closes, never-kill versus the scripts force fallback); per-program layouts, services, capture modes, linked hosts, start-up, logging and importing the old overlay's data. About 20 lessons live only in the reference doc. Full inventory: docs/reference/synapse-overlay-features.md.",
+      "origin_ids": [
+        "BRN-0019"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Inventory read on 14 November 2026 at Synapse_Overlay master 0c97d44, at the owner's request before cutover planning."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "docs/reference/synapse-overlay-features.md",
+          "checked": "2026-11-14"
+        },
+        {
+          "ref": "D:/Projects/Synapse_Overlay",
+          "checked": "2026-11-14"
+        }
+      ]
     }
   ]
 }

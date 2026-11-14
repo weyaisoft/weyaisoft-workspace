@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 9,
+  "revision": 10,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -378,10 +378,10 @@
     },
     {
       "id": "REQ-0009",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Tool: tools are records, published as one UTCP manual",
-      "description": "Every tool is a record: name, short description, input schema, output schema, the kinds it works on, the permission it needs and the capability it calls. The UTCP manual is generated from these records and reached by MCP agents through the UTCP-to-MCP bridge (BRN-0012). Generic tools (describe, find, act, create, move, delete) work on every kind; a new type of tool is a new record, plus code only for a new capability (BRN-0011). Every tool answers for the agent calling it. Parity: each of the old overlay's 56 tools (containers and items, events, skins and themes, frames, layouts, approvals and grants, modes and settings, attention, scene and snapshots, docks, services, cameras, screens, monitor, lights, voice, linked hosts, input and output streams) is covered by a generic tool on a kind or by its own tool record.",
+      "description": "Every tool is a record: name, short description, input schema, output schema, the kinds it works on, the permission it needs and the capability it calls. The UTCP manual is generated from these records and reached by MCP agents through the UTCP-to-MCP bridge (BRN-0012). Generic tools (describe, find, act, create, move, delete) work on every kind; a new type of tool is a new record, plus code only for a new capability (BRN-0011). Every tool answers for the agent calling it. Parity: each of the old overlay's 66 tools (manual 1.13.0) (containers and items, events, skins and themes, frames, layouts, approvals and grants, modes and settings, attention, scene and snapshots, docks, services, cameras, screens, monitor, lights, voice, linked hosts, input and output streams) is covered by a generic tool on a kind or by its own tool record.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -421,6 +421,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        },
+        {
+          "revision": 3,
+          "summary": "Tool count corrected from 56 to 66: the code had 66 at manual 1.13.0; the old README's figure was out of date."
         }
       ],
       "evidence": []
