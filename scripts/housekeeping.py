@@ -55,8 +55,9 @@ MANIFEST = "moved.jsonl"
 
 
 def run(args, cwd=None, check=False):
+    """Run a child hidden, with no console input: nothing it starts can wait on a prompt."""
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          check=check, creationflags=HIDDEN)
+                          check=check, stdin=subprocess.DEVNULL, creationflags=HIDDEN)
 
 
 def slug(root):
@@ -161,9 +162,10 @@ def temp_entry(root, path):
         return None
 
 
-def classify_temp(root, stale_days=7, now=None, worktrees=None):
+def classify_temp(root, stale_days=7, now=None, worktrees=None, names=None, sizes=True):
     """One row per top-level temp/ entry. `retention` is what the entry's own claim, references and age say;
-    `status` is the same except that an entry holding a registered Git worktree is left to --apply git."""
+    `status` is the same except that an entry holding a registered Git worktree is left to --apply git.
+    `names` limits the rows to those entries; with sizes=False, `bytes` is None and no entry is measured."""
     root = Path(root)
     temp = root / "temp"
     if not temp.is_dir():
@@ -180,6 +182,8 @@ def classify_temp(root, stale_days=7, now=None, worktrees=None):
     rows = []
     for entry in sorted(temp.iterdir(), key=lambda p: p.name.lower()):
         name = entry.name
+        if names is not None and name not in names:
+            continue
         age_days = (now - newest_mtime(entry)) / 86400
         claim = claims.get(name)
         referenced = re.search(r"temp/" + re.escape(name) + r"(?![\w.-])", records) is not None
@@ -198,7 +202,7 @@ def classify_temp(root, stale_days=7, now=None, worktrees=None):
         else:
             status, why = "fresh", f"unclaimed, touched {age_days:.1f} days ago"
         row = {"name": f"temp/{name}", "path": str(entry), "status": status, "retention": status, "reason": why,
-               "bytes": size_of(entry), "age_days": round(age_days, 1)}
+               "bytes": size_of(entry) if sizes else None, "age_days": round(age_days, 1)}
         if name in holding and status in ("stale", "expired", "fresh"):
             row["status"] = "worktree"
             row["reason"] = f"{status}, but holds Git worktree {', '.join(holding[name])}: --apply git decides"
@@ -265,13 +269,15 @@ def dirty(path):
     return result.returncode != 0 or bool(result.stdout.strip())
 
 
-def classify_git(root, temp_rows=None, worktrees=None):
+def classify_git(root, temp_rows=None, worktrees=None, stale_days=7):
     """Branches and worktrees. A worktree is removable only when it is clean, its branch is merged, and the temp/
-    entry it sits in is stale or expired by its own retention (so a claimed or referenced folder keeps it)."""
+    entry it sits in is stale or expired by its own retention (so a claimed or referenced folder keeps it).
+    The cheap test comes first: an unmerged worktree is kept without measuring its temp/ entry or running git
+    status in it. Without temp_rows, only the temp/ entries that hold a merged worktree are classified."""
     root = Path(root)
     if run(["git", "rev-parse", "--git-dir"], cwd=root).returncode:
         return {"branches": [], "worktrees": []}
-    retention = {r["name"]: r["retention"] for r in (classify_temp(root) if temp_rows is None else temp_rows)}
+    retention = None if temp_rows is None else {r["name"]: r["retention"] for r in temp_rows}
     base, default = default_branch(root)
     current = run(["git", "branch", "--show-current"], cwd=root).stdout.strip()
     merged = set()
@@ -292,27 +298,44 @@ def classify_git(root, temp_rows=None, worktrees=None):
         else:
             status, why = "keep", "has work not in the default branch"
         branches.append({"name": name, "status": status, "reason": why})
-    rows = []
+
+    def merged_head(wt):
+        """Whether the commit checked out is in the default branch. A branch's tip is its worktree's HEAD, so the
+        `--merged` list answers for it; a detached HEAD has no branch to look up and is asked of Git."""
+        if not base or not wt["head"]:
+            return False
+        if wt["branch"]:
+            return wt["branch"] in merged
+        return run(["git", "merge-base", "--is-ancestor", wt["head"], base], cwd=root).returncode == 0
+
+    rows, undecided = [], []
     for wt in (list_worktrees(root) if worktrees is None else worktrees)[1:]:  # the first is the main checkout
         path = Path(wt["path"])
         entry = temp_entry(root, path)
-        held = retention.get(f"temp/{entry}") if entry else None
+        row = {"path": wt["path"], "branch": wt["branch"], "status": None, "reason": None}
         if wt["prunable"] or not path.exists():
-            status, why = "prunable", "its folder is gone"
+            row["status"], row["reason"] = "prunable", "its folder is gone"
         elif entry is None:
-            status, why = "keep", "outside temp/"
-        elif held not in ("stale", "expired"):
-            status, why = "keep", f"temp/{entry} is {held}"
-        elif dirty(path):
-            status, why = "keep", "holds uncommitted or untracked changes, or its status couldn't be read"
-        elif not base or not wt["head"] or run(["git", "merge-base", "--is-ancestor", wt["head"], base],
-                                               cwd=root).returncode:
-            # Judge the commit checked out, not the branch name: a detached HEAD has no branch to check.
+            row["status"], row["reason"] = "keep", "outside temp/"
+        elif not merged_head(wt):
             held_by = f"branch {wt['branch']}" if wt["branch"] else "its detached HEAD"
-            status, why = "keep", f"{held_by} holds work not in the default branch"
+            row["status"], row["reason"] = "keep", f"{held_by} holds work not in the default branch"
         else:
-            status, why = "removable", f"clean, nothing unmerged, and temp/{entry} is {held}"
-        rows.append({"path": wt["path"], "branch": wt["branch"], "status": status, "reason": why})
+            undecided.append((row, entry))  # Merged: its temp/ entry and its status decide, below.
+        rows.append(row)
+    if retention is None:  # Still read when no entry needs it, so a malformed retention.json is always reported.
+        names = {entry for _, entry in undecided}
+        retention = {r["name"]: r["retention"]
+                     for r in classify_temp(root, stale_days, worktrees=[], names=names, sizes=False)}
+    for row, entry in undecided:
+        held = retention.get(f"temp/{entry}")
+        if held not in ("stale", "expired"):
+            row["status"], row["reason"] = "keep", f"temp/{entry} is {held}"
+        elif dirty(row["path"]):
+            row["status"] = "keep"
+            row["reason"] = "holds uncommitted or untracked changes, or its status couldn't be read"
+        else:
+            row["status"], row["reason"] = "removable", f"clean, nothing unmerged, and temp/{entry} is {held}"
     # Moving a folder moves every worktree inside it, so a worktree that holds a kept one is kept too.
     for row in rows:
         if row["status"] == "removable":
@@ -555,8 +578,7 @@ def tidy_git(root, stale_days=7, quarantine=None, stop=None):
     {"branches": [...], "worktrees": [...]}; a branch Git refused to delete (one a worktree has checked out) is not
     listed. Once the `stop` event is set (the brief's time ran out), no further removal starts."""
     root = Path(root)
-    worktrees = list_worktrees(root)
-    report = {"git": classify_git(root, classify_temp(root, stale_days, worktrees=worktrees[1:]), worktrees)}
+    report = {"git": classify_git(root, None, list_worktrees(root), stale_days)}
     done = apply(root, report, {"git"}, quarantine, stop)
     registered = {wt["path"] for wt in list_worktrees(root)}
     deleted = "git: deleted merged branch "

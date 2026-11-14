@@ -3,14 +3,16 @@
 Reads one hook event (JSON) on stdin. Before a tool call it blocks what crosses a hard line; at Stop it
 blocks a reply that holds a timescale. The lines: secrets, visible child processes, force-push and
 history rewrites, writes outside the repository, tests without fail-fast, models outside agents.json,
-and timescales. It also gives the shell advice that never blocks (long heredocs, wrong-shell syntax).
+timescales, and changes to the owner's global rules made without his approval. Separately, shell checks stop a command that is certain to fail (an over-long Bash command on
+Windows, a cmdlet in Bash, Bash syntax in PowerShell) before it runs, and give the rest as advice that never blocks.
 
 No model call, no network, no child process. The rules are narrow on purpose: a wrong block costs more
 than a missed edge. A rule that raises is skipped and logged; a hook that breaks allows the action. Every
 run appends one line to the Fleet event log (bootstrap/EVENTS.md): the decision and the rule names, never
 the command text. After the verdict, an allowed call also gets the pre-tool reminders (reminders.py beside this
 file, when present; bootstrap/REMINDERS.md), which may hand the call back once with the reminder as the reason;
-the PostToolUse and PostCompact events go to them alone, and an unblocked Stop goes to them after the hard lines.
+the PostToolUse, PostCompact and UserPromptSubmit events go to them alone (the last to name skills the owner's
+message calls for), and an unblocked Stop goes to them after the hard lines.
 Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
 bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
 A project's own copy of this file stays silent for an event the PC's installed copy is registered to answer, so
@@ -104,7 +106,9 @@ def reflection(event, host, blocked):
         return None
 
 
-LONG_COMMAND = 5000  # Bash tool commands above ~5,900 characters failed to parse 26-60% of the time.
+# Bash tool heredoc commands on Windows: under 6,000 characters 0 of 6,797 failed to parse, 6,000-8,000 16 of 96,
+# over 8,000 51 of 51; without a heredoc, 1 of 5 over 5,000 failed the same way.
+LONG_COMMAND = 6000
 MAX_DEPTH = 3  # Nested shells (bash -c "...") are read this deep.
 SHELL_TOOLS = ('shell', 'exec_command', 'shell_command', 'local_shell', 'container.exec')
 WRITE_TOOLS = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
@@ -186,9 +190,10 @@ def read_token(s, i, ps):
 
 def parse_shell(command, ps=False):
     """Simple commands in a command line, as dicts: words, redirects (write targets), heredoc (body or None),
-    piped (its output feeds the next command)."""
+    piped (its output feeds the next command), background (a lone & after it, or after the pipeline it is in, starts
+    it detached)."""
     stages, pending = [], []
-    new = lambda: {'words': [], 'redirects': [], 'heredoc': None, 'piped': False}
+    new = lambda: {'words': [], 'redirects': [], 'heredoc': None, 'piped': False, 'background': False}
     cur = new()
     s, i, n = command, 0, len(command)
 
@@ -226,6 +231,12 @@ def parse_shell(command, ps=False):
             end()
             i += 1
         elif c == '&' and s[i + 1:i + 2] != '>':
+            if s[i + 1:i + 2] != '&' and cur['words']:
+                cur['background'] = True  # Not PowerShell's call operator, which comes before its command.
+                for stage in reversed(stages):  # The whole pipeline before it is detached too.
+                    if not stage['piped']:
+                        break
+                    stage['background'] = True
             end()
             i += 2 if s[i + 1:i + 2] == '&' else 1
         elif c == '|':
@@ -325,9 +336,10 @@ def nested(name, args):
 CD = ('cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl')
 
 
-def commands(text, ps=False, depth=0, known=True):
+def commands(text, ps=False, depth=0, known=True, moves=()):
     """Every simple command in a command line, nested shells included: dicts with name, args, stage,
-    next (the stage it pipes into), ps and known (whether the working directory is still the starting one)."""
+    next (the stage it pipes into), ps, known (whether the working directory is still the starting one) and moves
+    (the (name, args) of each cd before it, for a rule that follows them)."""
     found = []
     stages = parse_shell(text, ps)
     for k, stage in enumerate(stages):
@@ -335,12 +347,14 @@ def commands(text, ps=False, depth=0, known=True):
         if name is None and not stage['redirects']:
             continue
         following = stages[k + 1] if stage['piped'] and k + 1 < len(stages) else None
-        found.append({'name': name, 'args': args, 'stage': stage, 'next': following, 'ps': ps, 'known': known})
+        found.append({'name': name, 'args': args, 'stage': stage, 'next': following, 'ps': ps, 'known': known,
+                      'moves': moves})
         if name in CD:
             known = False
+            moves = moves + ((name, args),)
         inner = nested(name, args) if name and depth < MAX_DEPTH else None
         if inner:
-            found.extend(commands(inner[0], inner[1], depth + 1, known))
+            found.extend(commands(inner[0], inner[1], depth + 1, known, moves))
     return found
 
 
@@ -1188,53 +1202,110 @@ def last_reply(path):
 
 
 # --------------------------------------------------------------------------------------------------
-# Shell advice (never blocks)
+# Shell checks: a stop before a command that is certain to fail, else advice that never blocks
 # --------------------------------------------------------------------------------------------------
 
-def code_only(command):
-    """The command without heredoc bodies or quoted strings: text there is data, not commands."""
+class Stop(str):
+    """A shell check's text for a command certain to fail: the call is stopped before it runs, not advised."""
+
+
+def windows():
+    return os.name == 'nt'
+
+
+def without_heredoc_bodies(command):
+    """The command with each heredoc's body lines dropped and its closing line kept, wherever the heredoc stands
+    (also inside "$(cat <<'EOF' ... )", where a stray quote in the body would otherwise unbalance the quoting)."""
     lines, out, end = command.split('\n'), [], None
     for line in lines:
         if end is not None:
             if line.strip() == end:
                 end = None
+                out.append(line)
             continue
         match = re.search(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?", line)
         if match:
             end = match.group(1)
         out.append(line)
-    return re.sub(r"'[^'\n]*'|\"[^\"\n]*\"", "''", '\n'.join(out))
+    return '\n'.join(out)
+
+
+def code_only(command, ps=False):
+    """The command without heredoc bodies, PowerShell here-strings or quoted strings (which may span lines): text
+    there is data, not commands."""
+    if ps:
+        command = re.sub(r"@(['\"])[ \t]*\r?\n.*?\r?\n\1@", "''", command, flags=re.S)
+    quoted = r"'[^']*'|\"(?:`.|[^\"`])*\"" if ps else r"'[^']*'|\"(?:\\.|[^\"\\])*\""
+    code = re.sub(quoted, "''", without_heredoc_bodies(command), flags=re.S)
+    if ps:
+        code = re.sub(r'<#.*?#>', ' ', code, flags=re.S)
+    return re.sub(r'(?<![^\s;&|(])#[^\n]*', '', code)  # Comments: a # that starts a word, to the end of the line.
 
 
 CMD = r'(?:^|[;&|(]\s*|\n\s*)'  # Start of a command word.
 
 
 def long_command(command, tool, host):
-    if tool != 'Bash' or len(command) <= LONG_COMMAND or '<<' not in command:
+    """Stopped on Windows for Claude's Bash tool (Codex's shell tools may run PowerShell); elsewhere advice."""
+    if tool != 'Bash' or len(command) <= LONG_COMMAND:
         return None
     how = 'the Write tool' if host == 'claude' else 'apply_patch'
+    if host == 'claude' and windows():
+        return Stop('This Bash command is %d characters. Bash commands this long fail to parse on Windows '
+                    '("unexpected EOF while looking for matching"). Write the content to a file under temp/ with %s, '
+                    'then run or use the file.' % (len(command), how))
+    if '<<' not in command:
+        return None
     return ('This command is %d characters with a heredoc. Bash commands this long often fail to parse '
             '("unexpected EOF while looking for matching"). Write the script to a file under temp/ with %s, '
             'then run the file.' % (len(command), how))
 
 
 def stdin_multiprocessing(command, tool, host):
+    """Stopped on Windows only when the code starts worker processes: multiprocessing.cpu_count() from stdin works."""
     if has(CMD + r'(?:\S*[/\\])?python[0-9.]*(?:\.exe)?\s+(?:-[A-Za-z]+\s+)*-(?:\s|$)', command) and \
             has(r'multiprocessing|ProcessPool|\bPool\(', command):
-        return ('Python started from stdin (python -) cannot use multiprocessing on Windows: spawned workers '
+        text = ('Python started from stdin (python -) cannot use multiprocessing on Windows: spawned workers '
                 're-import <stdin> and fail. Save the code as a script file with an '
                 "if __name__ == '__main__': guard and run that.")
+        return Stop(text) if windows() and has(r'ProcessPool|\b(?:Pool|Process)\s*\(', command, 0) else text
+    return None
+
+
+VERBS = ('Add', 'Clear', 'Compare', 'Compress', 'ConvertFrom', 'ConvertTo', 'Copy', 'Disable', 'Enable', 'Expand',
+         'Export', 'Find', 'ForEach', 'Format', 'Get', 'Group', 'Import', 'Install', 'Invoke', 'Join', 'Measure', 'Move',
+         'New', 'Out', 'Pop', 'Push', 'Read', 'Register', 'Remove', 'Rename', 'Resolve', 'Restart', 'Select', 'Set',
+         'Sort', 'Split', 'Start', 'Stop', 'Tee', 'Test', 'Uninstall', 'Unregister', 'Update', 'Wait', 'Where', 'Write')
+# Verb-Noun as PowerShell writes it (Get-ChildItem): lower-case Linux tools such as update-alternatives never match.
+CMDLET = re.compile(r'(?:%s)-[A-Z][A-Za-z]+|(?i:get-childitem|select-string|test-path|remove-item|set-location|'
+                    r'get-content|write-host)' % '|'.join(VERBS))
+
+
+def cmdlet_run(command):
+    """The first PowerShell cmdlet a Bash command line runs as a program (not an argument, quoted text, heredoc body
+    or a nested PowerShell's command), or None."""
+    for item in commands(without_heredoc_bodies(command)):
+        if item['ps'] or not item['name']:
+            continue
+        words = item['stage']['words']
+        word = words[len(words) - len(item['args']) - 1]
+        if CMDLET.fullmatch(word):
+            return word
     return None
 
 
 def powershell_in_bash(command, tool, host):
+    """Stopped for Claude's Bash tool; Codex's shell tools may run PowerShell, so they keep the advice."""
     if tool != 'Bash':
         return None
-    command = code_only(command)
-    if has(r'\$env:[A-Za-z_]', command) or has(
-            CMD + r'(?:Get-ChildItem|Select-String|Test-Path|Remove-Item|Set-Location|Get-Content|Write-Host)\b', command):
-        return ('This is the Bash tool (Git Bash), not PowerShell. Use $VAR / export VAR=..., ls or find, '
-                'grep, [ -e path ], rm, cd, cat and echo, or switch to the PowerShell tool.')
+    kind = Stop if host == 'claude' else str
+    if has(r'\$env:[A-Za-z_]', code_only(command)):
+        return kind('$env:NAME is PowerShell syntax and this is the Bash tool (Git Bash), where it reads as an empty '
+                    '$env. Use $NAME / export NAME=..., or switch to the PowerShell tool.')
+    cmdlet = cmdlet_run(command)
+    if cmdlet:
+        return kind('%s is a PowerShell cmdlet and this is the Bash tool (Git Bash), which has no such command. Use '
+                    'ls or find, grep, [ -e path ], rm, cd, cat and echo, or switch to the PowerShell tool.' % cmdlet)
     return None
 
 
@@ -1250,19 +1321,23 @@ def backslash_path(command, tool, host):
 def bash_in_powershell(command, tool, host):
     if tool != 'PowerShell':
         return None
-    command = code_only(command)
-    if has(r'2>\s*/dev/null', command):
-        return 'PowerShell has no /dev/null: use 2>$null.'
+    command = code_only(command, ps=True)
+    if has(r'2>\s*/dev/null', command):  # Off Windows, /dev/null is a real file and this works.
+        text = 'PowerShell has no /dev/null: use 2>$null.'
+        return Stop(text) if windows() else text
     if has(CMD + r'export\s+[A-Z_]+=', command, 0):
-        return 'PowerShell sets variables with $env:NAME = "value", not export.'
-    if has(CMD + r'grep\s', command, 0):
+        return Stop('PowerShell sets variables with $env:NAME = "value", not export.')
+    if has(r"<<-?\s*(?:''|[A-Za-z_])", command):  # Quoted delimiters are '' by now.
+        return Stop("PowerShell has no heredoc (<<EOF). Use a here-string (@'...'@, with the closing '@ at the "
+                    "start of its own line), or write the file with the Write tool.")
+    if has(CMD + r'grep\s', command, 0):  # A grep.exe may be on PATH: advice after a failure only.
         return 'grep is not a PowerShell command: use Select-String, or the Bash tool.'
     return None
 
 
-# (rule, when). 'always' rules advise on every match; 'failure' rules are mostly harmless when the
-# command works, so Claude hears them only after a failure (PostToolUseFailure). Codex has no failure
-# event, so it gets the 'always' rules.
+# (rule, when). A rule's Stop result stops the call before it runs, on either host. Its plain text is advice:
+# 'always' rules advise on every match; 'failure' rules are mostly harmless when the command works, so Claude
+# hears them only after a failure (PostToolUseFailure). Codex has no failure event, so it gets the 'always' rules.
 ADVICE = [
     (long_command, 'always'),
     (stdin_multiprocessing, 'always'),
@@ -1273,20 +1348,27 @@ ADVICE = [
 
 
 def advise(event, host):
-    """(rule names, advice text) for one hook event: advice only, never a block."""
+    """(advice rule names, advice text, stops) for one hook event; stops are [(rule, text)] and come only before a
+    call. After a failure a stop's text is advice. A rule that raises is skipped (event['_errors'])."""
     tool, command = shell_text(event)
     if not tool or event.get('is_interrupt') or event.get('hook_event_name') not in (None, 'PreToolUse', 'PostToolUseFailure'):
-        return [], ''
+        return [], '', []
     failure = event.get('hook_event_name') == 'PostToolUseFailure'
     wanted = ('always',) if host == 'codex' or not failure else ('failure',)
-    names, lines = [], []
+    errors = event.setdefault('_errors', [])
+    names, lines, stops = [], [], []
     for rule, when in ADVICE:
-        if when in wanted:
+        try:
             text = rule(command, tool, host)
-            if text:
-                names.append(rule.__name__)
-                lines.append(text)
-    return names, '\n'.join('Shell advice: ' + line for line in lines)
+        except Exception as error:  # As the hard lines: skipped and logged by name and error type only.
+            errors.append(rule.__name__ + ': ' + type(error).__name__)
+            continue
+        if isinstance(text, Stop) and not failure:
+            stops.append((rule.__name__, str(text)))
+        elif text and when in wanted:
+            names.append(rule.__name__)
+            lines.append(str(text))
+    return names, '\n'.join('Shell advice: ' + line for line in lines), stops
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1343,6 +1425,117 @@ def command_outside(item, cwd, root):
     return []
 
 
+# --------------------------------------------------------------------------------------------------
+# Hard line: only the owner changes his global rules (bootstrap/RULES.md)
+# --------------------------------------------------------------------------------------------------
+
+RULES = ("The owner's global rules change only with his approval: propose with the add command and show him the "
+         'sentence.')
+MOVERS = ('mv', 'move', 'move-item', 'rename-item')
+HOME_WORD = re.compile(r'^(?:\$\{?HOME\}?|\$\{?USERPROFILE\}?|\$env:(?:HOME|USERPROFILE)|%USERPROFILE%|%HOMEDRIVE%%HOMEPATH%)'
+                       r'(?=$|[\\/])', re.I)
+
+
+def rules_places():
+    """(installed rules folder, generated global files, skill folders that hold the generated owner-* skills), with
+    the homes the rules installer recorded where it can be read."""
+    home = Path.home()
+    fleet = home / '.fleet' / 'owner-rules'
+    homes = {'claude_home': home / '.claude', 'codex_home': home / '.codex', 'agents_home': home / '.agents'}
+    try:
+        marker = json.loads((fleet / 'install.json').read_text(encoding='utf-8'))
+        homes.update({key: Path(marker[key]) for key in homes if isinstance(marker.get(key), str) and marker[key]})
+    except (OSError, ValueError, AttributeError):
+        pass
+    return (str(fleet), [str(homes['claude_home'] / 'CLAUDE.md'), str(homes['codex_home'] / 'AGENTS.md')],
+            [str(homes['claude_home'] / 'skills'), str(homes['agents_home'] / 'skills')])
+
+
+def rules_target(path, removal=False):
+    """Whether a write to path changes the owner's global rules: the installed rules folder (store, inbox, module),
+    a generated global file or an owner-* skill. A removal or move also counts when it takes a folder that holds one."""
+    fleet, files, skills = rules_places()
+    for candidate in {path, landing(path, not removal)}:
+        if inside(candidate, fleet) or any(norm(candidate) == norm(f) for f in files):
+            return True
+        for base in skills:
+            if inside(candidate, base) and norm(candidate) != norm(base):
+                if os.path.relpath(norm(candidate), norm(base)).split(os.sep)[0].startswith('owner-'):
+                    return True
+        if removal and any(inside(place, candidate) for place in [fleet, *files, *skills]):
+            return True
+    return False
+
+
+def runs_rules_hook(item):
+    """Whether a command runs the owner rules' prompt-hook entry point, the only path that approves a rule: the module
+    under any name with prompt-hook, the Codex adapter that runs it, or Python or Node code that calls it."""
+    name, args = item['name'] or '', item['args']
+    runs_python = bool(PYTHON.fullmatch(name)) or name.endswith('.py') or name in RUN_WRAPPERS
+    if runs_python and 'prompt-hook' in args:
+        return True
+    if name in ('node', 'bun', 'deno') and any(base_name(a) == 'owner_rules_hook.cjs' for a in args):
+        return True
+    runs_code = bool(PYTHON.fullmatch(name)) or name == 'node'  # Else a heredoc written to a file.
+    return any((runs_code or 'owner_rules' in text) and re.search(r'prompt[_-]hook|owner_decides', text)
+               for _, text in inline_code(item))
+
+
+AGENT_CLIS = ('claude', 'codex', 'gemini', 'opencode', 'aider', 'cursor-agent', 'qwen', 'goose', 'amp', 'crush')
+DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+rules?[ \t]+#?\d', re.I | re.M)  # As owner_rules.DECISION.
+OWNER_WORDS = ('Only the owner writes "approve rule N" or "reject rule N": a session started with those words would '
+               'take them as his. Show him the proposal and let him reply.')
+
+
+def passes_decision(item):
+    """Whether a command hands an agent CLI (claude -p, codex exec, ...) a message with a line that starts with the
+    owner's approval words: that session's prompt hook would take them as the owner's."""
+    following = program(item['next']['words'])[0] if item['next'] else None
+    if (item['name'] or '') not in AGENT_CLIS and following not in AGENT_CLIS:
+        return False
+    return any(DECISION_LINE.search(text) for text in item['args'] + [item['stage']['heredoc'] or ''] if text)
+
+
+IN_PLACE = {'sed': re.compile(r'-[nErsuz]*i\S*|--in-place\S*'), 'perl': re.compile(r'-[pnlaswE0-9]*i\S*')}
+
+
+def working_folder(item, cwd):
+    """The folder a command runs in after the cd commands before it, or None when one of them cannot be followed."""
+    folder = cwd
+    for name, args in item.get('moves', ()):
+        words = [a for a in args if not a.startswith('-')]
+        if name == 'popd' or '-' in args or not words:
+            return None
+        folder = resolve(home_word(words[0]), folder, True)
+        if folder is None:
+            return None
+    return folder
+
+
+def home_word(word):
+    return HOME_WORD.sub(lambda _: str(Path.home()).replace('\\', '/'), word)
+
+
+def command_rules(item, cwd):
+    targets = write_targets(item)
+    pattern = IN_PLACE.get(item['name'])
+    if pattern and any(pattern.fullmatch(a) for a in item['args']):  # sed -i, perl -pi: the files are rewritten.
+        targets += [(a, True) for a in item['args'] if not a.startswith('-')]
+    folder = working_folder(item, cwd)
+    for target, follow in targets:
+        path = resolve(home_word(target), folder or cwd, folder is not None)
+        removal = item['name'] in REMOVERS or (item['name'] in MOVERS and not follow)  # Takes the path itself away.
+        if path and rules_target(path, removal):
+            return [('rules', RULES)]
+    if passes_decision(item):
+        return [('rules', OWNER_WORDS)]
+    return [('rules', RULES)] if runs_rules_hook(item) else []
+
+
+def write_rules(path, new, old, root):
+    return [('rules', RULES)] if rules_target(path) else []
+
+
 def command_models(item, root):
     allowed = allowed_models(root)
     if allowed is None:
@@ -1358,6 +1551,7 @@ def check_shell(cwd, root, tool, command, attempt):
         found += tagged('history', attempt(history_rewrite, item))
         found += tagged('hidden', attempt(hidden_shell, item))
         found += tagged('fail-fast', attempt(fail_fast, item))
+        found += attempt(command_rules, item, cwd)  # In a repository or not: the rules live in the home folder.
         if root:
             found += attempt(command_models, item, root)
             found += attempt(command_outside, item, cwd, root)
@@ -1427,7 +1621,7 @@ def check_writes(event, cwd, root, attempt):
         if root and attempt(outside_repo, path, root):  # A path it cannot judge must not skip the rules below.
             found.append(('outside', 'Writing %s is outside the repository. Write under the repo, or under temp/ for scratch '
                           'files.' % os.path.basename(path)))
-        for rule in (write_secret, write_children, write_timescale):
+        for rule in (write_rules, write_secret, write_children, write_timescale):
             found += attempt(rule, path, new, old, root)
     return found
 
@@ -1499,13 +1693,17 @@ def log(host, event, entry, started=None):
             reason, detail = None, None
         else:
             decision = DECISIONS.get(entry['decision'], 'failed')
-            names = entry.get('lines') or entry.get('rules') or []
+            names = entry.get('lines') or entry.get('stops') or entry.get('rules') or []
             code = names[0] if names else {'error': 'rule-error', 'failed': 'hook-error'}.get(entry['decision'])
-            reason = {'blocked': 'Crossed a hard line: ' + ', '.join(names),
+            stops = ', '.join(entry.get('stops') or [])
+            blocked = ('Crossed a hard line: ' + ', '.join(entry['lines']) + (
+                '; a shell check also stopped it: ' + stops if stops else '')) if entry.get('lines') else (
+                'A shell check stopped the call before it ran: ' + stops)
+            reason = {'blocked': blocked,
                       'reminded': 'Shell advice: ' + ', '.join(names),
                       'allowed': 'A rule failed and was skipped; the call was allowed',
                       'failed': 'The hook broke; the action was allowed'}.get(decision)
-            detail = {key: entry[key] for key in ('lines', 'rules', 'errors') if entry.get(key)}
+            detail = {key: entry[key] for key in ('lines', 'stops', 'rules', 'errors') if entry.get(key)}
         log_event('hard-lines', kind if kind in HOOK_EVENTS else 'PreToolUse', decision, code, reason,
                   hook_input=event, host=host, started=started, detail=detail)
     except Exception:
@@ -1532,14 +1730,17 @@ def respond(event, host):
                     {'decision': 'block', 'lines': [line for line, _ in blocks]})
         return None, None
     blocks = check_tool(event, host) if kind == 'PreToolUse' else []
+    names, text, stops = advise(event, host)
     errors = event.get('_errors') or []
-    if blocks:
-        reason = '\n'.join('Fleet hard line (%s): %s' % pair for pair in blocks)
+    if blocks or stops:
+        # A shell check's stop is not a hard line: its own prefix tells the agent which it is. Both share one deny.
+        reason = '\n'.join(['Fleet hard line (%s): %s' % pair for pair in blocks] +
+                           ['Fleet shell check, not run (%s): %s' % pair for pair in stops])
         return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                         'permissionDecisionReason': reason}},
-                {'decision': 'deny', 'lines': sorted({line for line, _ in blocks}), 'errors': errors})
-    names, text = advise(event, host)
-    # The pre-tool reminders run only for a call that was allowed, after the hard-line verdict.
+                {'decision': 'deny', 'lines': sorted({line for line, _ in blocks}), 'stops': [name for name, _ in stops],
+                 'errors': errors})
+    # The pre-tool reminders run only for a call that was allowed, after the hard-line and shell-check verdicts.
     # Both share one additionalContext, which the host caps at 10,000 characters: the reminders get what is left.
     got = reminder('before', event, host, 9000 - len(text) - 2 if text else 9000) if kind == 'PreToolUse' else ''
     extra = got.get('text') or '' if isinstance(got, dict) else ''
@@ -1635,6 +1836,12 @@ def main(argv=None):
         kind = event.get('hook_event_name')
         if kind in ('PostToolUse', 'PostCompact'):  # Only the reminders listen here; the hard lines have nothing to say.
             reminder('after' if kind == 'PostToolUse' else 'compacted', event, host)
+            return 0
+        if kind == 'UserPromptSubmit':  # The owner's message: the reminders may name skills; never a block.
+            output = reminder('prompted', event, host)
+            if output:
+                sys.stdout.write(json.dumps(output) + '\n')
+                sys.stdout.flush()
             return 0
         output, entry = respond(event, host)
         if output:
