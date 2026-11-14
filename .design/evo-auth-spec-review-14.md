@@ -615,3 +615,12 @@ Confidence: 85%. Security review size.
 Confidence: 75%.
 
 **Order:** S3 first. It changes a config format, and the owner's hub config has to move to it before anything else is built on the hub. Then S1, then S2. Brief S3 before 15.1's logo work touches the hub page, so the hub's config format and page change in separate reviews, not in one combined change.
+
+### 16.5 Addendum to 16.1: the invite permission (2026-11-14)
+
+Asked by the lead after 16.1 was built, because the member issuer check as worded did not require the invite permission.
+
+- **Member issuer: yes, they must also still hold `org:invitations:manage`, checked at both accept and preview.** The 16.1 wording missed that half: inviting is a right of its own. Without it, someone demoted to member can still bring in one account of their choosing, which is exactly what 16.1's heading says must stop. The check: a manager makes a member link, is moved to member, and the link is refused. Confidence: 90%.
+- **Admin issuer: nothing more to check.** Still listed in `admins.userIds` and live is enough, because app admins can act on any organisation whatever their organisation role. Confidence: 90%.
+
+The test on the Convex component's public functions confirms 16.4's premise, so 16.4 stands.
