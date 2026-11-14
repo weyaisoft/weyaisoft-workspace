@@ -339,6 +339,7 @@ describe("a stranger calling the component's functions directly", () => {
 
   it("refuses every route and path form for sign-in, revocation, a user read and an organisation write, and nothing changes", async () => {
     // The admin's sign-in seeds the owner the other three aim at; it is also the first proof that the body is valid.
+    const seedFrom = run.log().length;
     const seeded = await post("/api/function", { componentPath: MOUNT, path: "mutations:completeSignIn", format: "json", args: seedSignIn }, true);
     expect(seeded).toMatchObject({ ok: true, value: { outcome: "signed_in" } });
     ownerId = (seeded as { value: { userId: string } }).value.userId;
@@ -347,8 +348,10 @@ describe("a stranger calling the component's functions directly", () => {
       value: Record<string, string>;
     };
     expect(handles.ok).toBe(true);
-    // The admin's sign-in is in the log as a run inside the component: the log check below would see one.
-    expect(await waitForLogSince(0, (entry) => ranInComponent(entry) && entry.function?.path === "mutations:completeSignIn")).toBe(true);
+    // The admin's sign-in is in the log as a run inside the component: the log check below would see one. Its entry is
+    // awaited from the seed on, as earlier cases also signed in through the component, so the stranger's turn starts
+    // with it already written.
+    expect(await waitForLogSince(seedFrom, (entry) => ranInComponent(entry) && entry.function?.path === "mutations:completeSignIn")).toBe(true);
 
     const before = await componentRows();
     expect(before["users"]?.length ?? 0).toBeGreaterThan(0);
