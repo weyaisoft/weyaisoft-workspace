@@ -9,6 +9,7 @@ import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
+import { chooseStore } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -144,4 +145,18 @@ test("the store's reason reaches the agent without the access key, though Convex
   expect(result.isError).toBe(true)
   expect(result.content[0].text).toContain('extra field `maker`')
   expect(result.content[0].text).not.toContain(KEY)
+})
+
+test("the tool changes the blank world it is told to, never CAS's world because CAS started last (issue 681)", () => {
+  // The records scripts/cas.py keeps: CAS's in temp/cas, the blank world's in temp/cas-blank, both answering.
+  const cas = { dir: 'temp/cas', key: 'c'.repeat(64), record: { backend: { port: 3210, db: 'capsuleer-dev' }, databases: { 'capsuleer-dev': { world: 'cas' } } } }
+  const blank = { dir: 'temp/cas-blank', key: KEY, record: { backend: { port: 3299, db: 'capsuleer-blank' }, databases: { 'capsuleer-blank': { world: 'blank' } } } }
+  expect(chooseStore('blank', [cas, blank])).toEqual({ server: 'http://127.0.0.1:3299', db: 'capsuleer-blank', world: 'blank', key: KEY })
+  expect(chooseStore('blank', [blank, cas]).db).toBe('capsuleer-blank')
+  expect(() => chooseStore('blank', [cas])).toThrow("The blank world isn't running, so nothing was changed")
+  // A store recorded before worlds were named holds CAS's world.
+  expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
+  expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas.')
+  expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
 })
