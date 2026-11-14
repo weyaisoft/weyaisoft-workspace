@@ -200,6 +200,53 @@ test('a person value whose save had not landed when the page closed is saved by 
   expect(next.kept()).toEqual([{ variable: 'shop.items', instance: null, value: [{ id: 2 }, { id: 3 }] }])
 })
 
+test('a page\'s settled save leaves another page\'s unsaved value over the revision that page made it over', async () => {
+  const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }], revision: 1 }])
+  const first = new LastingHost(window.localStorage), second = new LastingHost(window.localStorage)
+  first.adopt(await read())
+  second.adopt(await read())
+  // The first page adds item 2; its save waits while the second page, on the same device, adds item 3 and closes.
+  let open = () => {}
+  const gate = new Promise<void>(resolve => { open = resolve })
+  const held = vi.fn(async (...call: Parameters<typeof fetch>) => { await gate; return fake.fetch(...call) })
+  vi.stubGlobal('fetch', held)
+  first.record([value('shop.items', 'person', [{ id: 1 }, { id: 2 }])])
+  await vi.waitFor(() => expect(held).toHaveBeenCalled())
+  const hang = vi.fn(() => new Promise<Response>(() => {}))
+  vi.stubGlobal('fetch', hang)
+  second.record([value('shop.items', 'person', [{ id: 1 }, { id: 3 }])])
+  await vi.waitFor(() => expect(hang).toHaveBeenCalled())
+  vi.stubGlobal('fetch', fake.fetch)
+  open()
+  await settled(first)
+  expect(fake.world.lasting[0]).toMatchObject({ value: [{ id: 1 }, { id: 2 }], revision: 2 })
+  // The next page sends the second page's value over revision 1, so the store refuses it rather than dropping item 2.
+  const next = new LastingHost(window.localStorage)
+  next.adopt(await read())
+  await settled(next)
+  expect(fake.world.lasting[0]).toMatchObject({ value: [{ id: 1 }, { id: 2 }], revision: 2 })
+})
+
+test('two pages on one profile that change a list at once: the later save is refused, never dropping the other\'s item (#603)', async () => {
+  const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }], revision: 1 }])
+  let errors: StoredValueError[] = []
+  const phone = new LastingHost(undefined), laptop = new LastingHost(window.localStorage, shown => { errors = shown })
+  laptop.adopt(await read())
+  // The laptop has saved before, so its next save reads the store first.
+  laptop.record([value('shop.note', 'person', 'milk')])
+  await settled(laptop)
+  phone.adopt(await read())
+  phone.record([value('shop.items', 'person', [{ id: 1 }, { id: 2 }])])
+  await settled(phone)
+  // The laptop adds item 3 to the list it showed, before it has taken the phone's save.
+  laptop.record([value('shop.items', 'person', [{ id: 1 }, { id: 3 }])])
+  await settled(laptop)
+  expect(fake.world.lasting.find(row => row.variable === 'shop.items')).toMatchObject({ value: [{ id: 1 }, { id: 2 }], revision: 2 })
+  expect(errors).toEqual([expect.objectContaining({ capsule: 'shop.items', message: expect.stringMatching(/was not kept/) })])
+  laptop.adopt(await read())
+  expect(laptop.kept()).toContainEqual({ variable: 'shop.items', instance: null, value: [{ id: 1 }, { id: 2 }] })
+})
+
 test('a device value the storage could not take stays for as long as the page, through later store reads', async () => {
   const { read } = connect()
   const full: Storage = Object.assign(Object.create(window.localStorage) as Storage, {

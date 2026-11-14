@@ -40,8 +40,13 @@ export class LastingHost implements LastingKeeper {
   // The device storage text this page last read or wrote, so a read that finds the same text leaves the page's device
   // values as they are (one it couldn't write, storage being full, stays for as long as the page).
   private seen?: { key: string; text: string | null }
-  // Row revisions this page's own saves made, by address, until a snapshot shows them.
-  private readonly made = new Map<string, number>()
+  // Row revisions this page's own saves made, by address, with the world revision each save made, until a snapshot of
+  // that world revision or later shows them (or a reset since).
+  private readonly made = new Map<string, { revision: number; world: number }>()
+  // The stored revision the page's newest person or world value was made over, by address, from the run that made it
+  // until a snapshot is taken with no save of it pending: its save names this revision, so a value another page or
+  // device saved since is refused rather than overwritten (issue #603).
+  private readonly bases = new Map<string, number | null>()
   // The store and profile whose unsaved values this page has sent again, once per page.
   private replayed?: string
 
@@ -72,7 +77,8 @@ export class LastingHost implements LastingKeeper {
         { capsule: row.capsule, field: row.field, lifetime: 'person', value: row.value })
       for (const [key, value] of this.held) if (inStore(value) && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
       for (const [key, row] of rows) if (!this.pending.get(key)) this.held.set(key, row)
-      for (const [key, made] of this.made) if ((this.revision(key) ?? 0) >= made) this.made.delete(key)
+      for (const [key, made] of this.made) if (store.revision >= made.world) this.made.delete(key)
+      for (const key of this.bases.keys()) if (!this.pending.get(key)) this.bases.delete(key)
       this.replay()
     }
     const changed = this.fingerprint() !== before
@@ -96,13 +102,14 @@ export class LastingHost implements LastingKeeper {
       if (value.lifetime === 'device') device.push(key)
       else if ((value.lifetime === 'person' || value.lifetime === 'world') && this.snapshot) {
         saving.push(key)
+        if (!this.bases.has(key)) this.bases.set(key, this.made.has(key) ? this.made.get(key)!.revision : this.revision(key))
         this.pending.set(key, (this.pending.get(key) ?? 0) + 1)
       }
     }
     if (device.length) this.keepDevice(device)
     if (saving.length) {
       const unsaved = this.unsaved()
-      for (const key of saving) unsaved.set(key, { entry: this.held.get(key)!, base: unsaved.get(key)?.base ?? this.made.get(key) ?? this.revision(key) })
+      for (const key of saving) unsaved.set(key, { entry: this.held.get(key)!, base: this.bases.get(key)! })
       this.keepUnsaved(unsaved)
       this.save(saving)
     }
@@ -141,14 +148,15 @@ export class LastingHost implements LastingKeeper {
       else this.storage?.removeItem(key)
     } catch { /* The save still runs; only a reload before it lands loses the value. */ }
   }
-  // A save settled: its values leave the unsaved list, and a newer value of one replaces the revision the save made.
+  // A save settled: its values leave the unsaved list, and a newer value of one this page holds replaces the revision
+  // the save made. Another page's value (pages on this device share the list) keeps the revision that page made it over.
   private settled(values: Lasting[], made: Map<string, number>) {
     const unsaved = this.unsaved()
     for (const value of values) {
-      const key = addressOf(value), entry = unsaved.get(key)
+      const key = addressOf(value), entry = unsaved.get(key), held = this.held.get(key)
       if (!entry) continue
       if (canonical(entry.entry.value) === canonical(value.value)) unsaved.delete(key)
-      else if (made.has(key)) entry.base = made.get(key)!
+      else if (made.has(key) && held && canonical(entry.entry.value) === canonical(held.value)) entry.base = made.get(key)!
     }
     this.keepUnsaved(unsaved)
   }
@@ -159,17 +167,17 @@ export class LastingHost implements LastingKeeper {
     const at = this.unsavedKey()
     if (!at || this.replayed === at) return
     this.replayed = at
-    const unsaved = this.unsaved(), keys: string[] = [], bases = new Map<string, number | null>()
+    const unsaved = this.unsaved(), keys: string[] = []
     for (const [key, { entry, base }] of unsaved) {
       const stored = this.row(key)
       if (stored && canonical(stored.value) === canonical(entry.value)) { unsaved.delete(key); continue }
       this.held.set(key, entry)
       this.pending.set(key, (this.pending.get(key) ?? 0) + 1)
+      this.bases.set(key, base)
       keys.push(key)
-      bases.set(key, base)
     }
     this.keepUnsaved(unsaved)
-    if (keys.length) this.save(keys, bases)
+    if (keys.length) this.save(keys)
   }
 
   // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten by this
@@ -217,12 +225,12 @@ export class LastingHost implements LastingKeeper {
     } catch { /* The values last as long as the page. */ }
   }
 
-  // One change set at a time, as folds save (src/fold.tsx): each names the row and world revisions of the newest store
-  // snapshot, read again after the previous save settled, so the newest write to a variable wins, as a fold's does
-  // (decision variable_lifetimes): two pages that change it at once can each save over the other. A refusal shows on the variable, and once nothing is pending
-  // the store's next read puts the value back as the store kept it.
-  // A replayed save (bases) names the revisions its values were made over instead of the newest snapshot's.
-  private save(keys: string[], bases?: Map<string, number | null>) {
+  // One change set at a time, as folds save (src/fold.tsx): each names the world revision of the newest store snapshot,
+  // read again after the previous save settled, and for each value the stored revision it was made over (bases), so a
+  // value another page or device saved since is refused rather than overwritten: two pages that change a list at once
+  // keep the first save, and the other shows as not kept (issue #603). A refusal shows on the variable, and once nothing
+  // is pending the store's next read puts the value back as the store kept it.
+  private save(keys: string[]) {
     this.queue = this.queue.then(async () => {
       const values = keys.map(key => this.held.get(key)).filter((value): value is Lasting => value !== undefined)
       const made = new Map<string, number>()
@@ -240,7 +248,7 @@ export class LastingHost implements LastingKeeper {
         const stateRow = (value: LastingState) => snapshot.rows.find(row => row.capsule === value.capsule && row.field === value.field)
         const changed = (stored: { value: unknown } | undefined, value: Lasting) => !stored || canonical(stored.value) !== canonical(value.value)
         const replaces = (value: Lasting, stored: { revision: number } | undefined) => {
-          const key = addressOf(value), revision = bases?.has(key) ? bases.get(key)! : stored?.revision ?? null
+          const key = addressOf(value), revision = this.bases.has(key) ? this.bases.get(key)! : stored?.revision ?? null
           made.set(key, (revision ?? 0) + 1)
           return revision
         }
@@ -254,7 +262,7 @@ export class LastingHost implements LastingKeeper {
         if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
           `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
         landed = true
-        for (const [key, revision] of made) this.made.set(key, revision)
+        for (const [key, revision] of made) { this.made.set(key, { revision, world: snapshot.revision + 1 }); this.bases.set(key, revision) }
         const saved = new Set(values.map(nameOf))
         this.show(this.errors.filter(error => !saved.has(error.capsule)))
       } catch (error) {
