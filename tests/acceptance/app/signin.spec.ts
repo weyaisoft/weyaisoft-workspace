@@ -26,15 +26,17 @@ test("signing in shows the fake profile picture and Convex reads the identity", 
   const authorize = stack.fake.authorizeRequests.at(-1);
   expect(authorize?.redirectUri).toBe(`${stack.origin}/auth/github/callback`);
 
-  // Convex, asked as the holder of the token, answers with the token's own user id, name and picture.
+  // Convex, asked as the holder of the token, answers with the token's own user id, name and picture, and no
+  // organisation: a new user has none active (ARC-0088 added the field).
   const token = await fetchAccessToken(page);
   const claims = claimsOf(token);
-  const identity = (await stack.query(token, "whoami:whoami")) as { userId: string; sessionId: string; name: string; picture: string };
+  const identity = (await stack.query(token, "whoami:whoami")) as { userId: string; sessionId: string; name: string; picture: string; organization: unknown };
   expect(identity.userId).toBe(claims.sub);
   expect(identity.sessionId).toBe(claims.sid);
   expect(identity.name).toBe(user.name);
   expect(identity.picture).toBe(AVATAR_URL);
-  expect(Object.keys(identity).sort()).toEqual(["name", "picture", "sessionId", "userId"]);
+  expect(identity.organization).toBeNull();
+  expect(Object.keys(identity).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId"]);
 
   // The same query through the page's own Convex client, over its WebSocket.
   await page.goto("/protected");
