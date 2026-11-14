@@ -106,6 +106,8 @@ test('save_file waits for approval of a preview; Approve writes to the file chos
   expect(screen.getAllByRole('columnheader').map(h => h.textContent)).toEqual(['amount', 'date', 'description', 'reference'])
   expect(screen.getAllByRole('cell').map(c => c.textContent)).toEqual(['-12.50', '2026-11-01', 'Smith, J', 'TX1'])
   expect(saver).not.toHaveBeenCalled()
+  // The preview opens above the page, so its Approve takes the focus from the control that asked for the save.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Approve and choose where to save' })).toHaveFocus())
   fireEvent.click(screen.getByRole('button', { name: 'Approve and choose where to save' }))
   const choose = await screen.findByRole('button', { name: 'Choose where to save' })
   expect(choose).toHaveFocus()

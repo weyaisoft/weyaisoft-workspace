@@ -156,6 +156,9 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   const readyNow = useRef<Ready[]>([])
   const setReady = (change: (given: Ready[]) => Ready[]) => { readyNow.current = change(readyNow.current); setReadyState(readyNow.current) }
   const [focusOn, setFocusOn] = useState<number>()
+  // A save this page's run just asked for: its preview opens above the page, so its Approve takes the focus (and so comes
+  // into view) rather than leaving it on the control that asked, a page away.
+  const [focusApprove, setFocusApprove] = useState(false)
   // Content this page holds by hash: what it read or a run wrote, and, without a store, every request it made.
   const contents = useRef(new Map<string, string>())
   const local = useRef<{ next: number; requests: EffectRequest[] }>({ next: 1, requests: [] })
@@ -224,8 +227,9 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
           made_ms: made, expires_ms: made + 3_600_000, ended_ms: 0, reason: '' })
       }
       contents.current.set(file.hash, text)
-    } catch (error) { notice(`${word('cas.files.not_asked', 'The save could not wait for your approval, so nothing was saved:')} ${(error as Error).message}`) }
+    } catch (error) { notice(`${word('cas.files.not_asked', 'The save could not wait for your approval, so nothing was saved:')} ${(error as Error).message}`); await reread(); return }
     await reread()
+    setFocusApprove(true)
   }
   const settle = async (id: number, state: 'done' | 'refused' | 'failed', reason = '', address = now.current.address, keepalive = false) => {
     if (address) await settleRequest(address, id, state, reason, undefined, keepalive)
@@ -293,6 +297,12 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     document.getElementById(`file-save-${focusOn}-choose`)?.focus()
     setFocusOn(undefined)
   }, [focusOn, ready])
+  useEffect(() => {
+    if (!focusApprove) return
+    const newest = Math.max(...pending.map(item => item.request.id))
+    if (Number.isFinite(newest)) document.getElementById(`file-save-${newest}-approve`)?.focus()
+    setFocusApprove(false)
+  }, [focusApprove, pending])
 
   const take = (effect: HandedEffect) => {
     const { word, notice } = now.current
@@ -350,8 +360,8 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   </>)), ...pending.filter(item => !ready.some(r => r.request === item.request.id)).map(item =>
     section(item.request.id, item.file, item.content, item.problem, <>
       <span>{word('cas.files.save_help', 'Nothing is written until you approve and choose where to save it.')}</span>
-      <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id || item.content === undefined}
-        onClick={() => approve(item)}>{word('cas.files.approve', 'Approve and choose where to save')}</button>
+      <button type="button" id={`file-save-${item.request.id}-approve`} className="reset-link" data-focus-stop=""
+        disabled={busy === item.request.id || item.content === undefined} onClick={() => approve(item)}>{word('cas.files.approve', 'Approve and choose where to save')}</button>
       <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id}
         onClick={() => void deny(item)}>{word('cas.files.deny', 'Deny')}</button>
     </>))]
