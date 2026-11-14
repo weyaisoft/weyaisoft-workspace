@@ -102,6 +102,8 @@ fn a_request_settles_once_by_its_profile_and_reads_expired_after_its_lifetime() 
     settle_request(&mut store, 1, "mia", "done", "").unwrap();
     settle_request(&mut store, 2, "mia", "failed", "The app has no notice area.").unwrap();
     assert_eq!(settle_request(&mut store, 1, "mia", "refused", ""), Err("Effect request 1 is already done.".into()));
+    // Only a file save, settled done before it writes, may turn failed after; a command's effect that ran stays done.
+    assert_eq!(settle_request(&mut store, 1, "mia", "failed", "it didn't"), Err("Effect request 1 is already done.".into()));
     let at = SAVED_MS + 1000;
     assert_eq!(states(&store, 0), vec![(1, "done".into(), at, String::new()), (2, "failed".into(), at, "The app has no notice area.".into()),
         (3, "awaiting".into(), 0, String::new())]);
