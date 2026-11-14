@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 46,
+  "revision": 47,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -8337,10 +8337,10 @@
     },
     {
       "id": "REQ-0105",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "The shared sign-in server (hub): an OpenID provider apps sign in through, keeping their own sessions and users",
-      "description": "An Evo Auth deployment can run in hub mode (review 12 sections 1 and 2): it is then also a small OpenID Connect provider that the owner's other Evo Auth apps sign in through. It is the existing app shape, a Start app plus Convex behind the proxy, with hub mode switched on. It signs people in with its own providers through the existing sign-in, sessions and cookies, and answers an app's authorization request with a code that the app's server exchanges for an id_token. An app that signs in through the hub keeps its own users, sessions, cookies and access tokens, exactly as with any other provider: nothing of the hub's session crosses to the app and no cross-site cookie is used, so the app can still run on its own (REQ-0110). Beside the existing JWKS the hub has three routes, GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET {basePath}/.well-known/openid-configuration, and no user-info endpoint: the claims travel in the id_token. Which providers the hub starts with and where it is hosted are the owner's calls (BRN-0084: the author suggests GitHub only at first, Google once a Google sign-in app exists on his account, and a subdomain of a domain he owns, raised when the hub is ready to deploy). Phase 2's standalone Node and SQLite server is not needed for the hub and comes after it (REQ-0115); the hub can also run on it (REQ-0120), and by the lead's default of review 13 section 16, a real shared sign-in server, when one is deployed, is that server on the owner's Ubuntu machine, not a Convex deployment. The hub is neither OIDC enterprise SSO nor a satellite-domain setup (REQ-0040, REQ-0070): it is one Evo Auth deployment that the owner's own apps list as an oidc() provider. Check: with the hub running, open its {basePath}/.well-known/openid-configuration and see its issuer, the authorize and token endpoints and the JWKS address; sign in to an app through the hub and see the app's own session cookies on the app's origin and the hub's cookies only on the hub's origin.",
+      "description": "An Evo Auth deployment can run in hub mode (review 12 sections 1 and 2): it is then also a small OpenID Connect provider that the owner's other Evo Auth apps sign in through. It is the existing app shape, a Start app plus Convex behind the proxy, with hub mode switched on. It signs people in with its own providers through the existing sign-in, sessions and cookies, and answers an app's authorization request with a code that the app's server exchanges for an id_token. An app that signs in through the hub keeps its own users, sessions, cookies and access tokens, exactly as with any other provider: nothing of the hub's session crosses to the app and no cross-site cookie is used, so the app can still run on its own (REQ-0110). Beside the existing JWKS the hub has three routes, GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET {basePath}/.well-known/openid-configuration, and no user-info endpoint: the claims travel in the id_token. The hub is a small OpenID provider for the owner's own apps, not a certified one, and its known departures from the standard are these (review 14 section 17.3): ES256 is the only signing algorithm; nonce is required; there is no user-info endpoint; there is no refresh token; the only scopes are openid, profile and email; name and preferred_username are always in the id_token, whatever the scope asks (preferred_username only when the account has a login, ARC-0053); and there is no acr claim. docs/hub.md lists them under \"What this version does not do\", each with the standard it departs from, says the hub is not a certified provider, and says it was run against the OpenID Foundation's oidcc test plan with these known departures. The discovery document also says request_parameter_supported and request_uri_parameter_supported are false, since the hub refuses request objects (REQ-0112). Which providers the hub starts with and where it is hosted are the owner's calls (BRN-0084: the author suggests GitHub only at first, Google once a Google sign-in app exists on his account, and a subdomain of a domain he owns, raised when the hub is ready to deploy). Phase 2's standalone Node and SQLite server is not needed for the hub and comes after it (REQ-0115); the hub can also run on it (REQ-0120), and by the lead's default of review 13 section 16, a real shared sign-in server, when one is deployed, is that server on the owner's Ubuntu machine, not a Convex deployment. The hub is neither OIDC enterprise SSO nor a satellite-domain setup (REQ-0040, REQ-0070): it is one Evo Auth deployment that the owner's own apps list as an oidc() provider. Check: with the hub running, open its {basePath}/.well-known/openid-configuration and see its issuer, the authorize and token endpoints and the JWKS address; sign in to an app through the hub and see the app's own session cookies on the app's origin and the hub's cookies only on the hub's origin. Also check (review 14 section 17.3): read docs/hub.md under \"What this version does not do\" and see the line saying the hub is not a certified provider, each departure above with the standard it departs from, and the line saying it was run against the oidcc test plan with these known departures; and in the discovery document see request_parameter_supported and request_uri_parameter_supported both false.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8421,6 +8421,10 @@
         {
           "revision": 3,
           "summary": "Records pass 20 (review 13, BRN-0095): phase 2's server is now planned (REQ-0115), a hub can run on it (REQ-0120), and section 16's default places a real shared server on it on the owner's Ubuntu machine; the hub's own behaviour is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 26: review 14 section 17.3 and 17.2. The hub's known departures from the OpenID standard are listed (ES256 only, nonce required, no user-info endpoint, no refresh token, scopes openid profile email only, name and preferred_username always in the id_token, no acr), docs/hub.md carries the list under \"What this version does not do\" with the not-certified and oidcc test plan lines, and the discovery document's two request fields are false. Contract otherwise unchanged."
         }
       ]
     },
@@ -8925,10 +8929,10 @@
     },
     {
       "id": "REQ-0112",
-      "revision": 7,
+      "revision": 8,
       "kind": "requirement",
       "title": "Hub: the security properties",
-      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and matched by an entry of hub.allowedClients, and is never the hub's own origin, and the redirect_uri must equal that entry's callback address byte for byte, the wildcard host replaced by the matched host (review 14 section 16.3: each entry is an exact callback address); hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes count refusals only, 20 per 600 s each, and never count a success (review 12 section 9 choice 9): authorize per address; token per client and address once the client rule has accepted the client, and per address alone for a request refused before that, so an unchecked client_id never names a bucket (section 10 point 8, which replaces choice 9's per-address token bucket). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider; a rerun that does not renew the hub session's sign-in (the person signs in upstream as an account not linked to the hub's user) yields no code, and the app gets error=login_required with its state (section 10 point 6). prompt=none never shows a page: with a live hub session the app gets a code, and otherwise error=login_required with its state; prompt=none with login or with max_age=0 is invalid_request (section 10 point 7). The token route refuses a code_verifier that is not 43 to 128 unreserved characters (RFC 7636) with the same 400 invalid_request, before the code is looked at, so the code is not used up (section 10 point 9). id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit; the client the list does not name sees the hub's refused-site page, with no redirect to that client. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot gets the hub's refused-site page. Also check: signed in to the hub, start a sign-in from an app with prompt=login and at the provider sign in as an account that is not linked to that hub user: the app is sent back with error=login_required and no code; signed out of the hub, send an authorize request with prompt=none and see the app get error=login_required with no page shown; from one address send 20 refused token requests naming one app and see a second app's code exchange from the same address still served; send a token request whose code_verifier is 42 characters and see 400 invalid_request, then exchange the same code with the right verifier and see it served. Review 14 section 16.3: another path on the same origin, an added query and a trailing slash are each refused as a redirect_uri; prompt=none still issues a code with nothing shown, which is safe once the address is exact; PKCE, the byte-for-byte check at the token route and the per-client buckets stand.",
+      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and matched by an entry of hub.allowedClients, and is never the hub's own origin, and the redirect_uri must equal that entry's callback address byte for byte, the wildcard host replaced by the matched host (review 14 section 16.3: each entry is an exact callback address); hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes count refusals only, 20 per 600 s each, and never count a success (review 12 section 9 choice 9): authorize per address; token per client and address once the client rule has accepted the client, and per address alone for a request refused before that, so an unchecked client_id never names a bucket (section 10 point 8, which replaces choice 9's per-address token bucket). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). A request is a rerun of the upstream sign-in when prompt contains login, or when max_age is present and the whole seconds since the hub session's last sign-in (the later of its createdAt and lastVerifiedAt, the value issued as auth_time) are greater than max_age; max_age=0 always reruns, and there is no allowance for skew, because both times come from the hub's own clock (review 14 section 17.1). So an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider, and an app that sets max_age is never handed a sign-in older than that: the hub's decision and the app's own check of auth_time agree. The decision is made after the hub session is read, because it needs the session, and a rerun is exactly the prompt=login path. A rerun that does not renew the hub session's sign-in (the person signs in upstream as an account not linked to the hub's user) yields no code, and the app gets error=login_required with its state (section 10 point 6). prompt=none never shows a page: with a live hub session the app gets a code, and otherwise error=login_required with its state; prompt=none beside another prompt value, such as none login, is invalid_request (section 10 point 7); prompt=none beside a max_age the session is too old for, 0 included, is error=login_required with its state, because the request is valid and the hub cannot satisfy it without showing a page (review 14 section 17.1). A request carrying request is answered, after the client and redirect_uri checks, with error=request_not_supported to redirect_uri, and one carrying request_uri with error=request_uri_not_supported, each with the state when the query has a valid one; the hub never reads, parses or fetches either parameter, and its discovery document says request_parameter_supported and request_uri_parameter_supported are false (review 14 section 17.2). The token route refuses a code_verifier that is not 43 to 128 unreserved characters (RFC 7636) with the same 400 invalid_request, before the code is looked at, so the code is not used up (section 10 point 9). A refusal caused by the code (an unknown, used or expired code, or a redirect_uri or code verifier that does not match what the code was issued for) is 400 invalid_grant, as RFC 6749 section 5.2 names it, and a malformed request stays 400 invalid_request (review 14 section 17.3). id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit; the client the list does not name sees the hub's refused-site page, with no redirect to that client. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot gets the hub's refused-site page. Also check: signed in to the hub, start a sign-in from an app with prompt=login and at the provider sign in as an account that is not linked to that hub user: the app is sent back with error=login_required and no code; signed out of the hub, send an authorize request with prompt=none and see the app get error=login_required with no page shown; from one address send 20 refused token requests naming one app and see a second app's code exchange from the same address still served; send a token request whose code_verifier is 42 characters and see 400 invalid_request, then exchange the same code with the right verifier and see it served. Review 14 section 16.3: another path on the same origin, an added query and a trailing slash are each refused as a redirect_uri; prompt=none still issues a code with nothing shown, which is safe once the address is exact; PKCE, the byte-for-byte check at the token route and the per-client buckets stand. Review 14 section 17 checks: max_age=1 with a session older than a second reruns the sign-in and the app gets a newer auth_time; max_age=3600 with a recent session gets a code at once; prompt=none with max_age=1 and an old session gets login_required with its state, and prompt=none login stays invalid_request; a request carrying request and one carrying request_uri each get their own error with the state, and neither makes the hub fetch anything; a code used a second time gets invalid_grant.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9038,6 +9042,10 @@
         {
           "revision": 7,
           "summary": "Records pass 25 (review 14 section 16.3, DEC-0001): the redirect_uri must equal a listed callback address byte for byte."
+        },
+        {
+          "revision": 8,
+          "summary": "Records pass 26: review 14 section 17. A request is a rerun when prompt contains login or when max_age is present and the session's last sign-in is older than it, decided after the session is read, max_age=0 always reruns (17.1); prompt=none beside a max_age the session is too old for is login_required, and prompt=none beside another prompt value stays invalid_request (17.1); request and request_uri are answered with their own errors and never read or fetched (17.2); a refusal caused by the code is invalid_grant and a malformed request stays invalid_request (17.3). Checks added. The old statements that only max_age=0 reruns, that prompt=none with max_age=0 is invalid_request and that every token refusal is invalid_request are replaced."
         }
       ]
     },
@@ -9213,8 +9221,8 @@
         {
           "id": "REQ-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). The goal is unchanged; the hub's departures are now listed in REQ-0105."
         },
         {
           "id": "REQ-0106",
@@ -9255,8 +9263,8 @@
         {
           "id": "REQ-0112",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item's own contract needs no change; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). The goal is unchanged."
         },
         {
           "id": "REQ-0113",
@@ -9784,8 +9792,8 @@
         {
           "id": "REQ-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub this server can run."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). The hub on the server is unchanged by the departures list."
         },
         {
           "id": "REQ-0115",
@@ -11125,8 +11133,8 @@
         {
           "id": "REQ-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). Passkeys at the hub are unchanged by the departures list."
         },
         {
           "id": "REQ-0129",
@@ -11519,10 +11527,10 @@
     },
     {
       "id": "REQ-0139",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations: roles and permissions come from config",
-      "description": "Roles live in the app's config, not the database: organizations.roles maps each role key to a label and its permissions, with admin and member by default (review 14 section 4). Core fixes five system permissions: org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage and org:invitations:manage. An app's own permissions are feature:action names, lower case, at most 48 characters, at most 32 per role. A membership whose role is no longer in config has no permissions, and evo-auth check reports it; evo-auth check also prints a fingerprint of the roles, so the issuer's and every verifier's role configs can be seen to agree. Check: add a role with an app permission to config, give a member that role and see the permission granted; remove the role from config and see the member hold no permission and evo-auth check name the role.",
+      "description": "Roles live in the app's config, not the database: organizations.roles maps each role key to a label and its permissions, with admin and member by default (review 14 section 4). Core fixes five system permissions: org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage and org:invitations:manage. An app's own permissions are feature:action names, lower case, at most 48 characters, at most 32 per role. A membership whose role is no longer in config has no permissions, and evo-auth check reports it; evo-auth check also prints a fingerprint of the roles, so the issuer's and every verifier's role configs can be seen to agree. Check: add a role with an app permission to config, give a member that role and see the permission granted; remove the role from config and see the member hold no permission and evo-auth check name the role. Nobody grants beyond their own role (review 14 section 11 ruling 1): inside an organisation, a member may give a role to anyone, themselves included, create an invitation for a role, or change or remove a member whose current role holds a permission set, only when the role involved holds no permission the actor's own role lacks. With the default roles nothing changes, because admin holds every permission. App admins in the admin routes and the server API are exempt. The rule lives in the storage operations, not only in the routes. Also check: with a custom role that lacks a permission admin holds, as a member of that role try to give admin to yourself, to someone else and in an invitation, and to change or remove a member who is an admin, and see each refused; the same member can do the same with a role that holds nothing their own role lacks; an app admin can do all of them from the admin page.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -11584,6 +11592,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 26: review 14 section 11 ruling 1 was not stated here. Added: nobody grants beyond their own role (giving a role, inviting for a role, changing or removing a member), app admins exempt, enforced in the storage operations, with a check. REQ-0143 and ARC-0084 already state the invitation case."
         }
       ]
     },
@@ -11645,8 +11657,8 @@
         {
           "id": "REQ-0139",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0139 r1: REQ-0139 is the roles and permissions the rule counts."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0139 r2: it now states that nobody grants beyond their own role (review 14 section 11 ruling 1). The last-manager rule is unchanged and stands beside the new rule."
         }
       ],
       "evidence": [],
@@ -11869,8 +11881,8 @@
         {
           "id": "REQ-0139",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0139 r1: REQ-0139 is the permission and roles an invitation uses."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0139 r2: it now states that nobody grants beyond their own role (review 14 section 11 ruling 1). This item already states the invitation case of the rule, with the same wording of review 14 section 11 ruling 1."
         }
       ],
       "evidence": [],
@@ -12356,8 +12368,8 @@
         {
           "id": "REQ-0139",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0139 r1: REQ-0139 is the permissions the helpers check."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0139 r2: it now states that nobody grants beyond their own role (review 14 section 11 ruling 1). Permission checks in functions are unchanged; the rule lives in the storage operations."
         }
       ],
       "evidence": [],
@@ -12522,8 +12534,8 @@
         {
           "id": "REQ-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub, which carries no organisation."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). Organisations per app are unchanged by the departures list."
         }
       ],
       "evidence": [],
