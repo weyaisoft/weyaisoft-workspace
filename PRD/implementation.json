@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 94,
+  "revision": 95,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -23983,14 +23983,14 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "ARC-0050",
@@ -24155,8 +24155,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0106",
@@ -24173,8 +24173,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0108",
@@ -24185,8 +24185,8 @@
         {
           "id": "ARC-0051",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read ARC-0051 r7: the client rule's refusals include a redirect_uri that is not a listed callback address (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0051 r8: the authorize decision, the request-object refusals, the token refusals and the discovery fields now follow review 14 section 17. This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "ARC-0053",
@@ -24531,8 +24531,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0110",
@@ -24543,8 +24543,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "ARC-0056",
@@ -24705,8 +24705,8 @@
         {
           "id": "ARC-0055",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0055 r6: the chooser draws a provider's icon as an <img> inside its existing policy (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0055 r7: its wording on a rerun now means whatever ARC-0051's rule makes one, and a first sign-in under any max_age shows the page (review 14 section 17.1). This implemented item records what was built and is left as it is: its wording on a rerun is what was built then; IMP-0099 changes the code."
         },
         {
           "id": "IMP-0067",
@@ -24849,8 +24849,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0066",
@@ -24973,8 +24973,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0066",
@@ -25093,8 +25093,8 @@
         {
           "id": "REQ-0105",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0106",
@@ -25111,8 +25111,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0067",
@@ -25250,8 +25250,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0067",
@@ -25640,8 +25640,8 @@
         {
           "id": "REQ-0105",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: it now lists the hub's departures from the OpenID standard, the docs/hub.md lines and the discovery document's two request fields (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0107",
@@ -25790,8 +25790,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0106",
@@ -26049,8 +26049,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0066",
@@ -30320,8 +30320,8 @@
         {
           "id": "REQ-0139",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0139 r1: REQ-0139 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0139 r2: it now states that nobody grants beyond their own role (review 14 section 11 ruling 1). This implemented item is left as it is; the added sentence states a ruling its build was subject to, and its own text does not change."
         },
         {
           "id": "REQ-0140",
@@ -30681,8 +30681,8 @@
         {
           "id": "ARC-0084",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0084 r2: the invitation row records its issuer and preview and accept re-check it (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0084 r3: the invitation hook now runs after the commit and only the token's hash crosses into storage (review 13 section 13 rulings 1 and 5). This implemented item records what was built then and is left as it is; the invitation code and its tests are IMP-0090's and IMP-0096's record."
         },
         {
           "id": "ARC-0085",
@@ -32124,8 +32124,8 @@
         {
           "id": "REQ-0139",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0139 r1: REQ-0139 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0139 r2: it now states that nobody grants beyond their own role (review 14 section 11 ruling 1). This implemented item is left as it is; the added sentence states a ruling its build was subject to, and its own text does not change."
         },
         {
           "id": "REQ-0140",
@@ -33393,8 +33393,8 @@
         {
           "id": "ARC-0055",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0055 r6: the chooser page."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0055 r7: its wording on a rerun now means whatever ARC-0051's rule makes one, and a first sign-in under any max_age shows the page (review 14 section 17.1). This implemented item records what was built and is left as it is: its wording on a rerun is what was built then; IMP-0099 changes the code."
         },
         {
           "id": "ARC-0047",
@@ -33867,8 +33867,8 @@
         {
           "id": "ARC-0084",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0084 r2: this task builds it."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0084 r3: the invitation hook now runs after the commit and only the token's hash crosses into storage (review 13 section 13 rulings 1 and 5). This implemented item records what was built then and is left as it is; the invitation code and its tests are IMP-0090's and IMP-0096's record."
         },
         {
           "id": "IMP-0090",
@@ -34186,8 +34186,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: the redirect_uri rule."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0082",
@@ -34204,8 +34204,8 @@
         {
           "id": "ARC-0051",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read ARC-0051 r7: the refusals of the authorize and token routes."
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0051 r8: the authorize decision, the request-object refusals, the token refusals and the discovery fields now follow review 14 section 17. This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "ARC-0054",
@@ -35479,8 +35479,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: this is the behaviour the test proves."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "REQ-0107",
@@ -35605,8 +35605,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0112 r7: this is the behaviour the test proves."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: it now makes a request a rerun when max_age is exceeded by the session's age, answers prompt=none beside such a max_age with login_required, refuses request objects and answers invalid_grant for a refusal caused by the code (review 14 section 17). This implemented item records what was built and is left as it is: where its text states the old hub rules (only max_age=0 reruns, prompt=none with max_age=0 invalid_request, every token refusal invalid_request), that is what was built then; IMP-0099 builds the change and TST-0150 to TST-0152 test it."
         },
         {
           "id": "IMP-0098",
@@ -35723,6 +35723,704 @@
           "revision": 2,
           "summary": "Implemented: merged as 45a5d4a on 2026-11-14; normal review, reviewer A added the callback routes and a websocket refusal the case had not known. It settles the open question of the security comparison of 14 Nov 2026: nobody outside can run the component's functions. The lead ran pnpm test:local-backend on later merged results the same day (2e987e6, b1bd78e) with no failure. Triage from the review, not fixed: the callback routes have no positive control; the third case's title says more than it proves; one assertion assumes the order of the backend's log; the componentHandles probe exists only in the test app."
         }
+      ]
+    },
+    {
+      "id": "IMP-0099",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 section 17: the hub honours max_age, refuses request objects, answers invalid_grant, and the docs list its departures",
+      "description": "Builds: ARC-0051 and ARC-0055 as review 14 section 17 changes them (REQ-0105, REQ-0112). (17.1) The rerun decision moves from readAuthorize to after the hub session is read: a request is a rerun when prompt contains login, or when max_age is present and the whole seconds since lastSignInAt(session) (packages/core/src/storage/flows/hub.ts, the later of createdAt and lastVerifiedAt, the value issued as auth_time) are greater than max_age, with no skew; max_age=0 always reruns; a rerun takes exactly the prompt=login path, with the same stamp, refusals and start-time check, and the return path still leaves out prompt and max_age; prompt holding none beside another value stays invalid_request, and prompt=none beside a max_age the session is too old for, 0 included, answers login_required with the state; a first sign-in under any max_age is satisfied by that sign-in. (17.2) A request carrying request answers request_not_supported and one carrying request_uri answers request_uri_not_supported, to redirect_uri with the state when the query has a valid one, straight after the client and redirect_uri checks, and neither is read, parsed or fetched; the discovery document adds request_parameter_supported false and request_uri_parameter_supported false. (17.3) A token refusal caused by the code (unknown, used or expired, or a mismatched redirect_uri or code verifier) answers 400 invalid_grant and a malformed request stays 400 invalid_request; docs/hub.md gains the list of the hub's departures from the standard under \"What this version does not do\", with the not-certified line and the line saying it was run against the oidcc test plan with these known departures; docs/security-model.md and any guide that states the old behaviour (only max_age=0 reruns, prompt=none with max_age=0 refused, every token refusal invalid_request) are brought in line. Depends on: IMP-0067, IMP-0070, IMP-0098. Paths it may change: packages/core/src/hub/**, packages/core/src/storage/flows/hub.ts, packages/core/test/hub/**, the adapters (packages/convex/**, packages/server/**) only if a storage flow changes, tests/acceptance/app/hub*.spec.ts, tests/acceptance/app/server-hub.spec.ts, tests/acceptance/app/hub-stack.ts, tests/acceptance/app/server-stack.ts, docs/hub.md, docs/security-model.md and the other guides under docs/ that state the old behaviour. Done when: pnpm test:core test/hub passes; pnpm test:server and pnpm test:convex pass if a storage flow changed, and are not run otherwise; its own spec files (hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts, server-hub.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes when the hub issues a code without a fresh sign-in. Tests it writes: TST-0150, TST-0151, TST-0152; TST-0153 and TST-0154 are run after it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: this task builds its departures list, the docs/hub.md lines and the two request fields in discovery."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: this task builds the rerun rule, prompt=none with max_age, the request-object refusals and invalid_grant."
+        },
+        {
+          "id": "ARC-0051",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0051 r8: this task builds the authorize and token routes and the discovery document as it now says."
+        },
+        {
+          "id": "ARC-0055",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0055 r7: the page's wording on a rerun changes only in what counts as one; what the page shows is unchanged."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0067 r6: the routes this task changes, built there."
+        },
+        {
+          "id": "IMP-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0070 r7: the rerun's provider and the sign-in page this task builds on."
+        },
+        {
+          "id": "IMP-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0098 r2: the latest change to the same hub files; this task starts from its result."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0150",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub: max_age above 0 reruns the sign-in when the session is too old",
+      "description": "Review 14 section 17.1. packages/core/test/hub/routes.test.ts and rerun-prompt-token.test.ts for the route cases, and a case in tests/acceptance/app/hub.spec.ts for the browser path, against a hub with a fake provider and a clock the test moves. Passes when: max_age=1 with a session older than a second reruns the sign-in and the code carries a newer auth_time; max_age=3600 with a recent session returns a code at once, with no visit to the provider; a session whose age equals max_age in whole seconds is not a rerun, and one second older is; max_age=0 always reruns; prompt=none with max_age=1 and an old session answers login_required with the state, and so does prompt=none with max_age=0; prompt=none login stays invalid_request; the way back leaves out prompt and max_age, so the rerun completes once without looping; a rerun the person answers as an account not linked to the hub's user still yields login_required and no code; a first sign-in under max_age is satisfied by that sign-in.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: the rerun rule and prompt=none with max_age that this test proves."
+        },
+        {
+          "id": "IMP-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0151",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub: request and request_uri are refused with their own errors and never fetched",
+      "description": "Review 14 section 17.2. packages/core/test/hub/routes.test.ts and a case in tests/acceptance/app/hub-refusals.spec.ts. Passes when: an authorize request carrying request is a 303 to redirect_uri with error=request_not_supported and the state, and one carrying request_uri error=request_uri_not_supported and the state; with no valid state the error carries none; a client off the list or a redirect_uri that does not match still gets the refused-site page and no redirect, whatever else the query holds; a request_uri pointing at a loopback listener the test owns is never fetched, and a request value is not parsed, so a malformed one answers the same; the discovery document says request_parameter_supported and request_uri_parameter_supported are both false.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: the request-object refusals this test proves."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: the two discovery fields this test reads."
+        },
+        {
+          "id": "IMP-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0152",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub token route: a refusal caused by the code is invalid_grant",
+      "description": "Review 14 section 17.3. packages/core/test/hub/routes.test.ts, on the token route, and the refusal cases of tests/acceptance/app/hub-refusals.spec.ts. Passes when: a code exchanged a second time, a code after 61 seconds, an unknown code, a different redirect_uri, a different code_verifier and a different client id each answer 400 {error: invalid_grant}, saying nothing of which check failed; a missing or repeated parameter, a code_verifier of 42 characters and a body past 4,096 bytes stay 400 {error: invalid_request}, and the last two leave the code unused, so the same code then exchanges with the right verifier.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: the invalid_grant and invalid_request split this test proves."
+        },
+        {
+          "id": "IMP-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0099 r1: the task whose output this test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0153",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Hub guide: the list of departures from the OpenID standard",
+      "description": "Review 14 section 17.3, the docs wording: docs/hub.md under \"What this version does not do\" lists the hub's departures from the OpenID standard. Read by the reviewer and the lead after IMP-0099, as docs wording is; pnpm check:docs proves the guide's links and drift, not this wording.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: the departures list and the docs/hub.md lines this check reads."
+        },
+        {
+          "id": "IMP-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0099 r1: the task that writes the docs list."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ],
+      "steps": [
+        "Open docs/hub.md and go to the section \"What this version does not do\".",
+        "See a line saying the hub is a small OpenID provider for your own apps and not a certified one.",
+        "See each departure with the standard it departs from: ES256 only, nonce required, no user-info endpoint, no refresh token, scopes openid profile email only, name and preferred_username always in the id_token, and no acr.",
+        "See a line saying the hub was run against the OpenID Foundation's oidcc test plan with these known departures.",
+        "See that no other part of docs/hub.md or docs/security-model.md still says only max_age=0 reruns or that every token refusal is invalid_request."
+      ]
+    },
+    {
+      "id": "TST-0154",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Hub: the OpenID conformance plan run again in a VM after the build",
+      "description": "Review 14 section 17: the same oidcc conformance plan as the run of 14 November 2026 (suite commit daca6ad2, plan oidcc-test-plan: code flow, public client, static client, discovery, patched locally to send S256 PKCE and to start without a user-info endpoint), run again after IMP-0099 is merged, in a virtual machine on the Ubuntu server made with the fleet-vm skill, by an agent with the harness saved from that run. It is not part of the automated suite and is not run on the Windows PC. The max_age tests that failed before and the request-object and discovery tests are the ones this run exists for; any failure that remains is reported with the test's name and is either a departure docs/hub.md lists or a fault to fix.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0112 r8: the max_age, request-object and invalid_grant behaviour the plan exercises."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0105 r4: the discovery document and the departures the plan reports against."
+        },
+        {
+          "id": "IMP-0099",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0099 r1: the task whose merged result the plan is run against."
+        },
+        {
+          "id": "TST-0150",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0150 r1: the automated max_age cases that must pass before the plan is run."
+        },
+        {
+          "id": "TST-0151",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0151 r1: the automated request-object cases that must pass before the plan is run."
+        },
+        {
+          "id": "TST-0152",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0152 r1: the automated invalid_grant cases that must pass before the plan is run."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
+        }
+      ],
+      "steps": [
+        "In a virtual machine on the Ubuntu server, build the merged master and start the hub with the harness saved from the 14 November 2026 run.",
+        "Run the oidcc test plan against it with the same suite commit and the same local patches.",
+        "See the max_age tests, the request-object tests and the discovery tests pass where they failed before.",
+        "See every remaining failure or warning match a departure listed in docs/hub.md, or report it as a fault with the test's name.",
+        "Remove the virtual machine and the suite's files when the run is done."
       ]
     }
   ]

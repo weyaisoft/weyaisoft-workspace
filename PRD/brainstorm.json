@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 40,
+  "revision": 41,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5577,6 +5577,55 @@
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0102",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 14 section 17: the OpenID conformance run's findings and the author's rulings on max_age, request objects and the hub's departures (records pass 26)",
+      "description": "Source: .design/evo-auth-spec-review-14.md section 17, the spec author's rulings of 14 November 2026 (DEC-0001), numbered 17 by the author. A test agent ran the OpenID Foundation's open-source conformance suite (commit daca6ad2, plan oidcc-test-plan: code flow, public client, static client, discovery) against hub mode built from master 09c53ef, inside a virtual machine, with the suite patched locally to send S256 PKCE and to start without a user-info endpoint. The lead confirmed the two faults it found in the code and asked the author for rulings on three points, and the lead accepted the rulings. (1) 17.1, max_age above 0 (85%, security review, because it changes when the hub issues a code without a fresh sign-in): the hub honours it. A request is a rerun when prompt contains login, or when max_age is present and the whole seconds since the session's last sign-in (the later of createdAt and lastVerifiedAt, the value issued as auth_time) are greater than max_age; no skew; max_age=0 always reruns; a rerun takes exactly the prompt=login path; the return path still leaves out prompt and max_age; prompt=none with another prompt value stays invalid_request; prompt=none beside a max_age the session is too old for, 0 included, answers login_required; the decision moves to after the hub session is read (REQ-0112, ARC-0051, ARC-0055). (2) 17.2, request objects (80%): a request carrying request answers request_not_supported and one carrying request_uri answers request_uri_not_supported, to redirect_uri with the state when the query has a valid one, after the client and redirect_uri checks; neither is ever read, parsed or fetched; discovery says request_parameter_supported and request_uri_parameter_supported are false, the second having been missing (REQ-0112, REQ-0105, ARC-0051). (3) 17.3, deliberate differences (85% on the list, 70% on the one change): a token refusal caused by the code (used, expired, unknown, a mismatched redirect_uri or code verifier) answers invalid_grant as RFC 6749 section 5.2 names it, and a malformed request stays invalid_request; the departures that stand are ES256 only, nonce required, no user-info endpoint, no refresh token, scopes openid profile email only, name and preferred_username always in the id_token and no acr; docs/hub.md lists them under \"What this version does not do\", says the hub is not a certified provider and says it was run against the oidcc test plan with these known departures (REQ-0105, REQ-0112, ARC-0051). Order, from the author: 17.1, 17.2 and 17.3 are built together (IMP-0099), and the same conformance plan is run again in a virtual machine afterwards (TST-0154).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0102"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: BRN-0083 is the hub's design, which the conformance run tested and these rulings amend."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 26 from .design/evo-auth-spec-review-14.md section 17 (master 05db684). The lead accepted it on the author's ruling in review 14 section 17 (DEC-0001)."
         }
       ]
     }
