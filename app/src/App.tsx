@@ -412,8 +412,20 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }), [])
   const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)) }),
     [given, root, mark, drawn])
-  const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
-    .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
+  // Every page placed in the app, at any depth (IMP-0005: a page inside Viewport), in drawing order.
+  const pages = useMemo(() => {
+    const found: string[] = [], seen = new Set<string>()
+    const walk = (id: string) => {
+      if (seen.has(id)) return
+      seen.add(id)
+      for (const ids of layout.children.get(id)?.values() ?? []) for (const child of ids) {
+        if (image.capsules[child].renderer === 'page') found.push(child)
+        walk(child)
+      }
+    }
+    walk(root)
+    return found
+  }, [image, layout, root])
   // A ?page= naming a page whose own entry is broken (left out, or with no drawable home) shows the first page; that
   // page's error shows on the root, so the rest of the app is still drawn (goal 6).
   const shownPage = useMemo(() => pageId !== undefined && !pages.includes(pageId) &&

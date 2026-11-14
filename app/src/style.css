@@ -167,6 +167,7 @@ th[data-numeric] .table-sort { flex-direction: row-reverse; }
 .table-sort-mark[data-sort="ascending"] path:last-child, .table-sort-mark[data-sort="descending"] path:first-child { opacity: 0; }
 .table-grid td { padding: 9px 12px; border-bottom: 1px solid var(--theme-line_2); white-space: nowrap; }
 .table-grid tbody tr { cursor: pointer; }
+[data-pressable="true"] { cursor: pointer; }
 .table-grid tbody tr:hover { background: var(--theme-surface); }
 .table-grid tbody tr:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }
 .table-grid tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); box-shadow: inset 3px 0 var(--theme-accent); }

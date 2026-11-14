@@ -228,6 +228,8 @@ export interface CapsuleMachines {
   // Goal 28b: gesture.press on a button control runs each script whose button trigger names it, as raise runs an event's
   // scripts, a person's input starting fresh chains. Returns how many it ran.
   pressed(id: string): number
+  // IMP-0005: whether a script's button trigger names the capsule, so a press on it runs something.
+  pressable(id: string): boolean
   // An input's value, typed or picked: raises input.<kind> with its capsule and value as raise does, a person's input
   // starting fresh chains, once the capsule's props (renderer-contracts.json input) take it; else why they don't, and
   // nothing is raised.
@@ -617,7 +619,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (refused) throw Error(`${refused.code}: ${refused.reason}`)
   }
   return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
-    pressed, enter, setVariable,
+    pressed, pressable: id => buttons.has(id), enter, setVariable,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

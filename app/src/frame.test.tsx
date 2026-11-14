@@ -1,10 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
-// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
+// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019 IMP-0005
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { frameImage, pages } from './fixtures/frame'
-import { lastStop } from './frame'
+import { arrange, frameProps, lastStop, type Frame } from './frame'
+import type { AppImage, Capsule } from './image'
 
 let width = 1440
 beforeEach(() => { width = 1440; vi.spyOn(window, 'innerWidth', 'get').mockImplementation(() => width) })
@@ -577,4 +578,36 @@ test('a bar inside a dock is a dock child like any other: chosen in full, otherw
   expect(forms()).toEqual(['full', 'compact', 'compact', 'compact'])
   fireEvent.click(at('cas.dock.bar'))
   expect(forms()).toEqual(['compact', 'compact', 'compact', 'full'])
+})
+
+// IMP-0005: pages inside any capsule, a capsule a script's press trigger names, and one hidden by its shown port.
+test('a capsule holding pages draws one of them beside its other children; a pressed or hidden capsule follows its logic', () => {
+  const capsule = (id: string, renderer: string, home?: string): Capsule => ({ declaration: { id, revision: 1, type: { id: renderer, version: 1 } },
+    renderer, text: { title_key: id }, ...(home ? { home: { capsule: home, revision: 1, host: 'children' } } : {}), ports: [], settings: {} })
+  const image = { capsules: Object.fromEntries([capsule('app', 'app'), capsule('view', 'frame', 'app'), capsule('banner', 'frame', 'view'),
+    capsule('home', 'page', 'view'), capsule('one', 'page', 'view'), capsule('inside', 'text', 'one'), capsule('app-1', 'frame', 'home')]
+    .map(c => [c.declaration.id, c])) } as unknown as AppImage
+  const hidden = new Set<string>()
+  const frame = (page?: string) => ({ root: 'app', pages: ['home', 'one'], page, phone: false, docked: {},
+    machines: { input: (id: string, port: string) => port === 'shown' && hidden.has(id) ? false : undefined, floating: () => false,
+      pressable: (id: string) => id === 'app-1', press: vi.fn() } }) as unknown as Frame
+  const drawn = (page?: string) => arrange(image, 'view', 'full', ['banner', 'home', 'one'], frame(page)).map(child => child.id)
+  expect(drawn()).toEqual(['banner', 'home'])
+  expect(drawn('one')).toEqual(['banner', 'one'])
+  // A page that lives in the selected one keeps it drawn; one the app hasn't got is refused at the root only.
+  expect(arrange(image, 'view', 'full', ['banner', 'home', 'one'], { ...frame('inside'), pages: ['home', 'one', 'inside'] }).map(child => child.id))
+    .toEqual(['banner', 'one'])
+  expect(() => arrange(image, 'app', 'full', ['view'], frame('elsewhere'))).toThrow('The selected page is not placed in this app.')
+  hidden.add('banner')
+  expect(drawn('one')).toEqual(['one'])
+  // A capsule a press trigger names takes a click on itself and Enter; others get nothing from the frame.
+  const pressing = frame()
+  const props = frameProps(image, 'app-1', 'full', 'home', pressing)
+  expect(props['data-pressable']).toBe('true')
+  const target = document.createElement('section')
+  target.setAttribute('data-capsule-id', 'app-1')
+  props.onClick!({ target, currentTarget: target, defaultPrevented: false } as never)
+  props.onKeyDown!({ key: 'Enter', target, currentTarget: target, defaultPrevented: false, preventDefault() {} } as never)
+  expect(pressing.machines!.press).toHaveBeenCalledTimes(2)
+  expect(frameProps(image, 'banner', 'full', 'view', pressing)).toEqual({})
 })

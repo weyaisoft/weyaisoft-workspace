@@ -64,6 +64,13 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
   and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
   agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes.
+- Logic (`logic.ts`): `add_script` makes a script in the logic of the app holding a capsule, with steps that run in
+  order and, with `when`, a trigger: a press on a capsule (`gesture.press`, the default) or another catalogued event it
+  raises. A step opens a capsule (`open`: a page is shown, anything else focused), sets a value (`set`: a variable, the
+  variable bound to a capsule's value port, or with part `shown` whether a capsule is shown) or shows or hides one.
+  `add_trigger`, `add_step` and `set_value` add to a script; `change_logic` changes a step or trigger and `remove_logic`
+  removes a step, a trigger or the whole script. Every script, step, trigger, constant and variable is a capsule.
+  Changing a capsule's `type` moves its children into the new type's host (a panel's children to a page's `main`).
 - Each change is one change set made by the agent (`made_by` kind `agent`, id `claude`, or `CAS_AGENT_ID`) sent through
   the store's `apply_change_set`, and undo goes through `undo_change_set`; the compiler in the store decides. A refused
   change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History.
@@ -81,8 +88,9 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
   `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
 
-`app/convex/agent-tool.test.ts` runs the change tools against the real store module on the blank world;
-`app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the walkthrough and on the CAS image.
+`app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools against the real
+store module on the blank world; `app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the
+walkthrough and on the CAS image.
 
 ## Checks
 

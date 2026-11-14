@@ -136,19 +136,29 @@ function barForm(id: string, bar: Bar, frame: Frame): Form | undefined {
   return isOpen(id, bar, frame) ? 'full' : bar.closed
 }
 
+// Whether page `page` is `id` or lives in it by home.
+function holds(image: AppImage, id: string, page: string | undefined) {
+  for (let at = page, steps = 0; at !== undefined && Object.hasOwn(image.capsules, at) && steps < 1024; at = image.capsules[at].home?.capsule, steps++)
+    if (at === id) return true
+  return false
+}
 // The children a host draws and the form of each. Only the selected page, bars the phone rule keeps, and a dock's
 // chosen child in full; everything inside a capsule whose form draws no body (compact, icon, inline, control, line,
-// strip, hidden) is left out.
+// strip, hidden) is left out. Pages may sit in any capsule (IMP-0005: a page inside Viewport reuses the banner beside
+// it): each capsule holding pages draws one of them, the selected page or the one holding it, else its first, so what
+// sits beside the pages (a banner and its tabs) stays drawn whichever page is open.
 export function arrange(image: AppImage, parent: string, form: Form, ids: string[], frame: Frame): { id: string; form: Form }[] {
   if (!drawsBody(form)) return []
   const renderer = image.capsules[parent].renderer
-  let shown = ids
-  if (renderer === 'app') {
-    const pages = ids.filter(child => image.capsules[child].renderer === 'page')
-    const page = parent === frame.root ? frame.page : pages[0]
-    if (parent === frame.root && page && !pages.includes(page)) throw Error('The selected page is not placed in this app.')
+  // IMP-0005: a capsule whose shown port is bound to a variable is drawn while that variable is true, so a script's set
+  // step shows or hides it.
+  let shown = ids.filter(child => frame.machines?.input?.(child, 'shown') !== false)
+  if (parent === frame.root && frame.page && !frame.pages.includes(frame.page)) throw Error('The selected page is not placed in this app.')
+  const pages = shown.filter(child => image.capsules[child].renderer === 'page')
+  if (pages.length) {
+    const page = pages.find(each => holds(image, each, frame.page)) ?? pages[0]
     // A floating page draws over the frame whichever docked page is selected (by its target or its pop-out machine).
-    shown = ids.filter(child => image.capsules[child].renderer !== 'page' || child === page ||
+    shown = shown.filter(child => image.capsules[child].renderer !== 'page' || child === page ||
       setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))
   }
   if (form === 'rail') return shown.map(id => ({ id, form: 'compact' }))
@@ -208,6 +218,12 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
     return { 'data-selected': String(dock ? form === 'full' : page === frame.page),
       ...(page ? { 'aria-current': page === frame.page ? 'page' : undefined } : {}),
       onClick: clicked(choose), onKeyDown: pressed(choose) }
+  }
+  // IMP-0005: a capsule a script's button trigger names takes a press, a click on its own markup or Enter or Space on
+  // it, whatever its type; a button control presses through its own renderer (src/interact.tsx).
+  if (capsule.renderer !== 'control' && capsule.renderer !== 'bar' && frame.machines?.pressable?.(id)) {
+    const press = () => { frame.machines?.press?.(id) }
+    return { 'data-pressable': 'true', onClick: clicked(press), onKeyDown: pressed(press) }
   }
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
