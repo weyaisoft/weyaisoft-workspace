@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.pot.until",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.pot.until.title",
+    "help_key": "cas.pages.tea.pot.until.help",
+    "intent": "Work out the time left.",
+    "description": "The time from now until the steep ends, zero once it has."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.pot",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "time_between"
+    }
+  },
+  "ports": [
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "timestamp"
+      }
+    },
+    {
+      "name": "to",
+      "direction": "in",
+      "value_type": {
+        "kind": "timestamp"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "duration",
+        "min_ms": 0,
+        "max_ms": 60000
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

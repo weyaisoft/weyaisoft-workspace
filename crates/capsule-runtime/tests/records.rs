@@ -100,6 +100,6 @@ fn the_shopping_pages_list_script_passes_its_cas_test_capsule() {
     // cas_script_tests checks every CAS script; it stops first at scripts other pages left untested, so this names
     // the Shopping page's own test.
     let image = Image::load(include_bytes!("../../../app/cas-image.json")).unwrap();
-    let report = Session::new(&image, "en-GB").run_test("shop.tests.add");
+    let report = Session::new(&image, "en-GB").run_test("cas.tests.shop.add");
     assert_eq!(report["status"], "pass", "{report}");
 }

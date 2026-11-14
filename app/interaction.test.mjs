@@ -94,7 +94,7 @@ test('an input event reaches only the scripts that name its input, in this app o
   expect(machines.raise('input.text', { capsule: 'tally.guest', value: 'Bo' }, true)).toBe(1)
   expect([value(machines, 'last_guest'), value(machines, 'count')]).toEqual(['Ana Ruiz', '1'])
   // Shopping's item name (another app on the same image) runs Shopping's script, not Door's: Last in stays.
-  expect(machines.raise('input.text', { capsule: 'shop.pages.list.form.item', value: 'Milk' }, true)).toBe(1)
+  expect(machines.raise('input.text', { capsule: 'cas.pages.shop.form.item', value: 'Milk' }, true)).toBe(1)
   expect([value(machines, 'last_guest'), value(machines, 'count')]).toEqual(['Ana Ruiz', '1'])
   // Door's group size runs only the script listening to it.
   expect(machines.raise('input.number', { capsule: `${P}.add.group`, value: '3' }, true)).toBe(1)

@@ -775,7 +775,7 @@ come from the script's own state (state_set, above). capc refuses a value type w
 (`T_RECORDS_ITEM`) and a key that isn't a required text, int, choice or date field of it (`T_RECORDS_KEY`, with the
 nearest field names). `examples/valid/records-and-state.json` adds, renames and removes records and counts ids in the
 script's own state; `records-item-not-record`, `records-key-unknown` and `records-key-kind` in `examples/invalid/` are
-pinned in `expect-capc.json`. Shopping (`packages/cas/frame/shop.*.json`) is built from them.
+pinned in `expect-capc.json`. Shopping (`packages/cas/frame/shop.*.json` and `pages.shop*.json`) is built from them.
 
 `examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
 returns, loop index and list application of programs and scripts. Each new op has a refused signature

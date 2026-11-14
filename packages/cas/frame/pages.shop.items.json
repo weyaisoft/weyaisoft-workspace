@@ -1,0 +1,129 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.items",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "home": { "capsule": "shop.app", "host": "logic" },
+  "text": {
+    "title_key": "cas.pages.shop.items.title",
+    "help_key": "cas.pages.shop.items.help",
+    "intent": "Keep the profile's shopping list.",
+    "description": "A list of item records (id, item, quantity, status), kept in the store per profile; the list script adds, changes and removes them by id, and the table reads them through its rows binding."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "id": {
+              "kind": "int",
+              "min": 1,
+              "max": 100000,
+              "unit": "count"
+            },
+            "item": {
+              "kind": "text",
+              "max_bytes": 1024,
+              "format": "plain"
+            },
+            "qty": {
+              "kind": "decimal",
+              "unit": "none"
+            },
+            "status": {
+              "kind": "choice",
+              "values": [
+                "needed",
+                "bought"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "item",
+            "qty",
+            "status"
+          ]
+        },
+        "max_items": 100
+      },
+      "value": [],
+      "audience": "shared",
+      "lifetime": "person"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "id": {
+              "kind": "int",
+              "min": 1,
+              "max": 100000,
+              "unit": "count"
+            },
+            "item": {
+              "kind": "text",
+              "max_bytes": 1024,
+              "format": "plain"
+            },
+            "qty": {
+              "kind": "decimal",
+              "unit": "none"
+            },
+            "status": {
+              "kind": "choice",
+              "values": [
+                "needed",
+                "bought"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "item",
+            "qty",
+            "status"
+          ]
+        },
+        "max_items": 100
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

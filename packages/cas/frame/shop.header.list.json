@@ -22,7 +22,7 @@
     "of": "shop.header",
     "binding": {
       "kind": "record",
-      "key": "shop.pages.list"
+      "key": "cas.pages.shop"
     }
   },
   "values": {

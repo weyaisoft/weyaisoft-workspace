@@ -306,7 +306,7 @@ test('a timed program is evaluated at its clock\'s time when read; a program wit
   try {
     // The Gallery's running count and the Tea page's breathing count step on their cycles; the pot reads the clock.
     const timed = timedPrograms(cas)
-    expect([RUNNING, 'tea.pages.brew.breath', 'tea.pages.brew.pot'].map(program => timed.get(program))).toEqual([1000, 1000, 1000])
+    expect([RUNNING, 'cas.pages.tea.breath', 'cas.pages.tea.pot'].map(program => timed.get(program))).toEqual([1000, 1000, 1000])
     expect(timed.has('cas.pages.showcase.compact')).toBe(false)
     time.move(2500)
     expect(machines.count(RUNNING)).toBe(2)
@@ -532,8 +532,8 @@ test('a pop-out hands the host its open_capsule effect once, and a session taken
 // Goal 28d: the Tea page's Steep button starts a one-minute script timer; when it comes due the session wakes the tea
 // script with no input, exactly on time, and the page changes. The timer is a lasting value the page keeps on the device,
 // so a new session (a store refresh, Hide or Restore) and a reload wake on the same due time.
-const STEEP = 'tea.pages.brew.steep', POT = 'tea.pages.brew.pot', COUNTDOWN = 'tea.pages.brew.countdown'
-const POTS_CHIP = 'tea.pages.brew.pots_chip', BREATH = 'tea.pages.brew.breath', BREW_TIMER = 'tea.pages.brew.brew_script.timer'
+const STEEP = 'cas.pages.tea.steep', POT = 'cas.pages.tea.pot', COUNTDOWN = 'cas.pages.tea.countdown'
+const POTS_CHIP = 'cas.pages.tea.pots_chip', BREATH = 'cas.pages.tea.breath', BREW_TIMER = 'cas.pages.tea.brew_script.timer'
 const MINUTE = 60_000
 // This device's storage, which a reload keeps.
 function deviceStorage() {
@@ -714,7 +714,7 @@ test('two pages on one device wake a script timer once between them', async () =
     const session = runtime.open(...given), run = session.run
     session.run = (script, trigger, ...rest) => {
       const done = run(script, trigger, ...rest)
-      if (trigger === 'tea.pages.brew.brew_script.done') woken.push(name)
+      if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
       return done
     }
     return session

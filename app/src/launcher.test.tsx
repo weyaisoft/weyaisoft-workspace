@@ -21,7 +21,7 @@ test('the launcher lists the apps that say what they are for, and an address nam
   expect(listedApps(image, 'en-GB', roots)).toEqual(['cas.app', 'shop.app', 'tea.app'])
   expect(openingApp(image, 'en-GB', roots)).toBe('cas.app')
   // An app's logic sits in its logic host, so it is that app's; a loose script is no app's.
-  expect([appOf(image, 'tea.pages.brew.brew_script.start'), appOf(image, 'shop.pages.list.items'), appOf(image, 'cas.pages.tally.tally_script')])
+  expect([appOf(image, 'cas.pages.tea.brew_script.start'), appOf(image, 'cas.pages.shop.items'), appOf(image, 'cas.pages.tally.tally_script')])
     .toEqual(['tea.app', 'shop.app', undefined])
 })
 
@@ -49,7 +49,7 @@ test("each tile has the app's mark in its own colours, its name and purpose, and
 })
 
 test("a tab bound to another app's root opens that app; one bound to a page of its own doesn't", () => {
-  const frame = { root: 'tea.app', pages: ['tea.pages.brew', 'tea.pages.guide'] } as Frame
+  const frame = { root: 'tea.app', pages: ['cas.pages.tea', 'tea.pages.guide'] } as Frame
   expect(appTab(image, image.capsules['tea.header.apps'], frame)).toBe('cas.app')
   expect(appTab(image, image.capsules['tea.header.guide'], frame)).toBeUndefined()
   // In CAS, a tab bound to CAS itself is no way out.
