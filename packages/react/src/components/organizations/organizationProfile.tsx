@@ -33,6 +33,7 @@ import {
 } from "../../organizations/api.js";
 import { passkeysSupported } from "../../passkeys/webauthn.js";
 import { useAuthContext } from "../../provider/index.js";
+import { useOrganizationChanges } from "../../provider/organizationChanges.js";
 import { IdentityChoices } from "../confirmIdentity.js";
 import { Dialog } from "../dialog.js";
 import { Icon } from "../icons.js";
@@ -109,6 +110,7 @@ interface ProfileBodyProps {
 function ProfileBody({ me, organizationId, mayReturn, onEnded }: ProfileBodyProps): ReactNode {
   const { getToken, publicConfig, organization: active, setActiveOrganization } = useAuthContext();
   const host = useContext(OrganizationProfileHostContext);
+  const changes = useOrganizationChanges();
   const inDialog = host !== null;
   const part = usePartClass();
   const text = useLocalization();
@@ -269,15 +271,20 @@ function ProfileBody({ me, organizationId, mayReturn, onEnded }: ProfileBodyProp
             reloadDetail: () => setDetailVersion((current) => current + 1),
             reloadMembers: () => setMembersVersion((current) => current + 1),
             reloadInvitations: () => setInvitationsVersion((current) => current + 1),
-            changed: (organization) => setDetail((current) => (current === null ? current : { ...current, organization })),
+            // Renamed, deleted or left: every organisation list on the page (the switcher's) loads again.
+            changed: (organization) => {
+              setDetail((current) => (current === null ? current : { ...current, organization }));
+              changes.changed();
+            },
             ended: (kind) => {
               const what = { kind, name: detail.organization.name };
               setEnded(what);
               onEnded({ me, ended: what });
+              changes.changed();
               void leaveActive();
             },
           },
-    [detail, organizationId, me, members, invitations, can, call, basePath, publicConfig, text, part, notify, refusal, leaveActive, onEnded],
+    [detail, organizationId, me, members, invitations, can, call, basePath, publicConfig, text, part, notify, refusal, leaveActive, onEnded, changes],
   );
 
   const resumed = useCallback(() => setResumeDelete(false), []);

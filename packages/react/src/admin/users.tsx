@@ -12,7 +12,7 @@ import { formatMessage } from "../localization/index.js";
 import type { ListUser, Outcome, SearchBy, UsersPage } from "./api.js";
 import { Badge, Button, EmptyState, ProviderChip, Skeleton, StatusBadge } from "./bits.js";
 import { type PanelSection, usePanel } from "./context.js";
-import { day, isoOf } from "./format.js";
+import { day, isoOf, loginText } from "./format.js";
 import { AdminIcon, type AdminIconName } from "./icons.js";
 import type { AdminLocalizationKey } from "./strings.js";
 
@@ -282,7 +282,7 @@ function UserRow({ user }: { readonly user: ListUser }): ReactNode {
                 </Badge>
               ) : null}
             </div>
-            <div className={part("personLogin")}>{user.login !== null ? `@${user.login}` : <span data-evo-none="">{text.noLogin}</span>}</div>
+            <div className={part("personLogin")}>{user.login !== null ? loginText(user.login) : <span data-evo-none="">{text.noLogin}</span>}</div>
           </div>
         </div>
       </td>

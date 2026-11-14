@@ -47,6 +47,13 @@ describe("SignIn", () => {
     expect(assign).toHaveBeenCalledWith(`/api/auth/gitlab/start?redirect=${encodeURIComponent("/after?x=1")}`);
   });
 
+  it("back from a sign-in that did not finish, the card says so once in its own refusal line", async () => {
+    locate("/sign-in?error=oauth_failed");
+    const tab = await mount(SignIn, makeContext({ isSignedIn: false }).value);
+    const lines = [...tab.container.querySelectorAll('.evo-card [role="alert"][data-evo-refusal]')].map((line) => line.textContent);
+    expect(lines).toEqual(["Sign-in did not finish. Try again."]);
+  });
+
   it("without redirect, each button sends the current page", async () => {
     locate("/pricing?plan=pro");
     const tab = await mount(SignIn, makeContext({ isSignedIn: false }).value);

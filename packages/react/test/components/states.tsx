@@ -394,6 +394,11 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
 
   "SignIn, with a passkey button": (data) => mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn)),
 
+  "SignIn, back from a sign-in that did not finish": (data) => {
+    locate("/sign-in?error=oauth_failed");
+    return mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn));
+  },
+
   "SignIn, waiting for the passkey": async (data) => {
     const tab = await mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn));
     api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));

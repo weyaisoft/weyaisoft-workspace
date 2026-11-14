@@ -248,6 +248,7 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `passkeyWaiting` | Waiting for your passkey… |
 | `passkeyWaitNote` | Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue. |
 | `passkeySignInFailed` | Couldn't sign you in with a passkey. Try again, or use another way to sign in. |
+| `signInFailed` | Sign-in did not finish. Try again. |
 | `passkeysTitle` | Passkeys |
 | `passkeysEmptyTitle` | No passkeys yet |
 | `passkeysEmptyBody` | A passkey lets you sign in with your fingerprint, face or screen lock. |

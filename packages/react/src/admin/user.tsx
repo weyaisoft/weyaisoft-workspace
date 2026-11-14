@@ -36,7 +36,7 @@ import type { AdminMembership, AdminPasskey, AdminSession, Outcome, SessionList,
 import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
 import { type PanelSection, labelOf, placeOf, usePanel } from "./context.js";
 import { EventList } from "./events.js";
-import { day, dayTime, isoOf, shortId } from "./format.js";
+import { day, dayTime, isoOf, loginText, shortId } from "./format.js";
 import { AdminIcon } from "./icons.js";
 import { PanelHeader } from "./users.js";
 
@@ -770,7 +770,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
             <dd>{detail.displayName}</dd>
             <dt>{text.login}</dt>
             <dd>
-              {primary !== undefined && primary.login !== "" ? `@${primary.login}` : <span data-evo-none="">{text.noLogin}</span>}
+              {primary !== undefined && primary.login !== "" ? loginText(primary.login) : <span data-evo-none="">{text.noLogin}</span>}
               {primary !== undefined ? <span data-evo-sub="">{formatMessage(text.loginFrom, { provider: labelOf(config, primary.provider) })}</span> : null}
             </dd>
             {withEmail && primary !== undefined ? (
@@ -852,7 +852,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
                     <b>{labelOf(config, account.provider)}</b>
                     {index === 0 ? <Badge small>{text.primaryAccount}</Badge> : null}
                   </div>
-                  <div data-evo-account-line="">{account.login !== "" ? `@${account.login}` : <span data-evo-none="">{text.noLogin}</span>}</div>
+                  <div data-evo-account-line="">{account.login !== "" ? loginText(account.login) : <span data-evo-none="">{text.noLogin}</span>}</div>
                   {account.email === undefined ? null : (
                     <div data-evo-account-line="">
                       {typeof account.email === "string" ? (
@@ -1079,7 +1079,8 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
             <div className={part("userMeta")}>
               {primary !== undefined && primary.login !== "" ? (
                 <span>
-                  <AdminIcon name="user" size={14} />@{primary.login}
+                  <AdminIcon name="user" size={14} />
+                  {loginText(primary.login)}
                 </span>
               ) : null}
               {withEmail ? (

@@ -45,6 +45,11 @@ export function shortId(id: string): string {
   return id.length <= 12 ? id : `${id.slice(0, 6)}…${id.slice(-4)}`;
 }
 
+/** A provider login as shown: a handle such as GitHub's after an @, a login that is an email address as it is. */
+export function loginText(login: string): string {
+  return login.includes("@") ? login : `@${login}`;
+}
+
 export type Tone = "success" | "danger" | "warning" | "info" | "violet" | "neutral";
 
 /** Each event type's label key, icon and tone. A type the panel does not know is shown by its name with a neutral tile. */

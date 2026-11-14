@@ -63,6 +63,8 @@ describe("the user list", () => {
     const [ada, turing, kj, me] = rows as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
     expect(text($(ada, ".evo-admin-person-name"))).toBe("Ada Lovelace");
     expect(text($(ada, ".evo-admin-person-login"))).toBe("@ada");
+    // A login that is an email address (as some providers give) is shown without the @.
+    expect(text($(kj, ".evo-admin-person-login"))).toBe("k.johnson@harbor.example");
     expect($$(ada, ".evo-admin-provider-chip").map(text)).toEqual(["Lumen ID", "GitHub"]);
     expect(text(ada)).toContain("ada@example.com");
     expect(text(ada)).toContain("Active");

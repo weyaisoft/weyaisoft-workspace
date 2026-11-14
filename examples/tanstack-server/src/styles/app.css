@@ -284,14 +284,9 @@ a:focus-visible {
   padding-block: 2rem 8rem;
 }
 
-/* The sign-in page: the card, and the line above it when a sign-in did not finish, centred in the column. */
+/* The sign-in page: the card, centred in the column. */
 .content > .evo-card {
   margin: 2.5rem auto 0;
-}
-
-.content > .notice:has(+ .evo-card) {
-  max-width: 24rem;
-  margin-inline: auto;
 }
 
 /* The pages' own headings; the users page's title has its own size below. */
