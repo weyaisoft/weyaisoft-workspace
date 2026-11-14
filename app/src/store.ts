@@ -755,8 +755,9 @@ export interface EffectRequest {
 // EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
 // expires_ms, ended_ms, reason.
 // A command's request names the revision its change set made; a run's (a file save, goal 28e) has none, so revision 0,
-// which only an effect the files handler runs may have: any other request is a command's and offers its rollback.
-const RUN_REQUESTED = new Set(core.effects.filter(e => e.handler === 'files').map(e => e.id))
+// which only an effect the files handler runs and the store keeps as a request (it has a request lifetime) may have, as
+// run_requestable in crates/capsule-store: any other request is a command's and offers its rollback.
+const RUN_REQUESTED = new Set(core.effects.filter(e => e.handler === 'files' && 'request_lifetime_ms' in e).map(e => e.id))
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
   const message = 'A store effect request is malformed.'
   if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !text(value.effect) ||
