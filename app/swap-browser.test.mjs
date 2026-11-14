@@ -4,15 +4,15 @@
 // Ticket 2083 spec: keyboard-only swap between two hosts, both exact positions, four personal writes, focus and reload.
 // Expected red: the real app opens Place-in but has no Swap with entry. Fixture/store setup must already succeed.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { swapFixture, TARGET, ORDER } from './src/fixtures/swap'
 import { schemaDigests } from './src/schema-digest'
 import { fakeStore, PROFILE, STORE } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-swap-${process.pid}`)
+const outDir = tempFolder('swap')
 let browser, server, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

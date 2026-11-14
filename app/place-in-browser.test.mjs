@@ -7,13 +7,13 @@
 // Expected red on the base commit: Move is aria-disabled ("Not available yet"), so no Place-in list opens.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 const action = name => ({ kind: 'action', action: name })
@@ -51,7 +51,7 @@ async function fixture(change = () => {}) {
   return image
 }
 
-const outDir = join(tmpdir(), `capsuleer-place-in-${process.pid}`)
+const outDir = tempFolder('place-in')
 let server, browser, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

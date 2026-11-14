@@ -7,14 +7,14 @@
 // Expected red on the base commit: the field has no Make default button, so the first lookup for it times out.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
-const outDir = join(tmpdir(), `capsuleer-make-default-${process.pid}`)
+const outDir = tempFolder('make-default')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

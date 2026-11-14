@@ -6,15 +6,15 @@
 // With CAPSULEER_CAPTURE=1 it also saves screenshots/forms-1440x900.png and screenshots/cas-fold-1440x900.png.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { displays } from './forms'
 import { formsImage } from './fixtures/forms'
 import { setFixed } from './fixtures/compiled'
+import { tempFolder } from '../test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-forms-browser-${process.pid}`)
+const outDir = tempFolder('forms-browser')
 let server, browser, origin, image
 
 beforeAll(async () => {

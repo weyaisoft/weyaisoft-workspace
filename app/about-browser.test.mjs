@@ -9,13 +9,13 @@
 // Ticket 2141 expected red: CAS lacks cas.about.open_named and the brand still says "About this app".
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-about-browser-${process.pid}`)
+const outDir = tempFolder('about-browser')
 const heights = { 1440: 900, 375: 812, 320: 568 }
 let server, browser, origin, cas
 

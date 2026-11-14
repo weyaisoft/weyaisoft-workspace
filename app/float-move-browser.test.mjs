@@ -9,15 +9,15 @@
 // Expected red on the base commit: no grip named from cas.app.move exists in cas.floating's markup.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const FLOAT = 'cas.floating', TEXT = 'cas.pages.home.text', MOVE = 'cas.app.move', ANN = 'ann'
-const outDir = join(tmpdir(), `capsuleer-float-move-browser-${process.pid}`)
+const outDir = tempFolder('float-move-browser')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

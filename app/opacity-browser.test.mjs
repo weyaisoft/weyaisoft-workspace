@@ -4,14 +4,14 @@
 // capsule's box, not only the transparent capsule, so display:none or removing it cannot masquerade as opacity.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-opacity-browser-${process.pid}`)
+const outDir = tempFolder('opacity-browser')
 const OPACITY = 'appearance.opacity', TEXT = 'cas.pages.home.text', PAGE = 'cas.pages.home'
 let server, browser, origin, cas
 beforeAll(async () => {
@@ -94,7 +94,7 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
     await text.click()
     expect(await page.evaluate(() => window.opacityClicks)).toBe(1)
     expect(await boxes(page)).toEqual(before)
-    if (name === 'own zero') await page.screenshot({ path: join(tmpdir(), `opacity-zero-${width}.png`) })
+    if (name === 'own zero') await page.screenshot({ path: join(outDir, `opacity-zero-${width}.png`) })
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
@@ -156,7 +156,7 @@ for (const width of [1440, 375]) for (const percent of [50, 0]) {
         if (state === 'active') await page.mouse.up()
         expect(await boxes(page), state).toEqual(before)
       }
-      if (percent === 50) await page.screenshot({ path: join(tmpdir(), `opacity-composed-${width}.png`) })
+      if (percent === 50) await page.screenshot({ path: join(outDir, `opacity-composed-${width}.png`) })
     } finally { await page.close() }
   })
 

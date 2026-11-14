@@ -4,15 +4,15 @@
 // Ticket 2154 spec: fixtures are built in memory, never emitted. Expected red: no resize button and no layout.height.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const ID = 'cas.floating', DOCKED = 'cas.pages.home.text', NAME = 'Resize fixture', W = 'layout.width', H = 'layout.height'
-const outDir = join(tmpdir(), `capsuleer-float-resize-${process.pid}`)
+const outDir = tempFolder('float-resize')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -113,7 +113,7 @@ for (const width of [1440, 375]) {
     const { page, fake, errors } = await open(width)
     try {
       expect(fake.changeSets()).toEqual([]); expect(errors).toEqual([])
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-base.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-resize-${width}-base.png`) })
     } finally { await page.close() }
   }, 250000)
 
@@ -123,7 +123,7 @@ for (const width of [1440, 375]) {
     try {
       await focusClearance(page, id, cas.text['en-GB']['cas.app.move'].text)
       expect(fake.changeSets()).toEqual([]); expect(errors).toEqual([])
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-${id}-focus.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-resize-${width}-${id}-focus.png`) })
     } finally { await page.close() }
   }, 250000)
 
@@ -154,7 +154,7 @@ for (const width of [1440, 375]) {
       expect(sets(fake.changeSets()[1])).toEqual({ [W]: 310, [H]: 160 })
       expect(await (await grip(page)).evaluate(e => e === document.activeElement)).toBe(true)
       await inside(page, width)
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-saved.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-resize-${width}-saved.png`) })
       await page.reload(); await capsule(page).waitFor()
       await size(page, 310, 160); await inside(page, width)
       expect(fake.changeSets()).toHaveLength(2)
@@ -221,7 +221,7 @@ for (const width of [1440, 375]) {
       await page.mouse.up()
       await expect.poll(() => fake.changeSets().length).toBe(2)
       expect(sets(fake.changeSets()[1]), 'a Resize drag saves the size only').toEqual({ [H]: 60 })
-      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-small.png`) })
+      await page.screenshot({ path: join(outDir, `capsuleer-resize-${width}-small.png`) })
       expect(errors).toEqual([])
     } finally { await page.close() }
   }, 250000)

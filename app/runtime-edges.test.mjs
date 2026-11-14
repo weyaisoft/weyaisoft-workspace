@@ -3,14 +3,14 @@
 // trace: REQ-0023 REQ-0036 ARC-0012 ARC-0013 IMP-0012
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
 import { setting } from './src/image'
+import { tempFolder } from './test-temp.mjs'
 
-const BAR = 'casmachines.bar', outDir = join(tmpdir(), `capsuleer-runtime-edges-${process.pid}`)
+const BAR = 'casmachines.bar', outDir = tempFolder('runtime-edges')
 let server, browser, origin, cas, bytes
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

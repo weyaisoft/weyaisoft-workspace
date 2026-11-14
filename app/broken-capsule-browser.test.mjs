@@ -11,14 +11,14 @@
 // error replay reports every render error a boundary catches to the page as uncaught, twice.)
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const PERSON = 'ann', BROKEN = 'cas.pages.home.text', BOTTOM = 'cas.bar.bottom', THICKNESS = 'cas.navigation/layout.thickness'
-const outDir = join(tmpdir(), `capsuleer-broken-capsule-browser-${process.pid}`)
+const outDir = tempFolder('broken-capsule-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))

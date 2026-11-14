@@ -5,16 +5,16 @@
 // Only the HTTP store and generated live connection are replaced. Expected red: the control is disabled.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 const NAV = 'cas.navigation', SETTING = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
-const outDir = join(tmpdir(), `capsuleer-setting-edit-${process.pid}`)
+const outDir = tempFolder('setting-edit')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 // Diagnostics must survive a renderer that no longer answers CDP. This is a bound on collecting evidence,
 // not more startup patience: the action/navigation limit remains the shared 120 s.

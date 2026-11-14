@@ -10,15 +10,15 @@
 // names: action.<action>.label for an action without its own label_key, and action.unavailable.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
+const outDir = tempFolder('menu-browser')
 let server, browser, origin, cas
 
 // Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
@@ -441,7 +441,7 @@ for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal
       expect(await box(menus.nth(1))).toEqual(linkedBox)
       expect(await frame(page)).toEqual(beforeFrame)
       if (scope === 'personal' && percent !== 100)
-        await page.screenshot({ path: join(tmpdir(), `opacity-menu-${percent}-${width}.png`) })
+        await page.screenshot({ path: join(outDir, `opacity-menu-${percent}-${width}.png`) })
       await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
       expect(await menus.count()).toBe(0)
       expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)

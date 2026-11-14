@@ -13,13 +13,13 @@
 // scrolled; a row of a capsule not drawn, or no row at all, gives none.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
 const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree'
-const outDir = join(tmpdir(), `capsuleer-map-browser-${process.pid}`)
+const outDir = tempFolder('map-browser')
 let cas, server, browser, origin
 
 beforeAll(async () => {

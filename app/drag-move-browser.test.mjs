@@ -12,16 +12,16 @@
 // Expected red on the base commit: only a floating capsule draws a grip, so there is no grip to drag.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { placesFor } from './src/place-in'
 import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
+import { tempFolder } from './test-temp.mjs'
 
 const DRAGGED = 'cas.header.help', TARGET = 'cas.pages.home/main'
 const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-const outDir = join(tmpdir(), `capsuleer-drag-move-${process.pid}`)
+const outDir = tempFolder('drag-move')
 let server, browser, origin
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

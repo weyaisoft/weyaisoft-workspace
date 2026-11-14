@@ -4,11 +4,11 @@
 // Disabled controls cannot take focus, so keyboard reachability accepts the field or a focusable descendant.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { readFile, readdir } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setting } from './src/image'
+import { tempFolder } from './test-temp.mjs'
 
 const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
 const bindings = ['cas.navigation/layout.thickness', 'cas.app/appearance.show_status_line', 'cas.floating/appearance.opacity']
@@ -33,7 +33,7 @@ test.each(bindings)('D4 CAS source, emitted Settings page and rebuilt manual inc
 })
 
 describe('D6 shipped CAS Settings', () => {
-  const outDir = join(tmpdir(), `capsuleer-setting-field-${process.pid}`)
+  const outDir = tempFolder('setting-field')
   let server, browser, origin
   beforeAll(async () => {
     await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
@@ -88,7 +88,7 @@ describe('D6 shipped CAS Settings', () => {
       for (const field of fields) expect(visited.has(field.declaration.id), `${field.declaration.id} reached by Tab`).toBe(true)
       expect(await page.locator('[role="alert"]').count()).toBe(0)
       expect(errors).toEqual([])
-      await page.screenshot({ path: join(tmpdir(), `setting-fields-${width}.png`), fullPage: true })
+      await page.screenshot({ path: join(outDir, `setting-fields-${width}.png`), fullPage: true })
     } finally { await page.close() }
   })
 })

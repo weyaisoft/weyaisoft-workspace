@@ -14,12 +14,12 @@
 // the app reads none of the four settings.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { schemaDigests } from './src/schema-digest'
 import { setFixed } from './src/fixtures/compiled'
+import { tempFolder } from './test-temp.mjs'
 
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 const CHILD_GAP = 'layout.child_gap', GAP_BEFORE = 'layout.gap_before', GAP_AFTER = 'layout.gap_after', PADDING = 'layout.padding'
@@ -51,7 +51,7 @@ async function fixture(change = () => {}) {
   return image
 }
 
-const outDir = join(tmpdir(), `capsuleer-layout-spacing-${process.pid}`)
+const outDir = tempFolder('layout-spacing')
 let server, browser, origin, current
 beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })

@@ -12,15 +12,15 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, createServer, preview } from 'vite'
 import { machineBindings } from './src/capsule-machines'
 import { setting } from './src/image'
 import { loadRuntime } from './src/runtime'
+import { tempFolder } from './test-temp.mjs'
 
-const outDir = join(tmpdir(), `capsuleer-runtime-browser-${process.pid}`)
+const outDir = tempFolder('runtime-browser')
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 // A press on the bottom bar itself: its corner, since its open body holds the command line (ticket 2785), which a press
 // on the bar's middle would reach instead.

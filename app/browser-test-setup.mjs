@@ -3,7 +3,7 @@
 // remain in their callers. This module has no Vitest dependency, so Node can preload it in a screen-check child.
 import * as playwright from 'playwright-core'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 export const BROWSER_TIMEOUT = 120000
 // A screen child performs many actions at two widths; leave cleanup time inside the project's 250 s test timeout.
@@ -11,8 +11,10 @@ export const SCREEN_PROCESS_TIMEOUT = 240000
 // Ticket 2337: a time budget is judged on its own on a quiet host (decision timing_on_a_quiet_host), and GitHub's
 // shared two-core runner is not one. D6 reports its elapsed time there and asserts the budget everywhere else.
 export function enforcesTimingBudget(env = process.env) { return env.GITHUB_ACTIONS !== 'true' }
-// Screen checks of one test run take turns sampling the responsiveness fixture through this shared path.
-export const SCREEN_SAMPLE_LOCK = join(tmpdir(), 'capsuleer-screen-sample.lock')
+// Screen checks take turns sampling the responsiveness fixture through this shared path. It stays in the system temp
+// folder, outside the run's own (test-temp-run.mjs), so concurrent runs on one PC still take turns.
+const runTemp = process.env.CAPSULEER_TEST_TEMP
+export const SCREEN_SAMPLE_LOCK = join(runTemp ? dirname(runTemp) : tmpdir(), 'capsuleer-screen-sample.lock')
 const configured = Symbol.for('capsuleer.browser-test-patience')
 function defaults(object) {
   if (!object || object[configured]) return false

@@ -28,6 +28,8 @@ export default defineConfig({
   server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
   test: {
     environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,
+    // Issue 642: the run's own temp folder, checked empty and removed at the end; leftovers of dead runs cleared.
+    globalSetup: ['./test-temp-run.mjs'],
     // Vitest 3 sizes the shared pool from the root; a project-local maxWorkers is ineffective.
     maxWorkers: 2,
     projects: [

@@ -6,16 +6,16 @@
 // [data-part="status_line"] element; the CAS-unchanged check passes on the base.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore, stored } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
+import { tempFolder } from './test-temp.mjs'
 
 const PANEL = 'statusline.panel.main', TWIN = 'statusline.no_status', MESSAGE = 'statusline.panel.main.message'
-const outDir = join(tmpdir(), `capsuleer-status-line-${process.pid}`)
+const outDir = tempFolder('status-line')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 let cas, browser, server, origin
 

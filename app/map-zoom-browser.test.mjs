@@ -13,13 +13,13 @@
 // child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { tempFolder } from './test-temp.mjs'
 
 const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree'
-const outDir = join(tmpdir(), `capsuleer-map-zoom-browser-${process.pid}`)
+const outDir = tempFolder('map-zoom-browser')
 let cas, server, browser, origin
 
 beforeAll(async () => {
