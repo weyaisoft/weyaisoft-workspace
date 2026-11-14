@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 8,
+  "revision": 9,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -601,6 +601,46 @@
         {
           "revision": 1,
           "summary": "the owner's recommendation, 14 November 2026; Cua's windows image and the fleet-vm Ubuntu-only limit checked on the Ubuntu PC the same day."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0021",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Stack: Electron and TypeScript on Windows",
+      "description": "Synapse_HUD is TypeScript on Electron 45 (Node 24.22, Chromium 156), prd-spec's TypeScript default. Electron gives one language for engine, service and drawing, and the same Chromium draws the live windows and the render tool's off-screen pages, so agents inspect exactly what the owner sees. Windows behaviour (no focus, out of screen captures, click-through, no Alt+Tab tile) is set with the Win32 flags the old overlay proved, through an FFI library, because Electron's own content protection stops working with click-through (electron/electron issue 47834, open). Records live in local SQLite through Node's built-in sqlite module, not prd-spec's Convex default: this is a desktop program on one PC with no web backend.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0017",
+        "BRN-0021"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The stack must keep everything changeable in data."
+        },
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "One drawing path makes inspection before showing the owner honest."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
         }
       ],
       "evidence": []
