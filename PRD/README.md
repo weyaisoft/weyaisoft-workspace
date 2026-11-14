@@ -117,8 +117,9 @@ map is kept.
 
 `.fleet/codemap.md` lists every folder and file with its purpose,
 entry points and callers. `scripts/code_map.py` generates it from the files Git
-tracks; it is git-ignored, rebuilt by the SessionStart brief and never edited by
-hand. Run `python scripts/code_map.py` to rebuild it after larger changes. A
+tracks; it is git-ignored and never edited by hand. The SessionStart brief
+rebuilds it when a file or the commit checked out has changed, and reuses it
+otherwise. Run `python scripts/code_map.py` to rebuild it after larger changes. A
 file's purpose comes from its module docstring or first comment, so keep those
 accurate.
 

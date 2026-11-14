@@ -582,7 +582,12 @@
      "key": "order",
      "pinned": "rush",
      "label_keys": {
-      "total": "sales.total"
+      "order": "sales.order",
+      "placed": "sales.placed",
+      "rush": "sales.rush",
+      "status": "sales.status",
+      "total": "sales.total",
+      "weight": "sales.weight"
      },
      "tones": {
       "open": "warning",
@@ -702,6 +707,8 @@
       "web"
      ],
      "label_keys": {
+      "month": "sales.month",
+      "shop": "sales.shop",
       "web": "sales.web"
      }
     }
