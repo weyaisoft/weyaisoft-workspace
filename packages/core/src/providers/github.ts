@@ -5,7 +5,9 @@
 // state between calls, logs nothing, and imports no storage, log or cookie module. Every failure the provider or the
 // network can cause, a timeout included, is returned as the one oauth_failed error, which carries no code, verifier,
 // secret, token or response text. Requests go through the shared rule of request.ts, which refuses redirects, so the
-// secret and the token are never sent on to another address.
+// secret and the token are never sent on to another address. Every authorize request asks GitHub for its account
+// picker (prompt=select_account), so a browser signed in to GitHub as one account does not sign the user in as it
+// unasked; selectAccount: false keeps it for reverification only (review 14 section 15.4).
 
 import {
   USER_AGENT,
@@ -18,6 +20,7 @@ import {
   requireObject,
   requireText,
 } from "./request.js";
+import { optionChecks } from "./options.js";
 import type {
   AuthorizationUrlInput,
   ExchangeCodeInput,
@@ -40,6 +43,22 @@ export interface GithubOrigins {
   readonly loginBase: string;
   /** Serves /user. */
   readonly apiBase: string;
+}
+
+/** The options of github(). */
+export interface GithubOptions {
+  /**
+   * Whether every sign-in shows GitHub's account picker, so the user chooses which GitHub account to use. On by default;
+   * false lets a user signed in to GitHub through without a question. Reverification asks either way.
+   */
+  readonly selectAccount?: boolean;
+}
+
+/** selectAccount as given, true when it is left out; throws a TypeError naming the option for anything but a boolean. */
+function readSelectAccount(caller: string, value: unknown): boolean {
+  if (value === undefined) return true;
+  if (typeof value !== "boolean") throw optionChecks(caller).fault("selectAccount", "must be true or false");
+  return value;
 }
 
 /**
@@ -66,21 +85,31 @@ function endpointBase(caller: string, option: keyof GithubOrigins, text: unknown
 }
 
 /**
- * Builds a GitHub provider against the given origins. Both are required and checked here, for the caller named in the
- * error. Shared by github() and the testing entry's githubForTesting() so the two cannot drift.
+ * Builds a GitHub provider against the given origins, with selectAccount read from the same object. Both origins are
+ * required and checked here, for the caller named in the error. Shared by github() and the testing entry's
+ * githubForTesting() so the two cannot drift.
  */
 export function githubAt(caller: string, origins: unknown): OAuth2Provider {
   const given = requireObject(`${caller}(): options`, origins);
-  return buildGithub(endpointBase(caller, "loginBase", given["loginBase"]), endpointBase(caller, "apiBase", given["apiBase"]));
+  return buildGithub(
+    endpointBase(caller, "loginBase", given["loginBase"]),
+    endpointBase(caller, "apiBase", given["apiBase"]),
+    readSelectAccount(caller, given["selectAccount"]),
+  );
 }
 
-/** Builds the provider for GitHub itself. It takes no argument: its two origins are fixed, so a config cannot point sign-in elsewhere. */
-export function github(): OAuth2Provider {
-  return buildGithub(DEFAULT_LOGIN_BASE, DEFAULT_API_BASE);
+/**
+ * Builds the provider for GitHub itself. Its two origins are fixed, so a config cannot point sign-in elsewhere; its one
+ * option is selectAccount. Throws a TypeError naming the option, never its value, for an option it does not take or a
+ * selectAccount that is not a boolean.
+ */
+export function github(options?: GithubOptions): OAuth2Provider {
+  const given = options === undefined ? Object.create(null) : optionChecks("github").readPlain("options", options, ["selectAccount"]);
+  return buildGithub(DEFAULT_LOGIN_BASE, DEFAULT_API_BASE, readSelectAccount("github", given["selectAccount"]));
 }
 
 /** Each call returns a new plain object whose only members are the six of the interface. */
-function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
+function buildGithub(loginBase: string, apiBase: string, selectAccount: boolean): OAuth2Provider {
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -90,8 +119,9 @@ function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
     url.searchParams.set("state", requireText("authorizationUrl: state", args["state"]));
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
-    // GitHub's way of asking again is its account chooser (REQ-0013).
-    if (readReauthenticate(args["reauthenticate"])) url.searchParams.set("prompt", "select_account");
+    // GitHub's way of asking again is its account chooser (REQ-0013), which every sign-in shows unless selectAccount is false.
+    const reauthenticate = readReauthenticate(args["reauthenticate"]);
+    if (reauthenticate || selectAccount) url.searchParams.set("prompt", "select_account");
     return url.href;
   };
 

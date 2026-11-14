@@ -79,28 +79,42 @@ async function signedInToken(): Promise<string> {
 }
 
 describe("the authorize URL", () => {
-  it("carries client_id, redirect_uri, state, the S256 challenge and no scope or prompt by default", () => {
+  it("carries client_id, redirect_uri, state, the S256 challenge, prompt=select_account and no scope by default", () => {
     const url = new URL(
       provider.authorizationUrl({ clientId: "client-1", state: "state-1", codeChallenge: "challenge-1", redirectUri: REDIRECT_URI, reauthenticate: false }),
     );
     expect(`${url.origin}${url.pathname}`).toBe(`${fake.urls.loginBase}/login/oauth/authorize`);
-    expect([...url.searchParams.keys()].sort()).toEqual(["client_id", "code_challenge", "code_challenge_method", "redirect_uri", "state"]);
+    expect([...url.searchParams.keys()].sort()).toEqual(["client_id", "code_challenge", "code_challenge_method", "prompt", "redirect_uri", "state"]);
     expect(url.searchParams.get("client_id")).toBe("client-1");
     expect(url.searchParams.get("redirect_uri")).toBe(REDIRECT_URI);
     expect(url.searchParams.get("state")).toBe("state-1");
     expect(url.searchParams.get("code_challenge")).toBe("challenge-1");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.has("scope")).toBe(false);
-    expect(url.searchParams.has("prompt")).toBe(false);
+    expect(url.searchParams.getAll("prompt")).toEqual(["select_account"]);
   });
 
-  it("adds prompt=select_account only when the caller asks it to reauthenticate", () => {
+  it("with selectAccount: false, sends prompt=select_account only when the caller asks it to reauthenticate", () => {
     const input = { clientId: "client-1", state: "state-1", codeChallenge: "challenge-1", redirectUri: REDIRECT_URI };
-    const url = new URL(provider.authorizationUrl({ ...input, reauthenticate: true }));
-    expect(url.searchParams.get("prompt")).toBe("select_account");
-    expect(url.searchParams.has("scope")).toBe(false);
-    expect([...url.searchParams.keys()]).toHaveLength(6);
-    expect(new URL(provider.authorizationUrl({ ...input, reauthenticate: false })).searchParams.has("prompt")).toBe(false);
+    for (const quiet of [githubForTesting({ ...fake.urls, selectAccount: false }), github({ selectAccount: false })]) {
+      const url = new URL(quiet.authorizationUrl({ ...input, reauthenticate: true }));
+      expect(url.searchParams.getAll("prompt")).toEqual(["select_account"]);
+      expect(url.searchParams.has("scope")).toBe(false);
+      expect([...url.searchParams.keys()]).toHaveLength(6);
+      expect(new URL(quiet.authorizationUrl({ ...input, reauthenticate: false })).searchParams.has("prompt")).toBe(false);
+    }
+    for (const asking of [provider, githubForTesting({ ...fake.urls, selectAccount: true }), github(), github({}), github({ selectAccount: true })]) {
+      for (const reauthenticate of [false, true]) {
+        expect(new URL(asking.authorizationUrl({ ...input, reauthenticate })).searchParams.getAll("prompt")).toEqual(["select_account"]);
+      }
+    }
+  });
+
+  it("refuses a selectAccount that is not a boolean, naming the option and never its value", () => {
+    for (const value of ["false", 0, null]) {
+      expect(() => github({ selectAccount: value } as never)).toThrow(new TypeError("github(): selectAccount must be true or false"));
+      expect(() => githubForTesting({ ...fake.urls, selectAccount: value } as never)).toThrow(new TypeError("githubForTesting(): selectAccount must be true or false"));
+    }
   });
 
   it("is built with URL encoding, so a redirect_uri with a query or special characters survives intact", () => {
@@ -139,7 +153,7 @@ describe("the code exchange and the profile", () => {
     expect(profile).toEqual({ ok: true, profile: { providerUserId: "4242", login: "ada", name: "Ada Lovelace" } });
     if (profile.ok) expect(typeof profile.profile.providerUserId).toBe("string");
     expect(fake.authorizeRequests).toHaveLength(1);
-    expect(fake.authorizeRequests[0]).toMatchObject({ clientId: FAKE_GITHUB_CLIENT_ID, redirectUri: REDIRECT_URI, scope: null, prompt: null });
+    expect(fake.authorizeRequests[0]).toMatchObject({ clientId: FAKE_GITHUB_CLIENT_ID, redirectUri: REDIRECT_URI, scope: null, prompt: "select_account" });
   });
 
   it("round trips with prompt=select_account, which the fake sees", async () => {
@@ -483,12 +497,13 @@ describe("the endpoints", () => {
     expect(() => githubForTesting({ loginBase: "http://127.0.0.1:1", apiBase: "http://api.github.com" })).toThrow(TypeError);
   });
 
-  it("are not read by the public github(): an argument from a JavaScript caller gives the provider for GitHub's own origins", () => {
-    const pointed = (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1" });
-    const url = new URL(pointed.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
+  it("are not options of the public github(): one given by a JavaScript caller is refused by name, so sign-in cannot be pointed elsewhere", () => {
+    const loose = github as unknown as (options: unknown) => OAuth2Provider;
+    expect(() => loose({ loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1" })).toThrow(new TypeError("github(): options has loginBase, which is not an option"));
+    expect(() => loose({ apiBase: "http://127.0.0.1:1" })).toThrow(new TypeError("github(): options has apiBase, which is not an option"));
+    expect(() => loose(null)).toThrow(new TypeError("github(): options must be an object"));
+    const url = new URL(github({ selectAccount: false }).authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
-    expect(() => (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "not an origin" })).not.toThrow();
-    expect(() => (github as unknown as (options: unknown) => OAuth2Provider)(null)).not.toThrow();
   });
 });
 

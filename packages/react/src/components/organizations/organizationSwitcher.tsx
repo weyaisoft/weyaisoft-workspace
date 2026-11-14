@@ -5,7 +5,8 @@
 // Personal makes none active. Below them, Manage opens the active organisation's page, whatever the user's role in it,
 // and Create organisation is offered only when the server says the user may create one. With no
 // organisationProfileUrl, Manage opens OrganizationProfile in a dialog; with one, the browser goes there. Renders
-// nothing while organisations are off, while loading and when signed out.
+// nothing while organisations are off, while loading and when signed out. Personal shows the person mark, never the
+// user's picture: UserButton beside it shows that, and two pictures side by side read as two accounts.
 
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
@@ -14,7 +15,6 @@ import { navigation } from "../../controls/navigate.js";
 import { useOrganizationList } from "../../hooks/useOrganization.js";
 import { formatMessage, useLocalization } from "../../localization/index.js";
 import { useAuthContext } from "../../provider/index.js";
-import { Avatar } from "../avatar.js";
 import { Dialog } from "../dialog.js";
 import { Icon } from "../icons.js";
 import { useIdentity } from "../identity.js";
@@ -158,7 +158,7 @@ function SwitcherBody({ organizationProfileUrl, mayReturn }: OrganizationSwitche
       id: null,
       node: (
         <>
-          <Avatar name={user.name} picture={user.picture} />
+          <BlankMark icon="user" size={32} />
           <span data-evo-text="">
             <b>{text.orgPersonal}</b>
             <span>{user.name}</span>
@@ -282,7 +282,7 @@ function SwitcherBody({ organizationProfileUrl, mayReturn }: OrganizationSwitche
         onKeyDown={handleTriggerKeyDown}
         onKeyUp={swallowSpaceUp}
       >
-        {activeId === null ? <Avatar name={user.name} picture={user.picture} /> : <OrgMark name={triggerName} imageUrl={activeEntry?.imageUrl ?? null} size={24} />}
+        {activeId === null ? <BlankMark icon="user" size={24} /> : <OrgMark name={triggerName} imageUrl={activeEntry?.imageUrl ?? null} size={24} />}
         <span data-evo-name="">{triggerName}</span>
         <Icon name={busy ? "spinner" : "updown"} size={14} />
       </button>

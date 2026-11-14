@@ -59,8 +59,10 @@ const KINDS: readonly {
   {
     name: "github()",
     providerId: "github",
+    // selectAccount: false, so the sign-in sends no prompt and the reverification's is the one compared; the default
+    // that asks on every sign-in is held by test/providers/github.test.ts.
     world: () =>
-      createOidcWorld(oidcFake, [githubForTesting({ loginBase: githubUrls.loginBase, apiBase: githubUrls.apiBase })], {}, {
+      createOidcWorld(oidcFake, [githubForTesting({ loginBase: githubUrls.loginBase, apiBase: githubUrls.apiBase, selectAccount: false })], {}, {
         EVO_AUTH_GITHUB_CLIENT_ID: githubFake.clientId,
         EVO_AUTH_GITHUB_CLIENT_SECRET: githubFake.clientSecret,
       }),
