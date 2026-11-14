@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 8,
+  "revision": 9,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -675,6 +675,110 @@
           "note": "Approved by the owner with one change: the voice key uses a speaker icon (voice out), not a microphone; made in the icon records."
         }
       }
+    },
+    {
+      "id": "REQ-0015",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Render tool: images, asset sheets and saved, commented renders",
+      "description": "A framework tool every agent using Synapse_HUD may call, under its permissions (REQ-0008, REQ-0009). 1. It renders any part of the HUD to an image without showing anything on the owner's screen: the whole scene, a dock, a window or one element, in any state (hover, pressed, menu open, edit mode, on, off), any theme and any monitor size, from the same records and the same drawing code as the live HUD, never a lookalike. 2. It renders asset sheets: one image laying out everything an agent is working on (a dock in every state, a button in every theme, every icon in a store, every theme side by side), each tile captioned with its node, state and theme. 3. A render can be saved as a record: its ID, what was rendered (nodes, states, themes, size), when, by whom, and the image as an asset in a store (REQ-0011). 4. Saved renders take labels (short tags such as before or dock v2) and comments from an agent or the owner, each optionally pinned to a spot or an element in the image; a later render of the same thing can be compared with an earlier one. 5. Layers an agent switches on or off: node IDs on each element; each element's bounds, size in pixels, spacing and alignment guides; storyboards (a sequence of frames for one interaction with arrows between them); wiring (arrows from each button or control to what it triggers and which control feeds which input); where each setting came from (inherited from which ancestor, or set on the node); problem highlights (clipped or overflowing content, cut-off text, overlaps, missing icons, low contrast); and before and after (two renders side by side with the changed areas outlined). Parity: the old overlay's scene_capture and scene_snapshot tools and its windows pictured as they look while staying out of real screen captures (REQ-0049 there).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0017"
+      ],
+      "links": [
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The tool that makes inspection before showing the owner possible."
+        },
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A framework tool for every agent."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Published as a tool record."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Saved renders keep their images in a store."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "the owner, 14 November 2026: the HUD renders for visual inspection; it is a tool any agent using the framework needs; complete asset sheets including themes; label and comment on saved renders; agreed the first set of layers. Read back to him."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0016",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Themes: all 21 carried over with every token group",
+      "description": "The theme tokens store holds every theme Synapse_Overlay has (21: acrylic-night, aurora, catppuccin, contrast, daylight, ember, fluent-mica, frost, graphite, gruvbox, high-contrast, jarvis-hud, midnight, nord, paper, rose-pine-dawn, soft-clay, synthwave, terminal-crt, terminal, tokyo-night), each with every token group its overlay-theme.v2 record has: palette (surface, raised, ink, muted, line, accent, accent 2, on accent, ok, warn, bad, info), categories (a colour per category), material (glass or solid, opacity, blur, saturation, highlight), shape (radius, control radius, border, border style, corners), depth (shadow, glow), type (UI, heading and mono fonts, heading case, tracking and weight, label style), controls (button and active styles), density, and effects (scanlines, grid, text glow, gradient header). Skins point at a theme. Every visual part is drawn from these tokens, so switching theme redraws everything with no code change, and a new theme is a new record. Parity: the old overlay's 21 themes and 21 skins (synapse_overlay/skins, schemas/overlay-theme.v2 and overlay-skin.v1, REQ-0037 and REQ-0040 there).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "BRN-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The full scope of the old overlay includes its themes."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Themes live in the theme tokens store."
+        },
+        {
+          "id": "BRN-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Theme tokens are one of the stores."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "From the owner, 14 November 2026: render asset sheets of anything including themes. The agent read this back as all 21 themes carried over in full with every token group, and the owner did not object."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

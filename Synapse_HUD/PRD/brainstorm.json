@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 5,
+  "revision": 6,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -486,6 +486,73 @@
         {
           "revision": 1,
           "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: one structure for every window he sees follows BRN-0006, and the old overlay's separate part types each needed their own code and drifted apart."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0017",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "UI/UX work is inspected and fixed before the owner sees it",
+      "description": "Every UI/UX change is rendered, inspected and fixed by agents before anything is shown to the owner.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0017"
+      ],
+      "links": [
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Agents inspect through the framework's own render tool."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Stated by the owner, 14 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0018",
+      "revision": 1,
+      "kind": "idea",
+      "title": "More render layers",
+      "description": "Further render layers to add once the first set exists: a tree outline of the nesting; each element's inputs and outputs from the matrix; which theme token each colour, font and radius comes from; for the asking agent, each element marked allowed, needs the owner's Approve, or not allowed; hidden elements drawn faintly with the reason; a miniature map of every monitor and screen with where each dock sits.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0017",
+        "BRN-0018"
+      ],
+      "links": [
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Layers that make inspection faster."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Suggested by the agent 14 November 2026; the owner agreed the first set (REQ-0015) now and these later."
         }
       ],
       "evidence": []
