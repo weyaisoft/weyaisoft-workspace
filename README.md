@@ -67,8 +67,8 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
 - Each change is one change set made by the agent (`made_by` kind `agent`, id `claude`, or `CAS_AGENT_ID`) sent through
   the store's `apply_change_set`, and undo goes through `undo_change_set`; the compiler in the store decides. A refused
   change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History.
-- The server finds the store `scripts/cas.py` or `scripts/dev_store.py` started from this checkout (the blank world
-  first, then CAS; `CAS_DATA_DIR` names one data folder) and derives the store's access key from its admin key there.
+- The server finds the store `scripts/cas.py` or `scripts/dev_store.py` started from this checkout (the most recently
+  started, blank world or CAS; `CAS_DATA_DIR` names one data folder) and derives the store's access key from its admin key there.
   The key is never printed, logged or returned. Every reply names the world it changed.
 - The agent sees what it built: `screenshot` takes the running world at a window size (`1440x900` by default) and
   returns the PNG's path; `positions` reads CAS's own box map at that size: each drawn capsule's box, centre and
