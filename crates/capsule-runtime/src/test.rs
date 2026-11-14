@@ -19,6 +19,8 @@ pub(crate) struct Test {
     pub bindings: BTreeMap<PortKey, Input>,
     responses: BTreeMap<String, Reply>,
     outcomes: Vec<(String, Json, Json)>,
+    /// Each set step's variable and value, in the order the runs set them.
+    writes: Vec<(String, Runtime)>,
     stubbed: Vec<String>,
     mismatches: Vec<Json>,
     refusal: Option<Json>,
@@ -53,6 +55,16 @@ impl Test {
         if let Some(expected) = expect.get("verdict") {
             let actual = verdict.map(plain).unwrap_or(json!("not_produced"));
             if &actual != expected { self.mismatch("verdict",target,expected.clone(),actual); }
+        }
+    }
+    /// Each named variable's last value from a set step, in any run, against its expected value as the variable's type
+    /// reads it.
+    fn compare_writes(&mut self, expect: &Json, image: &crate::Image) {
+        for (variable, expected) in crate::entries(&expect["writes"]) {
+            let actual = self.writes.iter().rev().find(|(v,_)| v == variable).map(|(_,value)| value.clone());
+            let ty = image.capsules.get(variable.as_str()).map(|c| &c.op["value_type"]);
+            let equal = ty.map(|ty| admit(ty,&input(ty,expected))).is_some_and(|e| matches!(e,Runtime::Known(_)) && actual.as_ref() == Some(&e));
+            if !equal { self.mismatch("write",variable,expected.clone(),actual.as_ref().map(plain).unwrap_or(json!("not_set"))); }
         }
     }
     fn compare_exits(&mut self, expect: &Json) {
@@ -107,7 +119,7 @@ impl Session<'_> {
         let script = image.scripts.contains_key(target);
         if !script && !image.programs.contains_key(target) { return refused(target,"test target is neither a program nor a script"); }
         if declaration["mode"] != "isolated" || declaration["effects"]["mode"] != "stub" { return refused(test_capsule,"tests require isolated inputs and stub effects"); }
-        let mut test = Test { bindings: BTreeMap::new(), responses: BTreeMap::new(), outcomes: vec![], stubbed: vec![], mismatches: vec![], refusal: None };
+        let mut test = Test { bindings: BTreeMap::new(), responses: BTreeMap::new(), outcomes: vec![], writes: vec![], stubbed: vec![], mismatches: vec![], refusal: None };
         for binding in crate::list(&declaration["bindings"]) {
             let id = s(&binding["capsule"]);
             let port = s(&binding["port"]);
@@ -175,11 +187,23 @@ impl Session<'_> {
         let mut completed = vec![];
         let (mut effects, mut emits) = (vec![], vec![]);
         let count = if script { triggers.len() } else { 1 };
+        let mut previous = inputs.at;
         for index in 0..count {
             let first_outcome = isolated.test.as_ref().unwrap().outcomes.len();
             let evaluated = if script {
                 let trigger = s(&triggers[index]["capsule"]);
                 let mut supplied = inputs.clone();
+                // A trigger's own time starts its run after the recording's start, so it can wake a timer an earlier
+                // trigger's run started.
+                if let Some(at) = triggers[index].get("at").filter(|at| !at.is_null()) {
+                    match (crate::value::integer(at), inputs.at) {
+                        (Some(at), Some(start)) if at >= start => supplied = supplied.at(at),
+                        _ => return refused(trigger,"a trigger's time needs a recording and cannot be before its start"),
+                    }
+                }
+                // The triggers run in order in one session, so none starts before the one before it.
+                if supplied.at < previous { return refused(trigger,"a trigger's run cannot start before the trigger before it"); }
+                previous = supplied.at;
                 if let Some(c) = image.capsules.get(trigger) {
                     let ports: Vec<_> = c.ports.iter().filter(|p| !p.input).collect();
                     let Some(payload) = triggers[index]["payload"].as_object() else { return refused(trigger,"trigger payload is not an object"); };
@@ -221,6 +245,7 @@ impl Session<'_> {
                 test.compare(target,&declaration["expect"],outputs,verdict.as_ref(),failure.as_ref(),image);
             }
             test.compare_exits(&declaration["expect"]);
+            test.compare_writes(&declaration["expect"],image);
         }
         let status = if !test.mismatches.is_empty() { "fail" } else if test.refusal.is_some() { "refused" } else { "pass" };
         json!({"status":status,"refusal":test.refusal,"mismatches":test.mismatches,"runs":runs,"stubbed":test.stubbed,"effects":effects,"emits":emits})
@@ -228,6 +253,9 @@ impl Session<'_> {
 
     pub(crate) fn test_refuse(&mut self, id: &str, reason: &str) {
         if let Some(test) = &mut self.test { test.refusal.get_or_insert(json!({"step":id,"reason":reason})); }
+    }
+    pub(crate) fn test_write(&mut self, variable: &str, value: &Value) {
+        if let Some(test) = &mut self.test { test.writes.push((variable.into(),Runtime::Known(value.clone()))); }
     }
     pub(crate) fn test_outcome(&mut self, id: &str, exit: Option<&str>, code: Option<&str>) {
         if let Some(test) = &mut self.test { test.outcome(id,exit,code); }

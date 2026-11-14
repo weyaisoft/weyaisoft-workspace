@@ -1611,6 +1611,9 @@ impl World {
             }
         }
         self.result_refs(&test["expect"], cap, &format!("{path}.expect"), errors);
+        for (variable, _) in entries(&test["expect"]["writes"]) {
+            self.need(errors, "capsule", variable, cap, &format!("{path}.expect.writes.{variable}"));
+        }
         for (i, result) in list(&test["expect"]["exits"]).iter().enumerate() {
             let id = s(&result["capsule"]);
             let p = format!("{path}.expect.exits[{i}]");

@@ -186,6 +186,9 @@ pub(super) fn test(
     }
     let kind = w.op(target);
     let mut triggers = BTreeSet::new();
+    // The triggers run in order in one session, so none starts before the one before it.
+    let start = t.get("recording").filter(|r| !r.is_null()).and_then(|r| integer(&r["at"]));
+    let mut previous = start;
     for (i, input) in list(&t["triggers"]).iter().enumerate() {
         let node = s(&input["capsule"]);
         let at = format!("{path}.triggers[{i}]");
@@ -213,6 +216,41 @@ pub(super) fn test(
                 "fixed trigger is declared twice",
             );
         }
+        let time = input.get("at").filter(|at| !at.is_null());
+        if let Some(time) = time {
+            match start {
+                None => issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &format!("{at}.at"),
+                    "a trigger's time requires the run recording",
+                ),
+                Some(start) if integer(time).is_some_and(|time| time < start) => issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &format!("{at}.at"),
+                    format!("trigger time {time} is before the start {start}"),
+                ),
+                Some(_) => {}
+            }
+        }
+        let runs_at = time.and_then(integer).or(start);
+        if let (Some(runs_at), Some(earlier)) = (runs_at, previous) {
+            if start.is_some_and(|start| runs_at >= start) && runs_at < earlier {
+                issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &if time.is_some() { format!("{at}.at") } else { at.clone() },
+                    format!("trigger time {runs_at} is before the time {earlier} of the trigger before it"),
+                );
+            }
+        }
+        if let Some(runs_at) = runs_at {
+            previous = Some(previous.map_or(runs_at, |p| p.max(runs_at)));
+        }
     }
     if (kind["name"] == "script" && triggers.is_empty())
         || (kind["name"] == "program" && !list(&t["triggers"]).is_empty())
@@ -237,7 +275,25 @@ pub(super) fn test(
             "expected verdict requires a program verdict",
         );
     }
+    for (variable, _) in entries(&expect["writes"]) {
+        let set = nodes.iter().any(|node| {
+            w.get("capsule", node).is_some_and(|c| {
+                let op = w.op(c);
+                op["name"] == "set" && op["variable"] == variable.as_str()
+            })
+        });
+        if !set {
+            issue(
+                errors,
+                "X_TEST_WRITE",
+                id,
+                &format!("{path}.expect.writes.{variable}"),
+                format!("expected write names {variable}, which no set step in the target sets"),
+            );
+        }
+    }
     if entries(&expect["outputs"]).next().is_none()
+        && entries(&expect["writes"]).next().is_none()
         && list(&expect["exits"]).is_empty()
         && expect["error_code"].is_null()
         && expect.get("verdict").is_none()
@@ -247,7 +303,7 @@ pub(super) fn test(
             "X_TEST_EXPECTATION",
             id,
             &format!("{path}.expect"),
-            "test requires an output, exit or error expectation",
+            "test requires an output, write, exit or error expectation",
         );
     }
     for (i, r) in list(&expect["exits"]).iter().enumerate() {

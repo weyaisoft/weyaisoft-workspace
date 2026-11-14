@@ -61,3 +61,24 @@ fn every_shared_case_gets_its_verdict_and_reason() {
     }).collect();
     assert!(failed.is_empty(), "{} of {} cases failed:\n{}", failed.len(), cases().len(), failed.join("\n"));
 }
+
+/// Issue 598: a script test's triggers run in order in one session, so capc refuses one whose run would start before
+/// the trigger before it. The CAS Tea test steeps at 15:00 and wakes the timer at 15:01; moved to steep at 15:02, the
+/// wake would run before it.
+#[test]
+fn a_trigger_cannot_start_before_the_trigger_before_it() {
+    let frame = support::root().join("../packages/cas/frame");
+    let mut docs = support::corpus();
+    let mut names: Vec<_> = std::fs::read_dir(&frame).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "json")).collect();
+    names.sort();
+    for path in names {
+        let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        if doc["id"] == "cas.tests.tea.ready" { doc["test"]["triggers"][0]["at"] = json!(1794668520000_i64); }
+        docs.push((path.file_name().unwrap().to_string_lossy().into_owned(), doc));
+    }
+    let report = support::check(&docs, &[]);
+    let reasons = support::reasons(&report);
+    // A baseline document's refusal is reported once per pass that checks it, so each is this one.
+    assert!(!report.refusals.is_empty() && report.refusals.iter().all(|r| r.code == "X_TEST_RECORDING"
+        && r.path.ends_with(".triggers[1].at") && r.message.contains("before the time 1794668520000 of the trigger before it")), "{reasons:?}");
+}

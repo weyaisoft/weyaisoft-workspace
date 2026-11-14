@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tea.pot",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tea.pot.title",
+    "help_key": "cas.tests.tea.pot.help",
+    "intent": "Check a fresh pot's status line says to start the steep and no time is left on it.",
+    "description": "Before any steep the line is Put the kettle on, then start the steep. and the time left until the ready time, which is in the past, is 0."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tea.pot",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "Put the kettle on, then start the steep.",
+        "left": 0
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794668400000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}
