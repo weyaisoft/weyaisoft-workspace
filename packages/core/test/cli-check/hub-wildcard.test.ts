@@ -71,10 +71,10 @@ const WARNING = (index: number): string =>
   `WARNING: hub.allowedClients[${index}] is a wildcard: every site at https://<name>.example.com may sign in through this hub. Use a wildcard only for a domain you own; a hub on a shared hosting name such as my-hub.vercel.app would otherwise let every app on that host sign in through it.`;
 
 describe("evo-auth check warns once for each wildcard in hub.allowedClients", () => {
-  it("prints one warning naming the covered domain, and the exit code is the one an exact origin gives", async () => {
-    const exact = await check(["https://notes.example.com", "http://localhost"]);
+  it("prints one warning naming the covered domain, and the exit code is the one an exact address gives", async () => {
+    const exact = await check(["https://notes.example.com/auth/evo/callback", "http://localhost/auth/evo/callback"]);
     expect(exact.out).not.toContain("WARNING: hub.allowedClients");
-    const wildcard = await check(["https://*.example.com", "http://localhost"]);
+    const wildcard = await check(["https://*.example.com/auth/evo/callback", "http://localhost/auth/evo/callback"]);
     expect(wildcard.out.split("\n").filter((line) => line.includes("WARNING: hub.allowedClients"))).toEqual([`  ${WARNING(0)}`]);
     expect(wildcard.out).not.toContain("problem: hub.allowedClients");
     expect(wildcard.code).toBe(exact.code);
@@ -82,7 +82,7 @@ describe("evo-auth check warns once for each wildcard in hub.allowedClients", ()
   });
 
   it("prints one warning for each wildcard entry, by position", async () => {
-    const result = await check(["https://*.example.com", "https://notes.example.com", "https://*.example.com"]);
+    const result = await check(["https://*.example.com/auth/evo/callback", "https://notes.example.com/auth/evo/callback", "https://*.example.com/other/callback"]);
     expect(result.out.split("\n").filter((line) => line.includes("WARNING: hub.allowedClients"))).toEqual([`  ${WARNING(0)}`, `  ${WARNING(2)}`]);
     expect(result.code).toBe(0);
   });
@@ -92,7 +92,7 @@ describe("evo-auth check warns once for each wildcard in hub.allowedClients", ()
     const config = validateConfig({
       publicUrl: HUB_URL,
       appId: "my-hub",
-      hub: { enabled: true, allowedClients: ["https://app.example.org", "http://localhost", "http://127.0.0.1"] },
+      hub: { enabled: true, allowedClients: ["https://app.example.org/auth/evo/callback", "http://localhost/auth/evo/callback", "http://127.0.0.1/auth/evo/callback"] },
       providers: [{ id: "github", kind: "oauth2" as const, label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn }],
     });
     expect(wildcardWarnings(config)).toEqual([]);

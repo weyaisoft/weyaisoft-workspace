@@ -229,7 +229,9 @@ describe("TST-0100: the rerun travels only in the sealed oauth cookie", () => {
   });
 
   it("the sealed rerun of one client cannot be used with another client or another redirect", async () => {
-    const { world, browser } = await signedIn();
+    // The client lists a second callback address, so a request for it passes the client rule and meets the rerun.
+    const allowedClients = [REDIRECT, OTHER_REDIRECT, `${CLIENT}/elsewhere/callback`];
+    const { world, browser } = await signedIn(await hubWorld({ config: { hub: { enabled: true, allowedClients } } }));
     world.clock.advance(60 * SECOND);
     const rerun = await startRerun(browser, { prompt: "login" });
     world.fake.setProfile(STRANGER);

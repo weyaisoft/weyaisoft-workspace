@@ -62,7 +62,7 @@ async function chooserWorld(): Promise<ChooserWorld> {
   const world = await hubWorld({
     config: {
       providers: [githubForTesting(github.urls), { ...githubForTesting(gitlab.urls), id: "gitlab", label: "GitLab" }],
-      hub: { enabled: true, allowedClients: [CLIENT, "https://*.example.com", "http://localhost"] },
+      hub: { enabled: true, allowedClients: [REDIRECT, "https://*.example.com/auth/evo/callback", "http://localhost/auth/evo/callback"] },
     },
     env: {
       EVO_AUTH_GITHUB_CLIENT_SECRET: github.fake.clientSecret,
@@ -226,15 +226,14 @@ describe("TST-0103: what the page carries", () => {
 
   it("links Cancel to the validated redirect_uri with only error=access_denied and the state added", async () => {
     const { world } = await chooserWorld();
-    const redirect = `${CLIENT}/auth/evo/callback?keep=1`;
-    const attempt = await newAttempt({ redirect_uri: redirect });
+    // A listed callback address has no query (review 14 section 16.3), so only the two parameters are on the link.
+    const attempt = await newAttempt({ redirect_uri: REDIRECT });
     const { document } = await showPage(world, attempt);
     const cancel = document.querySelector("a.cancel");
     expect(cancel?.textContent).toBe("Cancel and go back");
     const url = new URL(cancel?.getAttribute("href") as string);
-    expect(url.origin + url.pathname).toBe(`${CLIENT}/auth/evo/callback`);
+    expect(url.origin + url.pathname).toBe(REDIRECT);
     expect([...url.searchParams]).toEqual([
-      ["keep", "1"],
       ["error", "access_denied"],
       ["state", attempt.state],
     ]);
@@ -243,7 +242,7 @@ describe("TST-0103: what the page carries", () => {
   it("writes an origin holding characters that need escaping as text, with no element or attribute the site chose", async () => {
     const { world } = await chooserWorld();
     const client = `https://zq"onfocus='alert(1)'&b.example.com`;
-    const attempt = await newAttempt({ client_id: client, redirect_uri: `${client}/cb` });
+    const attempt = await newAttempt({ client_id: client, redirect_uri: `${client}/auth/evo/callback` });
     const { html, document } = await showPage(world, attempt);
     expect(new URL(client).origin).toBe(client);
     expect(html).not.toContain(`zq"onfocus`);
@@ -259,7 +258,7 @@ describe("TST-0103: what the page carries", () => {
   it("breaks a long origin after its dots without changing its text", async () => {
     const { world } = await chooserWorld();
     const client = "https://a-rather-long-subdomain.example.com";
-    const { html, document } = await showPage(world, await newAttempt({ client_id: client, redirect_uri: `${client}/cb` }));
+    const { html, document } = await showPage(world, await newAttempt({ client_id: client, redirect_uri: `${client}/auth/evo/callback` }));
     expect(html).toContain('<span class="origin-host">a-rather-long-subdomain.<wbr>example.<wbr>com</span>');
     expect(document.querySelector(".origin-text")?.textContent).toBe(client);
   });
@@ -267,7 +266,7 @@ describe("TST-0103: what the page carries", () => {
   it("marks a site on this computer, and only such a site", async () => {
     const { world } = await chooserWorld();
     const local = "http://localhost:3000";
-    const { document } = await showPage(world, await newAttempt({ client_id: local, redirect_uri: `${local}/cb` }));
+    const { document } = await showPage(world, await newAttempt({ client_id: local, redirect_uri: `${local}/auth/evo/callback` }));
     expect(document.querySelector(".origin")?.classList.contains("origin-local")).toBe(true);
     expect(document.querySelector(".origin-tag")?.textContent).toBe("This computer");
     expect(document.querySelector(".origin-host")?.textContent).toBe("localhost");

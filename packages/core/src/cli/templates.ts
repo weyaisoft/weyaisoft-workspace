@@ -77,7 +77,8 @@ function skeletonProviders(hub: boolean): readonly string[] {
 export function configSkeleton(hubUrl?: string): string {
   if (hubUrl !== undefined) {
     // The provider is made here, so a URL evoHub() would refuse never reaches the file.
-    evoHub({ url: hubUrl });
+    const provider = evoHub({ url: hubUrl });
+    const publicUrl = "http://localhost:3000/auth";
     return [
       "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
       "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
@@ -85,11 +86,12 @@ export function configSkeleton(hubUrl?: string): string {
       "",
       "export default validateConfig({",
       "  // The absolute URL of the auth endpoints: your site's origin followed by basePath (default /auth).",
-      '  publicUrl: "http://localhost:3000/auth",',
+      `  publicUrl: ${JSON.stringify(publicUrl)},`,
       "  // Development cookie mode, for http on localhost only. Remove it, and use an https publicUrl, in production.",
       "  cookies: { devMode: true },",
       "  // The shared sign-in server. It needs no client id or secret here: this app's origin is its client id, and the",
-      "  // server must list that origin in hub.allowedClients. evo-auth check prints it.",
+      `  // server must list this app's callback address, ${publicUrl}/${provider.id}/callback, in hub.allowedClients.`,
+      "  // evo-auth check prints it.",
       `  providers: [evoHub({ url: ${JSON.stringify(hubUrl)} })],`,
       "});",
       "",

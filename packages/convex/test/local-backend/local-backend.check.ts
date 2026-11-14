@@ -336,8 +336,8 @@ describe("the real package on a local Convex backend", () => {
     expect(tokens.live, "the session the access token names").toBe("live");
     // The token mintIdToken minted, as the hub's token route gives an app: ARC-0053's claims and no sid.
     expect(tokens.claimNames).toEqual(["iss", "sub", "aud", "iat", "exp", "nonce", "auth_time", "name", "preferred_username"]);
-    // The hub's mode, as TST-0107 requires it: on, with an appId that is not an origin, and the client's origin listed.
-    expect([hubConfig.hub.enabled, hubConfig.appId, HUB_CLIENT.startsWith(hubConfig.hub.allowedClients[0] ?? "-")]).toEqual([true, "evo-hub-fixture", true]);
+    // The hub's mode, as TST-0107 requires it: on, with an appId that is not an origin, and the client's host listed in a loopback callback address.
+    expect([hubConfig.hub.enabled, hubConfig.appId, new URL(HUB_CLIENT).hostname === new URL(hubConfig.hub.allowedClients[0] ?? "http://-").hostname]).toEqual([true, "evo-hub-fixture", true]);
 
     type Seen = { identity: { issuer: string; subject: string; sid: string | null } | null; evo: unknown };
     const seenWith = async (token: string): Promise<Seen | string> => {

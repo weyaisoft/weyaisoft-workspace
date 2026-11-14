@@ -1,5 +1,5 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0106 REQ-0112 ARC-0050 ARC-0051 ARC-0052 ARC-0056 TST-0105
-// The shared sign-in server's five refusals (TST-0105), each against the real hub and driven as an attacker would:
+// The shared sign-in server's six refusals (TST-0105), each against the real hub and driven as an attacker would:
 // a crafted request from the browser, a request changed on its way between the app and the hub, or the test's own HTTP
 // client acting as a client of the hub. Nothing reaches into the hub's storage.
 //
@@ -9,7 +9,9 @@
 //   3. a code redeemed twice, and
 //   4. a wrong PKCE verifier are each refused at the token endpoint (the hub logs hub.token_refused), and when the app
 //      is the one redeeming, it shows oauth_failed and has no session;
-//   5. an authorize request with no nonce is refused before any code is issued.
+//   5. an authorize request with no nonce is refused before any code is issued;
+//   6. an allowed site asking for a return address on another path of its origin, with an added query or with a
+//      trailing slash is refused on the refused-site page, and nothing is sent to it (review 14 section 16.3).
 //
 // Every case runs with a live hub session in the browser, so the hub would otherwise have issued a code at once.
 //
@@ -23,7 +25,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 import { COOKIES, expect, fakeUser, settle } from "./fixtures.js";
 import { appStart, cookiesOn, hubAnswer, signInAtHub, test, tokenStatus } from "./hub-fixtures.js";
-import { APP_HUB_CALLBACK, HUB_URL, type HubStack } from "./hub-stack.js";
+import { APP_HUB_CALLBACK, APP_OTHER_CALLBACK, HUB_URL, type HubStack } from "./hub-stack.js";
 import { APP_ORIGIN } from "./stack.js";
 
 test.use({ hubApp: "hub-only" });
@@ -122,7 +124,8 @@ test.describe("hub: the refusal cases", () => {
 
   test("2. a redirect_uri the token request does not repeat is refused at the token endpoint", async ({ page, context, hub }) => {
     await signInAtHub(page, hub, fakeUser(8202));
-    const elsewhere = `${APP_HUB_CALLBACK}?from=elsewhere`;
+    // Both addresses are on the hub's list, so each authorize request below is answered with a code.
+    const elsewhere = APP_OTHER_CALLBACK;
 
     // As a client: a code bound to one redirect_uri, presented with another, is refused; presented with its own, it works.
     const first = pkce();
@@ -133,10 +136,19 @@ test.describe("hub: the refusal cases", () => {
     expect(accepted.status).toBe(200);
     expect(typeof accepted.body["id_token"]).toBe("string");
 
-    // As the app: the authorize request's redirect_uri is changed on its way to the hub; the app's own token request
-    // repeats its real callback, the hub refuses it, and the app shows oauth_failed.
+    // As the app: the authorize request's redirect_uri is changed on its way to the hub to the other listed address, and
+    // the code sent there is carried to the app's real callback with its state. The app's own token request repeats
+    // its real callback, the hub refuses it, and the app shows oauth_failed.
     const before = tokenRefusals(hub);
-    await changedOnTheWay(page, context, (url) => url.searchParams.set("redirect_uri", elsewhere));
+    const authorize = await appStart(context);
+    authorize.searchParams.set("redirect_uri", elsewhere);
+    const back = await hubAnswer(context, authorize);
+    expect(`${back.origin}${back.pathname}`).toBe(elsewhere);
+    expect(back.searchParams.get("code")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const carried = new URL(APP_HUB_CALLBACK);
+    carried.search = back.search;
+    await page.goto(carried.href);
+    await expectAppRefused(page, context);
     await expect.poll(() => tokenRefusals(hub)).toBeGreaterThan(before);
   });
 
@@ -194,5 +206,25 @@ test.describe("hub: the refusal cases", () => {
     expect(back.searchParams.has("code")).toBe(false);
     await page.goto(back.href);
     await expectAppRefused(page, context);
+  });
+
+  test("6. an allowed site with a return address on another path of that site is refused on the hub, with no redirect", async ({ page, context, hub }) => {
+    await signInAtHub(page, hub, fakeUser(8206));
+    const requested: string[] = [];
+    context.on("request", (request) => requested.push(request.url()));
+
+    // A page on the allowed app's own origin that is not its listed callback, as a leaky page would be (review 14 16.3).
+    for (const redirectUri of [`${APP_ORIGIN}/leaky-page`, `${APP_HUB_CALLBACK}?next=%2F`, `${APP_HUB_CALLBACK}/`]) {
+      const refusedBefore = hub.hubLog().split("hub.authorize_refused").length;
+      const asked = authorizeUrl({ redirect_uri: redirectUri, code_challenge: pkce().challenge });
+      const response = await page.goto(asked.href);
+      expect(response?.status(), redirectUri).toBe(400);
+      expect(page.url()).toBe(asked.href);
+      await expect(page.getByRole("heading", { name: "Sign-in refused" })).toBeVisible();
+      await expect(page.locator(".refused-foot code")).toHaveText("invalid_request");
+      expect(requested.filter((url) => new URL(url).origin === APP_ORIGIN), `nothing was sent to the app for ${redirectUri}`).toEqual([]);
+      await settle(page);
+      await expect.poll(() => hub.hubLog().split("hub.authorize_refused").length).toBeGreaterThan(refusedBefore);
+    }
   });
 });

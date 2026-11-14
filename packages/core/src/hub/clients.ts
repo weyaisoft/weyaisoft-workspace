@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0112 ARC-0050 IMP-0066
-// The hub's client rule (ARC-0050, REQ-0106, REQ-0112): which sites may sign in through the hub. A client is an origin;
-// hub.allowedClients lists the sites the hub accepts, each entry one of three forms, and checkClient decides a request's
-// client_id and redirect_uri against that list before any storage call. The entry grammar lives here, beside the matching,
+// The hub's client rule (ARC-0050, REQ-0106, REQ-0112, review 14 section 16.3): which sites may sign in through the hub,
+// and where it may send their codes. A client is an origin; hub.allowedClients lists the exact callback addresses the hub
+// sends codes to, each entry one of three forms, and checkClient decides a request's client_id and redirect_uri against
+// that list before any storage call. The entry grammar lives here, beside the matching,
 // so the validator and the rule read one definition. Nothing here returns, logs or throws any part of its input.
 
 import { isValidatedConfig, type AuthConfig } from "../config/validate.js";
@@ -14,11 +15,14 @@ export const MAX_REDIRECT_URI_LENGTH = 2_048;
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1"]);
 const WILDCARD_PREFIX = "https://*.";
 
-/** One entry of hub.allowedClients, parsed. */
+/**
+ * One entry of hub.allowedClients, parsed: the origin part (an exact origin, a wildcard's domain or a loopback host) and
+ * the exact path of the callback address, which starts with a slash and is never the slash alone.
+ */
 export type ClientEntry =
-  | { readonly kind: "exact"; readonly origin: string }
-  | { readonly kind: "wildcard"; readonly domain: string }
-  | { readonly kind: "loopback"; readonly hostname: string };
+  | { readonly kind: "exact"; readonly origin: string; readonly path: string }
+  | { readonly kind: "wildcard"; readonly domain: string; readonly path: string }
+  | { readonly kind: "loopback"; readonly hostname: string; readonly path: string };
 
 function parseUrl(value: string): URL | undefined {
   try {
@@ -29,35 +33,65 @@ function parseUrl(value: string): URL | undefined {
 }
 
 /**
- * Parses one entry of hub.allowedClients, or returns undefined for any entry outside the grammar of ARC-0050:
- * - an exact origin written as the URL parser writes it back: https, or http only on localhost or 127.0.0.1; a port only
- *   when it is not the default; nothing after the origin;
- * - https://*.<domain>, where the star is the whole first label and the only star, with no port and nothing after;
- * - exactly http://localhost or http://127.0.0.1, which match that host over http on any port.
- * A host ending in a dot is refused in every form, so each origin has one spelling (review 12 section 10).
+ * The path of an entry's callback address, or undefined unless the URL parser writes the whole entry back unchanged as
+ * an absolute URL with a path other than "/", no query (not even a bare "?"), no fragment and no user information, on a
+ * host that does not end in a dot. Written back unchanged means one spelling per address: a lower-case host, no default
+ * port, no "." or ".." segment, and every character the parser would percent-encode already encoded.
+ */
+function callbackPath(entry: string, url: URL | undefined): string | undefined {
+  if (url === undefined || url.href !== entry || entry.includes("?") || entry.includes("#")) return undefined;
+  if (url.username !== "" || url.password !== "" || url.hostname.endsWith(".")) return undefined;
+  if (url.pathname === "/" || !url.pathname.startsWith("/")) return undefined;
+  return url.pathname;
+}
+
+/**
+ * Parses one entry of hub.allowedClients, or returns undefined for any entry outside the grammar of ARC-0050 as review
+ * 14 section 16.3 rules it. Each entry is an exact callback address, written as the URL parser writes it back, with a
+ * path other than "/" and no query, fragment or user information:
+ * - on an https origin, or on an http origin on localhost or 127.0.0.1 with its port written;
+ * - https://*.<domain><path>, where the star is the whole first label and the only star, with no port;
+ * - http://localhost<path> or http://127.0.0.1<path> with no port, which match that host over http on any port.
+ * A host ending in a dot is refused in every form, so each origin has one spelling (review 12 section 10). An entry that
+ * is a site's origin alone is refused; isOriginOnlyEntry tells that case apart for the validator's message.
  */
 export function parseClientEntry(entry: unknown): ClientEntry | undefined {
   if (typeof entry !== "string") return undefined;
-  if (entry === "http://localhost" || entry === "http://127.0.0.1") {
-    return { kind: "loopback", hostname: entry.slice("http://".length) };
-  }
   if (entry.startsWith(WILDCARD_PREFIX)) {
-    const domain = entry.slice(WILDCARD_PREFIX.length);
-    if (domain === "" || domain.includes("*")) return undefined;
-    // The domain is checked by writing one label in place of the star: the result must be a bare https origin with no
-    // port, written as the parser writes it back, whose host is that label followed by the domain.
-    const sample = `https://a.${domain}`;
+    const rest = entry.slice(WILDCARD_PREFIX.length);
+    const slash = rest.indexOf("/");
+    if (rest.includes("*") || slash <= 0) return undefined;
+    const domain = rest.slice(0, slash);
+    // The domain is checked by writing one label in place of the star: the result must be an https callback address
+    // with no port, written as the parser writes it back, whose host is that label followed by the domain.
+    const sample = `https://a.${rest}`;
     const url = parseUrl(sample);
-    if (url === undefined || url.origin !== sample || url.port !== "" || url.hostname !== `a.${domain}`) return undefined;
-    if (domain.endsWith(".")) return undefined;
-    return { kind: "wildcard", domain };
+    const path = callbackPath(sample, url);
+    if (path === undefined || url === undefined || url.port !== "" || url.hostname !== `a.${domain}`) return undefined;
+    return { kind: "wildcard", domain, path };
   }
   if (entry.includes("*")) return undefined;
   const url = parseUrl(entry);
-  if (url === undefined || url.origin !== entry || url.hostname.endsWith(".")) return undefined;
-  if (url.protocol === "https:") return { kind: "exact", origin: entry };
-  if (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname)) return { kind: "exact", origin: entry };
+  const path = callbackPath(entry, url);
+  if (path === undefined || url === undefined) return undefined;
+  if (url.protocol === "https:") return { kind: "exact", origin: url.origin, path };
+  if (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname)) {
+    return url.port === "" ? { kind: "loopback", hostname: url.hostname, path } : { kind: "exact", origin: url.origin, path };
+  }
   return undefined;
+}
+
+/**
+ * Whether an entry is a site's origin alone, as hub.allowedClients was written before review 14 section 16.3: an http or
+ * https origin or a wildcard origin, with or without a trailing slash, and nothing after it. parseClientEntry refuses
+ * every such entry; this only lets the validator name the form needed.
+ */
+export function isOriginOnlyEntry(entry: unknown): boolean {
+  if (typeof entry !== "string" || entry.includes("?") || entry.includes("#")) return false;
+  const text = entry.startsWith(WILDCARD_PREFIX) ? `https://a.${entry.slice(WILDCARD_PREFIX.length)}` : entry;
+  const url = parseUrl(text);
+  if (url === undefined || (url.protocol !== "https:" && url.protocol !== "http:")) return false;
+  return url.pathname === "/" && (text === url.origin || text === url.href);
 }
 
 /** An IPv4 address as the URL parser writes one back, or any IPv6 address, which it writes in brackets. */
@@ -85,19 +119,23 @@ export function hubWildcardDomain(publicUrl: string): string | undefined {
   return labels.slice(1).join(".");
 }
 
-/** Whether a client origin, already checked to be a bare origin, is matched by one parsed entry. */
-function matches(entry: ClientEntry, client: URL): boolean {
+/**
+ * The exact callback address one parsed entry allows for a client origin, already checked to be a bare origin, or
+ * undefined when the entry does not match that origin. A wildcard's star stands for one label of the client's host and
+ * a loopback entry for the client's port, so the address is then the client's origin followed by the entry's path.
+ */
+function addressFor(entry: ClientEntry, client: URL): string | undefined {
   switch (entry.kind) {
     case "exact":
-      return client.origin === entry.origin;
+      return client.origin === entry.origin ? `${entry.origin}${entry.path}` : undefined;
     case "loopback":
-      return client.protocol === "http:" && client.hostname === entry.hostname;
+      return client.protocol === "http:" && client.hostname === entry.hostname ? `${client.origin}${entry.path}` : undefined;
     case "wildcard": {
-      if (client.protocol !== "https:" || client.port !== "") return false;
+      if (client.protocol !== "https:" || client.port !== "") return undefined;
       const suffix = `.${entry.domain}`;
-      if (!client.hostname.endsWith(suffix)) return false;
+      if (!client.hostname.endsWith(suffix)) return undefined;
       const label = client.hostname.slice(0, -suffix.length);
-      return label !== "" && !label.includes(".");
+      return label !== "" && !label.includes(".") ? `https://${client.hostname}${entry.path}` : undefined;
     }
   }
 }
@@ -127,7 +165,10 @@ const ACCEPT: ClientCheck = Object.freeze({ ok: true });
  * port) and whose host does not end in a dot (one spelling per origin, so the own-origin and list checks stay exact),
  * https unless its host is localhost or 127.0.0.1, never the hub's own origin (the origin of publicUrl), whatever
  * hub.allowedClients says, and matched by an entry of hub.allowedClients. redirect_uri must be at most 2,048 visible
- * ASCII characters and parse as an absolute URL with no fragment and no user information, whose origin equals client_id.
+ * ASCII characters and parse as an absolute URL with no fragment and no user information, whose origin equals client_id,
+ * and it must equal, byte for byte, the callback address of an entry that matches client_id, with a wildcard's host or a
+ * loopback entry's port taken from client_id (review 14 section 16.3): no other path, no query, no trailing slash and no
+ * other spelling of the same address.
  * With hub.enabled false every client is refused. A config validateConfig did not return is a fault of the calling
  * code and throws a TypeError; any other input is answered, never thrown.
  */
@@ -140,11 +181,12 @@ export function checkClient(config: AuthConfig, clientId: unknown, redirectUri: 
   if (client === undefined || client.origin !== clientId || client.hostname.endsWith(".")) return REFUSE_CLIENT;
   if (client.protocol !== "https:" && !(client.protocol === "http:" && LOOPBACK_HOSTS.has(client.hostname))) return REFUSE_CLIENT;
   if (clientId === new URL(config.publicUrl).origin) return REFUSE_CLIENT;
-  const listed = config.hub.allowedClients.some((text) => {
+  const addresses = config.hub.allowedClients.flatMap((text) => {
     const entry = parseClientEntry(text);
-    return entry !== undefined && matches(entry, client);
+    const address = entry === undefined ? undefined : addressFor(entry, client);
+    return address === undefined ? [] : [address];
   });
-  if (!listed) return REFUSE_CLIENT;
+  if (addresses.length === 0) return REFUSE_CLIENT;
 
   if (typeof redirectUri !== "string" || redirectUri.length > MAX_REDIRECT_URI_LENGTH || !isVisibleAscii(redirectUri)) {
     return REFUSE_REDIRECT;
@@ -153,5 +195,6 @@ export function checkClient(config: AuthConfig, clientId: unknown, redirectUri: 
   const redirect = parseUrl(redirectUri);
   if (redirect === undefined || redirect.username !== "" || redirect.password !== "") return REFUSE_REDIRECT;
   if (redirect.origin !== clientId) return REFUSE_REDIRECT;
+  if (!addresses.includes(redirectUri)) return REFUSE_REDIRECT;
   return ACCEPT;
 }

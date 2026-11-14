@@ -20,7 +20,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
-import { hubWildcardDomain, parseClientEntry } from "../hub/clients.js";
+import { hubWildcardDomain, isOriginOnlyEntry, parseClientEntry } from "../hub/clients.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
@@ -282,7 +282,8 @@ function checkString(setting: SettingDefinition, value: string): Problem {
     case "userId":
       return isUserIdText(value) ? undefined : "must be a user id of 1 to 64 printable ASCII characters (U+0021 to U+007E)";
     case "hubClient":
-      return parseClientEntry(value) === undefined ? HUB_CLIENT_RULE : undefined;
+      if (parseClientEntry(value) !== undefined) return undefined;
+      return isOriginOnlyEntry(value) ? HUB_CLIENT_ORIGIN_ONLY : HUB_CLIENT_RULE;
     case "rpId":
       return isHostName(value) ? undefined : RP_ID_RULE;
     case "roleKey":
@@ -308,9 +309,13 @@ function isIpHost(hostname: string): boolean {
   return hostname.startsWith("[") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
 }
 
-/** One entry of hub.allowedClients in words (ARC-0050). */
+/** One entry of hub.allowedClients in words (ARC-0050, review 14 section 16.3). */
 const HUB_CLIENT_RULE =
-  "must be an exact https origin (scheme, host and port only, as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://*.<domain> with the star as the whole first label and no port, or exactly http://localhost or http://127.0.0.1";
+  "must be an exact callback address, written as a URL parser writes it back, with a path and no query, fragment or user information: on an https origin or an http origin on localhost or 127.0.0.1, such as https://app.example.com/auth/evo/callback; https://*.<domain>/<path> with the star as the whole first label and no port; or http://localhost/<path> or http://127.0.0.1/<path>, which match that host on any port";
+
+/** An origin-only entry of hub.allowedClients, the form before review 14 section 16.3, in words that quote no value. */
+const HUB_CLIENT_ORIGIN_ONLY =
+  "is a site's origin alone, and the hub now needs the exact callback address it sends codes to: the site's publicUrl followed by /<provider id>/callback, such as https://app.example.com/auth/evo/callback for an app using evoHub() with its default id; evo-auth check on that app prints it";
 
 /** Where a wildcard entry may point, in words that quote no setting's value. */
 const HUB_WILDCARD_RULE =

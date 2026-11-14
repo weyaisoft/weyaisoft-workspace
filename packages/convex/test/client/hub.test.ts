@@ -12,7 +12,7 @@ const CLIENT = "https://notes.example.net";
 const REDIRECT = `${CLIENT}/auth/evo/callback`;
 
 function hubWorld(): Promise<World> {
-  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [CLIENT] } } });
+  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [REDIRECT] } } });
 }
 
 async function authorizeQuery(): Promise<{ query: string; verifier: string; nonce: string; state: string }> {
