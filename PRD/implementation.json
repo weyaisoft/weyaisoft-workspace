@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 93,
+  "revision": 94,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -33247,11 +33247,11 @@
     },
     {
       "id": "IMP-0093",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 14 section 15.1: provider icons, the official GitHub and Google marks, and the trademark notice",
       "description": "Builds: ARC-0092 (review 14 section 15.1, REQ-0156). The optional provider member icon, { light, dark? }, and its validateConfig rule (a data:image/svg+xml or data:image/png URI of at most 8 KB, anything else refused by name, an https: URL included); the official GitHub and Google marks, each downloaded into its own folder, checked, and only the image data committed as the constants github() and google() set, unmodified (GitHub's marks as SVG, Google's icon-only button as PNG: section 15.5); the equal-weight rule of section 15.5 in ProviderTile and on the hub chooser; icon in publicConfig's provider entries and in React's structural check; the hub chooser's <img> with light and dark by prefers-color-scheme; ProviderTile drawing <img src={icon}> or the letter tile in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips; the trademark notice beside the licence; and the docs. oidc(), oauth2() and evoHub() keep the letter tile unless the app passes an icon. Depends on: IMP-0082, IMP-0070, IMP-0062, and IMP-0098, so that the hub's config format and its page change in separate reviews (review 14 section 16, order). Paths it may change: packages/core/src/providers/**, packages/core/src/config/**, packages/core/src/public-config/**, packages/core/src/hub/**, packages/core/test/**, packages/react/src/**, packages/react/test/**, tests/acceptance/app/hub-chooser.spec.ts, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/hub.md, docs/react.md, TRADEMARKS.md (new), scripts/copy-assets.mjs, examples/tanstack-convex/src/lib/csp.server.ts, examples/tanstack-convex/test/start/**, examples/tanstack-server/src/lib/csp.server.ts, docs/security-model.md, docs/tanstack-start.md, docs/troubleshooting.md. Done when: pnpm test:core test/providers test/config test/public-config test/hub and pnpm test:react pass; its own spec file (hub-chooser.spec.ts) passes in all three engines (pnpm exec playwright test hub-chooser.spec.ts) and the screenshots of TST-0139 are taken and looked at, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0138, TST-0139.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -33445,7 +33445,18 @@
           "review_note": "Read IMP-0098 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/providers/icon.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/icons.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -33454,6 +33465,10 @@
         {
           "revision": 2,
           "summary": "Brought in line with review 14 section 15.5 (the author's addendum to 15.1) and with the build merged as 14dbdb4: the image data and not only SVG, the equal-weight rule, the paths as built (TRADEMARKS.md, the asset copy script, the examples' policy and four docs; no provider-icons.spec.ts), and the browser check as screenshots plus hub-chooser.spec.ts."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged as 14dbdb4 on 2026-11-14; security review: reviewer A found no hole and made the two changes the author's addendum (review 14 section 15.5) asked for, the equal weight of the two marks and the docs' note on data: images (a3da58f); reviewer B answered Clean. Both reviewers compared the four logo data URIs with the downloaded official files byte for byte. The implementor's VM run caught that both examples' content policy refused data: images, so their own sign-in card would have shown an empty square; fixed on the branch (a64cbb0). On the merged result the lead ran pnpm run check:packed, pnpm test:core, test:react, test:convex and test:server whole, both examples' tests, pnpm test:local-backend, check:docs, check:snippets, lint and the export check (temp/merge-15-1.log, all exit 0). The lead looked at the implementor's screenshots of the sign-in card, the profile, the admin chips and the hub chooser (temp/review14-15/logos), and after the equal-weight change at a test delegate's VM render of commit a3da58f: the sign-in card's three buttons enlarged four times in light and dark, the profile and the admin chips (temp/review14-15/logos-after-review). That delegate measured, in CSS pixels at the 20 px tile, GitHub's mark at 8.5 by 8.25, the letter at 8.5 by 8 and Google's G at 9.75 by 10, and ran hub-chooser.spec.ts in three engines with no failure (hub-chooser-run.log there). Neither the whole browser suite nor the full suite was run (DEC-0011). Not checked: a real sign-in through the real google() with its tile on screen; an app that sets its own theme attribute; the browser files were not run again on the merged commit, which changed nothing in them beyond a3da58f. Triage, not fixed: a throwaway screenshot spec raised a style-src-elem console refusal on the hub page in WebKit, which the suite's own hub-chooser case in WebKit does not; the cause was not found, and both VM agents put it down to their own screenshot or theme switching."
         }
       ]
     },
@@ -34267,11 +34282,11 @@
     },
     {
       "id": "TST-0138",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Provider icons: the icon rule, the official marks, publicConfig and ProviderTile",
       "description": "Review 14 section 15.1. validateConfig accepts an icon that is a data:image/svg+xml or data:image/png URI of at most 8 KB, with dark optional and falling back to light, and refuses, naming the provider and icon and never the value, an https: URL, a URI over 8 KB, another data type and an icon whose light or dark is not text; github() and google() carry the official marks unmodified, GitHub's mark as SVG, black on light and white on dark, and Google's icon-only button as PNG, its Light file on light and its Dark file on dark; oidc(), oauth2() and evoHub() carry none unless the app passes one; publicConfig's provider entries carry icon, and React's check accepts and an older check ignores it; ProviderTile renders an <img src> for a provider with an icon and the letter tile for one without, in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips, and never writes the SVG into the page as markup; a PNG icon fills the tile and an SVG icon is drawn at letter size on a plain outlined tile, the light picture's type deciding (section 15.5); the hub chooser's HTML draws the icon as an <img> and keeps its policy. Run by pnpm test:core test/providers test/config test/public-config test/hub and pnpm test:react.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34365,11 +34380,22 @@
         {
           "id": "IMP-0093",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0093 r2: brought in line with review 14 section 15.5 (Google's PNG button, equal weight, TRADEMARKS.md, the image policy). This item already agrees; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0093 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/icon.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/components/providerTile.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -34378,16 +34404,20 @@
         {
           "revision": 2,
           "summary": "Brought in line with review 14 section 15.5 (the author's addendum to 15.1) and with the build merged as 14dbdb4: Google's PNG button, and the two layouts the image type picks."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented with IMP-0093 (14dbdb4). The icon rule's cases are in packages/core/test/providers/icon.test.ts and the tile's in packages/react/test/components/providerTile.test.tsx; the lead ran pnpm test:core and pnpm test:react whole on the merged result."
         }
       ]
     },
     {
       "id": "TST-0139",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Provider icons in three browsers",
       "description": "Review 14 section 15.1. In Chromium, Firefox and WebKit, in light and dark, screenshots of the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G; the hub chooser shows both, with no refused image in the console; a custom oidc() provider shows its letter tile and a provider given a data-URI icon shows that icon. The marks read at about the same size as each other and as a letter tile's letter (section 15.5). The screenshots are taken by a throwaway spec on the suite's fixtures and looked at; the Google G is shown through a fake provider that carries google()'s icon, because the real google() cannot sign in against a fake. hub-chooser.spec.ts is run by pnpm exec playwright test hub-chooser.spec.ts. Both in a VM on the Ubuntu server.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34481,11 +34511,17 @@
         {
           "id": "IMP-0093",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0093 r2: brought in line with review 14 section 15.5 (Google's PNG button, equal weight, TRADEMARKS.md, the image policy). This item already agrees; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0093 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub-chooser.spec.ts",
+          "check": "pnpm exec playwright test hub-chooser.spec.ts, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -34494,6 +34530,10 @@
         {
           "revision": 2,
           "summary": "Brought in line with review 14 section 15.5 (the author's addendum to 15.1) and with the build merged as 14dbdb4: the equal-weight check, and how it is run: screenshots from a throwaway spec plus hub-chooser.spec.ts, with no provider-icons.spec.ts."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented with IMP-0093 (14dbdb4). A test delegate rendered commit a3da58f in a VM on the Ubuntu server: the sign-in card and the hub chooser in Chromium, Firefox and WebKit and the profile, the confirm-identity dialog and the admin chips in Chromium, light and dark, with the G shown through a fake provider carrying google()'s icon (temp/review14-15/logos-after-review); the same delegate ran tests/acceptance/app/hub-chooser.spec.ts in three engines with no failure (hub-chooser-run.log there). The lead looked at the enlarged sign-in buttons, the profile and the admin chips. Not run by the lead. The implementor's earlier screenshots of all four surfaces in three engines predate the equal-weight change (temp/review14-15/logos)."
         }
       ]
     },
