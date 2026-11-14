@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
-    load_world_batch(&mut store, &json!(embedded::BASELINE).to_string(), true).unwrap();
+    load_world_batch(&mut store, &json!(*embedded::WITH_EXAMPLES).to_string(), true).unwrap();
     emit_app_image(&mut store).unwrap();
     store
 }

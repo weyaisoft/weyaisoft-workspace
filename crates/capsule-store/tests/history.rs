@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn sources() -> Vec<(String, String)> {
-    embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
+    embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
 }
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
@@ -95,7 +95,7 @@ fn a_log_entry_is_never_rewritten() {
 
 #[test]
 fn an_adoption_is_logged_as_the_systems() {
-    let shipped = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap().1;
+    let shipped = embedded::WITH_EXAMPLES.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap().1;
     let version = serde_json::from_str::<Value>(shipped).unwrap()["version"].as_u64().unwrap();
     let old: Vec<(String, String)> = sources().into_iter().map(|(name, text)| {
         if !name.replace('\\', "/").ends_with("catalogue/core.json") { return (name, text); }

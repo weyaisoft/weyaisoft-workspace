@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn sources(without: &[&str]) -> Vec<(String, String)> {
-    embedded::BASELINE.iter().filter(|(name, _)| !without.iter().any(|w| name.replace('\\', "/").ends_with(w)))
+    embedded::WITH_EXAMPLES.iter().filter(|(name, _)| !without.iter().any(|w| name.replace('\\', "/").ends_with(w)))
         .map(|(name, text)| (name.to_string(), text.to_string())).collect()
 }
 fn load(without: &[&str], ships: Option<u64>) -> MemoryStore {
@@ -239,16 +239,16 @@ fn as_of_just_before_the_oldest_entry_undoes_every_entry() {
     assert_eq!(setting_values_as_of(&later, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 2 to 3");
 }
 
-/// The shipped world at setting catalogue version 10 without the corpus change set that steps from it, on a build that
-/// ships 11, as catalogue_revisions.rs plays a carried migration.
-fn catalogue_store() -> MemoryStore { load(&["examples/valid/change-set-catalogue-revision.json"], Some(11)) }
+/// The shipped world at setting catalogue version 11 without the corpus change set that steps from it, on a build that
+/// ships 12, as catalogue_revisions.rs plays a carried migration.
+fn catalogue_store() -> MemoryStore { load(&["examples/valid/change-set-catalogue-revision.json"], Some(12)) }
 fn example(file: &str) -> Value {
-    let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
+    let (_, text) = embedded::WITH_EXAMPLES.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
     let mut change: Value = serde_json::from_str(text).unwrap();
     change["check_only"] = json!(false);
     change
 }
-/// The valid example's step from 10 to 11 at `base`, carrying a migration that maps the stored opacity override of 90 to
+/// The valid example's step from 11 to 12 at `base`, carrying a migration that maps the stored opacity override of 90 to
 /// 50 and retires every layout.width value.
 fn migrating(base: u64) -> Value {
     let mut change = example("change-set-catalogue-revision.json");
@@ -256,7 +256,7 @@ fn migrating(base: u64) -> Value {
     change["catalogues"][0]["revise"] = json!([{"id":"appearance.opacity","group":"appearance",
         "value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},"default":50,"scopes":["shared","personal"],
         "label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"}]);
-    change["catalogues"][0]["migration"] = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":10,"to_version":11,"steps":[
+    change["catalogues"][0]["migration"] = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":11,"to_version":12,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
     change

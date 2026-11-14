@@ -1,0 +1,11 @@
+{
+  "schema": "capsuleer/text@1",
+  "locale": "en-GB",
+  "entries": {
+    "blank.app.title": "New world",
+    "blank.app.help": "A new, blank world. Tell your agent what to build in it.",
+    "blank.app.purpose": "A blank world with one capsule, ready to build in.",
+    "blank.first.title": "This is your first capsule. Tell your agent what you would like to do with it.",
+    "blank.first.help": "The first capsule of this world. Your agent can rename, move, restyle and build on it."
+  }
+}

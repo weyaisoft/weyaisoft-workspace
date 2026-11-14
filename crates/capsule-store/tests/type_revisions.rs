@@ -9,13 +9,13 @@ use serde_json::{json, Value};
 
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     store
 }
 /// One of 2583's valid examples, made to save.
 fn example(file: &str) -> Value {
-    let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
+    let (_, text) = embedded::WITH_EXAMPLES.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
     let mut change: Value = serde_json::from_str(text).unwrap();
     change["check_only"] = json!(false);
     change
@@ -47,7 +47,7 @@ fn documents(store: &MemoryStore) -> Vec<(String, Value)> {
 fn active(store: &MemoryStore) -> u64 { store.documents.values().filter(|d| d.active).count() as u64 }
 /// The binding a restarted store expects: this binary's schemas and compiler, the world record's catalogue identity.
 fn expected(store: &MemoryStore) -> capsule_compiler::StateBinding {
-    let mut binding = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE).state_binding(store.metadata.revision);
+    let mut binding = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &embedded::WITH_EXAMPLES).state_binding(store.metadata.revision);
     binding.catalogues = store.metadata.catalogues.clone();
     binding
 }

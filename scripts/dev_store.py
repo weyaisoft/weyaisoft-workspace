@@ -5,8 +5,8 @@
 
 Usage (from the repository root, with the validation venv's Python):
 
-    python -B scripts/dev_store.py [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
-    python -B scripts/dev_store.py --stop
+    python -B scripts/dev_store.py [--blank] [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
+    python -B scripts/dev_store.py [--blank] --stop
 
 In order, it:
 1. fetches this platform's pinned self-hosted Convex backend (BACKENDS: Windows or Linux x64) into
@@ -16,8 +16,11 @@ In order, it:
    recorded by PID and creation time in <data-dir>/dev-store.json);
 3. builds crates/capsule-store for wasm32 (release, offline) and deploys app/convex/ with the Convex CLI, pointed at
    that backend by its self-hosted URL and admin key;
-4. loads the store's embedded baseline (the files crates/capsule-store/build.rs embeds, in its order) and every JSON
-   file in packages/cas/frame/, sorted, through load_world_batch;
+4. loads the world (WORLDS) through load_world_batch: the store's embedded baseline (the catalogues, migrations, text
+   and themes crates/capsule-store/build.rs embeds as BASELINE, in its order), then every JSON file in each of the
+   world's folders, sorted. CAS's world adds capsuleer-schemas/examples/valid/ and packages/cas/frame/; with --blank,
+   a blank world adds only packages/blank/ (its app root and first capsule), in its own store (--db capsuleer-blank,
+   data in <data-dir>-blank), so CAS's store is never touched;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
@@ -27,8 +30,8 @@ allows every origin), so the store's other functions take an access key derived 
 this script sets on the backend as CAS_STORE_KEY each time it starts the store and sends with its own calls, and
 scripts/cas.py gives the app; it is never printed either.
 
-A store it loaded is refreshed on the next run through one checked change set containing only CAS package
-differences, after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
+A store it loaded is refreshed on the next run through one checked change set containing only the differences in
+the world's package (its last folder: packages/cas/frame/ or packages/blank/), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
 the old functions and every row stay). Before that, when the checkout ships a newer setting catalogue than the store
 holds, it steps the catalogue through one checked change set per released version, in order, each with `catalogues`
 holding that version's released catalogue (capsuleer-schemas/catalogue/releases/, checked against the ledger) and the
@@ -184,15 +187,21 @@ def call(server, kind, name, args=None, *, key=None):
 
 FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
+BLANK = "packages/blank/"
+# What each world loads after the store's embedded baseline: folders loaded once, then its package, the folder a refresh
+# keeps in step with the checkout. Each folder's JSON files load sorted by name.
+WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME), "blank": ((), BLANK)}
+BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
 THEMES = "capsuleer-schemas/themes/"
 
 
-def package_source(name):
-    """Original direct frame files, or sources created by our own normal change sets."""
-    return bool(re.fullmatch(r"packages/cas/frame/[^/]+\.json", name)
-                or re.fullmatch(r"packages/cas/frame/refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
+def package_source(name, package=FRAME):
+    """Original direct package files, or sources created by our own normal change sets."""
+    folder = re.escape(package)
+    return bool(re.fullmatch(folder + r"[^/]+\.json", name)
+                or re.fullmatch(folder + r"refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
 
 
 def catalogue_source(name):
@@ -200,15 +209,15 @@ def catalogue_source(name):
     return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
                 or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
 
-def refresh_cas(server, key):
+def refresh_cas(server, key, package=FRAME):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
-    holds older or with other content, then diff actual owner tables against CAS's package; apply_change_set decides each
+    holds older or with other content, then diff actual owner tables against the world's package; apply_change_set decides each
     set atomically. The deploy before it gave the store this checkout's functions and module.
     Never write saved rows."""
     rows = owner_tables(server, key)
     # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
     core = core_step(rows)
-    revision, change, summary, notes = package_change(rows)
+    revision, change, summary, notes = package_change(rows, package)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
     taken, replaced, restored = theme_repair(rows)
@@ -230,7 +239,7 @@ def refresh_cas(server, key):
         else:
             print(f"CAS refresh brought back the shipped themes; {restored}.")
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows)
+        revision, change, summary, notes = package_change(rows, package)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         stepped = revision
@@ -257,7 +266,7 @@ def refresh_cas(server, key):
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows)
+        revision, change, summary, notes = package_change(rows, package)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         if reached and not step and reached - first > 1:
@@ -268,7 +277,7 @@ def refresh_cas(server, key):
         print(f"CAS refresh unchanged; {summary}.")
         return stepped
     try:
-        apply(server, key, REFRESH_NAME, change)
+        apply(server, key, package + "refresh", change)
     except StoreError as error:
         raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
     print(f"CAS refresh applied; {summary}.")
@@ -295,8 +304,8 @@ def owner_tables(server, key):
     return rows
 
 
-def package_change(rows):
-    """CAS's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
+def package_change(rows, package=FRAME):
+    """A world's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
     notes = []
     try:
         revision = rows["world"][0]["revision"]
@@ -304,11 +313,12 @@ def package_change(rows):
             raise ValueError("invalid world revision")
         documents = {row["ordinal"]: row for row in rows["document"]}
         stored = {row["id"]: json.loads(row["body"]) for row in rows["capsule"]}
-        owned = {row["id"] for row in rows["capsule"] if package_source(documents[row["document"]]["name"])}
+        owned = {row["id"] for row in rows["capsule"] if package_source(documents[row["document"]]["name"], package)}
         stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
-        owned_text = {key for key, row in stored_text.items() if package_source(documents[row["document"]]["name"])}
+        owned_text = {key for key, row in stored_text.items()
+                      if package_source(documents[row["document"]]["name"], package)}
         desired, text = {}, {}
-        folder = ROOT / FRAME
+        folder = ROOT / package
         # Missing/unreadable packages must not look like a request to delete the installed world.
         for path in sorted(folder.iterdir()):
             if not path.is_file() or path.suffix != ".json":
@@ -373,7 +383,7 @@ def package_change(rows):
     if not (put or delete or changed_text):
         return revision, None, summary, notes
     change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by={"kind": "agent", "id": "dev-store"},
-                  intent="Refresh packages/cas/frame without resetting saved values or person state",
+                  intent=f"Refresh {package.rstrip('/')} without resetting saved values or person state",
                   base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
     return revision, change, summary, notes
 
@@ -573,9 +583,9 @@ def setting_migrations(folder):
     return [path for _, path in sorted(found)]
 
 
-def world_documents(root=ROOT):
-    """The [name, text] pairs to load, named by their path from root: the store's embedded baseline in the order
-    build.rs embeds it, then every JSON file in packages/cas/frame/, sorted by name."""
+def world_documents(root=ROOT, world="cas"):
+    """The [name, text] pairs a world (WORLDS) loads, named by their path from root: the store's embedded baseline in the
+    order build.rs embeds it, then every JSON file in each of the world's folders, sorted by name."""
     root = Path(root)
     build = (root / "crates/capsule-store/build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
@@ -591,7 +601,9 @@ def world_documents(root=ROOT):
     paths = [schemas / name for name in catalogue] + setting_migrations(schemas / "catalogue")
     for folder in folders:
         paths += json_files(schemas / folder)
-    paths += json_files(root / "packages/cas/frame")
+    once, package = WORLDS[world]
+    for folder in (*once, package):
+        paths += json_files(root / folder)
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
 
 
@@ -661,10 +673,15 @@ def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
     parser = argparse.ArgumentParser(description=description or __doc__.split("\n\n")[0])
     parser.add_argument("--port", type=_port_below_top, default=3299,
                         help="the backend's port on 127.0.0.1 (default 3299); its HTTP actions take the next one")
-    parser.add_argument("--db", type=_pattern(DATABASE, "store name"), default="capsuleer-dev",
-                        help="the store's name: each has its own data in <data-dir>/<name>/")
+    parser.add_argument("--blank", action="store_true",
+                        help=f"a blank world (packages/blank/: one capsule) in a store of its own, {BLANK_DB} in "
+                             "<data-dir>-blank unless --db or --data-dir say otherwise")
+    parser.add_argument("--db", type=_pattern(DATABASE, "store name"),
+                        help=f"the store's name (default capsuleer-dev, or {BLANK_DB} with --blank): each has its own data "
+                             "in <data-dir>/<name>/")
     parser.add_argument("--profile", type=_pattern(PROFILE, "profile (a Token)"), default="owner")
-    parser.add_argument("--data-dir", type=Path, default=data_dir, help=f"stores, logs and keys (default {data_dir})")
+    parser.add_argument("--data-dir", type=Path,
+                        help=f"stores, logs and keys (default {data_dir}, or {data_dir}-blank with --blank)")
     parser.add_argument("--backend", type=Path, default=BACKEND,
                         help="the Convex backend executable (default: the pinned one, fetched when missing)")
     if reset:
@@ -680,8 +697,19 @@ def _port_below_top(text):
     return value
 
 
+def settle(args, data_dir):
+    """The world the options name, and --blank's own store name and data folder unless they are given, so a blank world
+    never shares CAS's store."""
+    args.world = "blank" if args.blank else "cas"
+    if args.db is None:
+        args.db = BLANK_DB if args.blank else "capsuleer-dev"
+    if args.data_dir is None:
+        args.data_dir = data_dir.with_name(data_dir.name + "-blank") if args.blank else data_dir
+    return args
+
+
 def parse_args(argv):
-    return argument_parser().parse_args(argv)
+    return settle(argument_parser().parse_args(argv), DATA_DIR)
 
 
 class Refused(Exception):
@@ -982,7 +1010,7 @@ def deploy(data, server, key):
 
 
 def load(args, data, server, state, key):
-    documents = world_documents(ROOT)
+    documents = world_documents(ROOT, args.world)
     plan = list(load_plan(documents))
     print(f"Loading {len(documents)} documents in {len(plan)} requests.")
     for batch in plan:
@@ -990,7 +1018,7 @@ def load(args, data, server, state, key):
             call(server, "mutation", "load_world_batch", batch, key=key)
         except StoreError as error:
             raise Refused(f"loading {args.db} failed: {error.reason}") from None
-    state["databases"][args.db] = {"loaded": True}
+    state["databases"][args.db] = {"loaded": True, "world": args.world}
     write_state(data, state)
 
 
@@ -1025,6 +1053,11 @@ def run(args):
     # A name marked loaded whose store has no data (the Fork's record, or data removed by hand) is loaded again too.
     fresh = (args.reset or not state["databases"].get(args.db, {}).get("loaded")
              or not (data / args.db / "db.sqlite3").exists())
+    # A store recorded before worlds were named holds CAS's. Refreshing it from another world's package would rewrite it.
+    held = state["databases"].get(args.db, {}).get("world", "cas")
+    if not fresh and held != args.world:
+        raise Refused(f"{args.db} holds the {held} world, not the {args.world} one; nothing was started. Choose another "
+                      "--db, or add --reset to load it again.")
     if fresh and (data / args.db / "db.sqlite3").exists():
         # A reset, or a store left half loaded, starts again from empty.
         clear(args, data, server, state)
@@ -1039,7 +1072,7 @@ def run(args):
     else:
         try:
             deploy(data, server, key)
-            image_revision = refresh_cas(server, key) or 0
+            image_revision = refresh_cas(server, key, WORLDS[args.world][1]) or 0
         except (Refused, StoreError, URLError, OSError) as error:
             print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
     # A job whose run failed leaves the queue stopped; this runs it again (store.ts kick_jobs).
@@ -1050,8 +1083,8 @@ def run(args):
     print("Waiting for the store's app image.")
     wait_for_image(server, args.db, key, min_revision=image_revision)
     # The app gets the store's access key from scripts/cas.py only; one started with `npm run dev` is refused.
-    print(f"Open CAS against the store with scripts/cas.py --data-dir {args.data_dir}, which starts the app with the "
-          "store's access key; it then answers at:")
+    print(f"Open CAS against the store with scripts/cas.py{' --blank' if args.blank else ''} --data-dir {args.data_dir}, "
+          "which starts the app with the store's access key; it then answers at:")
     print(app_address(args.port, args.db, args.profile))
     return 0
 

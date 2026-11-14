@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn sources() -> Vec<(String, String)> {
-    embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
+    embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
 }
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
