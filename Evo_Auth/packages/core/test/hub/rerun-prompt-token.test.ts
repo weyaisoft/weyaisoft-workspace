@@ -18,6 +18,7 @@ import {
   authorizePath,
   codeFor,
   exchange,
+  expectInvalidGrant,
   expectSentToClient,
   expectRefusedPage,
   follow,
@@ -118,9 +119,12 @@ async function throughCallback(browser: Browser, rerun: Rerun): Promise<Response
   return returned;
 }
 
+// Each case below starts 120 seconds after the hub sign-in, so max_age=1 finds that sign-in too old (review 14 section
+// 17.1).
 for (const [what, extra] of [
   ["prompt=login", { prompt: "login" }],
   ["max_age=0", { max_age: "0" }],
+  ["max_age=1 and a sign-in older than a second", { max_age: "1" }],
 ] as const) {
   describe(`TST-0100: a rerun asked with ${what}`, () => {
     it("refused upstream (another account signed in there) yields login_required and no code", async () => {
@@ -160,6 +164,63 @@ for (const [what, extra] of [
     });
   });
 }
+
+describe("TST-0100: max_age above 0 (review 14 section 17.1)", () => {
+  it("returns a code at once with max_age=3600 and a recent sign-in, its auth_time that sign-in's", async () => {
+    const { world, browser } = await signedIn();
+    const signedInAt = world.clock.now();
+    world.clock.advance(60 * SECOND);
+    const attempt = await newAttempt({ max_age: "3600" });
+    const code = codeIn(await sendHub(browser, authorizePath(attempt)), attempt);
+    expect(world.fake.authorizeRequests).toHaveLength(1);
+    const token = await exchange(world, goodForm(code, attempt));
+    const { id_token: idToken } = (await token.json()) as { id_token: string };
+    expect(decodePayload(idToken)["auth_time"]).toBe(Math.floor(signedInAt / 1000));
+  });
+
+  it("is satisfied by the first sign-in it starts, which returns without max_age and gets a code", async () => {
+    const world = await hubWorld();
+    const browser = new Browser(world);
+    const attempt = await newAttempt({ max_age: "1" });
+    const toStart = await sendHub(browser, authorizePath(attempt));
+    expect(locationOf(toStart).searchParams.has("intent")).toBe(false);
+    const back = await signInFrom(browser, toStart);
+    world.clock.advance(5 * SECOND);
+    codeIn(await follow(browser, back), attempt);
+    expect(world.fake.authorizeRequests).toHaveLength(1);
+  });
+
+  it("counts whole seconds as auth_time does: a sign-in exactly max_age seconds old gets a code, one a second older a rerun", async () => {
+    const { world, browser } = await signedIn();
+    // The last millisecond of the 120th whole second after the sign-in's second: more than 120 s in milliseconds
+    // unless the sign-in fell on the last millisecond of its second, but 120 in whole seconds.
+    const signedInAt = world.clock.now();
+    world.clock.advance(120 * SECOND - (signedInAt % SECOND) + SECOND - 1);
+    const atLimit = await newAttempt({ max_age: "120" });
+    codeIn(await sendHub(browser, authorizePath(atLimit)), atLimit);
+    world.clock.advance(1);
+    const past = await newAttempt({ max_age: "120" });
+    const answer = await sendHub(browser, authorizePath(past));
+    expect(answer.status).toBe(302);
+    expect(locationOf(answer).searchParams.get("intent")).toBe("reverify");
+  });
+
+  it("reruns when the session's sign-in time moves back between the max_age read and the code, and the code made is used up", async () => {
+    // checkSession answers as if the sign-in were recent; the code store then finds the real, older one.
+    const world = await hubWorld({
+      replace: { checkSession: async () => ({ outcome: "live", userId: "user", session: { createdAt: Number.MAX_SAFE_INTEGER } }) },
+    });
+    const { browser } = await signedIn(world);
+    world.clock.advance(120 * SECOND);
+    world.calls.length = 0;
+    const attempt = await newAttempt({ max_age: "60" });
+    const answer = await sendHub(browser, authorizePath(attempt));
+    expect(answer.status).toBe(302);
+    expect(locationOf(answer).searchParams.get("intent")).toBe("reverify");
+    expect(operations(world).filter((name) => name !== "hitRateLimit")).toEqual(["checkSession", "issueAuthCode", "redeemAuthCode", "reverifyStart", "getSelf"]);
+    expect(authCodeRows(world)).toEqual([]);
+  });
+});
 
 describe("TST-0100: the rerun travels only in the sealed oauth cookie", () => {
   it("leaves no trace in the way back: it is the same path a request without prompt gets, and the start URL names only intent and redirect", async () => {
@@ -328,10 +389,34 @@ describe("TST-0100: prompt=none", () => {
     expect(bucketRows(world, "authorize")).toHaveLength(1);
   });
 
+  // Review 14 section 17.1: the request is valid, and the hub cannot satisfy it without showing a page.
+  for (const [what, extra] of [
+    ["max_age=1 and a sign-in older than a second", { prompt: "none", max_age: "1" }],
+    ["max_age=0", { prompt: "none", max_age: "0" }],
+  ] as const) {
+    it(`returns login_required with the state for ${what}, starting no rerun and making no code`, async () => {
+      const { world, browser } = await signedIn();
+      world.clock.advance(120 * SECOND);
+      const attempt = await newAttempt(extra);
+      const answer = await sendHub(browser, authorizePath(attempt));
+      expectLoginRequired(answer, REDIRECT, attempt.state);
+      expect(answer.headers.getSetCookie()).toEqual([]);
+      expect(authCodeRows(world)).toEqual([]);
+      expect(bucketRows(world, "authorize")).toEqual([]);
+      expect(world.fake.authorizeRequests).toHaveLength(1);
+    });
+  }
+
+  it("returns login_required with max_age and no hub session, as without it", async () => {
+    const world = await hubWorld();
+    const attempt = await newAttempt({ prompt: "none", max_age: "1" });
+    expectLoginRequired(await sendHub(new Browser(world), authorizePath(attempt)), REDIRECT, attempt.state);
+    expect(world.fake.authorizeRequests).toEqual([]);
+  });
+
   for (const [what, extra] of [
     ["prompt=none login", { prompt: "none login" }],
     ["prompt=login none", { prompt: "login none" }],
-    ["prompt=none with max_age=0", { prompt: "none", max_age: "0" }],
   ] as const) {
     it(`sends ${what} back to redirect_uri as invalid_request with the state`, async () => {
       const { world, browser } = await signedIn();
@@ -359,7 +444,7 @@ describe("TST-0100: the token bucket is per client and address", () => {
     const notesCode = await codeFor(browser, notes);
     const tasks = await newAttempt({ client_id: OTHER_CLIENT, redirect_uri: OTHER_REDIRECT });
     const tasksCode = await codeFor(browser, tasks);
-    for (let n = 0; n < 20; n += 1) await expectRefusal(await exchange(world, goodForm("not-a-code", notes)), 400, "invalid_request");
+    for (let n = 0; n < 20; n += 1) await expectInvalidGrant(await exchange(world, goodForm("not-a-code", notes)));
     const limited = await exchange(world, goodForm(notesCode, notes));
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toMatch(/^[1-9][0-9]*$/);
