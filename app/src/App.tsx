@@ -50,6 +50,7 @@ import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
+import { sizeStyle } from './sizes'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -1008,13 +1009,16 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // context that would trap children beneath the frame's floating bars.
     const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
+    // Issue 679: its layout.width and layout.height and their bounds, for any capsule drawn in full in its host. A
+    // floating capsule sizes itself (stacking.tsx), and an alert takes the height it needs.
+    const sized = floats || shape !== 'full' ? undefined : sizeStyle(capsule, alerted)
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
       data-place-contents={placeContents(setting(capsule, 'layout.place_contents'))}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule),
+      style={{ ...style, ...sized, ...extra.style, ...framelessStyle(capsule),
         ...(numberSetting(capsule, 'layout.padding', -1) >= 0 ? { padding: numberSetting(capsule, 'layout.padding', -1) } : {}),
         ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
         '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`, '--capsule-opacity': opacity } as CSSProperties}

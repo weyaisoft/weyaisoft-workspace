@@ -862,8 +862,11 @@ For clicks, keys and waits before a shot, list the visits in a JSON file and pas
 
 Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
 default; `null` to skip). Steps are `click`, `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
-`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds) and `shot` (a name). A visit writes `<name>.png`
-at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names must be unique.
+`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds), `shot` (a name) and `boxes` (a name), which
+saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
+document order) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
+writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
+must be unique, and so must box map names.
 
 Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
 (`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the

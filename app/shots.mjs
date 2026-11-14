@@ -12,14 +12,14 @@
 // --steps    a JSON file listing visits, for clicks, keys and waits before a shot (see app/README.md, Screenshots)
 // --size     the window's width x height for every visit that doesn't set its own (default 1440x900)
 // --timeout  how long a page or step may take, in ms (default 30000)
-import { access, mkdir, readFile } from 'node:fs/promises'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot', 'boxes']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -61,12 +61,17 @@ export async function options(argv, cwd = process.cwd()) {
       if (kind.length !== 1) throw Error(`${visit.name}: each step is one of ${STEPS.join(', ')}: ${JSON.stringify(step)}`)
       if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
       if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
+      if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
     for (const shot of shots) {
       if (names.has(shot)) throw Error(`two shots are named ${shot}`)
       names.add(shot)
+    }
+    for (const map of visit.steps.filter(step => 'boxes' in step).map(step => step.boxes)) {
+      if (names.has(`boxes:${map}`)) throw Error(`two box maps are named ${map}`)
+      names.add(`boxes:${map}`)
     }
   }
   return { out: resolve(cwd, found['--out']), url: found['--url'], image, timeout, visits }
@@ -79,7 +84,18 @@ async function step(page, entry, out, timeout) {
   else if ('hover' in entry) await page.hover(entry.hover)
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
+  else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
   else return shoot(page, entry.shot, out, entry.fullPage)
+}
+
+// IMP-0004: the page's box map (window.capsuleBoxes, src/App.tsx), the window's size and the page's address, as
+// <name>.boxes.json: each drawn capsule's box, centre and corners in page pixels, in document order.
+async function boxes(page, name, out, timeout) {
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout })
+  const map = await page.evaluate(() => ({ screen: { width: window.innerWidth, height: window.innerHeight }, boxes: window.capsuleBoxes() }))
+  const path = join(out, `${name}.boxes.json`)
+  await writeFile(path, `${JSON.stringify({ page: page.url(), ...map }, null, 1)}\n`)
+  console.log(path)
 }
 
 // Waits for any element the selector matches to show, not only the first (CAS keeps some capsules hidden).
