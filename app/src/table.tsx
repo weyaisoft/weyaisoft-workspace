@@ -9,7 +9,8 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { STATE_WORDS } from './capsule-state'
-import { compare, recordFields, records, shown, words, type ValueType } from './content'
+import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
+import { drawn } from './text-body'
 
 type Sort = { column: string; desc: boolean }[]
 const NUMERIC = new Set(['int', 'decimal'])
@@ -65,6 +66,10 @@ export function Table({ view }: { view: RendererView }) {
     choose(record, place)
   }
   const first = at * size + 1, last = at * size + shownRows.length
+  // Issue 596: the pager's words come from the text table (cas.table.*), its numbers marked as filled values.
+  const say = sayFrom(view.word)
+  const filled = (key: string, english: string, values: Record<string, number>) =>
+    fill(say(key, english), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
   return <div className="table-view">
     <div className="table-scroll">
       <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1}>
@@ -85,26 +90,30 @@ export function Table({ view }: { view: RendererView }) {
           return <tr key={place} tabIndex={0} data-focus-stop="" aria-selected={selected === place} data-pinned={isPinned || undefined}
             onClick={() => choose(record, place)} onKeyDown={event => keyed(event, record, place)}
             {...view.part(isPinned ? 'pinned_row' : 'row')}>
-            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} />)}
+            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say} />)}
           </tr>
         })}</tbody>
       </table>
     </div>
-    {pages > 1 || ordered.length > size ? <nav className="table-pager" aria-label="Pages" {...view.part('pager')}>
-      <span className="table-count">{first}–{last} of {ordered.length}</span>
-      <button type="button" data-focus-stop={at === 0 ? undefined : ""} aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}>
+    {pages > 1 || ordered.length > size ? <nav className="table-pager" aria-label={say('cas.table.pages', 'Pages')} {...view.part('pager')}>
+      <span className="table-count">{filled('cas.table.count', '{first}–{last} of {total}', { first, last, total: ordered.length })}</span>
+      <button type="button" data-focus-stop={at === 0 ? undefined : ""} aria-label={say('cas.table.previous', 'Previous page')} disabled={at === 0} onClick={() => setPage(at - 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
       <span className="table-page">{at + 1} / {pages}</span>
-      <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label="Next page" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+      <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label={say('cas.table.next', 'Next page')} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
-    </nav> : <p className="table-pager table-count" {...view.part('pager')}>{ordered.length} rows</p>}
+    </nav> : <p className="table-pager table-count" {...view.part('pager')}>
+      {/* One inline element, so the flex pager doesn't set the count and its word apart as two items. */}
+      <span>{filled('cas.table.rows', '{count} rows', { count: ordered.length })}</span></p>}
   </div>
 }
 
 // One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value.
-function Cell({ view, value, type, tones }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string> }) {
-  const text = shown(value, type)
+// Issue 596: a cell's text is its row's value, marked data-filled as a filled value is, any word of the table in it
+// (a month, Yes or No) marked data-word.
+function Cell({ view, value, type, tones, say }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; say: Say }) {
+  const text = drawn(shownParts(value, type, say))
   if (type?.kind === 'choice' && typeof value === 'string')
-    return <td {...view.part('cell')}><span className="table-chip" data-value={value} data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
-  return <td data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('cell')}>{text}</td>
+    return <td {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
+  return <td data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} data-filled="" {...view.part('cell')}>{text}</td>
 }

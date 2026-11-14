@@ -55,7 +55,21 @@ function decimal(text: string): string {
 }
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const moments = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+const monthOfDates = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'UTC' })
+const monthOfMoments = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Europe/London' })
 export const dateOf = (text: string) => new Date(`${text}T00:00:00Z`)
+// Issue 596: a word of the text table by its key, else the English given (an image whose table lacks the key).
+export type Say = (key: string, english: string) => string
+export const sayFrom = (word: (key: string) => string): Say => (key, english) => { try { return word(key) } catch { return english } }
+const english: Say = (_, text) => text
+// A value as parts: word marks a word the renderer adds to the value from the text table (a bool's cas.content.yes or
+// cas.content.no, a date's cas.content.month.<1-12>), which the renderer marks data-word so the screen check reads it
+// as a word even inside the value's [data-filled] element.
+export type Part = { text: string; word?: true }
+function dated(format: Intl.DateTimeFormat, month: Intl.DateTimeFormat, date: Date, say: Say): Part[] {
+  return format.formatToParts(date).map(part => part.type === 'month'
+    ? { text: say(`cas.content.month.${month.format(date)}`, part.value), word: true } : { text: part.value })
+}
 // A duration as a timer face shows it, in whole seconds rounded up, so a countdown reads 0:01 until it is done:
 // 4:05, or 1:02:03 from an hour.
 function clockTime(ms: number): string {
@@ -64,17 +78,25 @@ function clockTime(ms: number): string {
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
 }
 // A value as the person reads it, by its value type: grouped numbers, a percent sign, UK dates and times.
-export function shown(value: unknown, type: ValueType | undefined): string {
-  if (value === null || value === undefined) return '—'
+export function shown(value: unknown, type: ValueType | undefined, say: Say = english): string {
+  return shownParts(value, type, say).map(part => part.text).join('')
+}
+export function shownParts(value: unknown, type: ValueType | undefined, say: Say = english): Part[] {
+  if (value === null || value === undefined) return [{ text: '—' }]
+  switch (type?.kind) {
+    case 'date': return typeof value === 'string' ? dated(dates, monthOfDates, dateOf(value), say) : [{ text: String(value) }]
+    case 'timestamp': return typeof value === 'number' ? dated(moments, monthOfMoments, new Date(value), say) : [{ text: String(value) }]
+    case 'bool': return typeof value === 'boolean' ? [{ text: value ? say('cas.content.yes', 'Yes') : say('cas.content.no', 'No'), word: true }] : [{ text: String(value) }]
+    case 'optional': return shownParts(value, type.of as ValueType, say)
+  }
+  return [{ text: plain(value, type) }]
+}
+function plain(value: unknown, type: ValueType | undefined): string {
   switch (type?.kind) {
     case 'decimal': return typeof value === 'string' ? `${decimal(value)}${type.unit === 'percent' ? '%' : ''}` : String(value)
     case 'int': return typeof value === 'number' ? `${group(String(Math.abs(value))).replace(/^/, value < 0 ? '−' : '')}${type.unit === 'percent' ? '%' : ''}` : String(value)
-    case 'date': return typeof value === 'string' ? dates.format(dateOf(value)) : String(value)
-    case 'timestamp': return typeof value === 'number' ? moments.format(new Date(value)) : String(value)
     case 'duration': return typeof value === 'number' ? clockTime(value) : String(value)
-    case 'bool': return value === true ? 'Yes' : value === false ? 'No' : String(value)
     case 'choice': return typeof value === 'string' ? words(value) : String(value)
-    case 'optional': return shown(value, type.of as ValueType)
     default: return typeof value === 'string' ? value : JSON.stringify(value)
   }
 }
@@ -96,16 +118,18 @@ export function compare(a: unknown, b: unknown, type: ValueType | undefined): nu
   return String(a).localeCompare(String(b), 'en-GB')
 }
 // A text's {name}s filled from values, each part tagged so the renderer can mark filled values.
-export function fill(text: string, values: Record<string, unknown>, types: Record<string, ValueType | undefined>):
-  { text: string; filled: boolean }[] {
-  const parts: { text: string; filled: boolean }[] = []
+// A filled part's parts are its value's (shownParts).
+export function fill(text: string, values: Record<string, unknown>, types: Record<string, ValueType | undefined>, say: Say = english):
+  { text: string; filled: boolean; parts?: Part[] }[] {
+  const parts: { text: string; filled: boolean; parts?: Part[] }[] = []
   let rest = text
   for (let open = rest.indexOf('{'); open >= 0; open = rest.indexOf('{')) {
     const close = rest.indexOf('}', open)
     if (close < 0) break
     if (open > 0) parts.push({ text: rest.slice(0, open), filled: false })
     const name = rest.slice(open + 1, close)
-    parts.push({ text: shown(values[name], types[name]), filled: true })
+    const value = shownParts(values[name], types[name], say)
+    parts.push({ text: value.map(part => part.text).join(''), filled: true, parts: value })
     rest = rest.slice(close + 1)
   }
   if (rest) parts.push({ text: rest, filled: false })

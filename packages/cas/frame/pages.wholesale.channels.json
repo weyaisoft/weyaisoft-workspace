@@ -30,6 +30,7 @@
         "cafe"
       ],
       "label_keys": {
+        "month": "cas.pages.wholesale.channels.month",
         "wholesale": "cas.pages.wholesale.channels.wholesale",
         "online": "cas.pages.wholesale.channels.online",
         "cafe": "cas.pages.wholesale.channels.cafe"
