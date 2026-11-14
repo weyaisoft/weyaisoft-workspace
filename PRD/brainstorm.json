@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 4,
+  "revision": 5,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -457,6 +457,35 @@
         {
           "revision": 1,
           "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: each store holds something the old overlay already kept in scattered files or code (BRN-0003); the store and state split keeps libraries apart from live state, which the old overlay tangled."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0016",
+      "revision": 1,
+      "kind": "decision",
+      "status": "accepted",
+      "title": "Every window-like surface is a dock",
+      "description": "Panels, windows, toasts, HUD pieces, the launcher and the see-through marks layer are not separate kinds: each is a dock with different settings. What differs between them (title bar, sizing, lifetime, click-through, what it holds) is data on the dock, so one structure covers every window the owner sees.",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "BRN-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "One identical structure per kind, applied to every window."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: one structure for every window he sees follows BRN-0006, and the old overlay's separate part types each needed their own code and drifted apart."
         }
       ],
       "evidence": []
