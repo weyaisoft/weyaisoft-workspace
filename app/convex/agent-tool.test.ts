@@ -8,6 +8,7 @@ import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { httpStore } from '../../scripts/agent-tool/transport.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -132,4 +133,15 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   expect(history.every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
     'Undo revision 6', 'Undo revision 7'])
+})
+
+test("the store's reason reaches the agent without the access key, though Convex's argument errors quote it", async () => {
+  // The live backend's reply to an undo_change_set with a field its deployed functions don't take (recorded, key swapped).
+  const reply = { status: 'error', errorMessage: `[Request ID: 7cd0d9d64738ae8e] Server Error\nArgumentValidationError: Object contains extra field \`maker\` that is not in the validator.\n\nObject: {key: "${KEY}", maker: "agent", profile: "claude", revision: 3.0}\nValidator: v.object({key: v.optional(v.string()), profile: v.string(), revision: v.float64()})\n` }
+  const store = httpStore('http://127.0.0.1:3299', KEY, async () => new Response(JSON.stringify(reply)))
+  const history = { query: async () => [{ revision: 3, name: 'agent.create', made_by: { kind: 'agent', id: 'claude' }, intent: 'Create panel "main" in Viewport' }] }
+  const result = await callTool({ ...store, ...history }, OPTIONS, 'undo')
+  expect(result.isError).toBe(true)
+  expect(result.content[0].text).toContain('extra field `maker`')
+  expect(result.content[0].text).not.toContain(KEY)
 })

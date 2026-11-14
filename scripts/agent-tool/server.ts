@@ -15,7 +15,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { callTool, StoreError, TOOLS, type Store } from './tools.ts'
+import { callTool, TOOLS } from './tools.ts'
+import { httpStore } from './transport.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 // Where scripts/cas.py and scripts/dev_store.py keep their stores, blank world first.
@@ -45,19 +46,6 @@ async function findStore(): Promise<Running> {
   return found.sort((a, b) => b.started - a.started)[0]
 }
 
-// The store's functions over Convex's HTTP API, each call carrying the access key; a function that throws is a
-// StoreError holding the store's reason.
-function httpStore(running: Running): Store {
-  const call = async (kind: string, name: string, args: Record<string, unknown>) => {
-    const response = await fetch(`${running.server}/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: `store:${name}`, args: [{ ...args, key: running.key }], format: 'json' }) })
-    const reply = await response.json() as { status: string; value?: unknown; errorData?: unknown; errorMessage?: string }
-    if (reply.status === 'success') return reply.value
-    throw new StoreError(reply.errorData ?? reply.errorMessage ?? `store:${name} answered HTTP ${response.status}`)
-  }
-  return { query: (name, args) => call('query', name, args), mutation: (name, args) => call('mutation', name, args) }
-}
-
 const agent = process.env.CAS_AGENT_ID || 'claude'
 type Message = { jsonrpc: '2.0'; id?: number | string; method?: string; params?: any }
 
@@ -72,7 +60,7 @@ async function handle(message: Message): Promise<unknown> {
     case 'tools/call': {
       let running: Running
       try { running = await findStore() } catch (error) { return { content: [{ type: 'text', text: (error as Error).message }], isError: true } }
-      const result = await callTool(httpStore(running), { agent }, message.params?.name, message.params?.arguments)
+      const result = await callTool(httpStore(running.server, running.key), { agent }, message.params?.name, message.params?.arguments)
       result.content.push({ type: 'text', text: `World: ${running.db} at ${running.server}` })
       return result
     }
