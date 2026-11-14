@@ -325,7 +325,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             }
             "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
                 .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
-            "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
+            // An evaluation reports the lasting values too: a program's own timer is one (goal 28d).
+            "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| { let mut r = e.to_json(); r["lasting"] = lasting(session); r }),
             "command" => { let (result,on) = session.command_on(name,&inputs,focus); Ok(capsule_runtime::command::reply_on(&result,&on)) }
             "token" => {
                 let (mut tokens, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());

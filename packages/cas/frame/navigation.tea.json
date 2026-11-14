@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation.tea",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.tea.title",
+    "help_key": "cas.navigation.tea.help",
+    "intent": "Open the Tea page.",
+    "description": "The navigation entry for the Tea page."
+  },
+  "home": {
+    "capsule": "cas.navigation",
+    "host": "body"
+  },
+  "family": {
+    "of": "cas.navigation",
+    "binding": {
+      "kind": "record",
+      "key": "cas.pages.tea"
+    }
+  },
+  "values": {
+    "placement.order": 9
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

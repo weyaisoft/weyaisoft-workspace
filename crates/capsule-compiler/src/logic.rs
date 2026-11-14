@@ -842,6 +842,8 @@ impl<'a> Logic<'a> {
             let on = s(&o["on"]);
             let message = if ["event", "button"].contains(&on) && o.get("ref").is_none() {
                 Some("an event or button trigger names what it listens to (ref)")
+            } else if on == "timer" && o.get("ref").is_none() {
+                Some("a timer trigger names the timer it wakes on (ref)")
             } else if on == "clock" && integer(&o["every_ms"]).is_none_or(|n| n == 0.0) {
                 Some("a clock trigger needs every_ms")
             } else if on != "clock" && o.get("every_ms").is_some() {
@@ -859,6 +861,13 @@ impl<'a> Logic<'a> {
             };
             if let Some(message) = message {
                 issue(errors, "L_TRIGGER", id, &at, message);
+            } else if on == "timer" {
+                // A timer trigger wakes on one of its own script's timers: the run it starts takes that timer's due.
+                let timer = s(&o["ref"]);
+                let owner = self.owner(id);
+                if self.kind(timer) != "timer" || self.kind(owner) != "script" || self.owner(timer) != owner {
+                    issue(errors, "L_TIMER_OWNER", id, &at, "a timer trigger wakes on a timer owned by the same script");
+                }
             }
             if on == "change" {
                 let target = s(&o["ref"]);

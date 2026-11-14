@@ -22,7 +22,12 @@
 //! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
 //! variable; a use of a script calls it through its call trigger; return gives the outputs. timer_start and
 //! timer_cancel work out their timer rule there and then with a signal on its start or stop input; the timer never
-//! rereads a timer_start's started from an earlier run, and readers of its due see that evaluation. Uses expand `each`
+//! rereads a timer_start's started from an earlier run, and readers of its due see that evaluation. A timer trigger
+//! (on timer, ref one of its script's timer rules) starts a run with no payload once that timer comes due: the run is
+//! refused unless the timer is running and due at its recorded time, and its trigger step takes the due (a one-shot timer
+//! stops; a repeating one is next due a period after the due time it passed). Waking it is the host's: a script's
+//! timer is a lasting value the host keeps on the device ([`Session::lasting`]), so it keeps its phase across Sessions
+//! and restarts. Uses expand `each`
 //! over aligned input lists, collecting list outputs. An uncaught program or script call
 //! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
 //! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
@@ -84,7 +89,8 @@
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
 //! Left for later stages: the store write of shared variables, a program's
-//! max_effects and traces; and waking a program when a timer or cycle comes due, which is the run queue's. Zones
+//! max_effects and traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
+//! which the host does by evaluating it again. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
 //! [`Session::run_test`] runs a pinned test capsule in a fresh session, using its inputs and binding snapshots.
@@ -610,6 +616,10 @@ impl Image {
     pub fn triggers(&self, script: &str) -> Vec<&str> {
         self.scripts.get(script).map_or(vec![], |sc| sc.members.iter().filter(|m| self.capsules[*m].op["name"] == "trigger").map(String::as_str).collect())
     }
+    /// Whether a trigger step is a timer trigger, whose run the host starts when its timer comes due (goal 28d).
+    pub fn wakes_on_timer(&self, trigger: &str) -> bool {
+        self.capsules.get(trigger).is_some_and(|c| c.op["name"] == "trigger" && c.op["on"] == "timer")
+    }
     /// The ports the image resolved for a capsule.
     pub fn ports(&self, capsule: &str) -> &[Port] {
         self.capsules.get(capsule).map_or(&[], |c| c.ports.as_slice())
@@ -1057,13 +1067,20 @@ pub(crate) fn outlasts_run(image: &Image, id: &str) -> bool {
 }
 
 /// A value the Session holds for a session, device, person or world variable, for the host to store where its lifetime says.
+/// A script's timer is one too, under the timer's id, with lifetime device: its next due time, or none once it has
+/// stopped (a script's timer, see [`Session::lasting`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lasting<'s> {
     pub variable: &'s str,
     /// The machine instance a machine's local belongs to; None for a default instance and for every other variable.
     pub instance: Option<&'s str>,
     pub lifetime: &'s str,
-    pub value: &'s Value,
+    pub value: std::borrow::Cow<'s, Value>,
+}
+
+/// A script's timer keeps its next due time as a lasting value: a timestamp, or none once it has stopped.
+fn timer_due_type() -> Json {
+    json!({"kind": "optional", "of": {"kind": "timestamp"}})
 }
 
 /// A value the Session holds for a capsule's session, device or person state field, for the host to keep where its
@@ -1391,11 +1408,22 @@ impl<'a> Session<'a> {
     }
 
     /// Gives a session, device, person or world variable the value the host kept for it, before the runs that read it
-    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A machine's local takes its instance (None, the default one); no other variable
+    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A script's or program's own timer
+    /// takes its next due time (a timestamp, or null for one that has stopped). A machine's local takes its instance (None, the default one); no other variable
     /// takes one. A capsule that isn't such a variable, an instance where none belongs, or a value its type refuses is
     /// refused.
     pub fn keep(&mut self, variable: &str, instance: Option<&str>, value: &Json) -> Result<(), Refusal> {
         let refuse = |reason: String| Refusal::new("R_KEPT", format!("kept value for {variable}: {reason}"));
+        // A script's or program's timer takes the next due time the host kept for it, or none for one that has stopped.
+        if let Some(script) = self.timer_owner(variable) {
+            if instance.is_some() { return Err(refuse("only a machine's local belongs to an instance".into())); }
+            let due = match Value::parse(&timer_due_type(), value).map_err(refuse)? {
+                Value::Optional(Some(due)) => match *due { Value::Timestamp(t) => Some(t), _ => None },
+                _ => None,
+            };
+            self.state.insert(format!("{script}/{variable}"), State::Timer(due));
+            return Ok(());
+        }
         let c = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable")
             .ok_or_else(|| refuse("not a variable in the image".into()))?;
         let lifetime = c.op["lifetime"].as_str().unwrap_or_default();
@@ -1425,14 +1453,38 @@ impl<'a> Session<'a> {
     /// Puts a session, device, person or world variable (a machine's local, in that instance) back to its declared value:
     /// the host holds none for it, because a reset removed it or the store refused it.
     pub fn forget_lasting(&mut self, variable: &str, instance: Option<&str>) {
+        // A timer the host keeps nothing for has never started.
+        if let Some(script) = self.timer_owner(variable) {
+            if instance.is_none() { self.state.remove(&format!("{script}/{variable}")); }
+            return;
+        }
         let instance = instance.map(str::to_string);
         self.seeded.remove(&(variable.to_string(), instance.clone()));
         if instance.is_none() { self.shared.remove(variable); self.kept.remove(variable); }
         for ((_, i), current) in self.machines.iter_mut() { if *i == instance { current.locals.remove(variable); } }
     }
 
+    /// The script or program that owns `timer`, when it is a timer rule one owns: the host keeps the state its runs or
+    /// evaluations leave the timer under that owner's path.
+    fn timer_owner(&self, timer: &str) -> Option<&str> {
+        if self.image.capsules.get(timer).is_none_or(|c| c.op["name"] != "timer") { return None; }
+        self.timers().find(|(_, t)| *t == timer).map(|(owner, _)| owner)
+    }
+
+    /// Each script's and program's own timer rules, with their owner.
+    fn timers(&self) -> impl Iterator<Item = (&str, &str)> {
+        let image = self.image;
+        let scripts = image.scripts.iter().flat_map(|(id, sc)| sc.members.iter().map(move |m| (id.as_str(), m.as_str())));
+        let programs = image.programs.iter().flat_map(|(id, p)| p.order.iter().map(move |m| (id.as_str(), m.as_str())));
+        scripts.chain(programs).filter(move |(_, m)| image.capsules.get(*m).is_some_and(|c| c.op["name"] == "timer"))
+    }
+
     /// Every known value this Session holds for a session, device, person or world variable, for the host to keep where its
-    /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance.
+    /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance. With them, each
+    /// timer a script's runs (a timer trigger's run included) or a program's evaluations have started, or the host kept,
+    /// with lifetime device: its next due time, or none once it has stopped. The host keeps it on the device and wakes a
+    /// script's timer triggers at that time, so a timer keeps its phase across Sessions and app restarts. (A timer in a
+    /// script or program a use calls keeps its state under its caller, and isn't one.)
     pub fn lasting(&self) -> Vec<Lasting<'_>> {
         let mut found: BTreeMap<(&str, Option<&str>), Lasting> = BTreeMap::new();
         let held = self.seeded.iter().map(|((v, i), value)| (v.as_str(), i.as_deref(), value))
@@ -1441,7 +1493,13 @@ impl<'a> Session<'a> {
         for (variable, instance, value) in held {
             let Runtime::Known(value) = value else { continue };
             if let Some(lifetime) = self.lifetime(variable).filter(|l| LASTING.contains(l)) {
-                found.insert((variable, instance), Lasting { variable, instance, lifetime, value });
+                found.insert((variable, instance), Lasting { variable, instance, lifetime, value: std::borrow::Cow::Borrowed(value) });
+            }
+        }
+        for (owner, timer) in self.timers() {
+            if let Some(State::Timer(due)) = self.state.get(&format!("{owner}/{timer}")) {
+                let value = Value::Optional(due.map(|t| Box::new(Value::Timestamp(t))));
+                found.insert((timer, None), Lasting { variable: timer, instance: None, lifetime: "device", value: std::borrow::Cow::Owned(value) });
             }
         }
         found.into_values().collect()

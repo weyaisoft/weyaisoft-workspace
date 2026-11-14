@@ -74,13 +74,7 @@ export class LastingHost implements LastingKeeper {
     const before = this.fingerprint()
     this.adopted = true
     this.snapshot = store
-    const device = this.device(true)
-    if (device) {
-      for (const [key, value] of this.held) if (value.lifetime === 'device') this.held.delete(key)
-      for (const entry of device) this.held.set(addressOf(entry), isState(entry)
-        ? { capsule: entry.capsule, field: entry.field, lifetime: 'device', value: entry.value }
-        : { variable: entry.variable, instance: entry.instance ?? null, lifetime: 'device', value: entry.value })
-    }
+    this.takeDevice()
     if (store) {
       const rows = this.stored(store)
       for (const [key, value] of this.held) if (inStore(value) && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
@@ -102,6 +96,30 @@ export class LastingHost implements LastingKeeper {
     return rows
   }
   private fingerprint() { return canonical([...this.held].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) }
+  // The page's device values become what this device holds now, unless its storage holds what the page last saw.
+  private takeDevice() {
+    const device = this.device(true)
+    if (!device) return
+    for (const [key, value] of this.held) if (value.lifetime === 'device') this.held.delete(key)
+    for (const entry of device) this.held.set(addressOf(entry), isState(entry)
+      ? { capsule: entry.capsule, field: entry.field, lifetime: 'device', value: entry.value }
+      : { variable: entry.variable, instance: entry.instance ?? null, lifetime: 'device', value: entry.value })
+  }
+
+  // Goal 28d (#608): every page on this device that has a script timer on screen waits for it, so a wake runs alone among
+  // them, under a lock named for the device's values and the timer, once the page has read the device's values again:
+  // work hears whether they changed, as they have when another page already woke it. Without the browser's locks the
+  // values are still read again first.
+  wake(timer: string, work: (changed: boolean) => void): Promise<unknown> {
+    const run = () => {
+      const before = this.fingerprint()
+      this.takeDevice()
+      work(this.fingerprint() !== before)
+    }
+    const locks = globalThis.navigator?.locks
+    if (!locks) return Promise.resolve(run())
+    return locks.request(JSON.stringify([this.deviceKey(), timer]), run)
+  }
 
   kept(): Kept[] {
     return [...this.held.values()].map(entry => isState(entry) ? { capsule: entry.capsule, field: entry.field, value: entry.value }

@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.breath.line",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.breath.line.title",
+    "help_key": "cas.pages.tea.breath.line.help",
+    "intent": "Write the line.",
+    "description": "The breathing line with the count in it."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.breath",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "format",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "level": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        },
+        "required": [
+          "level"
+        ]
+      },
+      "text_key": "cas.pages.tea.breath.line.text"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

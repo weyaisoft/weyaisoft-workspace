@@ -286,10 +286,10 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in rows an
     expect(layout.edge).toBe('bottom')
     expect(layout.styled).toBe('')
     // Home, Settings, Help, Gallery (ticket 2682), Map (ticket 2707), History (ticket 2759), Wholesale (goal 28a), Door
-    // (goal 28b) and Shopping (goal 28c).
+    // (goal 28b), Tea (goal 28d) and Shopping (goal 28c).
     // Ticket 2707: the tabs don't fit one row at 375 px, so they wrap to further rows rather than run past the bar's side;
     // they still lie in rows, not a column.
-    expect(layout.tops).toHaveLength(9)
+    expect(layout.tops).toHaveLength(10)
     expect(new Set(layout.tops).size).toBeLessThanOrEqual(3)
     expect(layout.inside).toBe(true)
     expect(layout.overflow).toBe(0)
@@ -335,7 +335,7 @@ for (const width of [320, 375, 1440]) for (const wide of [false, true]) test(`at
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally', 'cas.header.shop'])
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally', 'cas.header.tea', 'cas.header.shop'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)

@@ -50,6 +50,12 @@ fn every_input_shape_is_checked_before_machine_mutation() {
     ok(json!({"op":"close","session":id}));
 }
 
+/// An evaluation's reply with the lasting values the session holds beside it: none here.
+fn lasting(mut reply: Json) -> Json {
+    reply["lasting"] = json!([]);
+    reply
+}
+
 #[test]
 fn state_and_typed_values_use_runtime_parsing_and_validation() {
     let mut json = image();
@@ -63,13 +69,13 @@ fn state_and_typed_values_use_runtime_parsing_and_validation() {
     let expected = native.evaluate("climate.guard", &Inputs::new().state("lifetimes.panel","reading",json!("9"))).unwrap();
     assert_eq!(expected.value("climate.guard.tight","out").unwrap().to_json(),json!({"state":"known","value":"9"}));
     assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
-        "inputs":{"state":[["lifetimes.panel","reading","9"]]}})),expected.to_json());
+        "inputs":{"state":[["lifetimes.panel","reading","9"]]}})),lasting(expected.to_json()));
     // Preserve unvalidated reasons until the runtime admits them; do not clip them in the wrapper.
     let reason = "x".repeat(201);
     let expected = native.evaluate("climate.guard", &Inputs::new().value("climate.guard.check","a",Runtime::Unknown(reason.clone()))).unwrap();
     assert_eq!(expected.value("climate.guard.check","out").unwrap().to_json()["code"],"parse_failed");
     assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
-        "inputs":{"values":[["climate.guard.check","a",{"state":"unknown","reason":reason}]]}})),expected.to_json());
+        "inputs":{"values":[["climate.guard.check","a",{"state":"unknown","reason":reason}]]}})),lasting(expected.to_json()));
     ok(json!({"op":"close","session":id}));
 }
 

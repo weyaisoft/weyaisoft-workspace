@@ -1,0 +1,72 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.brew_script.ends",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.brew_script.ends.title",
+    "help_key": "cas.pages.tea.brew_script.ends.help",
+    "intent": "Work out the end.",
+    "description": "A minute after the steep starts, the timer's due time."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.brew_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "time_add",
+      "fn": "add"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "ports": [
+    {
+      "name": "at",
+      "direction": "in",
+      "value_type": {
+        "kind": "timestamp"
+      }
+    },
+    {
+      "name": "duration",
+      "direction": "in",
+      "value_type": {
+        "kind": "duration",
+        "min_ms": 60000,
+        "max_ms": 60000
+      }
+    },
+    {
+      "name": "zone",
+      "direction": "in",
+      "value_type": {
+        "kind": "zone"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "timestamp"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

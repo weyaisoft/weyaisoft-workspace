@@ -56,6 +56,13 @@ function decimal(text: string): string {
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const moments = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 export const dateOf = (text: string) => new Date(`${text}T00:00:00Z`)
+// A duration as a timer face shows it, in whole seconds rounded up, so a countdown reads 0:01 until it is done:
+// 4:05, or 1:02:03 from an hour.
+function clockTime(ms: number): string {
+  const total = Math.ceil(Math.max(0, ms) / 1000), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60
+  const seconds = String(total % 60).padStart(2, '0')
+  return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
+}
 // A value as the person reads it, by its value type: grouped numbers, a percent sign, UK dates and times.
 export function shown(value: unknown, type: ValueType | undefined): string {
   if (value === null || value === undefined) return '—'
@@ -64,6 +71,7 @@ export function shown(value: unknown, type: ValueType | undefined): string {
     case 'int': return typeof value === 'number' ? `${group(String(Math.abs(value))).replace(/^/, value < 0 ? '−' : '')}${type.unit === 'percent' ? '%' : ''}` : String(value)
     case 'date': return typeof value === 'string' ? dates.format(dateOf(value)) : String(value)
     case 'timestamp': return typeof value === 'number' ? moments.format(new Date(value)) : String(value)
+    case 'duration': return typeof value === 'number' ? clockTime(value) : String(value)
     case 'bool': return value === true ? 'Yes' : value === false ? 'No' : String(value)
     case 'choice': return typeof value === 'string' ? words(value) : String(value)
     case 'optional': return shown(value, type.of as ValueType)

@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.brew_script.set_rested",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.brew_script.set_rested.title",
+    "help_key": "cas.pages.tea.brew_script.set_rested.help",
+    "intent": "Mark it over.",
+    "description": "Sets steeping to false."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.brew_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.tea.pot.steeping"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}
