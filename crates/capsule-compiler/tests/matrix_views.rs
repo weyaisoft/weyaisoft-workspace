@@ -306,7 +306,9 @@ fn containment_and_event_pairings_agree_with_the_checker() {
 fn pairing(docs: &[(String, Value)], script_type: &str, event: &str) -> (Value, Value, Value) {
     let mut script = probe_capsule(docs, script_type, "matrix_probe.script", Some(json!({"name": "script", "max_effects": 0})), None);
     let home = json!({"capsule": "matrix_probe.script", "host": "steps"});
-    let trigger = probe_capsule(docs, "step", "matrix_probe.trigger", Some(json!({"name": "trigger", "on": "event", "ref": event})), Some(home.clone()));
+    // The drawn probe script raises the gesture it listens to (from, issue 584).
+    let trigger = probe_capsule(docs, "step", "matrix_probe.trigger",
+        Some(json!({"name": "trigger", "on": "event", "ref": event, "from": ["matrix_probe.script"]})), Some(home.clone()));
     let end = probe_capsule(docs, "step", "matrix_probe.end", Some(json!({"name": "return"})), Some(home));
     script["flow"] = json!([{"from": "matrix_probe.trigger", "exit": "next", "to": "matrix_probe.end"}]);
     (script, trigger, end)

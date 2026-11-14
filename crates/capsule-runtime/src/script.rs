@@ -347,6 +347,14 @@ impl<'a> Session<'a> {
                 r => payload.insert((trigger.to_string(), port.name.clone()), r),
             };
         }
+        // An event trigger listens only to the capsules it names: an event from any other doesn't start its script.
+        let op = &image.capsules[trigger].op;
+        let given: BTreeMap<String, Runtime> = payload.iter().map(|((_, port), r)| (port.clone(), r.clone())).collect();
+        if !crate::hears(op, &given) {
+            let from = op["from"].as_array().into_iter().flatten().map(s).collect::<Vec<_>>().join(", ");
+            let came = match given.get("capsule") { Some(Runtime::Known(Value::Ref(c))) => c.as_str(), _ => "no capsule" };
+            return Err(Refusal::new("R_TRIGGER", format!("{trigger} listens only to {from}, and the event came from {came}")));
+        }
         let mut walk = self.walk(script, inputs)?;
         self.made_files.clear();
         let started = inputs.trace.then(|| self.started(script, trigger, inputs));

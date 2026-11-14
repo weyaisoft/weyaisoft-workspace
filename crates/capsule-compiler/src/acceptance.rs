@@ -20,6 +20,7 @@ fn issue(
         "X_TEST_BINDING_MISSING" => "Provide a fixed value or signal occurrence for every bound port in the target's call graph.",
         "X_TEST_DUPLICATE" => "Declare this fixed binding, trigger or effect response only once.",
         "X_TEST_TRIGGER" => "Name a trigger directly owned by the target script; programs cannot fire script triggers.",
+        "X_TEST_SOURCE" => "Give the payload's capsule one of the capsules the event trigger listens to (from).",
         "X_TEST_EXPECTATION" => "Declare at least one output, exit, error or program verdict expectation.",
         "X_TEST_STUB_RESULT" => "Make the expected exit and error match the effect's declared stub response.",
         "X_TEST_RECORDING" => "Record catalogued events with the right payload, and keep every recorded time at or after the run's start and in order.",
@@ -214,6 +215,17 @@ pub(super) fn test(
                 id,
                 &at,
                 "fixed trigger is declared twice",
+            );
+        }
+        // An event trigger starts its script only on an event from a capsule it names, so a run from any other is refused.
+        let op = w.get("capsule", node).map(|c| w.op(c)).unwrap_or(Value::Null);
+        if op["on"] == "event" && op["from"].is_array() && !list(&op["from"]).contains(&input["payload"]["capsule"]) {
+            issue(
+                errors,
+                "X_TEST_SOURCE",
+                id,
+                &format!("{at}.payload.capsule"),
+                format!("{node} listens only to {}", list(&op["from"]).iter().map(s).collect::<Vec<_>>().join(", ")),
             );
         }
         let time = input.get("at").filter(|at| !at.is_null());

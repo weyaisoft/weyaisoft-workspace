@@ -4,7 +4,7 @@
 //! The capability matrix (capsuleer-schemas/matrix): what each type can do, contain and drive, generated from the
 //! checked world. Ports come from the types phase, and every capability probe (can this
 //! type emit that event, can that script type hear it) is a trial world checked by this compiler's own phases.
-use super::{check, confidentiality::event_of, emit::accepts, policy, types, CheckCache, World};
+use super::{check, confidentiality::event_of, emit::accepts, logic, policy, types, CheckCache, World};
 use crate::{
     canonical::{json as canonical, text_order},
     list, s,
@@ -92,7 +92,15 @@ impl Probes<'_> {
         };
         let mut script = self.capsule(s(&ty["id"]), "matrix_probe.script", json!({"name":"script","max_effects":0}), None);
         let home = json!({"capsule":"matrix_probe.script","host":host["name"]});
-        let trigger = self.capsule("step", "matrix_probe.trigger", json!({"name":"trigger","on":"event","ref":event["id"]}), Some(home.clone()));
+        // A trigger on an event that names its capsule listens to one that raises it (issue 584); with none in the world,
+        // nothing can be heard.
+        let mut op = json!({"name":"trigger","on":"event","ref":event["id"]});
+        if logic::sourced(event) {
+            let id = s(&event["id"]);
+            let Some((source, _)) = self.w.table("capsule").iter().find(|(c, _)| logic::sends(self.w, c, id)) else { return false };
+            op["from"] = json!([source]);
+        }
+        let trigger = self.capsule("step", "matrix_probe.trigger", op, Some(home.clone()));
         let end = self.capsule("step", "matrix_probe.end", json!({"name":"return"}), Some(home));
         script["flow"] = json!([{"from":"matrix_probe.trigger","exit":"next","to":"matrix_probe.end"}]);
         self.accepted(vec![script, trigger, end])

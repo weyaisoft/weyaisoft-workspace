@@ -27,9 +27,10 @@ function withSession(image, run) {
   try { return run(machines, handed) } finally { machines.close() }
 }
 // The payload the renderer builds for one spatial capsule of the demo, measured at 1440 by 900.
+// The box the renderer builds for the capsule spatialbox.s listens to (its trigger's from: itself).
 function payload() {
   const image = structuredClone(demo)
-  const [id] = Object.keys(image.capsules)
+  const id = SCRIPT
   setFixed(image.capsules[id], 'behaviour.spatial', true)
   const [built] = layoutBoxes(image, [{ id, box: { x: 10, y: 20.5, width: 300, height: 100 }, centre: { x: 0, y: 0 },
     corners: { topLeft: { x: 0, y: 0 }, topRight: { x: 0, y: 0 }, bottomRight: { x: 0, y: 0 }, bottomLeft: { x: 0, y: 0 } } }],
@@ -45,7 +46,7 @@ test('the demo carries a script that starts on layout.box', () => {
 test('the payload the renderer builds runs the script from its trigger, with nothing to say on the capsule', () => withSession(demo, machines => {
   const built = payload()
   expect(built.box).toEqual({ x: '10', y: '20.5', width: '300', height: '100' })
-  machines.raise('layout.box', built)
+  expect(machines.raise('layout.box', built)).toBe(1)
   expect(machines.scriptFailures).toEqual({})
 }))
 
@@ -116,7 +117,10 @@ function chaining(back) {
 }
 test("each raised run continues the chain its script last gave back for the capsule; a window resize or a person's event starts afresh", () => {
   const host = chaining(n => n === 5 ? null : { max_runs: 64, max_steps: 100000, runs: n, steps: 1, exhausted: false, tainted: false })
-  const machines = startCapsuleMachines(host, cas)
+  // Here spatialbox.s listens to a second capsule too, so one script's chains are kept apart by capsule.
+  const image = structuredClone(cas), start = image.capsules[`${SCRIPT}.start`]
+  for (const op of [start.declaration.logic.op, start.execution.op]) op.from = [SCRIPT, 'cas.dock.activity']
+  const machines = startCapsuleMachines(host, image)
   try {
     const built = payload(), other = { ...built, capsule: 'cas.dock.activity' }
     machines.raise('layout.box', built)
@@ -249,7 +253,7 @@ test('a raised script\'s lasting values are kept by the page, as a machine run\'
   const keeper = { kept: () => [], forget() {}, record: values => recorded.push(values) }
   const machines = startCapsuleMachines(standIn({ failure: null, effects: [], lasting }), demo, undefined, demo, {}, { lasting: keeper })
   try {
-    expect(machines.raise('layout.box', { capsule: 'anything' })).toBe(1)
+    expect(machines.raise('layout.box', { capsule: SCRIPT })).toBe(1)
     expect(recorded).toEqual([lasting])
     expect(machines.scriptFailures).toEqual({})
   } finally { machines.close() }
@@ -259,7 +263,7 @@ test('an app effect handler that throws is said on the capsule apart from the sc
   const machines = startCapsuleMachines(standIn({ failure: null, effects }), demo, undefined, demo, {},
     { effects: () => { throw Error('no handler is listening') } })
   try {
-    machines.raise('layout.box', { capsule: 'anything' })
-    expect(machines.scriptFailures.anything[SCRIPT]).toBe(`The app could not take the effects the script ${SCRIPT} asked for on layout.box: no handler is listening`)
+    machines.raise('layout.box', { capsule: SCRIPT })
+    expect(machines.scriptFailures[SCRIPT][SCRIPT]).toBe(`The app could not take the effects the script ${SCRIPT} asked for on layout.box: no handler is listening`)
   } finally { machines.close() }
 })

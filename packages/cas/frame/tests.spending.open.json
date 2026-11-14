@@ -60,10 +60,6 @@
     "expect": {
       "exits": [
         {
-          "capsule": "cas.pages.spending.files_script.mine",
-          "exit": "then"
-        },
-        {
           "capsule": "cas.pages.spending.files_script.keep_preview",
           "exit": "next"
         },

@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "scriptchecks.test_wrong_source",
+  "made_by": {
+    "kind": "package",
+    "id": "scriptchecks"
+  },
+  "intent": "Refuse a test that fires an event trigger from a capsule it doesn't listen to.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "scriptchecks.case_4",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "scriptchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.scriptchecks.case_4.title",
+          "intent": "Pins a test snapshot for sales.on_select.",
+          "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+        },
+        "test": {
+          "target": {
+            "capsule": "sales.on_select",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {},
+          "bindings": [],
+          "triggers": [
+            {
+              "capsule": "sales.on_select.start",
+              "payload": {
+                "capsule": "sales.chart",
+                "row": 0,
+                "key": "A-1"
+              }
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "sales.on_select.end",
+                "exit": null
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": []
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

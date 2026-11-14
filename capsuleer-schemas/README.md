@@ -559,15 +559,30 @@ phase across a store refresh, Hide and Restore, a reload and an app restart. A p
 same way (its next due time, on the clock its evaluations are given), so a new session keeps its phase too.
 
 `core.json.trigger_kinds` is the closed list: call, event, button, clock, change and timer. Packages cannot add
-kinds. Existing event and button triggers retain their catalogued payloads. A change trigger declares
+kinds. Existing event and button triggers retain their catalogued payloads.
+
+An event trigger on an event whose payload names the capsule it came from (every core event does) names the capsules
+it listens to in `from` (core 17, issue #584), and the event starts its script only when the payload's capsule is one
+of them, so several apps in one image never run each other's scripts: a row of one table runs that table's scripts,
+and an input's value only the scripts naming that input. capc refuses such a trigger without `from`, and `from` on any
+other trigger, with `L_TRIGGER`, and a named capsule that doesn't exist or doesn't raise the event with
+`L_TRIGGER_SOURCE`: a table raises `table.row_selected`, an input `input.<its kind>`, a capsule declaring
+`behaviour.signal_<name>` or `behaviour.spatial` true its `signal.<name>` or `layout.box`, a variable or a capsule with
+state fields `state.changed`, and a drawn capsule any other renderer event. A test capsule whose trigger payload names
+a capsule the trigger doesn't listen to is refused with `X_TEST_SOURCE`. The runtime refuses a run from such a trigger
+whose payload's capsule it doesn't name (`R_TRIGGER`), and a write notifies only the `state.changed` triggers naming
+what it wrote; the app delivers an event only to the triggers naming its capsule. There is no listen-to-everything
+form: a script that serves several capsules names each of them. The refused examples are
+`examples/invalid/event-trigger-unsourced.json`, `examples/invalid/event-trigger-wrong-source.json` and
+`examples/invalid/test-trigger-wrong-source.json`. A change trigger declares
 `source: variable` with ref naming the variable, or `source: state` with ref naming the instance and
 field naming its declared field. Its payload is the engine's catalogued `state.changed` event:
 capsule (a capsule reference) and field (token text). Variable changes use field value. Packages cannot
 raise engine events. Unrelated trigger parameters and unknown kinds, events, variables or fields are refused.
 
 A script is refused if its own emit names an event that triggers it, or its own set/state_set writes
-the variable or field that triggers it. A generic event trigger on state.changed also conflicts with
-the script's own writes. A script is also refused when it re-triggers itself through other scripts:
+the variable or field that triggers it. An event trigger on state.changed also conflicts with the
+script's own writes to a capsule it names in `from`. A script is also refused when it re-triggers itself through other scripts:
 its writes fire another script's trigger by the same rules, and so on back to it. Every script on
 such a loop is refused, naming the shortest way round (`examples/invalid/state-chain-self-trigger.json`).
 A script's writes include those of every script or program it calls with `use` or a list op (`map`,
@@ -1465,7 +1480,8 @@ The renderers:
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
-  row's place in the bound list and its key field's value as text, so a script that starts on it can react.
+  row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
+  `from` can react.
 - **chart**: draws the records bound to `rows`, one per x value. Props: `x` the x-axis field (a timestamp, date, number
   or label), `y` the numeric fields drawn as series (sharing one unit), `kind` line, bar or area, and `label_keys` each
   series' legend name. With `rows` declared, `x` and `y` must be given. It uses `content.chart.height`, `legend`,
@@ -1553,9 +1569,8 @@ calendar, or a new choice picked in a choice input, raises the input's event wit
 | date | `input.date` | date (YYYY-MM-DD) |
 | choice | `input.choice` | the choice's value token |
 
-A script starts on one with an event trigger (`{on: event, ref: input.text}`). Like `table.row_selected`, the event is
-the same for every input of its kind, so a script that serves one input among several compares `capsule` (issue #584
-asks for a trigger scoped to its capsule). The app's engine checks each value against the input's props before it
+A script starts on one with an event trigger naming its inputs (`{on: event, ref: input.text, from: [<the input>]}`),
+so it hears only them, not every input of that kind in the image. The app's engine checks each value against the input's props before it
 raises anything (`app/src/entries.ts`): a number that isn't one, has a fraction where `whole` is set, or falls outside
 `min` and `max`, a date that isn't whole, or a choice the input doesn't list is refused, sends nothing, and the field
 says what it takes ("Type a whole number from 1 up.").

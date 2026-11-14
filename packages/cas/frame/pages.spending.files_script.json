@@ -61,17 +61,7 @@
     {
       "from": "cas.pages.spending.files_script.opened",
       "exit": "next",
-      "to": "cas.pages.spending.files_script.mine"
-    },
-    {
-      "from": "cas.pages.spending.files_script.mine",
-      "exit": "then",
       "to": "cas.pages.spending.files_script.keep_preview"
-    },
-    {
-      "from": "cas.pages.spending.files_script.mine",
-      "exit": "else",
-      "to": "cas.pages.spending.files_script.opened_end"
     },
     {
       "from": "cas.pages.spending.files_script.keep_preview",
@@ -138,36 +128,6 @@
       "to": {
         "capsule": "cas.pages.spending.files_script.open",
         "port": "accept"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.spending.files_script.opened",
-        "port": "capsule"
-      },
-      "to": {
-        "capsule": "cas.pages.spending.files_script.for_me",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.spending.files_script.me",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.spending.files_script.for_me",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.spending.files_script.for_me",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.spending.files_script.mine",
-        "port": "when"
       }
     },
     {

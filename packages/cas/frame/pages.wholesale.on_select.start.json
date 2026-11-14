@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "table.row_selected"
+      "ref": "table.row_selected",
+      "from": [
+        "cas.pages.wholesale.table"
+      ]
     }
   },
   "origin": {

@@ -466,7 +466,10 @@
     "op": {
      "name": "trigger",
      "on": "event",
-     "ref": "file.opened"
+     "ref": "file.opened",
+     "from": [
+      "books.files"
+     ]
     }
    }
   },

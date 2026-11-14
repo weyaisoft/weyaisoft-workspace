@@ -278,13 +278,6 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
-### cas.header.expenses
-
-- Type: tab
-- Title: Expenses
-- Intent: Open the Expenses page.
-- Description: The header entry for the Expenses page.
-
 ### cas.header.gallery
 
 - Type: tab
@@ -333,6 +326,13 @@
 - Title: Shopping
 - Intent: Open the Shopping page.
 - Description: The top-bar tab for the Shopping page.
+
+### cas.header.spending
+
+- Type: tab
+- Title: Expenses
+- Intent: Open the Expenses page.
+- Description: The header entry for the Expenses page.
 
 ### cas.header.tally
 
@@ -474,13 +474,6 @@
 - Intent: Find the six CAS pages.
 - Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
-### cas.navigation.expenses
-
-- Type: tab
-- Title: Expenses
-- Intent: Open the Expenses page.
-- Description: The navigation entry for the Expenses page.
-
 ### cas.navigation.gallery
 
 - Type: tab
@@ -530,6 +523,13 @@
 - Intent: Open the Shopping page.
 - Description: The navigation entry for the Shopping page.
 
+### cas.navigation.spending
+
+- Type: tab
+- Title: Expenses
+- Intent: Open the Expenses page.
+- Description: The navigation entry for the Expenses page.
+
 ### cas.navigation.tally
 
 - Type: tab
@@ -550,314 +550,6 @@
 - Title: Wholesale
 - Intent: Find the six CAS pages.
 - Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
-
-### cas.pages.expenses
-
-- Type: page
-- Title: Expenses
-- Intent: Import expenses from a CSV file and export them to one.
-- Description: An expenses list built from capsules: a button asks you to pick a CSV file, its rows are previewed with those that don't fit listed and why, Import keeps them for your profile, and Export writes them to a file you choose once you approve a preview.
-
-### cas.pages.expenses.files_script
-
-- Type: script
-- Title: Open and export files
-- Intent: Open a statement and export the expenses.
-- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
-
-### cas.pages.expenses.files_script.choose
-
-- Type: step
-- Title: Choose pressed
-- Intent: Start on Choose a CSV file.
-- Description: The button trigger of Choose a CSV file.
-
-### cas.pages.expenses.files_script.choose_end
-
-- Type: step
-- Title: Asked
-- Intent: End the run.
-- Description: Returns once the file picker is asked for.
-
-### cas.pages.expenses.files_script.clear_preview
-
-- Type: step
-- Title: Clear the preview
-- Intent: Clear the preview.
-- Description: Sets the preview to nothing.
-
-### cas.pages.expenses.files_script.csv
-
-- Type: rule
-- Title: CSV files
-- Intent: Offer CSV files.
-- Description: The accept list for the file picker: CSV only.
-
-### cas.pages.expenses.files_script.export
-
-- Type: step
-- Title: Export pressed
-- Intent: Start on Export to CSV.
-- Description: The button trigger of Export to CSV.
-
-### cas.pages.expenses.files_script.export_end
-
-- Type: step
-- Title: Asked to save
-- Intent: End the run.
-- Description: Returns once the save waits for your approval.
-
-### cas.pages.expenses.files_script.for_me
-
-- Type: rule
-- Title: For this page
-- Intent: Check the file is this page's.
-- Description: True when the file.opened event names this script, since every open raises the same event.
-
-### cas.pages.expenses.files_script.import
-
-- Type: step
-- Title: Import pressed
-- Intent: Start on Import ready rows.
-- Description: The button trigger of Import ready rows.
-
-### cas.pages.expenses.files_script.import_end
-
-- Type: step
-- Title: Imported
-- Intent: End the run.
-- Description: Returns once the preview is kept and cleared.
-
-### cas.pages.expenses.files_script.keep_items
-
-- Type: step
-- Title: Keep the expenses
-- Intent: Keep the expenses.
-- Description: Sets the expenses to the merged list.
-
-### cas.pages.expenses.files_script.keep_name
-
-- Type: step
-- Title: Keep the name
-- Intent: Keep the file's name.
-- Description: Sets the file opened to its name.
-
-### cas.pages.expenses.files_script.keep_preview
-
-- Type: step
-- Title: Keep the preview
-- Intent: Keep the rows ready to import.
-- Description: Sets the preview to the rows that fit.
-
-### cas.pages.expenses.files_script.keep_refused
-
-- Type: step
-- Title: Keep the rows not imported
-- Intent: Keep the rows that don't fit.
-- Description: Sets the refused rows to those that don't fit, with why.
-
-### cas.pages.expenses.files_script.keep_rows
-
-- Type: step
-- Title: Keep the row count
-- Intent: Keep the row count.
-- Description: Sets the rows read to the file's row count.
-
-### cas.pages.expenses.files_script.me
-
-- Type: rule
-- Title: This script
-- Intent: Name this script.
-- Description: The capsule open_file names, which file.opened names back.
-
-### cas.pages.expenses.files_script.merged
-
-- Type: rule
-- Title: Expenses with the preview
-- Intent: Put the preview into the expenses.
-- Description: A reduce over the preview, starting from the expenses, putting each row in by reference, so importing a statement twice adds nothing twice.
-
-### cas.pages.expenses.files_script.mine
-
-- Type: step
-- Title: This page's file
-- Intent: Serve only this page's file.
-- Description: Takes then when the file was picked for this page.
-
-### cas.pages.expenses.files_script.name
-
-- Type: rule
-- Title: Export file name
-- Intent: Name the exported file.
-- Description: The file name the save offers: expenses.csv.
-
-### cas.pages.expenses.files_script.name_of
-
-- Type: rule
-- Title: File name
-- Intent: Read the file's name.
-- Description: The name field of the picked file's handle.
-
-### cas.pages.expenses.files_script.none
-
-- Type: rule
-- Title: Nothing
-- Intent: Give an empty list.
-- Description: An empty list of expenses, which clears the preview.
-
-### cas.pages.expenses.files_script.open
-
-- Type: step
-- Title: Ask for a file
-- Intent: Ask the person to pick a CSV file.
-- Description: open_file: the app shows the file picker and reads only the file picked.
-
-### cas.pages.expenses.files_script.opened
-
-- Type: step
-- Title: File picked
-- Intent: Start on a file picked.
-- Description: A file.opened trigger carrying the picked file's handle.
-
-### cas.pages.expenses.files_script.opened_end
-
-- Type: step
-- Title: Previewed
-- Intent: End the run.
-- Description: Returns once the file is previewed.
-
-### cas.pages.expenses.files_script.read
-
-- Type: rule
-- Title: Read the rows
-- Intent: Read the file's rows.
-- Description: csv_read: the picked file's content parsed as CSV into expense records, with each row that doesn't fit and why.
-
-### cas.pages.expenses.files_script.save
-
-- Type: step
-- Title: Ask to save
-- Intent: Ask to save the expenses.
-- Description: save_file: the save waits as a request until you approve its preview and choose where it goes.
-
-### cas.pages.expenses.files_script.write
-
-- Type: rule
-- Title: Write the CSV
-- Intent: Write the expenses as CSV.
-- Description: csv_write: the expenses as CSV content, a header row then one row each, with a handle to it.
-
-### cas.pages.expenses.form
-
-- Type: panel
-- Title: Import and export
-- Intent: Hold the page's buttons.
-- Description: A panel of the three buttons that open, import and export.
-
-### cas.pages.expenses.form.choose
-
-- Type: control
-- Title: Choose a CSV file
-- Intent: Pick a CSV file to preview.
-- Description: A button whose press asks you to pick a CSV file; only the file you pick is read.
-
-### cas.pages.expenses.form.export
-
-- Type: control
-- Title: Export to CSV
-- Intent: Export the expenses.
-- Description: A button whose press asks to save your expenses as a CSV file; it waits for your approval of a preview.
-
-### cas.pages.expenses.form.import
-
-- Type: control
-- Title: Import ready rows
-- Intent: Import the previewed rows.
-- Description: A button whose press adds the previewed rows to your expenses by reference.
-
-### cas.pages.expenses.how
-
-- Type: text
-- Title: How it works
-- Intent: Say how to import and export expenses.
-- Description: A short note on picking a CSV file, the preview, Import and Export.
-
-### cas.pages.expenses.items
-
-- Type: variable
-- Title: Expenses
-- Intent: Keep the profile's expenses.
-- Description: A list of expense records (reference, date, description, amount), kept in the store per profile; Import adds the previewed rows by reference and the table reads them.
-
-### cas.pages.expenses.merge
-
-- Type: program
-- Title: Add one row
-- Intent: Add a row to the expenses by reference.
-- Description: Replaces the expense with the row's reference, or adds the row at the end: a reduce over the preview uses it to import every row.
-
-### cas.pages.expenses.merge.put
-
-- Type: rule
-- Title: Put the row
-- Intent: Put the row in by reference.
-- Description: records_put keyed by reference: the expense with the row's reference replaced, or the row added at the end.
-
-### cas.pages.expenses.not_imported
-
-- Type: table
-- Title: Rows not imported
-- Intent: Show the rows that don't fit.
-- Description: A table of each row of the last CSV file opened that doesn't fit an expense record, with why.
-
-### cas.pages.expenses.opened
-
-- Type: variable
-- Title: File opened
-- Intent: Name the file opened last.
-- Description: The name of the last CSV file opened, which the status line shows.
-
-### cas.pages.expenses.preview
-
-- Type: variable
-- Title: Ready to import
-- Intent: Hold the rows ready to import.
-- Description: The rows of the last CSV file opened that fit an expense record, until Import keeps them.
-
-### cas.pages.expenses.read
-
-- Type: variable
-- Title: Rows read
-- Intent: Count the rows read.
-- Description: How many data rows the last CSV file opened has, which the status line shows.
-
-### cas.pages.expenses.ready
-
-- Type: table
-- Title: Ready to import
-- Intent: Preview the rows to import.
-- Description: A table of the rows of the last CSV file opened that fit an expense record.
-
-### cas.pages.expenses.refused
-
-- Type: variable
-- Title: Rows not imported
-- Intent: Hold the rows that don't fit.
-- Description: Each row of the last CSV file opened that doesn't fit an expense record, with its row number and why.
-
-### cas.pages.expenses.status
-
-- Type: text
-- Title: Last file
-- Intent: Say what was opened last.
-- Description: A text whose body names the last CSV file opened and how many rows it had, each filled from a session variable.
-
-### cas.pages.expenses.table
-
-- Type: table
-- Title: Your expenses
-- Intent: Show the profile's expenses.
-- Description: A table of the profile's expenses, kept in the store: date, description, amount and reference.
 
 ### cas.pages.home
 
@@ -1237,20 +929,6 @@
 - Intent: Read the picked item's id.
 - Description: The id of the picked item, which a change keeps unless it sets it.
 
-### cas.pages.shop.list_script.item_me
-
-- Type: rule
-- Title: Item field capsule
-- Intent: Name the item field.
-- Description: The item field this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.item_mine
-
-- Type: step
-- Title: Is it the item field
-- Intent: Serve only the item field.
-- Description: Takes then when the event came from the item field.
-
 ### cas.pages.shop.list_script.item_of
 
 - Type: rule
@@ -1264,13 +942,6 @@
 - Title: Is one picked
 - Intent: Act only on a picked item to rename it.
 - Description: Takes then when the picked id names an item on the list, to rename it.
-
-### cas.pages.shop.list_script.item_same
-
-- Type: rule
-- Title: From the item field
-- Intent: Check the event came from the item field.
-- Description: True when the event's capsule is the item field.
 
 ### cas.pages.shop.list_script.keep_added
 
@@ -1370,20 +1041,6 @@
 - Intent: Read the row picked.
 - Description: The picked item's id as text, from the script's own state.
 
-### cas.pages.shop.list_script.qty_me
-
-- Type: rule
-- Title: Quantity field capsule
-- Intent: Name the quantity field.
-- Description: The quantity field this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.qty_mine
-
-- Type: step
-- Title: Is it the quantity field
-- Intent: Serve only the quantity field.
-- Description: Takes then when the event came from the quantity field.
-
 ### cas.pages.shop.list_script.qty_of
 
 - Type: rule
@@ -1397,13 +1054,6 @@
 - Title: Is one picked
 - Intent: Act only on a picked item to change its quantity.
 - Description: Takes then when the picked id names an item on the list, to change its quantity.
-
-### cas.pages.shop.list_script.qty_same
-
-- Type: rule
-- Title: From the quantity field
-- Intent: Check the event came from the quantity field.
-- Description: True when the event's capsule is the quantity field.
 
 ### cas.pages.shop.list_script.recounted_list
 
@@ -1488,27 +1138,6 @@
 - Title: Picked status
 - Intent: Read the picked item's status.
 - Description: The status of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.table_me
-
-- Type: rule
-- Title: Shopping table capsule
-- Intent: Name the shopping table.
-- Description: The shopping table this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.table_mine
-
-- Type: step
-- Title: Is it the shopping table
-- Intent: Serve only the shopping table.
-- Description: Takes then when the event came from the shopping table.
-
-### cas.pages.shop.list_script.table_same
-
-- Type: rule
-- Title: From the shopping table
-- Intent: Check the event came from the shopping table.
-- Description: True when the event's capsule is the shopping table.
 
 ### cas.pages.shop.list_script.typed
 
@@ -2104,6 +1733,300 @@
 - Title: Status
 - Intent: Put the box into the status line.
 - Description: Formats the box into the program's status line.
+
+### cas.pages.spending
+
+- Type: page
+- Title: Expenses
+- Intent: Import expenses from a CSV file and export them to one.
+- Description: An expenses list built from capsules: a button asks you to pick a CSV file, its rows are previewed with those that don't fit listed and why, Import keeps them for your profile, and Export writes them to a file you choose once you approve a preview.
+
+### cas.pages.spending.files_script
+
+- Type: script
+- Title: Open and export files
+- Intent: Open a statement and export the expenses.
+- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
+
+### cas.pages.spending.files_script.choose
+
+- Type: step
+- Title: Choose pressed
+- Intent: Start on Choose a CSV file.
+- Description: The button trigger of Choose a CSV file.
+
+### cas.pages.spending.files_script.choose_end
+
+- Type: step
+- Title: Asked
+- Intent: End the run.
+- Description: Returns once the file picker is asked for.
+
+### cas.pages.spending.files_script.clear_preview
+
+- Type: step
+- Title: Clear the preview
+- Intent: Clear the preview.
+- Description: Sets the preview to nothing.
+
+### cas.pages.spending.files_script.csv
+
+- Type: rule
+- Title: CSV files
+- Intent: Offer CSV files.
+- Description: The accept list for the file picker: CSV only.
+
+### cas.pages.spending.files_script.export
+
+- Type: step
+- Title: Export pressed
+- Intent: Start on Export to CSV.
+- Description: The button trigger of Export to CSV.
+
+### cas.pages.spending.files_script.export_end
+
+- Type: step
+- Title: Asked to save
+- Intent: End the run.
+- Description: Returns once the save waits for your approval.
+
+### cas.pages.spending.files_script.import
+
+- Type: step
+- Title: Import pressed
+- Intent: Start on Import ready rows.
+- Description: The button trigger of Import ready rows.
+
+### cas.pages.spending.files_script.import_end
+
+- Type: step
+- Title: Imported
+- Intent: End the run.
+- Description: Returns once the preview is kept and cleared.
+
+### cas.pages.spending.files_script.keep_items
+
+- Type: step
+- Title: Keep the expenses
+- Intent: Keep the expenses.
+- Description: Sets the expenses to the merged list.
+
+### cas.pages.spending.files_script.keep_name
+
+- Type: step
+- Title: Keep the name
+- Intent: Keep the file's name.
+- Description: Sets the file opened to its name.
+
+### cas.pages.spending.files_script.keep_preview
+
+- Type: step
+- Title: Keep the preview
+- Intent: Keep the rows ready to import.
+- Description: Sets the preview to the rows that fit.
+
+### cas.pages.spending.files_script.keep_refused
+
+- Type: step
+- Title: Keep the rows not imported
+- Intent: Keep the rows that don't fit.
+- Description: Sets the refused rows to those that don't fit, with why.
+
+### cas.pages.spending.files_script.keep_rows
+
+- Type: step
+- Title: Keep the row count
+- Intent: Keep the row count.
+- Description: Sets the rows read to the file's row count.
+
+### cas.pages.spending.files_script.me
+
+- Type: rule
+- Title: This script
+- Intent: Name this script.
+- Description: The capsule open_file names, which file.opened names back.
+
+### cas.pages.spending.files_script.merged
+
+- Type: rule
+- Title: Expenses with the preview
+- Intent: Put the preview into the expenses.
+- Description: A reduce over the preview, starting from the expenses, putting each row in by reference, so importing a statement twice adds nothing twice.
+
+### cas.pages.spending.files_script.name
+
+- Type: rule
+- Title: Export file name
+- Intent: Name the exported file.
+- Description: The file name the save offers: expenses.csv.
+
+### cas.pages.spending.files_script.name_of
+
+- Type: rule
+- Title: File name
+- Intent: Read the file's name.
+- Description: The name field of the picked file's handle.
+
+### cas.pages.spending.files_script.none
+
+- Type: rule
+- Title: Nothing
+- Intent: Give an empty list.
+- Description: An empty list of expenses, which clears the preview.
+
+### cas.pages.spending.files_script.open
+
+- Type: step
+- Title: Ask for a file
+- Intent: Ask the person to pick a CSV file.
+- Description: open_file: the app shows the file picker and reads only the file picked.
+
+### cas.pages.spending.files_script.opened
+
+- Type: step
+- Title: File picked
+- Intent: Start on a file picked.
+- Description: A file.opened trigger carrying the picked file's handle, heard only from this script's own open_file.
+
+### cas.pages.spending.files_script.opened_end
+
+- Type: step
+- Title: Previewed
+- Intent: End the run.
+- Description: Returns once the file is previewed.
+
+### cas.pages.spending.files_script.read
+
+- Type: rule
+- Title: Read the rows
+- Intent: Read the file's rows.
+- Description: csv_read: the picked file's content parsed as CSV into expense records, with each row that doesn't fit and why.
+
+### cas.pages.spending.files_script.save
+
+- Type: step
+- Title: Ask to save
+- Intent: Ask to save the expenses.
+- Description: save_file: the save waits as a request until you approve its preview and choose where it goes.
+
+### cas.pages.spending.files_script.write
+
+- Type: rule
+- Title: Write the CSV
+- Intent: Write the expenses as CSV.
+- Description: csv_write: the expenses as CSV content, a header row then one row each, with a handle to it.
+
+### cas.pages.spending.form
+
+- Type: panel
+- Title: Import and export
+- Intent: Hold the page's buttons.
+- Description: A panel of the three buttons that open, import and export.
+
+### cas.pages.spending.form.choose
+
+- Type: control
+- Title: Choose a CSV file
+- Intent: Pick a CSV file to preview.
+- Description: A button whose press asks you to pick a CSV file; only the file you pick is read.
+
+### cas.pages.spending.form.export
+
+- Type: control
+- Title: Export to CSV
+- Intent: Export the expenses.
+- Description: A button whose press asks to save your expenses as a CSV file; it waits for your approval of a preview.
+
+### cas.pages.spending.form.import
+
+- Type: control
+- Title: Import ready rows
+- Intent: Import the previewed rows.
+- Description: A button whose press adds the previewed rows to your expenses by reference.
+
+### cas.pages.spending.how
+
+- Type: text
+- Title: How it works
+- Intent: Say how to import and export expenses.
+- Description: A short note on picking a CSV file, the preview, Import and Export.
+
+### cas.pages.spending.items
+
+- Type: variable
+- Title: Expenses
+- Intent: Keep the profile's expenses.
+- Description: A list of expense records (reference, date, description, amount), kept in the store per profile; Import adds the previewed rows by reference and the table reads them.
+
+### cas.pages.spending.merge
+
+- Type: program
+- Title: Add one row
+- Intent: Add a row to the expenses by reference.
+- Description: Replaces the expense with the row's reference, or adds the row at the end: a reduce over the preview uses it to import every row.
+
+### cas.pages.spending.merge.put
+
+- Type: rule
+- Title: Put the row
+- Intent: Put the row in by reference.
+- Description: records_put keyed by reference: the expense with the row's reference replaced, or the row added at the end.
+
+### cas.pages.spending.not_imported
+
+- Type: table
+- Title: Rows not imported
+- Intent: Show the rows that don't fit.
+- Description: A table of each row of the last CSV file opened that doesn't fit an expense record, with why.
+
+### cas.pages.spending.opened
+
+- Type: variable
+- Title: File opened
+- Intent: Name the file opened last.
+- Description: The name of the last CSV file opened, which the status line shows.
+
+### cas.pages.spending.preview
+
+- Type: variable
+- Title: Ready to import
+- Intent: Hold the rows ready to import.
+- Description: The rows of the last CSV file opened that fit an expense record, until Import keeps them.
+
+### cas.pages.spending.read
+
+- Type: variable
+- Title: Rows read
+- Intent: Count the rows read.
+- Description: How many data rows the last CSV file opened has, which the status line shows.
+
+### cas.pages.spending.ready
+
+- Type: table
+- Title: Ready to import
+- Intent: Preview the rows to import.
+- Description: A table of the rows of the last CSV file opened that fit an expense record.
+
+### cas.pages.spending.refused
+
+- Type: variable
+- Title: Rows not imported
+- Intent: Hold the rows that don't fit.
+- Description: Each row of the last CSV file opened that doesn't fit an expense record, with its row number and why.
+
+### cas.pages.spending.status
+
+- Type: text
+- Title: Last file
+- Intent: Say what was opened last.
+- Description: A text whose body names the last CSV file opened and how many rows it had, each filled from a session variable.
+
+### cas.pages.spending.table
+
+- Type: table
+- Title: Your expenses
+- Intent: Show the profile's expenses.
+- Description: A table of the profile's expenses, kept in the store: date, description, amount and reference.
 
 ### cas.pages.support
 
@@ -2854,41 +2777,6 @@
 - Intent: List this month's wholesale orders, priority orders first.
 - Description: A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected.
 
-### cas.tests.expenses.choose
-
-- Type: test
-- Title: Choose a file
-- Intent: Check Choose asks for a file.
-- Description: Choose a CSV file pressed takes open_file, stubbed here, and ends.
-
-### cas.tests.expenses.export
-
-- Type: test
-- Title: Export the expenses
-- Intent: Check Export asks to save.
-- Description: Export to CSV pressed writes the expenses as CSV and takes save_file, stubbed here, which waits for approval.
-
-### cas.tests.expenses.import
-
-- Type: test
-- Title: Import the preview
-- Intent: Check Import keeps the preview.
-- Description: Two previewed rows over two kept expenses: TX1001 is replaced, TX1003 added at the end, TX0999 kept, and the preview cleared.
-
-### cas.tests.expenses.merge
-
-- Type: test
-- Title: Add one row
-- Intent: Check a row is added by reference.
-- Description: A new reference is added at the end of the expenses.
-
-### cas.tests.expenses.open
-
-- Type: test
-- Title: Open a statement
-- Intent: Check a picked statement is previewed.
-- Description: A three-row statement picked for the page: two rows fit and are previewed, the row with no description is listed with why, and the name and row count are kept.
-
 ### cas.tests.shop.add
 
 - Type: test
@@ -2931,13 +2819,6 @@
 - Intent: Check the signals script stores the signals and retokenises its capsule.
 - Description: A signal.focused event about the signals program goes through the keep and retokenise steps.
 
-### cas.tests.showcase.signals.other
-
-- Type: test
-- Title: Another capsule changed test
-- Intent: Check a signal script ignores another capsule.
-- Description: A signal.changed event about another capsule goes straight to the end.
-
 ### cas.tests.showcase.signals.waiting
 
 - Type: test
@@ -2959,12 +2840,40 @@
 - Intent: Check the script stores the box when the event is about its capsule.
 - Description: A layout.box event about the where-it-is capsule runs through the keep step.
 
-### cas.tests.showcase.where.other
+### cas.tests.spending.choose
 
 - Type: test
-- Title: Another capsule moved test
-- Intent: Check the script ignores an event about another capsule.
-- Description: A layout.box event about another capsule goes straight to the end.
+- Title: Choose a file
+- Intent: Check Choose asks for a file.
+- Description: Choose a CSV file pressed takes open_file, stubbed here, and ends.
+
+### cas.tests.spending.export
+
+- Type: test
+- Title: Export the expenses
+- Intent: Check Export asks to save.
+- Description: Export to CSV pressed writes the expenses as CSV and takes save_file, stubbed here, which waits for approval.
+
+### cas.tests.spending.import
+
+- Type: test
+- Title: Import the preview
+- Intent: Check Import keeps the preview.
+- Description: Two previewed rows over two kept expenses: TX1001 is replaced, TX1003 added at the end, TX0999 kept, and the preview cleared.
+
+### cas.tests.spending.merge
+
+- Type: test
+- Title: Add one row
+- Intent: Check a row is added by reference.
+- Description: A new reference is added at the end of the expenses.
+
+### cas.tests.spending.open
+
+- Type: test
+- Title: Open a statement
+- Intent: Check a picked statement is previewed.
+- Description: A three-row statement picked for the page: two rows fit and are previewed, the row with no description is listed with why, and the name and row count are kept.
 
 ### cas.tests.tally.check_in
 

@@ -10,11 +10,16 @@ import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useEffectHandlers } from './effect-handlers'
 import { contentHash, csvRows } from './file-effects'
 import type { AppImage } from './image'
+// Node's File, not jsdom's: jsdom's arrayBuffer() gives a buffer from its own realm, which Node's TextDecoder refuses,
+// so every file would read as not UTF-8 here.
+const File = (await vi.importActual<{ File: typeof globalThis.File }>('node:buffer')).File
 
 const STATEMENT = 'Date,Reference,Description,Amount\r\n2026-11-01,TX1,Grocer,-12.50\r\n'
 const WRITTEN = 'amount,date,description,reference\r\n-12.50,2026-11-01,"Smith, J",TX1\r\n'
 const image = { capsules: { 'app.page': {} }, text: {} } as unknown as AppImage
 const known = (value: unknown) => ({ state: 'known', value })
+// jsdom's Blob has no text(); FileReader reads it.
+const blobText = (blob: Blob) => new Promise<string>(resolve => { const reader = new FileReader(); reader.onload = () => resolve(reader.result as string); reader.readAsText(blob) })
 type Pickers = { showOpenFilePicker?: unknown; showSaveFilePicker?: unknown }
 
 afterEach(() => { cleanup(); delete (window as Pickers).showOpenFilePicker; delete (window as Pickers).showSaveFilePicker; vi.restoreAllMocks() })
@@ -22,7 +27,7 @@ beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypt
 
 function setUp() {
   const takers = new Set<(effect: HandedEffect) => void>()
-  const raise = vi.fn(() => true)
+  const raise = vi.fn((..._given: unknown[]) => true)
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } }, raise } as unknown as BarRuntime
   function Host() { return <div>{useEffectHandlers(runtime, image, 'en-GB', [], () => {}, new Map(), undefined, undefined, undefined)}</div> }
   render(<Host />)
@@ -77,12 +82,12 @@ test('save_file waits for approval of a preview; Approve writes to the file chos
   const hash = await contentHash(WRITTEN)
   const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
   const written: string[] = []
-  const saver = vi.fn(async () => ({ name: 'mine.csv', createWritable: async () => ({ write: async (blob: Blob) => { written.push(await blob.text()) }, close: async () => {} }) }))
+  const saver = vi.fn(async () => ({ name: 'mine.csv', createWritable: async () => ({ write: async (blob: Blob) => { written.push(await blobText(blob)) }, close: async () => {} }) }))
   ;(window as Pickers).showSaveFilePicker = saver
   const { hand } = setUp()
   hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
   const preview = await screen.findByRole('region', { name: /Save this file\? expenses.csv/ })
-  expect(preview).toHaveTextContent('1 row, 70 bytes')
+  expect(preview).toHaveTextContent(`1 row, ${WRITTEN.length} bytes`)
   expect(screen.getAllByRole('columnheader').map(h => h.textContent)).toEqual(['amount', 'date', 'description', 'reference'])
   expect(screen.getAllByRole('cell').map(c => c.textContent)).toEqual(['-12.50', '2026-11-01', 'Smith, J', 'TX1'])
   expect(saver).not.toHaveBeenCalled()

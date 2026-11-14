@@ -14,7 +14,7 @@
     "title_key": "cas.pages.spending.files_script.opened.title",
     "help_key": "cas.pages.spending.files_script.opened.help",
     "intent": "Start on a file picked.",
-    "description": "A file.opened trigger carrying the picked file's handle."
+    "description": "A file.opened trigger carrying the picked file's handle, heard only from this script's own open_file."
   },
   "home": {
     "capsule": "cas.pages.spending.files_script",
@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "file.opened"
+      "ref": "file.opened",
+      "from": [
+        "cas.pages.spending.files_script"
+      ]
     }
   },
   "values": {

@@ -1419,8 +1419,8 @@ pub mod app_image {
     }
 
     json_const!(
-        /// Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references capc counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; capc's app_image tests check it against the compiler's deletion check.
-        ResidualReferences = r#"{"op_params":[{"ops":["use","map","filter","reduce","group"],"param":"component"},{"ops":["set"],"param":"variable"},{"ops":["effect"],"param":"compensate"},{"ops":["trigger"],"param":"ref","when_on":["button","change"]},{"ops":["state_get","state_set"],"param":"capsule"},{"ops":["timer_start","timer_cancel"],"param":"timer"}],"binding_kinds":["variable"],"typed":["ref to capsule","menu link","keymap target capsule or menu","keymap target set value, by its setting's value type"]}"#
+        /// Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references capc counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change (ref) or event (from, a list naming a capsule at each position). binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; capc's app_image tests check it against the compiler's deletion check.
+        ResidualReferences = r#"{"op_params":[{"ops":["use","map","filter","reduce","group"],"param":"component"},{"ops":["set"],"param":"variable"},{"ops":["effect"],"param":"compensate"},{"ops":["trigger"],"param":"ref","when_on":["button","change"]},{"ops":["trigger"],"param":"from","when_on":["event"]},{"ops":["state_get","state_set"],"param":"capsule"},{"ops":["timer_start","timer_cancel"],"param":"timer"}],"binding_kinds":["variable"],"typed":["ref to capsule","menu link","keymap target capsule or menu","keymap target set value, by its setting's value type"]}"#
     );
 
     /// How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.
@@ -3096,7 +3096,7 @@ pub mod capsule {
         OpUseEach = r#"true"#
     );
 
-    /// What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds; timer: its script's timer rule (ref) comes due. Its output ports are the event's payload.
+    /// What starts a script. call: another script's use step; event: a catalogued event (ref, its id) raised by one of the capsules named in from; button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds; timer: its script's timer rule (ref) comes due. Its output ports are the event's payload.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpTrigger {
@@ -3108,6 +3108,9 @@ pub mod capsule {
         pub ref_: Option<String>,
         #[serde(rename = "every_ms", default, deserialize_with = "crate::present")]
         pub every_ms: Option<crate::Integer>,
+        /// Event triggers only, and required on an event whose payload names the capsule that raised it (every catalogued event does): the capsules whose events start the script. The event starts it only when its payload's capsule is one of them, so a script hears its own table or input and not another app's. Each must exist and raise the event: a table for table.row_selected, an input of that kind for input.text, input.number, input.date or input.choice, a capsule that declares the setting switching it on (behaviour.signal_changed and the like, or behaviour.spatial) for signal.* or layout.box, a variable or a capsule with state fields for state.changed, and a drawn capsule for any other renderer event.
+        #[serde(rename = "from", default, deserialize_with = "crate::present")]
+        pub from: Option<Vec<String>>,
         #[serde(rename = "source", default, deserialize_with = "crate::present")]
         pub source: Option<OpTriggerSource>,
         #[serde(rename = "field", default, deserialize_with = "crate::present")]

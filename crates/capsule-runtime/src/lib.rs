@@ -412,6 +412,12 @@ pub(crate) fn owner_op(capsules: &BTreeMap<String, Capsule>, id: &str, op: &str)
 fn s(v: &Json) -> &str {
     v.as_str().unwrap_or("")
 }
+/// Whether a trigger op hears an event whose payload names this capsule: an event trigger that names the capsules it
+/// listens to (from) hears only theirs, so a script never runs on another table's or another app's event.
+fn hears(op: &Json, payload: &BTreeMap<String, Runtime>) -> bool {
+    let Some(from) = op["from"].as_array().filter(|_| op["on"] == "event") else { return true };
+    matches!(payload.get("capsule"), Some(Runtime::Known(Value::Ref(c))) if from.iter().any(|v| v == c.as_str()))
+}
 /// An op's limit that counts something: a whole number of at least zero. One written as an integer is taken at its
 /// size, however large the schema allows; one written as 3.0 is read by the value boundary's integer rule, so 3 and
 /// 3.0 are alike and 3.5 is none.

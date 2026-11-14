@@ -30,9 +30,14 @@ test('a table reads its variable, a chart its program output, and a selected row
     expect(machines.input(SUMMARY, 'bags')).toBe(574)
     expect(machines.input(SUMMARY, 'selected')).toBe('none')
     expect(machines.input(SUMMARY, 'nothing')).toBeUndefined()
-    // The image also compiles the schema examples, whose own selection script starts on the event too.
-    expect(machines.raise('table.row_selected', { capsule: TABLE, row: 3, key: 'AR-1139' })).toBeGreaterThanOrEqual(1)
-    expect(machines.scriptFailures[TABLE]).toBeUndefined()
+    // The image also compiles the schema examples, whose own selection script starts on the event too, from its own
+    // table (issue 584): a row of Wholesale's table runs only Wholesale's script, and a row of the examples' table runs
+    // only theirs and leaves Wholesale's selection alone.
+    expect(machines.raise('table.row_selected', { capsule: TABLE, row: 3, key: 'AR-1139' })).toBe(1)
+    expect(machines.scriptFailures).toEqual({})
+    expect(machines.input(SUMMARY, 'selected')).toBe('AR-1139')
+    expect(machines.raise('table.row_selected', { capsule: 'sales.table', row: 0, key: 'A-1' })).toBe(1)
+    expect(machines.scriptFailures).toEqual({})
     expect(machines.input(SUMMARY, 'selected')).toBe('AR-1139')
   } finally { machines.close() }
 })
