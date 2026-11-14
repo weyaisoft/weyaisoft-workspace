@@ -915,20 +915,6 @@
 - Intent: Read the picked item's id.
 - Description: The id of the picked item, which a change keeps unless it sets it.
 
-### cas.pages.shop.list_script.item_me
-
-- Type: rule
-- Title: Item field capsule
-- Intent: Name the item field.
-- Description: The item field this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.item_mine
-
-- Type: step
-- Title: Is it the item field
-- Intent: Serve only the item field.
-- Description: Takes then when the event came from the item field.
-
 ### cas.pages.shop.list_script.item_of
 
 - Type: rule
@@ -942,13 +928,6 @@
 - Title: Is one picked
 - Intent: Act only on a picked item to rename it.
 - Description: Takes then when the picked id names an item on the list, to rename it.
-
-### cas.pages.shop.list_script.item_same
-
-- Type: rule
-- Title: From the item field
-- Intent: Check the event came from the item field.
-- Description: True when the event's capsule is the item field.
 
 ### cas.pages.shop.list_script.keep_added
 
@@ -1048,20 +1027,6 @@
 - Intent: Read the row picked.
 - Description: The picked item's id as text, from the script's own state.
 
-### cas.pages.shop.list_script.qty_me
-
-- Type: rule
-- Title: Quantity field capsule
-- Intent: Name the quantity field.
-- Description: The quantity field this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.qty_mine
-
-- Type: step
-- Title: Is it the quantity field
-- Intent: Serve only the quantity field.
-- Description: Takes then when the event came from the quantity field.
-
 ### cas.pages.shop.list_script.qty_of
 
 - Type: rule
@@ -1075,13 +1040,6 @@
 - Title: Is one picked
 - Intent: Act only on a picked item to change its quantity.
 - Description: Takes then when the picked id names an item on the list, to change its quantity.
-
-### cas.pages.shop.list_script.qty_same
-
-- Type: rule
-- Title: From the quantity field
-- Intent: Check the event came from the quantity field.
-- Description: True when the event's capsule is the quantity field.
 
 ### cas.pages.shop.list_script.recounted_list
 
@@ -1166,27 +1124,6 @@
 - Title: Picked status
 - Intent: Read the picked item's status.
 - Description: The status of the picked item, which a change keeps unless it sets it.
-
-### cas.pages.shop.list_script.table_me
-
-- Type: rule
-- Title: Shopping table capsule
-- Intent: Name the shopping table.
-- Description: The shopping table this flow serves, since every capsule of its kind raises the event.
-
-### cas.pages.shop.list_script.table_mine
-
-- Type: step
-- Title: Is it the shopping table
-- Intent: Serve only the shopping table.
-- Description: Takes then when the event came from the shopping table.
-
-### cas.pages.shop.list_script.table_same
-
-- Type: rule
-- Title: From the shopping table
-- Intent: Check the event came from the shopping table.
-- Description: True when the event's capsule is the shopping table.
 
 ### cas.pages.shop.list_script.typed
 
