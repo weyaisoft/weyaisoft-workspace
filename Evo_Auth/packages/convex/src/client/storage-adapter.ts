@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0026 REQ-0045 REQ-0051 REQ-0072 ARC-0005 ARC-0015 IMP-0040
+// The convex storage adapter (ARC-0015): core's Storage over one Convex ctx and the component. Each operation calls the
+// component function of the same name with the storage settings and hook handles, and returns its outcome unchanged;
+// nothing is caught. It is internal to this package: only registerRoutes' HTTP actions build one, and no package entry
+// exports it, because five of its operations (completeSignIn, exchangeRefresh, signOut, reverifyStart and issueAuthCode)
+// take refresh candidates on trust from a caller that verified their MAC (ARC-0015 condition 2).
+//
+// What crosses the boundary: a verified candidate as a plain { generation, nonceHash }, since its brand does not
+// survive serialization; the provider profile, account and event copied member by member, so nothing else rides along;
+// hashes, ids, generations, the user agent, settings and hook handles, and a passkey's public key, counter, flags and
+// name, each copied member by member. Never a secret, a token or a raw address: an invitation crosses as its token's
+// hash alone, and the link goes to onInvitationCreated in the HTTP action, after the mutation (ARC-0084).
+//
+// The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
+// needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
+// with a TypeError naming it. cleanupBatch, organizationCleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions, sweepAuthCodes and sweepInvitations are the component's
+// internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
+// operation.
+//
+// The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
+// actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
+// component's admin queries.
+
+import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+
+/** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
+type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
+import { plainActor, plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
+
+function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
+  return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
+}
+
+/** A verified assertion copied member by member, so nothing else rides along. */
+function plainAssertion(assertion: PasskeyAssertion): PasskeyAssertion {
+  return {
+    credentialIdHash: assertion.credentialIdHash,
+    signCount: assertion.signCount,
+    backupEligible: assertion.backupEligible,
+    backedUp: assertion.backedUp,
+    userHandle: assertion.userHandle,
+  };
+}
+
+/** The actor member of an admin write's arguments: present only when the admin route passed one. */
+function actor(actorUserId: string | undefined): { actorUserId?: string } {
+  return actorUserId === undefined ? {} : { actorUserId };
+}
+
+async function internalJob(operation: string): Promise<never> {
+  throw new Error(`convex storage adapter: ${operation} is an internal job of the component, scheduled only by its own flows; the app cannot run it`);
+}
+
+/** Core's Storage over the binding's ctx and the component. */
+export function createStorageAdapter(component: EvoAuthComponent, binding: Binding): Storage {
+  const { mutations, queries } = component;
+  return Object.freeze({
+    ...serverOperations(component, binding),
+    completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("completeSignIn", mutations.completeSignIn, {
+        profile: {
+          provider: profile.provider,
+          providerUserId: profile.providerUserId,
+          login: profile.login,
+          displayName: profile.displayName,
+          avatarUrl: profile.avatarUrl,
+          ...(profile.email === undefined ? {} : { email: profile.email }),
+          ...(profile.emailVerified === undefined ? {} : { emailVerified: profile.emailVerified }),
+        },
+        accountSubject,
+        userAgent,
+        replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
+        newSessionId,
+        newNonceHash,
+      }),
+    exchangeRefresh: (sessionId, candidates, newNonceHash) =>
+      binding.mutate("exchangeRefresh", mutations.exchangeRefresh, { sessionId, candidates: plain(candidates), newNonceHash }),
+    signOut: (sessionId, candidates) => binding.mutate("signOut", mutations.signOut, { sessionId, candidates: plain(candidates) }),
+    reverifyStart: (sessionId, candidates) =>
+      binding.mutate("reverifyStart", mutations.reverifyStart, { sessionId, candidates: plain(candidates) }),
+    issueAuthCode: (sessionId, candidates, grant) =>
+      binding.mutate("issueAuthCode", mutations.issueAuthCode, {
+        sessionId,
+        candidates: plain(candidates),
+        grant: {
+          codeHash: grant.codeHash,
+          clientId: grant.clientId,
+          redirectUri: grant.redirectUri,
+          codeChallenge: grant.codeChallenge,
+          nonce: grant.nonce,
+        },
+      }),
+    redeemAuthCode: (codeHash) => binding.mutate("redeemAuthCode", mutations.redeemAuthCode, { codeHash }),
+    reverify: (sessionId, account) =>
+      binding.mutate("reverify", mutations.reverify, { sessionId, account: { provider: account.provider, providerUserId: account.providerUserId } }),
+    linkAccount: (sessionId, profile, maxAgeSeconds) =>
+      binding.mutate("linkAccount", mutations.linkAccount, {
+        sessionId,
+        profile: {
+          provider: profile.provider,
+          providerUserId: profile.providerUserId,
+          login: profile.login,
+          displayName: profile.displayName,
+          avatarUrl: profile.avatarUrl,
+          ...(profile.email === undefined ? {} : { email: profile.email }),
+          ...(profile.emailVerified === undefined ? {} : { emailVerified: profile.emailVerified }),
+        },
+        maxAgeSeconds,
+      }),
+    unlinkAccount: (userId, account, sessionId) =>
+      binding.mutate("unlinkAccount", mutations.unlinkAccount, {
+        userId,
+        account: { provider: account.provider, providerUserId: account.providerUserId },
+        sessionId,
+      }),
+    hitRateLimit: (key, limit, windowSeconds, peek) =>
+      binding.mutate("hitRateLimit", mutations.hitRateLimit, peek === undefined ? { key, limit, windowSeconds } : { key, limit, windowSeconds, peek }),
+    recordEvent: (event) => binding.mutate("recordEvent", mutations.recordEvent, { event: { type: event.type } }),
+    getSelf: (sessionId) => binding.query(queries.getSelf, { sessionId }),
+    listSessions: (sessionId) => binding.query(queries.listSessions, { sessionId }),
+    checkSession: (sessionId) => binding.query(queries.checkSession, { sessionId }),
+    banUser: (userId, actorUserId) => binding.mutate("banUser", mutations.banUser, { userId, ...actor(actorUserId) }),
+    unbanUser: (userId, actorUserId) => binding.mutate("unbanUser", mutations.unbanUser, { userId, ...actor(actorUserId) }),
+    deleteUserStart: (userId, actorUserId) => binding.mutate("deleteUserStart", mutations.deleteUserStart, { userId, ...actor(actorUserId) }),
+    revokeSession: (sessionId, reason: RevokeReason, actorUserId) =>
+      binding.mutate("revokeSession", mutations.revokeSession, { sessionId, reason, ...actor(actorUserId) }),
+    revokeAllSessions: (userId, actorUserId) => binding.mutate("revokeAllSessions", mutations.revokeAllSessions, { userId, ...actor(actorUserId) }),
+    adminListUsers: ({ search, banned, cursor }) => binding.query(queries.adminListUsers, { search, banned, cursor }),
+    adminGetUser: (userId) => binding.query(queries.adminGetUser, { userId }),
+    adminListSessions: (userId) => binding.query(queries.adminListSessions, { userId }),
+    adminListEvents: ({ userId, cursor }) => binding.query(queries.adminListEvents, { userId, cursor }),
+    listPasskeys: (userId) => binding.query(queries.listPasskeys, { userId }),
+    getPasskeyByCredentialHash: (credentialIdHash) => binding.query(queries.getPasskeyByCredentialHash, { credentialIdHash }),
+    addPasskey: (sessionId, registration, maxAgeSeconds) =>
+      binding.mutate("addPasskey", mutations.addPasskey, {
+        sessionId,
+        registration: {
+          credentialId: registration.credentialId,
+          credentialIdHash: registration.credentialIdHash,
+          publicKey: registration.publicKey,
+          algorithm: registration.algorithm,
+          signCount: registration.signCount,
+          transports: [...registration.transports],
+          backupEligible: registration.backupEligible,
+          backedUp: registration.backedUp,
+          name: registration.name,
+        },
+        maxAgeSeconds,
+      }),
+    passkeySignIn: (assertion, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("passkeySignIn", mutations.passkeySignIn, {
+        assertion: plainAssertion(assertion),
+        userAgent,
+        replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
+        newSessionId,
+        newNonceHash,
+      }),
+    renamePasskey: (userId, passkeyId, name) => binding.mutate("renamePasskey", mutations.renamePasskey, { userId, passkeyId, name }),
+    removePasskey: (remover, passkeyId) =>
+      binding.mutate("removePasskey", mutations.removePasskey, {
+        remover: "sessionId" in remover ? { sessionId: remover.sessionId, maxAgeSeconds: remover.maxAgeSeconds } : { userId: remover.userId, actorUserId: remover.actorUserId },
+        passkeyId,
+      }),
+    reverifyWithPasskey: (sessionId, assertion) =>
+      binding.mutate("reverifyWithPasskey", mutations.reverifyWithPasskey, { sessionId, assertion: plainAssertion(assertion) }),
+    leaveOrganization: (userId, organizationId, policy) =>
+      binding.mutate("leaveOrganization", mutations.leaveOrganization, { userId, organizationId, policy: plainPolicy(policy) }),
+    listMyOrganizations: (userId, policy) => binding.query(queries.listMyOrganizations, { userId, policy: plainPolicy(policy) }),
+    getMembership: (organizationId, userId, policy) => binding.query(queries.getMembership, { organizationId, userId, policy: plainPolicy(policy) }),
+    setActiveOrganization: (sessionId, organizationId) =>
+      binding.mutate("setActiveOrganization", mutations.setActiveOrganization, { sessionId, organizationId }),
+    adminListOrganizations: (cursor) => binding.query(queries.adminListOrganizations, { cursor }),
+    listInvitations: (actor, organizationId, policy) =>
+      binding.query(queries.listInvitations, { actor: plainActor(actor), organizationId, policy: plainPolicy(policy) }),
+    previewInvitation: (tokenHash, policy) => binding.query(queries.previewInvitation, { tokenHash, policy: plainPolicy(policy) }),
+    acceptInvitation: (userId, tokenHash, policy) =>
+      binding.mutate("acceptInvitation", mutations.acceptInvitation, { userId, tokenHash, policy: plainPolicy(policy) }),
+    organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
+    cleanupBatch: () => internalJob("cleanupBatch"),
+    sweepRateLimits: () => internalJob("sweepRateLimits"),
+    sweepAuthEvents: () => internalJob("sweepAuthEvents"),
+    sweepSessions: () => internalJob("sweepSessions"),
+    sweepAuthCodes: () => internalJob("sweepAuthCodes"),
+    sweepInvitations: () => internalJob("sweepInvitations"),
+  } satisfies Storage);
+}

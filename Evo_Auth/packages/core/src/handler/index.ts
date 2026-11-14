@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0017 REQ-0018 REQ-0033 REQ-0044 REQ-0057 REQ-0081 REQ-0090 ARC-0010 ARC-0026 IMP-0013
+// The fetch handler of ARC-0010: the one entry in front of every auth route. Its own rules are the order of checks,
+// the Origin check, the exact path and method match, and never answering with anything a request supplied; the routes
+// behind it are built elsewhere and take a context the handler assembles per request from the pieces createAuth made
+// once and the storage that arrives with the request.
+//
+// Order: the wiring check (a Request, and a context whose storage has every operation the routes call, the admin
+// routes' operations included when admins.userIds is not empty), which throws
+// a TypeError because it is a fault in the calling code, not a request; then, for everything after it, the cache
+// headers on whatever response leaves (Cache-Control: private, no-store and Vary: Cookie; the JWKS route sets its
+// own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST but the hub's token
+// route; then the route. Storage is never touched before the route runs. Anything thrown after the wiring check is
+// logged by event name and answered unavailable, with nothing of the exception in the response.
+//
+// In hub mode (ARC-0051) the table also holds the hub's three paths, and every response to a request on one of them,
+// whatever answered it, carries Content-Security-Policy: frame-ancestors 'none' and Referrer-Policy: no-referrer. The
+// hub's token route is called by an app's server, which sends no Origin, so it applies its own Origin rule (the
+// client's own origin, or none) after its body and client checks, instead of the allowedOrigins check.
+//
+// With passkeys on (ARC-0078) the table also holds the passkey paths, which are self-service routes in every respect,
+// and the storage wiring check adds the passkey operations. With organisations on (ARC-0085) the table also holds the
+// organisation paths, self-service routes in the same way, and, when admins are listed, the admin's organisation paths
+// (ARC-0086); the wiring check adds their operations.
+//
+// No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
+// Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
+//
+// The routes take each provider's credentials from the auth object the handler gives them. A provider the evoHub()
+// preset made has no credential variable (ARC-0054): the handler gives the routes the object bindHubClients makes,
+// which answers that provider with the origin of publicUrl as its client id and no secret.
+
+import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
+import {
+  ADMIN_ORGANIZATION_STORAGE_OPERATIONS,
+  ADMIN_PASSKEY_STORAGE_OPERATIONS,
+  ADMIN_STORAGE_OPERATIONS,
+  type AdminContext,
+  type AdminRouteName,
+  handleAdmin,
+} from "../admin/index.js";
+import type { AuthConfig } from "../config/index.js";
+import type { AuthCookieJar } from "../cookies/index.js";
+import { AuthError, renderAuthError } from "../errors/index.js";
+import { handshake } from "../handshake/index.js";
+import { HUB_PATHS, HUB_STORAGE_OPERATIONS, type HubRouteContext, applyHubHeaders, hubAuthorize, hubDiscovery, hubToken } from "../hub/index.js";
+import { JWKS_CACHE_CONTROL } from "../keys/index.js";
+import type { Logger } from "../log/index.js";
+import { callback, start } from "../oauth/index.js";
+import type { PipelineContext } from "../pipeline/index.js";
+import type { OAuth2Provider } from "../providers/index.js";
+import { type AuthSecrets, bindHubClients } from "../secrets/index.js";
+import {
+  handleDeleteAccount,
+  handleLinkStart,
+  handleMe,
+  handleRevokeAllSessions,
+  handleRevokeSession,
+  handleSessions,
+  handleUnlinkAccount,
+  type SelfServiceContext,
+} from "../selfservice/index.js";
+import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
+import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
+import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
+import type { InvitationHook } from "../api/invitation.js";
+import type { Storage } from "../storage/index.js";
+import type { AccessTokenVerifier } from "../tokens/index.js";
+import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
+import { type RouteEntry, matchPath } from "./table.js";
+
+/**
+ * The second argument of auth.handler, given on every call. `storage` is the storage adapter for this request (on
+ * Convex, the adapter over the HTTP action's ctx). `connectionAddress` is the client's connection address as the host
+ * adapter states it; it is read only when no proxy secret is set and ignored otherwise.
+ */
+export interface AuthHandlerContext {
+  readonly storage: Storage;
+  readonly connectionAddress?: ConnectionAddress;
+  /**
+   * The app's onInvitationCreated (ARC-0084), run by the member's and the admin's invitation routes once the operation
+   * has committed, outside storage (review 14 section 13 ruling 1): on Convex the HTTP action runs it, on the server the
+   * process does. A hook that throws is logged as invitation.hook_failed and changes nothing else.
+   */
+  readonly onInvitationCreated?: InvitationHook;
+}
+
+/** The one entry for the auth endpoints. */
+export type AuthHandler = (request: Request, context: AuthHandlerContext) => Promise<Response>;
+
+/** The keys derived from the master secret, made once and shared by every request. */
+export interface DerivedKeys {
+  /** deriveRefreshMacKey: verifies and makes refresh token MACs. */
+  readonly macKey: CryptoKey;
+  /** deriveOAuthFlowKey: seals and opens the oauth cookie. */
+  readonly flowKey: CryptoKey;
+  /** deriveClientAddressKey: the client-address HMAC key resolveClientAddress uses. */
+  readonly addressKey: CryptoKey;
+}
+
+/** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
+export interface HandlerPieces {
+  readonly config: AuthConfig;
+  readonly secrets: AuthSecrets;
+  readonly logger: Logger;
+  readonly clock: () => number;
+  readonly cookies: AuthCookieJar;
+  readonly verifier: AccessTokenVerifier;
+  /** The decoded proxy secret, or null when EVO_AUTH_PROXY_SECRET is not set. Chooses the client-address mode. */
+  readonly proxySecret: Uint8Array | null;
+  /** The JWKS body, jwksBody(publicSetOf(secrets)). */
+  readonly jwks: string;
+  /** The derived keys: one shared promise. */
+  readonly keys: () => Promise<DerivedKeys>;
+}
+
+/** Every storage operation a route behind the handler calls. */
+export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
+  "completeSignIn",
+  "exchangeRefresh",
+  "signOut",
+  "reverifyStart",
+  "revokeSession",
+  "revokeAllSessions",
+  "reverify",
+  "deleteUserStart",
+  "hitRateLimit",
+  "recordEvent",
+  "getSelf",
+  "listSessions",
+  "checkSession",
+  "linkAccount",
+  "unlinkAccount",
+] as const satisfies readonly (keyof Storage)[]);
+
+const PRIVATE_NO_STORE = "private, no-store";
+
+/**
+ * The wiring check: throws a TypeError naming the member, before anything about the request is read. `operations` is
+ * HANDLER_STORAGE_OPERATIONS, with the admin routes' operations added when the admin routes are in the table.
+ */
+function readWiring(request: unknown, context: unknown, operations: readonly (keyof Storage)[]): { storage: Storage; context: AuthHandlerContext } {
+  if (!(request instanceof Request)) throw new TypeError("auth.handler: request must be a Request");
+  if (context === null || typeof context !== "object") throw new TypeError("auth.handler: context must be an object holding storage");
+  const storage: unknown = (context as { readonly storage?: unknown }).storage;
+  if (storage === null || typeof storage !== "object") throw new TypeError("auth.handler: context.storage must be a storage adapter");
+  for (const name of operations) {
+    if (typeof (storage as Record<string, unknown>)[name] !== "function") {
+      throw new TypeError(`auth.handler: context.storage.${name} must be a function`);
+    }
+  }
+  const hook: unknown = (context as { readonly onInvitationCreated?: unknown }).onInvitationCreated;
+  if (hook !== undefined && typeof hook !== "function") throw new TypeError("auth.handler: context.onInvitationCreated must be a function");
+  return { storage: storage as Storage, context: context as AuthHandlerContext };
+}
+
+/** The response as it leaves: the same status, body and headers, with the cache headers and any extra headers set. */
+function withCacheHeaders(response: Response, cacheControl: string, hubPath: boolean): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", cacheControl);
+  headers.set("Vary", "Cookie");
+  // A response on a hub path gets the hub's headers; it keeps its own policy only when that holds frame-ancestors 'none'.
+  if (hubPath) applyHubHeaders(headers);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * Builds auth.handler over the pieces createAuth made. Each call: the wiring check, then one answer for the request,
+ * every answer carrying the cache headers.
+ */
+export function createHandler(pieces: HandlerPieces): AuthHandler {
+  const { config, logger } = pieces;
+  // The auth object every route reads credentials from: the hub providers' client id is this app's origin.
+  const secrets = bindHubClients(pieces.secrets, config.providers, config.publicUrl);
+  const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
+  // With no admins the admin paths are not in the table at all (ARC-0046): every method on them is not found.
+  const adminRoutes = config.admins.userIds.length > 0;
+  // With hub mode off the hub's paths are not in the table either: every method on them is not found.
+  const hubRoutes = config.hub.enabled;
+  // With passkeys off the passkey paths are not in the table: every method on them is not found.
+  const passkeyRoutes = config.passkeys.enabled;
+  // With organisations off the organisation paths are not in the table: every method on them is not found.
+  const organizationRoutes = config.organizations.enabled;
+  const operations: readonly (keyof Storage)[] = [
+    ...new Set<keyof Storage>([
+      ...HANDLER_STORAGE_OPERATIONS,
+      ...(adminRoutes ? ADMIN_STORAGE_OPERATIONS : []),
+      ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
+      ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
+      ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
+      ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
+    ]),
+  ];
+  // The full paths whose every response carries the hub's headers.
+  const hubPaths: ReadonlySet<string> = new Set(hubRoutes ? Object.values(HUB_PATHS).map((path) => `${config.basePath}${path}`) : []);
+  // The responses that leave with the JWKS route's public Cache-Control; every other one is private, no-store.
+  const publicResponses = new WeakSet<Response>();
+
+  const json = (error: AuthError): Response =>
+    renderAuthError(error, { navigation: false, publicUrl: config.publicUrl, signInUrl: config.signInUrl });
+
+  async function serve(
+    request: Request,
+    storage: Storage,
+    connectionAddress: ConnectionAddress | null,
+    onInvitationCreated: InvitationHook | undefined,
+  ): Promise<Response> {
+    const keys = await pieces.keys();
+
+    const address = await resolveClientAddress(request, {
+      key: keys.addressKey,
+      proxySecret: pieces.proxySecret,
+      connectionAddress,
+      devMode: config.cookies.devMode,
+    });
+    if (!address.ok) {
+      // The error text sends the operator to the server log, so the refusal is logged; never with the address.
+      if (address.error.code === "unavailable") logger("handler.client_address_unavailable", "unavailable");
+      return json(address.error);
+    }
+
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes, organizationRoutes);
+    if (!match.found) return json(new AuthError("not_found"));
+    const { route } = match;
+    if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
+
+    // The CSRF defence (REQ-0017): before the body or any cookie is read and before any bucket. A repeated header
+    // reaches here joined into one value, which is never an exact listed origin. The hub's token route is the one POST
+    // an app's server calls; it applies its own Origin rule (ARC-0051).
+    if (request.method === "POST" && route.name !== "hubToken") {
+      const origin = request.headers.get("origin");
+      if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
+    }
+
+    return run(route, match.provider, request, storage, address.addressHash, keys, onInvitationCreated);
+  }
+
+  async function run(
+    route: RouteEntry,
+    provider: unknown,
+    request: Request,
+    storage: Storage,
+    addressHash: string,
+    keys: DerivedKeys,
+    onInvitationCreated: InvitationHook | undefined,
+  ): Promise<Response> {
+    const { cookies, clock } = pieces;
+    const { macKey, flowKey } = keys;
+    // One pipeline context per request; every route context below holds these same objects, so the handshake's
+    // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
+    const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock };
+    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger, onInvitationCreated });
+    const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
+    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger, onInvitationCreated });
+    const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
+
+    const passkeys = (name: PasskeyRouteName): Promise<Response> => handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline });
+
+    switch (route.name) {
+      case "start":
+        return start(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
+      case "callback":
+        return callback(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
+      case "handshake":
+        return handshake(request, { config, cookies, macKey, pipeline });
+      case "token":
+        return tokenRoute(request, refresh());
+      case "signout":
+        return signOutRoute(request, refresh());
+      case "me":
+        return handleMe(request, selfService());
+      case "sessions":
+        return handleSessions(request, selfService());
+      case "revoke":
+        return handleRevokeSession(request, selfService());
+      case "revokeAll":
+        return handleRevokeAllSessions(request, selfService());
+      case "delete":
+        return handleDeleteAccount(request, selfService());
+      case "unlink":
+        return handleUnlinkAccount(request, selfService());
+      case "link":
+        return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets, flowKey, cookies });
+      case "hubAuthorize":
+        return hubAuthorize(request, hub());
+      case "hubToken":
+        return hubToken(request, hub());
+      case "hubDiscovery":
+        return hubDiscovery(config);
+      case "jwks": {
+        const response = new Response(pieces.jwks, { status: 200, headers: { "Content-Type": "application/json" } });
+        publicResponses.add(response);
+        return response;
+      }
+      case "passkeyRegisterOptions":
+      case "passkeyRegisterVerify":
+      case "passkeySignInOptions":
+      case "passkeySignInVerify":
+      case "passkeyReverifyOptions":
+      case "passkeyReverifyVerify":
+      case "passkeyList":
+      case "passkeyRename":
+      case "passkeyRemove":
+        return passkeys(route.name);
+      case "organizations":
+      case "organizationDetail":
+      case "organizationUpdate":
+      case "organizationDelete":
+      case "organizationMembers":
+      case "organizationSetRole":
+      case "organizationRemoveMember":
+      case "organizationLeave":
+      case "organizationInvitations":
+      case "organizationInvitationCreate":
+      case "organizationInvitationRevoke":
+      case "invitationPreview":
+      case "invitationAccept":
+        return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
+      case "organizationActive":
+        return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
+      default:
+        return handleAdmin(route.name satisfies AdminRouteName, request, admin());
+    }
+  }
+
+  return async function handler(request: Request, context: AuthHandlerContext): Promise<Response> {
+    const wired = readWiring(request, context, operations);
+    let response: Response;
+    try {
+      // Read once, and only in connection-address mode: in proxy mode the member is ignored.
+      const connectionAddress = pieces.proxySecret === null ? (wired.context.connectionAddress ?? null) : null;
+      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated);
+    } catch {
+      logger("handler.failed", "unavailable");
+      response = json(new AuthError("unavailable"));
+    }
+    const hubPath = hubPaths.has(new URL(request.url).pathname);
+    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE, hubPath);
+  }
+}

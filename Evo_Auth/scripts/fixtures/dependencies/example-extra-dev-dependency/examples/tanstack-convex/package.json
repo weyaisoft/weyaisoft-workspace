@@ -1,0 +1,15 @@
+{
+  "name": "fixture-example",
+  "private": true,
+  "dependencies": {
+    "@evo-auth/core": "workspace:*",
+    "@tanstack/react-start": "1.169.5",
+    "@tanstack/react-router": "1.170.46",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "vite": "8.3.8",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "9.0.0"
+  }
+}

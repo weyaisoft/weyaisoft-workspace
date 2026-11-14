@@ -1,0 +1,18 @@
+{
+  "version": "precompiled-2026-10-22-1447815",
+  "downloadBase": "https://github.com/convex/convex-backend/releases/download",
+  "platforms": {
+    "win32-x64": {
+      "asset": "convex-local-backend-x86_64-pc-windows-msvc.zip",
+      "sha256": "59c37d21eeec79ac2b31d50ab1bb2a2219e7352220537f57941dbd96398673ca",
+      "executable": "convex-local-backend.exe",
+      "executableSha256": "b001fe2d8d5686980402f8c0d3739a73a335446a0961ed1e830483c11445017c"
+    },
+    "linux-x64": {
+      "asset": "convex-local-backend-x86_64-unknown-linux-gnu.zip",
+      "sha256": "7be627d8a8c9175b66a55cf6c4ab63c5f6bde1c412f59fbbe93f64a24a11bd13",
+      "executable": "convex-local-backend",
+      "executableSha256": "044eedfe569b1550d5003683aec7fceb4dcee3f82abf00ab9baf1c10d3ca0b4c"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "packages": {
+    "@evo-auth/core": {
+      ".": [
+        "Auth",
+        "createAuth",
+        "createAuthProxy",
+        "createDashboard",
+        "createGetAuth"
+      ],
+      "./testing": [
+        "githubForTesting"
+      ]
+    }
+  }
+}

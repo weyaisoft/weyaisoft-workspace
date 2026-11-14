@@ -1,0 +1,1383 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Converted .design/evo-auth-spec.md into draft planning records and had them reviewed; nothing is accepted or built until the owner answers the open questions.",
+      "status": "partial",
+      "changes": [
+        "PRD/brainstorm.json revision 2: BRN-0002 to BRN-0033 (the spec's ideas, four research findings, eleven open questions).",
+        "PRD/prd.json revision 2: REQ-0002 to REQ-0053 (41 from the spec, 11 proposals for the open questions).",
+        "PRD/architecture.json revision 2: ARC-0002 to ARC-0030.",
+        "PRD/implementation.json revision 2: IMP-0002 to IMP-0027 and TST-0002 to TST-0040.",
+        ".design/evo-auth-spec.md: trace comment changed to BRN-0002 REQ-0002; body unchanged.",
+        ".gitignore: ignores /build/codex_agents/, the agent panel's run-time state.",
+        "Two independent reviews (spec coverage on Sonnet 5.5, security design on Opus 5.5) were triaged and applied before the records were generated."
+      ],
+      "verification": [
+        {
+          "check": "scripts/validate_records.py",
+          "result": "pass",
+          "details": "Tracking and adoption schemas passed (5 records)."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "fail",
+          "details": "Item and link checks pass; file checks stop at .agents/skills/housekeeping/SKILL.md, a starter mapping with no recorded hash (TASK-0002)."
+        },
+        {
+          "check": "scripts/validate_traceability.py --impact BRN-0002",
+          "result": "pass",
+          "details": "Lists the items and files downstream of the product concept."
+        },
+        {
+          "check": "validate_history against master",
+          "result": "pass",
+          "details": "Document revisions bumped, no ID removed, no history rewritten."
+        }
+      ],
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "PRD/traceability.json"
+      ],
+      "remaining_work": [
+        "Owner answers OQ-0001 to OQ-0012; IMP-0004 records them as decisions and moves items to accepted.",
+        "Spikes IMP-0002 and IMP-0003 settle the points marked unverified.",
+        "TASK-0002: finish PRD-kit adoption so strict traceability passes."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Settled the design gaps with the spec's author instead of the owner, ran two spikes and two independent reviews, and rewrote the planning records to match; the security review's fixes are being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-1.md, -2.md and -3.md: the spec author's answers to 11, 7 and 7 points; the spec's revision note says a later review wins.",
+        "docs/spikes/convex.md and docs/spikes/start-and-cookies.md: spike reports, including an addendum showing HKDF and AES-256-GCM work in an HTTP action on a local Convex backend.",
+        "PRD/brainstorm.json revision 4 (BRN-0001 to BRN-0044), PRD/prd.json revision 4 (REQ-0001 to REQ-0080), PRD/architecture.json revision 3 (ARC-0001 to ARC-0039), PRD/implementation.json revision 3 (48 delivery tasks, 63 tests), all rewritten by sub-agents and still draft.",
+        "AGENTS.md: a 'Development method' section (DEC-0002).",
+        "decisions.json: DEC-0001 to DEC-0008. memory.json: OQ-0001 to OQ-0012 resolved from the author's reviews, TASK-0001 no longer waits on the owner.",
+        "agents.json: the rules setting now names .agents/sub-agent-rules.md; it held the rules sentence itself, which made the agent launcher's tidy command fail.",
+        ".gitignore: ignores /.claude/worktrees/.",
+        "Housekeeping: seven merged agent worktrees and their branches removed (899 MB to 4.3 MB), the merged branch planning/evo-auth-spec deleted, three orphaned convex dev processes from the spike agents stopped after confirming their working directories.",
+        "PRD/traceability.json: mappings for the new files; the design and spike files now list every origin of the items they cite."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 274' after the delivery plan was merged."
+        },
+        {
+          "check": "scripts/validate_records.py",
+          "result": "pass",
+          "details": "Tracking and adoption schemas passed (5 records)."
+        },
+        {
+          "check": "scripts/validate_traceability.py --impact BRN-0001",
+          "result": "pass",
+          "details": "Passed after the design and spike files' origin lists were brought in line."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        },
+        {
+          "check": "independent security review of prd.json and architecture.json",
+          "result": "fail",
+          "details": "Verdict: not fit to build on until findings 1 to 3 are fixed. 16 findings, three high. The spec's author ruled on them in review 3; the fixes are being applied."
+        },
+        {
+          "check": "independent coverage review of the three planning records",
+          "result": "fail",
+          "details": "One missing source point, twelve contradictions, stale wording and open-source gaps; the fixes are being applied with the security fixes."
+        },
+        {
+          "check": "agents_config.py check",
+          "result": "pass",
+          "details": "10 roles, 18 Claude agent types, 0 problems."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-1.md",
+        ".design/evo-auth-spec-review-2.md",
+        ".design/evo-auth-spec-review-3.md",
+        "docs/spikes/convex.md",
+        "docs/spikes/start-and-cookies.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the revision of brainstorm, PRD and architecture that applies review 3 and both reviews.",
+        "Carry those changes into the delivery plan and tests.",
+        "Second-round security and coverage review of the fixes; fix what is real.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Run the launcher's tidy command after the next merge to confirm it now works."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Ran three more security checks of the records, took each real finding to the spec's author (reviews 4 to 8) and applied reviews 4 to 7; the refresh token now proves its own origin. Review 8 is being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-4.md to -8.md: the spec author's rulings, recorded as given; the spec's revision note lists them and says a later review wins.",
+        "PRD/brainstorm.json revision 8 (BRN-0001 to BRN-0053), PRD/prd.json revision 8, PRD/architecture.json revision 7, PRD/implementation.json revision 7: 307 items, all draft. Reviews 4 to 7 applied by sub-agents and merged into planning/spec-review-1.",
+        "Refresh matching replaced (reviews 6 and 7): the token is {sid}.{gen}.{nonce}.{mac}, checked by HMAC in the route handler; the refresh token table, the token history and the per-session refusal bucket are gone.",
+        "docs/spikes/convex.md, Addendum 2: on a local backend no caller without the admin key could run a component function; three conditions keep that true.",
+        "decisions.json: DEC-0009. memory.json: TASK-0001 check and evidence, TASK-0003 for auth-event retention, a fact about sub-agents in T3 Code.",
+        "PRD/traceability.json: mappings for the five new review files; design and spike file reviews advanced after each merge.",
+        "Housekeeping: each agent's worktree and branch removed at its merge; .claude/worktrees is empty and only master and planning/spec-review-1 exist."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 307' on planning/spec-review-1 after reviews 6 and 7 were merged."
+        },
+        {
+          "check": "independent check of the review 6 token design (read-only, Opus 5.5 high)",
+          "result": "pass",
+          "details": "Sound once details were settled; two points went to the author and became review 7."
+        },
+        {
+          "check": "last security look at the applied records (read-only, Opus 5.5 high)",
+          "result": "fail",
+          "details": "Fit to accept once fixes are made: one High (the three conditions behind the component trust are not stated or checked), one Medium (verifyRefresh must tie the token to the session named in the signed-in marker), four Low. Two questions went to the author and became review 8. The fixes are being applied."
+        },
+        {
+          "check": "Convex spike: can a client call a component function",
+          "result": "pass",
+          "details": "232 attempts without the admin key refused, no row written; the same addressing with the admin key ran. Local backend only."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-4.md",
+        ".design/evo-auth-spec-review-5.md",
+        ".design/evo-auth-spec-review-6.md",
+        ".design/evo-auth-spec-review-7.md",
+        ".design/evo-auth-spec-review-8.md",
+        "docs/spikes/convex.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the pass that applies review 8 and the last look's findings, after reading its diff against them.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Start the build in the delivery plan's order; run the three-browser production-cookie probe before the session flows are built on the cookie design.",
+        "Convex cloud checks stay unverified until a cloud deployment exists."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "status": "verified",
+      "summary": "Applied review 8 and the last security look to the planning records and accepted them: 307 items and the four documents are accepted on the spec author's rulings.",
+      "changes": [
+        "PRD/brainstorm.json revision 10 (BRN-0001 to BRN-0055), PRD/prd.json revision 10, PRD/architecture.json revision 9, PRD/implementation.json revision 9: 309 items. Review 8 applied by a sub-agent (commit bc86256), read by the lead against its brief and merged.",
+        "Review 8: the handshake, POST /token, sign-out and reverify start have no per-address bucket; verifyRefresh takes the session id from the signed-in marker; the three conditions behind the Convex component's trust each have a check.",
+        "Acceptance: every live item moved from draft to accepted. BRN-0044 stays draft as an open question that the packed-manifest check of IMP-0005 settles. IMP-0003 (the spikes) and IMP-0004 (this acceptance) are implemented, with evidence.",
+        "PRD/traceability.json: review numbers advanced for the status-only change; the four documents' own reviews advanced.",
+        "The sub-agent's worktree, branch and leftover process were removed at the merge."
+      ],
+      "verification": [
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "309 items, 142 files, strict, history checked against master."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Five tracking and adoption records pass with adoption verified."
+        },
+        {
+          "check": "python -m unittest discover -s scripts/tests -f",
+          "result": "pass",
+          "details": "106 tests, all OK."
+        },
+        {
+          "check": "lead read of the review 8 diff against the 12 points of its brief",
+          "result": "pass",
+          "details": "Each point is carried by the items the sub-agent's report names; the removed bucket is gone from every live item."
+        }
+      ],
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "decisions.json",
+        ".design/evo-auth-spec-review-8.md"
+      ],
+      "remaining_work": [
+        "Build the product in the delivery plan's order (TASK-0004).",
+        "Auth-event retention is still to be settled with the spec's author (TASK-0003).",
+        "Convex cloud behaviour is unverified; no cloud deployment exists and no task asks for one."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0002",
+      "status": "verified",
+      "summary": "Finished the PRD-kit adoption: every starter mapping is reviewed against the kit source and hashed, and the adoption record is verified.",
+      "changes": [
+        "PRD/traceability.json: all 142 mapped files carry a review hash.",
+        "PRD/adoption.json: status verified, baseline 2b852ff, three rule decisions, four integrations with their state, the four required checks."
+      ],
+      "verification": [
+        {
+          "check": "comparison of each unreviewed mapped file with the kit source and its git history",
+          "result": "pass",
+          "details": "218 files identical to the kit payload, six to an earlier kit commit, Fleet hook files identical to their source apart from two scout scripts; local skill edits only rename record files to .json; no secret values in local config."
+        },
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "Strict mode, 309 items, 142 files."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Adoption verified with passing checks."
+        }
+      ],
+      "evidence": [
+        "PRD/adoption.json",
+        "PRD/traceability.json"
+      ],
+      "remaining_work": [
+        "The kit source has since gained a prd-spec skill and a newer validator; taking them is a kit update through Fleet."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged the workspace scaffold, the release-tarball path and the packed-manifest check (IMP-0005).",
+      "changes": [
+        "The pnpm workspace in strict TypeScript: packages/core, packages/convex, packages/react and the example app's manifest, every dependency of REQ-0048 installed once, shared version 0.1.0, MIT licence.",
+        "scripts/check-packed-manifest.mjs packs each package, reads the tarball and fails on a workspace: string, a missing core peer, an install script or a missing exports or types target; twelve fixtures prove it.",
+        "The open question BRN-0044 is answered by the check: pnpm pack 10.16.0 rewrites workspace: ranges inside peerDependencies. The packages declare the literal 0.1.x, so nothing depends on it.",
+        "Commits 5740534 and 0683cea, merged into master as 53c2d22; the sub-agent's worktree, branch and processes were removed at the merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm install, pnpm build, pnpm lint, pnpm test (empty run), pnpm check:packed on 0683cea",
+          "result": "pass",
+          "details": "Recorded by the developer in the git note on 0683cea; the three fixtures IMP-0005 names each exit 1 with the fault named."
+        },
+        {
+          "check": "review of the whole branch, security included (Sonnet 5.5)",
+          "result": "pass",
+          "details": "Round 1 failed narrowly with four findings, none a security problem; round 2 read the fix commit and passed."
+        },
+        {
+          "check": "post-merge on master: pnpm install --frozen-lockfile, pnpm lint, pnpm test, pnpm run check:packed, validate_traceability.py",
+          "result": "pass",
+          "details": "Run by the lead on 53c2d22; 309 items and 185 mapped files."
+        }
+      ],
+      "evidence": [
+        "scripts/check-packed-manifest.mjs",
+        "scripts/fixtures/packed/ok/package.json",
+        "package.json"
+      ],
+      "remaining_work": [
+        "Mark IMP-0005 and IMP-0002 implemented and BRN-0044 resolved in the planning records once the kit update another session is applying to those records (worktree temp/fleet-uniform, branch chore/uniform-records) has landed; editing them now would collide with it.",
+        "Reviewer's notes for later tasks: the lint task for REQ-0061 needs a globals rule as well as the node: import rule, because core's one tsconfig lets library code use Node and DOM globals; the packed-manifest check assumes pnpm runs as a script, not as a standalone executable.",
+        "The other delivery tasks, in the plan's order."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0003",
+      "status": "verified",
+      "summary": "Auth-event retention is settled by the spec's author and carried by the planning records (review 9, ruling 9).",
+      "changes": [
+        "The setting authEvents.retentionSeconds: default 7,776,000 (90 days), range 86,400 to 34,560,000; expiresAt is set when a row is written and a guarded sweep removes at most 1,000 expired rows per run.",
+        "Changing the setting rewrites no existing row, and account deletion also removes that user's events.",
+        "Carried by REQ-0021 with REQ-0020, REQ-0023, REQ-0055 and REQ-0076, ARC-0014, ARC-0036, ARC-0004, ARC-0005 and ARC-0015, the tasks IMP-0007, IMP-0008, IMP-0016, IMP-0033 and IMP-0037, and the tests TST-0015, TST-0009, TST-0046 and TST-0014."
+      ],
+      "verification": [
+        {
+          "check": "validate_traceability.py strict on the merged records",
+          "result": "pass",
+          "details": "310 items and 204 mapped files; item history checked against master."
+        },
+        {
+          "check": "lead check of the records diff (temp script over master and the branch)",
+          "result": "pass",
+          "details": "59 items changed, each with one revision and one appended history entry; no status or evidence changed; BRN-0056 added as an accepted decision."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-9.md",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": []
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged the core crypto module and refresh token format (IMP-0006); the author's ninth review settled nine gaps the first build tasks found.",
+      "changes": [
+        "packages/core/src/crypto: WebCrypto-only primitives, HKDF keys per purpose, AES-256-GCM sealing, ES256 with RFC 7638 thumbprints, and the refresh token {sid}.{gen}.{nonce}.{mac} with verifyRefresh tied to the session id. Commits 19a502a and ddc2612, merged into master as 2b9c19e; the sub-agent's worktree, branch and process were removed at the merge.",
+        ".design/evo-auth-spec-review-9.md: the author accepted all nine proposals (seven named rate-limit buckets, a fourteenth error code method_not_allowed, pinned statuses and a WWW-Authenticate header on every 401, setting ranges, the logger as createAuth's third argument, the proxy secret's strength and inequality rule, no EVO_AUTH_JWKS variable, a globals lint rule for core, auth-event retention). Applied to the four planning records by a sub-agent (665ff6a): 59 items changed, BRN-0056 added.",
+        "The planning records now show IMP-0005, TST-0053, IMP-0002, IMP-0006 and TST-0038 as implemented with evidence, and BRN-0044 as an answered decision. The earlier note that these edits waited for the kit update is done.",
+        "The kit update's changed files were read against the kit source and their review hashes recorded (c76fa7c), which unblocked strict traceability on master."
+      ],
+      "verification": [
+        {
+          "check": "pnpm test:core test/crypto --bail 1, pnpm lint, pnpm build on the merged result",
+          "result": "pass",
+          "details": "Run by the lead on 2b9c19e: 76 tests passed."
+        },
+        {
+          "check": "review of the whole crypto branch, security included (Opus 5.5 high)",
+          "result": "pass",
+          "details": "No blocking finding; three test notes fixed in ddc2612 and read by the lead."
+        },
+        {
+          "check": "post-merge on master: pnpm test --bail 1, pnpm run check:packed, validate_traceability.py",
+          "result": "pass",
+          "details": "76 tests; the packed-manifest check passed; 309 items and 204 mapped files before the review 9 records merged."
+        }
+      ],
+      "evidence": [
+        "packages/core/src/crypto/index.ts",
+        "packages/core/test/crypto/suite.ts",
+        ".design/evo-auth-spec-review-9.md"
+      ],
+      "remaining_work": [
+        "One part of review 9 ruling 7 is not applied: the ruling says Convex's auth config points at the JWKS route under publicUrl, while the accepted records give Convex a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS. The records keep the data URI (BRN-0056 says why); the point goes back to the spec's author.",
+        "ARC-0004 says createAuthProxy takes the config and ARC-0016 shows it without one; to settle with the spec's author.",
+        "The lint task (IMP-0028) is in review round 3 for path-ban gaps; the config task (IMP-0007) is built to the contract before review 9 and gets the review 9 changes before its review.",
+        "Notes for later tasks: the packed-manifest check assumes pnpm runs as a script, not as a standalone executable; packages/core/src/index.ts exports nothing yet and IMP-0013 owns it.",
+        "The other delivery tasks, in the plan's order."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five core modules: errors, logger and config validator (IMP-0007), the lint boundaries (IMP-0028), the cookie writer and reader (IMP-0031), redirect validation (IMP-0032) and the secrets loader (IMP-0029). The author's tenth review is in the planning records.",
+      "changes": [
+        "Review 10: the author's tenth review was applied to the planning records (c19361d). Its later ruling on key activation (no probe route or probe token; evo-auth check must show the staged key's thumbprint; --confirm-redeployed only when a redeploy is needed; the rollback command is printed) is in .design/evo-auth-spec-review-10.md (631b363) and not yet in the four records.",
+        "IMP-0007, merged as 046b5e9: AuthError rendered from the code table, the logger, and the config validator with its definition list of settings and environment variables. Review round 1 failed, round 2 passed on 9e47ffc, notes closed in b2ed264.",
+        "IMP-0028, merged as 5af5df2: the lint boundaries in .oxlintrc.json with fixtures and a generated sweep (scripts/check-lint-boundary.mjs). Review rounds 1 to 3 failed on ways round the path bans, round 4 passed on 9de3fce.",
+        "IMP-0031, merged as 80f568d: createCookies(config) builds every Set-Cookie header and reads every auth cookie; verifiedCandidates returns a session id only beside a verified refresh candidate. Review round 1 passed on e6c5bbe, notes closed in 8637493.",
+        "IMP-0032, merged as 3949804 (code only): validateRedirect returns a safe target or the configured fallback with a flag. Review round 1 failed on c7bd6be because a non-ASCII relative path was accepted and is not a legal Location header; round 2 passed on 78ee460.",
+        "IMP-0029, merged as 2f87f8a (code only): fromEnv(env, role) is synchronous, reads the EVO_AUTH_* variables for one role, refuses faults by name and imports keys on first use. Review round 1 passed on 1231266, notes closed in 02ecdcd.",
+        "Lead rulings made during these builds, for the records: fromEnv is synchronous; provider credentials load by presence and createAuth checks the enabled providers; an empty variable is refused; redirect targets are visible ASCII only; one rule for redirect-target text is shared by the config validator and the redirect module; a factory refuses a config that validateConfig did not produce.",
+        "Each sub-agent's worktree, branch and process were removed at its merge."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py",
+          "result": "pass",
+          "details": "Recorded in the git notes on 046b5e9 (config, errors and log: 292 tests in 4 files), 5af5df2 (pnpm check:lint exit 0), 80f568d (cookies: 71 tests in 2 files), 3949804 (redirect: 230 tests in 1 file) and 2f87f8a (secrets: 50 tests in 1 file)."
+        },
+        {
+          "check": "full suite on the last merged result (2f87f8a): pnpm test --bail 1, pnpm lint, pnpm build, pnpm run check:packed",
+          "result": "pass",
+          "details": "719 tests in 11 files; lint, build and the packed-manifest check exit 0."
+        },
+        {
+          "check": "review of each whole branch, security included",
+          "result": "pass",
+          "details": "Rounds as listed under changes; each fix commit was read by the lead before the merge."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/config/validate.ts",
+        ".oxlintrc.json",
+        "packages/core/src/cookies/index.ts",
+        "packages/core/src/redirect/index.ts",
+        "packages/core/src/secrets/index.ts"
+      ],
+      "remaining_work": [
+        "A records pass (branch t3/apply-planning-records-pass) is applying the key-activation ruling and the rules these builds settled to the four planning records. IMP-0029 with TST-0058 and IMP-0032 with TST-0008 are merged in code and still show accepted; they are marked implemented after that pass merges.",
+        "A fix in progress (branch t3/fix-redirect-settings-rule): the config validator accepts afterSignInUrl, afterSignOutUrl and signInUrl values that validateRedirect would refuse, such as a non-ASCII path.",
+        "Lint limits: backslash and percent-encoded spellings and ?query suffixes pass lint and are refused by the build; type-only import(), import.meta.resolve, non-literal dynamic import() and declare module are out of oxlint's reach; the @evo-auth/core/storage/** allow-list could name the exact entry; the generator for the repeated pattern lists is not committed (a copy is in temp/kept/lint-9de3fce).",
+        "Secrets notes: a source comment says '(lead ruling)', wording unsuited to open-source code; readEcJwk repeats the private readJwk of crypto/ecdsa.ts; one message covers every key-import failure.",
+        "Other notes: cookies, redirect and secrets are not exported from packages/core/src/index.ts (IMP-0013 owns it); verifyEs256 accepts high-S signatures; nothing stops a caller passing the wrong HMAC key to verifyRefresh; the packed-manifest check assumes pnpm runs as a script; IMP-0001 still shows accepted.",
+        "The other delivery tasks, in the plan's order; the storage interface (IMP-0008) is being built."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Merged the shared redirect-target rule for config settings and the records pass after the first builds; recorded the author's ruling on synchronous key thumbprints; marked redirect validation implemented.",
+      "changes": [
+        "Redirect settings fix, merged as 398ecb9: afterSignInUrl, afterSignOutUrl and signInUrl are checked by the same text rule as validateRedirect (checkRedirectTarget in packages/core/src/redirect/target.ts). Review round 1 failed on 9f20b20 because the refusal text gave no hint for a non-ASCII path or host or a query without a slash; round 2 passed on 7e4831c.",
+        "Review 10 section 4 (88e5a0e): the spec's author ruled that core gets its own synchronous SHA-256, used only for RFC 7638 thumbprints of public keys, so Convex's authConfigProvider entry can be built synchronously; Web Crypto keeps every hash of secret or token material and is the test oracle. Not yet in ARC-0007, IMP-0030, TST-0059, ARC-0015 or IMP-0040.",
+        "Records pass, merged as 592a291 (branch commit e79f18a): 57 items changed by one revision each and BRN-0058 (key activation) was added. It carries the key-activation ruling and the rules the first builds settled: isValidatedConfig is added by IMP-0044, validateConfig becomes a root export, IMP-0013 depends on IMP-0021 and IMP-0044, IMP-0042 depends on IMP-0041 and IMP-0029, cookie Max-Age is rounded down with under one second left treated as session_ended, and the rate limiter reports whole seconds rounded up, at least 1.",
+        "After that merge the file map was brought in line by temp/planning/sync_file_map.py: 18 source and test files had their trace comment line updated, nothing else.",
+        "IMP-0032 and TST-0008 marked implemented (3102d88) after the merged code was checked against their updated text.",
+        "The agents' worktrees, branches and processes for the redirect fix and the records pass were removed at their merges."
+      ],
+      "verification": [
+        {
+          "check": "lead checks on 398ecb9: pnpm test:core test/config test/redirect --bail 1, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py, pnpm run check:packed",
+          "result": "pass",
+          "details": "480 tests in 3 files; 763 tests in 11 files; lint and build exit 0; 311 items, 376 files; packed-manifest check exit 0. In the git note on 398ecb9."
+        },
+        {
+          "check": "lead checks on 592a291: records_diff.py against 80f568d, validate_traceability.py --base HEAD~1, validate_records.py --ready, pnpm test --bail 1, pnpm lint, pnpm build",
+          "result": "pass",
+          "details": "57 items changed, each by one revision and one history entry, no status or evidence change; 312 items, 376 files; 763 tests in 11 files; lint and build exit 0. In the git note on 592a291."
+        },
+        {
+          "check": "validate_traceability.py and validate_records.py --ready on 3102d88",
+          "result": "pass",
+          "details": "Both exit 0."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/redirect/target.ts",
+        "packages/core/src/config/validate.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0029 and TST-0058 are merged in code and still show accepted: their updated text names three cases the merged tests do not prove (a signing key whose d does not belong to its x and y is refused at first use; extra members of a public entry are stripped; a comment says 'lead ruling'). A conformance fix is in progress on branch t3/fix-secrets-loader-conformance; they are marked implemented after it merges.",
+        "IMP-0008 (storage interface, flow registry, in-memory adapter) is built on branch t3/imp-0008-storage-flow-registry at d3b4b20 and in review. IMP-0030 (signing keys, JWKS, rotation plan) is being built on branch t3/signing-keys-jwks-rotation.",
+        "A records addendum is owed: review 10 section 4 into ARC-0007, IMP-0030 and TST-0059; ARC-0015 and IMP-0040 still build the data URI from the raw EVO_AUTH_PUBLIC_KEYS; whatever IMP-0030 adds to the secrets module into ARC-0031, IMP-0029 and TST-0058; providerCredentials returns the same frozen object each call, where the record says a fresh plain object; name redirect/target.ts where the shared redirect rule is recorded; the history of ARC-0004, IMP-0007 and TST-0057 says the Location-header rule is not in the merged validator, and it merged in 398ecb9; VerifiedCandidate is declared under storage.",
+        "Note: two bundled copies of core would make isValidatedConfig refuse every config; it fails loudly.",
+        "Ready and waiting for a free agent slot: IMP-0034, IMP-0038, IMP-0044, IMP-0047. The notes carried in the previous entry still stand."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged eighteen more delivery tasks, from the signing keys to the three-browser cookie probe; three records passes applied what the builds settled; the spec's author added five more rulings. 26 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 11 November, each a reviewed branch with the lead's checks in the git note on the merge: the secrets loader conformance fix for IMP-0029 and TST-0058 (8f1fa05), signing keys, JWKS and the rotation plan IMP-0030 (8c40359), the sealed sign-in cookie IMP-0034 (62704a6), the storage interface, flow registry and in-memory adapter IMP-0008 (a12d608), the access-token service IMP-0009 (e57a158), the refresh value matcher IMP-0051 (60fc159), client address resolution and the proxy-secret check IMP-0038 (5984770), the rate limiter IMP-0012 (8bfa1c6) and the fake GitHub with the core test support IMP-0022 (cd34b6f).",
+        "Merged on 12 November: the audit event writer IMP-0033 (2eb8d16), the provider interface and GitHub provider IMP-0011 (488f7ee), the missing test cases with three tidy-ups (9b09eb0), the generated configuration and error-code references IMP-0047 (458aa1d), the first-party proxy helper IMP-0044 (ac5d52e), the session and refresh flows IMP-0010 (0af5e3e), reverification IMP-0036 (48a74fb), the signing pipeline IMP-0039 (8fd0d0c), flag-first revocation, deletion and batched cleanup IMP-0037 (55f5c8d), the server-rendering helper getAuth IMP-0021 (bf6af9f) and the browser harness with the three-browser cookie probe IMP-0050 (cae5908).",
+        "Records passes 2, 3 and 4 (5035327, be27f91, d496627) changed 43, 44 and 56 planning items by one revision each and added BRN-0059, BRN-0060 and BRN-0061. Ten merged tasks and their tests were marked implemented after conformance check 2 (82fd118): 22 items.",
+        "The spec's author ruled on the proxy's client address (9700439), the cookie probe's WebKit result (5289508), prefetch through the proxy (143e218), deleting session rows (e6e637d) and three signing-pipeline shapes (0ee004a); all are in .design/evo-auth-spec-review-10.md. A note records that Node's fetch replaces Sec-Fetch-Mode on every request (508b78e).",
+        "The Fleet kit update was merged and its content review recorded (981318f, e992e7d).",
+        "Incident, 12 November: during a fix round on the cookie probe branch the harness teardown stopped three processes it had not started (pythonw.exe 25820, ssh.exe 6620, conhost.exe 23136). Windows keeps a dead parent's PID on its children; the PID was reused by a WebKit worker, so the parent-PID walk took an older pythonw and its children for browser processes. Their command lines were not recorded, so their owner is not confirmed. The lead restarted nothing and reported it to the owner. The harness now stops only what it registered at spawn, matched by PID, exact start time and image, and walks a tree only from a recorded root that has not exited; this passed review round 4 and is merged in cae5908. The lesson is PAT-0001.",
+        "T3 Code restarted every agent session at 02:44 GMT on 12 November; the runs resumed a second later. After it, a Fleet hook refuses shell deletes outside the repository, so three deregistered worktree folders remain under the T3 worktrees directory for the owner to remove or allow."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py and, where the note names them, pnpm run check:packed and pnpm check:docs",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (cae5908): the three-browser cookie probe, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py --base HEAD~1, pnpm run check:packed",
+          "result": "pass",
+          "details": "Probe: 189 passed, 36 processes started and 36 confirmed gone, and a before and after list of 95 Python, SSH, Node and agent processes showed none gone. Unit suite: 1777 passed, 14 skipped in 50 files. The other checks exit 0. In the git note on cae5908."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0030 1, IMP-0029 fix 1, IMP-0008 3, IMP-0022 3, IMP-0011 2, IMP-0036 2, IMP-0039 2, IMP-0037 1, IMP-0021 1, IMP-0050 4, from the notes on the merge commits. IMP-0034, IMP-0009, IMP-0051, IMP-0038, IMP-0012 and IMP-0033 are recorded as PASS in the notes on their branch commits. The merge notes of IMP-0047, IMP-0044, IMP-0010 and the missing test cases do not name the round."
+        },
+        {
+          "check": "records passes 2 to 4 and the marking of ten tasks: records_diff.py, sync_file_map.py, validate_traceability.py, validate_records.py --ready, python -m unittest discover -s scripts/tests -f",
+          "result": "pass",
+          "details": "In the git notes on 5035327, be27f91, d496627 and 82fd118; 315 items and 460 files at 82fd118."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "playwright.config.ts",
+        "tests/acceptance/setup/processes.ts",
+        "packages/core/src/pipeline/issue.ts",
+        "packages/core/src/storage/flows/revoke.ts",
+        "packages/core/src/server/index.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after their conformance check: IMP-0033 with TST-0015 and IMP-0047 with TST-0055 (after a small clean-up change), IMP-0022 with TST-0030, IMP-0010 with TST-0004, TST-0029, TST-0041 and TST-0042, IMP-0036 with TST-0045, IMP-0039 with TST-0043, IMP-0037 with TST-0009 and TST-0046, IMP-0021 with TST-0020, and IMP-0050 with TST-0072 (after records pass 5).",
+        "In progress: the server API IMP-0014 (branch t3/imp-0014-admin-storage-api, review round 2 on e7d9081), sign-in completion with OAuth start and callback IMP-0035 (branch t3/signin-completion-oauth-routes, fixing review round 1) and the handshake IMP-0026 (being built).",
+        "Next on the main chain: the self-service endpoints IMP-0015, then the fetch handler IMP-0013 and the Convex component IMP-0016, then the React provider, the CLI, the example app, the docs and the release tasks. 19 delivery tasks are not started.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes: the lead rulings made during these builds (revoke-all as one write, the seven-argument completeSignIn, the 256-character user agent, a reverify start counting no bucket and accepting a relative redirect only, an access token with under one second left treated as ended, cleanup deleting only when deletedAt is set), and a new task for sweeping ended session rows.",
+        "Logged, not fixed: pnpm lint does not lint tests/; no gate type-checks packages/core/test; metadata types must be type aliases, which the docs must say; the Convex adapter must refuse a cursor id from another table; map_new_files.py's default role; MemoryJobs.runNext loses a job that throws.",
+        "Unverified until a later task proves it: getRequestIP() on TanStack Start; Convex runtime support for AbortSignal.timeout, redirect: \"error\" and crypto.subtle.digest in mutations; GitHub's real PKCE behaviour; current Safari's handling of nameless cookies.",
+        "Owner's items: the three leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged six more delivery tasks: the server API, sign-in with OAuth start and callback, the handshake, the self-service endpoints, the fetch handler with createAuth, and the React provider. The spec's author added four rulings. 32 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the server API, metadata and hooks IMP-0014 (7e1adb3), sign-in completion with OAuth start and callback IMP-0035 (c4b734b), the handshake endpoint and its loop guard IMP-0026 (c3f9a1c), the self-service endpoints IMP-0015 (7d5dde6), the fetch handler, the route table and createAuth IMP-0013 (929934a) and the React provider and token manager IMP-0018 (d8e2810).",
+        "The spec's author ruled on four gaps the builds found; all are in .design/evo-auth-spec-review-10.md. Section 10 (bb2383e): createAuth returns only the handler, which takes its storage and the connection address with each request. Section 11 (009d1bd): a tab whose own refresh answers with another user's token discards it and goes signed out, and useAuth() gains identityChanged. Section 12 (a9e11df): the server API's user type is AuthApiUser, and publicSetOf, jwksDataUri, LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError are root exports of core. Section 13 (e7e3b92): the storage operation recordEvent accepts only the redirect_fallback event, and the Convex component gains one public mutation for it.",
+        "A trial merge caught a break no branch check had: IMP-0014's test called completeSignIn with the old argument list behind a guard that skipped it until IMP-0035 built the operation. The merge was aborted, the IMP-0035 developer fixed the test (5ad5f02) and the merge was repeated. No gate type-checks the test folders; new briefs forbid such skip guards and ask the developer to type-check the test folder once.",
+        "IMP-0018's second review failure came from the lead's own fix brief: it told the developer to time a broadcast token from its receipt, which let a token delivered late to a frozen tab count as fresh. The corrected rule keeps one deadline per token: the server's expiry shifted by the clock difference the tab learns from its own refreshes, never later than its receipt plus its life. A fix brief that prescribes a mechanism must state the property the mechanism has to keep.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so nine deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (d8e2810)",
+          "result": "pass",
+          "details": "pnpm test:react test/provider: 151 passed in 3 files. Unit suite: 2476 passed, 0 skipped in 75 files. validate_traceability.py --base HEAD~1: 315 items, 540 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. The other checks exit 0. In the git note on d8e2810."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass, from the merge commits: IMP-0014 2, IMP-0035 2, IMP-0026 2, IMP-0015 2, IMP-0013 1, IMP-0018 3."
+        },
+        {
+          "check": "the four design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on bb2383e, 009d1bd, a9e11df and e7e3b92."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/api/index.ts",
+        "packages/core/src/oauth/callback.ts",
+        "packages/core/src/handshake/index.ts",
+        "packages/core/src/selfservice/index.ts",
+        "packages/core/src/create-auth.ts",
+        "packages/react/src/provider/manager.ts"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 5 and their conformance check: the nine tasks the previous entry lists, and IMP-0014, IMP-0035, IMP-0026, IMP-0015, IMP-0013 and IMP-0018 with their tests.",
+        "In progress: the Convex component IMP-0016 (branch t3/convex-auth-component-storage, review round 1 on 7730b95), the command line IMP-0017 (branch t3/cli-init-and-keys, being built) and the React hooks, control components and localization IMP-0043 (being built).",
+        "Next: the Convex routes and helpers IMP-0040 and the repository gate IMP-0049 once IMP-0016 is merged, the Convex React bridge IMP-0020, then the styled components, the example app, the local backend checks, the docs and the release tasks. 13 delivery tasks are not started.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes. They now include the four rulings above, the provider's token deadline rule, the shapes of createAuth and the handler as built, where publicConfig(config) is built, and the additions to the hooks (signOut and identityChanged on useAuth, truncated on useSessions).",
+        "Logged, not fixed: no gate type-checks the test folders (it has now cost one aborted merge; IMP-0049's gate is the place); pnpm lint does not lint tests/; the provider's deadlines use the wall clock, so a browser clock moved back can hand out an expired token until the next refresh; core has no shared helper that maps the config to the storage settings.",
+        "Unverified until a later task proves it: the items of the previous entry; whether Convex's _creationTime is unique within a table, which the component's listUsers cursor assumes; whether the Convex CLI can set an environment variable without the value in a child's arguments.",
+        "Owner's items: the nine leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged three more delivery tasks (the Convex component, the React hooks and control components, the Convex app-side routes and helpers) and the GitHub provider's export. The spec's author added three rulings. The first real deployment showed the Convex routes cannot deploy as merged; the fix is being built. 35 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the Convex component IMP-0016 (cdf95f9), the React hooks, control components and localization IMP-0043 (c9fc6e3), the GitHub provider's export from core's root and testing entries (7264be9, not a delivery task) and the Convex app-side routes, address and identity helpers IMP-0040 (65410d5).",
+        "The spec's author ruled on three gaps; all are in .design/evo-auth-spec-review-10.md. Section 14 (450f923): core's root exports github() with no options and the testing entry exports githubForTesting; the provider interface stays internal. Section 15 (7427b00): getEvoIdentity(ctx, config) returns null for no identity or another issuer's and throws only when our issuer's identity lacks its claims; isValidatedConfig is a root export and the Convex entry points refuse a config it rejects. Section 16 (1aee8a4): the Convex routes read the environment on a request, not at load; the setup is kept keyed by the values it read; while it is incomplete every auth route answers 503 and the log names the missing variables; the example's shared config reads no environment variable; the Convex package exports validators for the hook arguments.",
+        "Section 16 exists because the example app's first push to a local Convex backend failed: Convex analyses http.ts at push with an empty environment, so registerRoutes, which read its secrets at load, could never deploy. convex-test hid it, because it evaluates http.ts with the test's own environment. The lead's IMP-0040 brief had asked for a refusal at registration and marked the push-time environment as unverified. A brief that depends on an unverified runtime fact should schedule the check that settles it before anything is built on it. IMP-0040 is merged with the fault; the fix is a separate change in progress, and the example app's Convex side (IMP-0023) waits for it.",
+        "The command line (IMP-0017) failed four review rounds on one step, whether the env file a key is written to is tracked or ignored by git: a linked folder and a nested repository, the letter case of the file name, the letter case of a folder with core.ignorecase, then a file tracked by an enclosing repository. After the third round the lead changed the mechanism instead of patching again: the tool lists the whole index and compares whole paths under a case and Unicode fold, and every git failure is a refusal. The fourth round confirmed that mechanism and found a different gap, which the fifth and last allowed round is to close by asking every enclosing repository.",
+        "The styled components (IMP-0019) failed the full unit run on two tests that pin a list exactly (localization keys, root exports), because the lead's brief left those test files out of the allowed paths. When a task adds to a set an existing test pins exactly, the brief's allowed paths must name that test file.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so thirteen deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (65410d5)",
+          "result": "pass",
+          "details": "pnpm test:convex test/client test/component: 127 passed in 11 files. pnpm test:core test/handler test/providers: 321 passed in 12 files. Unit suite: 2826 passed, 0 skipped in 93 files. validate_traceability.py --base HEAD~1: 315 items, 612 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. The other checks exit 0. In the git note on 65410d5. Four short-lived processes (two python.exe, two console hosts) ended during the probe; none is in the probe's log and their command lines were not recorded."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0016 1, IMP-0043 2, the provider export 2, IMP-0040 2."
+        },
+        {
+          "check": "the three design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 450f923, 7427b00 and 1aee8a4."
+        },
+        {
+          "check": "deploying the merged Convex routes to a real Convex backend",
+          "result": "fail",
+          "details": "Reported by the IMP-0023 developer on a local anonymous backend: the push fails while http.ts is analysed, with every variable set on the deployment. Not reproduced by the lead. The fix (review 10 section 16) is in progress and is to be proven on the same backend."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/convex/src/component/schema.ts",
+        "packages/convex/src/client/index.ts",
+        "packages/react/src/hooks/index.ts",
+        "packages/core/src/testing/github.ts"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 5 and their conformance check: the fifteen tasks the earlier entries list, and IMP-0016, IMP-0043 and IMP-0040 with their tests.",
+        "In progress: the Convex request-time setup fix (being built from 1aee8a4), the command line IMP-0017 (branch t3/cli-init-and-keys, fix round 4), the styled components IMP-0019 (branch t3/styled-react-components-stylesheet, review round 1 on 4c49b7d), the Convex React bridge IMP-0020 (branch t3/imp-0020-convex-react-bridge, built as 61844f2, review waiting) and the example app's Convex side IMP-0023 (branch t3/example-app-convex-side, parked on the fix, nothing committed).",
+        "Next: the repository gate IMP-0049, the local backend checks IMP-0041, then the example app's pages, the acceptance suite, the key activation command, the docs and the release tasks. Nine delivery tasks are not started.",
+        "Still owed from section 14: evo-auth init writes providers: [github()] and lists the two GitHub credentials as required in .env.example.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes. They now include the three rulings above, the hooks as built (failed and reload on useUser and useSessions, RevokeError), the command line's --file option and its key guard, registerRoutes registering all routes or none, and the styled components' parts and tokens.",
+        "Logged, not fixed: no gate type-checks the test folders; pnpm test needs pnpm build first; pnpm lint does not lint tests/; no lint rule stops core's root importing the testing module; the component's listUsers cursor assumes _creationTime is unique within a table; an app route under the auth base path shadows the handler without an error.",
+        "Unverified until a later task proves it: the items of the earlier entries; whether Convex gives auth.config.ts its environment at push; what a real Convex backend does with a HEAD request to the handshake.",
+        "Owner's items: the thirteen leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged six more delivery tasks (the styled components, the command line, the Convex React bridge, the example app's Convex side and its Start server wiring, and the upgrade policy's repository checks) and three changes that are not delivery tasks, among them the fix that lets the Convex routes deploy. The spec's author added five sections to review 10 and corrected a sixth twice; two records passes applied them. 41 of the 53 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the styled components and the stylesheet IMP-0019 (5a48fbb), the command line IMP-0017 (6a51df8), the Convex request-time setup with core's read of the environment by name (8e6c7b5, not a delivery task), the Convex React bridge IMP-0020 (17723d9), the example app's Convex side IMP-0023 (f10c814), the command line follow-up (d35a62a, not a delivery task), publicConfig and the provider label (2c315e4, not a delivery task), the upgrade policy's repository checks IMP-0049 (3beba0c) and the example app's Start server wiring IMP-0045 (50658fe).",
+        "The previous entry's statement that Convex analyses http.ts with an empty environment is wrong. On a Convex function process.env answers a property read but has no own keys; core's fromEnv looked variables up with Object.hasOwn and so saw none, at push and on every request. The probe behind the statement counted keys. Section 16 of review 10 was corrected twice (5885d8a, db878d8): fromEnv reads by property; the setup stays on the request and is not cached; each refused request logs the missing names; the hook validator is the component's stored document, not core's API user. The fix is merged as 8e6c7b5 and the Convex package's tests now run against an environment that behaves like Convex's.",
+        "The spec's author ruled on five more sets of gaps; all are in .design/evo-auth-spec-review-10.md. Section 17 (e3334e2): a published mount snippet has been run or type-checks against a real, documented API, and a literal union that gains members is a compatible table change. Section 18 (7689ce6): publicConfig(config) is a root export of core returning exactly six fields, and a provider carries a required label. Section 19 (28caca2): a fifth self-service route, POST /sessions/revoke-all, with a hook method and a button; publicUrl and appId are at most 256 characters and a user id at most 64; the staged signing key's variable is in the definition; one parser decides what a uat cookie names. Section 20 (581206e): revoking a session that is not live is an idempotent success that writes nothing and records no event. Section 21 (f141983): a session row records the latest expiry of any event that names it and is never purged before that time, so no event outlives its session's row when the retention setting changes.",
+        "Records pass 5 (7ad261c) applied sections 8 to 18 and what the builds since pass 4 settled: 101 items moved one revision and five were added, among them IMP-0052 (dead session rows are swept after the retention period) and IMP-0053 (definition and error-table wording, config length limits). Records pass 6 (ced0fe0) applied section 19: 31 items moved one revision and seven were added, among them IMP-0054 (sign out everywhere), IMP-0055 (one uat parser and three small fixes) and IMP-0056 (the Convex adapter's cursor). TST-0075, the test item for the example's Start wiring, was added by the lead (5dfccc0). No item changed status. The delivery plan grew from 48 tasks to 50 and then 53.",
+        "Incident, during round 1 of the IMP-0049 review: the reviewer's scratch layout for a mutant linked the worktree's packages, node_modules and examples, and the mutant that makes the sweep follow links deleted 309 tracked files and part of the installed and built output in worktree t3-149ac143. The lead's brief had said only \"on a planted scratch target only\". The reviewer restored the files; the lead then found no changed and no missing tracked file in the main checkout or any worktree. The mechanism was changed, not only the wording: the sweep's removal cannot traverse links, its test lives in the script under a scratch temporary root, and the common briefs for developers and reviewers say that code which deletes runs only under a scratch root with no link to a real folder, with git status and git ls-files -d before and after.",
+        "Defect found by the local backend checks (IMP-0041, not yet merged): rows written by separate Convex mutations fired together can share a _creationTime, so the Convex adapter's cursor, which assumes it is unique within a table, can skip tied rows. The only caller with a cursor is the admin user listing. The fix is IMP-0056.",
+        "Lessons for briefs. A probe must measure the thing itself (a property read), not a stand-in for it (a key count). A test environment must behave like the runtime it stands for. A brief that asks for a destructive mutant names the sandbox. Components over the provider reset their state when the identity changes, because the provider can switch users in a tab without a reload. A change that adds concurrency is checked with repeated runs: the example's tests failed two of four clean runs in review round 2 of IMP-0045. A test that compares code with its own helper is not a test: two IMP-0041 tests could not fail. When a ruling changes what a route answers, the brief states the route's storage calls for other users' resources as well as its bytes: the IMP-0052 addendum let the revoke route's timing show whether another user's session is live, and review round 1 caught it before merge.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 22 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged code change (50658fe)",
+          "result": "pass",
+          "details": "The example's tests three times in a row: 99 passed in 13 files each. Unit suite: 3324 passed in 112 files. validate_traceability.py --base HEAD~1: 321 items, 774 files. Probe: 189 passed, 35 processes started and 35 confirmed gone. pnpm build, the example's build and typecheck, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets and pnpm run check:packed exit 0. In the git note on 50658fe. Eleven other processes ended during the probe, started by another agent's backend suite run; none is in the probe's log."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0019 2, IMP-0017 5 (the last allowed), the Convex request-time setup 1, IMP-0020 3, IMP-0023 1 (its one finding was outside the commit: three throwaway secret files in the developer's ignored scratch folder, since deleted), the command line follow-up 1, publicConfig 1, IMP-0049 3, IMP-0045 3."
+        },
+        {
+          "check": "the records passes: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 7ad261c and ced0fe0. Records only; no source file changed."
+        },
+        {
+          "check": "the design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 5885d8a, db878d8, e3334e2, 7689ce6, 28caca2, 581206e and f141983."
+        },
+        {
+          "check": "deploying the Convex routes to a real Convex backend",
+          "result": "pass",
+          "details": "Reported by the fix's developer on a local Convex backend and recorded in the merge message of 8e6c7b5. Not reproduced by the lead. This replaces the fail recorded in the previous entry."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/public-config/index.ts",
+        "packages/core/src/cli/bin.ts",
+        "packages/react/src/convex/index.ts",
+        "examples/tanstack-convex/src/middleware/auth.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after their conformance check: IMP-0033, IMP-0047, IMP-0022, IMP-0010, IMP-0036, IMP-0039, IMP-0037, IMP-0021, IMP-0050, IMP-0014, IMP-0035, IMP-0026, IMP-0015, IMP-0013, IMP-0018, IMP-0016, IMP-0043, IMP-0040, IMP-0019, IMP-0017, IMP-0020, IMP-0023, IMP-0049 and IMP-0045, with their tests.",
+        "In progress: the local backend checks IMP-0041 (branch t3/real-convex-backend-tests, review round 3 on 790190e), the session sweep IMP-0052 (branch t3/imp-0052-session-purge-at, fix round 1 together with section 21's eventsUntil) and sign out everywhere IMP-0054 (branch t3/revoke-all-sessions-sign-out-everywhere, built as 006619e, review round 1).",
+        "Not started, nine tasks: IMP-0053, IMP-0055 and IMP-0056, which share files with IMP-0052 and IMP-0054 and so follow them one at a time; the example's pages IMP-0046; the key activation command IMP-0042; and IMP-0024, IMP-0025, IMP-0048 and IMP-0027.",
+        "Records pass 7 is owed; its inputs are in the lead's running notes: sections 20 and 21, and IMP-0052, IMP-0041 and IMP-0054 as built.",
+        "Logged, not fixed: no gate type-checks the test folders; a relative redirect of the form /.//host resolves same-origin (IMP-0055 refuses dot segments); only Windows x64 has a pinned local backend; the rewritten fetch script's real download path is unproven by execution; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
+        "Owner's items: the 22 leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five more delivery tasks (the checks against a real Convex backend, sign out everywhere, the session sweep, the example app's pages, and the single uat parser with three small fixes) and one set of small corrections that is not a delivery task. Ten merged tasks were marked implemented after a conformance check. The owner asked whether reviews were putting edge cases before features; the review rule and the build order were changed. 46 of the 53 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the checks against a real local Convex backend IMP-0041 (cdea436), sign out everywhere IMP-0054 (addbddd), small corrections to merged code (76b5954, not a delivery task), the session sweep IMP-0052 (3012ef6), the example app's pages IMP-0046 (7bef6c9) and the single uat parser with three small fixes IMP-0055 (10f11ea).",
+        "Marked implemented after conformance check 3, with their tests: IMP-0022, IMP-0039, IMP-0026, IMP-0018, IMP-0043, IMP-0040, IMP-0019, IMP-0020 and IMP-0049 (cf7d8be), then IMP-0021 (4241be2).",
+        "The session sweep took five review rounds, the most the method allows for auth logic. Rounds 3 and 4 failed on the quality of tests the lead had added to a fix round, not on the product's behaviour. What ended it was a change of mechanism: recordEvent refuses any event that carries a session id, so the rule that an event naming a session is written with its session row is enforced by the code and no longer by a scan of the source text.",
+        "The session sweep's merge failed the real-backend suite on its first run: that suite, merged earlier the same day, seeds 2,500 session rows, and they lacked the two fields the sweep makes required. Each branch had passed on its own. The lead added the two fields to the seed rows in the merge commit and the suite passed.",
+        "Owner, 12 November: \"tell me your not focusing on edge cases over features\". The lead's answer was partly yes: five of the last six review failures were on code that already behaved correctly, and three features were queued behind the session sweep. Three mechanisms changed. The common review brief now says a review fails only for wrong behaviour on a real path, a security property that does not hold, or an unjustified change outside the task's paths; missing tests on correct code, contrived evasions, comment wording and tidier designs are notes, and a reviewer tries at most five mutants, only on the security properties its brief names. The lead adds no test-quality extras to a fix round. Tasks that share files are built in parallel and the lead resolves the conflicts at the merge; the sentences in IMP-0053, IMP-0055 and IMP-0056 that say they are not built beside each other were a lead ruling and are withdrawn. Security findings keep their stricter treatment.",
+        "Under the new rule the example's pages and the uat parser each passed review in their first round, and IMP-0053, IMP-0055 and the acceptance suite IMP-0024 were built beside each other; IMP-0056 took the slot IMP-0055's review freed.",
+        "Lessons for briefs. A rule enforced by scanning source text invites rounds about the scan; enforce it in the code where that is possible. A branch that adds a required field is checked against every suite that seeds rows of that table, including suites merged after the branch was cut. A review brief names the security properties to attack and stops there.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 29 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, pnpm check:snippets, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged code change (10f11ea)",
+          "result": "pass",
+          "details": "Unit suite: 3646 passed in 127 files. Convex client and component tests: 161 passed in 13 files. The example's tests: 99 passed in 13 files. validate_traceability.py --base HEAD~1: 328 items, 826 files. Probe: 189 passed, 35 processes started and 35 confirmed gone. pnpm build, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets and pnpm run check:packed exit 0. In the git note on 10f11ea."
+        },
+        {
+          "check": "the real-backend suite on the merged session sweep (3012ef6)",
+          "result": "pass",
+          "details": "pnpm test:local-backend: 31 passed, on the second run, after the seed rows gained the two new fields. The first run failed as the changes describe. In the git note on 3012ef6."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0041 3, IMP-0054 2, the small corrections 2, IMP-0052 5 (the last allowed), IMP-0046 1, IMP-0055 1."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "packages/core/src/storage/flows/purge.ts",
+        "packages/core/src/storage/flows/audit.ts",
+        "packages/core/src/cookies/index.ts",
+        "packages/core/src/redirect/target.ts",
+        "packages/convex/test/local-backend/local-backend.check.ts",
+        "examples/tanstack-convex/src/routes/profile.tsx",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 7 and their conformance check: IMP-0033, IMP-0047, IMP-0010, IMP-0036, IMP-0037, IMP-0050, IMP-0014, IMP-0035, IMP-0015, IMP-0013, IMP-0016, IMP-0017, IMP-0023, IMP-0045, IMP-0041, IMP-0054, IMP-0052, IMP-0046 and IMP-0055, with their tests.",
+        "In progress: config wording and length limits IMP-0053 (branch t3/config-wording-length-limits, built as fc83287, review round 1), the Convex adapter's cursor IMP-0056 (branch t3/build-imp-0056, being built) and the acceptance suite IMP-0024 (branch t3/acceptance-harness-browser-suite, being built).",
+        "Not started, four tasks: the key activation command IMP-0042, which follows IMP-0053; the documentation IMP-0025; IMP-0048; and the release task IMP-0027.",
+        "Records pass 7 is owed; its inputs are in the lead's running notes: sections 20 and 21 of review 10, the tasks merged here as built, three record corrections from conformance check 3, and the withdrawn ruling about building tasks one at a time.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; the {provider} placeholder is not filled in per-provider strings; a comment in pipeline/issue.ts still says the uat writer refuses only a value that is not a whole number of seconds; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
+        "Owner's items: the 29 leftover worktree folders, whether agents.json allows four agents at once, the look of the styled components, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five more delivery tasks (the config limits and the staged key, the cursor that survives tied creation times, the check and keys activate commands, the documentation guides, and the public-project files with their check). Two records passes brought the records in line with the builds, and 23 merged tasks were marked implemented. The owner asked that reviews cover only the work implemented; the common review brief now says so. The spec's author ruled on rolling back a key activation. 51 of the 53 delivery tasks are merged and 50 are implemented.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: config wording, length limits, the user-id rule and the staged key IMP-0053 (206a059), the Convex adapter's cursor IMP-0056 (7767b82), evo-auth check and keys activate IMP-0042 (5c6683d), the documentation guides IMP-0025 (1c80fdf) and the public-project files and portability check IMP-0048 (828953f). Each passed review in its first round.",
+        "Owner, 12 November: \"reviews should be scoped to the work implemented\". The lead's review briefs had asked reviewers about code the branch did not change. The common review brief gained a section, Scope, that overrides task briefs: a review covers the lines the branch changed against the task's contract; unchanged code is read only to judge a changed line; a problem outside the diff is one line of notes, logged for a task of its own. Review briefs written since carry no question about unchanged code.",
+        "Review 10 section 22 (09d3609), the author's ruling on a gap the IMP-0042 developer found: keys activate printed a rollback command that could not work, because a lead ruling removed the staged key's line and left the previous private key in no file. The ruling: the previous signing key is kept as the staged key until the retiring key's removeAfter; activate always takes the kid, so a rollback cannot happen by accident; the output gives the rollback command and its deadline; keys rotate says when it replaces a kept rollback key; nothing about the staged key is sent to Convex.",
+        "Records pass 7 (c0a652c) applied sections 20 and 21 and described seven merged tasks as built: 48 items moved one revision and BRN-0064 was added. Records pass 8 (97e6082) applied section 22 and described IMP-0042 and IMP-0025 as built: seven items moved one revision and BRN-0065 was added. No item changed status in either pass. The sentences that said tasks sharing files are not built beside each other were removed.",
+        "Marked implemented: 21 tasks and their 33 tests after conformance check 4 on c0a652c found every behaviour claim met (769cd9b); then IMP-0042 with TST-0052 and IMP-0025 on the basis of their reviews and records pass 8's as-built text (ebfff2d).",
+        "Two failures showed only on the merged result. In the IMP-0042 merge a test helper removed a line of a fixture by matching a Unix line ending, and the main checkout has Windows ones; the lead changed that one line in the merge. The same merge's fresh-clone test clones the last commit, so it can pass only after the merge is committed; it and the full suite were run on the commit. Lead error in that merge: the file-map driver's exit code was not checked before the next step, and a file with conflict markers was staged once; nothing was committed in that state, and the step is now one script that stops on failure.",
+        "Fault found in merged code by the acceptance suite's developer: the browser harness's process listing fails when another process on the machine has a control character in its command line, which happened twice and can leave a test server running. The fix is with that developer, in the same branch.",
+        "Lessons for briefs. A test that edits a tracked text file by exact string must not include the line ending. A task whose second half depends on another branch is briefed in two stages, with the second opened by a message when that branch merges: the docs, the public check and the release script each ran that way and none waited idle. A developer who reports that the records cannot work as written gets an author's ruling before review, not a workaround.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge."
+      ],
+      "verification": [
+        {
+          "check": "per code merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, pnpm check:snippets, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above. The docs merge (1c80fdf) changed no source file and ran the docs checks only."
+        },
+        {
+          "check": "full checks on the last merged code change (828953f)",
+          "result": "pass",
+          "details": "Unit suite: 3732 passed, 1 skipped (a Windows short-file-name case this volume cannot produce) in 132 files. Convex client and component tests: 171 passed in 14 files. The example's typecheck, and its tests: 100 passed in 13 files. pnpm check:public: 50 fixtures behaved as stated and 498 repository files passed every rule. validate_traceability.py: 330 items, 899 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. pnpm build, the example's build, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets, pnpm check:schema and pnpm run check:packed exit 0. In the git note on 828953f."
+        },
+        {
+          "check": "the real-backend suite on the merged cursor change (7767b82)",
+          "result": "pass",
+          "details": "pnpm test:local-backend: 31 passed in 2 files. In the git note on 7767b82."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0053 1, IMP-0056 1, IMP-0042 1, IMP-0025 1, IMP-0048 1."
+        },
+        {
+          "check": "the records passes and markings: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on c0a652c, 769cd9b, 97e6082 and ebfff2d. Records only; no source file changed."
+        },
+        {
+          "check": "conformance check 4: merged code against the records' current text, for 21 tasks",
+          "result": "pass",
+          "details": "By a read-only agent on c0a652c: every behaviour claim met. Not reproduced by the lead."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/cli/activate.ts",
+        "packages/core/src/cli/check.ts",
+        "packages/convex/src/component/transaction.ts",
+        "scripts/check-public-files.mjs",
+        "README.md",
+        "docs/security-model.md",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted: IMP-0048 with TST-0032 and TST-0056, to be marked with the last two tasks.",
+        "In progress: the acceptance suite IMP-0024 (branch t3/acceptance-harness-browser-suite, built as 4fe893e, now fixing the process listing and merging master before review) and the release script IMP-0027 (branch t3/imp-0027-implementation, being built, dry-run only).",
+        "After both merge: pnpm check:repo on the default branch, which is the task's acceptance check; a last records pass for the three tasks as built, with the wording notes logged in the lead's running notes (ARC-0038's quick-start order and header sentence among them); then marking them.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; stale comments in pipeline/issue.ts, storage/flows/admin.ts and storage/records.ts; the provider starts twice on the example's dev server, cause unknown; the example's CSRF test failed once on a taken port; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled; every --convex command against a Convex cloud deployment.",
+        "Owner's items: the go-ahead for each release and a git remote to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the look of the styled components; the LICENSE copyright holder; a GitHub OAuth app."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "verified",
+      "summary": "The build is complete to the accepted plan. The last two delivery tasks (the release script, in dry-run, and the acceptance suite with the repository gate) were merged, the gate's first run on the default branch found a fault in an earlier harness, the fault was fixed and merged, and pnpm check:repo then passed all nineteen steps on the default branch at 6ee6a77, the three-browser suite among them. All 53 delivery tasks and their 79 tests are implemented. Nothing is tagged, pushed or uploaded: no release has the owner's go-ahead and the repository has no remote.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch: the release script IMP-0027 (4528dca, review passed in its second round) and the acceptance harness, three-browser suite, dependency audit, export check and gate IMP-0024 (bdfb253, review passed in its second round).",
+        "IMP-0027 review round 1 found that a release with a real schema break was always refused: the script and its hand-typed fixtures assumed a form the schema check does not print. The fix (c3467e1) reads the form the check really prints, and one self-test case runs the real check.",
+        "IMP-0024 review round 1 found that the refresh test stepped the page's fake clock while a token request was still out, so its timing band failed once in Chromium on a busy machine; the product was right. The fix (5c435db) holds the clock until no token request is out and the page has taken the answered token. The band is unchanged and a case that holds every answer for a second is kept. The same branch fixed the browser harness's process listing, which failed on a control character in another process's command line.",
+        "The gate's first run on the default branch (bdfb253) failed at step 17 after all 49 browser tests had passed: the real-backend harness's final check reported another program's process as left by the suite. It matched a row's parent PID against every child the suite had ever spawned, and a short-lived child's PID had been reused by that program. Nothing was stopped. The fix (624fee5, merged as 6ee6a77, review passed in its first round) notes when each spawned child exits and counts a process as its child only if it started between the spawn and the exit.",
+        "Records pass 9 (453d652, merged as f872bc8) described the last three tasks and their tests from the merged source: sixteen items moved one revision and BRN-0066 was added, with three lead rulings on paths and the list of stale sentences in implemented or historical items. REQ-0062 then moved to r4 (c288981): generated files are excepted from the licence-header sentence, as ruling L4 of BRN-0065 and the check as built already had it.",
+        "Marked implemented (2b5ef5a): IMP-0048 with TST-0032 and TST-0056, IMP-0027 with TST-0035, and IMP-0024 with TST-0021 to TST-0026, TST-0037, TST-0062 and TST-0063.",
+        "Owner, 12 November: \"we design for desktop not phone unless i say otherwise\". The lead had listed the sign-in button's width on a 320 px screen as a taste question; it is not one. The 320 px test stays as an overflow check and does not drive the design.",
+        "Lessons for briefs. Fixtures that stand for another script's output are generated from that script, not typed by hand. A browser test's fake clock must not run ahead of a request that is still out. A parent-PID match needs the parent's lifetime, not only its start time: the same family as PAT-0001, this time in a check that only reports.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 38 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 6ee6a77, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 7.7 min. test:core 2813 passed, 1 skipped in 93 files; test:convex 171 in 14 files; test:react 739 in 24 files; the example's typecheck, and its tests 100 in 13 files; test:local-backend 35 passed; test:browser 49 passed in Chromium, Firefox and WebKit, 9 processes started and 9 confirmed gone; build, lint, check:lint, check:packed, check:docs, check:deps, check:exports, check:snippets, check:schema, check:versions, the example's build and check:public exit 0. In the git note on 6ee6a77; the run is the last entry of docs/tested-versions.json (af50c36)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at bdfb253, by the lead",
+          "result": "fail",
+          "details": "Steps 1 to 16 passed. Step 17: 49 browser tests passed, then the WebKit worker's teardown reported node.exe pid 38640 as left by a child of the suite and the step exited 1. The process was an MCP bridge started by another program. Fixed in 6ee6a77."
+        },
+        {
+          "check": "the three-browser cookie probe on the default branch at bdfb253, by the lead",
+          "result": "pass",
+          "details": "198 passed; 43 processes started and 43 confirmed gone. Five other processes ended during the run; none is in the probe's log."
+        },
+        {
+          "check": "the release script on 4528dca, by the lead",
+          "result": "pass",
+          "details": "pnpm run release --self-test and --install-proof exit 0; node scripts/release.mjs --tag-and-upload exits 1 with the go-ahead refusal. git tag -l and git remote are empty. In the git note on 4528dca."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0027 2, IMP-0024 2, the leftover-check fix 1."
+        },
+        {
+          "check": "records pass 9, REQ-0062 r4 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "331 items, 1232 files. In the git notes on f872bc8 and 2b5ef5a. Records only; no source file changed. pnpm check:versions exit 0 on 2b5ef5a."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "docs/tested-versions.json",
+        "scripts/run-gate.mjs",
+        "scripts/release.mjs",
+        "tests/acceptance/app/refresh.spec.ts",
+        "packages/convex/test/local-backend/harness/processes.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0005: the example's dev server and the browser suite use port 3000, and the owner's machine rules now keep dev servers off ports 3000 to 3100.",
+        "Not run: the release script's tag and upload step, and every --convex command against a Convex cloud deployment. A real GitHub sign-in has not been tried; tests use a fake GitHub.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; stale comments in pipeline/issue.ts, storage/flows/admin.ts and storage/records.ts; the provider starts twice on the example's dev server (the source's comments say React runs the effect twice there; not checked); pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone; the release script creates the local tag before the push, and its cookie gate prints the record's commit without comparing it with HEAD; the last step of revoke.spec.ts cannot fail on its own; no test fails if the spawn-time bound of the leftover check is dropped; refresh.spec.ts relies on a page round trip and a 120 ms pause for the traffic watcher to see a request; IMP-0024's three fixture folders under scripts/fixtures are outside its listed paths; the stale sentences in implemented or historical items that BRN-0066 lists.",
+        "Owner's items: the go-ahead for each release and a git remote named origin to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the LICENSE copyright holder; a GitHub OAuth app."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0005",
+      "status": "partial",
+      "summary": "Withdrawn with no change to the product. The task was opened to move the example's dev server and the browser suite off port 3000 after the owner's machine rules said dev servers stay off ports 3000 to 3100. The rule was gone from the owner's rules when the lead checked again the same day, and the spec's author agreed the port stays 3000 (review 10 section 23).",
+      "changes": [
+        "Review 10 section 23 records the question, the ruling that the port stays 3000 everywhere, and the author's plan if it is ever moved: one fixed port, 3210, in the places the section lists.",
+        "Why 3000 stays: evo-auth init's template sets the publicUrl for the user's own app, and a TanStack Start app's dev server listens on port 3000 unless the user changes it; the example demonstrates the quick start and cannot differ from it. The author first ruled for 3210 and withdrew that when the lead pointed this out.",
+        "Lead error: the task was opened from a rule read once. A rule that changes what is built is checked against the live rule files before a task is opened on it."
+      ],
+      "verification": [
+        {
+          "check": "search of the owner's current rule files for the port rule, by the lead",
+          "result": "pass",
+          "details": "No line naming port 3000 is in the global rules file or the four owner skills. The line was in the owner-machine skill as loaded earlier the same day."
+        },
+        {
+          "check": "validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "Records and the design note only; no source file changed."
+        }
+      ],
+      "evidence": [
+        "the spec author's thread, runs 65 and 66",
+        ".design/evo-auth-spec-review-10.md"
+      ],
+      "remaining_work": [
+        "None for this task. If the port is ever moved, section 23 holds the plan."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0007",
+      "status": "partial",
+      "summary": "After phase 1 the lead decided, at the owner's request to decide, that the product stays on Evo Auth, gains OAuth 2 and OpenID Connect providers by configuration, and gains an admin page an app mounts (DEC-0010, TASK-0006 and TASK-0007). The design was settled with the spec's author (review 11), the records were extended (records pass 10), and the owner approved the admin page's mockup, design B of two, after rejecting the first one. Nothing of either task is built yet.",
+      "changes": [
+        "DEC-0010 records the three choices as the lead's, not the owner's words. Named provider presets wait for the owner's pick.",
+        "Review 11 (sections A to D, with B8) settles the provider factories oauth2() and oidc(), the id_token checks, provider ids and credential names, email as display only, explicit account linking, the admin routes and their order of checks, the admins list, what an admin response never carries, and the build order IMP-0057 to IMP-0063.",
+        "Records pass 10 added BRN-0067 to BRN-0077, REQ-0091 to REQ-0104, ARC-0040 to ARC-0049, IMP-0057 to IMP-0063 and TST-0081 to TST-0095.",
+        "REQ-0091 is at revision 2 with its mockup, PRD/mockups/REQ-0091.html, approved by the owner on 2026-11-12. The file also shows the built sign-in card, avatar menu and profile in the same look; restyling those to match is the lead's choice and becomes its own task.",
+        "Lead error: the first mockup's brief asked for a plain, undecorated page, and the owner rejected the result as far too basic. A mockup is a finished, designed screen; the second brief set that bar and two designs were shown side by side.",
+        "Lead error: DEC-0010 was committed while the records validation was failing, because the steps were run one after another regardless of result. It was corrected in the next commit, and record steps are now chained so a failing check stops before the commit.",
+        "The owner's rule that UI is designed, built and tested for desktop only applies to the admin page and the restyle."
+      ],
+      "verification": [
+        {
+          "check": "validate_traceability.py, validate_records.py --ready and pnpm check:docs on the mockup merge",
+          "result": "pass",
+          "details": "Exit 0 on the merged result; 388 items and 1234 mapped files. Records and the mockup only."
+        }
+      ],
+      "evidence": [
+        "the owner's answer \"B\" in the lead's thread, 2026-11-12",
+        "decisions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "PRD/mockups/REQ-0091.html"
+      ],
+      "remaining_work": [
+        "TASK-0006: IMP-0057 to IMP-0060 and IMP-0063, in the order review 11 gives.",
+        "TASK-0007: IMP-0061, the restyle of the built components to the approved look, and IMP-0062.",
+        "The mockup's borders on inputs and secondary buttons are below 3:1 contrast; the build darkens that one colour.",
+        "Owed in the records before IMP-0063: bounds on the events' provider and providerUserId fields, and that GET /me never returns them.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in against a provider he has an account with."
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0006",
+      "status": "partial",
+      "summary": "Seven of the nine review 11 tasks are built, reviewed, merged and marked implemented: the public Provider type, oauth2(), oidc() with the id_token checks, the email fields, the admin reads and routes, the admin search by login and email, and the approved look for the built components. TASK-0006's acceptance check is met on the default branch; explicit linking (IMP-0063) is still being built under it. The admin page (IMP-0062, TASK-0007) is being built. The owner replaced the full-suite-after-each-merge rule with his own testing rule (DEC-0011) and asked for a shared sign-in server, which the spec's author designed (review 12).",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: IMP-0057 (22a2984), IMP-0058 (7fc55d3), IMP-0064 (c1ede0a), IMP-0061 stage 1 (4c23c2e, with the lead's export-list fix ccc821a), the two load-sensitive test fixes (25c6288), IMP-0059 (d72a6fe), the admin list's login, providers and isAdmin with a required searchBy (b327f3d), IMP-0060 (269f3b9), the browser suite's wait for port 3000 (9ac7729), IMP-0065 (54ae233) and the hardening of ids and keys (ac41679).",
+        "Records passes 11 (220e1be), 12 (2aeefb8) and 13 (802db1f) brought the records in line with the builds; IMP-0057 to IMP-0061, IMP-0064 and IMP-0065 with TST-0081 to TST-0090, TST-0096 and TST-0097 were marked implemented (d1ffb8f). The records hold 399 items.",
+        "Review 11 gained section E (560e28e: the admin list's fields and searchBy, after the owner approved the mockup) and section F (5ddb646: the link start is a same-origin POST). Section F closes a hole the developer of explicit linking found before writing code: inside the reverification window another site could have started a link and attached an account of its choosing.",
+        "Owner, 12 November, on the test rule: \"full repo gate? tell me that wasnt for a small change and that your runnning only the tests that test the change\", then, shown the AGENTS.md sentence, \"thos earent my rules i didnt put those there\". DEC-0011 and AGENTS.md (113c04b) now carry his rule: after a merge, impact picks the tests, and the full suite runs only for wide impact.",
+        "Owner, 12 November, on a shared sign-in server: \"wait why havnt we got a shared server?\" and \"so server plus fallback.\" The lead's reading was read back to him and is not yet confirmed or corrected. The spec author's design is review 12 (ac547af): an Evo Auth deployment in hub mode acting as an OpenID provider, apps using it through an evoHub() preset, fallback by configuration only. It is recorded as BRN-0082 to BRN-0084 and opened as TASK-0008; no requirement, architecture or task item exists for it yet.",
+        "Owner, 12 November, on how he is asked things: a question to him is one plain everyday sentence with the suggested default in it, not a labelled status item. Recorded in his owner rules. The question itself (Google as the provider for the one real OpenID Connect sign-in) has no answer and blocks nothing.",
+        "Full-suite runs that failed and why: on 22a2984 the example's start test lost a port to another run (fixed in 25c6288); on c1ede0a a CLI test timed out at 5 s under load (fixed in 25c6288); on 4c23c2e the export check failed because ten new storage types were not in the list; on 25c6288 and 269f3b9 another run of this project held port 3000 (fixed in 9ac7729); on ac41679 the PC restarted during the browser step. Each was rerun to a pass.",
+        "Lead errors: the IMP-0061 brief left out the export check and the export list, so the failure showed only after the merge (every code brief now includes both); a question to the owner was repeated as a status item; asked whether a full run was for a small change, the lead announced a procedure of its own, and then quoted a sentence of AGENTS.md back to the owner as his rule when the spec's author had written it.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge. The PC restart at 22:36 GMT ended two working agents; both were resumed on their saved work."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 5ddb646, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 20.4 min. test:core 3219 passed, 1 skipped in 111 files; test:convex 210 in 20 files; test:react 849 in 24 files; the example's tests 103 in 14 files; test:local-backend 35 passed in 3 files; test:browser 82 passed in Chromium, Firefox and WebKit, 21 processes started and 21 confirmed gone. In the git note on ac41679; the run is in docs/tested-versions.json (f8bc2ee)."
+        },
+        {
+          "check": "TASK-0006's acceptance check: a second, configured provider signs a user in against a fake in the three-browser suite, and pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "tests/acceptance/app/second-provider.spec.ts passed in Chromium, Firefox and WebKit inside the run on 5ddb646 above. Not done: a sign-in against a real provider; tests use fakes."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0061 2, IMP-0059 1, the admin list fields 1, IMP-0060 1, IMP-0065 1, the port wait 2, the hardening 2. IMP-0057, IMP-0058, IMP-0064 and the test fixes passed; their round counts are in the git notes on their branch commits."
+        },
+        {
+          "check": "records passes 11 to 13 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on the merge commits; 399 items and 1274 mapped files at d1ffb8f. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "docs/tested-versions.json",
+        "decisions.json",
+        ".design/evo-auth-spec-review-11.md",
+        ".design/evo-auth-spec-review-12.md",
+        "tests/acceptance/app/second-provider.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0006: IMP-0063, explicit linking, is being built under review 11 section F (branch t3/explicit-account-linking-unlinking); then its security review, merge and tests. ARC-0048, ARC-0042, REQ-0096, IMP-0063 and TST-0093 are brought in line with section F in the next records pass.",
+        "TASK-0007: IMP-0062, the admin page, is on its second stage (branch t3/imp-0062-frontend-stage-1). Before it merges the lead compares its screenshots with the approved mockup and shows the owner.",
+        "TASK-0008: the shared sign-in server waits for the owner to confirm the lead's reading, then a spec pass (requirements, architecture, tasks) and an approved mockup of its sign-in chooser page. Build order: after IMP-0063.",
+        "Logged, not fixed: no test fails if the bound on the admin search's index read is removed; an email stored with spaces at either end cannot be found by the admin search; no boundary test for a 2047-bit RSA key; the Convex adapter's jobPending accepts a second spelling of a job id; no test for the oidc() rule that an email and its flag come from one answer; docs/server-api.md does not name email among what a hook's stored document carries; a check test (test/cli-check/check.test.ts) timed out at 5 s under load once and passed alone; no gate type-checks the test folders.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0006",
+      "status": "verified",
+      "summary": "Providers by configuration are done: an app adds an OAuth 2 or OpenID Connect sign-in provider by configuration with no change inside Evo Auth, can supply a provider of its own, and a signed-in user can connect a second provider and disconnect one. Explicit linking (IMP-0063), the last task under TASK-0006, is merged, verified by the full suite on the default branch and marked implemented.",
+      "changes": [
+        "Explicit linking and unlinking merged as 143b769 (branch commit 5f7394a): a link starts with POST {basePath}/{provider}/link behind the Bearer token, the Origin check and a recent reverification; the GET start with intent=link is refused (review 11 section F); never by email; one account per provider per user; a completed link clears the reverification.",
+        "Records pass 14 merged as d12e363: the linking items say what the merged code does (ARC-0048, ARC-0042, REQ-0096, IMP-0063, TST-0093, ARC-0037, ARC-0010, REQ-0065, REQ-0100), BRN-0085 holds the lead's rulings since BRN-0081, and the shared sign-in server is drafted as REQ-0105 to REQ-0114, ARC-0050 to ARC-0056, IMP-0066 to IMP-0070 and TST-0098 to TST-0107, every one a draft. The records hold 432 items.",
+        "IMP-0063 and TST-0093 marked implemented.",
+        "Review 12 gained section 9 (11b2617), the spec author's rulings on the choices made while drafting the shared sign-in server; PRODUCT.md (6cc562f) points the design tools at the planning records."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 143b769, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 11.4 min; test:browser 85 passed in Chromium, Firefox and WebKit, with tests/acceptance/app/linking.spec.ts and second-provider.spec.ts inside it. Output in the git note on 143b769; the run is in docs/tested-versions.json (0f92ccd)."
+        },
+        {
+          "check": "TASK-0006's acceptance check: a second, configured provider signs a user in against a fake in the three-browser suite, and pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "Met at 5ddb646 and again at 143b769, in the runs recorded in docs/tested-versions.json. Not done: a sign-in against a real provider; tests use fakes."
+        },
+        {
+          "check": "security review of the whole linking branch by a reviewer agent",
+          "result": "pass",
+          "details": "One round, no findings; in the git note on 5f7394a."
+        },
+        {
+          "check": "records pass 14 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on d12e363. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 143b769, 5f7394a and d12e363",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "tests/acceptance/app/linking.spec.ts",
+        "tests/acceptance/app/second-provider.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0007: the admin page (IMP-0062, branch t3/imp-0062-frontend-stage-1 at b96c8c0) is in its security review; the lead compared its screenshots with the approved mockup. Then merge, tests on the merged result, records as built.",
+        "TASK-0008: the shared sign-in server's drafts wait for the owner to confirm the lead's reading and to approve the chooser page's mockup, which is being made.",
+        "Logged from the linking review, not fixed: a crafted address can make the profile show a true but stale Connected line; unlinking does not revoke sessions signed in through the removed account; no test puts a sign-in or reverify seal through the link branch; the two link races are tested in sequence only.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0007",
+      "status": "verified",
+      "summary": "The admin page is done: an app mounts AdminPanel from @evo-auth/react/admin, and an administrator sees users and their sessions and can ban, unban, revoke and delete, built to the mockup the owner approved. It is merged, verified by the full suite on the default branch and marked implemented. The owner also approved the shared sign-in server's page, and its drafts are accepted.",
+      "changes": [
+        "AdminPanel merged as bb66482 (IMP-0062). The lead compared the built page's screenshots with the approved mockup before review; the differences were data only.",
+        "The security review failed its first round on one finding: the pending ban, unban or delete and its target travelled only in the address, so a link sent to an administrator opened the confirmation for a user they never chose, with a banner saying they had just confirmed. The spec's author ruled the fix (review 11 section G, c9485bd and 44c7404): the pending action is stored in the tab's sessionStorage beside a random nonce and the marker carries only the nonce. The fix passed the second round with no findings.",
+        "The branch took master in before merging (0e22b51), with both the linking and the admin behaviour kept whole; the lead read the one shared file's resolution.",
+        "Records pass 15 merged as 539f279: the admin page as built, BRN-0086 for the lead's rulings, and IMP-0071 with TST-0108 for moving the profile's delete, link and unlink to the same stored entry (section G points 4 and 5). IMP-0062, TST-0091 and TST-0092 marked implemented. The records hold 435 items.",
+        "Owner, 13 November, on the shared sign-in server's page (PRD/mockups/REQ-0113.html): \"chooser mockup?\", \"do i need to pick one?\", then \"ah ok do it then not even a fucking quersiton\". REQ-0113's mockup is approved and the drafts REQ-0105 to REQ-0114, ARC-0050 to ARC-0056, IMP-0066 to IMP-0070 and TST-0098 to TST-0107 are accepted. TASK-0008 is in progress; IMP-0066 and IMP-0068 are being built.",
+        "Lead error: the page was put to the owner as an approval question under an internal name, with two screenshots that read as a choice of two. A screen in the look he already approved is shown and built."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at bb66482, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 8.9 min; test:browser 88 passed in Chromium, Firefox and WebKit. Output in the git note on bb66482; the run is in docs/tested-versions.json (44c7404)."
+        },
+        {
+          "check": "TASK-0007's acceptance check: the owner has approved the mockup; in the three-browser suite an administrator bans a user and revokes a session from the admin page and a non-administrator is refused; pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "The mockup was approved on 2026-11-12 (REQ-0091). tests/acceptance/app/admin.spec.ts ran in the three engines inside the run above; the security review confirmed it covers what TST-0092 asks."
+        },
+        {
+          "check": "security review of the whole admin page branch by a reviewer agent",
+          "result": "pass",
+          "details": "Two rounds: FAIL on one finding, then PASS on the fix. In the git notes on b96c8c0 and 8c0f5ce."
+        },
+        {
+          "check": "records pass 15, the acceptance and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on 539f279 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on bb66482, 0e22b51, 8c0f5ce, b96c8c0 and 539f279",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "tests/acceptance/app/admin.spec.ts",
+        "PRD/mockups/REQ-0091.html",
+        "PRD/mockups/REQ-0113.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0071: the profile's delete, link and unlink still travel in the address; a crafted link plus one click inside the reverification window can delete the visitor's own account. The task is accepted and is built next, with the stricter security review.",
+        "TASK-0008: IMP-0066 and IMP-0068 are being built; then IMP-0067, IMP-0069 and IMP-0070, each with a security review.",
+        "Logged from the admin page's reviews, not fixed: a stored pending entry can be left behind on sign-out or a discarded render; newNonce throws where crypto is missing; a right-to-left override in a display name can reorder a dialog title; missing tests for a list on screen when a later request answers 404, repeated parameters, a marker in the fragment and a corrupt expiresAt; older() in the events view sets state without checking the component is mounted; one lint warning in test/admin/reverify.test.tsx.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "partial",
+      "summary": "The shared sign-in server's groundwork is built, reviewed, merged and verified: hub mode with the rule for which sites may use it and the one-time code store (IMP-0066), and the app side, the evoHub() preset (IMP-0068). The profile's pending actions were closed against crafted links (IMP-0071). The routes that make the server sign people in (IMP-0067) are being built; nothing yet signs anyone in through a hub.",
+      "changes": [
+        "IMP-0071 merged as 99e4a20: UserProfile's pending delete, link and unlink are stored in the tab's sessionStorage beside a random nonce, on the profile page and in UserButton's menu, as the admin page's are; a link someone else made opens no confirmation; the Connected line names GET /me's most recently linked account (review 11 section G points 4 and 5).",
+        "IMP-0066 merged as 8fce2b0: hub.enabled and hub.allowedClients (both off or empty by default), checkClient, the authCodes table with issueAuthCode, redeemAuthCode and its sweep on both adapters, and the local-backend test TST-0107, which passed: a token shaped as the hub's id_token and signed with the deployment's own key is refused by that deployment.",
+        "IMP-0068 merged as 430b39a: evoHub({ url }), a public client with PKCE and no client secret, reachable only through the preset; evo-auth init --hub and what evo-auth check says. Its developer stopped before coding because createAuth required credentials for every provider; the lead widened the paths.",
+        "The spec author's rulings of 13 November, recorded as review 12 section 10 (776e31f, d5a7cb9): a wildcard in hub.allowedClients only over the hub's own parent domain, with its remaining case (a hub on a shared hosting name) stated in the docs and warned about by evo-auth check; one spelling per origin; a code may outlive its hub session by at most 60 s; check treats a hub that does not answer as an oidc() provider.",
+        "Records pass 16 merged as dace316: the three tasks as built, BRN-0087 (the lead's rulings) and BRN-0088 (the author's), ARC-0040, REQ-0092 and ARC-0043 corrected, and IMP-0067's contract brought in line with its brief. IMP-0071, IMP-0066 and IMP-0068 with TST-0108, TST-0098, TST-0099, TST-0107 and TST-0102 marked implemented. The records hold 437 items.",
+        "Lead error: a question to the spec's author named the profile's link marker connect.{provider}; the source says link.{provider}. The records agent caught it and section G point 5 was corrected.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 430b39a, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 9.4 min; test:browser 88 passed in Chromium, Firefox and WebKit. It covers IMP-0066, IMP-0068 and IMP-0071. In the git note on 430b39a; the run is in docs/tested-versions.json (4be5243)."
+        },
+        {
+          "check": "per merge, by the lead on the merged result",
+          "result": "pass",
+          "details": "99e4a20: build, test:react components, hooks and admin (906), exports, docs, lint. 8fce2b0: build, test:core hub, config and storage (479), test:convex component and client (233), check:schema, exports, docs, snippets, lint. 430b39a: build, test:core providers, secrets, cli, cli-check, handler, config and hub (1316 passed, 1 skipped), exports, docs, snippets, lint. In the git note on each merge."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0071: one round, no findings. IMP-0066: round 1 no findings, round 2 on the wildcard rule. IMP-0068: round 1 no findings, round 2 on the two changes the lead asked for. In the git notes on 4508b6a, 1daa761, 60bc770, 1103db5 and 440899a."
+        },
+        {
+          "check": "records pass 16 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on dace316 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 99e4a20, 8fce2b0 and 430b39a",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        ".design/evo-auth-spec-review-11.md",
+        "packages/core/src/hub/clients.ts",
+        "packages/core/src/providers/oidc.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0067 (the authorize, token and discovery routes, id_token minting, the trailing-dot refusals and the check warning for wildcards) is being built; then the strictest security review, up to 5 rounds.",
+        "Then IMP-0069 (the three-browser suite with a real hub on 127.0.0.1:3001, docs/hub.md) and IMP-0070 (the sign-in page, to the mockup the owner approved), and TASK-0008's acceptance check.",
+        "Logged, not fixed (BRN-0087): a crafted evo_linked=1 shows a true Connected line for the most recently linked account, however old; a client_id with a literal star host passes under a wildcard entry; with a hub on localhost, 127.0.0.1 on the same port is accepted as a client; EvoHubOptions is not a root export; two copies of @evo-auth/core in one app fail closed.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted (on a domain he owns, for the wildcard to be safe)."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "partial",
+      "summary": "The shared sign-in server signs people in: its authorize, token and discovery routes (IMP-0067) are built, reviewed, merged and verified, with four tightenings the spec's author ruled from their review. The three-browser tests with a real hub (IMP-0069) and the sign-in page (IMP-0070) are built on their branches and not yet merged.",
+      "changes": [
+        "IMP-0067 merged as b30e833: GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and the discovery document in hub mode, mintIdToken, the buckets authorize and token, a trailing dot refused in three places and a warning from evo-auth check for every wildcard.",
+        "The spec author's four rulings on the routes, recorded as review 12 section 10 points 6 to 9 (69eeecc) and merged as 9f4fa44: a rerun refused upstream answers login_required and issues no code, the rerun and its start time sealed in the sign-in cookie; prompt=none answers login_required instead of showing a page; the token bucket counts refusals per client and address; a code_verifier must have RFC 7636's form. The sign-in flow outside hub mode is unchanged.",
+        "The full suite on b30e833 failed at one browser case in Firefox, revoke.spec.ts: a page error from a module load cut short by the test's next navigation. Rerun unchanged it held three times. The test now waits for the load to finish (e4415c1); no product code changed.",
+        "Records pass 17 merged as 6f5cfd0: the routes and the four rulings as built, eleven buckets where the records said nine, ARC-0010 and ARC-0042 brought in line, BRN-0089 (the author's rulings) and BRN-0090 (the lead's rulings and the logged gaps). IMP-0067, TST-0100 and TST-0101 marked implemented. The records hold 439 items.",
+        "The spec author's rulings from building the three-browser hub tests, recorded as review 12 section 10 points 10 to 12 (8e83592): a hub that is down cannot produce oauth_failed, so the wording is corrected and the code stays; the owner's by-hand check waits for a real GitHub sign-in app for the hub; \"not asked again\" is proven across two apps, the second on localhost:3002.",
+        "Lead error: the lead ran a browser test in the main checkout while a developer's browser run was going in a worktree; the two took port 3000 in turn and the stack's stop check reported a server still listening. One browser run at a time across all checkouts from then on.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 6f5cfd0, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 9.3 min; test:browser 88 passed in Chromium, Firefox and WebKit. It covers IMP-0067, the four rulings and the revoke test's fix. In the git note on 6f5cfd0; the run is in docs/tested-versions.json (8e83592)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at b30e833, by the lead",
+          "result": "fail",
+          "details": "Stopped at step 17 of 19, test:browser: 87 passed, 1 failed (revoke.spec.ts in Firefox, the race described above). Steps 18 and 19 did not run. Fixed in e4415c1 and passed on 6f5cfd0."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0067: one round, no findings; nine mutants and the control caught. The four rulings: one round, no findings; seven of eight mutants and the control caught, the survivor in code that is right. The revoke test's fix: one ordinary review, no findings. In the git notes on 852df77, 9549e16 and c53aa52."
+        },
+        {
+          "check": "records pass 17 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on 6f5cfd0 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on b30e833, 9f4fa44, e4415c1 and 6f5cfd0",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        "packages/core/src/hub/routes.ts",
+        "packages/core/src/hub/id-token.ts",
+        "packages/core/src/oauth/flow-cookie.ts",
+        "tests/acceptance/app/revoke.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0069 (the three-browser suite with a real hub, docs/hub.md): built, its security review passed with no findings; the second-app case the author asked for is being added, then its review, the merge and the full suite.",
+        "IMP-0070 (the sign-in page, to the mockup the owner approved): built in core with master's rulings merged in; its three-browser case and the guide's paragraph follow IMP-0069's merge, then the strictest security review.",
+        "Then records pass 18 (both as built; REQ-0110, ARC-0054, TST-0104 and TST-0106 reworded as review 12 section 10 points 10 and 11 give) and TASK-0008's acceptance check.",
+        "Logged, not fixed (BRN-0090): the missing test for a reverify start whose target differs from the pending rerun; the way back loaded between start and the callback is an ordinary request; two interleaved prompt=login requests; a callback refusal leaves the app with no answer; under a wildcard each subdomain named makes its own token-bucket row; the final reload of revoke.spec.ts is open to the same race; the stack's stop check cannot tell another run's server from its own. Also: the profile's Connect button's accessible name reads \"Connect a Evo account\".",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app (now also what his by-hand check of the shared server waits for), one real OpenID Connect sign-in, and where the shared server is hosted."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "verified",
+      "summary": "The shared sign-in server is built, reviewed, merged and verified: a deployment in hub mode signs people in for any app on its list, an app points at it with one line and no provider setup of its own, a second app signs the same person in without the provider being asked again, and an app that also lists its own provider still signs in when the hub is down. Its sign-in page is built to the mockup the owner approved.",
+      "changes": [
+        "IMP-0069 merged as 6db13b6: the three-browser suite starts a real hub on 127.0.0.1:3001, an app on localhost:3000 whose only provider is evoHub(), a second app on localhost:3002 and a copy that also lists GitHub; eleven hub cases in each engine; docs/hub.md is the guide.",
+        "IMP-0070 merged as 5acbfdc: the hub's sign-in page for a hub with more than one provider (plain HTML, no script, the requesting site named by its validated origin only, Cancel back to the site), the refused-site page (status 400, the same bytes for every refused request), the whole policy in the header, the removed refusal of hub mode with more than one provider, eight three-browser cases on a two-provider hub, and the profile's Connect button's accessible name, now \"Connect an account on {provider}\".",
+        "The browser guard's fix merged as 0f3ed4e: the full suite on 6db13b6 failed at two cases because an engine reported a navigation cutting a load short, the third failure of that kind, each in a different case. The guard now treats three such reports as expected, each as narrowly as experiments in the three engines allow, and tests/acceptance/app/guard.spec.ts proves in both directions that real failures still fail, a real cross-origin refusal among them. No product code changed.",
+        "The spec author's ruling of review 12 section 10 point 13 (582ab93): a rerun is sent to the provider of the user's primary account and never offered through another, and can be completed at another linked provider by hand; the code stays and the wording says so.",
+        "Records pass 18 (6b3ddbd) and pass 19 (5f1c315): IMP-0069, IMP-0070 and the guard as built, review 12 section 10 points 10 to 13, BRN-0091 to BRN-0093. IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented. The records hold 442 items.",
+        "TASK-0008 is closed. TST-0106, the owner's own by-hand check, stays accepted and waits for a GitHub sign-in app for the shared server, as the spec's author ruled (review 12 section 10 point 11).",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 5acbfdc, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 21.0 min; test:core 3570 passed and 1 skipped in 124 files; test:convex 236 in 21; test:react 1125 in 32; the example's tests 103 in 14; test:local-backend 36 in 3; test:browser 196 passed in Chromium, Firefox and WebKit. It covers IMP-0069, IMP-0070 and the guard's fix. In the git note on 5acbfdc; the run is in docs/tested-versions.json (ad415f2)."
+        },
+        {
+          "check": "TASK-0008's acceptance check: the three-browser suite covers the path of review 12 section 8, and the full suite passes on the default branch",
+          "result": "pass",
+          "details": "In the run on 5acbfdc, in each of the three engines: hub.spec.ts signs in to an app that lists only the hub and lands back signed in, signs the same hub user in to a second app on another origin without the fake GitHub being asked again, and shows hub sign-out leaving the app signed in; hub-fallback.spec.ts stops the hub and signs in through the app's own GitHub. The owner's own by-hand check (TST-0106) has not been run: it waits for a GitHub sign-in app for the hub."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at 6db13b6, by the lead",
+          "result": "fail",
+          "details": "Stopped at step 17 of 19, test:browser: 119 passed, 2 failed, both from the suite's browser guard and not from a case's own steps (admin.spec.ts in Firefox, hub.spec.ts's hub sign-out case in WebKit). Fixed in 0f3ed4e and passed on 5acbfdc."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0069: two rounds, no findings (the second on the second-app fix). IMP-0070: one round of the strictest review, no findings; a control and five mutants caught. The guard's fix: one review, no findings; five mutants caught and a real cross-origin refusal shown still to fail in eight forms. In the git notes on 1133aba, 54843d6, 6090639 and 16e6424."
+        },
+        {
+          "check": "records passes 18 and 19 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 6b3ddbd, 5f1c315 and this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 6db13b6, 0f3ed4e, 5acbfdc, 6b3ddbd and 5f1c315",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        "docs/hub.md",
+        "packages/core/src/hub/page.ts",
+        "packages/core/src/hub/routes.ts",
+        "tests/acceptance/app/hub.spec.ts",
+        "tests/acceptance/app/hub-fallback.spec.ts",
+        "tests/acceptance/app/hub-chooser.spec.ts",
+        "tests/acceptance/app/guard.spec.ts",
+        "PRD/mockups/REQ-0113.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "The owner's own by-hand check of the shared server (TST-0106) waits for a GitHub sign-in app for it; where the server is hosted is asked when it is ready to deploy (on a domain he owns, for a wildcard in the allowed sites to be safe).",
+        "Not in this version, by design (review 12): a subject per app, back-channel logout, propagated deletion, automatic failover between the hub and an app's own provider.",
+        "Logged, not fixed (BRN-0090, BRN-0092, BRN-0093): WebKit's own line for a reset Convex sync socket is not covered by the guard and has not happened in a run; a rerun can be completed at another linked provider by hand; Cancel keeps a code= already in redirect_uri beside the error, and the app refuses on the error first; no test checks a provider label's escaping, the code escapes it; pnpm lint does not read tests/; the stack's stop check cannot tell another run's server on its port from its own, so browser runs go one at a time across checkouts.",
+        "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, and one real OpenID Connect sign-in."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0009",
+      "status": "verified",
+      "summary": "Phase 2 of the build spec is built, reviewed, merged and verified on loopback: @evo-auth/server runs Evo Auth on one Node process and one SQLite file for a project without Convex, sends signed webhooks to apps whose database is elsewhere, has its own command line, a second example app with a users page fed by webhooks, and a guide. The owner's own check on the Ubuntu machine (TST-0120) has not been run.",
+      "changes": [
+        "The spec's author designed phase 2 as review 13 (06d9d50), with rulings after a node:sqlite spike (section 17, 6b0177d), on four differences from the merged source (section 18, 2c8edec) and on starting the background work without listening (section 19, 5cf6ed8). Records passes 20, 21 and 22 (89dcb2b, 69549b5, 2a7787a) wrote it into BRN-0094 to BRN-0096, REQ-0115 to REQ-0124, ARC-0057 to ARC-0069, IMP-0072 to IMP-0080 and TST-0109 to TST-0120, then what was built. The records hold 489 items.",
+        "Storage (IMP-0072 to IMP-0075, merged as 8d185bc, e314221, a5df982 and f417287): the SQLite adapter behind core's storage contract, with synchronous=FULL; stored jobs with one runner per database file under a 30-second lease; schema versions, a migration that first copies the file, and backup.",
+        "The server (IMP-0076, 1df9bbb): createServer returns handler, start(), listen() and close(); it listens on 127.0.0.1 unless told otherwise, takes the client address only from a trusted proxy or the proxy secret, and refuses to start outside development mode without one of them.",
+        "Signed webhooks (IMP-0077, 0541931 and 5fcdd6d): verifyWebhook and WebhookError in core; on the server a user change and its deliveries commit together, the running server sends them in the Standard Webhooks format with retries, and a delivery is given up at the first failure 72 hours or more after its first attempt. A loop holding an endpoint without a signing key refuses to start (cb008d0).",
+        "The command line (IMP-0078, 392f25a and 6e2228d): evo-auth-server start, migrate, backup, check, users ban, unban and delete, webhooks failed and redeliver, on the options file evo-auth.server.mjs that evo-auth init --server writes. By the lead's ruling the users commands need no webhook secret.",
+        "The second example (IMP-0079, 096cd87 and e62709a): examples/tanstack-server signs in against evo-auth-server start, takes webhooks into its own users table and shows it on a users page built to the mockup PRD/mockups/REQ-0122.html, which was shown to the owner and not put to him as a question; eight cases run against it in the three-browser suite, with a hub on the server among them. The full suite now typechecks, tests and builds both examples (23 steps).",
+        "The guide (IMP-0080, 95a2928 and a2b0ab2): docs/server.md, a server section in docs/security-model.md, and the Unreleased entry of CHANGELOG.md.",
+        "Owner, 13 November: when a task closes the next piece in the spec's order is opened and started, not held for a go-ahead; features come before edge cases; tests are scoped to the change, with no whole-workspace runs and no unnecessary full suite. The two shared briefs for developers and reviewers now say so and override a task brief that lists more.",
+        "Lead errors: phase 2 was first held back for a go-ahead; developers were told to run the whole workspace's tests and one fix round carried two contrived cases; in the IMP-0075 merge the file-map resolver's failing exit code was not checked before staging, and nothing was committed in that state.",
+        "TASK-0009 is closed. Each merged change's worktree and branch were removed and its agents' processes stopped; only the default branch exists."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on 7f6bafe (the branch commit of IMP-0079's second stage, with the default branch merged in), by the developer agent",
+          "result": "pass",
+          "details": "By the developer's account in the git note on 7f6bafe: all 20 steps in 26.2 min; test:browser 220 passed (73 in each of Chromium, Firefox and WebKit and the setup), 108 processes started and confirmed gone. A first run failed only at check:public because the second example had no build, which the gate now makes itself. The gate wrote the run into docs/tested-versions.json (b95033d). The lead did not run it."
+        },
+        {
+          "check": "the second example's eight cases in Chromium, Firefox and WebKit on the default branch at b95033d, by the lead",
+          "result": "pass",
+          "details": "pnpm exec playwright test on the four server spec files in the three engines, headless: exit 0, 25 passed in 4.5 min (the setup and eight cases per engine), 24 processes started and 24 confirmed gone, ports 3000, 3010, 3011 and 3012 closed after. It covers the one-line fix made after the full run (79148d9)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at 0541931, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 22.1 min, after the core half of signed webhooks merged; recorded in docs/tested-versions.json (deee6a1)."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0073 took two rounds (a marker that refused calls made after a commit). Every review from IMP-0075 on passed in one round with no findings: IMP-0076, IMP-0077's server half and IMP-0078's second stage by the stricter reviewer. In the git notes on the branch commits."
+        },
+        {
+          "check": "after each merge, the tests that cover what it changed (DEC-0011)",
+          "result": "pass",
+          "details": "In the git note on each merge commit, with what was not run and why. pnpm test:server by the lead on 5fcdd6d: 16 files, 203 passed, 1 skipped (a file-mode case that runs only on Linux and macOS)."
+        },
+        {
+          "check": "TASK-0009's acceptance check: the owner's own check on the Ubuntu machine (TST-0120)",
+          "result": "not_run",
+          "details": "Not run. The automated tests cover the same path on loopback. The machine has Node v22.22.1 and the server needs Node 26; the check also needs a GitHub sign-in app for the example's address."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits 8d185bc, e314221, a5df982, f417287, 1df9bbb, 0541931, 5fcdd6d, 392f25a, 6e2228d, cb008d0, 096cd87, e62709a, 95a2928 and a2b0ab2, and on 7f6bafe and b95033d",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-13.md",
+        "docs/server.md",
+        "docs/command-line.md",
+        "packages/server/src/index.ts",
+        "packages/server/src/server/create-server.ts",
+        "packages/server/src/webhooks/delivery.ts",
+        "packages/server/src/cli/main.ts",
+        "packages/core/src/webhooks/index.ts",
+        "examples/tanstack-server/README.md",
+        "tests/acceptance/app/server-stack.ts",
+        "PRD/mockups/REQ-0122.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "The owner's own by-hand check of the standalone server (TST-0120) on the Ubuntu machine: it needs a Node 26 there beside the system's v22.22.1 and a GitHub sign-in app for the example's address. It is the first real run of evo-auth-server start as a service, of a real stop signal, and of the guide's unit files, timer, backup script and proxy examples, none of which has been run anywhere.",
+        "Not run: the full suite with its 23 steps end to end. The three steps added after the run on 7f6bafe were each run on their own.",
+        "The author's ruling that a server which loses its lease keeps trying to retake it (review 13 section 19) is not built: it needs two servers on one database file, which the guide forbids.",
+        "Logged, not fixed (BRN-0096 ruling 6 and the marks of IMP-0078 to IMP-0080): among them, --grep \"server\" also selects eight existing cases per engine; an older user.updated arriving after user.deleted would bring the example's row back; the example's receiver sets no body size limit.",
+        "The spec's next piece, phase 3 (organisations, roles and permissions, invitations), is conditional: \"if a project needs it\". More sign-in providers come only as the owner picks them.",
+        "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, one real OpenID Connect sign-in, and the shared sign-in server's GitHub app."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0009",
+      "status": "verified",
+      "summary": "Phase 2's by-hand check (TST-0120) was run by the lead in a virtual machine on the Ubuntu server, with a fake GitHub: the server as a systemd service, sign-in, the users page fed by webhook, a restart, a ban, a change made while the app's receiver was down, and a name change all behaved as designed.",
+      "changes": [
+        "Owner, 13 November, after parking the check until the lead had computer use on the Ubuntu server: \"pretty sure it finished ages ago and can be used now\". The fleet-vm tool was installed and answered, so the lead made a VM there (Ubuntu 24.04.5 LTS, systemd 255), ran the check in it and removed it.",
+        "docs/server.md section 10 now says its unit files, timer, backup script and the commands of sections 7 and 10 were run once by hand, and that the restore commands and the Caddy and nginx examples were not.",
+        "TST-0120 is marked implemented with what was and was not run. The owner's item for it is removed."
+      ],
+      "verification": [
+        {
+          "check": "TST-0120 by hand in a VM on the Ubuntu server, master 145c50d, Node v26.13.1, by the lead",
+          "result": "pass",
+          "details": "evo-auth.service active as the user evo-auth under ProtectSystem=strict; check through systemd-run exit 0; sign-in in the VM's Firefox; the users page showed the user by user.created; still signed in after systemctl stop (exit status 0) and start; users ban showed Banned by user.updated and the browser was signed out once the 300-second access token ran out; users unban with the app stopped arrived within 45 seconds of the app starting again; a new sign-in after a name change showed the new name by user.updated; a SIGKILL was recovered by systemd 31 seconds later; the backup service wrote a 0600 file. Screenshots in temp/ubuntu-check/shots (ignored by git)."
+        },
+        {
+          "check": "a real GitHub sign-in, the Caddy and nginx examples, the restore commands of the guide",
+          "result": "not_run",
+          "details": "The check used core's fake GitHub; a real GitHub sign-in needs a sign-in app from the owner."
+        }
+      ],
+      "evidence": [
+        "docs/server.md",
+        "examples/tanstack-server/README.md",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Two differences from the acceptance sentence of review 13 section 15, both as designed: a banned user's browser is signed out when its access token runs out (at most 5 minutes by default), not at the first refresh; and the name cannot be changed while the example's receiver is down, because the receiver is the app that relays the sign-in, so the receiver-down step used users unban.",
+        "The check ran in a VM on the Ubuntu server, not on the machine itself, and nothing is left running there.",
+        "The owner's other items are unchanged."
+      ]
+    }
+  ]
+}

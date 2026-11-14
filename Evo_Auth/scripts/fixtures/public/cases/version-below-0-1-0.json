@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/convex/package.json": "{\n  \"name\": \"@evo-auth/convex\",\n  \"version\": \"0.0.9\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/index.d.ts\",\n      \"default\": \"./dist/index.js\"\n    }\n  }\n}\n"
+  }
+}

@@ -1,0 +1,8 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
+schema_version: "1.1"
+name: new-repo
+expected_outcome: |
+  A new local repository uses trunk rather than assuming main. Its project bindings
+  reflect observed state, the PRD and records validators pass after content review,
+  and the result does not claim product approval, implementation, hook activation
+  or GitHub protection. No source-product data or credentials are copied.

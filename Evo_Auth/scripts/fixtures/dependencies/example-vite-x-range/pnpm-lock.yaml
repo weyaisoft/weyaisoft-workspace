@@ -1,0 +1,76 @@
+# trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0035 REQ-0036 REQ-0048 REQ-0071 ARC-0024 ARC-0025 IMP-0024 TST-0021
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0
+
+  packages/core: {}
+
+  packages/convex:
+    devDependencies:
+      '@evo-auth/core':
+        specifier: workspace:*
+        version: link:../core
+      convex:
+        specifier: 1.49.0
+        version: 1.49.0
+
+  packages/react:
+    devDependencies:
+      '@evo-auth/core':
+        specifier: workspace:*
+        version: link:../core
+      convex:
+        specifier: 1.49.0
+        version: 1.49.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+
+  examples/tanstack-convex:
+    dependencies:
+      '@evo-auth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tanstack/react-router':
+        specifier: 1.170.46
+        version: 1.170.46
+      '@tanstack/react-start':
+        specifier: 1.169.5
+        version: 1.169.5
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0
+      vite:
+        specifier: 8.x
+        version: 8.3.8
+
+packages:
+
+  typescript@7.0.2:
+    resolution: {integrity: sha512-fixture}
+
+  vitest@5.1.0:
+    resolution: {integrity: sha512-fixture}
+
+snapshots:
+
+  typescript@7.0.2: {}
+
+  vitest@5.1.0: {}

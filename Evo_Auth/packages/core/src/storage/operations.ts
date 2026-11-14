@@ -1,0 +1,1015 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The named operations of ARC-0005 with their arguments and outcomes. Each one is atomic and serializable, reads the
+// time from the transaction and takes no time argument, and returns an outcome instead of throwing for a refusal that
+// must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
+// transaction first; `Storage` is what an adapter exposes, the same operations without it.
+
+import type { AccountFields, AuthEventType, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { RateLimitSetting, Transaction } from "./transaction.js";
+import type { VerifiedCandidate } from "./verified-candidate.js";
+
+/** A provider account: the pair a sign-in and a reverification identify an account by, never an email. */
+export interface ProviderAccount {
+  readonly provider: string;
+  readonly providerUserId: string;
+}
+
+/** What the provider told the callback about the person signing in. */
+export interface SignInProfile extends ProviderAccount {
+  readonly login: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  /** Display data only, already bounded by the callback; absent when the provider gave none it kept. */
+  readonly email?: string;
+  /** True only when the provider gave the boolean true for this email; absent reads as false. */
+  readonly emailVerified?: boolean;
+}
+
+/** The session named in uat with the candidates the route handler verified (ARC-0032), for sign-in to replace. */
+export interface ReplacedSession {
+  readonly sessionId: string;
+  readonly candidates: readonly VerifiedCandidate[];
+}
+
+/**
+ * An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the
+ * retention setting. It has no sessionId: an event that names a session is written with its session row. `provider`
+ * and `providerUserId` name the provider account of an account_linked or account_unlinked event, and only those.
+ */
+export interface AuthEventInput {
+  readonly type: AuthEventType;
+  readonly userId?: string;
+  readonly reason?: RevokeReason;
+  readonly provider?: string;
+  readonly providerUserId?: string;
+  /** The organisation of an organisation event (ORGANIZATION_EVENT_TYPES), and only those. */
+  readonly organizationId?: string;
+}
+
+/** A session as a signed-in user may see it: no nonce hash, no revocation detail. */
+export interface SessionSummary {
+  readonly sessionId: string;
+  readonly createdAt: number;
+  readonly lastActiveAt: number;
+  readonly lastVerifiedAt?: number | undefined;
+  readonly expiresAt: number;
+  readonly userAgent: string;
+}
+
+/** A user as /me shows them: publicMetadata only, never privateMetadata (REQ-0068). */
+export interface SelfUser {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly createdAt: number;
+  readonly publicMetadata: Metadata;
+}
+
+/**
+ * One linked account as /me lists it: four members of the accounts record. providerUserId names the account to unlink
+ * (ARC-0048); no email and no lowercase search form.
+ */
+export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUserId" | "login" | "linkedAt">>;
+
+/**
+ * What the signing pipeline needs after a commit (ARC-0034 step 2): the session id and generation the new token
+ * carries, and the claim inputs (user id, name, picture) with the session's expiry for each cookie's Max-Age.
+ * Field names and types are those of the session and user records; `expiresAt` is milliseconds since the epoch.
+ * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
+ * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
+ * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
+ * has none or the user is no longer a member of it.
+ */
+export interface IssuedSession<Generation extends number = number> {
+  readonly sessionId: string;
+  readonly generation: Generation;
+  readonly userId: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly expiresAt: number;
+  readonly createdAt: number;
+  readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
+}
+
+export type CompleteSignInOutcome =
+  | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
+  | { readonly outcome: "user_refused" }
+  | { readonly outcome: "session_exists" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type ExchangeRefreshOutcome =
+  | ({ readonly outcome: "rotated" } & IssuedSession)
+  | ({ readonly outcome: "grace" } & IssuedSession)
+  | { readonly outcome: "reuse" }
+  | { readonly outcome: "invalid_refresh" }
+  | { readonly outcome: "session_ended" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type SignOutOutcome = { readonly outcome: "signed_out" } | { readonly outcome: "reuse" } | { readonly outcome: "no_match" };
+
+export type ReverifyStartOutcome = { readonly outcome: "accepted" } | { readonly outcome: "reuse" } | { readonly outcome: "refused" };
+
+export type ReverifyOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
+
+/**
+ * linkAccount's answer (ARC-0048). `linked`: the account row was inserted for the session's user. `unchanged`: the user
+ * already holds this account, so nothing was written. `refused`: anything else, with nothing written.
+ */
+export type LinkAccountOutcome = { readonly outcome: "linked" } | { readonly outcome: "unchanged" } | { readonly outcome: "refused" };
+
+/**
+ * unlinkAccount's answer (ARC-0048). `unlinked`: the row is deleted. `not_found`: no such account, or another user's.
+ * `last_account`: it is the user's only account, so nothing was written.
+ */
+export type UnlinkAccountOutcome =
+  | { readonly outcome: "unlinked" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "last_account" };
+
+/**
+ * `revoked`: the session was live and is now revoked. `already_ended`: the session was not live (revoked, expired, or
+ * its user banned, deleted or revoked-all), so nothing was written; `userId` is the session's owner. `not_found`: no
+ * session row has that id.
+ */
+export type RevokeSessionOutcome =
+  | { readonly outcome: "revoked" }
+  | { readonly outcome: "already_ended"; readonly userId: string }
+  | { readonly outcome: "not_found" };
+
+export type RevokeAllSessionsOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" };
+
+export type BanUserOutcome = { readonly outcome: "banned" } | { readonly outcome: "not_found" };
+
+export type UnbanUserOutcome = { readonly outcome: "unbanned" } | { readonly outcome: "not_found" };
+
+export type SetMetadataOutcome = { readonly outcome: "updated" } | { readonly outcome: "not_found" };
+
+export type DeleteUserStartOutcome =
+  | { readonly outcome: "started" }
+  | { readonly outcome: "already_deleted" }
+  | { readonly outcome: "not_found" };
+
+/** `more` means rows remain for this user, so another batch is due. */
+export type CleanupBatchOutcome = { readonly outcome: "done"; readonly deleted: number } | { readonly outcome: "more"; readonly deleted: number };
+
+/** `more` means expired rows remain, so the sweep has scheduled its successor. */
+export type SweepOutcome = { readonly outcome: "swept"; readonly deleted: number; readonly more: boolean };
+
+export type HitRateLimitOutcome =
+  | { readonly outcome: "allowed"; readonly count: number }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type RecordEventOutcome = { readonly outcome: "recorded" };
+
+export type UserPage = { readonly users: readonly UserDoc[]; readonly nextCursor: string | null };
+
+export type GetSelfOutcome =
+  | {
+      readonly outcome: "found";
+      readonly user: SelfUser;
+      readonly accounts: readonly SelfAccount[];
+      readonly session: SessionSummary;
+    }
+  | { readonly outcome: "not_live" };
+
+/**
+ * listSessions' answer. `found` lists at most the 100 most recently created live sessions of the caller's user, newest
+ * first, from at most the 1,000 most recently created rows. `truncated` means the list may be incomplete: true when the
+ * read returned 1,000 rows (more may exist) or when more than 100 live sessions were found among the rows read; false
+ * otherwise, including for exactly 100 live sessions among fewer than 1,000 rows. `currentSessionId` is the caller's own
+ * session whether or not it is among the sessions listed.
+ */
+export type ListSessionsOutcome =
+  | {
+      readonly outcome: "found";
+      readonly currentSessionId: string;
+      readonly sessions: readonly SessionSummary[];
+      readonly truncated: boolean;
+    }
+  | { readonly outcome: "not_live" };
+
+/**
+ * `live` with the owner and the row; `not_live` for a missing session and a non-live one, with `userId` the owner when
+ * a row exists, so a caller can tell its own ended session from anyone else's in the same read. The owner is for that
+ * comparison only: no route returns or logs it.
+ */
+export type CheckSessionOutcome =
+  | { readonly outcome: "live"; readonly userId: string; readonly session: SessionDoc }
+  | { readonly outcome: "not_live"; readonly userId?: string };
+
+/** One entry of the admin's user list (ARC-0045): allow-listed fields only. */
+export interface AdminUserEntry {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  /** The user's email, display data only (ARC-0044); absent when the user has none. */
+  readonly email?: string;
+  readonly createdAt: number;
+  readonly bannedAt: number | null;
+  /** The primary account's login: the earliest-linked account's; absent with no account or an empty login. */
+  readonly login?: string;
+  /** The distinct provider ids of the user's accounts, in linking order. */
+  readonly providers: readonly string[];
+}
+
+/**
+ * adminListUsers' input: a search or null, the banned filter, and a page cursor or null. A search names the one field
+ * it matches, `by`, and its text: the stored user id exactly, or the start of an account's login or email in any
+ * letter case (review 14 section 15.2). A search by login or email pages with the nextCursor of its own last page.
+ */
+export interface AdminListUsersInput {
+  readonly search: { readonly by: "id" | "login" | "email"; readonly text: string } | null;
+  readonly banned: boolean;
+  readonly cursor: string | null;
+}
+
+/** `page` for the plain or banned list, `search` for a search, `invalid_cursor` for a cursor this code did not write. */
+export type AdminListUsersOutcome =
+  | { readonly outcome: "page"; readonly users: readonly AdminUserEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "search"; readonly users: readonly AdminUserEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
+ * The admin's view of one user: the server API's view without privateMetadata, and the linked accounts, each with its
+ * display email (absent when it has none) and emailVerified (true only for a stored true).
+ */
+export interface AdminUserView {
+  readonly user: {
+    readonly id: string;
+    readonly displayName: string;
+    readonly avatarUrl: string | null;
+    readonly email?: string;
+    readonly createdAt: number;
+    readonly bannedAt: number | null;
+    readonly publicMetadata: Metadata;
+  };
+  readonly accounts: readonly (Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">> & {
+    readonly email?: string;
+    readonly emailVerified: boolean;
+  })[];
+}
+
+/** One live session as the admin sees it. */
+export interface AdminSessionEntry {
+  readonly sessionId: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+  readonly userAgent: string;
+}
+
+export interface AdminSessionList {
+  readonly sessions: readonly AdminSessionEntry[];
+  readonly truncated: boolean;
+}
+
+/** adminListEvents' input: one user's events, or the site's with userId null, and a page cursor or null. */
+export interface AdminListEventsInput {
+  readonly userId: string | null;
+  readonly cursor: string | null;
+}
+
+/** One event as the admin sees it; each optional member is present only when the row has it. */
+export interface AdminEventEntry {
+  readonly type: AuthEventType;
+  readonly at: number;
+  readonly userId?: string;
+  readonly sessionId?: string;
+  readonly reason?: RevokeReason;
+  readonly actorUserId?: string;
+  readonly provider?: string;
+  readonly providerUserId?: string;
+}
+
+/** A name on an events page: the user's id, displayName and the primary account's login when there is one. */
+export interface AdminEventUser {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly login?: string;
+}
+
+export type AdminListEventsOutcome =
+  | {
+      readonly outcome: "page";
+      readonly events: readonly AdminEventEntry[];
+      readonly users: readonly AdminEventUser[];
+      readonly nextCursor: string | null;
+    }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
+ * What an authorize request binds a hub code to (ARC-0052): the SHA-256 of the code in base64url, made by the caller,
+ * because a flow never hashes, and the client id, the exact redirect_uri, the PKCE challenge and the nonce, each
+ * already checked by the hub's route.
+ */
+export interface AuthCodeGrant {
+  readonly codeHash: string;
+  readonly clientId: string;
+  readonly redirectUri: string;
+  readonly codeChallenge: string;
+  readonly nonce: string;
+}
+
+/**
+ * issueAuthCode's answer. `issued`: the row was written for the session's user; `authTime` is the later of the
+ * session's createdAt and lastVerifiedAt and `expiresAt` the issue time plus 60 seconds, both in milliseconds since the
+ * epoch. `reuse`: a superseded refresh token was presented, so the session was revoked and no code was written.
+ * `refused`: no live session matched, and nothing was written.
+ */
+export type IssueAuthCodeOutcome =
+  | { readonly outcome: "issued"; readonly userId: string; readonly authTime: number; readonly expiresAt: number }
+  | { readonly outcome: "reuse" }
+  | { readonly outcome: "refused" };
+
+/**
+ * The hub user's claims a redeemed code carries (ARC-0053): the user's displayName and avatarUrl, the primary account's
+ * login (the earliest linked; absent with no account or an empty login), and the user's email with the primary
+ * account's emailVerified, both absent when the user has no email.
+ */
+export interface AuthCodeUser {
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly login?: string;
+  readonly email?: string;
+  readonly emailVerified?: boolean;
+}
+
+/**
+ * redeemAuthCode's answer. `redeemed` carries the fields the code was bound to, the user it was issued for and the
+ * user's claims, for the caller to compare and mint from. `refused` is the one answer for an unknown, already redeemed
+ * or expired code and for a code whose user is gone, banned or deleted, so none can be told apart.
+ */
+export type RedeemAuthCodeOutcome =
+  | {
+      readonly outcome: "redeemed";
+      readonly clientId: string;
+      readonly redirectUri: string;
+      readonly codeChallenge: string;
+      readonly nonce: string;
+      readonly userId: string;
+      readonly authTime: number;
+      readonly user: AuthCodeUser;
+    }
+  | { readonly outcome: "refused" };
+
+/**
+ * What a registration the route verified gives addPasskey (ARC-0076, ARC-0077): the credential id in base64url and its
+ * SHA-256 in base64url, made by the caller because a flow never hashes; the COSE public key in base64url and its
+ * algorithm (-7 or -257); the signature counter; the transports the browser gave; the two backup flags; and the name
+ * the user confirmed (isPasskeyName).
+ */
+export interface PasskeyRegistration {
+  readonly credentialId: string;
+  readonly credentialIdHash: string;
+  readonly publicKey: string;
+  readonly algorithm: number;
+  readonly signCount: number;
+  readonly transports: readonly string[];
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+  readonly name: string;
+}
+
+/**
+ * What an assertion the route verified gives passkeySignIn and reverifyWithPasskey (ARC-0077): the SHA-256 of the
+ * credential id in base64url, the counter and the two backup flags the authenticator returned, and the user handle it
+ * returned, as text, or null when it returned none. Verification checked the signature against the key that
+ * getPasskeyByCredentialHash read for the same hash.
+ */
+export interface PasskeyAssertion {
+  readonly credentialIdHash: string;
+  readonly signCount: number;
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+  readonly userHandle: string | null;
+}
+
+/**
+ * One of a user's passkeys as listPasskeys gives it: the row's id, by which it is renamed or removed; the credential id
+ * and transports, which the ceremony options list (excludeCredentials, allowCredentials); the name, the times and the
+ * two backup flags. No public key, hash or counter.
+ */
+export interface PasskeyEntry {
+  readonly id: string;
+  readonly credentialId: string;
+  readonly transports: readonly string[];
+  readonly name: string;
+  readonly createdAt: number;
+  readonly lastUsedAt?: number;
+  readonly backupEligible: boolean;
+  readonly backedUp: boolean;
+}
+
+/** The stored key an assertion is verified against (ARC-0077): the COSE public key in base64url and its algorithm. */
+export interface PasskeyKey {
+  readonly publicKey: string;
+  readonly algorithm: number;
+}
+
+/**
+ * addPasskey's answer. `added`: the row is stored for the session's user, with its id. `too_many`: the user already
+ * holds 20 passkeys. `refused`: anything else: no live session, a banned or deleted user, no recent reverification, or
+ * a credential already stored for any user. Neither refusal writes anything.
+ */
+export type AddPasskeyOutcome =
+  | { readonly outcome: "added"; readonly id: string }
+  | { readonly outcome: "too_many" }
+  | { readonly outcome: "refused" };
+
+/**
+ * passkeySignIn's answer. `signed_in` as completeSignIn gives it. `refused`: no passkey has that hash, the user handle is
+ * missing or names another user, or the user is missing, banned or deleted. `counter_regressed`: the stored counter is
+ * non-zero and the returned one, 0 included, is not greater. `session_exists`: the new session id is taken. Nothing is written for any but `signed_in`.
+ * A route answers `refused` and `counter_regressed` with the same generic refusal.
+ */
+export type PasskeySignInOutcome =
+  | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
+  | { readonly outcome: "refused" }
+  | { readonly outcome: "counter_regressed" }
+  | { readonly outcome: "session_exists" };
+
+/** reverifyWithPasskey's answer; `refused` and `counter_regressed` write nothing. */
+export type ReverifyWithPasskeyOutcome =
+  | { readonly outcome: "reverified" }
+  | { readonly outcome: "refused" }
+  | { readonly outcome: "counter_regressed" };
+
+/** renamePasskey's answer. `not_found`: no such passkey, another user's, or a missing or deleted user. */
+export type RenamePasskeyOutcome = { readonly outcome: "renamed" } | { readonly outcome: "not_found" };
+
+/**
+ * Who removes a passkey. The user's own route passes the caller's session and reverification.maxAgeSeconds: the
+ * session must be live and its lastVerifiedAt within that window. An admin route passes the user's id and the admin's
+ * id, written on the event as the actor (ARC-0045); it needs no reverification.
+ */
+export type PasskeyRemover =
+  | { readonly sessionId: string; readonly maxAgeSeconds: number }
+  | { readonly userId: string; readonly actorUserId: string };
+
+/**
+ * removePasskey's answer. `removed`: the row is deleted. `not_found`: no such passkey, another user's, or a missing or
+ * deleted user. `last_method`: it is the user's last way to sign in, no account and no other passkey remaining.
+ * `refused`: the user's own removal without a live session or a recent reverification. Only `removed` writes.
+ */
+export type RemovePasskeyOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "last_method" }
+  | { readonly outcome: "refused" };
+
+/**
+ * The organisation settings an organisation operation decides by (ARC-0082), built from the validated config by the
+ * caller, because the flows read no config: `roles` maps each role key of organizations.roles to the permissions it
+ * holds; `creatorRole`, `creation` and `adminUserIds` are organizations.creatorRole, organizations.creation and
+ * admins.userIds; `createLimit` is rateLimits.organization_create.
+ */
+export interface OrganizationPolicy {
+  readonly roles: { readonly [role: string]: readonly string[] };
+  readonly creatorRole: string;
+  readonly creation: "anyone" | "admins";
+  readonly adminUserIds: readonly string[];
+  readonly createLimit: RateLimitSetting;
+}
+
+/**
+ * Who calls an organisation operation (ARC-0082, ARC-0086). `member`: a signed-in user, by the id a route got from the
+ * caller's verified session; the operation checks from storage that the user is a live member whose role holds the
+ * permission the action needs. `admin`: an app admin, whom the admin route already checked against admins.userIds and
+ * who must also be in the policy's adminUserIds; no organisation role is checked and the admin is written on the event
+ * as actorUserId. `app`: the server API, which acts
+ * as the app and checks no role. The last-manager rule holds for all three.
+ */
+export type OrganizationActor =
+  | { readonly kind: "member"; readonly userId: string }
+  | { readonly kind: "admin"; readonly userId: string }
+  | { readonly kind: "app" };
+
+/** An organisation's profile as createOrganization takes it: isOrganizationName, isOrganizationSlug, isOrganizationImageUrl. */
+export interface OrganizationInput {
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+}
+
+/** updateOrganization's changes: one or more of the three profile fields, under createOrganization's rules. */
+export interface OrganizationChanges {
+  readonly name?: string;
+  readonly slug?: string;
+  readonly imageUrl?: string | null;
+}
+
+/**
+ * An organisation as an operation answers it. `privateMetadata` is present only for the server API (actor `app`, and
+ * listOrganizations); a member and an admin never see it, as with users (REQ-0068).
+ */
+export interface OrganizationView {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly createdBy: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  /** The number of its memberships (review 14 section 12 ruling 3). */
+  readonly memberCount: number;
+  readonly publicMetadata: Metadata;
+  readonly privateMetadata?: Metadata;
+}
+
+/**
+ * One membership as getMembership answers it: the role as stored and the permissions the policy gives it now, empty for
+ * a role no longer in organizations.roles.
+ */
+export interface MembershipView {
+  readonly organizationId: string;
+  readonly userId: string;
+  readonly role: string;
+  readonly permissions: readonly string[];
+  readonly createdAt: number;
+  readonly updatedAt: number;
+}
+
+/** One member as listMembers answers it: the membership and the user's name and picture. */
+export interface MemberEntry {
+  readonly userId: string;
+  readonly role: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+}
+
+/** One of the caller's organisations as listMyOrganizations answers it, with the caller's role and its permissions. */
+export interface MyOrganizationEntry {
+  readonly organization: OrganizationView;
+  readonly role: string;
+  readonly permissions: readonly string[];
+}
+
+/** One organisation as the admin's list shows it: the profile fields and the member count, no metadata. */
+export interface AdminOrganizationEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly createdAt: number;
+  readonly memberCount: number;
+}
+
+/**
+ * createOrganization's answer. `created`: the row and the creator's membership with creatorRole are written. `slug_taken`:
+ * another organisation has the slug. `user_not_found`: the creator is missing, banned or deleted. `not_allowed`: a
+ * member's creation while organizations.creation is "admins" and the member is not in admins.userIds. `rate_limited`: the
+ * member's organization_create bucket is full. Only `created` writes.
+ */
+export type CreateOrganizationOutcome =
+  | { readonly outcome: "created"; readonly organization: OrganizationView }
+  | { readonly outcome: "slug_taken" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "not_allowed" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+/** `not_found`: no such organisation, or a member's call from someone who is not a live member of it. */
+export type GetOrganizationOutcome = { readonly outcome: "found"; readonly organization: OrganizationView } | { readonly outcome: "not_found" };
+
+/** `forbidden`: a member whose role lacks the permission the action needs. */
+export type UpdateOrganizationOutcome =
+  | { readonly outcome: "updated"; readonly organization: OrganizationView }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "slug_taken" };
+
+export type DeleteOrganizationOutcome = { readonly outcome: "deleted" } | { readonly outcome: "not_found" } | { readonly outcome: "forbidden" };
+
+/** `user_not_found`: the user to add is missing, banned or deleted. `unknown_role`: the role is not in organizations.roles. */
+export type AddMemberOutcome =
+  | { readonly outcome: "added" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "already_member" }
+  | { readonly outcome: "unknown_role" };
+
+/** `last_manager`: the change would leave the organisation with no member whose role holds org:memberships:manage. */
+export type SetMemberRoleOutcome =
+  | { readonly outcome: "updated" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not_member" }
+  | { readonly outcome: "unknown_role" }
+  | { readonly outcome: "last_manager" };
+
+export type RemoveMemberOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not_member" }
+  | { readonly outcome: "last_manager" };
+
+/** `not_found`: no such organisation, or the user is not a live member of it. */
+export type LeaveOrganizationOutcome = { readonly outcome: "left" } | { readonly outcome: "not_found" } | { readonly outcome: "last_manager" };
+
+export type ListMembersOutcome =
+  | { readonly outcome: "page"; readonly members: readonly MemberEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
+ * listMyOrganizations' answer: at most 100 of the user's organisations, oldest membership first; `truncated` when more may
+ * exist. `not_found`: a missing or deleted user.
+ */
+export type ListMyOrganizationsOutcome =
+  | { readonly outcome: "found"; readonly organizations: readonly MyOrganizationEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "not_found" };
+
+/**
+ * setActiveOrganization's answer. `set`: the session's activeOrganizationId and the user's lastActiveOrganizationId now
+ * name the organisation, or are cleared for null; `organization` is what the next token carries. `not_found`: no such
+ * organisation, or the user is not a live member of it; nothing is written. `not_live`: the session is missing or not
+ * live; nothing is written.
+ */
+export type SetActiveOrganizationOutcome =
+  | { readonly outcome: "set"; readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "not_live" };
+
+export type OrganizationPage = { readonly organizations: readonly OrganizationView[]; readonly nextCursor: string | null };
+
+export type AdminListOrganizationsOutcome =
+  | { readonly outcome: "page"; readonly organizations: readonly AdminOrganizationEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
+ * createInvitation's input (ARC-0084). `expiresInSeconds` is a whole number from 1 to 2,592,000. `invitedBy` is the user
+ * the invitation is from: the acting member's or admin's own id, or, for the server API, an existing user. `tokenHash`
+ * is the SHA-256 of the token in base64url, made by the caller, because a flow never hashes; the row keeps it. Neither
+ * the token nor the link that carries it is ever an argument of the operation (review 14 section 13 ruling 1).
+ */
+export interface CreateInvitationInput {
+  readonly organizationId: string;
+  readonly role: string;
+  readonly expiresInSeconds: number;
+  readonly invitedBy: string;
+  readonly tokenHash: string;
+}
+
+/** One open invitation as a list or a creation answers it: never its token or its hash. */
+export interface InvitationEntry {
+  readonly id: string;
+  readonly role: string;
+  readonly invitedBy: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+}
+
+/**
+ * createInvitation's answer. `created`: the row is written. `not_found`: no such organisation, or a member's call from
+ * someone who is not a live member. `forbidden`: a member without org:invitations:manage, or inviting for a role that
+ * holds a permission their own role lacks. `unknown_role`: the role is not in organizations.roles. `user_not_found`:
+ * invitedBy is missing, banned or deleted. Only `created` writes; it carries the organisation's stored row, read in the
+ * same operation, which onInvitationCreated receives once the operation has committed.
+ */
+export type CreateInvitationOutcome =
+  | { readonly outcome: "created"; readonly invitation: InvitationEntry; readonly organization: OrganizationDoc }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "unknown_role" }
+  | { readonly outcome: "user_not_found" };
+
+/** `not_found`: no such organisation, no such invitation of it, or a member's call from a non-member. */
+export type RevokeInvitationOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" } | { readonly outcome: "forbidden" };
+
+/** listInvitations' answer: at most 100 open invitations, oldest first; `truncated` when more may exist. */
+export type ListInvitationsOutcome =
+  | { readonly outcome: "found"; readonly invitations: readonly InvitationEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" };
+
+/**
+ * previewInvitation's answer: the organisation's name and the role's key, and nothing else. `not_found` is the one
+ * answer for a link that is missing, expired, revoked or used, for one whose organisation is gone, and for one whose
+ * issuer may no longer grant its role (review 14 section 16.1).
+ */
+export type PreviewInvitationOutcome =
+  | { readonly outcome: "found"; readonly organizationName: string; readonly role: string }
+  | { readonly outcome: "not_found" };
+
+/**
+ * acceptInvitation's answer. `accepted`: the membership is added with the invitation's role and the row deleted.
+ * `not_found`: a link that is missing, expired, revoked or used, whose organisation is gone, or whose issuer may no longer
+ * grant its role (review 14 section 16.1). `already_member`: the user
+ * is a member already. `user_not_found`: the user is missing, banned or deleted. `unknown_role`: the invitation's role
+ * is no longer in organizations.roles. Only `accepted` writes.
+ */
+export type AcceptInvitationOutcome =
+  | { readonly outcome: "accepted"; readonly organization: OrganizationView; readonly role: string }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "already_member" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "unknown_role" };
+
+/**
+ * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
+ * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
+ * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
+ * or the operation it just committed, never from a cookie (ARC-0005). The optional `actorUserId` of the five admin
+ * writes is passed only by the admin routes: the admin who acted, written on the events beside the user's id
+ * (ARC-0045). The server API and the self-service routes never pass it.
+ */
+export interface Operations {
+  /**
+   * `accountSubject` is the subject of the provider account's sign_in_account bucket: the SHA-256 of
+   * `provider:providerUserId` as base64url, which the caller makes with accountSubject from the rate-limit module
+   * before the operation, because a flow never hashes (ARC-0011). The flow builds the key `sign_in_account:<subject>`.
+   */
+  completeSignIn(
+    tx: Transaction,
+    profile: SignInProfile,
+    accountSubject: string,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompleteSignInOutcome>;
+  exchangeRefresh(
+    tx: Transaction,
+    sessionId: string,
+    candidates: readonly VerifiedCandidate[],
+    newNonceHash: string,
+  ): Promise<ExchangeRefreshOutcome>;
+  signOut(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<SignOutOutcome>;
+  reverifyStart(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<ReverifyStartOutcome>;
+  revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason, actorUserId?: string): Promise<RevokeSessionOutcome>;
+  revokeAllSessions(tx: Transaction, userId: string, actorUserId?: string): Promise<RevokeAllSessionsOutcome>;
+  reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome>;
+  /**
+   * The link callback's change (ARC-0048): links the profile's provider account to the user of `sessionId`, the
+   * session sealed in the attempt. `maxAgeSeconds` is reverification.maxAgeSeconds, the window the session's
+   * lastVerifiedAt must still be within.
+   */
+  linkAccount(tx: Transaction, sessionId: string, profile: SignInProfile, maxAgeSeconds: number): Promise<LinkAccountOutcome>;
+  /**
+   * POST /account/unlink's change (ARC-0048): removes one of the user's accounts while another account or a passkey
+   * remains (ARC-0077), and in the same operation ends every other session of the user with reason
+   * credential_removed, keeping `sessionId`, the caller's session (review 14 section 16.2).
+   */
+  unlinkAccount(tx: Transaction, userId: string, account: ProviderAccount, sessionId: string): Promise<UnlinkAccountOutcome>;
+  banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome>;
+  unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome>;
+  setPublicMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  setPrivateMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  deleteUserStart(tx: Transaction, userId: string, actorUserId?: string): Promise<DeleteUserStartOutcome>;
+  cleanupBatch(tx: Transaction, userId: string): Promise<CleanupBatchOutcome>;
+  sweepRateLimits(tx: Transaction): Promise<SweepOutcome>;
+  sweepAuthEvents(tx: Transaction): Promise<SweepOutcome>;
+  sweepSessions(tx: Transaction): Promise<SweepOutcome>;
+  /** With `peek` true the bucket is read and nothing is counted or written. */
+  hitRateLimit(tx: Transaction, key: string, limit: number, windowSeconds: number, peek?: boolean): Promise<HitRateLimitOutcome>;
+  recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome>;
+  getUser(tx: Transaction, userId: string): Promise<UserDoc | null>;
+  /** One page of users in insertion order; `cursor` is the `nextCursor` of the previous page or null for the first. */
+  listUsers(tx: Transaction, cursor: string | null, limit: number): Promise<UserPage>;
+  /** Applies sessionIsLive to the session named by a verified Bearer token, then reads its user. */
+  getSelf(tx: Transaction, sessionId: string): Promise<GetSelfOutcome>;
+  /** Applies sessionIsLive to the caller's session, then lists the user's live sessions. */
+  listSessions(tx: Transaction, sessionId: string): Promise<ListSessionsOutcome>;
+  checkSession(tx: Transaction, sessionId: string): Promise<CheckSessionOutcome>;
+  /** The admin's user list: a page, the banned page or an exact search (ARC-0045). */
+  adminListUsers(tx: Transaction, input: AdminListUsersInput): Promise<AdminListUsersOutcome>;
+  /** The admin's view of one user, or null for a missing or deleted user. */
+  adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null>;
+  /** A user's live sessions for the admin, or null for a missing or deleted user. */
+  adminListSessions(tx: Transaction, userId: string): Promise<AdminSessionList | null>;
+  /** One page of a user's events or the site's, newest first, with the names on the page. */
+  adminListEvents(tx: Transaction, input: AdminListEventsInput): Promise<AdminListEventsOutcome>;
+  /**
+   * The hub's authorize step (ARC-0052): reads the session named in uat with reverify start's rules (ARC-0037) and,
+   * for a live session, writes one code row bound to `grant`.
+   */
+  issueAuthCode(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[], grant: AuthCodeGrant): Promise<IssueAuthCodeOutcome>;
+  /** The hub's token step (ARC-0052): reads the code row by its hash and deletes it in the same operation, whatever follows. */
+  redeemAuthCode(tx: Transaction, codeHash: string): Promise<RedeemAuthCodeOutcome>;
+  sweepAuthCodes(tx: Transaction): Promise<SweepOutcome>;
+  /** A user's passkeys, oldest first, or null for a missing or deleted user (ARC-0077). */
+  listPasskeys(tx: Transaction, userId: string): Promise<readonly PasskeyEntry[] | null>;
+  /** The stored key of the passkey with that credential hash, or null: what a verify route checks a response against. */
+  getPasskeyByCredentialHash(tx: Transaction, credentialIdHash: string): Promise<PasskeyKey | null>;
+  /**
+   * The register route's change (ARC-0077): stores the verified credential for the user of `sessionId` and clears the
+   * session's lastVerifiedAt, so one reverification covers one passkey. `maxAgeSeconds` is reverification.maxAgeSeconds.
+   */
+  addPasskey(tx: Transaction, sessionId: string, registration: PasskeyRegistration, maxAgeSeconds: number): Promise<AddPasskeyOutcome>;
+  /** The passkey sign-in route's change (ARC-0077): finds the user by the credential hash only and starts a session. */
+  passkeySignIn(
+    tx: Transaction,
+    assertion: PasskeyAssertion,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<PasskeySignInOutcome>;
+  /** Renames one of the user's passkeys (ARC-0077); `name` must pass isPasskeyName. */
+  renamePasskey(tx: Transaction, userId: string, passkeyId: string, name: string): Promise<RenamePasskeyOutcome>;
+  /**
+   * Removes one passkey, by the user or by an admin, while another way to sign in remains (ARC-0077), and in the same
+   * operation ends the user's other sessions with reason credential_removed: all but the caller's for the user's own
+   * removal, all of them for an admin's (review 14 section 16.2).
+   */
+  removePasskey(tx: Transaction, remover: PasskeyRemover, passkeyId: string): Promise<RemovePasskeyOutcome>;
+  /** The passkey reverify route's change (ARC-0077): stamps the session as reverify does, with the session user's passkey. */
+  reverifyWithPasskey(tx: Transaction, sessionId: string, assertion: PasskeyAssertion): Promise<ReverifyWithPasskeyOutcome>;
+  /**
+   * Creates an organisation with `createdBy` as its first member, in creatorRole (ARC-0082). A member's creation must
+   * name the member as `createdBy`, follows organizations.creation and counts the organization_create bucket.
+   */
+  createOrganization(
+    tx: Transaction,
+    actor: OrganizationActor,
+    createdBy: string,
+    input: OrganizationInput,
+    policy: OrganizationPolicy,
+  ): Promise<CreateOrganizationOutcome>;
+  /** One organisation; any live member may read it. */
+  getOrganization(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<GetOrganizationOutcome>;
+  /** The server API's page of every organisation in creation order, privateMetadata included. */
+  listOrganizations(tx: Transaction, cursor: string | null, limit: number): Promise<OrganizationPage>;
+  /** Changes the profile; a member needs org:profile:manage. */
+  updateOrganization(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    changes: OrganizationChanges,
+    policy: OrganizationPolicy,
+  ): Promise<UpdateOrganizationOutcome>;
+  /** Deletes the row and schedules organizationCleanupBatch; a member needs org:profile:delete. */
+  deleteOrganization(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<DeleteOrganizationOutcome>;
+  /** Adds an existing user with a role; a member needs org:memberships:manage. */
+  addMember(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    userId: string,
+    role: string,
+    policy: OrganizationPolicy,
+  ): Promise<AddMemberOutcome>;
+  /** Changes a member's role; a member needs org:memberships:manage. The last-manager rule holds. */
+  setMemberRole(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    userId: string,
+    role: string,
+    policy: OrganizationPolicy,
+  ): Promise<SetMemberRoleOutcome>;
+  /**
+   * Removes a member; a member needs org:memberships:manage to remove someone else, and removing yourself is leaving.
+   * The last-manager rule holds.
+   */
+  removeMember(tx: Transaction, actor: OrganizationActor, organizationId: string, userId: string, policy: OrganizationPolicy): Promise<RemoveMemberOutcome>;
+  /** The user leaves the organisation; needs no permission. The last-manager rule holds. */
+  leaveOrganization(tx: Transaction, userId: string, organizationId: string, policy: OrganizationPolicy): Promise<LeaveOrganizationOutcome>;
+  /** One page of an organisation's members, oldest first; a member needs org:memberships:read. */
+  listMembers(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    cursor: string | null,
+    policy: OrganizationPolicy,
+  ): Promise<ListMembersOutcome>;
+  /** The user's own organisations with their role in each. */
+  listMyOrganizations(tx: Transaction, userId: string, policy: OrganizationPolicy): Promise<ListMyOrganizationsOutcome>;
+  /** The user's membership of the organisation with its permissions now, or null. */
+  getMembership(tx: Transaction, organizationId: string, userId: string, policy: OrganizationPolicy): Promise<MembershipView | null>;
+  /**
+   * Sets or clears the active organisation of the live session `sessionId` (ARC-0083): the session's user must be a live
+   * member of the organisation; null clears it. Writes the session's activeOrganizationId and the user's
+   * lastActiveOrganizationId together.
+   */
+  setActiveOrganization(tx: Transaction, sessionId: string, organizationId: string | null): Promise<SetActiveOrganizationOutcome>;
+  /** Replaces the organisation's publicMetadata (server API only). */
+  setOrganizationPublicMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /** Replaces the organisation's privateMetadata (server API only). */
+  setOrganizationPrivateMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /** The admin's page of organisations in creation order (ARC-0086). */
+  adminListOrganizations(tx: Transaction, cursor: string | null): Promise<AdminListOrganizationsOutcome>;
+  /** One batch of the cleanup after deleteOrganization: the organisation's memberships, then its invitations. */
+  organizationCleanupBatch(tx: Transaction, organizationId: string): Promise<CleanupBatchOutcome>;
+  /**
+   * Writes an invitation holding the token's hash (ARC-0084), never the token or the link; the caller runs
+   * onInvitationCreated after it commits. A member needs org:invitations:manage and may invite only for a role within
+   * their own.
+   */
+  createInvitation(tx: Transaction, actor: OrganizationActor, input: CreateInvitationInput, policy: OrganizationPolicy): Promise<CreateInvitationOutcome>;
+  /** Deletes an open invitation of the organisation; a member needs org:invitations:manage. */
+  revokeInvitation(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    invitationId: string,
+    policy: OrganizationPolicy,
+  ): Promise<RevokeInvitationOutcome>;
+  /** The organisation's open invitations, without tokens or hashes; a member needs org:invitations:manage. */
+  listInvitations(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<ListInvitationsOutcome>;
+  /**
+   * The organisation's name and the role of the open invitation with that token hash; reads only. The issuer is
+   * re-checked against the policy as acceptInvitation does.
+   */
+  previewInvitation(tx: Transaction, tokenHash: string, policy: OrganizationPolicy): Promise<PreviewInvitationOutcome>;
+  /**
+   * Adds the user with the invitation's role and deletes the row, in one operation, so a link works once, while the
+   * member or admin who issued it may still grant that role.
+   */
+  acceptInvitation(tx: Transaction, userId: string, tokenHash: string, policy: OrganizationPolicy): Promise<AcceptInvitationOutcome>;
+  /** One run of the guarded sweep of expired invitations (ARC-0036). */
+  sweepInvitations(tx: Transaction): Promise<SweepOutcome>;
+}
+
+export type OperationName = keyof Operations;
+
+/** Every operation name, in the order of ARC-0005. */
+export const OPERATION_NAMES = Object.freeze([
+  "completeSignIn",
+  "exchangeRefresh",
+  "signOut",
+  "reverifyStart",
+  "revokeSession",
+  "revokeAllSessions",
+  "reverify",
+  "banUser",
+  "unbanUser",
+  "setPublicMetadata",
+  "setPrivateMetadata",
+  "deleteUserStart",
+  "cleanupBatch",
+  "sweepRateLimits",
+  "sweepAuthEvents",
+  "sweepSessions",
+  "hitRateLimit",
+  "recordEvent",
+  "getUser",
+  "listUsers",
+  "getSelf",
+  "listSessions",
+  "checkSession",
+  "adminListUsers",
+  "adminGetUser",
+  "adminListSessions",
+  "adminListEvents",
+  "linkAccount",
+  "unlinkAccount",
+  "issueAuthCode",
+  "redeemAuthCode",
+  "sweepAuthCodes",
+  "listPasskeys",
+  "getPasskeyByCredentialHash",
+  "addPasskey",
+  "passkeySignIn",
+  "renamePasskey",
+  "removePasskey",
+  "reverifyWithPasskey",
+  "createOrganization",
+  "getOrganization",
+  "listOrganizations",
+  "updateOrganization",
+  "deleteOrganization",
+  "addMember",
+  "setMemberRole",
+  "removeMember",
+  "leaveOrganization",
+  "listMembers",
+  "listMyOrganizations",
+  "getMembership",
+  "setActiveOrganization",
+  "setOrganizationPublicMetadata",
+  "setOrganizationPrivateMetadata",
+  "adminListOrganizations",
+  "organizationCleanupBatch",
+  "createInvitation",
+  "revokeInvitation",
+  "listInvitations",
+  "previewInvitation",
+  "acceptInvitation",
+  "sweepInvitations",
+] as const satisfies readonly OperationName[]);
+
+// Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.
+type AssertNever<T extends never> = T;
+export type OperationNamesAreComplete = AssertNever<Exclude<OperationName, (typeof OPERATION_NAMES)[number]>>;
+
+type WithoutTransaction<F> = F extends (tx: Transaction, ...args: infer A) => infer R ? (...args: A) => R : never;
+
+/** The one event a caller outside a flow may record through the storage interface: a refused redirect (ARC-0014). */
+type RedirectFallbackEvent = { readonly type: "redirect_fallback" };
+
+/**
+ * What an adapter exposes: every operation of `Operations` without the transaction, each run atomically and
+ * serializably. recordEvent is narrowed to the redirect_fallback event. An audit trail is only worth something if an
+ * event such as sign_in or user_banned can come only from the flow that performs the change, in the same operation;
+ * the route helper recordRedirectFallback is the one caller that records an event outside a flow, and it records only
+ * this one. The flow function recordEvent that the other flows call stays general.
+ */
+export type Storage = { readonly [K in Exclude<OperationName, "recordEvent">]: WithoutTransaction<Operations[K]> } & {
+  readonly recordEvent: (event: RedirectFallbackEvent) => Promise<RecordEventOutcome>;
+};

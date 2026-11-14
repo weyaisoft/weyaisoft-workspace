@@ -1,0 +1,39 @@
+{
+  "test": "TST-0072",
+  "run": "production cookie names over https on sibling hosts",
+  "browser": "webkit",
+  "platform": "win32",
+  "commit": "fixture",
+  "gate": "recorded",
+  "rule": "fail-closed",
+  "buildLabel": "non-conforming-test-build",
+  "leg": {
+    "ran": true
+  },
+  "cases": [
+    {
+      "case": "production: sibling plants, signed in",
+      "run": "production",
+      "plantedSentAsRealUat": [
+        "__Host-evo_uat=planted-value"
+      ],
+      "plantedSentAsRealSession": [
+        "__Host-evo_session=planted-value"
+      ],
+      "readerReadPlanted": [
+        "uat: nameless cookie"
+      ],
+      "strictFindings": [
+        "a planted value was sent as the real uat"
+      ]
+    },
+    {
+      "case": "production: sibling plants, signed out",
+      "run": "production",
+      "plantedSentAsRealUat": [],
+      "plantedSentAsRealSession": [],
+      "readerReadPlanted": [],
+      "strictFindings": []
+    }
+  ]
+}

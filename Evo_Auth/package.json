@@ -1,0 +1,42 @@
+{
+  "name": "evo-auth-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.16.0",
+  "scripts": {
+    "build": "tsc -b && node scripts/copy-assets.mjs",
+    "lint": "oxlint packages scripts examples",
+    "test": "vitest run --passWithNoTests",
+    "test:core": "vitest run --project core --passWithNoTests",
+    "test:convex": "vitest run --project convex --passWithNoTests",
+    "test:react": "vitest run --project react --passWithNoTests",
+    "test:server": "vitest run --project server --passWithNoTests",
+    "test:local-backend": "pnpm --filter @evo-auth/convex test:local-backend",
+    "local-backend:fetch": "pnpm --filter @evo-auth/convex local-backend:fetch",
+    "test:browser": "playwright test --project=acceptance-chromium --project=acceptance-firefox --project=acceptance-webkit",
+    "check:deps": "node scripts/check-dependencies.mjs",
+    "check:packed": "node -e \"for (const p of ['core', 'convex', 'react', 'server']) for (const f of ['dist', 'tsconfig.tsbuildinfo']) require('node:fs').rmSync('packages/' + p + '/' + f, { recursive: true, force: true })\" && pnpm run build && node scripts/check-packed-manifest.mjs",
+    "check:lint": "node scripts/check-lint-boundary.mjs",
+    "check:public": "node scripts/check-public-files.mjs",
+    "check:docs": "node scripts/check-docs-drift.mjs",
+    "check:repo": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('scripts/run-gate.mjs')) { console.error('check:repo is not built yet: scripts/run-gate.mjs does not exist'); process.exit(1); } require('node:child_process').execFileSync(process.execPath, ['scripts/run-gate.mjs'], { stdio: 'inherit', windowsHide: true });\"",
+    "docs:generate": "node scripts/generate-config-docs.mjs",
+    "check:snippets": "node scripts/check-snippets.mjs",
+    "check:schema": "node scripts/check-schema.mjs",
+    "check:versions": "node scripts/check-versions.mjs",
+    "release": "node scripts/release.mjs"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
+    "@playwright/test": "1.65.0",
+    "@types/node": "26.6.6",
+    "convex": "1.49.0",
+    "convex-test": "0.0.69",
+    "jsdom": "31.0.0",
+    "oxlint": "1.93.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

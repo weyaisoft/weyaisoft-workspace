@@ -1,0 +1,288 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0051 REQ-0072 ARC-0005 ARC-0013 ARC-0015 ARC-0036 IMP-0016
+// The component's mutations (ARC-0015, ARC-0005). Each one runs the core flow function of the same name over this
+// mutation's transaction and returns the flow's outcome unchanged; an error a flow throws is not caught. They are
+// Convex public functions of the component, which only the installing app's server code can call: a component's
+// functions are not reachable from a client (docs/spikes/convex.md, Addendum 2), and the app passes caller input to
+// exchangeRefresh, signOut, reverifyStart and completeSignIn only from its HTTP actions (ARC-0015 condition 2).
+// A refresh candidate's brand does not survive the function boundary: the HTTP action verified it, and the validator
+// sees the plain {generation, nonceHash} value. The optional actorUserId of the five admin writes is passed only by the
+// admin routes, through the storage adapter, never by the server API (ARC-0045).
+
+import { v } from "convex/values";
+import { flows, type VerifiedCandidate } from "@evo-auth/core/storage";
+import { mutation } from "./_generated/server.js";
+import { mutationTransaction } from "./transaction.js";
+import {
+  authCodeGrant,
+  candidate,
+  invitationInput,
+  metadata,
+  operationContext,
+  organizationActor,
+  organizationChanges,
+  organizationInput,
+  organizationPolicy,
+  passkeyAssertion,
+  passkeyRegistration,
+  passkeyRemover,
+  providerAccount,
+  redirectFallbackEvent,
+  replacedSession,
+  revokeReason,
+  signInProfile,
+} from "./validators.js";
+
+type Candidate = { readonly generation: number; readonly nonceHash: string };
+const verified = (candidates: readonly Candidate[]) => candidates as unknown as readonly VerifiedCandidate[];
+
+export const completeSignIn = mutation({
+  args: {
+    ...operationContext,
+    profile: signInProfile,
+    accountSubject: v.string(),
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.completeSignIn(
+      mutationTransaction(ctx, settings, hooks),
+      profile,
+      accountSubject,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const exchangeRefresh = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate), newNonceHash: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, candidates, newNonceHash }) =>
+    flows.exchangeRefresh(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates), newNonceHash),
+});
+
+export const signOut = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate) },
+  handler: (ctx, { settings, hooks, sessionId, candidates }) =>
+    flows.signOut(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates)),
+});
+
+export const reverifyStart = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate) },
+  handler: (ctx, { settings, hooks, sessionId, candidates }) =>
+    flows.reverifyStart(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates)),
+});
+
+export const revokeSession = mutation({
+  args: { ...operationContext, sessionId: v.string(), reason: revokeReason, actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, sessionId, reason, actorUserId }) =>
+    flows.revokeSession(mutationTransaction(ctx, settings, hooks), sessionId, reason, actorUserId),
+});
+
+export const revokeAllSessions = mutation({
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) =>
+    flows.revokeAllSessions(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
+});
+
+export const reverify = mutation({
+  args: { ...operationContext, sessionId: v.string(), account: providerAccount },
+  handler: (ctx, { settings, hooks, sessionId, account }) =>
+    flows.reverify(mutationTransaction(ctx, settings, hooks), sessionId, account),
+});
+
+export const linkAccount = mutation({
+  args: { ...operationContext, sessionId: v.string(), profile: signInProfile, maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, profile, maxAgeSeconds }) =>
+    flows.linkAccount(mutationTransaction(ctx, settings, hooks), sessionId, profile, maxAgeSeconds),
+});
+
+export const unlinkAccount = mutation({
+  args: { ...operationContext, userId: v.string(), account: providerAccount, sessionId: v.string() },
+  handler: (ctx, { settings, hooks, userId, account, sessionId }) => flows.unlinkAccount(mutationTransaction(ctx, settings, hooks), userId, account, sessionId),
+});
+
+export const banUser = mutation({
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) => flows.banUser(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
+});
+
+export const unbanUser = mutation({
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) => flows.unbanUser(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
+});
+
+export const setPublicMetadata = mutation({
+  args: { ...operationContext, userId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, userId, metadata: value }) =>
+    flows.setPublicMetadata(mutationTransaction(ctx, settings, hooks), userId, value),
+});
+
+export const setPrivateMetadata = mutation({
+  args: { ...operationContext, userId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, userId, metadata: value }) =>
+    flows.setPrivateMetadata(mutationTransaction(ctx, settings, hooks), userId, value),
+});
+
+export const deleteUserStart = mutation({
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) =>
+    flows.deleteUserStart(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
+});
+
+// The route helper's redirect_fallback event, the only event a caller outside a flow records. It runs core's
+// recordEvent flow, so the row gets expiresAt and the event sweep's guard runs as for every other event.
+export const recordEvent = mutation({
+  args: { ...operationContext, event: redirectFallbackEvent },
+  handler: (ctx, { settings, hooks, event }) =>
+    flows.recordEvent(mutationTransaction(ctx, settings, hooks), { type: event.type }),
+});
+
+export const hitRateLimit = mutation({
+  args: { ...operationContext, key: v.string(), limit: v.number(), windowSeconds: v.number(), peek: v.optional(v.boolean()) },
+  handler: (ctx, { settings, hooks, key, limit, windowSeconds, peek }) =>
+    flows.hitRateLimit(mutationTransaction(ctx, settings, hooks), key, limit, windowSeconds, peek),
+});
+
+// The hub's code store (ARC-0052). issueAuthCode takes refresh candidates, so the app passes it caller input only from
+// its HTTP actions, as for reverifyStart; redeemAuthCode takes the hash of a code, never the code.
+export const issueAuthCode = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate), grant: authCodeGrant },
+  handler: (ctx, { settings, hooks, sessionId, candidates, grant }) =>
+    flows.issueAuthCode(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates), grant),
+});
+
+export const redeemAuthCode = mutation({
+  args: { ...operationContext, codeHash: v.string() },
+  handler: (ctx, { settings, hooks, codeHash }) => flows.redeemAuthCode(mutationTransaction(ctx, settings, hooks), codeHash),
+});
+
+// Passkeys (ARC-0077). The HTTP action verifies the browser's response against the key getPasskeyByCredentialHash read,
+// then passes only the verified facts; each flow reads its rows again before it writes. A removal by an admin carries
+// the admin's id as actorUserId, which only the admin route sends.
+export const addPasskey = mutation({
+  args: { ...operationContext, sessionId: v.string(), registration: passkeyRegistration, maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, registration, maxAgeSeconds }) =>
+    flows.addPasskey(mutationTransaction(ctx, settings, hooks), sessionId, registration, maxAgeSeconds),
+});
+
+export const passkeySignIn = mutation({
+  args: {
+    ...operationContext,
+    assertion: passkeyAssertion,
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, assertion, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.passkeySignIn(
+      mutationTransaction(ctx, settings, hooks),
+      assertion,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const renamePasskey = mutation({
+  args: { ...operationContext, userId: v.string(), passkeyId: v.string(), name: v.string() },
+  handler: (ctx, { settings, hooks, userId, passkeyId, name }) =>
+    flows.renamePasskey(mutationTransaction(ctx, settings, hooks), userId, passkeyId, name),
+});
+
+export const removePasskey = mutation({
+  args: { ...operationContext, remover: passkeyRemover, passkeyId: v.string() },
+  handler: (ctx, { settings, hooks, remover, passkeyId }) => flows.removePasskey(mutationTransaction(ctx, settings, hooks), remover, passkeyId),
+});
+
+export const reverifyWithPasskey = mutation({
+  args: { ...operationContext, sessionId: v.string(), assertion: passkeyAssertion },
+  handler: (ctx, { settings, hooks, sessionId, assertion }) =>
+    flows.reverifyWithPasskey(mutationTransaction(ctx, settings, hooks), sessionId, assertion),
+});
+
+// Organisations (ARC-0086, ARC-0087). The route or the server API passes who acts and the policy it built from the
+// validated config; each flow checks the actor's membership and role from storage, and the last-manager rule, itself.
+export const createOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, createdBy: v.string(), input: organizationInput, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, createdBy, input, policy }) =>
+    flows.createOrganization(mutationTransaction(ctx, settings, hooks), actor, createdBy, input, policy),
+});
+
+export const updateOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), changes: organizationChanges, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, changes, policy }) =>
+    flows.updateOrganization(mutationTransaction(ctx, settings, hooks), actor, organizationId, changes, policy),
+});
+
+export const deleteOrganization = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, policy }) =>
+    flows.deleteOrganization(mutationTransaction(ctx, settings, hooks), actor, organizationId, policy),
+});
+
+export const addMember = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), role: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, role, policy }) =>
+    flows.addMember(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, role, policy),
+});
+
+export const setMemberRole = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), role: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, role, policy }) =>
+    flows.setMemberRole(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, role, policy),
+});
+
+export const removeMember = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), userId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, userId, policy }) =>
+    flows.removeMember(mutationTransaction(ctx, settings, hooks), actor, organizationId, userId, policy),
+});
+
+export const leaveOrganization = mutation({
+  args: { ...operationContext, userId: v.string(), organizationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, userId, organizationId, policy }) =>
+    flows.leaveOrganization(mutationTransaction(ctx, settings, hooks), userId, organizationId, policy),
+});
+
+export const setActiveOrganization = mutation({
+  args: { ...operationContext, sessionId: v.string(), organizationId: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, sessionId, organizationId }) =>
+    flows.setActiveOrganization(mutationTransaction(ctx, settings, hooks), sessionId, organizationId),
+});
+
+export const setOrganizationPublicMetadata = mutation({
+  args: { ...operationContext, organizationId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>
+    flows.setOrganizationPublicMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
+});
+
+export const setOrganizationPrivateMetadata = mutation({
+  args: { ...operationContext, organizationId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>
+    flows.setOrganizationPrivateMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
+});
+
+// Invitations (ARC-0084). createInvitation receives the token's hash, which the row keeps, and never the token or the
+// link; its answer carries the organisation row for onInvitationCreated, which the HTTP action runs after this mutation
+// commits. acceptInvitation takes the hash of the token, never the token.
+export const createInvitation = mutation({
+  args: { ...operationContext, actor: organizationActor, input: invitationInput, policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, input, policy }) => flows.createInvitation(mutationTransaction(ctx, settings, hooks), actor, input, policy),
+});
+
+export const revokeInvitation = mutation({
+  args: { ...operationContext, actor: organizationActor, organizationId: v.string(), invitationId: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, actor, organizationId, invitationId, policy }) =>
+    flows.revokeInvitation(mutationTransaction(ctx, settings, hooks), actor, organizationId, invitationId, policy),
+});
+
+export const acceptInvitation = mutation({
+  args: { ...operationContext, userId: v.string(), tokenHash: v.string(), policy: organizationPolicy },
+  handler: (ctx, { settings, hooks, userId, tokenHash, policy }) => flows.acceptInvitation(mutationTransaction(ctx, settings, hooks), userId, tokenHash, policy),
+});

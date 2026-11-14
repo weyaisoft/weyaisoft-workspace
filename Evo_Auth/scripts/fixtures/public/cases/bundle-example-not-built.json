@@ -1,0 +1,5 @@
+{
+  "remove": [
+    "examples/app/dist/client/assets/main.js"
+  ]
+}

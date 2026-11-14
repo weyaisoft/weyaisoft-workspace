@@ -1,0 +1,53 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0095 ARC-0044 TST-0086
+// TST-0086 on the app side: the storage adapter the HTTP actions build sends a sign-in's email and emailVerified to
+// the component as the callback bounded them, and nothing more, and the server API built for Convex returns email.
+
+import { describe, expect, it } from "vitest";
+import { createAuthApi } from "../../src/client/index.js";
+import { bindComponent, storageSettings } from "../../src/client/component.js";
+import { createStorageAdapter } from "../../src/client/storage-adapter.js";
+import { components } from "./app/_generated/api.js";
+import { createFakeGithub } from "./fake-github.js";
+import { makeConfig, type Any } from "./support.js";
+
+const config = makeConfig(createFakeGithub(), "proxy");
+
+function recording(answer: unknown = null) {
+  const sent: Record<string, unknown>[] = [];
+  const ctx = {
+    runQuery: async (_fn: unknown, args: Record<string, unknown>) => {
+      sent.push(args);
+      return answer;
+    },
+    runMutation: async (_fn: unknown, args: Record<string, unknown>) => {
+      sent.push(args);
+      return { outcome: "session_exists" };
+    },
+  };
+  const binding = bindComponent(ctx, storageSettings(config), {}, "test");
+  return { sent, adapter: createStorageAdapter(components.evoauth, binding) as Any, api: createAuthApi(components.evoauth, { config })(ctx) as Any };
+}
+
+const base = { provider: "github", providerUserId: "42", login: "Ada", displayName: "Ada", avatarUrl: null };
+
+describe("TST-0086: email from the app to the component", () => {
+  it("sends email and emailVerified when the profile has them, and neither when it has not", async () => {
+    const { sent, adapter } = recording();
+    await adapter.completeSignIn({ ...base, email: "Ada@Example.com", emailVerified: true }, "subject", "agent", null, "s1", "h1");
+    await adapter.completeSignIn(base, "subject", "agent", null, "s2", "h2");
+    expect(sent[0]?.["profile"]).toEqual({ ...base, email: "Ada@Example.com", emailVerified: true });
+    expect(sent[1]?.["profile"]).toEqual(base);
+  });
+
+  it("sends no member of the profile beyond the ones the component takes", async () => {
+    const { sent, adapter } = recording();
+    await adapter.completeSignIn({ ...base, email: "a@example.com", emailVerified: false, loginLower: "x", emailLower: "y" }, "subject", "agent", null, "s1", "h1");
+    expect(Object.keys(sent[0]?.["profile"] as object).sort()).toEqual(["avatarUrl", "displayName", "email", "emailVerified", "login", "provider", "providerUserId"]);
+  });
+
+  it("returns the user's email through the server API, and null when the row has none", async () => {
+    const row = { _id: "u1", _creationTime: 1, displayName: "Ada", avatarUrl: null, createdAt: 1, updatedAt: 1, publicMetadata: {}, privateMetadata: {} };
+    expect((await recording({ ...row, email: "ada@example.com" }).api.getUser("u1")).email).toBe("ada@example.com");
+    expect((await recording(row).api.getUser("u1")).email).toBeNull();
+  });
+});

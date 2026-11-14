@@ -1,0 +1,1271 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "scripts/fixtures/**",
+    "**/_generated/**"
+  ],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "nitro",
+              "nitro/**",
+              "nitropack",
+              "nitropack/**",
+              "@nitrojs/**"
+            ],
+            "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+          },
+          {
+            "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+            "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+          },
+          {
+            "group": [
+              "**/storage-adapter",
+              "**/storage-adapter.*",
+              "**/storage-adapter/**"
+            ],
+            "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+          },
+          {
+            "regex": "^\\.\\.?$",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^\\.\\.?(/.*)?/$",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^\\.\\.?(/.*)?//",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          },
+          {
+            "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+            "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+          }
+        ]
+      }
+    ],
+    "typescript/no-require-imports": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/packages/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/**/*.{ts,tsx,mts,js,jsx,mjs}",
+        "**/examples/**/*.{ts,tsx,mts,js,jsx,mjs}"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "require",
+            "message": "[evo-auth/no-require] source files are ES modules: they use no require or module, so no load path hides from the import rules"
+          },
+          {
+            "name": "module",
+            "message": "[evo-auth/no-require] source files are ES modules: they use no require or module, so no load path hides from the import rules"
+          }
+        ],
+        "typescript/no-require-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "group": [
+                  "node:*"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from any node: module"
+              },
+              {
+                "regex": "^(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from any node: module"
+              },
+              {
+                "group": [
+                  "convex",
+                  "convex/**",
+                  "convex-test",
+                  "convex-test/**",
+                  "@convex-dev/**",
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "@evo-auth/react",
+                  "@evo-auth/react/**"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?react(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
+                "regex": "^[^./]",
+                "message": "[evo-auth/core-library] core library code imports no other package: it has no runtime dependency and no framework"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/storage/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "group": [
+                  "node:*"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from any node: module"
+              },
+              {
+                "regex": "^(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from any node: module"
+              },
+              {
+                "group": [
+                  "convex",
+                  "convex/**",
+                  "convex-test",
+                  "convex-test/**",
+                  "@convex-dev/**",
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "@evo-auth/react",
+                  "@evo-auth/react/**"
+                ],
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?react(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
+                "group": [
+                  "**/crypto",
+                  "**/crypto.*",
+                  "**/crypto/**",
+                  "**/keys",
+                  "**/keys.*",
+                  "**/keys/**",
+                  "**/secrets",
+                  "**/secrets.*",
+                  "**/secrets/**",
+                  "**/tokens",
+                  "**/tokens.*",
+                  "**/tokens/**",
+                  "**/pipeline",
+                  "**/pipeline.*",
+                  "**/pipeline/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry imports none of the crypto, keys, secrets, tokens or pipeline modules, by any path"
+              },
+              {
+                "regex": "^[^./]",
+                "message": "[evo-auth/core-library] core library code imports no other package: it has no runtime dependency and no framework"
+              },
+              {
+                "regex": "^\\.\\./index\\.[^/]+$",
+                "message": "[evo-auth/component-no-signing] core's storage entry does not import the core root, which re-exports crypto and the pipeline"
+              },
+              {
+                "group": [
+                  "**/testing",
+                  "**/testing.*",
+                  "**/testing/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry does not import the testing module"
+              },
+              {
+                "regex": "^(\\.\\./){2}",
+                "message": "[evo-auth/component-no-signing] core's storage entry climbs at most one level: no ../../ path, so it cannot reach core's root, src or dist folder or another package"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/test/**",
+        "**/packages/core/**/*.test.*",
+        "**/packages/core/**/*.spec.*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "group": [
+                  "convex",
+                  "convex/**",
+                  "convex-test",
+                  "convex-test/**",
+                  "@convex-dev/**",
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/core-tests] core tests import nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-tests] core tests import nothing from convex"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/cli/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/component/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@evo-auth/core",
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core, never the root entry"
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "@evo-auth/core/**",
+                  "!@evo-auth/core/storage",
+                  "!@evo-auth/core/storage/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core"
+              },
+              {
+                "group": [
+                  "**/crypto",
+                  "**/crypto.*",
+                  "**/crypto/**",
+                  "**/keys",
+                  "**/keys.*",
+                  "**/keys/**",
+                  "**/secrets",
+                  "**/secrets.*",
+                  "**/secrets/**",
+                  "**/tokens",
+                  "**/tokens.*",
+                  "**/tokens/**",
+                  "**/pipeline",
+                  "**/pipeline.*",
+                  "**/pipeline/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry imports none of the crypto, keys, secrets, tokens or pipeline modules, by any path"
+              },
+              {
+                "group": [
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files do not import the convex package: its root pulls in registerRoutes, and with it signing"
+              },
+              {
+                "regex": "^(\\.\\./){1}",
+                "message": "[evo-auth/component-no-signing] a component function file directly in the component folder imports no ../ path: it stays inside the component folder"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/component/*/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@evo-auth/core",
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core, never the root entry"
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "@evo-auth/core/**",
+                  "!@evo-auth/core/storage",
+                  "!@evo-auth/core/storage/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core"
+              },
+              {
+                "group": [
+                  "**/crypto",
+                  "**/crypto.*",
+                  "**/crypto/**",
+                  "**/keys",
+                  "**/keys.*",
+                  "**/keys/**",
+                  "**/secrets",
+                  "**/secrets.*",
+                  "**/secrets/**",
+                  "**/tokens",
+                  "**/tokens.*",
+                  "**/tokens/**",
+                  "**/pipeline",
+                  "**/pipeline.*",
+                  "**/pipeline/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry imports none of the crypto, keys, secrets, tokens or pipeline modules, by any path"
+              },
+              {
+                "group": [
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files do not import the convex package: its root pulls in registerRoutes, and with it signing"
+              },
+              {
+                "regex": "^(\\.\\./){2}",
+                "message": "[evo-auth/component-no-signing] a component function file one folder down imports no ../../ path: it stays inside the component folder"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/component/*/*/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@evo-auth/core",
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core, never the root entry"
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "group": [
+                  "@evo-auth/core/**",
+                  "!@evo-auth/core/storage",
+                  "!@evo-auth/core/storage/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files import only @evo-auth/core/storage from core"
+              },
+              {
+                "group": [
+                  "**/crypto",
+                  "**/crypto.*",
+                  "**/crypto/**",
+                  "**/keys",
+                  "**/keys.*",
+                  "**/keys/**",
+                  "**/secrets",
+                  "**/secrets.*",
+                  "**/secrets/**",
+                  "**/tokens",
+                  "**/tokens.*",
+                  "**/tokens/**",
+                  "**/pipeline",
+                  "**/pipeline.*",
+                  "**/pipeline/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry imports none of the crypto, keys, secrets, tokens or pipeline modules, by any path"
+              },
+              {
+                "group": [
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/component-no-signing] the component's function files do not import the convex package: its root pulls in registerRoutes, and with it signing"
+              },
+              {
+                "regex": "^(\\.\\./){3}",
+                "message": "[evo-auth/component-no-signing] a component function file two or more folders down imports no ../../../ path: it stays inside the component folder"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/client/http-actions.ts",
+        "**/packages/convex/test/**",
+        "**/packages/convex/**/*.test.*",
+        "**/packages/convex/**/*.spec.*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?cli(\\.[^/]*)?(/.*)?$|^@evo-auth/core/(.*/)?cli(\\.[^/]*)?(/.*)?$",
+                "message": "[evo-auth/cli-private] only core's src/cli may import the command line"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/**",
+        "**/examples/*/convex/**"
+      ],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "exchangeRefresh",
+            "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations"
+          },
+          {
+            "property": "signOut",
+            "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations"
+          },
+          {
+            "property": "reverifyStart",
+            "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations"
+          },
+          {
+            "property": "completeSignIn",
+            "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/convex/src/component/**",
+        "**/packages/convex/src/client/http-actions.ts",
+        "**/packages/convex/src/client/storage-adapter.ts",
+        "**/packages/convex/test/**",
+        "**/packages/convex/**/*.test.*",
+        "**/packages/convex/**/*.spec.*"
+      ],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/test/cli/**",
+        "**/packages/core/test/cli-check/**",
+        "**/packages/server/test/cli/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/**",
+                  "nitropack",
+                  "nitropack/**",
+                  "@nitrojs/**"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*",
+                  "**/storage-adapter/**"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "group": [
+                  "convex",
+                  "convex/**",
+                  "convex-test",
+                  "convex-test/**",
+                  "@convex-dev/**",
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/**"
+                ],
+                "message": "[evo-auth/core-tests] core tests import nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-tests] core tests import nothing from convex"
+              },
+              {
+                "regex": "^\\.\\.?$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?//",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)*\\./(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^(\\.\\./)+(\\.|[^./][^/]*|\\.[^./][^/]*|\\.\\.[^/]+)/(.*/)?\\.\\.(/|$)",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?(/.*)?/\\.\\.$",
+                "message": "[evo-auth/relative-import-canonical] a relative import is written ./a/b.js or ../../a/b.js: no bare . or .., no trailing or doubled slash, no . in the middle, no .. after a name"
+              },
+              {
+                "regex": "^\\.\\.?/(.*/)?[^/.]+$",
+                "message": "[evo-auth/relative-import-canonical] a relative import in a package names its file extension (./a/b.js), never a folder or a path without one"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "globalThis",
+            "property": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/cli/**",
+        "**/packages/core/src/**/*.test.*",
+        "**/packages/core/src/**/*.spec.*"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "require",
+            "message": "[evo-auth/no-require] source files are ES modules: they use no require or module, so no load path hides from the import rules"
+          },
+          {
+            "name": "module",
+            "message": "[evo-auth/no-require] source files are ES modules: they use no require or module, so no load path hides from the import rules"
+          }
+        ],
+        "no-restricted-properties": "off"
+      }
+    }
+  ]
+}

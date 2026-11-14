@@ -1,0 +1,308 @@
+/* trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0036 ARC-0024 IMP-0046 */
+/*
+ * The example app's own look, linked as a stylesheet from the app's origin like @evo-auth/react/styles.css: the
+ * production Content-Security-Policy has style-src 'self', so no page sets a style attribute or an inline <style>.
+ * The colours are the package stylesheet's tokens (the canvas behind the page, the surface of the header, text, the
+ * subtle border, accent text, focus, danger and a control's outline), light by default and dark under
+ * prefers-color-scheme, so the pages and the components match. The header follows the look's host bar. Nothing here sets overflow on an ancestor of UserButton, whose menu opens below it.
+ */
+
+:root {
+  --app-bg: #f3f2ef;
+  --app-surface: #ffffff;
+  --app-text: #1b1a18;
+  --app-text-muted: #5f5d57;
+  --app-border: #e6e4df;
+  --app-accent: #2a40b4;
+  --app-accent-hover: #263cad;
+  --app-focus: #2f48c9;
+  --app-focus-ring: #7c8ad4;
+  --app-danger: #b42318;
+  --app-hover: #f8f7f4;
+  --app-control-border: #8e8d88;
+  --app-control-border-hover: #82817b;
+  --app-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: #121110;
+    --app-surface: #1a1917;
+    --app-text: #efeee9;
+    --app-text-muted: #aaa8a0;
+    --app-border: #2b2a27;
+    --app-accent: #a8b6ff;
+    --app-accent-hover: #a5b3ff;
+    --app-focus: #8e9fff;
+    --app-focus-ring: #6069a2;
+    --app-danger: #ff8d86;
+    --app-hover: #201f1c;
+    --app-control-border: #6c6a67;
+    --app-control-border-hover: #797772;
+    --app-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Links in the page's text: the accent colour with an underline, since the colour alone stands only 2:1 against the
+ * text around it. Focus is a ring in the focus colour, which stands 3:1 on the canvas.
+ */
+a {
+  color: var(--app-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  transition: color 140ms cubic-bezier(0.2, 0.7, 0.3, 1), text-decoration-color 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+a:hover {
+  color: var(--app-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--app-bg), 0 0 0 4px var(--app-focus);
+}
+
+/* ---- header: the look's host bar. Name and account on one row, the links below them; one row from 40rem ------- */
+
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name account"
+    "nav nav";
+  align-items: center;
+  column-gap: 2rem;
+  padding: 0 1rem;
+  border-block-end: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+@media (min-width: 40rem) {
+  .site-header {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "name nav account";
+    padding: 0 2rem;
+  }
+}
+
+/* On the header's surface the focus ring is the components' own ring colour. */
+.site-header a:focus-visible {
+  box-shadow: 0 0 0 2px var(--app-surface), 0 0 0 4px var(--app-focus-ring);
+}
+
+.site-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-height: 3.5rem;
+  color: var(--app-text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.site-name:hover {
+  color: var(--app-text);
+}
+
+.site-nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  gap: 0.25rem;
+  margin-inline-start: -0.75rem;
+}
+
+/* A page link: muted, the text colour on hover, and the current page in the text colour with a bar on the rule. */
+.site-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  color: var(--app-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+@media (min-width: 40rem) {
+  .site-nav a {
+    min-height: 3.5rem;
+  }
+}
+
+.site-nav a:hover {
+  color: var(--app-text);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.site-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--app-text);
+}
+
+.site-account {
+  grid-area: account;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 3.5rem;
+}
+
+/* Sign in: a compact secondary button, as the components draw one. */
+.site-account a {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--app-control-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-xs);
+  color: var(--app-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms cubic-bezier(0.2, 0.7, 0.3, 1), border-color 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.site-account a:hover {
+  border-color: var(--app-control-border-hover);
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+
+/* Signed in, the organisation switcher stands before the avatar menu. */
+.site-account {
+  gap: 0.75rem;
+}
+
+/* ---- page content ----------------------------------------------------------------------------------------------- */
+
+.content {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* The admin page: AdminPanel is laid out for desktop widths and takes up to 1184 px, so its column is wider. */
+.content:has(> .evo-admin) {
+  max-width: calc(1184px + 2rem);
+  padding-block-start: 2rem;
+}
+
+/* The organisation page: OrganizationProfile is laid out for up to 45rem, wider than the text column. */
+.content:has(> .evo-org-profile) {
+  max-width: calc(45rem + 2rem);
+}
+
+/* The sign-in page: the card, centred in the column. */
+.content > .evo-card {
+  margin: 2.5rem auto 0;
+}
+
+/* The pages' own headings; AdminPanel's heading and a heading inside a package component (the invitation card's title)
+   keep their own look. */
+h1:not(.evo-admin h1, .evo-root h1) {
+  margin: 0 0 1.5rem;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* The page's own paragraphs; the components' paragraphs keep the package stylesheet's spacing. */
+p:not(.evo-root p) {
+  margin: 0 0 0.75rem;
+}
+
+.muted {
+  color: var(--app-text-muted);
+}
+
+.notice {
+  color: var(--app-danger);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--app-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* ---- the settings page: the package's field, input and button inside an evo-root, laid out as a short form ------- */
+
+.settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-note {
+  height: auto;
+  min-height: 6rem;
+  padding-block: 0.5rem;
+  resize: vertical;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.settings p {
+  margin: 0;
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@evo-auth/server",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*"
+  }
+}

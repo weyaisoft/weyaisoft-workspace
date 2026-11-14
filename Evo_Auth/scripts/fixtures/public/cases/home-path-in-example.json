@@ -1,0 +1,5 @@
+{
+  "files": {
+    "examples/app/.env.example": "# Example settings\nEVO_AUTH_FOLDER=/home/someone/work\n"
+  }
+}

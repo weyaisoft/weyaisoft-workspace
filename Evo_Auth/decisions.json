@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Design gaps are settled by the spec's author and by spikes, not by the owner",
+      "context": "The first read-back handed the owner twelve technical questions. The owner rejected that: the spec is the owner's brief, its author knows how it works, and Clerk's behaviour is the reference.",
+      "decision": "Owner's instruction. A gap in the spec goes to the spec's author, or is settled from Clerk's documented behaviour or a spike. The author's answers are kept next to the spec as evo-auth-spec-review-1.md, -2.md and -3.md; a later review wins over an earlier one and over the spec. The owner is asked only for things that are the owner's: accounts, a git remote, the go-ahead for each release.",
+      "consequences": [
+        "OQ-0001 to OQ-0012 were resolved without the owner.",
+        "The lead accepts planning items on the author's rulings and records which ruling settled each (IMP-0004)."
+      ]
+    },
+    {
+      "id": "DEC-0002",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Development method for this repository",
+      "context": "The spec asks for the development method of another of the owner's projects. The spec's author carried it over with changes in review 2 (working rules).",
+      "decision": "The spec author's ruling, written into AGENTS.md as the section 'Development method': one branch per change, tests once on the finished commit recorded as a git note, one review that covers security, at most 3 rounds (5 for security, auth logic or data loss), local merge, no pull requests or paid CI, the full suite after each merge and nightly, and sub-agents by this repository's agents.json.",
+      "consequences": [
+        "It overrides the pull-request, CI and QA defaults of the PRD kit's role skills; the prd-qa role is not used.",
+        "agents.json stays as the owner set it: auth logic and its review on Opus 5.5 high, well-specified work on Sonnet 5.5, mechanical work on Haiku 5.5."
+      ]
+    },
+    {
+      "id": "DEC-0003",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The product must stand as an open-source project anyone can configure",
+      "context": "The owner said the project may be open-sourced, so it has to be a proper professional app that any user or agent can configure in any repository.",
+      "decision": "Owner's requirement. Nothing in the packages is shaped around one project or machine: one validated config object, settings from EVO_AUTH_* env variables, a framework-neutral core, storage and provider interfaces, a command line for setup and checks, and the files a public project needs (README, MIT licence, security policy, security model, changelog, contributing guide, generated config reference).",
+      "consequences": [
+        "Requirements and architecture carry these as contracts with their own checks.",
+        "Publishing anything (a release tag, a tarball upload, npm) stays the owner's call."
+      ]
+    },
+    {
+      "id": "DEC-0004",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The main session orchestrates; sub-agents do the work",
+      "context": "The owner said this session orchestrates the work and does not implement it, using the sub-agents agents.json authorises.",
+      "decision": "Owner's instruction. Record rewrites, spikes, code and reviews go to sub-agents by role, each with a brief that lists the paths it may change and a checkable done line. The main session writes briefs, reviews diffs, merges, keeps the tracking records and talks to the spec's author.",
+      "consequences": [
+        "Each agent's worktree and branch are removed in the same step as its merge.",
+        "Sub-agents do not edit tracking records, start other agents or push."
+      ]
+    },
+    {
+      "id": "DEC-0005",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The Convex adapter is a Convex component",
+      "context": "A component isolates the auth tables from the app, but only works if app hooks can run in the same transaction. The Convex spike (docs/spikes/convex.md) verified that a hook called through a function handle shares the caller's transaction and rolls back with it.",
+      "decision": "The spec author's ruling in review 2, on the spike's evidence. The adapter ships as a component mounted with one registerRoutes call. The component cannot read the app's env and has no ctx.auth, so the route handlers run in the app's context and pass in what the component needs.",
+      "consequences": [
+        "A library with prefixed tables is the recorded fallback, not the plan.",
+        "Behaviour on Convex cloud was not checked: every run used a local backend with no account."
+      ]
+    },
+    {
+      "id": "DEC-0006",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Access tokens are signed only in actions, after the state change commits",
+      "context": "The Convex spike found that ECDSA sign and generateKey fail inside queries and mutations and work in actions and HTTP actions.",
+      "decision": "The spec author's ruling in review 2. A mutation commits the session or rotation; the HTTP action then signs and sets both cookies in one response. A failed sign returns an error with no Set-Cookie, and the browser retries with its previous refresh token inside the reuse grace window. The private key lives in env, written by the keys command, and only actions read it.",
+      "consequences": [
+        "The reuse grace window (default 30 seconds, maximum 60, 0 turns it off) is part of the signing design, not only a multi-tab convenience."
+      ]
+    },
+    {
+      "id": "DEC-0007",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Releases are tarballs; nothing installs from a git tag",
+      "context": "The install spike showed newer pnpm versions refuse a git dependency's prepare script unless the consuming app allow-lists it by commit hash.",
+      "decision": "The spec author's ruling in review 2. A release is one tarball per package made by pnpm pack, with no install scripts and no committed build output. Core is a peer dependency of every adapter. Each tarball's SHA-256 goes in the release notes. Publishing the same tarballs to npm is the owner's call.",
+      "consequences": [
+        "Every release tag and tarball upload needs the owner's go-ahead.",
+        "The first build task checks a packed package.json, because pnpm's handling of workspace ranges in peerDependencies is unverified."
+      ]
+    },
+    {
+      "id": "DEC-0008",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Security review outcomes that changed earlier rulings",
+      "context": "An independent security review of the requirements and architecture found three high findings: a sibling subdomain could plant a refresh cookie, per-address limits collapse behind a load balancer, and a global cap on pending sign-ins let anyone block sign-in. The spec's author ruled on them in review 3.",
+      "decision": "The spec author's rulings in review 3. The refresh token carries its session id and is used only when it matches the session named in the __Host- signed-in marker. The app proxy requires an explicit client-address function, and the Convex adapter refuses to start without the proxy secret outside development mode. A pending sign-in is held in a sealed cookie (AES-256-GCM, key derived from the master secret), not in a table. Banning is an internal function, not a command-line command.",
+      "consequences": [
+        "The oauthStates table, its cap and direct IP mode on Convex are gone.",
+        "AES-GCM and HKDF were verified in an HTTP action on a local Convex backend (docs/spikes/convex.md, addendum); Convex cloud is unverified and the row-based design is the recorded fallback.",
+        "What GitHub does when the redirect_uri differs at the code exchange is unverified; integrators are told to turn wildcard redirect matching off."
+      ]
+    },
+    {
+      "id": "DEC-0009",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Refresh tokens prove their own origin; later security rulings",
+      "context": "Three more independent security checks of the records found that each repair of refresh-token matching left a way to hide a stolen token: a refusal for duplicates, a cap on history lookups, a per-session refusal bucket and a per-address refusal bucket. The spec's author ruled on them in reviews 4 to 8.",
+      "decision": "The spec author's rulings in reviews 4 to 8, which add to DEC-0008. The refresh token is {sid}.{gen}.{nonce}.{mac}, with an HMAC keyed from the master secret; the route handler checks the MAC in memory before any storage call, and storage keeps only a hash of the nonce on the session row. A valid MAC on a superseded generation, or with a nonce the row does not hold, is reuse and revokes the session, even beside a live token. A value whose MAC fails makes no storage call and counts toward no limit. The handshake, POST /token, sign-out and reverify start have no per-address refusal bucket. The session id is 128 random bits made by the product. A new session starts with no reverification time. Sign-in start writes no storage and has no bucket. A browser that sends a planted cookie as the real signed-in marker blocks release.",
+      "consequences": [
+        "There is no refresh token table, no token history and no per-session or per-address refusal bucket on the refresh routes.",
+        "Replacing EVO_AUTH_SECRET signs everyone out, and anyone holding it can force the revocation of a session whose id they know.",
+        "Someone holding a real token, even from a revoked session, can make the server read the session and its user on each request with no limit from the product; raw request volume is left to the host.",
+        "The Convex component's storage operations trust the HTTP action. On a local backend no caller without the admin key could run a component function (docs/spikes/convex.md, Addendum 2). That holds while the component defines no HTTP routes, the app-side package exports no public function that forwards caller input to a refresh operation, and admin and deploy keys stay out of the browser; each condition gets a check. Convex cloud is unverified."
+      ]
+    },
+    {
+      "id": "DEC-0010",
+      "date": "2026-11-12",
+      "status": "accepted",
+      "title": "After phase 1: providers by configuration and an admin UI, on Evo Auth",
+      "context": "With phase 1 built, the owner asked on 12 November 2026: \"isnt there already a github oauth thing out there?\", \"also how easy is it to add oauth providers?\" and \"also do we have a web ui like clerk does or similar?\", then \"ok wwud for the stuff i requested\". The lead had answered that Better Auth and others exist, that a new provider is a small file but a change inside Evo Auth, and that the components exist but an admin dashboard does not. The owner has not decided whether the project is open-sourced.",
+      "decision": "The lead's choices, made at the owner's request to decide and not the owner's own words. (1) Stay on Evo Auth: it is built and its gate passes. (2) Build the generic OAuth 2 and OpenID Connect provider that REQ-0038 places in phase 2, so an app adds a provider by configuration with no change inside Evo Auth, and let an app supply its own provider. Named presets still wait for the owner's pick. (3) Build an admin web UI as a component an app mounts on its own page, not a hosted dashboard. The design of both is settled with the spec's author (DEC-0001); the admin UI's look needs a mockup the owner approves before it is built.",
+      "consequences": [
+        "REQ-0038 and REQ-0070 change: the generic provider moves out of phase 2, and a dashboard is no longer left out. The standalone server and webhooks stay in phase 2.",
+        "An admin surface reachable from a browser is new attack surface and gets the stricter review.",
+        "The owner can redirect any of the three."
+      ]
+    },
+    {
+      "id": "DEC-0011",
+      "date": "2026-11-12",
+      "status": "accepted",
+      "title": "After a merge, impact picks the tests; the full suite is for wide impact",
+      "context": "DEC-0002 wrote the spec author's development method into AGENTS.md, including \"The full suite, including the three-browser Playwright suite, runs after each merge and nightly\". The lead ran the full gate after every code merge on that sentence, small merges included. On 12 November 2026 the owner asked: \"full repo gate? tell me that wasnt for a small change and that your runnning only the tests that test the change\". Shown the sentence, he said: \"thos earent my rules i didnt put those there\". His own testing rule, which applies to all his projects, reads: \"Impact analysis picks the tests\" and \"Full suite only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or a project gate.\"",
+      "decision": "The owner's testing rule replaces that sentence of DEC-0002 and of AGENTS.md's development method. After a merge, the tests that cover what the merge changed are run. The full suite (pnpm check:repo, with the three-browser Playwright suite) runs only for wide impact: shared core, build or dependencies, schema or migrations, test infrastructure. What ran, and why the rest did not, is reported. The rest of DEC-0002 stands. The wording of the new sentence is the lead's, taken from the owner's rule.",
+      "consequences": [
+        "A small merge no longer gets the three-browser suite unless it changes what that suite covers or the harness it runs on.",
+        "docs/tested-versions.json gains an entry only when a full run passes, so it no longer has one per merge.",
+        "A task's own acceptance check that names pnpm check:repo on the default branch is unchanged: it is run when the task is closed.",
+        "No nightly run is scheduled; the sentence that named one is gone."
+      ]
+    },
+    {
+      "id": "DEC-0012",
+      "date": "2026-11-13",
+      "status": "accepted",
+      "title": "Build toward a complete product, and keep a hosted service possible without committing to one",
+      "context": "With phases 1 and 2 built, the spec's author had ruled that phase 3 (organisations, roles and permissions, invitations) waits for a project that needs it (review 13 section 20), and the lead recommended leaving it unbuilt. On 13 November 2026 the owner answered: \"this isnt just about my apps i already highlighted i might opensource this so having a complete product is probably the best route and prevents work further down the line dont you think? push back if you disagree\", then \"lets think about it another way then what if i wanted to SaaS this?\". The lead agreed that organisations are costly to add late, said that passkeys and a Google preset are what a newcomer misses before organisations, and that a hosted service needs many isolated customers on one service, which the design does not have. The lead asked: \"Do you want it designed so a hosted service stays possible, without committing to running one? My default is yes.\" The owner answered: \"yes\".",
+      "decision": "The owner's decision, in the lead's words that he accepted: Evo Auth is designed so that a hosted service stays possible, without committing to running one. Section 20's \"phase 3 waits for a project\" no longer holds. The spec's author settles two designs on paper so that neither forces a rewrite: organisations with roles, permissions and invitations, and several isolated apps on one server. Then passkeys, a Google preset and organisations are built. The order and the detail are the author's (DEC-0001) and are the lead's proposal, not the owner's words.",
+      "consequences": [
+        "No hosted service, customer dashboard, billing or company single sign-on is built; hosting it is decided only if outside users appear.",
+        "Email sign-in needs a mail-sending account, which is the owner's to decide and was not asked for.",
+        "The owner has still not decided whether to open-source; the design assumes he may.",
+        "Organisations and passkeys are auth logic and get the stricter review."
+      ]
+    },
+    {
+      "id": "DEC-0013",
+      "date": "2026-11-13",
+      "status": "accepted",
+      "title": "The repository's rules follow the upgraded kit: review sized to risk, no tracing, no hand-kept tracking",
+      "context": "On 13 November 2026 the Fleet kit in this repository was upgraded (e7c4896). The upgrade retired requirement tracing and the hand-kept tracking records, removed the skills AGENTS.md linked to (repository-rules, turn-completion, housekeeping, prd-reviewer, prd-qa) and added the workflow, testing, debugging and audit skills; it never rewrites an existing AGENTS.md, so the rules file pointed at files that no longer exist and told agents to maintain a file map nothing reads. The workflow skill opens: \"Done means the owner can see and use it\", and says agents that treated records as the finish \"produced weeks of records and no features\".",
+      "decision": "The lead's choice, not the owner's words: AGENTS.md and CLAUDE.md are rewritten to the kit's light rules with this repository's own facts. Review follows the workflow skill (sized to risk, reviewers fix their own findings, at most 5 loops for security work), which replaces the one-reviewer method of DEC-0002. What stays from earlier decisions: no pull requests or CI while there is no remote, publishing only on the owner's go-ahead, the edge-case rule, tests scoped to the change (DEC-0011), design gaps to the spec's author (DEC-0001) and the model routing. PRD/traceability.json, trace comments, memory.json and changelog.json are no longer maintained; the planning records stay and are checked with validate_planning.py.",
+      "consequences": [
+        "A records pass is run only when a build task cannot be briefed from the design files; review 14 section 7 is briefed from the file and gets no pass of its own.",
+        "Triage findings go into the task's item when it is marked built, until a remote with issues exists.",
+        "The kit's adoption record stays in_progress until its hook checks are run on each seat.",
+        "The owner can redirect any of this."
+      ]
+    }
+  ]
+}
