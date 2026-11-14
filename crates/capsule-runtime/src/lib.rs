@@ -1384,14 +1384,14 @@ impl<'a> Session<'a> {
     }
 
     /// Gives a session, device, person or world variable the value the host kept for it, before the runs that read it
-    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A script's timer takes its next
-    /// due time (a timestamp, or null for one that has stopped). A machine's local takes its instance (None, the default one); no other variable
+    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A script's or program's own timer
+    /// takes its next due time (a timestamp, or null for one that has stopped). A machine's local takes its instance (None, the default one); no other variable
     /// takes one. A capsule that isn't such a variable, an instance where none belongs, or a value its type refuses is
     /// refused.
     pub fn keep(&mut self, variable: &str, instance: Option<&str>, value: &Json) -> Result<(), Refusal> {
         let refuse = |reason: String| Refusal::new("R_KEPT", format!("kept value for {variable}: {reason}"));
-        // A script's timer takes the next due time the host kept for it, or none for one that has stopped.
-        if let Some(script) = self.timer_script(variable) {
+        // A script's or program's timer takes the next due time the host kept for it, or none for one that has stopped.
+        if let Some(script) = self.timer_owner(variable) {
             if instance.is_some() { return Err(refuse("only a machine's local belongs to an instance".into())); }
             let due = match Value::parse(&timer_due_type(), value).map_err(refuse)? {
                 Value::Optional(Some(due)) => match *due { Value::Timestamp(t) => Some(t), _ => None },
@@ -1429,8 +1429,8 @@ impl<'a> Session<'a> {
     /// Puts a session, device, person or world variable (a machine's local, in that instance) back to its declared value:
     /// the host holds none for it, because a reset removed it or the store refused it.
     pub fn forget_lasting(&mut self, variable: &str, instance: Option<&str>) {
-        // A script's timer the host keeps nothing for has never started.
-        if let Some(script) = self.timer_script(variable) {
+        // A timer the host keeps nothing for has never started.
+        if let Some(script) = self.timer_owner(variable) {
             if instance.is_none() { self.state.remove(&format!("{script}/{variable}")); }
             return;
         }
@@ -1440,18 +1440,27 @@ impl<'a> Session<'a> {
         for ((_, i), current) in self.machines.iter_mut() { if *i == instance { current.locals.remove(variable); } }
     }
 
-    /// The script that owns `timer`, when it is a timer rule a script owns: the host keeps its runs' timer state.
-    fn timer_script(&self, timer: &str) -> Option<&str> {
+    /// The script or program that owns `timer`, when it is a timer rule one owns: the host keeps the state its runs or
+    /// evaluations leave the timer under that owner's path.
+    fn timer_owner(&self, timer: &str) -> Option<&str> {
         if self.image.capsules.get(timer).is_none_or(|c| c.op["name"] != "timer") { return None; }
-        self.image.scripts.iter().find(|(_, sc)| sc.members.iter().any(|m| m == timer)).map(|(id, _)| id.as_str())
+        self.timers().find(|(_, t)| *t == timer).map(|(owner, _)| owner)
+    }
+
+    /// Each script's and program's own timer rules, with their owner.
+    fn timers(&self) -> impl Iterator<Item = (&str, &str)> {
+        let image = self.image;
+        let scripts = image.scripts.iter().flat_map(|(id, sc)| sc.members.iter().map(move |m| (id.as_str(), m.as_str())));
+        let programs = image.programs.iter().flat_map(|(id, p)| p.order.iter().map(move |m| (id.as_str(), m.as_str())));
+        scripts.chain(programs).filter(move |(_, m)| image.capsules.get(*m).is_some_and(|c| c.op["name"] == "timer"))
     }
 
     /// Every known value this Session holds for a session, device, person or world variable, for the host to keep where its
     /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance. With them, each
-    /// timer a script's runs have started (a timer trigger's run included) or the host kept, with lifetime device: its next
-    /// due time, or none once it has stopped. The host keeps it on the device and wakes the script's timer triggers at that
-    /// time, so a timer keeps its phase across Sessions and app restarts. (A timer in a script a use calls keeps its state
-    /// under its caller, and isn't one.)
+    /// timer a script's runs (a timer trigger's run included) or a program's evaluations have started, or the host kept,
+    /// with lifetime device: its next due time, or none once it has stopped. The host keeps it on the device and wakes a
+    /// script's timer triggers at that time, so a timer keeps its phase across Sessions and app restarts. (A timer in a
+    /// script or program a use calls keeps its state under its caller, and isn't one.)
     pub fn lasting(&self) -> Vec<Lasting<'_>> {
         let mut found: BTreeMap<(&str, Option<&str>), Lasting> = BTreeMap::new();
         let held = self.seeded.iter().map(|((v, i), value)| (v.as_str(), i.as_deref(), value))
@@ -1463,12 +1472,10 @@ impl<'a> Session<'a> {
                 found.insert((variable, instance), Lasting { variable, instance, lifetime, value: std::borrow::Cow::Borrowed(value) });
             }
         }
-        for (script, sc) in &self.image.scripts {
-            for timer in sc.members.iter().filter(|m| self.image.capsules[*m].op["name"] == "timer") {
-                if let Some(State::Timer(due)) = self.state.get(&format!("{script}/{timer}")) {
-                    let value = Value::Optional(due.map(|t| Box::new(Value::Timestamp(t))));
-                    found.insert((timer, None), Lasting { variable: timer, instance: None, lifetime: "device", value: std::borrow::Cow::Owned(value) });
-                }
+        for (owner, timer) in self.timers() {
+            if let Some(State::Timer(due)) = self.state.get(&format!("{owner}/{timer}")) {
+                let value = Value::Optional(due.map(|t| Box::new(Value::Timestamp(t))));
+                found.insert((timer, None), Lasting { variable: timer, instance: None, lifetime: "device", value: std::borrow::Cow::Owned(value) });
             }
         }
         found.into_values().collect()

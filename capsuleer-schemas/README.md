@@ -555,7 +555,8 @@ no payload when that timer comes due; the run takes the due, so a one-shot timer
 due one period after the due time it passed. A timer trigger without `ref` is refused with `L_TRIGGER`, and one
 naming a timer another script owns, or anything but a timer, with `L_TIMER_OWNER`. A script's running timer is a
 lasting value the host keeps on the device, under the timer's id, until it comes due or is cancelled, so it keeps its
-phase across a store refresh, Hide and Restore, a reload and an app restart.
+phase across a store refresh, Hide and Restore, a reload and an app restart. A program's own timer rule is kept the
+same way (its next due time, on the clock its evaluations are given), so a new session keeps its phase too.
 
 `core.json.trigger_kinds` is the closed list: call, event, button, clock, change and timer. Packages cannot add
 kinds. Existing event and button triggers retain their catalogued payloads. A change trigger declares

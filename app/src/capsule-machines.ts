@@ -67,10 +67,11 @@ export function machineBindings(image: AppImage) {
 // lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when that resolves false (the
 // catalogue's default) its clock stops, so restored it resumes where it paused. A program whose only time-keeping is the
 // clock op never pauses: what it shows is the time now. A new session (a store refresh's, Hide's and Restore's included)
-// first evaluates it at its clock's origin, so a cycle walks on exactly from where it started. A timer rule in a program
-// keeps the session's own state, and the app gives a program no start signal of its own: in a new session it starts
-// again from its next start, and it shows due only at its program's next step.
-// Goal 28d: a script's timer is another matter. Script runs are recorded at the wall clock's time. A timer a script
+// first evaluates it at its clock's origin, so a cycle walks on exactly from where it started. A program's own timer
+// rule is a lasting value the page keeps on the device (its next due time on the program's clock), so a new session keeps
+// its phase, and so does a reload unless its clock had paused (a reload starts the clocks again); it shows due only at its
+// program's next step.
+// Goal 28d: a script's timer is kept the same way, and woken. Script runs are recorded at the wall clock's time. A timer a script
 // starts is a lasting value the page keeps on the device (its next due time, src/lasting.ts), and the session that is on
 // screen wakes the script's timer triggers at exactly that time, with a recorded time of the due time or later, so a
 // timer keeps its phase across a store refresh, Hide and Restore, a reload and an app restart; one due while the app was
@@ -90,6 +91,8 @@ export interface HostClock {
 const TIMED = new Set(['cycle', 'timer'])
 // The step of a program that reads the clock op: it shows the time to the second.
 const CLOCK_STEP = 1000
+// The longest wait setTimeout keeps: a longer one fires at once, so a wake further off waits this long and again.
+const LONGEST_WAIT = 2 ** 31 - 1
 
 // Each timed program: the shortest step among its timed rules, and whether the clock op is its only time-keeping.
 function timing(image: AppImage): Map<string, { every: number; wall: boolean }> {
@@ -340,12 +343,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // Goal 28d: the wait for each script timer's due time (arm, below), and whether a newer session has taken over waking.
   const wakes = new Map<string, { due: number; wait: ReturnType<typeof setTimeout> }>()
   let resting = false
-  const evaluate =(program: string): Record<string, unknown> => {
+  const evaluate = (program: string): Record<string, unknown> => {
     try {
       const clock = timed.has(program) ? clocks.get(program) : undefined
       if (!clock) return session.evaluate(program).outputs ?? {}
       if (!replayed.has(program)) { replayed.add(program); session.evaluate(program, {}, clock.origin) }
-      return session.evaluate(program, {}, timeOf(clock)).outputs ?? {}
+      const evaluation = session.evaluate(program, {}, timeOf(clock))
+      // A program's own timer is kept as a script's is, so a new session or a reload keeps its phase (goal 28d).
+      if (evaluation.lasting && !replaying) keep(evaluation.lasting)
+      return evaluation.outputs ?? {}
     } catch { return {} /* A refused program has no outputs. */ }
   }
   // Evaluates the program now and says whether its outputs changed since its last evaluation.
@@ -376,12 +382,17 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     for (const program of [...evaluations.keys()]) if (!watchers.has(program)) evaluations.delete(program)
     for (const program of [...watchers.keys()]) if (refresh(program)) for (const notify of [...watchers.get(program) ?? []]) notify()
   }
-  function commit(values: Lasting[]) {
+  // The page keeps what the session now holds; says whether that changed.
+  function keep(values: Lasting[]) {
     const now = JSON.stringify(values)
-    if (now === held) return
+    if (now === held) return false
     held = now
     hold(values)
     lasting?.record(values)
+    return true
+  }
+  function commit(values: Lasting[]) {
+    if (!keep(values)) return
     reread()
     arm()
   }
@@ -514,7 +525,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         if (shared.get(timer) === due) shared.set(timer, null)
         arm()
         woke?.()
-      }, Math.max(0, due - now())) })
+      }, Math.min(LONGEST_WAIT, Math.max(0, due - now()))) })
     }
   }
   function enter(id: string, value: unknown): Refusal | undefined {

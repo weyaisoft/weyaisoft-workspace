@@ -49,6 +49,8 @@ export interface RuntimeValue { state: string; value?: unknown; reason?: string 
 export interface Evaluation {
   program: string; values: Record<string, RuntimeValue>; outputs: Record<string, RuntimeValue>
   verdict: RuntimeValue | null; emits: unknown[]; failure: unknown; nodes: number; wires: number
+  // What the session then holds for values that outlast a run, as a run reports: a program's own timer is one (goal 28d).
+  lasting?: Lasting[]
 }
 export type RuntimeSnapshot = Record<string, { state?: string; instances?: Record<string, { state: string }> }>
 // Ticket 2785: a strict command's reply (crates/capsule-runtime/src/command.rs): its steps, or where and why it was

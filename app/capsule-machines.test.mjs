@@ -625,3 +625,46 @@ test('a session a newer one replaced wakes nothing', () => {
     expect([machines.status(POT), drawn.count, vi.getTimerCount()]).toEqual(['Steeping. Leave it be.', 0, 0])
   } finally { machines.close() }
 })
+
+test('a script timer due further off than setTimeout can wait wakes on time, without waking early again and again', () => {
+  const image = structuredClone(cas), month = 30 * 24 * 60 * MINUTE
+  image.capsules[BREW_TIMER].declaration.logic.op.duration_ms = image.capsules[BREW_TIMER].execution.op.duration_ms = month
+  const { lasting, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  try {
+    machines.pressed(STEEP)
+    expect(machines.scriptFailures).toEqual({})
+    expect(keptDue(lasting)).toBe(T0 + month)
+    const waits = vi.spyOn(globalThis, 'setTimeout')
+    vi.advanceTimersByTime(1000)
+    expect(waits).not.toHaveBeenCalled()
+    waits.mockRestore()
+    vi.advanceTimersByTime(month - 1001)
+    expect(machines.status(POT)).toBe('Steeping. Leave it be.')
+    vi.advanceTimersByTime(1)
+    expect([machines.status(POT), keptDue(lasting)]).toEqual(['Ready. Pour it now.', null])
+  } finally { machines.close() }
+})
+
+test('a program\'s own timer is kept on the device, so a new session keeps its phase', () => {
+  const image = structuredClone(cas), node = `${RUNNING}.count`
+  image.capsules[node].declaration.logic = { op: { name: 'timer', duration_ms: 400, repeat: true } }
+  image.capsules[node].execution.op = image.capsules[node].declaration.logic.op
+  // Running, next due 400 ms on, as an earlier session left it.
+  const storage = deviceStorage()
+  storage.setItem('capsuleer.lasting.device:[]', JSON.stringify([{ variable: node, instance: null, value: T0 + 400 }]))
+  const { lasting, host } = page(storage), due = () => lasting.kept().find(entry => entry.variable === node)?.value
+  const one = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  one.watch(RUNNING, () => {})
+  vi.advanceTimersByTime(400)
+  expect(due()).toBe(T0 + 800)
+  // A store refresh, Hide or Restore: the new session takes the timer where the last one left it.
+  const two = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  one.rest(); one.close()
+  try {
+    two.watch(RUNNING, () => {})
+    vi.advanceTimersByTime(399)
+    expect(due()).toBe(T0 + 800)
+    vi.advanceTimersByTime(1)
+    expect(due()).toBe(T0 + 1200)
+  } finally { two.close() }
+})
