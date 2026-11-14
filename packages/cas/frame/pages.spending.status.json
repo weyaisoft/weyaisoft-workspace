@@ -14,7 +14,7 @@
     "title_key": "cas.pages.spending.status.title",
     "help_key": "cas.pages.spending.status.help",
     "intent": "Say what was opened last.",
-    "description": "A text whose body names the last CSV file opened and how many rows it had, each filled from a session variable."
+    "description": "A text whose body names the last CSV file opened, how many rows it had and, when it was refused whole, why, each filled from a session variable."
   },
   "home": {
     "capsule": "cas.pages.spending",
@@ -44,6 +44,15 @@
         "max": 1048576,
         "unit": "count"
       }
+    },
+    {
+      "name": "problem",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
     }
   ],
   "bindings": [
@@ -59,6 +68,13 @@
       "source": {
         "kind": "variable",
         "ref": "cas.pages.spending.read"
+      }
+    },
+    {
+      "port": "problem",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.spending.problem"
       }
     }
   ],

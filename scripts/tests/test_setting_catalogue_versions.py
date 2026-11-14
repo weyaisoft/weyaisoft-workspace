@@ -122,7 +122,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6. Version 15 adds timer triggers and
 # time_between (goal 28d), and version 16 the records_find, records_put and records_remove ops (goal 28c).
 # Version 17 adds event sources (from) for triggers on events that name their capsule (#584), and version 18 the file
-# effects open_file and save_file, the file.opened event and the csv_read and csv_write ops (goal 28e).
+# effects open_file and save_file, the file.opened event, the csv_read and csv_write ops, and a set step's error_code
+# and error_reason, so its catch can say why (goal 28e).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -139,7 +140,7 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  15: "4b9cabd059e79e033aa9639dc84adef199a289c9e11b2df543781acfbd8e84aa",
                  16: "6983cf19f0c9e742b6f9ddf4834acd9394fedcbe2f798547dcd1212c1386c007",
                  17: "ad7106a114f9ac5035e342e16d8f56d6d9b910e1ac44ec38ed59e042248b2202",
-                 18: "7291698f3b9d0fcdc11daf9565eca9752cce5961ed0748f59e41437751c3a78d"}
+                 18: "9d80a703f2cbfb8fba594f4472491b0926f9095a833443b479fc330669144328"}
 
 
 class ShippedCoreTests(unittest.TestCase):

@@ -156,8 +156,8 @@ fn cell_value(field: &str, vt: &Json, csv: &Json, cell: &str) -> Result<Value, S
 pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64), Runtime> {
     let item = &vt["item"];
     let refused_whole = |reason: String| Runtime::error(value::REFUSED, reason);
-    let mut rows = rows(text).map_err(|e| refused_whole(format!("the file isn't CSV: {e}")))?.into_iter();
-    let Some((_, header)) = rows.next() else { return Err(refused_whole("the file is empty: it has no header row".into())) };
+    let mut rows = rows(text).map_err(|e| refused_whole(format!("The file isn't CSV: {e}.")))?.into_iter();
+    let Some((_, header)) = rows.next() else { return Err(refused_whole("The file is empty: it has no header row.".into())) };
     let fields = item["fields"].as_object().cloned().unwrap_or_default();
     let required: Vec<&str> = item["required"].as_array().map(|r| r.iter().filter_map(Json::as_str).collect()).unwrap_or_default();
     let mut columns: Vec<Option<String>> = vec![];
@@ -165,7 +165,7 @@ pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec
         let name = field_name(cell);
         if fields.contains_key(&name) {
             if columns.iter().any(|c| c.as_deref() == Some(name.as_str())) {
-                return Err(refused_whole(format!("the header names {name} twice")));
+                return Err(refused_whole(format!("Its header names {name} twice.")));
             }
             columns.push(Some(name));
         } else {
@@ -174,7 +174,7 @@ pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec
     }
     for field in &required {
         if !columns.iter().any(|c| c.as_deref() == Some(*field)) {
-            return Err(refused_whole(format!("the header has no {field} column, which every row needs")));
+            return Err(refused_whole(format!("Its header has no {field} column, which every row needs.")));
         }
     }
     let max = vt["max_items"].as_u64().unwrap_or(u64::MAX) as usize;

@@ -60,6 +60,10 @@
     "expect": {
       "exits": [
         {
+          "capsule": "cas.pages.spending.files_script.keep_name",
+          "exit": "next"
+        },
+        {
           "capsule": "cas.pages.spending.files_script.keep_preview",
           "exit": "next"
         },
@@ -68,11 +72,11 @@
           "exit": "next"
         },
         {
-          "capsule": "cas.pages.spending.files_script.keep_name",
+          "capsule": "cas.pages.spending.files_script.keep_rows",
           "exit": "next"
         },
         {
-          "capsule": "cas.pages.spending.files_script.keep_rows",
+          "capsule": "cas.pages.spending.files_script.clear_problem",
           "exit": "next"
         },
         {
@@ -102,7 +106,8 @@
           }
         ],
         "cas.pages.spending.opened": "statement.csv",
-        "cas.pages.spending.read": 3
+        "cas.pages.spending.read": 3,
+        "cas.pages.spending.problem": ""
       }
     },
     "effects": {

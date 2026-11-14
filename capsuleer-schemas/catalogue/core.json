@@ -4394,11 +4394,29 @@
   },
   {
    "name": "set",
-   "purpose": "Sets its variable to its value input.",
+   "purpose": "Sets its variable to its value input. When the value can't be worked out (a rule it reads failed, such as csv_read refusing a file), its catch exit gives the code and reason.",
    "params": {
     "variable": "The variable it sets."
    },
    "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    },
     {
      "name": "value",
      "direction": "in",

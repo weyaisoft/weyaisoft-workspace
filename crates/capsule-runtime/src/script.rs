@@ -612,6 +612,11 @@ impl<'a> Session<'a> {
                     }
                     let catch = image.body(&f.script).edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
                     if catch.is_none() { return Err(Stop::Fail(code, reason)); }
+                    // The handler is told why in the failed value's own words: the step's input it read it through
+                    // (needed's "<step>.<port>: ") is this step's, so it says nothing the handler doesn't know.
+                    let reason = reason.strip_prefix(step.as_str()).and_then(|r| r.strip_prefix('.')).and_then(|r| r.split_once(": "))
+                        .filter(|(port, _)| !port.is_empty() && port.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
+                        .map_or(reason.clone(), |(_, why)| why.to_string());
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
                     // Dispatch is control flow, even when the diagnostic text exceeds the value budget.

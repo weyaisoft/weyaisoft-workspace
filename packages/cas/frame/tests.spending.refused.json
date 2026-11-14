@@ -1,0 +1,135 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.spending.refused",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.spending.refused.title",
+    "help_key": "cas.tests.spending.refused.help",
+    "intent": "Check a file refused whole says why.",
+    "description": "A file that isn't CSV picked for the page: its name is kept, the preview, the rows not imported and the row count are cleared, and why it wasn't read is kept for the status line."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.spending.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "files": [
+      "Date,Reference,Description,Amount\r\n01/11/2026,TX1,\"Tesco \"Express\",-£4.00\r\n"
+    ],
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "items",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "initial",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.write",
+        "port": "items",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.spending.files_script.opened",
+        "payload": {
+          "capsule": "cas.pages.spending.files_script",
+          "file": {
+            "name": "notes.csv",
+            "type": "text/csv",
+            "size": 76,
+            "hash": "d757e660c15f9175c453dea5ed9be3bfbea23cc1d9468c4c8065d1417ab42c2d"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.spending.files_script.keep_name",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.keep_preview",
+          "exit": null,
+          "error_code": "refused"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.keep_problem",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.drop_preview",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.drop_refused",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.drop_rows",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.refused_end",
+          "exit": null
+        }
+      ],
+      "writes": {
+        "cas.pages.spending.opened": "notes.csv",
+        "cas.pages.spending.preview": [],
+        "cas.pages.spending.refused": [],
+        "cas.pages.spending.read": 0,
+        "cas.pages.spending.problem": "The file isn't CSV: line 2 has text after a quoted cell's closing quote."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.spending.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

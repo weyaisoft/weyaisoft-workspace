@@ -14,7 +14,7 @@
     "title_key": "cas.pages.spending.files_script.title",
     "help_key": "cas.pages.spending.files_script.help",
     "intent": "Open a statement and export the expenses.",
-    "description": "Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval."
+    "description": "Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval."
   },
   "logic": {
     "op": {
@@ -61,6 +61,11 @@
     {
       "from": "cas.pages.spending.files_script.opened",
       "exit": "next",
+      "to": "cas.pages.spending.files_script.keep_name"
+    },
+    {
+      "from": "cas.pages.spending.files_script.keep_name",
+      "exit": "next",
       "to": "cas.pages.spending.files_script.keep_preview"
     },
     {
@@ -71,17 +76,42 @@
     {
       "from": "cas.pages.spending.files_script.keep_refused",
       "exit": "next",
-      "to": "cas.pages.spending.files_script.keep_name"
-    },
-    {
-      "from": "cas.pages.spending.files_script.keep_name",
-      "exit": "next",
       "to": "cas.pages.spending.files_script.keep_rows"
     },
     {
       "from": "cas.pages.spending.files_script.keep_rows",
       "exit": "next",
+      "to": "cas.pages.spending.files_script.clear_problem"
+    },
+    {
+      "from": "cas.pages.spending.files_script.clear_problem",
+      "exit": "next",
       "to": "cas.pages.spending.files_script.opened_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.keep_preview",
+      "exit": "catch",
+      "to": "cas.pages.spending.files_script.keep_problem"
+    },
+    {
+      "from": "cas.pages.spending.files_script.keep_problem",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.drop_preview"
+    },
+    {
+      "from": "cas.pages.spending.files_script.drop_preview",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.drop_refused"
+    },
+    {
+      "from": "cas.pages.spending.files_script.drop_refused",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.drop_rows"
+    },
+    {
+      "from": "cas.pages.spending.files_script.drop_rows",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.refused_end"
     },
     {
       "from": "cas.pages.spending.files_script.export",
@@ -227,6 +257,56 @@
       },
       "to": {
         "capsule": "cas.pages.spending.files_script.clear_preview",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.keep_preview",
+        "port": "error_reason"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.keep_problem",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.none",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.drop_preview",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.no_refused",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.drop_refused",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.no_rows",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.drop_rows",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.no_problem",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.clear_problem",
         "port": "value"
       }
     }

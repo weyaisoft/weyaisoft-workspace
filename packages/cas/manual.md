@@ -1746,7 +1746,7 @@
 - Type: script
 - Title: Open and export files
 - Intent: Open a statement and export the expenses.
-- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
+- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
 
 ### cas.pages.spending.files_script.choose
 
@@ -1769,12 +1769,40 @@
 - Intent: Clear the preview.
 - Description: Sets the preview to nothing.
 
+### cas.pages.spending.files_script.clear_problem
+
+- Type: step
+- Title: Clear why it was not read
+- Intent: Say nothing is wrong with the file.
+- Description: Clears why the file was not read, once its rows are previewed.
+
 ### cas.pages.spending.files_script.csv
 
 - Type: rule
 - Title: CSV files
 - Intent: Offer CSV files.
 - Description: The accept list for the file picker: CSV only.
+
+### cas.pages.spending.files_script.drop_preview
+
+- Type: step
+- Title: Clear the preview
+- Intent: Clear the preview of a file not read.
+- Description: Clears the rows ready to import, so none from an earlier file stay beside this one.
+
+### cas.pages.spending.files_script.drop_refused
+
+- Type: step
+- Title: Clear the rows not imported
+- Intent: Clear the rows not imported.
+- Description: Clears the rows not imported, so none from an earlier file stay beside this one.
+
+### cas.pages.spending.files_script.drop_rows
+
+- Type: step
+- Title: Count no rows
+- Intent: Count no rows read.
+- Description: Sets the rows read to 0 for a file that could not be read.
 
 ### cas.pages.spending.files_script.export
 
@@ -1825,6 +1853,13 @@
 - Intent: Keep the rows ready to import.
 - Description: Sets the preview to the rows that fit.
 
+### cas.pages.spending.files_script.keep_problem
+
+- Type: step
+- Title: Keep why it was not read
+- Intent: Keep why the file was not read.
+- Description: Sets why the file was not read to the reason the preview couldn't be kept: csv_read refused the file whole.
+
 ### cas.pages.spending.files_script.keep_refused
 
 - Type: step
@@ -1867,6 +1902,27 @@
 - Intent: Read the file's name.
 - Description: The name field of the picked file's handle.
 
+### cas.pages.spending.files_script.no_problem
+
+- Type: rule
+- Title: No reason
+- Intent: No reason.
+- Description: An empty reason: nothing is wrong with the file.
+
+### cas.pages.spending.files_script.no_refused
+
+- Type: rule
+- Title: No rows not imported
+- Intent: No rows not imported.
+- Description: An empty list of rows not imported.
+
+### cas.pages.spending.files_script.no_rows
+
+- Type: rule
+- Title: No rows
+- Intent: Count no rows read.
+- Description: A row count of 0, for a file whose rows could not be read.
+
 ### cas.pages.spending.files_script.none
 
 - Type: rule
@@ -1901,6 +1957,13 @@
 - Title: Read the rows
 - Intent: Read the file's rows.
 - Description: csv_read: the picked file's content parsed as CSV into expense records, dates written dd/mm/yyyy and amounts that may carry £ and commas, with each row that doesn't fit and why.
+
+### cas.pages.spending.files_script.refused_end
+
+- Type: step
+- Title: Not read
+- Intent: End once the reason is shown.
+- Description: Ends the run once why the file could not be read is shown.
 
 ### cas.pages.spending.files_script.save
 
@@ -1993,6 +2056,13 @@
 - Intent: Hold the rows ready to import.
 - Description: The rows of the last CSV file opened that fit an expense record, until Import keeps them.
 
+### cas.pages.spending.problem
+
+- Type: variable
+- Title: Why the file was not read
+- Intent: Say why the file was not read.
+- Description: Why the last file opened was refused whole (not CSV, empty, or a required column missing), which the status line shows; empty when it was read.
+
 ### cas.pages.spending.read
 
 - Type: variable
@@ -2019,7 +2089,7 @@
 - Type: text
 - Title: Last file
 - Intent: Say what was opened last.
-- Description: A text whose body names the last CSV file opened and how many rows it had, each filled from a session variable.
+- Description: A text whose body names the last CSV file opened, how many rows it had and, when it was refused whole, why, each filled from a session variable.
 
 ### cas.pages.spending.table
 
@@ -2874,6 +2944,13 @@
 - Title: Open a statement
 - Intent: Check a picked statement is previewed.
 - Description: A three-row statement picked for the page: two rows fit and are previewed, the row with no description is listed with why, and the name and row count are kept.
+
+### cas.tests.spending.refused
+
+- Type: test
+- Title: A file not read says why
+- Intent: Check a file refused whole says why.
+- Description: A file that isn't CSV picked for the page: its name is kept, the preview, the rows not imported and the row count are cleared, and why it wasn't read is kept for the status line.
 
 ### cas.tests.tally.check_in
 
