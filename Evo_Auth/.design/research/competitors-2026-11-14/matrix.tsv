@@ -1,0 +1,91 @@
+item	Evo Auth	Clerk	WorkOS	Stytch	Kinde	Descope	PropelAuth	Auth0	Supabase Auth	Firebase Authentication with Google Cloud Identity Platform	Amazon Cognito	Frontegg	Microsoft Entra External ID	Better Auth	Auth.js	Convex Auth	Keycloak	Zitadel	Ory	Logto	SuperTokens	Authentik	Hanko	FusionAuth
+email and password	no	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	partial	yes	yes	yes	yes	yes	yes	yes	yes	yes
+magic link	no	yes	no	yes	no	yes	yes	partial	yes	yes	no	yes	no	yes	yes	partial	not verified	not verified	partial	yes	yes	partial	not verified	yes
+email one-time code	no	yes	yes	yes	yes	yes	partial	yes	yes	no	paid	yes	yes	yes	no	partial	not verified	partial	yes	yes	yes	yes	yes	yes
+sms one-time code	no	paid	not verified	yes	paid	yes	not verified	yes	yes	paid	paid	yes	no	yes	no	not verified	not verified	partial	yes	yes	yes	yes	not verified	yes
+passkeys	partial	paid	yes	yes	paid	yes	partial	yes	partial	not verified	paid	yes	yes	yes	partial	yes	yes	yes	yes	paid	yes	yes	yes	partial
+social sign-in	partial	partial	partial	yes	yes	partial	yes	partial	yes	partial	partial	partial	partial	yes	yes	partial	yes	partial	yes	partial	yes	partial	partial	partial
+any openid connect provider by configuration	partial	yes	partial	partial	not verified	yes	partial	not verified	yes	paid	yes	partial	yes	yes	yes	not verified	yes	yes	yes	yes	yes	yes	yes	yes
+any oauth 2 provider by configuration	partial	yes	not verified	not verified	yes	yes	not verified	yes	yes	no	not verified	partial	not verified	yes	yes	not verified	yes	yes	yes	yes	yes	yes	yes	not verified
+saml single sign-on	no	paid	paid	yes	paid	paid	paid	yes	paid	paid	yes	yes	yes	yes	partial	no	yes	yes	paid	paid	yes	yes	paid	yes
+username sign-in	no	yes	not verified	not verified	yes	yes	not verified	yes	not verified	not verified	yes	partial	partial	yes	partial	yes	yes	yes	yes	yes	yes	yes	yes	yes
+anonymous or guest users	no	no	not verified	not verified	not verified	paid	not verified	partial	yes	yes	partial	not verified	no	yes	not verified	partial	not verified	not verified	not verified	not verified	yes	not verified	not verified	not verified
+web3 wallet sign-in	no	yes	not verified	yes	not verified	yes	not verified	not verified	yes	not verified	not verified	not verified	no	yes	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified
+authenticator app codes	no	paid	yes	yes	yes	yes	yes	yes	yes	paid	yes	yes	yes	yes	not verified	not verified	yes	yes	yes	paid	paid	yes	yes	yes
+sms codes	no	paid	partial	yes	paid	yes	paid	yes	paid	paid	yes	yes	paid	yes	not verified	not verified	not verified	yes	yes	paid	paid	yes	not verified	paid
+backup codes	no	yes	not verified	not verified	yes	not verified	yes	yes	not verified	not verified	not verified	not verified	no	yes	not verified	not verified	yes	not verified	yes	paid	paid	yes	not verified	yes
+passkey or security key as second factor	no	partial	yes	yes	not verified	yes	no	yes	not verified	not verified	partial	partial	yes	no	not verified	no	yes	yes	yes	paid	paid	yes	yes	no
+step-up or re-verification	partial	yes	yes	yes	not verified	yes	paid	yes	partial	partial	partial	yes	yes	partial	not verified	partial	yes	partial	yes	yes	paid	partial	not verified	yes
+email verification	no	yes	yes	yes	yes	not verified	yes	not verified	yes	yes	yes	not verified	yes	yes	partial	yes	yes	yes	yes	yes	yes	yes	yes	not verified
+password reset	no	not verified	yes	yes	not verified	yes	yes	yes	yes	yes	yes	not verified	yes	yes	no	yes	yes	not verified	yes	yes	yes	yes	partial	yes
+breached-password check	no	yes	yes	yes	no	not verified	yes	paid	paid	no	paid	yes	partial	yes	no	not verified	not verified	not verified	yes	not verified	partial	yes	not verified	paid
+linking several sign-in methods to one account	yes	partial	yes	not verified	yes	not verified	yes	yes	yes	yes	yes	not verified	not verified	yes	not verified	yes	yes	yes	yes	partial	paid	yes	yes	yes
+user profile screens	yes	yes	partial	not verified	partial	not verified	yes	partial	partial	partial	no	yes	yes	no	no	no	yes	yes	yes	yes	partial	yes	yes	paid
+self-service account deletion	yes	yes	not verified	not verified	not verified	partial	not verified	not verified	no	not verified	yes	not verified	yes	yes	not verified	not verified	yes	yes	not verified	partial	not verified	partial	not verified	not verified
+several email addresses per user	no	yes	no	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	no	not verified	not verified	not verified	not verified	not verified	not verified	partial	not verified	partial	no
+list and revoke devices or sessions	yes	partial	yes	partial	partial	partial	yes	yes	partial	partial	paid	yes	partial	yes	partial	partial	yes	partial	partial	partial	partial	yes	partial	partial
+configurable session lifetime	yes	paid	yes	yes	yes	yes	yes	yes	paid	partial	yes	yes	yes	yes	yes	not verified	yes	not verified	yes	not verified	not verified	partial	yes	partial
+several signed-in accounts at once	no	yes	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	not verified	yes	not verified	no	not verified	not verified	not verified	not verified	not verified	yes	not verified	not verified
+custom claims or token templates	no	yes	yes	yes	yes	yes	not verified	yes	yes	yes	partial	yes	yes	partial	partial	yes	yes	yes	yes	paid	yes	partial	yes	yes
+impersonation of a user by an admin	no	paid	yes	yes	no	yes	paid	not verified	not verified	partial	not verified	yes	no	yes	not verified	no	yes	not verified	not verified	paid	yes	yes	not verified	not verified
+organisations or tenants	yes	yes	yes	yes	yes	yes	yes	yes	no	partial	no	yes	no	yes	no	no	yes	yes	paid	paid	paid	partial	partial	yes
+built-in roles	yes	yes	yes	yes	partial	partial	partial	not verified	not verified	no	no	yes	partial	yes	no		yes	yes	not verified	paid	yes	not verified	partial	yes
+custom roles and permissions	partial	paid	yes	yes	paid	yes	yes	yes	not verified	partial	partial	paid	partial	yes	no		yes	yes	partial	paid	yes	partial	partial	yes
+invitations	yes	yes	yes	yes	yes	not verified	yes	yes	partial	not verified	partial	yes	partial	yes	no		yes	not verified	not verified	paid	partial	yes	no	not verified
+verified domains and automatic joining	no	paid	yes	partial	not verified	partial	partial	yes	no	no	no	partial	partial	partial	no		yes	partial	partial	partial	partial	not verified	not verified	partial
+per-organisation single sign-on	no	paid	yes	yes	yes	yes	yes	yes	partial	paid	partial	yes	partial	yes	no		yes	yes	paid	paid	paid	partial	not verified	paid
+scim or directory sync	no	paid	paid	yes	not verified	not verified	paid	yes	not verified	no	no	yes	partial	yes	no		yes	partial	paid	no	not verified	yes	not verified	paid
+a self-service admin portal for the customer's it staff	no	partial	yes	yes	partial	yes	yes	yes	no	no	no	yes	no	paid	no		no	partial	paid	not verified	not verified	no	no	paid
+audit logs	partial	partial	paid	partial	yes	yes	yes	yes	paid	paid	paid	yes	yes	paid	no	no	yes	yes	not verified	yes	not verified	partial	yes	yes
+ready-made interface components	yes	yes	yes	yes	not verified	yes	yes	yes	partial	yes	partial	yes	no	no	no	partial	no	partial	yes	partial	yes	no	yes	partial
+hosted sign-in pages	partial	yes	yes	no	yes	yes	yes	yes	not verified	no	yes	yes	yes	no	partial	no	yes	yes	yes	yes	partial	yes	not verified	yes
+theming	yes	yes	yes	yes	not verified	yes	yes	yes	not verified	partial	yes	yes	yes	not verified	not verified	no	yes	yes	yes	yes	yes	yes	yes	yes
+translations	partial	partial	yes	partial	not verified	partial	not verified	yes	not verified	not verified	paid	partial	yes	partial	not verified	no	yes	not verified	yes	yes	yes	not verified	yes	yes
+framework sdks	partial	partial	partial	partial	partial	partial	partial							partial	partial	partial	partial	partial	partial	yes	partial	no	partial	partial
+backend sdks	partial	yes	yes	yes	yes	yes	yes	partial	yes	yes	yes	yes	yes	partial	partial	partial	partial	partial	partial	yes	partial	no	partial	yes
+database or backend integrations	partial	yes	yes	partial	partial	partial	not verified	partial	yes	partial	partial	partial	no	yes	yes	yes	partial	partial	partial	partial	partial	partial	partial	partial
+webhooks	partial	yes	yes	yes	yes	yes	yes	partial	yes	partial	partial	yes	partial	not verified	not verified	no	not verified	yes	yes	yes	not verified	not verified	yes	yes
+a management api	partial	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	no	no	yes	yes	yes	yes	yes	yes	yes	yes
+a command-line tool	yes	yes	yes	not verified	not verified	yes	not verified	yes	yes	yes	yes	no	not verified	yes	not verified	not verified	yes	partial	yes	partial	partial	not verified	not verified	partial
+user import and migration	no	yes	yes	yes	yes	yes	yes	yes	not verified	yes	yes	yes	not verified	partial	no	not verified	partial	yes	yes	not verified	yes	not verified	yes	yes
+test or development mode	partial	yes	yes	partial	yes	partial	yes	partial	partial	yes	not verified	yes	partial	yes	not verified	not verified	not verified	not verified	partial	yes	partial	not verified	not verified	partial
+api keys for end users	no	yes	yes	not verified	paid	not verified	paid	not verified	not verified	no	no	yes	no	yes	not verified		no	partial	partial	partial	no	partial	no	partial
+machine-to-machine tokens	no	yes	yes	yes	yes	yes	partial	paid	not verified	no	paid	yes	paid	partial	not verified		not verified	yes	yes	yes	paid	yes	no	paid
+acting as an openid connect or oauth provider	partial	partial	yes	yes	yes	yes	partial	yes	yes	no	yes	not verified	yes	yes	no	no	yes	yes	yes	yes	paid	yes	no	yes
+ai agents or mcp servers signing in	no	yes	yes	yes	yes	yes	yes	yes	yes	not verified	not verified	yes	not verified	yes	no	no	yes	not verified	not verified	yes	yes	partial	not verified	partial
+bot protection or captcha	no	paid	paid	paid	no	yes	not verified	paid	yes	partial	partial	yes	partial	yes	no	no	yes	not verified	paid	paid	yes	yes	not verified	paid
+rate limiting	yes	partial	not verified	partial	not verified	yes	partial	partial	yes	yes	partial	not verified	partial	yes	no	no	not verified	not verified	yes	partial	partial	partial	not verified	paid
+lockout after failed attempts	no	yes	partial	yes	not verified	not verified	yes	yes	no	not verified	yes	yes	yes	no	no	no	yes	yes	partial	paid	partial	partial	not verified	yes
+suspicious-device or location checks	no	partial	paid	paid	not verified	yes	not verified	paid	no	not verified	paid	yes	partial	paid	no	no	not verified	not verified	partial	not verified	partial	partial	partial	paid
+soc 2	no	yes	yes	yes	yes	yes	yes	yes	yes	partial	yes	yes	not verified	not verified				yes	yes	partial	yes	not verified	no	yes
+iso 27001	no	no	not verified	yes	yes	yes	not verified	yes	yes	partial	yes	yes	not verified	not verified				yes	yes	not verified	not verified	not verified	no	yes
+hipaa	no	paid	paid	paid	paid	paid	not verified	paid	paid	partial	yes	paid	not verified	not verified				not verified	not verified	paid	not verified	not verified	not verified	paid
+gdpr tooling and data residency choices	partial	partial	partial	partial	yes	paid	partial	partial	yes	not verified	partial	yes	partial	not verified	no	not verified	partial	yes	paid	paid	partial	partial	yes	partial
+an admin dashboard	partial	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	paid			yes	yes	yes	yes	yes	yes	yes	yes
+user management screens	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	paid			yes	yes	yes	yes	yes	yes	yes	yes
+analytics	no	partial	not verified	not verified	partial	not verified	partial	partial	not verified	not verified	partial	partial	partial	paid			partial	not verified	yes	not verified	not verified	partial	not verified	partial
+separate development and production environments	no	yes	partial	partial	yes	partial	yes	yes	partial	yes	yes	yes	yes	not verified	no	partial	partial	partial	yes	yes	not verified	no	partial	not verified
+several projects or apps per account	no	yes	partial	not verified	yes	yes	not verified	yes	yes	yes	yes	paid	yes	not verified	no		yes	yes	yes	partial	partial	yes	yes	yes
+a self-hosting option	yes	not verified	not verified	not verified	not verified	not verified	yes	partial	yes	no	not verified	partial	not verified	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes	yes
+a published uptime commitment	no	paid	paid	paid	not verified	paid	partial	paid	not verified	partial	yes	paid	not verified	not verified	no	not verified	no	paid	paid	paid	paid	no	paid	paid
+billing or subscriptions tied to users or organisations	no	yes	not verified	not verified	yes	not verified	no	not verified	no	no	no	partial	no	partial										
+waitlists	no	yes	not verified	not verified	not verified	not verified	yes	not verified	no	no	no	not verified	no	not verified										
+feature flags or entitlements	no	partial	partial	not verified	yes	not verified	not verified	partial	no	no	no	paid	no	partial										
+anything else the product charges for	no	paid	paid	paid	paid	paid	paid	paid	paid	paid	paid	paid	paid	paid			paid	paid	paid	paid	paid	paid	paid	paid
+next.js								yes	yes	partial	yes	yes	not verified											
+react								not verified	partial	partial	yes	yes	yes											
+remix or react router								yes	not verified	not verified	not verified	not verified	not verified											
+tanstack start								yes	not verified	not verified	not verified	not verified	not verified											
+vue or nuxt								yes	not verified	not verified	partial	partial	not verified											
+svelte								not verified	yes	not verified	not verified	not verified	not verified											
+astro								not verified	not verified	not verified	not verified	not verified	not verified											
+expo or react native								yes	not verified	not verified	yes	partial	not verified											
+native ios								not verified	yes	yes	yes	yes	yes											
+native android								not verified	yes	yes	yes	yes	yes											
+flutter								yes	yes	yes	yes	yes	not verified											
+soc 2 / iso 27001 / hipaa															no	no	no							
+admin dashboard, user management screens, analytics															no	no								
+billing, waitlists, feature flags															no	no	no	no	no	no	no	no	no	partial
+built-in roles / custom roles / invitations / domains / per-org sso / scim / it admin portal																no								
+api keys / m2m tokens																no								
+several projects per account																no								
