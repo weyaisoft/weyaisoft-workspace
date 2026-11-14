@@ -214,7 +214,7 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
   }, [])
 }
 
-// The text keys of the form's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the form's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const WHERE_WORDS = {
   title: ['cas.history.where.title', 'Where was it?'],
   capsule: ['cas.history.where.capsule', 'Capsule'],

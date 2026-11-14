@@ -18,7 +18,7 @@ const said = (word: Word, [key, english]: [string, string]) => { try { return wo
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 
-// The text keys of the form's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the form's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const COMPARE_WORDS = {
   title: ['cas.history.compare.title', 'Compare two times'],
   from: ['cas.history.compare.from', 'From (UK time)'], to: ['cas.history.compare.to', 'To (UK time)'],

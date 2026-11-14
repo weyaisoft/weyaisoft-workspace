@@ -1238,6 +1238,35 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
 
+    def test_696_a_store_lacking_the_platforms_words_gets_them_and_a_frame_held_copy_is_replaced(self):
+        # Issue 696: the words the platform draws in every world (a capsule's menu) are catalogue text. A store loaded
+        # before they moved there lacks them (a blank world), or holds them from CAS's frame (CAS's own); with the
+        # catalogue at the shipped version a refresh brings them in by a set of its own, and a frame-held copy that
+        # differs is replaced, not refused.
+        self.loaded()
+        words = json.loads((self.package / "capsuleer-schemas/catalogue/text.en-GB.json")
+                           .read_text(encoding="utf-8"))["entries"]
+        for key in ("cas.place.earlier", "cas.rename.title"):
+            del self.host.text["en-GB", key]
+        frame = next(row["ordinal"] for row in self.host.documents if row["name"] == "packages/cas/frame/text.en-GB.json")
+        self.host.text["en-GB", "cas.menu.back"].update(document=frame, value="Back (older)")
+        output = self.run_refresh()
+        (step,) = self.host.changes
+        self.assertNotIn("catalogues", step)
+        self.assertNotIn("themes", step)
+        wanted = {key: words[key] for key in ("cas.menu.back", "cas.place.earlier", "cas.rename.title")}
+        self.assertEqual((step["text"], step["put"], step["delete"]), ({"en-GB": wanted}, [], []))
+        self.assertEqual({key: self.host.text["en-GB", key]["value"] for key in wanted}, wanted)
+        for key in ("cas.place.earlier", "cas.rename.title"):
+            self.assertTrue(dev_store.catalogue_source(self.host.documents[self.host.text["en-GB", key]["document"]]["name"]))
+        self.assertIn("CAS refresh brought in the shipped catalogue text; catalogue text: put 3", output)
+        self.fresh()
+        self.host.changes.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.state(), before)
+
     def test_2697_an_older_held_theme_is_replaced_in_place(self):
         # shipped_theme_repair: this test also kept a held light at version 5; a held theme at a shipped id but other
         # content is now brought back whatever its version, which the tests below check.

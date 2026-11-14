@@ -215,7 +215,7 @@ def catalogue_source(name):
 
 def refresh_cas(server, key, package=FRAME, seed=None):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
-    holds older or with other content, then diff actual owner tables against the world's package; apply_change_set decides each
+    holds older or with other content and the shipped catalogue text it lacks or holds otherwise, then diff actual owner tables against the world's package; apply_change_set decides each
     set atomically. The deploy before it gave the store this checkout's functions and module.
     Never write saved rows."""
     rows = owner_tables(server, key)
@@ -224,6 +224,7 @@ def refresh_cas(server, key, package=FRAME, seed=None):
     revision, change, summary, notes = package_change(rows, package, seed)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
+    words = catalogue_words(rows, step)
     taken, replaced, restored = theme_repair(rows)
     stepped = None
     if core or taken:
@@ -246,33 +247,38 @@ def refresh_cas(server, key, package=FRAME, seed=None):
         revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
+        words = catalogue_words(rows, step)
         stepped = revision
     first = step and step[0]["catalogues"][0]["replaces_version"]
     # A store behind the checkout steps through every released version in turn, one checked set each (Q3: the build's
     # refresh steps, never a person); a refused step stops there, and the store keeps the version it had reached.
-    while step or themes:
+    while step or themes or words:
         # The shipped themes the store lacks come in the first catalogue step's set, before the catalogues that may offer
-        # them, so the revision it saves emits; with no step they are a set of their own.
+        # them, so the revision it saves emits; with no step they and the catalogue text the store lacks are a set of
+        # their own (a step's set carries that text itself).
         catalogue, proposed = step or (dict(
             schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
-            intent="Bring in the shipped themes without resetting saved values or person state",
-            base_world_revision=revision, check_only=False, put=[], delete=[], text={}), None)
+            intent="Bring in the shipped themes and catalogue text without resetting saved values or person state",
+            base_world_revision=revision, check_only=False, put=[], delete=[], text=words), None)
+        if words and not step:
+            proposed = f"catalogue text: put {sum(len(entries) for entries in words.values())}"
         if themes:
             catalogue["themes"] = themes
             proposed = f"{proposed}; {brought}" if proposed else brought
-        what = "catalogue step" if step else "theme step"
+        what = "catalogue step" if step else "theme step" if themes else "catalogue text step"
         try:
             apply(server, key, CATALOGUE_NAME, catalogue)
         except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
             raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
-        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes'}; {proposed}.")
+        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes' if themes else 'brought in the shipped catalogue text'}; {proposed}.")
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
         revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
+        words = catalogue_words(rows, step)
         if reached and not step and reached - first > 1:
             print(f"CAS refresh stepped the setting catalogue from {first} to {reached}, one released version at a time.")
     for note in notes:
@@ -468,18 +474,7 @@ def catalogue_step(rows, revision):
                                        for path in sorted(folder.glob("*.json"))) if step_migration(doc)]
             if carried:
                 entry["migration"] = carried[0]
-        stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
-        text = {}
-        for path in sorted(folder.glob("text.*.json")):
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            for key, value in doc["entries"].items():
-                stored = stored_text.get((doc["locale"], key))
-                if stored is not None and stored["value"] == value:
-                    continue
-                if stored is not None and not catalogue_source(documents[stored["document"]]["name"]):
-                    raise Refused(f"CAS refresh catalogue text {(doc['locale'], key)} belongs to another source; "
-                                  "no store writes attempted")
-                text.setdefault(doc["locale"], {})[key] = value
+        text = catalogue_text(rows)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
         raise Refused("CAS refresh could not read the setting catalogue or the owner tables; no store writes attempted") from None
     summary = (f"setting catalogue {held_version} to {version}: added {len(add)}, revised {len(revise)}, migration "
@@ -489,6 +484,39 @@ def catalogue_step(rows, revision):
                          "or person state",
                   base_world_revision=revision, check_only=False, catalogues=[entry], put=[], delete=[], text=text)
     return change, summary
+
+
+def catalogue_text(rows):
+    """The shipped catalogue text (capsuleer-schemas/catalogue/text.*.json) the store lacks or holds with another value, by
+    locale. It holds the words the platform itself draws in every world, such as a capsule's menu (issue 696), so a refresh
+    brings in what a newer checkout adds even when the setting catalogue needs no step. An entry held from the catalogue or
+    CAS's frame package (which held the platform's words before they moved) is replaced; one held from any other source
+    is refused."""
+    documents = {row["ordinal"]: row for row in rows["document"]}
+    stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
+    text = {}
+    for path in sorted((ROOT / CATALOGUE).glob("text.*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in doc["entries"].items():
+            stored = stored_text.get((doc["locale"], key))
+            if stored is not None and stored["value"] == value:
+                continue
+            source = stored is not None and documents[stored["document"]]["name"]
+            if stored is not None and not (catalogue_source(source) or package_source(source)):
+                raise Refused(f"CAS refresh catalogue text {(doc['locale'], key)} belongs to another source; "
+                              "no store writes attempted")
+            text.setdefault(doc["locale"], {})[key] = value
+    return text
+
+
+def catalogue_words(rows, step):
+    """The catalogue text a refresh brings in by a set of its own: none when a catalogue step is due, whose set carries it."""
+    if step:
+        return {}
+    try:
+        return catalogue_text(rows)
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the catalogue text or the owner tables; no store writes attempted") from None
 
 
 def canonical_json(value):

@@ -14,7 +14,7 @@ import { setFixed } from './fixtures/compiled'
 import { PROFILE } from './fixtures/store'
 import { withStoredValues } from './store'
 import cas from '../cas-image.json'
-import english from '../../packages/cas/frame/text.en-GB.json'
+import english from '../../capsuleer-schemas/catalogue/text.en-GB.json'
 
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()

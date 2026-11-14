@@ -359,9 +359,9 @@ test('D4 a remote live name update redraws title and accessible name without rel
 })
 test('D5 CAS publishes the Rename dialog words and its emitted image carries them', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: string) => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8'))
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8'))
   for (const key of Object.keys(RENAME_WORDS)) {
-    expect(source.entries[key], `${key} is in the CAS text file`).toMatch(/\S/)
+    expect(source.entries[key], `${key} is in the catalogue text`).toMatch(/\S/)
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text).toBe(source.entries[key])
   }
 })
