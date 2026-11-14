@@ -1214,6 +1214,8 @@
     "cas.files.save_help": "Nothing is written until you approve and choose where to save it.",
     "cas.files.approve": "Approve and choose where to save",
     "cas.files.deny": "Deny",
+    "cas.files.choose": "Choose where to save",
+    "cas.files.choose_help": "Approved. Nothing is written until you choose where to save it.",
     "cas.files.saved": "Saved",
     "cas.files.no_choice": "Not saved: no file was chosen.",
     "cas.files.not_saved": "Not saved:",

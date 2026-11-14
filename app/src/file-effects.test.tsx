@@ -1,8 +1,9 @@
 // trace: BRN-0011 BRN-0013 BRN-0016 BRN-0035 BRN-0038 BRN-0041 REQ-0041 REQ-0048
 // Goal 28e (BRN-0041): the files handler (src/file-effects.tsx). open_file reads only the file the person picks, through
 // the browser's picker or a file input where there is none, and raises file.opened with a handle and the content given to
-// the run; picking nothing reads nothing. save_file waits for the person's approval of a preview; Approve writes only to
-// the file they choose (the save picker, or a download where there is none) and Deny writes nothing.
+// the run; picking nothing reads nothing. save_file waits for the person's approval of a preview; Approve records it,
+// then Choose where to save writes only to the file they choose (the save picker, or a download where there is none);
+// Deny writes nothing.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -106,6 +107,10 @@ test('save_file waits for approval of a preview; Approve writes to the file chos
   expect(screen.getAllByRole('cell').map(c => c.textContent)).toEqual(['-12.50', '2026-11-01', 'Smith, J', 'TX1'])
   expect(saver).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Approve and choose where to save' }))
+  const choose = await screen.findByRole('button', { name: 'Choose where to save' })
+  expect(choose).toHaveFocus()
+  expect(saver).not.toHaveBeenCalled()
+  fireEvent.click(choose)
   expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
   expect(saver).toHaveBeenCalledWith({ suggestedName: 'expenses.csv', types: [{ description: '.csv', accept: { 'text/csv': ['.csv'] } }] })
   expect(written).toEqual([WRITTEN])
@@ -129,6 +134,7 @@ test('choosing no file once the save is approved writes nothing and ends the sav
   ;(window as Pickers).showSaveFilePicker = vi.fn(async () => { throw Object.assign(new Error('cancelled'), { name: 'AbortError' }) })
   setUp({ store: STORE, db: DB, profile: PROFILE })
   fireEvent.click(await screen.findByRole('button', { name: 'Approve and choose where to save' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Choose where to save' }))
   expect(await screen.findByText('Not saved: no file was chosen.')).toBeInTheDocument()
   await waitFor(() => expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', 'no file was chosen']]))
   await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
@@ -151,6 +157,7 @@ test('an approval of a save that no longer waits writes nothing; one that waits 
   hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
   await screen.findByRole('region', { name: /Save this file/ })
   hand({ action: 'save_file', ports: { file: known(file) }, request: 2 })
+  fireEvent.click(await screen.findByRole('button', { name: 'Choose where to save' }))
   expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
   expect(written).toEqual([WRITTEN])
   await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
@@ -195,9 +202,51 @@ test('a write that fails after the approval leaves the request failed, saying wh
   setUp({ store: STORE, db: DB, profile: PROFILE })
   await screen.findByRole('region', { name: /Save this file\? expenses.csv/ })
   fireEvent.click(screen.getByRole('button', { name: 'Approve and choose where to save' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Choose where to save' }))
   expect(await screen.findByText('Not saved: The disk is full.')).toBeInTheDocument()
   await waitFor(() => expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', 'The disk is full.']]))
   expect(remove).toHaveBeenCalledTimes(1)
+})
+
+test('the save picker opens in the press of Choose where to save, so a slow approval record cannot outlast its activation (#650)', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  const made = Date.now()
+  const fake = fakeStore({ requests: [{ id: 1, profile: PROFILE, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }),
+    state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' },
+  { id: 2, profile: PROFILE, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }),
+    state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' }] })
+  // A slow store: each round trip takes a while, as one over a poor connection does.
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    await new Promise(resolve => setTimeout(resolve, 30))
+    return String(input).endsWith('/api/action')
+      ? new Response(JSON.stringify({ status: 'success', value: WRITTEN, logLines: [] }), { headers: { 'content-type': 'application/json' } })
+      : fake.fetch(input, init)
+  }))
+  // The picker needs transient user activation (File System Access, showSaveFilePicker step 5): here, only while a click
+  // is being dispatched, from the window's capture to its bubble, so a call after an await inside the press is refused.
+  let active = false
+  const on = () => { active = true }, off = () => { active = false }
+  window.addEventListener('click', on, true)
+  window.addEventListener('click', off)
+  const written: string[] = []
+  ;(window as Pickers).showSaveFilePicker = vi.fn(() => active
+    ? Promise.resolve({ name: 'mine.csv', createWritable: async () => ({ write: async (blob: Blob) => { written.push(await blobText(blob)) }, close: async () => {} }) })
+    : Promise.reject(new DOMException('Must be handling a user gesture to show a file picker.', 'SecurityError')))
+  try {
+    setUp({ store: STORE, db: DB, profile: PROFILE })
+    const [first] = await screen.findAllByRole('button', { name: 'Approve and choose where to save' })
+    fireEvent.click(first)
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose where to save' }))
+    expect(await screen.findByText('Saved expenses.csv')).toBeInTheDocument()
+    expect(written).toEqual([WRITTEN])
+    await waitFor(() => expect(fake.requests.map(r => r.state)).toEqual(['done', 'awaiting']))
+    // One approved and never chosen ends failed when the page goes away.
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve and choose where to save' }))
+    await screen.findByRole('button', { name: 'Choose where to save' })
+    window.dispatchEvent(new Event('pagehide'))
+    await waitFor(() => expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['done', ''], ['failed', 'no file was chosen']]))
+  } finally { window.removeEventListener('click', on, true); window.removeEventListener('click', off) }
 })
 
 test('csvRows reads quoted cells, doubled quotes and either line end', () => {

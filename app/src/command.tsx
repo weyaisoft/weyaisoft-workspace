@@ -436,9 +436,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       if (!await settle(request, 'failed', said(view.word, WORDS.cannot_run))) setRefocus({ id: request.id, failed: true })
       return
     }
-    // A file save (goal 28e) goes to the files handler unsettled: it asks where to save, and only once the person has
-    // chosen settles the request done and writes the content the request names.
-    if (effect.handler === 'files') { setRefocus({ id: request.id }); lines.hand([effect], capsule, undefined, request.id); return }
+    // A file save (goal 28e) goes to the files handler unsettled: it settles the request done, then moves focus to its own
+    // Choose where to save, whose press opens the save picker and writes the content the request names.
+    if (effect.handler === 'files') { lines.hand([effect], capsule, undefined, request.id); return }
     if (await settle(request, 'done')) lines.hand([effect], capsule)
     else setRefocus({ id: request.id, failed: true })
   }

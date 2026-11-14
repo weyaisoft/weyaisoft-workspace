@@ -7,9 +7,9 @@
 //   the runs, which read it only through csv_read. Picking nothing reads nothing.
 // - save_file is an outside action previewed before it commits, on the same path as a command's effects (goal 25c): the
 //   run's content is kept by hash and the save waits in the store as the profile's request, so it outlasts a reload and a
-//   restart. The preview shows the file's name, size and first rows; Approve asks where to save (showSaveFilePicker, else
-//   a download), and only once a file is chosen settles the request done and then writes it; Deny settles it refused.
-//   A command line's Approve of the same request hands it here unsettled, and it is saved the same way.
+//   restart. The preview shows the file's name, size and first rows; Approve settles the request done, then offers
+//   Choose where to save, whose own press opens the save picker (showSaveFilePicker, else a download) and writes the file;
+//   Deny settles it refused. A command line's Approve of the same request hands it here unsettled, and it goes the same way.
 // Without a store (a page opened with no store address), requests and content last as long as the page.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
@@ -137,6 +137,8 @@ export function csvRows(text: string): string[][] {
 
 // A save waiting for the person: the request, its file and the content when read.
 interface Pending { request: EffectRequest; file: FileHandle; content?: string; problem?: string }
+// A save approved (its request settled done) and waiting for the person to choose where to save it.
+interface Ready { request: number; file: FileHandle; text: string; address?: StoreAddress }
 const PREVIEW_ROWS = 5
 
 export interface FileEffects {
@@ -150,6 +152,10 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   notice: (text: string) => void, changed?: () => void): FileEffects {
   const [pending, setPending] = useState<Pending[]>([])
   const [busy, setBusy] = useState<number>()
+  const [ready, setReadyState] = useState<Ready[]>([])
+  const readyNow = useRef<Ready[]>([])
+  const setReady = (change: (given: Ready[]) => Ready[]) => { readyNow.current = change(readyNow.current); setReadyState(readyNow.current) }
+  const [focusOn, setFocusOn] = useState<number>()
   // Content this page holds by hash: what it read or a run wrote, and, without a store, every request it made.
   const contents = useRef(new Map<string, string>())
   const local = useRef<{ next: number; requests: EffectRequest[] }>({ next: 1, requests: [] })
@@ -221,45 +227,72 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     } catch (error) { notice(`${word('cas.files.not_asked', 'The save could not wait for your approval, so nothing was saved:')} ${(error as Error).message}`) }
     await reread()
   }
-  const settle = async (id: number, state: 'done' | 'refused' | 'failed', reason = '') => {
-    const { address } = now.current
-    if (address) await settleRequest(address, id, state, reason)
+  const settle = async (id: number, state: 'done' | 'refused' | 'failed', reason = '', address = now.current.address, keepalive = false) => {
+    if (address) await settleRequest(address, id, state, reason, undefined, keepalive)
     else {
       const row = local.current.requests.find(r => r.id === id)
       if (!row || (row.state !== 'awaiting' && !(row.effect === 'save_file' && row.state === 'done' && state === 'failed'))) throw Error(`Effect request ${id} is not awaiting.`)
       Object.assign(row, { state, reason, ended_ms: Date.now() })
     }
   }
-  // Writes an approved save, from the panel or the command line. The request settles done first, so the store holds the
-  // approval before the file is chosen: Chromium's save picker empties the chosen file before it returns (File System
-  // Access, showSaveFilePicker step 7.7), so a request no longer awaiting (denied or expired elsewhere) must not reach
-  // it. Then the file is chosen and written; no choice, or a choice or write that fails, turns the request failed.
-  const write = async (requestId: number, file: FileHandle) => {
+  const notSaved = (error: unknown) => now.current.notice(`${now.current.word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
+  // Approves a save, from the panel or the command line. The request settles done first, so the store holds the approval
+  // before the file is chosen: Chromium's save picker empties the chosen file before it returns (File System Access,
+  // showSaveFilePicker step 7.7), so a request no longer awaiting (denied or expired elsewhere) must not reach it. Then
+  // Choose where to save is offered: the picker needs a press's user activation (step 5), which the settling can outlast.
+  const approveSave = async (requestId: number, file: FileHandle) => {
     const { word, notice, address } = now.current
-    const notSaved = (error: unknown) => notice(`${word('cas.files.not_saved', 'Not saved:')} ${(error as Error).message}`)
-    const failed = async (reason: string) => { try { await settle(requestId, 'failed', reason) } catch { /* the notice says it wasn't saved */ } }
-    const why = (error: unknown) => (error as Error).message.slice(0, 200) || 'the file could not be written'
     let text = contents.current.get(file.hash)
     if (text === undefined && address) { try { text = await readFile(address, file.hash) } catch { /* said below */ } }
     try {
       if (text === undefined) {
         notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`)
-        await failed('its content is no longer kept')
+        try { await settle(requestId, 'failed', 'its content is no longer kept') } catch { /* the notice says it wasn't saved */ }
         return
       }
       try { await settle(requestId, 'done') } catch (error) { notSaved(error); return }
-      let target: SaveTarget | undefined
-      try { target = await chooseSaveFile(file.name, file.type) } catch (error) { notSaved(error); await failed(why(error)); return }
-      if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen.')); await failed('no file was chosen'); return }
-      try { await target.write(text) } catch (error) {
-        notSaved(error)
-        await target.discard()
-        await failed(why(error))
-        return
-      }
-      notice(`${word('cas.files.saved', 'Saved')} ${file.name}`)
+      const item: Ready = { request: requestId, file, text, address }
+      setReady(given => [...given, item])
+      setFocusOn(requestId)
     } finally { await reread(); now.current.changed?.() }
   }
+  // Choose where to save's press: the picker opens first, inside the press, then the file is written. No choice, or a
+  // choice or write that fails, turns the request failed, saying why.
+  const choose = (item: Ready) => {
+    const picked = chooseSaveFile(item.file.name, item.file.type)
+    setReady(given => given.filter(r => r !== item))
+    void (async () => {
+      const { word, notice } = now.current
+      const failed = async (reason: string) => { try { await settle(item.request, 'failed', reason, item.address) } catch { /* the notice says it wasn't saved */ } }
+      const why = (error: unknown) => (error as Error).message.slice(0, 200) || 'the file could not be written'
+      try {
+        let target: SaveTarget | undefined
+        try { target = await picked } catch (error) { notSaved(error); await failed(why(error)); return }
+        if (!target) { notice(word('cas.files.no_choice', 'Not saved: no file was chosen.')); await failed('no file was chosen'); return }
+        try { await target.write(item.text) } catch (error) {
+          notSaved(error)
+          await target.discard()
+          await failed(why(error))
+          return
+        }
+        notice(`${word('cas.files.saved', 'Saved')} ${item.file.name}`)
+      } finally { now.current.changed?.() }
+    })()
+  }
+  // A save approved and never chosen ends as one whose picker was cancelled: when the page goes away, or this does.
+  useEffect(() => {
+    const leaving = () => {
+      for (const item of readyNow.current) settle(item.request, 'failed', 'no file was chosen', item.address, true).catch(() => {})
+      readyNow.current = []
+    }
+    window.addEventListener('pagehide', leaving)
+    return () => { window.removeEventListener('pagehide', leaving); leaving() }
+  }, [])
+  useEffect(() => {
+    if (focusOn === undefined) return
+    document.getElementById(`file-save-${focusOn}-choose`)?.focus()
+    setFocusOn(undefined)
+  }, [focusOn, ready])
 
   const take = (effect: HandedEffect) => {
     const { word, notice } = now.current
@@ -271,7 +304,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     } else if (effect.action === 'save_file') {
       const file = handleOf(known('file'))
       if (!file) { notice(`${word('cas.effect.no_value', 'This action was given nothing the app can use, so it hasn\'t run:')} ${effect.action}`); return }
-      if (effect.request !== undefined) { void write(effect.request, file); return }
+      if (effect.request !== undefined) { void approveSave(effect.request, file); return }
       const text = effect.files?.[file.hash] ?? contents.current.get(file.hash)
       if (text === undefined) { notice(`${word('cas.files.missing_save', 'Its content is no longer kept, so nothing was saved:')} ${file.name}`); return }
       void request(file, text)
@@ -286,34 +319,42 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   }
   const approve = (item: Pending) => {
     setBusy(item.request.id)
-    void write(item.request.id, item.file).finally(() => setBusy(undefined))
+    void approveSave(item.request.id, item.file).finally(() => setBusy(undefined))
   }
 
-  const panel = pending.length ? pending.map(item => {
-    const rows = item.content === undefined ? [] : csvRows(item.content)
+  // One save's preview, with its actions: Approve and Deny while it awaits, then Choose where to save once approved.
+  const section = (request: number, file: FileHandle, content: string | undefined, problem: string | undefined, actions: ReactNode) => {
+    const rows = content === undefined ? [] : csvRows(content)
     const [header, ...body] = rows
     const shown = body.slice(0, PREVIEW_ROWS)
-    const id = `file-save-${item.request.id}`
-    return <section key={item.request.id} className="live-status file-save" aria-labelledby={`${id}-title`} data-request={item.request.id}>
+    const id = `file-save-${request}`
+    return <section key={request} className="live-status file-save" aria-labelledby={`${id}-title`} data-request={request}>
       <p id={`${id}-title`} className="file-save-title">
-        {word('cas.files.save_title', 'Save this file?')} <strong>{item.file.name}</strong>
-        <span className="file-save-size"> {body.length} {body.length === 1 ? word('cas.files.row', 'row') : word('cas.files.rows', 'rows')}, {item.file.size} {word('cas.files.bytes', 'bytes')}</span>
+        {word('cas.files.save_title', 'Save this file?')} <strong>{file.name}</strong>
+        <span className="file-save-size"> {body.length} {body.length === 1 ? word('cas.files.row', 'row') : word('cas.files.rows', 'rows')}, {file.size} {word('cas.files.bytes', 'bytes')}</span>
       </p>
-      {item.problem ? <p className="file-save-problem">{item.problem}</p> : header && <div className="file-save-preview">
+      {problem ? <p className="file-save-problem">{problem}</p> : header && <div className="file-save-preview">
         <table>
           <thead><tr>{header.map((cell, i) => <th key={i} scope="col">{cell}</th>)}</tr></thead>
           <tbody>{shown.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
         </table>
         {body.length > shown.length && <p className="file-save-more">{body.length - shown.length} {word('cas.files.more_rows', 'more rows')}</p>}
       </div>}
-      <p className="file-save-actions">
-        <span>{word('cas.files.save_help', 'Nothing is written until you approve and choose where to save it.')}</span>
-        <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id || item.content === undefined}
-          onClick={() => approve(item)}>{word('cas.files.approve', 'Approve and choose where to save')}</button>
-        <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id}
-          onClick={() => void deny(item)}>{word('cas.files.deny', 'Deny')}</button>
-      </p>
+      <p className="file-save-actions">{actions}</p>
     </section>
-  }) : undefined
+  }
+  const saves = [...ready.map(item => section(item.request, item.file, item.text, undefined, <>
+    <span>{word('cas.files.choose_help', 'Approved. Nothing is written until you choose where to save it.')}</span>
+    <button type="button" id={`file-save-${item.request}-choose`} className="reset-link" data-focus-stop=""
+      onClick={() => choose(item)}>{word('cas.files.choose', 'Choose where to save')}</button>
+  </>)), ...pending.filter(item => !ready.some(r => r.request === item.request.id)).map(item =>
+    section(item.request.id, item.file, item.content, item.problem, <>
+      <span>{word('cas.files.save_help', 'Nothing is written until you approve and choose where to save it.')}</span>
+      <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id || item.content === undefined}
+        onClick={() => approve(item)}>{word('cas.files.approve', 'Approve and choose where to save')}</button>
+      <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id}
+        onClick={() => void deny(item)}>{word('cas.files.deny', 'Deny')}</button>
+    </>))]
+  const panel = saves.length ? saves : undefined
   return { take, panel }
 }

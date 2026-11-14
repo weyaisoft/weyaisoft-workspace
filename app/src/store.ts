@@ -782,10 +782,11 @@ export async function loadEffectRequests(address: StoreAddress, sinceMs: number,
 }
 // Settles one of the profile's awaiting requests through the store's settle_request reducer: done once its effect ran,
 // failed with the reason it couldn't run, or refused. The store refuses one already settled or past its lifetime.
+// keepalive lets one settled as the page goes away (a file save approved and never chosen) still arrive.
 export async function settleRequest(address: StoreAddress, id: number, state: 'done' | 'failed' | 'refused', reason = '',
-  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
   if (!unsigned(id, 1)) throw Error('An effect request id is a whole number from 1.')
-  await post(address, 'settle_request', { id, profile: address.profile, state, reason }, fetcher)
+  await post(address, 'settle_request', { id, profile: address.profile, state, reason }, fetcher, keepalive)
 }
 
 // Goal 28e: keeps a file's content once in the store's file storage, by the SHA-256 of its bytes, and gives that hash

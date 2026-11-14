@@ -12974,6 +12974,8 @@
    "cas.effect.no_value": {"source":{"path":"/entries/cas.effect.no_value","text":"en-GB"},"text":"This action was given nothing the app can use, so it hasn't run:"},
    "cas.files.approve": {"source":{"path":"/entries/cas.files.approve","text":"en-GB"},"text":"Approve and choose where to save"},
    "cas.files.bytes": {"source":{"path":"/entries/cas.files.bytes","text":"en-GB"},"text":"bytes"},
+   "cas.files.choose": {"source":{"path":"/entries/cas.files.choose","text":"en-GB"},"text":"Choose where to save"},
+   "cas.files.choose_help": {"source":{"path":"/entries/cas.files.choose_help","text":"en-GB"},"text":"Approved. Nothing is written until you choose where to save it."},
    "cas.files.deny": {"source":{"path":"/entries/cas.files.deny","text":"en-GB"},"text":"Deny"},
    "cas.files.missing": {"source":{"path":"/entries/cas.files.missing","text":"en-GB"},"text":"Its content is no longer kept, so it can only be denied."},
    "cas.files.missing_save": {"source":{"path":"/entries/cas.files.missing_save","text":"en-GB"},"text":"Its content is no longer kept, so nothing was saved:"},
