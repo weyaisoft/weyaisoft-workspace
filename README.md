@@ -6,6 +6,9 @@ the first app.
 Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
 `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` on Windows or `temp/traceability-venv/bin/python -B
 scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](app/README.md#start-against-a-local-store)).
+Add `--blank` to start a new, blank world instead: one capsule in the middle of the screen, in a store of its own
+(`temp/cas-blank/`), so CAS's store is untouched. Use `--blank --stop` to stop it, and `--port` and `--app-port` to
+run it beside CAS.
 CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built for.
 
 ## Setup

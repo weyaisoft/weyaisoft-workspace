@@ -6,7 +6,7 @@ use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
 fn shipped_core() -> Value {
-    let (_, text) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap();
+    let (_, text) = embedded::WITH_EXAMPLES.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap();
     serde_json::from_str(text).unwrap()
 }
 /// The text keys the shipped app_map type names, which a world from before it lacks.
@@ -20,7 +20,7 @@ fn app_map_keys() -> Vec<String> {
 fn old(version: u64) -> MemoryStore {
     let keys = app_map_keys();
     assert!(!keys.is_empty(), "the shipped app_map type names its words");
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| {
         let path = n.replace('\\', "/");
         if path.ends_with("catalogue/text.en-GB.json") {
             let mut text: Value = serde_json::from_str(t).unwrap();
@@ -124,7 +124,7 @@ fn before_frame_pairs(dark: impl Fn(&mut Value)) -> MemoryStore {
 /// The embedded world, each source passed through `edit` by its path; with `old_core`, its core and words as
 /// before_frame_pairs plays them.
 fn world(old_core: bool, edit: impl Fn(&str, &mut Value)) -> MemoryStore {
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| {
         let path = n.replace('\\', "/");
         let mut doc: Value = serde_json::from_str(t).unwrap();
         let before = doc.clone();
@@ -166,7 +166,7 @@ fn a_store_holding_the_first_dark_theme_adopts_the_core_with_the_shipped_theme()
     assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5,"themes":["dark"]}));
     assert_eq!(store.metadata.revision, revision + 1, "one revision");
     assert_eq!(held_core(&store)["version"], version);
-    let shipped_dark: Value = serde_json::from_str(embedded::BASELINE.iter()
+    let shipped_dark: Value = serde_json::from_str(embedded::WITH_EXAMPLES.iter()
         .find(|(n, _)| n.replace('\\', "/").ends_with("themes/dark.json")).unwrap().1).unwrap();
     assert_eq!(held_theme(&store, "dark"), shipped_dark, "the shipped dark theme replaced the held one");
     assert_eq!(store.documents.values().filter(|d| d.active && serde_json::from_str::<Value>(&d.template).unwrap()["id"] == "dark").count(), 1);
@@ -203,7 +203,7 @@ fn a_held_theme_failing_the_new_frame_pairs_with_no_newer_shipped_one_is_refused
 fn adoption_brings_the_shipped_theme_and_no_change_set_replaces_it() {
     let mut store = before_frame_pairs(first_dark);
     adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
-    let shipped_dark: Value = serde_json::from_str(embedded::BASELINE.iter()
+    let shipped_dark: Value = serde_json::from_str(embedded::WITH_EXAMPLES.iter()
         .find(|(n, _)| n.replace('\\', "/").ends_with("themes/dark.json")).unwrap().1).unwrap();
     assert_eq!(held_theme(&store, "dark"), shipped_dark, "adoption brought the shipped dark theme");
     let mut mine = shipped_dark.clone();
@@ -220,7 +220,7 @@ fn adoption_brings_the_shipped_theme_and_no_change_set_replaces_it() {
 }
 
 fn shipped_theme(id: &str) -> Value {
-    serde_json::from_str(embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with(&format!("themes/{id}.json"))).unwrap().1).unwrap()
+    serde_json::from_str(embedded::WITH_EXAMPLES.iter().find(|(n, _)| n.replace('\\', "/").ends_with(&format!("themes/{id}.json"))).unwrap().1).unwrap()
 }
 /// Saves a person's theme as the app's tryTheme sends it, with the words its label names, at the world's current revision.
 fn save_theme(store: &mut MemoryStore, theme: &Value) -> Result<String, String> {

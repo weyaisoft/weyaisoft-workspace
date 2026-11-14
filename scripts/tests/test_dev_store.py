@@ -12,9 +12,10 @@ the port goes through it too. The fake answers Convex's HTTP API as the real bac
 "errorData"}` when the function threw.
 
 The interface the tests fix:
-- `main(argv) -> int`, options `--port`, `--db` (default capsuleer-dev), `--profile` (default owner), `--data-dir`
-  (default `DATA_DIR`, temp/dev-store/ at the root), `--backend`, `--reset` and `--stop`;
-- `world_documents(root)`, the [name, text] pairs it loads, named by their path from the root;
+- `main(argv) -> int`, options `--blank`, `--port`, `--db` (default capsuleer-dev, or capsuleer-blank with --blank),
+  `--profile` (default owner), `--data-dir` (default `DATA_DIR`, temp/dev-store/ at the root, or temp/dev-store-blank/
+  with --blank), `--backend`, `--reset` and `--stop`;
+- `world_documents(root, world="cas")`, the [name, text] pairs a world loads, named by their path from the root;
 - `load_plan(documents, max_bytes=LOAD_BYTES)`, the {batch, finish} load_world_batch arguments;
 - `app_address(port, db, profile)`;
 - `HIDDEN`, `BACKEND`, `KNOBS`, `CONVEX_CLI`, `APP_DIR` and `WASM`.
@@ -81,7 +82,7 @@ def floats(value):
 
 
 def embedded_baseline(root):
-    """The store's embedded baseline, in the order crates/capsule-store/build.rs embeds it."""
+    """The store's embedded baseline (what every world holds), in the order crates/capsule-store/build.rs embeds it."""
     build = (STORE / "build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
@@ -94,9 +95,14 @@ def embedded_baseline(root):
     return paths
 
 
+def json_in(folder):
+    return sorted(folder.glob("*.json"), key=lambda p: p.name)
+
+
 def expected_documents(root=ROOT):
-    frame = sorted((root / "packages/cas/frame").glob("*.json"), key=lambda p: p.name)
-    return [(p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")) for p in embedded_baseline(root) + frame]
+    """CAS's world: the baseline, then the schema examples, then the CAS frame, each folder sorted by name."""
+    paths = embedded_baseline(root) + json_in(root / "capsuleer-schemas/examples/valid") + json_in(root / "packages/cas/frame")
+    return [(p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")) for p in paths]
 
 
 class FakeProcess:
@@ -359,9 +365,18 @@ class DevStoreTests(unittest.TestCase):
         for (name, text), (_, wanted) in zip(documents, expected):
             self.assertEqual(json.loads(text), json.loads(wanted), name)
 
+    def test_blank_world_is_the_baseline_then_the_blank_package_without_examples_or_the_cas_frame(self):
+        names = [name for name, _ in dev_store.world_documents(ROOT, "blank")]
+        baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
+        package = [p.relative_to(ROOT).as_posix() for p in json_in(ROOT / "packages/blank")]
+        self.assertEqual(names, baseline + package)
+        self.assertIn("packages/blank/first.json", names)
+        self.assertIn("capsuleer-schemas/catalogue/core.json", names)
+        self.assertFalse([n for n in names if n.startswith(("capsuleer-schemas/examples/", "packages/cas/"))])
+
     def test_documents_take_only_json_from_the_frame_folder_sorted_by_name(self):
         root = self.tmp / "checkout"
-        for path in embedded_baseline(ROOT):
+        for path in embedded_baseline(ROOT) + json_in(ROOT / "capsuleer-schemas/examples/valid"):
             copy = root / path.relative_to(ROOT)
             copy.parent.mkdir(parents=True, exist_ok=True)
             copy.write_bytes(path.read_bytes())
@@ -373,7 +388,8 @@ class DevStoreTests(unittest.TestCase):
             (frame / name).write_text(json.dumps({"name": name}), encoding="utf-8")
         names = [name for name, _ in dev_store.world_documents(root)]
         baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
-        self.assertEqual(names, baseline + ["packages/cas/frame/a.json", "packages/cas/frame/b.json"])
+        examples = [p.relative_to(ROOT).as_posix() for p in json_in(ROOT / "capsuleer-schemas/examples/valid")]
+        self.assertEqual(names, baseline + examples + ["packages/cas/frame/a.json", "packages/cas/frame/b.json"])
 
     def check_plan(self, plan, limit, documents):
         text, offset = "", 0

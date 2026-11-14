@@ -28,16 +28,25 @@ fn main() {
     out.push_str("pub const BASELINE: &[(&str, &str)] = &[\n");
     let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
         .iter().map(|p| schemas.join(p)).collect();
-    // Every shipped setting-catalogue migration, in version order, as capsule_compiler::setting_migrations loads them;
-    // scripts/dev_store.py's world_documents reads this baseline in the same order.
+    // What every world holds: the catalogues, every shipped setting-catalogue migration in version order (as
+    // capsule_compiler::setting_migrations loads them), the text and the themes. scripts/dev_store.py's world_documents
+    // reads this baseline in the same order.
     paths.extend(migrations(&schemas.join("catalogue")));
     paths.extend(files(&schemas.join("themes")));
-    paths.extend(files(&schemas.join("examples/valid")));
-    for file in paths {
+    let entry = |file: &Path| {
         let name = compiler_root.join(file.strip_prefix(&schemas).unwrap()).display().to_string();
-        out.push_str(&format!("({name:?}, include_str!({file:?})),\n"));
-    }
+        format!("({name:?}, include_str!({file:?})),\n")
+    };
+    for file in &paths { out.push_str(&entry(file)); }
     out.push_str("];\n");
+    // The schema examples, apart from the baseline: CAS's world loads them beside its frame (scripts/dev_store.py WORLDS)
+    // and the store's tests use them; a blank world holds none.
+    out.push_str("pub const EXAMPLES: &[(&str, &str)] = &[\n");
+    for file in files(&schemas.join("examples/valid")) { out.push_str(&entry(&file)); }
+    out.push_str("];\n");
+    out.push_str("/// The baseline, then the schema examples, in the order CAS's world loads them: the world the store's tests use.\n");
+    out.push_str("pub static WITH_EXAMPLES: std::sync::LazyLock<Vec<(&str, &str)>> =\n");
+    out.push_str("    std::sync::LazyLock::new(|| BASELINE.iter().chain(EXAMPLES).copied().collect());\n");
     // Every setting catalogue this build released before the one it ships, kept apart from the baseline (a world holds one
     // catalogue): a catalogue step saves only what was released for its version.
     out.push_str("pub const RELEASES: &[(&str, &str)] = &[\n");

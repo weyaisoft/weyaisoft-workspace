@@ -9,7 +9,7 @@ const PANEL: (&str, &str) = ("lifetimes.panel", "person");
 
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
-    load_world_batch(&mut store, &json!(embedded::BASELINE).to_string(), true).unwrap();
+    load_world_batch(&mut store, &json!(*embedded::WITH_EXAMPLES).to_string(), true).unwrap();
     store
 }
 fn change(base: u64) -> Value {

@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn sources() -> Vec<(String, String)> {
-    embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
+    embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
 }
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
@@ -287,7 +287,7 @@ fn a_store_restarted_after_a_full_check_deleted_capsules_takes_the_next_change()
     let mut restarted = store.clone();
     save(&mut restarted, json!([{"capsule":room,"replaces_revision":null}]), json!([]));
     assert!(body(&restarted, "spec.room").is_some());
-    let mut binding = capsule_compiler::Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE)
+    let mut binding = capsule_compiler::Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &embedded::WITH_EXAMPLES)
         .state_binding(store.metadata.revision);
     binding.catalogues = store.metadata.catalogues.clone();
     capsule_compiler::Session::restore_state(&store.checked.as_ref().unwrap().bytes, &binding).unwrap_or_else(|e| panic!("restored: {e}"));
