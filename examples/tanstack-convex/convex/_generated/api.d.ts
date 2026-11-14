@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as hooks from "../hooks.js";
 import type * as http from "../http.js";
+import type * as settings from "../settings.js";
 import type * as whoami from "../whoami.js";
 
 import type {
@@ -23,6 +24,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   hooks: typeof hooks;
   http: typeof http;
+  settings: typeof settings;
   whoami: typeof whoami;
 }>;
 

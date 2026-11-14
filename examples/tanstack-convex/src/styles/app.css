@@ -210,6 +210,11 @@ a:focus-visible {
   color: var(--app-text);
 }
 
+/* Signed in, the organisation switcher stands before the avatar menu. */
+.site-account {
+  gap: 0.75rem;
+}
+
 /* ---- page content ----------------------------------------------------------------------------------------------- */
 
 .content {
@@ -224,6 +229,11 @@ a:focus-visible {
   padding-block-start: 2rem;
 }
 
+/* The organisation page: OrganizationProfile is laid out for up to 45rem, wider than the text column. */
+.content:has(> .evo-org-profile) {
+  max-width: calc(45rem + 2rem);
+}
+
 /* The sign-in page: the card, and the line above it when a sign-in did not finish, centred in the column. */
 .content > .evo-card {
   margin: 2.5rem auto 0;
@@ -234,8 +244,9 @@ a:focus-visible {
   margin-inline: auto;
 }
 
-/* The pages' own headings; the admin page's heading is AdminPanel's and keeps its own look. */
-h1:not(.evo-admin h1) {
+/* The pages' own headings; AdminPanel's heading and a heading inside a package component (the invitation card's title)
+   keep their own look. */
+h1:not(.evo-admin h1, .evo-root h1) {
   margin: 0 0 1.5rem;
   font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 1.75rem;
@@ -269,5 +280,34 @@ p:not(.evo-root p) {
 }
 
 .facts dd {
+  margin: 0;
+}
+
+/* ---- the settings page: the package's field, input and button inside an evo-root, laid out as a short form ------- */
+
+.settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-note {
+  height: auto;
+  min-height: 6rem;
+  padding-block: 0.5rem;
+  resize: vertical;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.settings p {
   margin: 0;
 }

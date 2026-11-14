@@ -10,14 +10,14 @@
 //   - the exports map has an entry point the list does not have, or lacks one it has;
 //   - an entry point exports a name the list does not have (an extra export), or lacks one it has;
 //   - an exported name is named for a feature phase 1 leaves out (REQ-0038 to REQ-0040 and REQ-0070): a dashboard, webhook,
-//     organisation, role, permission, invitation, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite
-//     domain or JWT template, even when it is on the list; the exceptions are the receiver names of signed webhooks,
-//     verifyWebhook, WebhookError and the event types WebhookEvent, WebhookOrganization, WebhookMembership and
-//     OrganizationChangeEvent, on @evo-auth/core's main entry only (ARC-0064, ARC-0089), and the organisation names listed
-//     in LEFT_OUT_EXCEPTIONS: AuthApiOrganization, AuthApiInvitation, AuthOrganization and hasPermission on the main
-//     entry, the record, input, answer and hook event types the adapters need on ./storage (ARC-0081, ARC-0084,
-//     ARC-0086, ARC-0087, ARC-0088), and hasPermission and evoOrganizationValidator on @evo-auth/convex's main entry
-//     (ARC-0084, ARC-0088). Passkeys are built, so their names are held by the list alone;
+//     role, permission, invitation, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite domain or JWT
+//     template, even when it is on the list; the exceptions are the receiver names of signed webhooks, verifyWebhook,
+//     WebhookError and the event types WebhookEvent, WebhookOrganization and WebhookMembership, on @evo-auth/core's main
+//     entry only (ARC-0064, ARC-0089), and the organisation names listed in LEFT_OUT_EXCEPTIONS that a role, permission
+//     or invitation pattern would refuse: AuthApiInvitation and hasPermission on the main entry, the invitation and
+//     member-role types the adapters need on ./storage (ARC-0084, ARC-0087), hasPermission on @evo-auth/convex's main
+//     entry (ARC-0088), and AcceptInvitation and its props on @evo-auth/react's (ARC-0090). Passkeys and organisations
+//     are built, so their other names are held by the list alone;
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
 // The list for @evo-auth/core's main entry is checked against ARC-0002's list of names by a review; this check holds the
@@ -36,8 +36,6 @@ const LIST_FILE = join(here, "phase-1-exports.json");
 const LEFT_OUT = [
   ["dashboard", /dashboard/i],
   ["webhook", /webhook/i],
-  ["organisation", /organi[sz]ation/i],
-  ["organisation", /(^|[a-z])Orgs?($|[A-Z])/],
   ["role or permission", /(^|[a-z])(Roles?|Permissions?)($|[A-Z])/],
   ["invitation", /invit(e|ation)/i],
   ["multi-factor", /(^|[a-z])(Mfa|Totp)($|[A-Z])|multi-?factor/i],
@@ -51,11 +49,11 @@ const LEFT_OUT = [
 ];
 
 // The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else. On
-// @evo-auth/core's ./storage, the organisation record and answer types the adapters need, which the Convex component's
-// declarations name (ARC-0081, ARC-0087), with the invitation answers and the onInvitationCreated event (ARC-0084); on
-// its main entry, the server API's organisation and invitation rows (ARC-0086, ARC-0084), and the active organisation's
-// type and hasPermission (ARC-0088); on @evo-auth/convex's main entry, hasPermission, re-exported from core so there is
-// one implementation (ARC-0088), and the validator of onInvitationCreated's organisation (ARC-0084).
+// @evo-auth/core's ./storage, the invitation record and answer types and the member-role answer the adapters need,
+// which the Convex component's declarations name (ARC-0087), with the onInvitationCreated event (ARC-0084); on its main
+// entry, the server API's invitation row (ARC-0084) and hasPermission (ARC-0088); on @evo-auth/convex's main entry,
+// hasPermission, re-exported from core so there is one implementation (ARC-0088); on @evo-auth/react's, the
+// invitation page's component and its props (ARC-0090).
 const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/core": {
     ".": new Set([
@@ -64,29 +62,13 @@ const LEFT_OUT_EXCEPTIONS = {
       "WebhookEvent",
       "WebhookMembership",
       "WebhookOrganization",
-      "OrganizationChangeEvent",
-      "AuthApiOrganization",
       "AuthApiInvitation",
-      "AuthOrganization",
       "hasPermission",
     ]),
     "./storage": new Set([
-      "AdminListOrganizationsOutcome",
-      "CreateOrganizationOutcome",
-      "DeleteOrganizationOutcome",
-      "GetOrganizationOutcome",
       "InvitationDoc",
       "InvitationFields",
-      "LeaveOrganizationOutcome",
-      "ListMyOrganizationsOutcome",
-      "OrganizationActor",
-      "OrganizationDoc",
-      "OrganizationFields",
-      "OrganizationPage",
-      "OrganizationPolicy",
-      "SetActiveOrganizationOutcome",
       "SetMemberRoleOutcome",
-      "UpdateOrganizationOutcome",
       "AcceptInvitationOutcome",
       "CreateInvitationOutcome",
       "InvitationCreatedEvent",
@@ -97,23 +79,12 @@ const LEFT_OUT_EXCEPTIONS = {
     ]),
   },
   "@evo-auth/convex": {
-    ".": new Set(["evoOrganizationValidator", "hasPermission"]),
+    ".": new Set(["hasPermission"]),
   },
   "@evo-auth/react": {
     ".": new Set([
-      "useOrganization",
-      "useOrganizationList",
-      "UseOrganizationResult",
-      "UseOrganizationListResult",
       "AcceptInvitation",
-      "CreateOrganization",
-      "OrganizationProfile",
-      "OrganizationSwitcher",
       "AcceptInvitationProps",
-      "CreatedOrganizationSummary",
-      "CreateOrganizationProps",
-      "OrganizationProfileProps",
-      "OrganizationSwitcherProps",
     ]),
   },
 };
@@ -131,7 +102,7 @@ const FIXTURES = [
   ["left-out-features", [
     "@evo-auth/core entry . exports createDashboard, which is named for a feature phase 1 leaves out (dashboard)",
     "@evo-auth/core entry . exports webhookSigner, which is named for a feature phase 1 leaves out (webhook)",
-    "@evo-auth/core entry . exports Organisation, which is named for a feature phase 1 leaves out (organisation)",
+    "@evo-auth/core entry . exports Organisation, which the phase 1 list does not have",
     "@evo-auth/core entry . exports passkeyLogin, which the phase 1 list does not have",
     "@evo-auth/core entry . reaches RegExp in types/index.d.ts",
   ]],

@@ -55,6 +55,7 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 | [Handler mounts](docs/handler-mounts.md) | Mount the handler on Hono, Bun, Deno or Node with your own storage. |
 | [Server API and hooks](docs/server-api.md) | Read, list, ban and delete users from server code, and the hooks. |
 | [React components, hooks and strings](docs/react.md) | The provider, hooks, components, their look and their text. |
+| [Organisations in React](docs/organizations.md) | The organisation hooks and components, the admin page's Organisations section, and a walk-through in the example. |
 | [The command line](docs/command-line.md) | `init`, `keys generate`, `keys rotate`, `keys activate` and `check`. |
 | [Configuration](docs/configuration.md) | How the config is made and shared, the routes, and the rules the tables leave out. |
 | [Security model](docs/security-model.md) | The cookies, how rotation works, and the limits of the design. |

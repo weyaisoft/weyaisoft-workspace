@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0025 TST-0074
 // A scan of the example's own source: registerRoutes is called once, the hooks and admin.ban are internal functions,
-// the hooks declare their arguments with the package's validators, nothing is public except the identity query, the
-// shared config reads no environment variable and its provider module only EVO_AUTH_GOOGLE_CLIENT_ID (to list google()
-// once a Google client is configured), and no file imports the testing entry. The scan is by text because the generated api is a proxy at run time (TST-0074 checks the types).
+// the hooks declare their arguments with the package's validators, the invitation hook neither schedules, logs nor
+// stores the link, nothing is public except the identity query and the organisation settings functions, each of which
+// checks the settings permission with requireMembership before anything else, the shared config reads no environment
+// variable and its provider module only EVO_AUTH_GOOGLE_CLIENT_ID (to list google() once a Google client is
+// configured), and no file imports the testing entry. The scan is by text because the generated api is a proxy at run time (TST-0074 checks the types).
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -69,27 +71,54 @@ describe("the example's Convex source", () => {
     expect(calls).toEqual(["convex/http.ts"]);
   });
 
-  it("passes every hook as an internal function reference", () => {
-    const hooks = exportedFunctions("convex/hooks.ts");
-    expect(hooks.map((hook) => hook.name).sort()).toEqual(["onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
-    expect(hooks.filter((hook) => hook.constructor !== "internalMutation")).toEqual([]);
+  it("passes every hook as an internal function reference, the invitation hook as an internal action", () => {
+    const functions = exportedFunctions("convex/hooks.ts");
+    expect(functions.map((fn) => `${fn.name}:${fn.constructor}`).sort()).toEqual([
+      "onInvitationCreated:internalAction",
+      "onSignIn:internalMutation",
+      "onUserCreated:internalMutation",
+      "onUserDeleted:internalMutation",
+      "onUserUpdated:internalMutation",
+      "recordInvitation:internalMutation",
+    ]);
     const http = code("convex/http.ts");
-    for (const { name } of hooks) expect(http).toContain(`${name}: internal.hooks.${name}`);
+    for (const name of ["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"]) expect(http).toContain(`${name}: internal.hooks.${name}`);
     expect(http).not.toMatch(/\bapi\.hooks\b/);
+  });
+
+  it("delivers nothing from the invitation hook: it schedules nothing, logs nothing and passes on only the inviter", () => {
+    const hooks = code("convex/hooks.ts");
+    expect(hooks).not.toMatch(/\bscheduler\b|\bconsole\b/);
+    // url appears once, in the hook's arguments; the handler takes only invitedBy.
+    expect(hooks.match(/\burl\b/g)).toEqual(["url"]);
+    expect(hooks).toMatch(/handler: async \(ctx, \{ invitedBy \}\) =>/);
+    expect(hooks).toMatch(/ctx\.runMutation\(internal\.hooks\.recordInvitation, \{ invitedBy \}\)/);
   });
 
   it("defines admin.ban as an internalMutation and exports nothing else from admin.ts", () => {
     expect(exportedFunctions("convex/admin.ts")).toEqual([{ name: "ban", constructor: "internalMutation" }]);
   });
 
-  it("makes the identity query the only public function", () => {
+  it("makes the identity query and the organisation settings functions the only public functions", () => {
     const publicConstructors = new Set(["query", "mutation", "action", "httpAction"]);
     const exposed = convex.flatMap(([path]) =>
       exportedFunctions(path)
         .filter((fn) => publicConstructors.has(fn.constructor))
         .map((fn) => `${path}:${fn.name}`),
     );
-    expect(exposed).toEqual(["convex/whoami.ts:whoami"]);
+    expect(exposed.sort()).toEqual(["convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
+  });
+
+  it("checks the settings permission with requireMembership first in each settings function", () => {
+    const settings = code("convex/settings.ts");
+    const handlers = [...settings.matchAll(/handler: async \(ctx, \{ ([^}]*) \}\) => \{\s*([^;]*;)/g)].map((match) => match[2]);
+    expect(handlers).toEqual([
+      "await requireMembership(ctx, components.evoauth, organizationId, SETTINGS_PERMISSION, authConfig);",
+      "await requireMembership(ctx, components.evoauth, organizationId, SETTINGS_PERMISSION, authConfig);",
+    ]);
+    const shared = sources("shared").find(([path]) => path === "shared/settings.ts")?.[1] ?? "";
+    // A permission the default member role lacks and the default admin role holds.
+    expect(shared).toMatch(/export const SETTINGS_PERMISSION = "org:profile:manage";/);
   });
 
   it("exposes no server API method but the ban", () => {
@@ -103,11 +132,13 @@ describe("the example's Convex source", () => {
     const hooks = code("convex/hooks.ts");
     expect(hooks.match(/user: evoUserValidator\b/g)).toHaveLength(4);
     expect(hooks.match(/sessionId: evoSessionIdValidator\b/g)).toHaveLength(1);
-    expect(hooks).not.toMatch(/\bv\.|convex\/values/);
+    expect(hooks.match(/organization: evoOrganizationValidator\b/g)).toHaveLength(1);
+    // The invitation hook's other arguments are strings, which the package has no validator for; nothing else uses v.
+    expect(hooks.match(/\bv\.\w+\(\)/g)).toEqual(["v.string()", "v.string()", "v.string()", "v.string()"]);
   });
 
   it("reads no environment variable in the shared config, and only the Google client id in its provider module", () => {
-    expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/providers.ts"]);
+    expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/providers.ts", "shared/settings.ts"]);
     for (const [path, text] of shared) {
       expect(text, path).not.toMatch(/import\.meta\.env/);
       const reads = [...text.matchAll(/\bprocess\b(\.env(\[[^\]]*\]|\.\w+)?)?/g)].map((match) => match[0]);
