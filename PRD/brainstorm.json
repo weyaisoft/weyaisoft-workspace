@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 1,
+  "revision": 2,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -43,6 +43,35 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0003",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Synapse_Overlay is the reference for this rewrite",
+      "description": "Synapse_HUD is a rewrite from the ground up; the Synapse_Overlay repo (D:/Projects/Synapse_Overlay) is read as a reference only, never copied wholesale, edited or run from here. It is an agent-driven, always-on-top Windows overlay: agents post notifications, asks and reviews through a local tool server (56 tools, scoped tokens), the owner answers on the PC or a second screen, and the answer goes back to the agent's T3 thread. It also grew docks, themes, a stack monitor, lighting, cameras, second screens, voice and an IO feed. Its core loop (routing, answering off the PC, telling agents to use it) is the least finished part. Full summary, lessons and observations: docs/reference/synapse-overlay.md.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0003"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from a read of Synapse_Overlay at b84ae6e on 2026-11-14, at the owner's request, before any decisions on the rewrite."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "docs/reference/synapse-overlay.md",
+          "checked": "2026-11-14"
+        },
+        {
+          "ref": "https://github.com/weyaisoft/Synapse_Overlay",
+          "checked": "2026-11-14"
+        }
+      ]
     }
   ]
 }
