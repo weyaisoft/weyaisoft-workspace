@@ -255,16 +255,16 @@ export class Run {
     return env;
   }
 
-  /** Runs the installed Convex CLI in the fixture folder; `input` goes to its standard input. */
-  async cli(args: readonly string[], input?: string): Promise<ChildResult> {
+  /** Runs the installed Convex CLI in `cwd`, the fixture folder by default; `input` goes to its standard input. */
+  async cli(args: readonly string[], input?: string, cwd: string = FIXTURE_DIR): Promise<ChildResult> {
     mkdirSync(join(this.home, "tmp"), { recursive: true });
-    const result = await this.runChild(process.execPath, [CLI_MAIN, ...args], { cwd: FIXTURE_DIR, env: this.#cliEnv(), input });
+    const result = await this.runChild(process.execPath, [CLI_MAIN, ...args], { cwd, env: this.#cliEnv(), input });
     return { code: result.code, stdout: this.scrub(result.stdout), stderr: this.scrub(result.stderr) };
   }
 
   /** Runs the CLI and throws, with the end of its scrubbed output, when it fails. */
-  async cliOk(args: readonly string[], input?: string): Promise<ChildResult> {
-    const result = await this.cli(args, input);
+  async cliOk(args: readonly string[], input?: string, cwd?: string): Promise<ChildResult> {
+    const result = await this.cli(args, input, cwd);
     if (result.code !== 0) {
       const tail = `${result.stdout}\n${result.stderr}`.split("\n").filter((line) => line.trim() !== "").slice(-12).join("\n");
       throw this.scrubbed(`convex ${args[0] ?? ""} failed with exit code ${result.code}:\n${tail}`);
@@ -277,9 +277,9 @@ export class Run {
     return this.cliOk(["env", "set", name], value);
   }
 
-  /** Pushes the fixture. The fixture's generated files are committed, so the push regenerates nothing. */
-  deploy(): Promise<ChildResult> {
-    return this.cliOk(["deploy", "--yes", "--typecheck", "disable", "--codegen", "disable"]);
+  /** Pushes the app in `dir`, the fixture by default. Its generated files are committed, so the push regenerates nothing. */
+  deploy(dir: string = FIXTURE_DIR): Promise<ChildResult> {
+    return this.cliOk(["deploy", "--yes", "--typecheck", "disable", "--codegen", "disable"], undefined, dir);
   }
 
   /**

@@ -37,7 +37,7 @@ export const authConfig = validateConfig({
 });
 ```
 
-The module must read no environment variable. Convex requires every variable read anywhere in the import chain of `auth.config.ts` to be set, with no fallback. `publicUrl` is your site's origin plus `basePath`. Remove `cookies.devMode` for production: it is right only for `http://localhost`. See [Configuration](configuration.md).
+The module must read no environment variable. Convex requires every variable read anywhere in the import chain of `auth.config.ts` to be set, with no fallback, and refuses the push otherwise. That chain includes the provider list, so choose providers in code, not by whether a variable is set: the example's `shared/providers.ts` lists `github()` alone, and you add Google by adding `google()` to that list and setting `EVO_AUTH_GOOGLE_CLIENT_ID` and `EVO_AUTH_GOOGLE_CLIENT_SECRET` on the deployment. `publicUrl` is your site's origin plus `basePath`. Remove `cookies.devMode` for production: it is right only for `http://localhost`. See [Configuration](configuration.md).
 
 ## 3. Mount the routes
 
