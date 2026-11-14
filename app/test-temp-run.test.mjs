@@ -1,7 +1,8 @@
 // @vitest-environment node
 // Issue 642: a test run's temp folder fails the run when a test leaves something in it, and the next run clears
 // what a dead run or an older checkout left, without touching a live run's folder or anything not Capsuleer's.
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
+import { existsSync } from 'node:fs'
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { clearStale, finish } from './test-temp-run.mjs'
@@ -9,6 +10,17 @@ import { tempFolder } from './test-temp.mjs'
 
 const root = tempFolder('temp-run-test')
 const DAY = 24 * 60 * 60 * 1000
+
+// A run that bails skips the rest of a file's suites, and a skipped suite runs no hooks, so it must make nothing.
+let skipped
+describe.skip('a skipped suite', () => {
+  skipped = tempFolder('skipped-suite')
+  test('never runs', () => {})
+})
+test('a suite Vitest skips makes no folder', () => {
+  expect(skipped).toBeTypeOf('string')
+  expect(existsSync(skipped)).toBe(false)
+})
 
 test('a run folder with something left in it fails the run, naming it, and is removed', async () => {
   const folder = join(root, 'left'), empty = join(root, 'empty')
