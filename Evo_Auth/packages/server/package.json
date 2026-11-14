@@ -1,0 +1,30 @@
+{
+  "name": "@evo-auth/server",
+  "version": "0.1.0",
+  "description": "Standalone Node server and SQLite storage for @evo-auth/core.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "evo-auth-server": "./dist/cli/bin.js"
+  },
+  "engines": {
+    "node": ">=26.3 <27"
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x"
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*"
+  }
+}

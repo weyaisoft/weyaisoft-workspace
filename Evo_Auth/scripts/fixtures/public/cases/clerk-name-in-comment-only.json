@@ -1,0 +1,6 @@
+{
+  "files": {
+    "packages/react/src/index.ts": "// SPDX-License-Identifier: MIT\n// Unlike Clerk, this is self-hosted.\nexport const react = 1;\n",
+    "README.md": "# Example\n\nA self-hosted alternative to a hosted service such as Clerk.\n"
+  }
+}

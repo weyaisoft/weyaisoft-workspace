@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/react/dist/index.js": "export const k = \"prod:fake-deployment-123|AbCdEfGhIjKlMnOpQrStUvWx\";\n"
+  }
+}

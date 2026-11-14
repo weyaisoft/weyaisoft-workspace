@@ -1,0 +1,34 @@
+{
+  "name": "@evo-auth/convex",
+  "version": "0.1.0",
+  "description": "Convex component and server API for @evo-auth/core.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./convex.config": {
+      "types": "./dist/component/convex.config.d.ts",
+      "default": "./dist/component/convex.config.js"
+    }
+  },
+  "types": "./dist/client/index.d.ts",
+  "scripts": {
+    "test:local-backend": "node test/local-backend/run.mjs",
+    "local-backend:fetch": "node test/local-backend/fetch-backend.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x",
+    "convex": "^1.49.0"
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "convex": "1.49.0"
+  }
+}

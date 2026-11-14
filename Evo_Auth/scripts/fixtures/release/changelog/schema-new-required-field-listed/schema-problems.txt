@@ -1,0 +1,1 @@
+new-required-field: table users, field nickname is new and required

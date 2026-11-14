@@ -1,0 +1,6 @@
+{
+  "name": "tanstack-convex",
+  "dependencies": {
+    "nitro": "3.0.0"
+  }
+}

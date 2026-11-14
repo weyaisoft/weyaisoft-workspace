@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0017 REQ-0018 REQ-0033 REQ-0044 REQ-0057 REQ-0081 REQ-0090 ARC-0010 ARC-0026 IMP-0013
+// The route table of ARC-0010 and the exact path match in front of it. A path is matched only under basePath and only
+// as the request URL's parser wrote it: no trailing slash, no doubled slash, no percent-encoded segment and no other
+// letter case reaches a route, and a route that reads no query refuses a path that carries one. The provider routes
+// exist only for a provider id the config lists, compared exactly, and hand the route the config's own provider
+// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty, the hub's
+// three paths (ARC-0051) only when it says hub mode is on, and the nine passkey paths (ARC-0078) only when it says
+// passkeys are on, with the admin's passkey removal only when both admins and passkeys are, and the organisation paths
+// (ARC-0085) only when it says organisations are on, with the admin's organisation paths (ARC-0086) only when both
+// admins and organisations are; otherwise they are a path the table does not list, for every method. Passkey and
+// organisation paths take every id in the JSON body or the query, never in the path. Nothing here reads a header.
+
+import type { AdminRouteName } from "../admin/index.js";
+import type { ConfigProvider } from "../config/index.js";
+import type { OrganizationRouteName } from "../selfservice/organizations.js";
+import type { PasskeyRouteName } from "../selfservice/passkeys.js";
+
+/** The routes, by the function each one runs. */
+export type RouteName =
+  | "start"
+  | "callback"
+  | "handshake"
+  | "token"
+  | "signout"
+  | "me"
+  | "sessions"
+  | "revoke"
+  | "revokeAll"
+  | "delete"
+  | "unlink"
+  | "link"
+  | "jwks"
+  | "hubAuthorize"
+  | "hubToken"
+  | "hubDiscovery"
+  | "organizationActive"
+  | AdminRouteName
+  | PasskeyRouteName
+  | OrganizationRouteName;
+
+/** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
+export interface RouteEntry {
+  readonly name: RouteName;
+  readonly methods: readonly string[];
+  readonly query: boolean;
+}
+
+const GET = Object.freeze(["GET"]);
+const POST = Object.freeze(["POST"]);
+
+function entry(name: RouteName, methods: readonly string[], query: boolean): RouteEntry {
+  return Object.freeze({ name, methods, query });
+}
+
+/** The fixed paths, each relative to basePath. HEAD and OPTIONS are in no entry: there is no CORS. */
+const FIXED: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/handshake", entry("handshake", GET, true)],
+  ["/token", entry("token", POST, false)],
+  ["/signout", entry("signout", POST, false)],
+  ["/me", entry("me", GET, false)],
+  ["/sessions", entry("sessions", GET, false)],
+  ["/sessions/revoke", entry("revoke", POST, false)],
+  ["/sessions/revoke-all", entry("revokeAll", POST, false)],
+  ["/account/delete", entry("delete", POST, false)],
+  ["/account/unlink", entry("unlink", POST, false)],
+  ["/.well-known/jwks.json", entry("jwks", GET, false)],
+]);
+
+/** The admin paths, each relative to basePath: the GETs read their query, the POSTs a JSON body and no query. */
+const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/admin/users", entry("adminUsers", GET, true)],
+  ["/admin/user", entry("adminUser", GET, true)],
+  ["/admin/user/sessions", entry("adminUserSessions", GET, true)],
+  ["/admin/events", entry("adminEvents", GET, true)],
+  ["/admin/user/ban", entry("adminBan", POST, false)],
+  ["/admin/user/unban", entry("adminUnban", POST, false)],
+  ["/admin/user/delete", entry("adminDelete", POST, false)],
+  ["/admin/sessions/revoke", entry("adminRevoke", POST, false)],
+  ["/admin/sessions/revoke-all", entry("adminRevokeAll", POST, false)],
+]);
+
+/** The admin's passkey removal, relative to basePath: listed only when the admin paths and the passkey paths both are. */
+const ADMIN_PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([["/admin/user/passkeys/remove", entry("adminRemovePasskey", POST, false)]]);
+
+/**
+ * The passkey paths (ARC-0078), each relative to basePath: the ceremonies' options and verify POSTs, the list, rename
+ * and remove. None reads a query.
+ */
+const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/passkeys/register/options", entry("passkeyRegisterOptions", POST, false)],
+  ["/passkeys/register/verify", entry("passkeyRegisterVerify", POST, false)],
+  ["/passkeys/signin/options", entry("passkeySignInOptions", POST, false)],
+  ["/passkeys/signin/verify", entry("passkeySignInVerify", POST, false)],
+  ["/passkeys/reverify/options", entry("passkeyReverifyOptions", POST, false)],
+  ["/passkeys/reverify/verify", entry("passkeyReverifyVerify", POST, false)],
+  ["/passkeys", entry("passkeyList", GET, false)],
+  ["/passkeys/rename", entry("passkeyRename", POST, false)],
+  ["/passkeys/remove", entry("passkeyRemove", POST, false)],
+]);
+
+/**
+ * The organisation paths (ARC-0083, ARC-0085), each relative to basePath: /organizations lists (GET) and creates (POST);
+ * the other GETs read organizationId (and, for members, cursor) from their query; the POSTs, /organizations/active
+ * among them, read a JSON body and no query. The invitation preview and accept (ARC-0084) take the token in the body,
+ * never in the path or the query.
+ */
+const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/organizations", entry("organizations", Object.freeze(["GET", "POST"]), false)],
+  ["/organizations/detail", entry("organizationDetail", GET, true)],
+  ["/organizations/update", entry("organizationUpdate", POST, false)],
+  ["/organizations/delete", entry("organizationDelete", POST, false)],
+  ["/organizations/members", entry("organizationMembers", GET, true)],
+  ["/organizations/members/role", entry("organizationSetRole", POST, false)],
+  ["/organizations/members/remove", entry("organizationRemoveMember", POST, false)],
+  ["/organizations/leave", entry("organizationLeave", POST, false)],
+  ["/organizations/active", entry("organizationActive", POST, false)],
+  ["/organizations/invitations", entry("organizationInvitations", GET, true)],
+  ["/organizations/invitations/create", entry("organizationInvitationCreate", POST, false)],
+  ["/organizations/invitations/revoke", entry("organizationInvitationRevoke", POST, false)],
+  ["/invitations/preview", entry("invitationPreview", POST, false)],
+  ["/invitations/accept", entry("invitationAccept", POST, false)],
+]);
+
+/**
+ * The admin's organisation paths (ARC-0086), relative to basePath: listed only when the admin paths and the
+ * organisation paths both are. The GETs read their query, the POSTs a JSON body and no query.
+ */
+const ADMIN_ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/admin/organizations", entry("adminOrganizations", GET, true)],
+  ["/admin/organization", entry("adminOrganization", GET, true)],
+  ["/admin/organization/update", entry("adminOrganizationUpdate", POST, false)],
+  ["/admin/organization/delete", entry("adminOrganizationDelete", POST, false)],
+  ["/admin/organization/members/add", entry("adminOrganizationAddMember", POST, false)],
+  ["/admin/organization/members/role", entry("adminOrganizationSetRole", POST, false)],
+  ["/admin/organization/members/remove", entry("adminOrganizationRemoveMember", POST, false)],
+  ["/admin/organization/invitations/create", entry("adminOrganizationCreateInvitation", POST, false)],
+  ["/admin/organization/invitations/revoke", entry("adminOrganizationRevokeInvitation", POST, false)],
+]);
+
+/**
+ * The hub's paths (ARC-0051), each relative to basePath: authorize, a navigation that reads its query; token, a POST
+ * with a form body and no query; and the discovery document.
+ */
+const HUB: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/oidc/authorize", entry("hubAuthorize", GET, true)],
+  ["/oidc/token", entry("hubToken", POST, false)],
+  ["/.well-known/openid-configuration", entry("hubDiscovery", GET, false)],
+]);
+
+/**
+ * The three paths under /{provider}: start and callback, GET navigations that read their query (redirect, intent, code,
+ * state), and link, the same-origin POST that starts a link (ARC-0048) with a JSON body and no query.
+ */
+const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
+  ["start", entry("start", GET, true)],
+  ["callback", entry("callback", GET, true)],
+  ["link", entry("link", POST, false)],
+]);
+
+/** The path's route and, for a provider route, the config's provider object; or no route at all. */
+export type PathMatch =
+  | { readonly found: true; readonly route: RouteEntry; readonly provider: ConfigProvider | null }
+  | { readonly found: false };
+
+const NOT_FOUND: PathMatch = Object.freeze({ found: false });
+
+/**
+ * Matches the request URL's path against the table under `basePath`. A path outside basePath, basePath itself, a path
+ * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
+ * that reads none are all the same not found. The admin paths are listed only when `adminRoutes` is true, which the
+ * handler passes when admins.userIds is not empty, the hub's only when `hubRoutes` is true, which it passes when
+ * hub.enabled is true, the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
+ * is true, and the organisation paths only when `organizationRoutes` is true, which it passes when
+ * organizations.enabled is true.
+ */
+export function matchPath(
+  url: URL,
+  basePath: string,
+  providers: readonly ConfigProvider[],
+  adminRoutes = false,
+  hubRoutes = false,
+  passkeyRoutes = false,
+  organizationRoutes = false,
+): PathMatch {
+  const { pathname } = url;
+  if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
+  const rest = pathname.slice(basePath.length);
+
+  let route =
+    FIXED.get(rest) ??
+    (adminRoutes ? ADMIN.get(rest) : undefined) ??
+    (hubRoutes ? HUB.get(rest) : undefined) ??
+    (passkeyRoutes ? PASSKEYS.get(rest) : undefined) ??
+    (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined) ??
+    (organizationRoutes ? ORGANIZATIONS.get(rest) : undefined) ??
+    (adminRoutes && organizationRoutes ? ADMIN_ORGANIZATIONS.get(rest) : undefined);
+  let provider: ConfigProvider | null = null;
+  if (route === undefined) {
+    const parts = rest.split("/");
+    // "", the provider segment and the action: exactly two segments after basePath.
+    if (parts.length !== 3) return NOT_FOUND;
+    route = PROVIDER_ROUTES.get(parts[2] as string);
+    if (route === undefined) return NOT_FOUND;
+    const id = parts[1] as string;
+    provider = providers.find((listed) => listed.id === id) ?? null;
+    if (provider === null) return NOT_FOUND;
+  }
+  if (!route.query && url.search !== "") return NOT_FOUND;
+  return Object.freeze({ found: true, route, provider });
+}

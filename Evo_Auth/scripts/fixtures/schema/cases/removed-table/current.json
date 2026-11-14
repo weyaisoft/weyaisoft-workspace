@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "tables": {
+    "users": {
+      "fields": {
+        "displayName": {
+          "validator": "string",
+          "optional": false
+        },
+        "avatarUrl": {
+          "validator": "union(null | string)",
+          "optional": false
+        },
+        "bannedAt": {
+          "validator": "number",
+          "optional": true
+        }
+      },
+      "indexes": {}
+    },
+    "sessions": {
+      "fields": {
+        "sessionId": {
+          "validator": "string",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_sessionId": [
+          "sessionId"
+        ]
+      }
+    },
+    "authEvents": {
+      "fields": {
+        "type": {
+          "validator": "union(literal(\"sign_in\") | literal(\"sign_out\"))",
+          "optional": false
+        },
+        "at": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {}
+    }
+  }
+}

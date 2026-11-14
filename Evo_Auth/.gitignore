@@ -1,0 +1,30 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Preserve any existing ignore rules during adoption.
+/temp/*
+!/temp/README.md
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+/.fleet/tracking/
+/.fleet/python
+# roadshow-progress agent panel state (rewritten at run time)
+/build/codex_agents/
+# sub-agent worktrees (each is its own checkout)
+/.claude/worktrees/
+
+# Workspace: dependencies, build output, local secrets and test output
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+/test-results/
+/playwright-report/
+/.fleet/codemap.md
+/.fleet/last-session.md
+/.fleet/sessions/

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "patterns": [
+    {
+      "id": "PAT-0001",
+      "name": "Stop only the processes you registered at spawn",
+      "context": "Test harnesses, teardown code and cleanup steps that end child processes on a machine that also runs other projects' servers and agents. On Windows a child keeps its dead parent's PID, and PIDs are reused, so a parent-PID walk can reach processes that were never yours. On 12 November 2026 the cookie probe's teardown stopped three unrelated processes this way.",
+      "approach": "Record each process when you spawn it: PID, exact start time and executable image. Stop a process only when all three still match, it started no earlier than the runner, and the image is one you expect; name anything else and leave it running. Walk a process tree only from a recorded root that has not exited. Before and after a run that stops processes, compare a list of the machine's other long-lived processes. The same rule holds for a person or agent cleaning up: match the command line to your own session before stopping anything, and never infer ownership from a process name.",
+      "examples": [
+        "tests/acceptance/setup/processes.ts: the spawn registry and spawnedRoot (merged in cae5908)",
+        "changelog.json, 2026-11-12: the incident and its fix"
+      ]
+    }
+  ]
+}

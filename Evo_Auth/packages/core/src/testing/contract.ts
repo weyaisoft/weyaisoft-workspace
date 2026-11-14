@@ -1,0 +1,2536 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The storage contract suite (TST-0039): one suite that any adapter must pass. It takes the test functions it needs
+// as arguments, so core's own tests and the Convex component's tests run it with their own runner and core gains no
+// dependency. Each case lists the operations it calls. It is pending while any of them is still a stub, and switches
+// on by itself as soon as the task that builds the last of them replaces the stub, so no flow task edits the suite.
+// A candidate is always made by verifyRefresh with a key the suite generates; the suite never casts a value into
+// VerifiedCandidate.
+
+import {
+  base64urlEncode,
+  codeChallengeS256,
+  deriveRefreshMacKey,
+  newCodeVerifier,
+  newNonce,
+  newSessionId,
+  nonceHash,
+  randomBytes,
+  refreshToken,
+  sha256,
+  verifyRefresh,
+} from "../crypto/index.js";
+import { accountSubject } from "../ratelimit/index.js";
+import {
+  FLOW_FAMILIES,
+  OPERATION_NAMES,
+  TABLE_NAMES,
+  flows,
+  isNotBuiltError,
+  isOperationBuilt,
+  type AuthCodeGrant,
+  type Doc,
+  type Hooks,
+  type OperationName,
+  type OrganizationActor,
+  type OrganizationPolicy,
+  type SignInProfile,
+  type Storage,
+  type StorageSettings,
+  type SweepOutcome,
+  type TableName,
+  type Transaction,
+  type VerifiedCandidate,
+} from "../storage/index.js";
+// The passkey operations' input types are not names of the storage entry: an adapter needs only the record and
+// answer types (ARC-0076, ARC-0077).
+import type { PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
+import { prefixRange } from "../storage/records.js";
+
+/** The test functions the suite needs; vitest's describe and it fit. */
+export interface ContractTestApi {
+  describe(name: string, body: () => void): void;
+  it: {
+    (name: string, body: () => Promise<void> | void): void;
+    skip(name: string, body?: () => Promise<void> | void): void;
+  };
+}
+
+/** What the suite needs of an adapter besides the storage operations. */
+export interface StorageContractAdapter extends Storage {
+  readonly clock: { now(): number; set(ms: number): void; advance(ms: number): void };
+  readonly jobs: { list(): readonly unknown[]; runNext(): Promise<unknown> };
+  /** Runs `fn` as one operation, in turn with the others, all at once or not at all. */
+  transact<R>(fn: (tx: Transaction) => Promise<R>): Promise<R>;
+}
+
+export interface StorageContractOptions {
+  readonly hooks?: Hooks;
+  readonly settings?: Partial<StorageSettings>;
+}
+
+/** Which cases ran and which are pending because an operation they call is not built. */
+export interface StorageContractReport {
+  readonly cases: readonly string[];
+  readonly pending: readonly string[];
+}
+
+function check(condition: boolean, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+function same(actual: unknown, expected: unknown, what: string): void {
+  const a = JSON.stringify(actual);
+  const b = JSON.stringify(expected);
+  check(a === b, `${what}: expected ${b}, got ${a}`);
+}
+
+async function refused(call: Promise<unknown>, what: string): Promise<unknown> {
+  try {
+    await call;
+  } catch (error) {
+    return error;
+  }
+  throw new Error(`${what}: expected the call to be refused, but it succeeded`);
+}
+
+/** The id rule of the transaction interface's insert: every id an adapter returns is short, plain ASCII. */
+const MAX_ID_LENGTH = 64;
+const ID_RULE = `every id an adapter returns is at most ${MAX_ID_LENGTH} ASCII characters`;
+
+function checkId(id: unknown, what: string): void {
+  const ok = typeof id === "string" && id.length <= MAX_ID_LENGTH && [...id].every((character) => character.charCodeAt(0) < 0x80);
+  check(ok, `${what}: ${ID_RULE}${typeof id === "string" ? ` (this id has ${id.length} characters)` : ""}`);
+}
+
+// Every row the suite reads back is also checked for the id rule, so the ids of each table a flow writes are covered.
+async function rows<T extends TableName>(adapter: StorageContractAdapter, table: T): Promise<Doc<T>[]> {
+  const found = await adapter.transact((tx) => tx.query(table, "by_creationTime"));
+  for (const row of found) checkId(row._id, `a row of ${table}`);
+  return found;
+}
+
+const idle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+let refreshKey: Promise<CryptoKey> | undefined;
+/** A refresh MAC key from a secret made here, so no key or secret is written in the suite. */
+function macKey(): Promise<CryptoKey> {
+  refreshKey ??= deriveRefreshMacKey(randomBytes(32));
+  return refreshKey;
+}
+
+/** A sign-in profile with an avatar, so the cases that compare avatarUrl can tell a dropped value from null. */
+function profile(): SignInProfile {
+  return {
+    provider: "github",
+    providerUserId: `contract-${newNonce()}`,
+    login: "contract-user",
+    displayName: "Contract User",
+    avatarUrl: "https://avatars.example.com/contract-user.png",
+  };
+}
+
+/** The sign_in_account subject of a profile, made the way the signing pipeline makes it. */
+function subjectOf(who: SignInProfile): Promise<string> {
+  return accountSubject(who.provider, who.providerUserId);
+}
+
+/** A candidate for the token {sid}.{generation}.{nonce}, made the only way one can be: by verifyRefresh. */
+async function candidate(sessionId: string, generation: number, nonce: string): Promise<VerifiedCandidate> {
+  const key = await macKey();
+  const value = await verifyRefresh(key, await refreshToken(key, sessionId, generation, nonce), sessionId);
+  check(value !== null, "verifyRefresh refused a token the suite just made");
+  return value;
+}
+
+interface SignedIn {
+  readonly sessionId: string;
+  readonly nonce: string;
+  readonly userId: string;
+}
+
+async function signIn(adapter: StorageContractAdapter, who: SignInProfile = profile(), sessionId: string = newSessionId()): Promise<SignedIn> {
+  const nonce = newNonce();
+  const result = await adapter.completeSignIn(who, await subjectOf(who), "contract-agent", null, sessionId, await nonceHash(nonce));
+  check(result.outcome === "signed_in", `completeSignIn: expected signed_in, got ${result.outcome}`);
+  check(result.sessionId === sessionId && result.generation === 0, "completeSignIn returned another session id or a generation other than 0");
+  return { sessionId, nonce, userId: result.userId };
+}
+
+const GRACE_SECONDS = 30;
+
+type Probe = (adapter: StorageContractAdapter) => Promise<unknown>;
+
+// A harmless call of each operation with ids that exist nowhere. A built flow answers with an outcome; it neither
+// throws nor is a stub. An error from a stub of another operation the flow leans on is not this operation's failure,
+// so it is let through here and caught by the cases that need that operation. completeSignIn has no probe: it needs
+// a profile and a session id, and the sign-in cases below call it.
+const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
+  recordEvent: (a) => a.recordEvent({ type: "redirect_fallback" }),
+  sweepAuthEvents: (a) => a.sweepAuthEvents(),
+  exchangeRefresh: async (a) => a.exchangeRefresh(newSessionId(), [], await nonceHash(newNonce())),
+  signOut: (a) => a.signOut(newSessionId(), []),
+  checkSession: (a) => a.checkSession(newSessionId()),
+  listSessions: (a) => a.listSessions(newSessionId()),
+  reverifyStart: (a) => a.reverifyStart(newSessionId(), []),
+  reverify: (a) => a.reverify(newSessionId(), { provider: "github", providerUserId: newNonce() }),
+  revokeSession: (a) => a.revokeSession(newSessionId(), "admin"),
+  revokeAllSessions: (a) => a.revokeAllSessions("users:0"),
+  deleteUserStart: (a) => a.deleteUserStart("users:0"),
+  cleanupBatch: (a) => a.cleanupBatch("users:0"),
+  banUser: (a) => a.banUser("users:0"),
+  unbanUser: (a) => a.unbanUser("users:0"),
+  setPublicMetadata: (a) => a.setPublicMetadata("users:0", {}),
+  setPrivateMetadata: (a) => a.setPrivateMetadata("users:0", {}),
+  getUser: (a) => a.getUser("users:0"),
+  listUsers: (a) => a.listUsers(null, 10),
+  getSelf: (a) => a.getSelf(newSessionId()),
+  hitRateLimit: (a) => a.hitRateLimit(`contract:${newNonce()}`, 5, 60),
+  sweepRateLimits: (a) => a.sweepRateLimits(),
+  sweepSessions: (a) => a.sweepSessions(),
+  adminListUsers: (a) => a.adminListUsers({ search: null, banned: false, cursor: null }),
+  adminGetUser: (a) => a.adminGetUser("users:0"),
+  adminListSessions: (a) => a.adminListSessions("users:0"),
+  adminListEvents: (a) => a.adminListEvents({ userId: null, cursor: null }),
+  linkAccount: (a) => a.linkAccount(newSessionId(), profile(), 600),
+  unlinkAccount: (a) => a.unlinkAccount("users:0", { provider: "github", providerUserId: newNonce() }, newSessionId()),
+  issueAuthCode: async (a) => a.issueAuthCode(newSessionId(), [], (await newCode()).grant),
+  redeemAuthCode: async (a) => a.redeemAuthCode((await newCode()).grant.codeHash),
+  sweepAuthCodes: (a) => a.sweepAuthCodes(),
+  listPasskeys: (a) => a.listPasskeys("users:0"),
+  getPasskeyByCredentialHash: (a) => a.getPasskeyByCredentialHash("h".repeat(43)),
+  addPasskey: async (a) => a.addPasskey(newSessionId(), await registrationFor(), 600),
+  passkeySignIn: async (a) => a.passkeySignIn(assertionOf(await registrationFor(), "users:0", 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
+  renamePasskey: (a) => a.renamePasskey("users:0", "passkeys:0", "Passkey"),
+  removePasskey: (a) => a.removePasskey({ userId: "users:0", actorUserId: "users:1" }, "passkeys:0"),
+  reverifyWithPasskey: async (a) => a.reverifyWithPasskey(newSessionId(), assertionOf(await registrationFor(), null, 0)),
+};
+
+/**
+ * A registration as the register route hands it over after verifying the browser's response: a credential id of 32
+ * random bytes in base64url, its SHA-256 in base64url, and random bytes standing in for the COSE key, which storage
+ * keeps as text and never parses.
+ */
+async function registrationFor(): Promise<PasskeyRegistration> {
+  const credentialId = base64urlEncode(randomBytes(32));
+  return {
+    credentialId,
+    credentialIdHash: base64urlEncode(await sha256(credentialId)),
+    publicKey: base64urlEncode(randomBytes(77)),
+    algorithm: -7,
+    signCount: 0,
+    transports: ["internal"],
+    backupEligible: false,
+    backedUp: false,
+    name: "Passkey on Windows",
+  };
+}
+
+/** An assertion for a registered credential, as a verify route hands it over: the hash, a counter, the flags and a handle. */
+function assertionOf(
+  registration: PasskeyRegistration,
+  userHandle: string | null,
+  signCount: number,
+  flags: { readonly backupEligible?: boolean; readonly backedUp?: boolean } = {},
+): PasskeyAssertion {
+  return {
+    credentialIdHash: registration.credentialIdHash,
+    signCount,
+    backupEligible: flags.backupEligible ?? registration.backupEligible,
+    backedUp: flags.backedUp ?? registration.backedUp,
+    userHandle,
+  };
+}
+
+/** A passkeys row with every field, for the cases that write rows directly. */
+function passkeyRow(userId: string, credentialIdHash: string, now: number) {
+  return {
+    userId,
+    credentialId: `id-${credentialIdHash.slice(0, 8)}`,
+    credentialIdHash,
+    publicKey: "pQECAyYgASFYIA",
+    algorithm: -257,
+    signCount: 7,
+    transports: ["internal", "hybrid"],
+    backupEligible: true,
+    backedUp: false,
+    name: "Contract Passkey",
+    createdAt: now,
+  };
+}
+
+/** A client the code cases bind codes to, and a redirect_uri on its origin with a path and a query. */
+const CODE_CLIENT = "https://app.example.com";
+const CODE_REDIRECT = "https://app.example.com/auth/evo/callback?from=contract";
+
+/** A hub code as the authorize route makes one: 32 random bytes, the SHA-256 of which is all a row may hold. */
+async function newCode(): Promise<{ readonly code: string; readonly grant: AuthCodeGrant }> {
+  const code = base64urlEncode(randomBytes(32));
+  return {
+    code,
+    grant: {
+      codeHash: base64urlEncode(await sha256(code)),
+      clientId: CODE_CLIENT,
+      redirectUri: CODE_REDIRECT,
+      codeChallenge: await codeChallengeS256(newCodeVerifier()),
+      nonce: newNonce(),
+    },
+  };
+}
+
+/** An authCodes row with every field, for the cases that write rows directly; `expiresAt` decides the sweep. */
+function codeRow(codeHash: string, expiresAt: number) {
+  return {
+    codeHash,
+    clientId: CODE_CLIENT,
+    redirectUri: CODE_REDIRECT,
+    codeChallenge: "c".repeat(43),
+    nonce: "n",
+    userId: "users:1",
+    authTime: 1,
+    expiresAt,
+  };
+}
+
+/** A value with every object's keys in sorted order, so outcomes compare whatever order an adapter hands back. */
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, sortedKeys((value as Record<string, unknown>)[key])]),
+  );
+}
+
+/** A sweep's outcome as its members in a fixed order, since an adapter may hand back an object with its keys reordered. */
+function swept(result: SweepOutcome): [string, number, boolean] {
+  return [result.outcome, result.deleted, result.more];
+}
+
+/** A session row with every required field, for the cases that write rows directly; `purgeAt` decides the sweep. */
+function sessionRow(userId: string, purgeAt: number, now: number) {
+  return {
+    sessionId: newSessionId(),
+    userId,
+    createdAt: now,
+    lastActiveAt: now,
+    expiresAt: now + 1,
+    purgeAt,
+    eventsUntil: now,
+    userAgent: "contract-agent",
+    currentGeneration: 0,
+    currentNonceHashes: ["h"],
+  };
+}
+
+function organizationRow(slug: string, now: number) {
+  return {
+    name: "Contract Organisation",
+    slug,
+    imageUrl: null,
+    createdBy: "users:1",
+    createdAt: now,
+    updatedAt: now,
+    publicMetadata: {},
+    privateMetadata: {},
+    memberCount: 0,
+  };
+}
+
+function membershipRow(organizationId: string, userId: string, now: number, role = "admin") {
+  return { organizationId, userId, role, createdAt: now, updatedAt: now };
+}
+
+function invitationRow(organizationId: string, tokenHash: string, now: number) {
+  return { organizationId, role: "member", tokenHash, invitedBy: "users:1", issuer: "api" as const, createdAt: now, expiresAt: now + 1 };
+}
+
+/**
+ * Runs the contract against the adapters `createAdapter` makes, a fresh one for each case. Returns which cases are
+ * registered and which are pending.
+ */
+export function runStorageContract(
+  createAdapter: (options: StorageContractOptions) => StorageContractAdapter,
+  api: ContractTestApi,
+): StorageContractReport {
+  const cases: string[] = [];
+  const pending: string[] = [];
+
+  function contractCase(name: string, needs: readonly OperationName[], body: () => Promise<void>): void {
+    cases.push(name);
+    if (needs.every(isOperationBuilt)) {
+      api.it(name, body);
+    } else {
+      pending.push(name);
+      api.it.skip(name, body);
+    }
+  }
+  const always = (name: string, body: () => Promise<void>): void => contractCase(name, [], body);
+
+  // Sign-in and a refresh exchange write audit events and count a rate-limit bucket inside their own transaction, so
+  // a case that calls either also needs recordEvent and hitRateLimit. Nothing else is listed: a case does not wait
+  // for an operation it never calls, such as listSessions.
+  const SIGN_IN_FLOWS: readonly OperationName[] = ["completeSignIn", "recordEvent", "hitRateLimit"];
+  const EXCHANGE_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "exchangeRefresh"];
+  const REUSE_FLOWS: readonly OperationName[] = [...EXCHANGE_FLOWS, "checkSession"];
+
+  api.describe("storage contract", () => {
+    // Cases that need no flow: they run against the transaction interface directly.
+    always("has every named operation, as a flow function and on the adapter", async () => {
+      const adapter = createAdapter({});
+      for (const name of OPERATION_NAMES) {
+        check(typeof flows[name] === "function", `the registry has no flow function for ${name}`);
+        check(typeof adapter[name] === "function", `the adapter has no operation ${name}`);
+      }
+      const named = Object.values(FLOW_FAMILIES).flat().sort();
+      same(named, [...OPERATION_NAMES].sort(), "the flow families list every operation once");
+    });
+
+    always("returns ids of at most 64 ASCII characters from insert, in every table", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const inserted = await adapter.transact(async (tx) => ({
+        users: await tx.insert("users", {
+          displayName: "Contract User",
+          avatarUrl: null,
+          createdAt: now,
+          updatedAt: now,
+          publicMetadata: {},
+          privateMetadata: {},
+        }),
+        accounts: await tx.insert("accounts", { userId: "users:1", provider: "github", providerUserId: "42", login: "a", linkedAt: now }),
+        sessions: await tx.insert("sessions", sessionRow("users:1", now + 2, now)),
+        rateLimits: await tx.insert("rateLimits", { key: "id-rule", windowStart: 0, count: 1, expiresAt: now + 1 }),
+        cleanupJobs: await tx.insert("cleanupJobs", { key: "id-rule", jobId: "job" }),
+        authEvents: await tx.insert("authEvents", { type: "redirect_fallback", at: now, expiresAt: now + 1 }),
+        authCodes: await tx.insert("authCodes", codeRow("i".repeat(43), now + 1)),
+        passkeys: await tx.insert("passkeys", passkeyRow("users:1", "k".repeat(43), now)),
+        organizations: await tx.insert("organizations", organizationRow("id-rule", now)),
+        memberships: await tx.insert("memberships", membershipRow("organizations:1", "users:1", now)),
+        invitations: await tx.insert("invitations", invitationRow("organizations:1", "t".repeat(43), now)),
+      }));
+      same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
+      for (const table of TABLE_NAMES) {
+        checkId(inserted[table], `the id insert returned for ${table}`);
+        same((await rows(adapter, table)).map((row) => row._id), [inserted[table]], `the id of the ${table} row as read back`);
+      }
+    });
+
+    always("keeps the unique index of a provider account", async () => {
+      const adapter = createAdapter({});
+      const account = { userId: "users:1", provider: "github", providerUserId: "42", login: "a", linkedAt: 1 };
+      await adapter.transact((tx) => tx.insert("accounts", account));
+      await refused(adapter.transact((tx) => tx.insert("accounts", { ...account, userId: "users:2" })), "a second account");
+      same((await rows(adapter, "accounts")).length, 1, "accounts after the refused insert");
+      await adapter.transact((tx) => tx.insert("accounts", { ...account, provider: "other" }));
+      await adapter.transact((tx) => tx.insert("accounts", { ...account, providerUserId: "43" }));
+      same((await rows(adapter, "accounts")).length, 3, "accounts that differ in provider or provider user id");
+    });
+
+    always("keeps the unique index of a session id", async () => {
+      const adapter = createAdapter({});
+      const session = {
+        sessionId: newSessionId(),
+        userId: "users:1",
+        createdAt: 1,
+        lastActiveAt: 1,
+        expiresAt: 2,
+        purgeAt: 3,
+        eventsUntil: 3,
+        userAgent: "contract-agent",
+        currentGeneration: 0,
+        currentNonceHashes: ["h"],
+      };
+      await adapter.transact((tx) => tx.insert("sessions", session));
+      await refused(adapter.transact((tx) => tx.insert("sessions", { ...session, userId: "users:2" })), "a session with an existing session id");
+      const kept = await rows(adapter, "sessions");
+      same(kept.length, 1, "sessions after the refused insert");
+      same(kept[0]?.userId, "users:1", "the session the refused insert left alone");
+      const other = await adapter.transact((tx) => tx.insert("sessions", { ...session, sessionId: newSessionId() }));
+      check(typeof other === "string", "a session with another session id was refused");
+    });
+
+    always("applies an operation's writes all at once or not at all", async () => {
+      const adapter = createAdapter({});
+      const keep = await adapter.transact((tx) =>
+        tx.insert("rateLimits", { key: "keep", windowStart: 0, count: 1, expiresAt: 10 }),
+      );
+      const drop = await adapter.transact((tx) =>
+        tx.insert("rateLimits", { key: "drop", windowStart: 0, count: 1, expiresAt: 20 }),
+      );
+      const boom = new Error("contract: the operation fails midway");
+      const error = await refused(
+        adapter.transact(async (tx) => {
+          await tx.insert("rateLimits", { key: "new", windowStart: 0, count: 1, expiresAt: 30 });
+          await tx.patch("rateLimits", keep, { count: 99 });
+          await tx.delete("rateLimits", drop);
+          await tx.schedule(0, { operation: "sweepRateLimits" });
+          throw boom;
+        }),
+        "an operation that throws midway",
+      );
+      check(error === boom, "the error the operation threw did not reach its caller");
+      const after = await rows(adapter, "rateLimits");
+      same(after.map((row) => [row.key, row.count]), [["keep", 1], ["drop", 1]], "the rows after the failed operation");
+      same(adapter.jobs.list().length, 0, "the jobs after the failed operation");
+      await adapter.transact(async (tx) => {
+        await tx.insert("rateLimits", { key: "new", windowStart: 0, count: 1, expiresAt: 30 });
+        await tx.patch("rateLimits", keep, { count: 2 });
+        await tx.delete("rateLimits", drop);
+      });
+      same((await rows(adapter, "rateLimits")).map((row) => [row.key, row.count]), [["keep", 2], ["new", 1]], "the rows after the committed operation");
+    });
+
+    always("lets an operation read its own writes", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact(async (tx) => {
+        const id = await tx.insert("rateLimits", { key: "own", windowStart: 0, count: 1, expiresAt: 5 });
+        same((await tx.get("rateLimits", id))?.key, "own", "get inside the operation");
+        same((await tx.query("rateLimits", "by_key", { eq: ["own"] })).length, 1, "query inside the operation");
+        await tx.patch("rateLimits", id, { count: 2 });
+        same((await tx.get("rateLimits", id))?.count, 2, "get after a patch inside the operation");
+      });
+    });
+
+    always("runs one operation at a time, and a failure does not block the next", async () => {
+      const adapter = createAdapter({});
+      const order: string[] = [];
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const first = adapter.transact(async () => {
+        order.push("first:start");
+        await gate;
+        order.push("first:end");
+        throw new Error("contract: the first operation fails");
+      });
+      const second = adapter.transact(async () => {
+        order.push("second:start");
+      });
+      await idle();
+      same(order, ["first:start"], "the second operation must wait for the first");
+      release();
+      await refused(first, "the first operation");
+      await second;
+      same(order, ["first:start", "first:end", "second:start"], "the order of the operations");
+    });
+
+    always("loses no update when operations start together", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact((tx) => tx.insert("rateLimits", { key: "counter", windowStart: 0, count: 0, expiresAt: 1 }));
+      const bump = (i: number): Promise<void> =>
+        adapter.transact(async (tx) => {
+          const [row] = await tx.query("rateLimits", "by_key", { eq: ["counter"] });
+          check(row !== undefined, "the counter row is missing");
+          await idle();
+          await tx.patch("rateLimits", row._id, { count: row.count + 1 });
+          if (i % 5 === 0) throw new Error("contract: this increment is discarded");
+        });
+      const results = await Promise.allSettled(Array.from({ length: 25 }, (_, i) => bump(i)));
+      same(results.filter((r) => r.status === "rejected").length, 5, "the increments that fail");
+      same((await rows(adapter, "rateLimits"))[0]?.count, 20, "the counter after 25 increments, 5 of them discarded");
+    });
+
+    always("reads the time from the adapter's clock and takes no time argument", async () => {
+      const adapter = createAdapter({});
+      adapter.clock.set(1_700_000_000_000);
+      const seen = await adapter.transact(async (tx) => {
+        const id = await tx.insert("rateLimits", { key: "t", windowStart: 0, count: 1, expiresAt: 1 });
+        return { now: tx.now(), created: (await tx.get("rateLimits", id))?._creationTime };
+      });
+      same(seen, { now: 1_700_000_000_000, created: 1_700_000_000_000 }, "the time inside the operation");
+      adapter.clock.advance(5_000);
+      same(await adapter.transact(async (tx) => tx.now()), 1_700_000_005_000, "the time after the clock moves");
+    });
+
+    always("gives one operation one time throughout, even when the clock moves during it", async () => {
+      const adapter = createAdapter({});
+      adapter.clock.set(1_700_000_000_000);
+      const seen = await adapter.transact(async (tx) => {
+        const first = tx.now();
+        adapter.clock.advance(7_000);
+        const second = tx.now();
+        const id = await tx.insert("rateLimits", { key: "one-time", windowStart: 0, count: 1, expiresAt: 1 });
+        return { first, second, created: (await tx.get("rateLimits", id))?._creationTime };
+      });
+      same(seen, { first: 1_700_000_000_000, second: 1_700_000_000_000, created: 1_700_000_000_000 }, "the times inside one operation");
+      same(await adapter.transact(async (tx) => tx.now()), 1_700_000_007_000, "the time the next operation sees");
+    });
+
+    always("answers an index query by equality, range, order, limit and cursor", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact(async (tx) => {
+        for (const [i, expiresAt] of [10, 20, 30, 40, 50].entries()) {
+          await tx.insert("rateLimits", { key: `k${i}`, windowStart: 0, count: 1, expiresAt });
+        }
+      });
+      const keys = (found: readonly { key: string }[]): string[] => found.map((row) => row.key);
+      const query = (range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => keys(await tx.query("rateLimits", "by_expiresAt", range)));
+      same(await query({ lte: 30 }), ["k0", "k1", "k2"], "lte");
+      same(await query({ lt: 30 }), ["k0", "k1"], "lt");
+      same(await query({ gt: 10, lt: 50, order: "desc" }), ["k3", "k2", "k1"], "gt, lt and desc");
+      same(await query({ gte: 40 }), ["k3", "k4"], "gte");
+      same(await query({ eq: [30] }), ["k2"], "eq");
+      same(await query({ limit: 2 }), ["k0", "k1"], "limit");
+      const all = await adapter.transact((tx) => tx.query("rateLimits", "by_expiresAt"));
+      same(await query({ limit: 2, after: all[1]?._id as string }), ["k2", "k3"], "after");
+      await refused(adapter.transact((tx) => tx.query("rateLimits", "by_nothing" as never)), "an unknown index");
+    });
+
+    contractCase("pages with a cursor through rows tied on every index field and the creation time, skipping and repeating none", ["listUsers"], async () => {
+      const adapter = createAdapter({});
+      const user = (displayName: string) => ({ displayName, avatarUrl: null, createdAt: 0, updatedAt: 0, publicMetadata: {}, privateMetadata: {} });
+      const limit = (key: string, expiresAt: number) => ({ key, windowStart: 0, count: 1, expiresAt });
+      // Rows written by one operation share its creation time in an adapter that stamps the operation's time; the
+      // rows written by the operations before and after them do not.
+      await adapter.transact(async (tx) => {
+        await tx.insert("users", user("first"));
+        await tx.insert("rateLimits", limit("first", 10));
+      });
+      adapter.clock.advance(1_000);
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 5; i += 1) {
+          await tx.insert("users", user(`tied-${i}`));
+          await tx.insert("rateLimits", limit(`tied-${i}`, 20));
+        }
+      });
+      adapter.clock.advance(1_000);
+      await adapter.transact(async (tx) => {
+        await tx.insert("users", user("last"));
+        await tx.insert("rateLimits", limit("last", 30));
+      });
+      const ids = (found: readonly { _id: string }[]): string[] => found.map((row) => row._id);
+      const scans = [
+        { table: "users", index: "by_creationTime" },
+        { table: "rateLimits", index: "by_expiresAt" },
+        { table: "rateLimits", index: "by_creationTime" },
+      ] as const;
+      for (const { table, index } of scans) {
+        for (const order of ["asc", "desc"] as const) {
+          const what = `${table}.${index} ${order}`;
+          const all = ids(await adapter.transact((tx) => tx.query(table, index as never, { order })));
+          same(new Set(all).size, 7, `the distinct rows of ${what}`);
+          const paged: string[] = [];
+          for (let page = 0; page <= all.length; page += 1) {
+            const after = paged[paged.length - 1];
+            const found = ids(await adapter.transact((tx) => tx.query(table, index as never, after === undefined ? { order, limit: 1 } : { order, limit: 1, after })));
+            if (found.length === 0) break;
+            paged.push(...found);
+          }
+          same(paged, all, `the rows paged one at a time through ${what}`);
+        }
+      }
+      const users: string[] = [];
+      let cursor: string | null = null;
+      for (let page = 0; page <= 7; page += 1) {
+        const result: Awaited<ReturnType<StorageContractAdapter["listUsers"]>> = await adapter.listUsers(cursor, 1);
+        users.push(...ids(result.users));
+        cursor = result.nextCursor;
+        if (cursor === null) break;
+      }
+      same(users, ids(await rows(adapter, "users")), "the users listUsers lists one per page");
+    });
+
+    always("orders a missing field before any value, and finds exactly the rows without it by equality with undefined", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const event = (actorUserId: string | undefined) => ({
+        type: "user_banned" as const,
+        userId: "users:absent-order",
+        ...(actorUserId === undefined ? {} : { actorUserId }),
+        at: now,
+        expiresAt: now + 1,
+      });
+      // Written with values first, so an index that kept insertion order would put them first.
+      const inserted = await adapter.transact(async (tx) => ({
+        b: await tx.insert("authEvents", event("users:b")),
+        a: await tx.insert("authEvents", event("users:a")),
+        none1: await tx.insert("authEvents", event(undefined)),
+        none2: await tx.insert("authEvents", event(undefined)),
+      }));
+      const ids = (range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => (await tx.query("authEvents", "by_userId_actorUserId", range)).map((row) => row._id));
+      same(await ids({ eq: ["users:absent-order"] }), [inserted.none1, inserted.none2, inserted.a, inserted.b], "ascending: missing first, then by value");
+      same(await ids({ eq: ["users:absent-order"], order: "desc" }), [inserted.b, inserted.a, inserted.none2, inserted.none1], "descending: missing last");
+      same(await ids({ eq: ["users:absent-order", undefined] }), [inserted.none1, inserted.none2], "equality with undefined");
+      same(await ids({ eq: ["users:absent-order", undefined], limit: 1 }), [inserted.none1], "equality with undefined and a limit");
+      same(await ids({ eq: ["users:absent-order"], gt: "" }), [inserted.a, inserted.b], "a range above the empty string leaves out the missing field");
+    });
+
+    // TST-0109 (ARC-0057): the after cursor (ARC-0005) over the order the case above states, where the cursor row or
+    // the rows around it lack the indexed field. Six rows lack actorUserId and five hold it; within each group rows tie on every index field and on the
+    // creation time. With 11 rows, pages of 3 and of 5 put a boundary inside each group and, ascending with 3 and
+    // descending with 5, exactly between the two; pages of 1 put one everywhere.
+    always("pages with a cursor over rows without the indexed field, both ways and from a cursor without it, skipping and repeating none", async () => {
+      const adapter = createAdapter({});
+      const userId = "users:paging-b";
+      const event = (who: string, actorUserId: string | undefined) => ({
+        type: "user_banned" as const,
+        userId: who,
+        ...(actorUserId === undefined ? {} : { actorUserId }),
+        at: adapter.clock.now(),
+        expiresAt: adapter.clock.now() + 1,
+      });
+      const add = (tx: Transaction, actorUserId: string | undefined) => tx.insert("authEvents", event(userId, actorUserId));
+      // Values and missing fields interleaved, so neither insertion order nor the creation time alone gives the order.
+      const first = await adapter.transact(async (tx) => {
+        await tx.insert("authEvents", event("users:paging-a", undefined));
+        const b1 = await add(tx, "users:b");
+        const m1 = await add(tx, undefined);
+        const a1 = await add(tx, "users:a");
+        const m2 = await add(tx, undefined);
+        const a2 = await add(tx, "users:a");
+        const m3 = await add(tx, undefined);
+        await tx.insert("authEvents", event("users:paging-c", undefined));
+        return { b1, m1, a1, m2, a2, m3 };
+      });
+      adapter.clock.advance(1_000);
+      const second = await adapter.transact(async (tx) => ({ a3: await add(tx, "users:a"), m4: await add(tx, undefined), m5: await add(tx, undefined) }));
+      adapter.clock.advance(1_000);
+      const third = await adapter.transact(async (tx) => ({ m6: await add(tx, undefined), b2: await add(tx, "users:b") }));
+      const missing = [first.m1, first.m2, first.m3, second.m4, second.m5, third.m6];
+      const ascending = [...missing, first.a1, first.a2, second.a3, first.b1, third.b2];
+      const descending = [...ascending].reverse();
+      same(new Set(ascending).size, 11, "the distinct rows the case wrote");
+
+      const page = (order: "asc" | "desc", limit: number, after: string | undefined) =>
+        adapter.transact(async (tx) =>
+          (await tx.query("authEvents", "by_userId_actorUserId", after === undefined ? { eq: [userId], order, limit } : { eq: [userId], order, limit, after })).map((row) => row._id),
+        );
+      const walk = async (order: "asc" | "desc", limit: number, start: string | undefined, what: string): Promise<string[]> => {
+        const paged: string[] = [];
+        for (let pages = 0; pages <= ascending.length; pages += 1) {
+          const found = await page(order, limit, paged[paged.length - 1] ?? start);
+          check(found.length <= limit, `${what}: a page of ${found.length} rows with a limit of ${limit}`);
+          if (found.length === 0) break;
+          paged.push(...found);
+        }
+        same(new Set(paged).size, paged.length, `${what}: rows repeated`);
+        return paged;
+      };
+      for (const [order, expected] of [["asc", ascending], ["desc", descending]] as const) {
+        for (const limit of [1, 3, 5]) {
+          same(await walk(order, limit, undefined, `${order}, limit ${limit}`), expected, `the rows paged ${order} with a limit of ${limit}, from no cursor`);
+          for (const start of missing) {
+            const what = `${order}, limit ${limit}, after the missing-field row ${missing.indexOf(start) + 1}`;
+            same(await walk(order, limit, start, what), expected.slice(expected.indexOf(start) + 1), `the rows paged ${what}`);
+          }
+        }
+      }
+    });
+
+    always("finds accounts by exact equality on loginLower and emailLower, ties in insertion order, and no row without the field", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const account = (n: number, lower: { loginLower?: string; emailLower?: string }) => ({
+        userId: `users:search-${n}`,
+        provider: "github",
+        providerUserId: `search-${n}`,
+        login: `Login-${n}`,
+        linkedAt: now,
+        ...lower,
+      });
+      const inserted = await adapter.transact(async (tx) => ({
+        both: await tx.insert("accounts", account(1, { loginLower: "same", emailLower: "same@example.com" })),
+        none: await tx.insert("accounts", account(2, {})),
+        login: await tx.insert("accounts", account(3, { loginLower: "same" })),
+        longer: await tx.insert("accounts", account(4, { loginLower: "same-but-longer", emailLower: "same@example.com.uk" })),
+      }));
+      const ids = (index: "by_loginLower" | "by_emailLower", range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => (await tx.query("accounts", index, range)).map((row) => row._id));
+      same(await ids("by_loginLower", { eq: ["same"] }), [inserted.both, inserted.login], "loginLower equality, in insertion order");
+      same(await ids("by_loginLower", { eq: ["same"], limit: 1 }), [inserted.both], "loginLower equality with a limit");
+      same(await ids("by_emailLower", { eq: ["same@example.com"] }), [inserted.both], "emailLower equality, no longer value");
+      same(await ids("by_loginLower", { eq: ["Same"] }), [], "equality is exact: another letter case is another value");
+      same(await ids("by_emailLower", { eq: ["same@example"] }), [], "equality is exact: a prefix is no match");
+    });
+
+    always("finds accounts by the prefix range core computes on loginLower and emailLower, non-ASCII text included, and pages through it", async () => {
+      // Review 14 section 15.2: the admin search reads [searchForm(term), next) through the index, and every adapter
+      // orders text the same way, so the range holds exactly the forms that start with the term.
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const account = (n: number, loginLower: string, emailLower: string) => ({
+        userId: `users:prefix-${n}`,
+        provider: "github",
+        providerUserId: `prefix-${n}`,
+        login: `Login-${n}`,
+        linkedAt: now,
+        loginLower,
+        emailLower,
+      });
+      const inserted = await adapter.transact(async (tx) => ({
+        zoey: await tx.insert("accounts", account(1, "zoëy", "zoë@example.com")),
+        plain: await tx.insert("accounts", account(2, "zoe", "zoe@example.com")),
+        diaeresis: await tx.insert("accounts", account(3, "zoë", "zoë.b@example.com")),
+        bound: await tx.insert("accounts", account(4, "zoì", "日本@example.com")),
+        acute: await tx.insert("accounts", account(5, "zoé", "日本語@example.com")),
+        past: await tx.insert("accounts", account(6, "zp", "旦@example.com")),
+        none: await tx.insert("accounts", { userId: "users:prefix-7", provider: "github", providerUserId: "prefix-7", login: "zoë-old", linkedAt: now }),
+      }));
+      const ids = (index: "by_loginLower" | "by_emailLower", term: string, page: { limit?: number; after?: string } = {}) =>
+        adapter.transact(async (tx) => (await tx.query("accounts", index, { ...prefixRange(term), ...page })).map((row) => row._id));
+      same(prefixRange("ZOË"), { gte: "zoë", lt: "zoì" }, "the range of a term ending in a non-ASCII character");
+      same(await ids("by_loginLower", "ZOË"), [inserted.diaeresis, inserted.zoey], "a non-ASCII prefix in any letter case, its bound left out");
+      const zo = [inserted.plain, inserted.acute, inserted.diaeresis, inserted.zoey, inserted.bound];
+      same(await ids("by_loginLower", "zo"), zo, "an ASCII prefix finds the non-ASCII forms after it, in code point order");
+      same(await ids("by_emailLower", "zoë"), [inserted.diaeresis, inserted.zoey], "a non-ASCII email prefix");
+      same(await ids("by_emailLower", "日本"), [inserted.bound, inserted.acute], "a prefix of three-byte characters");
+      same(await ids("by_emailLower", "日"), [inserted.bound, inserted.acute], "a one-character prefix, the next character's form left out");
+      same(await ids("by_loginLower", "zoì"), [inserted.bound], "the bound's own form is found by its own prefix");
+      const paged: string[] = [];
+      for (let pages = 0; pages <= zo.length; pages += 1) {
+        const last = paged[paged.length - 1];
+        const found = await ids("by_loginLower", "zo", last === undefined ? { limit: 2 } : { limit: 2, after: last });
+        if (found.length === 0) break;
+        paged.push(...found);
+      }
+      same(paged, zo, "the prefix range paged two at a time with after");
+    });
+
+    contractCase("cleanupBatch deletes the user's own events and keeps those an admin wrote, reading no kept row",["deleteUserStart", "cleanupBatch", "recordEvent"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const userId = await adapter.transact((tx) =>
+        tx.insert("users", { displayName: "Kept", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} }),
+      );
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 3; i += 1) await tx.insert("authEvents", { type: "user_banned", userId, actorUserId: "users:admin", at: now, expiresAt: now + 1_000 });
+        await tx.insert("authEvents", { type: "user_unbanned", userId, at: now, expiresAt: now + 1_000 });
+      });
+      same((await adapter.deleteUserStart(userId, "users:admin")).outcome, "started", "deleteUserStart by an admin");
+      const result = await adapter.cleanupBatch(userId);
+      same([result.outcome, result.deleted], ["done", 1], "the cleanup deletes only the event without an actor");
+      const left = (await rows(adapter, "authEvents")).filter((row) => row.userId === userId);
+      same(left.length, 5, "the three admin events and the two deleteUserStart wrote remain");
+      check(left.every((row) => row.actorUserId === "users:admin"), "every kept event carries the admin's id");
+      same([(await adapter.cleanupBatch(userId)).outcome], ["done"], "a second run finds nothing to read");
+    });
+
+    always("keeps a job list: pending until it runs, discarded with a failed operation", async () => {
+      const adapter = createAdapter({});
+      const id = await adapter.transact((tx) => tx.schedule(0, { operation: "sweepAuthEvents" }));
+      same(await adapter.transact((tx) => tx.jobPending(id)), true, "the scheduled job is pending");
+      same(adapter.jobs.list().length, 1, "the job list");
+      try {
+        await adapter.jobs.runNext();
+      } catch (error) {
+        // While the audit family is a stub the job itself fails with not_built; any other failure is a real one.
+        if (!isNotBuiltError(error)) throw error;
+      }
+      same(await adapter.transact((tx) => tx.jobPending(id)), false, "the job after it ran");
+      same(await adapter.jobs.runNext(), null, "running the next job of an empty list");
+    });
+
+    // Cases that run the flows: each is pending until every operation it calls is built.
+    for (const operation of OPERATION_NAMES) {
+      const probe = PROBES[operation];
+      if (probe === undefined) continue;
+      contractCase(`${operation}: returns an outcome and is not a stub`, [operation], async () => {
+        const adapter = createAdapter({});
+        let result: unknown;
+        try {
+          result = await probe(adapter);
+        } catch (error) {
+          if (isNotBuiltError(error)) return;
+          throw new Error(`${operation} threw instead of returning an outcome: ${error instanceof Error ? error.message : "not an Error"}`);
+        }
+        const shaped =
+          result === null ||
+          (typeof result === "object" && ("outcome" in result || ("users" in result && "nextCursor" in result)));
+        check(shaped, `${operation} returned neither an outcome nor a record`);
+      });
+    }
+
+    contractCase("sign-in keeps one user and one account for one provider account", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      await signIn(adapter, who);
+      await signIn(adapter, who);
+      same((await rows(adapter, "accounts")).length, 1, "accounts after two sign-ins by one provider account");
+      same((await rows(adapter, "users")).length, 1, "users after two sign-ins by one provider account");
+      same((await rows(adapter, "sessions")).length, 2, "sessions after two sign-ins");
+    });
+
+    // The email fields (ARC-0044, REQ-0095): display data written beside login, never read to find a user.
+    contractCase("sign-in writes email and emailVerified with loginLower and emailLower beside login and email, and a later sign-in updates all four", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = { ...profile(), login: "Contract-User", email: "Contract.User@Example.COM", emailVerified: true };
+      const first = await signIn(adapter, who);
+      const display = async () => {
+        const [account] = await rows(adapter, "accounts");
+        const [user] = await rows(adapter, "users");
+        return [account?.login, account?.loginLower, account?.email, account?.emailLower, account?.emailVerified, user?.email];
+      };
+      same(await display(), ["Contract-User", "contract-user", "Contract.User@Example.COM", "contract.user@example.com", true, "Contract.User@Example.COM"], "the fields after the first sign-in");
+      const second = await signIn(adapter, { ...who, login: "CONTRACT-user", email: "Other@Example.ORG", emailVerified: false });
+      same(second.userId, first.userId, "the user of the second sign-in");
+      same(await display(), ["CONTRACT-user", "contract-user", "Other@Example.ORG", "other@example.org", false, "Other@Example.ORG"], "the fields after the second sign-in");
+      await signIn(adapter, { ...who, login: "CONTRACT-user", email: undefined, emailVerified: undefined });
+      const [account] = await rows(adapter, "accounts");
+      const [user] = await rows(adapter, "users");
+      same([account?.email, account?.emailLower, account?.emailVerified, user?.email], [undefined, undefined, false, undefined], "the fields after a sign-in with no email");
+    });
+
+    contractCase("two provider accounts asserting the same verified email are two users", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const email = "same.person@example.com";
+      const a = await signIn(adapter, { ...profile(), email, emailVerified: true });
+      const b = await signIn(adapter, { ...profile(), provider: "other", email, emailVerified: true });
+      check(a.userId !== b.userId, "two provider accounts with one verified email were given one user");
+      same((await rows(adapter, "users")).length, 2, "users after two provider accounts with one email");
+      same((await rows(adapter, "accounts")).map((row) => row.emailLower), [email, email], "the email of each account");
+    });
+
+    contractCase("an account row written without the email fields is stored, has no emailVerified, and gets loginLower at its next sign-in", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const who = { ...profile(), login: "Old-Login" };
+      await adapter.transact(async (tx) => {
+        const userId = await tx.insert("users", { displayName: who.displayName, avatarUrl: who.avatarUrl, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+        await tx.insert("accounts", { userId, provider: who.provider, providerUserId: who.providerUserId, login: who.login, linkedAt: now });
+      });
+      const [old] = await rows(adapter, "accounts");
+      same([old?.email, old?.emailVerified, old?.loginLower, old?.emailLower], [undefined, undefined, undefined, undefined], "the old row as stored");
+      await signIn(adapter, who);
+      const [after] = await rows(adapter, "accounts");
+      same([after?._id, after?.login, after?.loginLower, after?.emailVerified], [old?._id, "Old-Login", "old-login", false], "the old row after its next sign-in");
+    });
+
+    contractCase("users.email follows the primary account, the earliest linked, and not a later one", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const primary = { ...profile(), email: "first@example.com" };
+      const { userId } = await signIn(adapter, primary);
+      const later = { ...profile(), provider: "other", email: "second@example.com" };
+      adapter.clock.advance(1_000);
+      const linkedAt = adapter.clock.now();
+      await adapter.transact((tx) => tx.insert("accounts", { userId, provider: later.provider, providerUserId: later.providerUserId, login: later.login, linkedAt }));
+      const throughLater = await signIn(adapter, later);
+      same(throughLater.userId, userId, "the user a sign-in through the later account reaches");
+      const email = async () => (await adapter.getUser(userId))?.email;
+      same(await email(), "first@example.com", "users.email after a sign-in through the later account");
+      await signIn(adapter, { ...primary, email: "changed@example.com" });
+      same(await email(), "changed@example.com", "users.email after a sign-in through the primary account");
+    });
+
+    // Explicit linking and unlinking (ARC-0048, REQ-0096, TST-0093): never by email, one account per provider per user.
+    const LINK_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "reverify", "linkAccount", "checkSession"];
+    const LINK_WINDOW_SECONDS = 600;
+
+    /** Every table's rows, for the cases that check an operation wrote nothing. */
+    const everything = async (adapter: StorageContractAdapter): Promise<string> =>
+      JSON.stringify(await Promise.all(TABLE_NAMES.map((table) => rows(adapter, table))));
+
+    /** Signs a user in and reverifies the session through the account it signed in with, as the reverify callback does. */
+    async function verifiedUser(adapter: StorageContractAdapter, who: SignInProfile = profile()): Promise<SignedIn> {
+      const signed = await signIn(adapter, who);
+      const outcome = await adapter.reverify(signed.sessionId, { provider: who.provider, providerUserId: who.providerUserId });
+      same(outcome.outcome, "reverified", "reverify of the session's own account");
+      return signed;
+    }
+
+    const lastVerifiedAt = async (adapter: StorageContractAdapter, sessionId: string): Promise<number | undefined> => {
+      const check = await adapter.checkSession(sessionId);
+      return check.outcome === "live" ? check.session.lastVerifiedAt : undefined;
+    };
+
+    contractCase("linkAccount links an account to a freshly reverified session's user, records account_linked with no session id, and clears lastVerifiedAt", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const sessionsBefore = JSON.stringify(await rows(adapter, "sessions"));
+      const second = { ...profile(), provider: "other", login: "Second-Login", email: "Second@Example.com", emailVerified: true };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const accounts = (await rows(adapter, "accounts")).filter((row) => row.userId === a.userId);
+      same(accounts.map((row) => [row.provider, row.providerUserId]), [["github", accounts[0]?.providerUserId], ["other", second.providerUserId]], "the user's accounts");
+      const linked = accounts[1];
+      same([linked?.login, linked?.loginLower, linked?.email, linked?.emailLower, linked?.emailVerified], ["Second-Login", "second-login", "Second@Example.com", "second@example.com", true], "the linked account's fields");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "account_linked");
+      same(events.map((row) => [row.userId, row.provider, row.providerUserId, row.sessionId]), [[a.userId, "other", second.providerUserId, undefined]], "the account_linked events");
+      same(await lastVerifiedAt(adapter, a.sessionId), undefined, "lastVerifiedAt after the link");
+      // Only lastVerifiedAt changed on the session row: no session was created, rotated or revoked.
+      const after = (await rows(adapter, "sessions")).map(({ lastVerifiedAt: _dropped, ...rest }) => rest);
+      const before = (JSON.parse(sessionsBefore) as Doc<"sessions">[]).map(({ lastVerifiedAt: _dropped, ...rest }) => rest);
+      same(after, before, "the session rows apart from lastVerifiedAt");
+      const throughSecond = await signIn(adapter, second);
+      same(throughSecond.userId, a.userId, "the user a sign-in through the linked account reaches");
+      same((await rows(adapter, "users")).length, 1, "users after signing in through both accounts");
+    });
+
+    contractCase("linkAccount refuses, writing nothing, without a fresh reverification, after one link has used it, for a stale one, and for an ended session", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const fresh = await signIn(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.linkAccount(fresh.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link from a session never reverified");
+      same(await everything(adapter), snapshot, "the tables after that refusal");
+
+      const a = await verifiedUser(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the first link");
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "third" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a second link on the same reverification");
+      same(await everything(adapter), snapshot, "the tables after the second link");
+
+      const b = await verifiedUser(adapter);
+      adapter.clock.advance(LINK_WINDOW_SECONDS * 1000 + 1);
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(b.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link one millisecond after the window");
+      same(await everything(adapter), snapshot, "the tables after the stale link");
+
+      const c = await verifiedUser(adapter);
+      await adapter.revokeSession(c.sessionId, "self");
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(c.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link whose sealed session has ended");
+      same(await everything(adapter), snapshot, "the tables after the ended session's link");
+    });
+
+    contractCase("linkAccount refuses, writing nothing, for a banned user's session", [...LINK_FLOWS, "banUser"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      await adapter.banUser(a.userId);
+      const snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link from a banned user's session");
+      same(await everything(adapter), snapshot, "the tables after the banned user's link");
+    });
+
+    contractCase("linkAccount refuses another user's account and a second account at one provider, and an account the user holds changes nothing", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ownerOfB = profile();
+      const b = await signIn(adapter, ownerOfB);
+      const a = await verifiedUser(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, ownerOfB, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link to user B's account");
+      same(await everything(adapter), snapshot, "the tables after the link to B's account");
+      same((await rows(adapter, "accounts")).find((row) => row.providerUserId === ownerOfB.providerUserId)?.userId, b.userId, "the owner of B's account");
+
+      same(await adapter.linkAccount(a.sessionId, profile(), LINK_WINDOW_SECONDS), { outcome: "refused" }, "a second github account for user A");
+      same(await everything(adapter), snapshot, "the tables after the second account at one provider");
+
+      const [own] = (await rows(adapter, "accounts")).filter((row) => row.userId === a.userId);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), providerUserId: own?.providerUserId ?? "" }, LINK_WINDOW_SECONDS), { outcome: "unchanged" }, "a link to the account A holds");
+      same(await everything(adapter), snapshot, "the tables after the link to A's own account");
+    });
+
+    contractCase("unlinkAccount removes one of two accounts, recomputes users.email from the earliest remaining, and refuses the last, a missing and another user's account", [...LINK_FLOWS, "unlinkAccount"], async () => {
+      const adapter = createAdapter({});
+      const first = { ...profile(), email: "first@example.com" };
+      const a = await verifiedUser(adapter, first);
+      const second = { ...profile(), provider: "other", email: "second@example.com" };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const b = await signIn(adapter);
+      const bAccount = (await rows(adapter, "accounts")).find((row) => row.userId === b.userId);
+
+      let snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: bAccount?.provider ?? "", providerUserId: bAccount?.providerUserId ?? "" }, a.sessionId), { outcome: "not_found" }, "unlinking B's account from A");
+      same(await adapter.unlinkAccount(a.userId, { provider: "github", providerUserId: newNonce() }, a.sessionId), { outcome: "not_found" }, "unlinking a missing account");
+      same(await everything(adapter), snapshot, "the tables after the two not_found answers");
+
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking the primary account");
+      same((await adapter.getUser(a.userId))?.email, "second@example.com", "users.email after the primary account is unlinked");
+      same((await rows(adapter, "accounts")).filter((row) => row.userId === a.userId).map((row) => row.provider), ["other"], "A's accounts after the unlink");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "account_unlinked");
+      same(events.map((row) => [row.userId, row.provider, row.providerUserId, row.sessionId]), [[a.userId, "github", first.providerUserId, undefined]], "the account_unlinked events");
+
+      snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId), { outcome: "last_account" }, "unlinking the last account");
+      same(await everything(adapter), snapshot, "the tables after the last account's refusal");
+    });
+
+    contractCase("unlinkAccount from session A ends the user's sessions B and C with reason credential_removed and keeps A, and a later revoke-all ends A too", [...LINK_FLOWS, "unlinkAccount", "revokeAllSessions"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const second = { ...profile(), provider: "other" };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const b = await signIn(adapter, first);
+      const c = await signIn(adapter, first);
+      const stranger = await signIn(adapter);
+      same([b.userId, c.userId], [a.userId, a.userId], "the users of sessions B and C");
+      adapter.clock.advance(60_000);
+
+      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking from session A");
+      const outcomes = async (): Promise<string[]> => Promise.all([a, b, c, stranger].map(async (signed) => (await adapter.checkSession(signed.sessionId)).outcome));
+      same(await outcomes(), ["live", "not_live", "not_live", "live"], "sessions A, B, C and another user's after the unlink");
+      const revoked = (await rows(adapter, "authEvents")).filter((row) => row.type === "session_revoked");
+      same(revoked.map((row) => [row.userId, row.reason, row.sessionId, row.actorUserId]), [[a.userId, "credential_removed", undefined, undefined]], "the session_revoked events");
+
+      // A session from the same moment as the unlink would count as from before it.
+      adapter.clock.advance(1_000);
+      const d = await signIn(adapter, first);
+      same((await adapter.checkSession(d.sessionId)).outcome, "live", "a session started after the unlink");
+      adapter.clock.advance(1_000);
+      same(await adapter.revokeAllSessions(a.userId), { outcome: "revoked" }, "a later sign-out everywhere");
+      same([(await adapter.checkSession(a.sessionId)).outcome, (await adapter.checkSession(d.sessionId)).outcome], ["not_live", "not_live"], "sessions A and D after the later revoke-all");
+    });
+
+    contractCase("the admin's event list shows account_linked and account_unlinked with provider and providerUserId", [...LINK_FLOWS, "unlinkAccount", "adminListEvents"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const second = { ...profile(), provider: "other" };
+      await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS);
+      await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }, a.sessionId);
+      const page = await adapter.adminListEvents({ userId: a.userId, cursor: null });
+      check(page.outcome === "page", "adminListEvents gave no page");
+      const shown = page.events.filter((event) => event.type === "account_linked" || event.type === "account_unlinked");
+      same(
+        shown.map((event) => [event.type, event.userId, event.provider, event.providerUserId, "sessionId" in event]).sort(),
+        [
+          ["account_linked", a.userId, "other", second.providerUserId, false],
+          ["account_unlinked", a.userId, "other", second.providerUserId, false],
+        ],
+        "the link events on the admin's page",
+      );
+    });
+
+    // Passkeys (ARC-0076, ARC-0077, TST-0125): the table on every adapter, and the flows over it.
+    const PASSKEY_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "reverify", "checkSession", "addPasskey", "listPasskeys"];
+    const PASSKEY_WINDOW_SECONDS = 600;
+
+    /** Adds a passkey for a freshly reverified session's user and returns its registration and row id. */
+    async function addedPasskey(adapter: StorageContractAdapter, signed: SignedIn, given?: Partial<PasskeyRegistration>): Promise<{ registration: PasskeyRegistration; id: string }> {
+      const registration = { ...(await registrationFor()), ...given };
+      const outcome = await adapter.addPasskey(signed.sessionId, registration, PASSKEY_WINDOW_SECONDS);
+      check(outcome.outcome === "added", `addPasskey: expected added, got ${outcome.outcome}`);
+      return { registration, id: outcome.id };
+    }
+
+    always("keeps the unique index of a passkey's credential hash, and reads passkeys through both indexes", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const first = passkeyRow("users:1", "h".repeat(43), now);
+      await adapter.transact((tx) => tx.insert("passkeys", first));
+      await refused(adapter.transact((tx) => tx.insert("passkeys", { ...first, userId: "users:2", credentialId: "other" })), "a second passkey with the same credential hash");
+      same((await rows(adapter, "passkeys")).map((row) => row.userId), ["users:1"], "passkeys after the refused insert");
+      await adapter.transact(async (tx) => {
+        await tx.insert("passkeys", passkeyRow("users:1", "i".repeat(43), now));
+        await tx.insert("passkeys", passkeyRow("users:2", "j".repeat(43), now));
+      });
+      const [byHash, byUser, stored] = await adapter.transact(async (tx) => [
+        await tx.query("passkeys", "by_credentialIdHash", { eq: ["i".repeat(43)] }),
+        await tx.query("passkeys", "by_userId", { eq: ["users:1"] }),
+        await tx.query("passkeys", "by_credentialIdHash", { eq: ["h".repeat(43)] }),
+      ]);
+      same(byHash.map((row) => [row.userId, row.credentialIdHash]), [["users:1", "i".repeat(43)]], "the read by credential hash");
+      same(byUser.map((row) => row.credentialIdHash), ["h".repeat(43), "i".repeat(43)], "the read by user, in insertion order");
+      same(
+        sortedKeys(stored.map(({ _id: _rowId, _creationTime: _rowTime, ...fields }) => fields)),
+        sortedKeys([first]),
+        "every field of a passkey row as read back, transports and both flags included",
+      );
+    });
+
+    contractCase("addPasskey stores the credential for a freshly reverified session's user, records passkey_added with no session id, and clears lastVerifiedAt", [...PASSKEY_FLOWS, "getPasskeyByCredentialHash"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 3, transports: ["internal", "hybrid"], backupEligible: true, backedUp: true });
+      const [row] = await rows(adapter, "passkeys");
+      const events = (await rows(adapter, "authEvents")).filter((event) => event.type === "passkey_added");
+      same(events.map((event) => [event.userId, event.sessionId, event.actorUserId]), [[a.userId, undefined, undefined]], "the passkey_added events");
+      // The row and its event are written in one operation, so they carry the operation's one time.
+      const addedAt = events[0]?.at;
+      same(
+        [row?._id, row?.userId, row?.credentialId, row?.credentialIdHash, row?.publicKey, row?.algorithm, row?.signCount, row?.transports, row?.backupEligible, row?.backedUp, row?.name, row?.createdAt, row?.lastUsedAt],
+        [id, a.userId, registration.credentialId, registration.credentialIdHash, registration.publicKey, -7, 3, ["internal", "hybrid"], true, true, registration.name, addedAt, undefined],
+        "the stored passkey",
+      );
+      same(await lastVerifiedAt(adapter, a.sessionId), undefined, "lastVerifiedAt after the add");
+      same(
+        sortedKeys(await adapter.listPasskeys(a.userId)),
+        sortedKeys([{ id, credentialId: registration.credentialId, transports: ["internal", "hybrid"], name: registration.name, createdAt: addedAt, backupEligible: true, backedUp: true }]),
+        "the user's passkeys as listPasskeys gives them",
+      );
+      same(sortedKeys(await adapter.getPasskeyByCredentialHash(registration.credentialIdHash)), sortedKeys({ publicKey: registration.publicKey, algorithm: -7 }), "the stored key by credential hash");
+      same(await adapter.getPasskeyByCredentialHash((await registrationFor()).credentialIdHash), null, "the stored key of an unknown credential");
+      same(await adapter.listPasskeys("users:0"), null, "the passkeys of a missing user");
+    });
+
+    contractCase("addPasskey refuses, writing nothing, without a fresh reverification, after one add has used it, for a stale one, an ended session and a banned user", [...PASSKEY_FLOWS, "revokeSession", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const fresh = await signIn(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.addPasskey(fresh.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from a session never reverified");
+      same(await everything(adapter), snapshot, "the tables after that refusal");
+
+      const a = await verifiedUser(adapter);
+      await addedPasskey(adapter, a);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "a second add on the same reverification");
+      same(await everything(adapter), snapshot, "the tables after the second add");
+
+      const b = await verifiedUser(adapter);
+      adapter.clock.advance(PASSKEY_WINDOW_SECONDS * 1000 + 1);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(b.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add one millisecond after the window");
+      same(await everything(adapter), snapshot, "the tables after the stale add");
+
+      const c = await verifiedUser(adapter);
+      await adapter.revokeSession(c.sessionId, "self");
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(c.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from an ended session");
+      same(await everything(adapter), snapshot, "the tables after the ended session's add");
+
+      const d = await verifiedUser(adapter);
+      await adapter.banUser(d.userId);
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(d.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "an add from a banned user's session");
+      same(await everything(adapter), snapshot, "the tables after the banned user's add");
+    });
+
+    contractCase("addPasskey stores a user's 20th passkey and answers too_many for a 21st, writing nothing", PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 19; i += 1) await tx.insert("passkeys", passkeyRow(a.userId, String(i).padStart(43, "p"), now));
+      });
+      await addedPasskey(adapter, a);
+      same((await adapter.listPasskeys(a.userId))?.length, 20, "the user's passkeys after the 20th");
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "a fresh reverification");
+      const snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "too_many" }, "a 21st passkey");
+      same(await everything(adapter), snapshot, "the tables after the 21st, the reverification kept");
+    });
+
+    contractCase("addPasskey refuses a credential already stored, for another user or the same one, writing nothing", PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration } = await addedPasskey(adapter, a);
+      const b = await verifiedUser(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.addPasskey(b.sessionId, { ...registration, name: "Taken" }, PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "user B adding user A's credential");
+      same(await everything(adapter), snapshot, "the tables after B's add");
+      same(await adapter.reverify(a.sessionId, { provider: "github", providerUserId: (await rows(adapter, "accounts")).find((row) => row.userId === a.userId)?.providerUserId ?? "" }), { outcome: "reverified" }, "A's second reverification");
+      snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, registration, PASSKEY_WINDOW_SECONDS), { outcome: "refused" }, "user A adding the same credential again");
+      same(await everything(adapter), snapshot, "the tables after A's repeated add");
+    });
+
+    contractCase("passkeySignIn finds the user by the credential hash, starts a session as a sign-in does, and stores the counter, the flags and lastUsedAt", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
+      const calls: string[] = [];
+      const adapter = createAdapter({ hooks: { onSignIn: ({ user, sessionId }) => void calls.push(`${user._id} ${sessionId}`) } });
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 0 });
+      calls.length = 0;
+      adapter.clock.advance(5_000);
+      const sessionId = newSessionId();
+      const result = await adapter.passkeySignIn(assertionOf(registration, a.userId, 0, { backedUp: true }), "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      const user = await adapter.getUser(a.userId);
+      const session = (await rows(adapter, "sessions")).find((row) => row.sessionId === sessionId);
+      same(
+        sortedKeys(result),
+        sortedKeys({ outcome: "signed_in", sessionId, generation: 0, userId: a.userId, displayName: user?.displayName, avatarUrl: user?.avatarUrl, expiresAt: session?.expiresAt, createdAt: session?.createdAt, organization: null }),
+        "the signed_in outcome",
+      );
+      same([session?.userId, session?.lastVerifiedAt, session?.currentGeneration], [a.userId, undefined, 0], "the new session");
+      same(calls, [`${a.userId} ${sessionId}`], "the onSignIn calls");
+      const signIns = (await rows(adapter, "authEvents")).filter((event) => event.type === "sign_in" && event.sessionId === sessionId);
+      same(signIns.map((event) => event.userId), [a.userId], "the sign_in event of the passkey sign-in");
+      const row = (await rows(adapter, "passkeys")).find((candidate) => candidate._id === id);
+      same([row?.signCount, row?.backupEligible, row?.backedUp, row?.lastUsedAt], [0, false, true, session?.createdAt], "the passkey after the sign-in, lastUsedAt the sign-in's time");
+    });
+
+    contractCase("passkeySignIn refuses, writing nothing, an unknown credential, a missing or another user's handle, a banned or deleted user and a taken session id", [...PASSKEY_FLOWS, "passkeySignIn", "banUser", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration } = await addedPasskey(adapter, a);
+      const b = await signIn(adapter);
+      const attempt = async (assertion: PasskeyAssertion, sessionId: string = newSessionId()) =>
+        adapter.passkeySignIn(assertion, "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      let snapshot = await everything(adapter);
+      same(await attempt(assertionOf(await registrationFor(), a.userId, 0)), { outcome: "refused" }, "an unknown credential");
+      same(await attempt(assertionOf(registration, null, 0)), { outcome: "refused" }, "no user handle");
+      same(await attempt(assertionOf(registration, b.userId, 0)), { outcome: "refused" }, "user B's handle on user A's passkey");
+      same(await attempt(assertionOf(registration, a.userId, 0), b.sessionId), { outcome: "session_exists" }, "a session id already taken");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      await adapter.banUser(a.userId);
+      snapshot = await everything(adapter);
+      same(await attempt(assertionOf(registration, a.userId, 0)), { outcome: "refused" }, "a banned user's passkey");
+      same(await everything(adapter), snapshot, "the tables after the banned user's sign-in");
+
+      const c = await verifiedUser(adapter);
+      const cKey = await addedPasskey(adapter, c);
+      await adapter.deleteUserStart(c.userId);
+      snapshot = await everything(adapter);
+      same(await attempt(assertionOf(cKey.registration, c.userId, 0)), { outcome: "refused" }, "a deleted user's passkey");
+      same(await everything(adapter), snapshot, "the tables after the deleted user's sign-in");
+    });
+
+    contractCase("the counter rule: once the stored counter is non-zero, a returned one not above it, 0 included, is counter_regressed with nothing written; a stored 0 passes any", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 5 });
+      const attempt = async (count: number) => (await adapter.passkeySignIn(assertionOf(registration, a.userId, count), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+      const stored = async () => (await rows(adapter, "passkeys")).find((row) => row._id === id)?.signCount;
+      const snapshot = await everything(adapter);
+      same([await attempt(5), await attempt(4)], ["counter_regressed", "counter_regressed"], "a repeated and a lower counter");
+      same(await everything(adapter), snapshot, "the tables after the regressed counters");
+      same(await attempt(6), "signed_in", "a higher counter");
+      same(await stored(), 6, "the counter after the higher one");
+      const beforeZero = await everything(adapter);
+      same(await attempt(0), "counter_regressed", "a counter of 0 against a stored 6");
+      same(await everything(adapter), beforeZero, "the tables after the returned 0");
+      same(await stored(), 6, "the counter after the refused 0");
+      const synced = await verifiedUser(adapter);
+      const zero = await addedPasskey(adapter, synced, { signCount: 0 });
+      const syncedAttempt = async (count: number) =>
+        (await adapter.passkeySignIn(assertionOf(zero.registration, synced.userId, count), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+      same([await syncedAttempt(0), await syncedAttempt(0)], ["signed_in", "signed_in"], "a synced passkey reporting 0 twice");
+      same(await syncedAttempt(3), "signed_in", "a stored 0 meeting a returned 3");
+      same((await rows(adapter, "passkeys")).find((row) => row._id === zero.id)?.signCount, 3, "the counter stored from the first non-zero one");
+      same(await syncedAttempt(0), "counter_regressed", "a 0 once the stored counter is 3");
+    });
+
+    contractCase("reverifyWithPasskey stamps the session as reverify does, only with the session user's own passkey", [...PASSKEY_FLOWS, "reverifyWithPasskey", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { registration, id } = await addedPasskey(adapter, a, { signCount: 2 });
+      const b = await verifiedUser(adapter);
+      const bKey = await addedPasskey(adapter, b);
+      adapter.clock.advance(1_000);
+      let snapshot = await everything(adapter);
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(bKey.registration, b.userId, 0)), { outcome: "refused" }, "user B's passkey on user A's session");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, b.userId, 3)), { outcome: "refused" }, "user A's passkey with user B's handle");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, a.userId, 2)), { outcome: "counter_regressed" }, "a counter that did not move");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, a.userId, 0)), { outcome: "counter_regressed" }, "a counter of 0 against a stored 2");
+      same(await adapter.reverifyWithPasskey(newSessionId(), assertionOf(registration, a.userId, 3)), { outcome: "refused" }, "an unknown session");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, null, 3)), { outcome: "reverified" }, "user A's own passkey, with no handle returned");
+      const reverified = (await rows(adapter, "authEvents")).filter((event) => event.type === "reverified" && event.sessionId === a.sessionId);
+      same(reverified.length, 2, "the reverified events of A's session: the provider's and the passkey's");
+      // The stamp and its event are one write, so they carry the operation's one time.
+      const now = Math.max(...reverified.map((event) => event.at));
+      const check = await adapter.checkSession(a.sessionId);
+      same(check.outcome === "live" ? [check.session.lastVerifiedAt, check.session.lastActiveAt] : [], [now, now], "lastVerifiedAt and lastActiveAt after the passkey reverification");
+      const row = (await rows(adapter, "passkeys")).find((candidate) => candidate._id === id);
+      same([row?.signCount, row?.lastUsedAt], [3, now], "the passkey after the reverification");
+
+      await adapter.banUser(b.userId);
+      snapshot = await everything(adapter);
+      same(await adapter.reverifyWithPasskey(b.sessionId, assertionOf(bKey.registration, b.userId, 0)), { outcome: "refused" }, "a banned user's reverification");
+      same(await everything(adapter), snapshot, "the tables after the banned user's reverification");
+    });
+
+    contractCase("renamePasskey renames the user's own passkey and answers not_found for another user's", [...PASSKEY_FLOWS, "renamePasskey"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const { id } = await addedPasskey(adapter, a);
+      const b = await signIn(adapter);
+      same(await adapter.renamePasskey(a.userId, id, "Work laptop"), { outcome: "renamed" }, "renaming A's passkey");
+      same((await adapter.listPasskeys(a.userId))?.map((entry) => entry.name), ["Work laptop"], "A's passkey names after the rename");
+      const snapshot = await everything(adapter);
+      same(await adapter.renamePasskey(b.userId, id, "Stolen"), { outcome: "not_found" }, "user B renaming A's passkey");
+      same(await adapter.renamePasskey(a.userId, `${id}x`, "Missing"), { outcome: "not_found" }, "renaming a missing passkey");
+      same(await everything(adapter), snapshot, "the tables after the not_found answers");
+      await refused(adapter.renamePasskey(a.userId, id, "x".repeat(65)), "a name of 65 characters");
+      await refused(adapter.renamePasskey(a.userId, id, "line\nbreak"), "a name with a control character");
+      same(await everything(adapter), snapshot, "the tables after the refused names");
+    });
+
+    contractCase("removePasskey by the user needs a recent reverification, by an admin it does not and records the actor, and neither removes the last way in", [...PASSKEY_FLOWS, "linkAccount", "unlinkAccount", "removePasskey"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const one = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the second reverification");
+      const two = await addedPasskey(adapter, a);
+      // A's provider account can go now: passkeys remain as ways in.
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }, a.sessionId), { outcome: "unlinked" }, "unlinking the only account while passkeys remain");
+      same((await adapter.getUser(a.userId))?.email, undefined, "users.email with no account left");
+
+      let snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "refused" }, "the user's removal with no recent reverification");
+      same(await everything(adapter), snapshot, "the tables after the refused removal");
+
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(one.registration, a.userId, 0)), { outcome: "reverified" }, "reverifying with the passkey to remove");
+      const b = await verifiedUser(adapter);
+      snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: b.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "not_found" }, "user B removing A's passkey");
+      same(await everything(adapter), snapshot, "the tables after B's removal");
+
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "removed" }, "the user's removal after reverifying");
+      same((await adapter.listPasskeys(a.userId))?.map((entry) => entry.id), [two.id], "A's passkeys after the removal");
+      check((await lastVerifiedAt(adapter, a.sessionId)) !== undefined, "the removal used up the reverification");
+
+      snapshot = await everything(adapter);
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, two.id), { outcome: "last_method" }, "the user removing their last way in");
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: b.userId }, two.id), { outcome: "last_method" }, "an admin removing the user's last way in");
+      same(await everything(adapter), snapshot, "the tables after the last-way-in refusals");
+
+      const c = await verifiedUser(adapter);
+      const cKey = await addedPasskey(adapter, c);
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: b.userId }, cKey.id), { outcome: "not_found" }, "an admin naming another user's passkey");
+      same(await adapter.removePasskey({ userId: c.userId, actorUserId: b.userId }, cKey.id), { outcome: "removed" }, "an admin's removal with no reverification");
+      const removed = (await rows(adapter, "authEvents")).filter((event) => event.type === "passkey_removed");
+      same(removed.map((event) => [event.userId, event.actorUserId, event.sessionId]), [[a.userId, undefined, undefined], [c.userId, b.userId, undefined]], "the passkey_removed events");
+    });
+
+    contractCase("removePasskey from session A ends the user's sessions B and C with reason credential_removed and keeps A; an admin's removal ends all three", [...PASSKEY_FLOWS, "removePasskey"], async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const one = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the second reverification");
+      const two = await addedPasskey(adapter, a);
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "the reverification before the removal");
+      const b = await signIn(adapter, first);
+      const c = await signIn(adapter, first);
+      const admin = await signIn(adapter);
+      adapter.clock.advance(60_000);
+
+      same(await adapter.removePasskey({ sessionId: a.sessionId, maxAgeSeconds: PASSKEY_WINDOW_SECONDS }, one.id), { outcome: "removed" }, "the user's removal from session A");
+      const outcomes = async (sessions: readonly SignedIn[]): Promise<string[]> => Promise.all(sessions.map(async (signed) => (await adapter.checkSession(signed.sessionId)).outcome));
+      same(await outcomes([a, b, c, admin]), ["live", "not_live", "not_live", "live"], "sessions A, B, C and the admin's after the user's removal");
+
+      adapter.clock.advance(1_000);
+      const b2 = await signIn(adapter, first);
+      const c2 = await signIn(adapter, first);
+      same(await outcomes([a, b2, c2]), ["live", "live", "live"], "the user's three sessions before the admin's removal");
+      adapter.clock.advance(1_000);
+      same(await adapter.removePasskey({ userId: a.userId, actorUserId: admin.userId }, two.id), { outcome: "removed" }, "the admin's removal");
+      same(await outcomes([a, b2, c2, admin]), ["not_live", "not_live", "not_live", "live"], "the user's three sessions and the admin's after the admin's removal");
+
+      const revoked = (await rows(adapter, "authEvents")).filter((row) => row.type === "session_revoked");
+      same(
+        revoked.map((row) => [row.userId, row.reason, row.sessionId, row.actorUserId]),
+        [
+          [a.userId, "credential_removed", undefined, undefined],
+          [a.userId, "credential_removed", undefined, admin.userId],
+        ],
+        "the session_revoked events",
+      );
+    });
+
+    contractCase("unlinkAccount still refuses the last account of a user with no passkey", [...PASSKEY_FLOWS, "unlinkAccount"], async () => {
+      const adapter = createAdapter({});
+      const only = profile();
+      const a = await signIn(adapter, only);
+      const snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: only.provider, providerUserId: only.providerUserId }, a.sessionId), { outcome: "last_account" }, "unlinking the last account with no passkey");
+      same(await everything(adapter), snapshot, "the tables after the refusal");
+    });
+
+    contractCase("cleanupBatch deletes a deleted user's passkeys with their other rows", [...PASSKEY_FLOWS, "deleteUserStart", "cleanupBatch"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      await addedPasskey(adapter, a);
+      const b = await verifiedUser(adapter);
+      const kept = await addedPasskey(adapter, b);
+      same((await adapter.deleteUserStart(a.userId)).outcome, "started", "the deletion");
+      same((await adapter.cleanupBatch(a.userId)).outcome, "done", "the cleanup");
+      same((await rows(adapter, "passkeys")).map((row) => row._id), [kept.id], "the passkeys after the cleanup");
+    });
+
+    // Organisations (ARC-0081, ARC-0082, ARC-0086, ARC-0087, TST-0129): the three tables on every adapter, and the
+    // flows with their permission checks and the last-manager rule.
+    const ORG_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "createOrganization", "getMembership"];
+    const APP: OrganizationActor = { kind: "app" };
+    const memberOf = (signed: SignedIn): OrganizationActor => ({ kind: "member", userId: signed.userId });
+    const adminOf = (signed: SignedIn): OrganizationActor => ({ kind: "admin", userId: signed.userId });
+
+    /** The default roles, a viewer who may read nothing and a moderator who may manage members only. */
+    function orgPolicy(overrides: Partial<OrganizationPolicy> = {}): OrganizationPolicy {
+      return {
+        roles: {
+          admin: ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"],
+          member: ["org:memberships:read"],
+          viewer: [],
+          moderator: ["org:memberships:manage"],
+        },
+        creatorRole: "admin",
+        creation: "anyone",
+        adminUserIds: [],
+        createLimit: { limit: 10, windowSeconds: 600 },
+        ...overrides,
+      };
+    }
+
+    let slugs = 0;
+    /** Creates an organisation through the server API for `owner`, who becomes its admin, and returns its id. */
+    async function organizationFor(adapter: StorageContractAdapter, owner: SignedIn, policy: OrganizationPolicy = orgPolicy()): Promise<string> {
+      slugs += 1;
+      const created = await adapter.createOrganization(APP, owner.userId, { name: "Acme", slug: `acme-${slugs}`, imageUrl: null }, policy);
+      check(created.outcome === "created", `createOrganization: expected created, got ${created.outcome}`);
+      return created.organization.id;
+    }
+
+    async function joined(adapter: StorageContractAdapter, organizationId: string, role: string): Promise<SignedIn> {
+      const signed = await signIn(adapter);
+      same(await adapter.addMember(APP, organizationId, signed.userId, role, orgPolicy()), { outcome: "added" }, `adding a ${role}`);
+      return signed;
+    }
+
+    always("keeps the unique indexes of an organisation's slug, a membership and an invitation's token hash", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact((tx) => tx.insert("organizations", organizationRow("taken", now)));
+      await refused(adapter.transact((tx) => tx.insert("organizations", organizationRow("taken", now))), "a second organisation with the same slug");
+      await adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:1", now)));
+      await refused(adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:1", now, "member"))), "a second membership of one user");
+      await adapter.transact((tx) => tx.insert("memberships", membershipRow("organizations:9", "users:2", now)));
+      await adapter.transact((tx) => tx.insert("invitations", invitationRow("organizations:9", "t".repeat(43), now)));
+      await refused(adapter.transact((tx) => tx.insert("invitations", invitationRow("organizations:8", "t".repeat(43), now))), "a second invitation with the same hash");
+      same(
+        [(await rows(adapter, "organizations")).length, (await rows(adapter, "memberships")).length, (await rows(adapter, "invitations")).length],
+        [1, 2, 1],
+        "the rows after the refused inserts",
+      );
+      const byUser = await adapter.transact((tx) => tx.query("memberships", "by_userId", { eq: ["users:2"] }));
+      same(byUser.map((row) => row.userId), ["users:2"], "a membership read through by_userId");
+      const bySlug = await adapter.transact((tx) => tx.query("organizations", "by_slug", { eq: ["taken"] }));
+      same(bySlug.length, 1, "an organisation read through by_slug");
+    });
+
+    contractCase("createOrganization makes the creator a member in creatorRole, records organization_created, and answers a taken slug plainly", ORG_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const created = await adapter.createOrganization(memberOf(owner), owner.userId, { name: "Acme", slug: "acme", imageUrl: "https://img.example.com/a.png" }, orgPolicy());
+      check(created.outcome === "created", `createOrganization: expected created, got ${created.outcome}`);
+      same([created.organization.slug, created.organization.createdBy, "privateMetadata" in created.organization], ["acme", owner.userId, false], "the organisation a member sees");
+      const membership = await adapter.getMembership(created.organization.id, owner.userId, orgPolicy());
+      same([membership?.role, membership?.permissions.includes("org:memberships:manage")], ["admin", true], "the creator's membership");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "organization_created");
+      same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[owner.userId, created.organization.id, undefined]], "the creation event");
+      const snapshot = await everything(adapter);
+      same(await adapter.createOrganization(APP, owner.userId, { name: "Other", slug: "acme", imageUrl: null }, orgPolicy()), { outcome: "slug_taken" }, "a taken slug");
+      same(await everything(adapter), snapshot, "the tables after the refusal");
+    });
+
+    contractCase("createOrganization refuses a banned or deleted creator, and a member naming someone else is a fault", [...ORG_FLOWS, "banUser", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const banned = await signIn(adapter);
+      const deleted = await signIn(adapter);
+      await adapter.banUser(banned.userId);
+      await adapter.deleteUserStart(deleted.userId);
+      for (const who of [banned, deleted]) {
+        same(await adapter.createOrganization(APP, who.userId, { name: "Acme", slug: "acme", imageUrl: null }, orgPolicy()), { outcome: "user_not_found" }, "an ended creator");
+      }
+      const other = await signIn(adapter);
+      await refused(adapter.createOrganization(memberOf(other), banned.userId, { name: "Acme", slug: "acme", imageUrl: null }, orgPolicy()), "a member creating for another user");
+      same((await rows(adapter, "organizations")).length, 0, "organisations after the refusals");
+    });
+
+    contractCase("creation 'admins' lets only listed admins create through the member's path, and the server API create for anyone", ORG_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const admin = await signIn(adapter);
+      const user = await signIn(adapter);
+      const policy = orgPolicy({ creation: "admins", adminUserIds: [admin.userId] });
+      same(await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "a", imageUrl: null }, policy), { outcome: "not_allowed" }, "a member who is not an admin");
+      same((await adapter.createOrganization(memberOf(admin), admin.userId, { name: "B", slug: "b", imageUrl: null }, policy)).outcome, "created", "an admin");
+      same((await adapter.createOrganization(APP, user.userId, { name: "C", slug: "c", imageUrl: null }, policy)).outcome, "created", "the server API for a user");
+    });
+
+    contractCase("the organization_create bucket counts a member's creations, not the server API's", [...ORG_FLOWS, "hitRateLimit"], async () => {
+      const adapter = createAdapter({});
+      const user = await signIn(adapter);
+      const policy = orgPolicy({ createLimit: { limit: 2, windowSeconds: 600 } });
+      for (const slug of ["a", "b"]) same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug, imageUrl: null }, policy)).outcome, "created", `creation ${slug}`);
+      same(await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "a", imageUrl: null }, policy), { outcome: "rate_limited", retryAfterSeconds: 600 }, "a third creation, its slug taken as well");
+      same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "c", imageUrl: null }, policy)).outcome, "rate_limited", "a third creation");
+      same((await adapter.createOrganization(APP, user.userId, { name: "A", slug: "d", imageUrl: null }, policy)).outcome, "created", "the server API past the limit");
+      adapter.clock.advance(600_000);
+      same((await adapter.createOrganization(memberOf(user), user.userId, { name: "A", slug: "e", imageUrl: null }, policy)).outcome, "created", "a creation in the next window");
+    });
+
+    contractCase("a member acts only with a role that holds the permission; someone outside the organisation learns nothing", [...ORG_FLOWS, "addMember", "getOrganization", "listMembers", "updateOrganization", "deleteOrganization", "setMemberRole", "removeMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const viewer = await joined(adapter, id, "viewer");
+      const member = await joined(adapter, id, "member");
+      const outsider = await signIn(adapter);
+      const policy = orgPolicy();
+      const snapshot = await everything(adapter);
+      same(await adapter.addMember(memberOf(member), id, outsider.userId, "member", policy), { outcome: "forbidden" }, "adding without org:memberships:manage");
+      same(await adapter.setMemberRole(memberOf(member), id, viewer.userId, "admin", policy), { outcome: "forbidden" }, "changing a role without it");
+      same(await adapter.removeMember(memberOf(member), id, viewer.userId, policy), { outcome: "forbidden" }, "removing someone without it");
+      same(await adapter.updateOrganization(memberOf(member), id, { name: "Mine" }, policy), { outcome: "forbidden" }, "renaming without org:profile:manage");
+      same(await adapter.deleteOrganization(memberOf(member), id, policy), { outcome: "forbidden" }, "deleting without org:profile:delete");
+      same(await adapter.listMembers(memberOf(viewer), id, null, policy), { outcome: "forbidden" }, "listing without org:memberships:read");
+      same((await adapter.listMembers(memberOf(member), id, null, policy)).outcome, "page", "listing with it");
+      same((await adapter.getOrganization(memberOf(viewer), id, policy)).outcome, "found", "any member reads the organisation");
+      for (const [what, call] of [
+        ["reading", adapter.getOrganization(memberOf(outsider), id, policy)],
+        ["listing", adapter.listMembers(memberOf(outsider), id, null, policy)],
+        ["adding", adapter.addMember(memberOf(outsider), id, outsider.userId, "admin", policy)],
+        ["deleting", adapter.deleteOrganization(memberOf(outsider), id, policy)],
+      ] as const) {
+        same(await call, { outcome: "not_found" }, `an outsider ${what}`);
+      }
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+    });
+
+    contractCase("a role that is not in the policy holds no permission, and a banned member can do nothing", [...ORG_FLOWS, "addMember", "listMembers", "banUser"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const member = await joined(adapter, id, "member");
+      const withoutMember = orgPolicy({ roles: { admin: ["org:memberships:manage"] } });
+      same(await adapter.listMembers(memberOf(member), id, null, withoutMember), { outcome: "forbidden" }, "listing with a role the policy no longer has");
+      same((await adapter.getMembership(id, member.userId, withoutMember))?.permissions, [], "that membership's permissions");
+      await adapter.banUser(owner.userId);
+      same(await adapter.addMember(memberOf(owner), id, member.userId, "admin", orgPolicy()), { outcome: "not_found" }, "a banned manager adding");
+      same(await adapter.getMembership(id, owner.userId, orgPolicy()), null, "a banned user's membership");
+    });
+
+    contractCase("addMember adds an existing user with a role and records member_added; it refuses an unknown role, a missing user and a member", [...ORG_FLOWS, "addMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const user = await signIn(adapter);
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "owner", orgPolicy()), { outcome: "unknown_role" }, "a role not in the policy");
+      same(await adapter.addMember(memberOf(owner), id, "users:missing", "member", orgPolicy()), { outcome: "user_not_found" }, "a user who does not exist");
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "member", orgPolicy()), { outcome: "added" }, "the addition");
+      same(await adapter.addMember(memberOf(owner), id, user.userId, "admin", orgPolicy()), { outcome: "already_member" }, "adding them again");
+      same((await adapter.getMembership(id, user.userId, orgPolicy()))?.role, "member", "the member's role");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "member_added");
+      same(events.map((row) => [row.userId, row.organizationId]), [[user.userId, id]], "the event");
+    });
+
+    contractCase("the last-manager rule refuses demoting, removing and leaving by the last manager, for a member, an admin and the server API", [...ORG_FLOWS, "addMember", "setMemberRole", "removeMember", "leaveOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const appAdmin = await signIn(adapter);
+      const policy = orgPolicy({ adminUserIds: [appAdmin.userId] });
+      const snapshot = await everything(adapter);
+      for (const actor of [memberOf(owner), adminOf(appAdmin), APP]) {
+        same(await adapter.setMemberRole(actor, id, owner.userId, "member", policy), { outcome: "last_manager" }, `demoting the last manager (${actor.kind})`);
+        same(await adapter.removeMember(actor, id, owner.userId, policy), { outcome: "last_manager" }, `removing the last manager (${actor.kind})`);
+      }
+      same(await adapter.leaveOrganization(owner.userId, id, policy), { outcome: "last_manager" }, "the last manager leaving");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      const moderator = await joined(adapter, id, "moderator");
+      same(await adapter.setMemberRole(memberOf(owner), id, owner.userId, "member", policy), { outcome: "updated" }, "demoting once another member can manage members");
+      same(await adapter.removeMember(memberOf(moderator), id, moderator.userId, policy), { outcome: "last_manager" }, "the moderator, now the last manager, removing themselves");
+      same(await adapter.setMemberRole(adminOf(appAdmin), id, owner.userId, "admin", policy), { outcome: "updated" }, "an app admin repairing the organisation");
+      same(await adapter.leaveOrganization(moderator.userId, id, policy), { outcome: "left" }, "the moderator leaving");
+      same(await adapter.getMembership(id, moderator.userId, policy), null, "the moderator's membership after leaving");
+      const changes = (await rows(adapter, "authEvents")).filter((row) => row.type === "member_role_changed" || row.type === "member_removed");
+      same(
+        changes.map((row) => [row.type, row.userId, row.actorUserId]),
+        [
+          ["member_role_changed", owner.userId, undefined],
+          ["member_role_changed", owner.userId, appAdmin.userId],
+          ["member_removed", moderator.userId, undefined],
+        ],
+        "the events, the app admin as actor on its own",
+      );
+    });
+
+    contractCase("a member grants no role beyond their own, and changes or removes no member above it; app admins and the server API are exempt", [...ORG_FLOWS, "addMember", "setMemberRole", "removeMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const appAdmin = await signIn(adapter);
+      const policy = orgPolicy({
+        adminUserIds: [appAdmin.userId],
+        roles: { ...orgPolicy().roles, manager: ["org:memberships:read", "org:memberships:manage"] },
+      });
+      const id = await organizationFor(adapter, owner, policy);
+      const add = async (role: string): Promise<SignedIn> => {
+        const signed = await signIn(adapter);
+        same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+        return signed;
+      };
+      const manager = await add("manager");
+      const member = await add("member");
+      const viewer = await add("viewer");
+      const outsider = await signIn(adapter);
+      const by = memberOf(manager);
+
+      const snapshot = await everything(adapter);
+      same(await adapter.setMemberRole(by, id, manager.userId, "admin", policy), { outcome: "forbidden" }, "a manager promoting themselves to admin");
+      same(await adapter.addMember(by, id, outsider.userId, "admin", policy), { outcome: "forbidden" }, "a manager adding someone as admin");
+      same(await adapter.setMemberRole(by, id, member.userId, "admin", policy), { outcome: "forbidden" }, "a manager giving a member a role above their own");
+      same(await adapter.setMemberRole(by, id, owner.userId, "member", policy), { outcome: "forbidden" }, "a manager demoting an admin");
+      same(await adapter.setMemberRole(by, id, owner.userId, "admin", policy), { outcome: "forbidden" }, "a manager setting an admin's role again");
+      same(await adapter.removeMember(by, id, owner.userId, policy), { outcome: "forbidden" }, "a manager removing an admin");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      same(await adapter.addMember(by, id, outsider.userId, "member", policy), { outcome: "added" }, "a manager adding a member");
+      same(await adapter.setMemberRole(by, id, member.userId, "manager", policy), { outcome: "updated" }, "a manager giving their own role");
+      same(await adapter.setMemberRole(by, id, member.userId, "viewer", policy), { outcome: "updated" }, "a manager demoting another manager");
+      same(await adapter.removeMember(by, id, viewer.userId, policy), { outcome: "removed" }, "a manager removing a viewer");
+      same(await adapter.setMemberRole(by, id, owner.userId, "manager", policy), { outcome: "forbidden" }, "still no change to an admin");
+
+      same(await adapter.setMemberRole(adminOf(appAdmin), id, manager.userId, "admin", policy), { outcome: "updated" }, "an app admin promoting the manager");
+      same(await adapter.setMemberRole(APP, id, member.userId, "admin", policy), { outcome: "updated" }, "the server API promoting a member");
+      same(await adapter.removeMember(memberOf(outsider), id, outsider.userId, policy), { outcome: "removed" }, "a member leaving needs no rank");
+    });
+
+    contractCase("a manager whose user was deleted does not count toward the last-manager rule", [...ORG_FLOWS, "addMember", "setMemberRole", "deleteUserStart"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const second = await joined(adapter, id, "admin");
+      await adapter.deleteUserStart(second.userId);
+      same(await adapter.setMemberRole(APP, id, owner.userId, "member", orgPolicy()), { outcome: "last_manager" }, "demoting beside a deleted manager");
+    });
+
+    contractCase("updateOrganization changes the profile with org:profile:manage and refuses a slug another organisation holds", [...ORG_FLOWS, "updateOrganization", "getOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const otherId = await organizationFor(adapter, owner);
+      const other = await adapter.getOrganization(APP, otherId, orgPolicy());
+      check(other.outcome === "found", "the other organisation");
+      same(await adapter.updateOrganization(memberOf(owner), id, { slug: other.organization.slug }, orgPolicy()), { outcome: "slug_taken" }, "a taken slug");
+      adapter.clock.advance(1_000);
+      const updated = await adapter.updateOrganization(memberOf(owner), id, { name: "Renamed", slug: "renamed", imageUrl: "https://img.example.com/r.png" }, orgPolicy());
+      check(updated.outcome === "updated", `updateOrganization: expected updated, got ${updated.outcome}`);
+      same([updated.organization.name, updated.organization.slug, updated.organization.imageUrl], ["Renamed", "renamed", "https://img.example.com/r.png"], "the new profile");
+      check(updated.organization.updatedAt > updated.organization.createdAt, "updatedAt moves with a change");
+    });
+
+    contractCase("the server API sets the metadata and sees privateMetadata; a member sees publicMetadata only", [...ORG_FLOWS, "getOrganization", "setOrganizationPublicMetadata", "setOrganizationPrivateMetadata"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      same(await adapter.setOrganizationPublicMetadata(id, { plan: "pro" }), { outcome: "updated" }, "setting publicMetadata");
+      same(await adapter.setOrganizationPrivateMetadata(id, { stripe: "cus_1" }), { outcome: "updated" }, "setting privateMetadata");
+      same(await adapter.setOrganizationPublicMetadata("organizations:missing", {}), { outcome: "not_found" }, "a missing organisation");
+      const asApp = await adapter.getOrganization(APP, id, orgPolicy());
+      const asMember = await adapter.getOrganization(memberOf(owner), id, orgPolicy());
+      check(asApp.outcome === "found" && asMember.outcome === "found", "both reads find it");
+      same([asApp.organization.publicMetadata, asApp.organization.privateMetadata], [{ plan: "pro" }, { stripe: "cus_1" }], "the server API's view");
+      same([asMember.organization.publicMetadata, "privateMetadata" in asMember.organization], [{ plan: "pro" }, false], "the member's view");
+    });
+
+    contractCase("deleteOrganization needs org:profile:delete, removes the row at once and the memberships and invitations in batches of 1,000", [...ORG_FLOWS, "deleteOrganization", "organizationCleanupBatch", "getOrganization", "listMyOrganizations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const keptId = await organizationFor(adapter, owner);
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_000; i += 1) await tx.insert("memberships", membershipRow(id, `users:extra-${i}`, now, "member"));
+        await tx.insert("invitations", invitationRow(id, "i".repeat(43), now));
+        await tx.insert("invitations", invitationRow(keptId, "j".repeat(43), now));
+      });
+      same(await adapter.deleteOrganization(memberOf(owner), id, orgPolicy()), { outcome: "deleted" }, "the deletion");
+      same(await adapter.getOrganization(APP, id, orgPolicy()), { outcome: "not_found" }, "the organisation after the deletion");
+      const mine = await adapter.listMyOrganizations(owner.userId, orgPolicy());
+      same(mine.outcome === "found" ? mine.organizations.map((entry) => entry.organization.id) : null, [keptId], "the creator's organisations before the cleanup ran");
+      same(await adapter.getMembership(id, owner.userId, orgPolicy()), null, "a membership of the deleted organisation");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "organization_deleted");
+      same(events.map((row) => [row.userId, row.organizationId]), [[owner.userId, id]], "the deletion event");
+      const batch = async () => {
+        const result = await adapter.organizationCleanupBatch(id);
+        return [result.outcome, result.deleted];
+      };
+      same(await batch(), ["more", 1_000], "the first batch");
+      same(await batch(), ["done", 2], "the second batch");
+      same((await rows(adapter, "memberships")).map((row) => row.organizationId), [keptId], "the memberships left");
+      same((await rows(adapter, "invitations")).map((row) => row.organizationId), [keptId], "the invitations left");
+      await refused(adapter.organizationCleanupBatch(keptId), "a cleanup of an organisation that still exists");
+    });
+
+    contractCase("deleting a user removes their memberships in the cleanup, whatever the last-manager rule", [...ORG_FLOWS, "deleteUserStart", "cleanupBatch"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const other = await signIn(adapter);
+      const keptId = await organizationFor(adapter, other);
+      same((await adapter.deleteUserStart(owner.userId)).outcome, "started", "the deletion");
+      same((await adapter.cleanupBatch(owner.userId)).outcome, "done", "the cleanup");
+      same((await rows(adapter, "memberships")).map((row) => [row.organizationId, row.userId]), [[keptId, other.userId]], "the memberships left");
+      same((await rows(adapter, "organizations")).map((row) => row._id), [id, keptId], "the organisations, kept");
+    });
+
+    /** Each organisation's memberCount beside the number of its memberships rows, and the rows of organisations that are gone. */
+    async function counts(adapter: StorageContractAdapter): Promise<{ readonly stored: [string, number][]; readonly rows: [string, number][]; readonly orphans: number }> {
+      const organizations = await rows(adapter, "organizations");
+      const memberships = await rows(adapter, "memberships");
+      const ids = new Set(organizations.map((row) => row._id));
+      return {
+        stored: organizations.map((row) => [row._id, row.memberCount]),
+        rows: organizations.map((row) => [row._id, memberships.filter((membership) => membership.organizationId === row._id).length]),
+        orphans: memberships.filter((membership) => !ids.has(membership.organizationId)).length,
+      };
+    }
+
+    async function countsAgree(adapter: StorageContractAdapter, what: string): Promise<void> {
+      const found = await counts(adapter);
+      same(found.stored, found.rows, `each organisation's memberCount against its memberships rows, ${what}`);
+    }
+
+    contractCase(
+      "memberCount equals the memberships rows after creating, adding, removing, leaving, deleting an organisation and deleting a user",
+      [...ORG_FLOWS, "addMember", "removeMember", "leaveOrganization", "getOrganization", "deleteOrganization", "organizationCleanupBatch", "deleteUserStart", "cleanupBatch", "adminListOrganizations"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const otherId = await organizationFor(adapter, owner);
+        await countsAgree(adapter, "after creating two");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after creating");
+        const first = await joined(adapter, id, "member");
+        const second = await joined(adapter, id, "member");
+        const leaver = await joined(adapter, otherId, "member");
+        await countsAgree(adapter, "after adding");
+        same(await adapter.removeMember(memberOf(owner), id, first.userId, orgPolicy()), { outcome: "removed" }, "removing a member");
+        await countsAgree(adapter, "after removing");
+        same(await adapter.leaveOrganization(leaver.userId, otherId, orgPolicy()), { outcome: "left" }, "leaving");
+        await countsAgree(adapter, "after leaving");
+        const found = await adapter.getOrganization(memberOf(owner), id, orgPolicy());
+        same(found.outcome === "found" ? found.organization.memberCount : null, 2, "the count a member reads");
+        const listed = await adapter.adminListOrganizations(null);
+        same(listed.outcome === "page" ? listed.organizations.map((entry) => entry.memberCount) : null, [2, 1], "the counts the admin's list reads");
+
+        same((await adapter.deleteUserStart(second.userId)).outcome, "started", "deleting a member's user");
+        same((await adapter.cleanupBatch(second.userId)).outcome, "done", "the user's cleanup");
+        await countsAgree(adapter, "after the user-deletion chain");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after the user-deletion chain");
+
+        same(await adapter.deleteOrganization(APP, id, orgPolicy()), { outcome: "deleted" }, "deleting an organisation");
+        same((await adapter.organizationCleanupBatch(id)).outcome, "done", "its cleanup batch");
+        await countsAgree(adapter, "after deleting an organisation and its batches");
+        same((await counts(adapter)).orphans, 0, "memberships left of the deleted organisation");
+      },
+    );
+
+    // Invitations (ARC-0084, TST-0131): the link returned once, only the token's hash stored, the preview, single-use
+    // acceptance, revocation, listing and the sweep.
+    const INVITE_FLOWS: readonly OperationName[] = [...ORG_FLOWS, "createInvitation", "acceptInvitation", "previewInvitation"];
+
+    /** A token as a route makes one, its hash and its link. */
+    async function newLink(): Promise<{ readonly token: string; readonly tokenHash: string; readonly url: string }> {
+      const token = base64urlEncode(randomBytes(32));
+      return { token, tokenHash: base64urlEncode(await sha256(token)), url: `https://app.example.com/join?evo_invitation=${token}` };
+    }
+
+    /** Creates an invitation and returns its link and the created entry. */
+    async function invited(
+      adapter: StorageContractAdapter,
+      actor: OrganizationActor,
+      organizationId: string,
+      invitedBy: string,
+      role: string,
+      policy: OrganizationPolicy = orgPolicy(),
+      expiresInSeconds = 604_800,
+    ): Promise<{ readonly token: string; readonly tokenHash: string; readonly url: string; readonly id: string; readonly expiresAt: number }> {
+      const link = await newLink();
+      const created = await adapter.createInvitation(actor, { organizationId, role, expiresInSeconds, invitedBy, tokenHash: link.tokenHash }, policy);
+      check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
+      return { ...link, id: created.invitation.id, expiresAt: created.invitation.expiresAt };
+    }
+
+    contractCase(
+      "TST-0131: createInvitation stores only the token's hash, records invitation_created without the link, and answers the organisation row for onInvitationCreated",
+      INVITE_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const now = adapter.clock.now();
+        const link = await newLink();
+        const created = await adapter.createInvitation(
+          memberOf(owner),
+          { organizationId: id, role: "member", expiresInSeconds: 604_800, invitedBy: owner.userId, tokenHash: link.tokenHash },
+          orgPolicy(),
+        );
+        check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
+        same(Object.keys(created).sort(), ["invitation", "organization", "outcome"], "the members of the answer");
+        same(Object.keys(created.invitation).sort(), ["createdAt", "expiresAt", "id", "invitedBy", "role"], "the members of the created invitation");
+        same([created.organization._id, created.organization.name, created.organization.memberCount], [id, "Acme", 1], "the organisation row the hook will receive");
+        same([created.invitation.role, created.invitation.invitedBy, created.invitation.expiresAt - created.invitation.createdAt], ["member", owner.userId, 604_800_000], "the default expiry");
+        check(created.invitation.createdAt >= now, "createdAt is the operation's time");
+        const stored = await rows(adapter, "invitations");
+        same(stored.map((row) => [row.organizationId, row.role, row.tokenHash, row.invitedBy]), [[id, "member", link.tokenHash, owner.userId]], "the stored row");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_created");
+        same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[owner.userId, id, undefined]], "the creation event");
+        const tables = await everything(adapter);
+        check(!tables.includes(link.token), "no table holds the token");
+        check(!tables.includes("evo_invitation"), "no table holds the link");
+
+        const longest = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 2_592_000);
+        const longestRow = (await rows(adapter, "invitations")).find((row) => row._id === longest.id);
+        same(longestRow === undefined ? null : longestRow.expiresAt - longestRow.createdAt, 2_592_000_000, "the longest expiry");
+        const snapshot = await everything(adapter);
+        for (const expiresInSeconds of [2_592_001, 0, 1.5]) {
+          const other = await newLink();
+          await refused(
+            adapter.createInvitation(APP, { organizationId: id, role: "member", expiresInSeconds, invitedBy: owner.userId, tokenHash: other.tokenHash }, orgPolicy()),
+            `an expiry of ${expiresInSeconds} seconds`,
+          );
+        }
+        same(await everything(adapter), snapshot, "the tables after the refused expiries");
+      },
+    );
+
+    contractCase(
+      "TST-0131: createInvitation's arguments hold no token and no link: an input carrying the link is refused and writes nothing (review 14 section 13 ruling 1)",
+      INVITE_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const link = await newLink();
+        const input = { organizationId: id, role: "member", expiresInSeconds: 60, invitedBy: owner.userId, tokenHash: link.tokenHash };
+        const snapshot = await everything(adapter);
+        await refused(adapter.createInvitation(APP, { ...input, url: link.url } as typeof input, orgPolicy()), "an input carrying the link");
+        await refused(adapter.createInvitation(APP, { ...input, token: link.token } as typeof input, orgPolicy()), "an input carrying the token");
+        same(await everything(adapter), snapshot, "the tables after the refusals");
+        same((await adapter.createInvitation(APP, input, orgPolicy())).outcome, "created", "the same input with the hash alone");
+        const tables = await everything(adapter);
+        check(!tables.includes(link.token), "no table holds the token");
+      },
+    );
+
+    contractCase(
+      "TST-0131: a member needs org:invitations:manage and invites for no role above their own; app admins and the server API are exempt",
+      [...INVITE_FLOWS, "addMember", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const appAdmin = await signIn(adapter);
+        const policy = orgPolicy({ adminUserIds: [appAdmin.userId], roles: { ...orgPolicy().roles, inviter: ["org:memberships:read", "org:invitations:manage"] } });
+        const id = await organizationFor(adapter, owner, policy);
+        const add = async (role: string): Promise<SignedIn> => {
+          const signed = await signIn(adapter);
+          same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+          return signed;
+        };
+        const inviter = await add("inviter");
+        const member = await add("member");
+        const outsider = await signIn(adapter);
+        const attempt = async (actor: OrganizationActor, invitedBy: string, role: string) => {
+          const link = await newLink();
+          return adapter.createInvitation(actor, { organizationId: id, role, expiresInSeconds: 60, invitedBy, tokenHash: link.tokenHash }, policy);
+        };
+        const snapshot = await everything(adapter);
+        same(await attempt(memberOf(inviter), inviter.userId, "admin"), { outcome: "forbidden" }, "an inviter inviting for a role above their own");
+        same(await attempt(memberOf(member), member.userId, "member"), { outcome: "forbidden" }, "a member without org:invitations:manage");
+        same(await attempt(memberOf(outsider), outsider.userId, "member"), { outcome: "not_found" }, "someone outside the organisation");
+        same(await attempt(memberOf(owner), owner.userId, "owner"), { outcome: "unknown_role" }, "a role not in the policy");
+        same(await everything(adapter), snapshot, "the tables after the refusals");
+        await refused(attempt(memberOf(inviter), owner.userId, "member"), "a member inviting in someone else's name");
+
+        same((await attempt(memberOf(inviter), inviter.userId, "member")).outcome, "created", "an inviter inviting for a role within their own");
+        same((await attempt(memberOf(inviter), inviter.userId, "inviter")).outcome, "created", "an inviter inviting for their own role");
+        same((await attempt(adminOf(appAdmin), appAdmin.userId, "admin")).outcome, "created", "an app admin inviting for admin");
+        same((await attempt(APP, member.userId, "admin")).outcome, "created", "the server API inviting for admin in a member's name");
+        await adapter.banUser(member.userId);
+        same(await attempt(APP, member.userId, "member"), { outcome: "user_not_found" }, "the server API naming a banned user");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_created");
+        same(events.map((row) => row.actorUserId), [undefined, undefined, appAdmin.userId, undefined], "the app admin as actor on its own creation");
+      },
+    );
+
+    contractCase("TST-0131: previewInvitation shows only the name and the role; a missing, expired, revoked or used link is the one not_found", [...INVITE_FLOWS, "revokeInvitation"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const open = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      const preview = await adapter.previewInvitation(open.tokenHash, orgPolicy());
+      same([Object.keys(preview).sort(), preview.outcome === "found" ? [preview.organizationName, preview.role] : null], [["organizationName", "outcome", "role"], ["Acme", "member"]], "an open link");
+
+      const missing = await newLink();
+      const revoked = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      same(await adapter.revokeInvitation(memberOf(owner), id, revoked.id, orgPolicy()), { outcome: "revoked" }, "revoking");
+      const used = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      const joiner = await signIn(adapter);
+      same((await adapter.acceptInvitation(joiner.userId, used.tokenHash, orgPolicy())).outcome, "accepted", "using a link");
+      const expiring = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+      adapter.clock.advance(120_000);
+      for (const [what, tokenHash] of [
+        ["missing", missing.tokenHash],
+        ["revoked", revoked.tokenHash],
+        ["used", used.tokenHash],
+        ["expired", expiring.tokenHash],
+        ["malformed", "not-a-hash"],
+      ] as const) {
+        same(await adapter.previewInvitation(tokenHash, orgPolicy()), { outcome: "not_found" }, `a ${what} link`);
+      }
+    });
+
+    contractCase(
+      "TST-0131: acceptInvitation adds the membership with the link's role once and deletes the row; it refuses a member, a banned user, an unknown role and an expired link",
+      [...INVITE_FLOWS, "banUser", "listMembers"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const link = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+        const joiner = await signIn(adapter);
+        const second = await signIn(adapter);
+
+        same(await adapter.acceptInvitation(owner.userId, link.tokenHash, orgPolicy()), { outcome: "already_member" }, "a member accepting");
+        await adapter.banUser(second.userId);
+        same(await adapter.acceptInvitation(second.userId, link.tokenHash, orgPolicy()), { outcome: "user_not_found" }, "a banned user accepting");
+        same(await adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy({ roles: { admin: orgPolicy().roles.admin as string[] } })), { outcome: "unknown_role" }, "a role no longer in the policy");
+
+        const [first, again] = await Promise.all([
+          adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy()),
+          adapter.acceptInvitation(joiner.userId, link.tokenHash, orgPolicy()),
+        ]);
+        same([first.outcome, again.outcome].sort(), ["accepted", "not_found"], "two accepts of one link at the same moment");
+        const accepted = first.outcome === "accepted" ? first : again;
+        check(accepted.outcome === "accepted", "one accept succeeded");
+        same([accepted.organization.id, accepted.organization.memberCount, accepted.role], [id, 2, "member"], "the accepted answer");
+        same((await adapter.getMembership(id, joiner.userId, orgPolicy()))?.role, "member", "the joiner's membership");
+        same((await rows(adapter, "memberships")).filter((row) => row.userId === joiner.userId).length, 1, "one membership");
+        same((await rows(adapter, "invitations")).length, 0, "the row after acceptance");
+        await countsAgree(adapter, "after accepting");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_accepted");
+        same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[joiner.userId, id, undefined]], "the acceptance event");
+
+        const late = await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+        const latecomer = await signIn(adapter);
+        adapter.clock.advance(120_000);
+        same(await adapter.acceptInvitation(latecomer.userId, late.tokenHash, orgPolicy()), { outcome: "not_found" }, "an expired link");
+        same(await adapter.getMembership(id, latecomer.userId, orgPolicy()), null, "no membership from an expired link");
+      },
+    );
+
+    contractCase(
+      "review 14 section 16.1: the row records its issuer, and a link stops working when the member or admin who made it may no longer grant its role or a member issuer may no longer invite; preview answers as accept does, not_found like a revoked link",
+      [...INVITE_FLOWS, "addMember", "removeMember", "setMemberRole", "banUser", "deleteUserStart", "revokeInvitation"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const appAdmin = await signIn(adapter);
+        // inviter may invite and covers member but not admin; steward covers member but may not invite.
+        const roles = { ...orgPolicy().roles, inviter: ["org:memberships:read", "org:invitations:manage"], steward: ["org:memberships:read", "org:memberships:manage"] };
+        const policy = orgPolicy({ adminUserIds: [appAdmin.userId], roles });
+        const id = await organizationFor(adapter, owner, policy);
+        const add = async (role: string): Promise<SignedIn> => {
+          const signed = await signIn(adapter);
+          same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+          return signed;
+        };
+
+        /** Preview and accept both refuse the link as they refuse a revoked one, and the refused accept writes nothing. */
+        const refusedLink = async (tokenHash: string, what: string, p: OrganizationPolicy = policy): Promise<void> => {
+          const joiner = await signIn(adapter);
+          const snapshot = await everything(adapter);
+          same(await adapter.previewInvitation(tokenHash, p), { outcome: "not_found" }, `previewing ${what}`);
+          same(await adapter.acceptInvitation(joiner.userId, tokenHash, p), { outcome: "not_found" }, `accepting ${what}`);
+          same(await everything(adapter), snapshot, `the tables after accepting ${what}`);
+        };
+        /** Preview shows the link and accept joins with its role. */
+        const workingLink = async (tokenHash: string, role: string, what: string, p: OrganizationPolicy = policy): Promise<void> => {
+          const joiner = await signIn(adapter);
+          const preview = await adapter.previewInvitation(tokenHash, p);
+          same(preview.outcome === "found" ? [preview.organizationName, preview.role] : preview.outcome, ["Acme", role], `previewing ${what}`);
+          const accepted = await adapter.acceptInvitation(joiner.userId, tokenHash, p);
+          same(accepted.outcome === "accepted" ? accepted.role : accepted.outcome, role, `accepting ${what}`);
+          same((await adapter.getMembership(id, joiner.userId, p))?.role, role, `the membership from ${what}`);
+        };
+
+        // The answer a revoked link gets, which every refused link below must match.
+        const revoked = await invited(adapter, memberOf(owner), id, owner.userId, "member", policy);
+        same(await adapter.revokeInvitation(memberOf(owner), id, revoked.id, policy), { outcome: "revoked" }, "revoking");
+        await refusedLink(revoked.tokenHash, "a revoked link");
+
+        // Each creation path records its issuer.
+        const removed = await add("admin");
+        const byRemoved = await invited(adapter, memberOf(removed), id, removed.userId, "member", policy);
+        const demoted = await add("admin");
+        const aboveDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "admin", policy);
+        const withinDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "member", policy);
+        const unseated = await add("admin");
+        const byUnseated = await invited(adapter, memberOf(unseated), id, unseated.userId, "member", policy);
+        const banned = await add("admin");
+        const byBanned = await invited(adapter, memberOf(banned), id, banned.userId, "member", policy);
+        const deleted = await add("admin");
+        const byDeleted = await invited(adapter, memberOf(deleted), id, deleted.userId, "member", policy);
+        const byAdmin = await invited(adapter, adminOf(appAdmin), id, appAdmin.userId, "admin", policy);
+        const named = await add("admin");
+        const byApi = await invited(adapter, APP, id, named.userId, "admin", policy);
+        const plain = await invited(adapter, memberOf(owner), id, owner.userId, "member", policy);
+        const issuers = new Map((await rows(adapter, "invitations")).map((row) => [row._id, row.issuer]));
+        same(
+          [byRemoved, byAdmin, byApi].map((link) => issuers.get(link.id)),
+          ["member", "admin", "api"],
+          "the issuer of a member's, an app admin's and the server API's invitation",
+        );
+
+        // Creator removed.
+        same(await adapter.removeMember(APP, id, removed.userId, policy), { outcome: "removed" }, "removing the creator");
+        await refusedLink(byRemoved.tokenHash, "a removed member's link");
+
+        // Creator demoted below the invited role; a link for a role still within the new role keeps working.
+        same(await adapter.setMemberRole(APP, id, demoted.userId, "inviter", policy), { outcome: "updated" }, "demoting the creator");
+        await refusedLink(aboveDemoted.tokenHash, "a demoted member's link for a role above their new one");
+        await workingLink(withinDemoted.tokenHash, "member", "a demoted member's link for a role within their new one");
+
+        // Creator moved to a role that still covers the invited role but may no longer invite (the addendum to 16.1).
+        same(await adapter.setMemberRole(APP, id, unseated.userId, "steward", policy), { outcome: "updated" }, "taking the invite permission from the creator");
+        await refusedLink(byUnseated.tokenHash, "the link of a member who may no longer invite");
+
+        // Creator banned: refused, and a banned holder hears not_found too, not that they are banned.
+        await adapter.banUser(banned.userId);
+        await refusedLink(byBanned.tokenHash, "a banned member's link");
+        const bannedHolder = await signIn(adapter);
+        await adapter.banUser(bannedHolder.userId);
+        same(await adapter.acceptInvitation(bannedHolder.userId, byBanned.tokenHash, policy), { outcome: "not_found" }, "a banned holder accepting a banned member's link");
+
+        // Creator deleted.
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "deleting the creator");
+        await refusedLink(byDeleted.tokenHash, "a deleted member's link");
+
+        // App admin taken off admins.userIds: the link stops working under that policy.
+        await refusedLink(byAdmin.tokenHash, "a former app admin's link", orgPolicy({ roles }));
+        await workingLink(byAdmin.tokenHash, "admin", "an app admin's link while they are still one");
+
+        // A server-API link has no issuer check, even when the user it names is gone.
+        await adapter.banUser(named.userId);
+        await workingLink(byApi.tokenHash, "admin", "a server-API link naming a since-banned user");
+
+        // The plain case still joins.
+        await workingLink(plain.tokenHash, "member", "a link from a member who may still grant its role");
+      },
+    );
+
+    contractCase(
+      "TST-0131: listInvitations lists the open invitations without token or hash, and revokeInvitation deletes one; both need org:invitations:manage",
+      [...INVITE_FLOWS, "addMember", "listInvitations", "revokeInvitation"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const otherId = await organizationFor(adapter, owner);
+        const member = await joined(adapter, id, "member");
+        const first = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+        const second = await invited(adapter, memberOf(owner), id, owner.userId, "admin", orgPolicy(), 60);
+        const elsewhere = await invited(adapter, memberOf(owner), otherId, owner.userId, "member");
+        const listed = await adapter.listInvitations(memberOf(owner), id, orgPolicy());
+        check(listed.outcome === "found", `listInvitations: expected found, got ${listed.outcome}`);
+        same(listed.invitations.map((entry) => [entry.id, entry.role, entry.invitedBy]), [[first.id, "member", owner.userId], [second.id, "admin", owner.userId]], "the open invitations");
+        same(Object.keys(listed.invitations[0] ?? {}).sort(), ["createdAt", "expiresAt", "id", "invitedBy", "role"], "an entry's members");
+        check(!JSON.stringify(listed).includes(first.tokenHash) && !JSON.stringify(listed).includes(first.token), "no token or hash in the list");
+        same(listed.truncated, false, "a short list is whole");
+        adapter.clock.advance(120_000);
+        const later = await adapter.listInvitations(APP, id, orgPolicy());
+        same(later.outcome === "found" ? later.invitations.map((entry) => entry.id) : null, [first.id], "an expired invitation is left out");
+
+        same(await adapter.listInvitations(memberOf(member), id, orgPolicy()), { outcome: "forbidden" }, "listing without org:invitations:manage");
+        same(await adapter.revokeInvitation(memberOf(member), id, first.id, orgPolicy()), { outcome: "forbidden" }, "revoking without it");
+        same(await adapter.revokeInvitation(memberOf(owner), id, elsewhere.id, orgPolicy()), { outcome: "not_found" }, "revoking another organisation's invitation");
+        same(await adapter.revokeInvitation(memberOf(owner), id, first.id, orgPolicy()), { outcome: "revoked" }, "revoking");
+        same(await adapter.revokeInvitation(memberOf(owner), id, first.id, orgPolicy()), { outcome: "not_found" }, "revoking it again");
+        same(await adapter.acceptInvitation(member.userId, first.tokenHash, orgPolicy()), { outcome: "not_found" }, "accepting a revoked link");
+        const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_revoked");
+        same(events.map((row) => [row.userId, row.organizationId]), [[owner.userId, id]], "the revocation event");
+      },
+    );
+
+    contractCase("TST-0131: createInvitation starts one invitation sweep, which deletes expired rows at most 1,000 a run and clears its guard", [...INVITE_FLOWS, "sweepInvitations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "invitations_sweep");
+      const kept = await invited(adapter, memberOf(owner), id, owner.userId, "member");
+      await invited(adapter, memberOf(owner), id, owner.userId, "member", orgPolicy(), 60);
+      same((await guard()).length, 1, "the sweep's guard after two creations");
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_000; i += 1) await tx.insert("invitations", invitationRow(id, String(i).padStart(43, "0"), now - 2));
+      });
+      adapter.clock.advance(120_000);
+      same(swept(await adapter.sweepInvitations()), ["swept", 1_000, true], "the run over a full batch");
+      same(swept(await adapter.sweepInvitations()), ["swept", 1, false], "the next run");
+      same((await rows(adapter, "invitations")).map((row) => row._id), [kept.id], "the open invitation, kept");
+      same((await guard()).length, 1, "the guard while a row remains");
+      await adapter.transact(async (tx) => tx.delete("invitations", kept.id));
+      same(swept(await adapter.sweepInvitations()), ["swept", 0, false], "a run over an empty table");
+      same((await guard()).length, 0, "the guard once the table is empty");
+    });
+
+    contractCase("listMembers pages through an organisation's members with their names, and listMyOrganizations gives each role's permissions", [...ORG_FLOWS, "addMember", "listMembers", "listMyOrganizations"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const id = await organizationFor(adapter, owner);
+      const now = adapter.clock.now();
+      const users = await adapter.transact(async (tx) => {
+        const ids: string[] = [];
+        for (let i = 0; i < 100; i += 1) {
+          const userId = await tx.insert("users", { displayName: `User ${i}`, avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+          await tx.insert("memberships", membershipRow(id, userId, now, "member"));
+          ids.push(userId);
+        }
+        return ids;
+      });
+      const first = await adapter.listMembers(APP, id, null, orgPolicy());
+      check(first.outcome === "page", `listMembers: expected page, got ${first.outcome}`);
+      same([first.members.length, first.members[0]?.userId, first.members[0]?.role, first.members[0]?.displayName], [100, owner.userId, "admin", "Contract User"], "the first page");
+      check(first.nextCursor !== null, "a cursor while members remain");
+      const second = await adapter.listMembers(APP, id, first.nextCursor, orgPolicy());
+      same(second.outcome === "page" ? [second.members.map((entry) => entry.userId), second.nextCursor] : null, [[users[99]], null], "the second page");
+      same(await adapter.listMembers(APP, id, "members.bm90LWEtcm93", orgPolicy()), { outcome: "invalid_cursor" }, "a cursor no page gave");
+      const mine = await adapter.listMyOrganizations(owner.userId, orgPolicy());
+      same(
+        mine.outcome === "found" ? [mine.organizations.length, mine.organizations[0]?.role, mine.organizations[0]?.permissions.length, mine.truncated] : null,
+        [1, "admin", 5, false],
+        "the owner's organisations",
+      );
+      same(await adapter.listMyOrganizations("users:missing", orgPolicy()), { outcome: "not_found" }, "a missing user");
+    });
+
+    contractCase("listOrganizations and adminListOrganizations page in creation order, and a page goes on after its last organisation is deleted", [...ORG_FLOWS, "listOrganizations", "adminListOrganizations", "deleteOrganization"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const ids: string[] = [];
+      for (let i = 0; i < 101; i += 1) {
+        adapter.clock.advance(1);
+        ids.push(await organizationFor(adapter, owner));
+      }
+      const first = await adapter.listOrganizations(null, 100);
+      same([first.organizations.length, first.organizations[0]?.id, "privateMetadata" in (first.organizations[0] ?? {})], [100, ids[0], true], "the server API's first page");
+      check(first.nextCursor !== null, "a cursor while organisations remain");
+      const admin = await adapter.adminListOrganizations(null);
+      check(admin.outcome === "page", "the admin's first page");
+      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "memberCount", "name", "slug"]], "the admin's entries");
+      same(await adapter.deleteOrganization(APP, ids[99] as string, orgPolicy()), { outcome: "deleted" }, "deleting the page's last organisation");
+      same((await adapter.listOrganizations(first.nextCursor, 100)).organizations.map((entry) => entry.id), [ids[100]], "the page after it");
+      same(await adapter.adminListOrganizations("organizations.x"), { outcome: "invalid_cursor" }, "a cursor no page gave");
+      await refused(adapter.listOrganizations("organizations.x", 10), "the server API's list with a cursor no page gave");
+    });
+
+    contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = await signIn(adapter);
+      const before = (await rows(adapter, "sessions"))[0];
+      const other = profile();
+      const result = await adapter.completeSignIn(other, await subjectOf(other), "contract-agent", null, first.sessionId, await nonceHash(newNonce()));
+      same(result.outcome, "session_exists", "the outcome for a session id that exists");
+      const after = await rows(adapter, "sessions");
+      same(after.length, 1, "sessions after the refusal");
+      same(after[0], before, "the existing session after the refusal");
+    });
+
+    contractCase("sign-in stamps the session from the adapter's clock", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { sessionLifetimeSeconds: 3_600 } });
+      adapter.clock.set(1_700_000_000_000);
+      await signIn(adapter);
+      const [session] = await rows(adapter, "sessions");
+      same([session?.createdAt, session?.lastActiveAt, session?.expiresAt], [1_700_000_000_000, 1_700_000_000_000, 1_700_003_600_000], "the session's times");
+      same([session?.currentGeneration, session?.lastVerifiedAt], [0, undefined], "a new session's generation and lastVerifiedAt");
+    });
+
+    contractCase("sign-in returns the session, user and expiry the signing step needs", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const sessionId = newSessionId();
+      const result = await adapter.completeSignIn(who, await subjectOf(who), "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      check(result.outcome === "signed_in", `completeSignIn: expected signed_in, got ${result.outcome}`);
+      const [session] = await rows(adapter, "sessions");
+      const [user] = await rows(adapter, "users");
+      same(
+        [result.sessionId, result.generation, result.userId, result.displayName, result.avatarUrl, result.expiresAt],
+        [sessionId, 0, user?._id, who.displayName, who.avatarUrl, session?.expiresAt],
+        "the signed_in outcome",
+      );
+    });
+
+    contractCase("an error thrown by a hook discards the operation's writes", SIGN_IN_FLOWS, async () => {
+      const boom = new Error("contract: the hook fails");
+      const adapter = createAdapter({
+        hooks: {
+          onSignIn: () => {
+            throw boom;
+          },
+        },
+      });
+      const failing = profile();
+      const error = await refused(
+        adapter.completeSignIn(failing, await subjectOf(failing), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
+        "sign-in with a failing hook",
+      );
+      check(error === boom, "the hook's error did not reach the caller");
+      for (const table of ["users", "accounts", "sessions", "authEvents", "rateLimits"] as const) {
+        same((await rows(adapter, table)).length, 0, `${table} after the failed sign-in`);
+      }
+    });
+
+    contractCase("two exchanges of one token started together give one rotation and one grace or reuse outcome", EXCHANGE_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const token = await candidate(sessionId, 0, nonce);
+      const [a, b] = await Promise.all([
+        adapter.exchangeRefresh(sessionId, [token], await nonceHash(newNonce())),
+        adapter.exchangeRefresh(sessionId, [token], await nonceHash(newNonce())),
+      ]);
+      const outcomes = [a.outcome, b.outcome];
+      same(outcomes.filter((outcome) => outcome === "rotated").length, 1, "exchanges that rotated");
+      const [session] = await rows(adapter, "sessions");
+      const [user] = await rows(adapter, "users");
+      for (const result of [a, b]) {
+        if (result.outcome !== "rotated" && result.outcome !== "grace") continue;
+        same(
+          [result.sessionId, result.userId, result.expiresAt, result.generation, result.displayName, result.avatarUrl],
+          [sessionId, session?.userId, session?.expiresAt, session?.currentGeneration, user?.displayName, user?.avatarUrl],
+          `the ${result.outcome} outcome`,
+        );
+      }
+      check(outcomes.some((outcome) => outcome === "grace" || outcome === "reuse"), `the other exchange gave ${outcomes.join(", ")}`);
+      same((await rows(adapter, "sessions"))[0]?.currentGeneration, 1, "the session's generation after two exchanges of one token");
+    });
+
+    contractCase("a reuse outcome is returned, not thrown, and its revocation commits", REUSE_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const old = await candidate(sessionId, 0, nonce);
+      const rotated = await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()));
+      same(rotated.outcome, "rotated", "the first exchange");
+      adapter.clock.advance((GRACE_SECONDS + 1) * 1_000);
+      const reused = await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()));
+      same(reused.outcome, "reuse", "the exchange of a superseded token after the window");
+      const [session] = await rows(adapter, "sessions");
+      same([typeof session?.revokedAt, session?.revokeReason], ["number", "refresh_reuse"], "the revocation after the reuse outcome");
+      same((await adapter.checkSession(sessionId)).outcome, "not_live", "checkSession after the revocation");
+    });
+
+    contractCase("sign-in sets purgeAt to expiresAt plus the retention, and a revocation brings it forward", [...SIGN_IN_FLOWS, "revokeSession"], async () => {
+      const adapter = createAdapter({ settings: { sessionLifetimeSeconds: 3_600, authEventsRetentionSeconds: 86_400 } });
+      adapter.clock.set(1_700_000_000_000);
+      const { sessionId } = await signIn(adapter);
+      const [created] = await rows(adapter, "sessions");
+      same([created?.expiresAt, created?.purgeAt], [1_700_003_600_000, 1_700_090_000_000], "expiresAt and purgeAt at creation");
+      adapter.clock.advance(60_000);
+      same((await adapter.revokeSession(sessionId, "admin")).outcome, "revoked", "the revocation");
+      const [revoked] = await rows(adapter, "sessions");
+      same([revoked?.revokedAt, revoked?.purgeAt], [1_700_000_060_000, 1_700_086_460_000], "revokedAt and purgeAt after the revocation");
+    });
+
+    contractCase("sweepSessions deletes a session row at its purgeAt and not one millisecond before", ["sweepSessions"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        await tx.insert("sessions", sessionRow("users:1", now + 1_000, now));
+        await tx.insert("sessions", sessionRow("users:1", now + 2_000, now));
+      });
+      adapter.clock.set(now + 999);
+      same(swept(await adapter.sweepSessions()), ["swept", 0, false], "the sweep one millisecond before the first purgeAt");
+      adapter.clock.set(now + 1_000);
+      same(swept(await adapter.sweepSessions()), ["swept", 1, false], "the sweep at the first purgeAt");
+      same((await rows(adapter, "sessions")).map((row) => row.purgeAt), [now + 2_000], "the row left after the sweep");
+    });
+
+    contractCase("sweepSessions continues its chain after a full batch and clears its guard on an empty table", ["sweepSessions"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_001; i += 1) await tx.insert("sessions", sessionRow("users:1", now, now));
+      });
+      same(swept(await adapter.sweepSessions()), ["swept", 1_000, true], "the run over a full batch");
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "sessions_sweep");
+      same((await guard()).length, 1, "the guard after a full batch");
+      same(adapter.jobs.list().length, 1, "the jobs after a full batch");
+      await adapter.jobs.runNext();
+      same((await rows(adapter, "sessions")).length, 0, "the sessions after the successor ran");
+      same((await guard()).length, 0, "the guard once the table is empty");
+      same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
+    });
+
+    // The hub's code store (ARC-0052, REQ-0112, TST-0099).
+    const ISSUE_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "issueAuthCode"];
+    const REDEEM_FLOWS: readonly OperationName[] = [...ISSUE_FLOWS, "redeemAuthCode"];
+
+    /** Issues a code for a signed-in session, through its current refresh token, and checks it was issued. */
+    async function issued(adapter: StorageContractAdapter, signed: SignedIn) {
+      const made = await newCode();
+      const outcome = await adapter.issueAuthCode(signed.sessionId, [await candidate(signed.sessionId, 0, signed.nonce)], made.grant);
+      same(outcome.outcome, "issued", "issueAuthCode for a live session");
+      return { ...made, outcome };
+    }
+
+    const REFUSED_REDEMPTION = JSON.stringify({ outcome: "refused" });
+
+    contractCase("TST-0099: issueAuthCode writes one row for a live session, holding the code's SHA-256 and never the code", ISSUE_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const sessionsBefore = await rows(adapter, "sessions");
+      const createdAt = sessionsBefore[0]?.createdAt;
+      const now = adapter.clock.now() + 1_000;
+      adapter.clock.set(now);
+      const { code, grant, outcome } = await issued(adapter, signed);
+      same(sortedKeys(outcome), sortedKeys({ outcome: "issued", userId: signed.userId, authTime: createdAt, expiresAt: now + 60_000 }), "the issued outcome");
+      const codes = await rows(adapter, "authCodes");
+      same(codes.length, 1, "code rows after one issue");
+      const fields = Object.fromEntries(Object.entries(codes[0] ?? {}).filter(([key]) => !key.startsWith("_")));
+      same(sortedKeys(fields), sortedKeys({ ...grant, userId: signed.userId, authTime: createdAt, expiresAt: now + 60_000 }), "the code row");
+      same(fields["codeHash"], base64urlEncode(await sha256(code)), "codeHash is the SHA-256 of the code in base64url");
+      const stored = JSON.stringify(await Promise.all(TABLE_NAMES.map((table) => rows(adapter, table))));
+      check(!stored.includes(code), "a stored row holds the code itself");
+      same(JSON.stringify(await rows(adapter, "sessions")), JSON.stringify(sessionsBefore), "the session rows after issuing a code");
+    });
+
+    contractCase(
+      "TST-0099: issueAuthCode refuses an ended session, a banned user's session, no candidate and an unknown session, writing no code",
+      [...ISSUE_FLOWS, "signOut", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const ended = await signIn(adapter);
+        same((await adapter.signOut(ended.sessionId, [await candidate(ended.sessionId, 0, ended.nonce)])).outcome, "signed_out", "the sign-out");
+        const endedIssue = await adapter.issueAuthCode(ended.sessionId, [await candidate(ended.sessionId, 0, ended.nonce)], (await newCode()).grant);
+        same(endedIssue, { outcome: "refused" }, "a code for an ended session");
+        const banned = await signIn(adapter);
+        same((await adapter.banUser(banned.userId)).outcome, "banned", "the ban");
+        const bannedIssue = await adapter.issueAuthCode(banned.sessionId, [await candidate(banned.sessionId, 0, banned.nonce)], (await newCode()).grant);
+        same(bannedIssue, { outcome: "refused" }, "a code for a banned user's session");
+        const live = await signIn(adapter);
+        same(await adapter.issueAuthCode(live.sessionId, [], (await newCode()).grant), { outcome: "refused" }, "a code with no candidate");
+        const unknown = await adapter.issueAuthCode(newSessionId(), [await candidate(live.sessionId, 0, live.nonce)], (await newCode()).grant);
+        same(unknown, { outcome: "refused" }, "a code for an unknown session");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the refusals");
+      },
+    );
+
+    contractCase("TST-0099: issueAuthCode on a superseded refresh token revokes the session and writes no code", [...EXCHANGE_FLOWS, "issueAuthCode"], async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const old = await candidate(sessionId, 0, nonce);
+      same((await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()))).outcome, "rotated", "the exchange");
+      adapter.clock.advance((GRACE_SECONDS + 1) * 1_000);
+      same(await adapter.issueAuthCode(sessionId, [old], (await newCode()).grant), { outcome: "reuse" }, "a code for a superseded token");
+      const [session] = await rows(adapter, "sessions");
+      same([typeof session?.revokedAt, session?.revokeReason], ["number", "refresh_reuse"], "the session after the reuse");
+      same((await rows(adapter, "authCodes")).length, 0, "code rows after the reuse");
+    });
+
+    contractCase("TST-0099: a code's authTime is the later of the session's createdAt and lastVerifiedAt", [...ISSUE_FLOWS, "reverify"], async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const signed = await signIn(adapter, who);
+      adapter.clock.advance(5_000);
+      same((await adapter.reverify(signed.sessionId, { provider: who.provider, providerUserId: who.providerUserId })).outcome, "reverified", "the reverification");
+      const verifiedAt = adapter.clock.now();
+      adapter.clock.advance(1_000);
+      const { outcome } = await issued(adapter, signed);
+      same(outcome.outcome === "issued" ? outcome.authTime : null, verifiedAt, "authTime after a reverification");
+      same((await rows(adapter, "authCodes"))[0]?.authTime, verifiedAt, "the row's authTime");
+    });
+
+    contractCase(
+      "TST-0099: redeemAuthCode returns the bound fields and the user's claims and removes the row, and a second redemption is refused",
+      REDEEM_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const who = { ...profile(), email: "contract@example.com", emailVerified: true };
+        const signed = await signIn(adapter, who);
+        const createdAt = (await rows(adapter, "sessions"))[0]?.createdAt;
+        const { grant } = await issued(adapter, signed);
+        const first = await adapter.redeemAuthCode(grant.codeHash);
+        const expected = {
+          outcome: "redeemed",
+          clientId: CODE_CLIENT,
+          redirectUri: CODE_REDIRECT,
+          codeChallenge: grant.codeChallenge,
+          nonce: grant.nonce,
+          userId: signed.userId,
+          authTime: createdAt,
+          user: { displayName: who.displayName, avatarUrl: who.avatarUrl, login: who.login, email: who.email, emailVerified: true },
+        };
+        same(sortedKeys(first), sortedKeys(expected), "the first redemption");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the first redemption");
+        same(JSON.stringify(await adapter.redeemAuthCode(grant.codeHash)), REFUSED_REDEMPTION, "the second redemption");
+      },
+    );
+
+    contractCase("TST-0099: a redeemed code of a user with no email carries no email and no emailVerified", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const { grant } = await issued(adapter, await signIn(adapter, who));
+      const redeemed = await adapter.redeemAuthCode(grant.codeHash);
+      const claims = redeemed.outcome === "redeemed" ? sortedKeys(redeemed.user) : null;
+      same(claims, sortedKeys({ displayName: who.displayName, avatarUrl: who.avatarUrl, login: who.login }), "the claims");
+    });
+
+    contractCase("TST-0099: two redemptions of one code in flight give one redeemed and one refused", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const { grant } = await issued(adapter, await signIn(adapter));
+      const outcomes = await Promise.all([adapter.redeemAuthCode(grant.codeHash), adapter.redeemAuthCode(grant.codeHash)]);
+      same(outcomes.map((outcome) => outcome.outcome).sort(), ["redeemed", "refused"], "the two redemptions");
+    });
+
+    contractCase("TST-0099: a code redeemed 60 seconds after issue is refused and used up, and one just before is redeemed", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const issuedAt = adapter.clock.now() + 1_000;
+      adapter.clock.set(issuedAt);
+      const late = await issued(adapter, signed);
+      adapter.clock.set(issuedAt);
+      const early = await issued(adapter, signed);
+      adapter.clock.set(issuedAt + 59_999);
+      same((await adapter.redeemAuthCode(early.grant.codeHash)).outcome, "redeemed", "a redemption 59.999 seconds after issue");
+      adapter.clock.set(issuedAt + 60_000);
+      same(JSON.stringify(await adapter.redeemAuthCode(late.grant.codeHash)), REFUSED_REDEMPTION, "a redemption 60 seconds after issue");
+      same((await rows(adapter, "authCodes")).length, 0, "code rows after the expired redemption");
+    });
+
+    contractCase(
+      "TST-0099: an unknown code and a code whose user was since deleted or banned get the one refusal",
+      [...REDEEM_FLOWS, "deleteUserStart", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const deleted = await signIn(adapter);
+        const deletedCode = await issued(adapter, deleted);
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "the deletion");
+        const banned = await signIn(adapter);
+        const bannedCode = await issued(adapter, banned);
+        same((await adapter.banUser(banned.userId)).outcome, "banned", "the ban");
+        const answers = [
+          await adapter.redeemAuthCode(deletedCode.grant.codeHash),
+          await adapter.redeemAuthCode(bannedCode.grant.codeHash),
+          await adapter.redeemAuthCode((await newCode()).grant.codeHash),
+          await adapter.redeemAuthCode("not a code hash"),
+        ];
+        same(answers.map((answer) => JSON.stringify(answer)), Array(4).fill(REFUSED_REDEMPTION), "the refusals");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the refused redemptions");
+      },
+    );
+
+    always("TST-0099: keeps the unique index of a code hash", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const hash = "h".repeat(43);
+      await adapter.transact((tx) => tx.insert("authCodes", codeRow(hash, now + 1)));
+      await refused(adapter.transact((tx) => tx.insert("authCodes", { ...codeRow(hash, now + 2), clientId: "https://other.example.com" })), "a second code row with the same hash");
+      same((await rows(adapter, "authCodes")).map((row) => row.clientId), [CODE_CLIENT], "code rows after the refused insert");
+    });
+
+    contractCase("TST-0099: issueAuthCode starts one code sweep, and the sweep deletes expired rows and keeps the rest", [...ISSUE_FLOWS, "sweepAuthCodes"], async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "authcodes_sweep");
+      const now = adapter.clock.now() + 1_000;
+      adapter.clock.set(now);
+      await issued(adapter, signed);
+      adapter.clock.set(now);
+      await issued(adapter, signed);
+      same((await guard()).length, 1, "the code sweep's guard after two issues");
+      await adapter.transact(async (tx) => {
+        await tx.insert("authCodes", codeRow("p".repeat(43), now - 1));
+        await tx.insert("authCodes", codeRow("q".repeat(43), now + 60_001));
+      });
+      adapter.clock.set(now + 60_000);
+      same(swept(await adapter.sweepAuthCodes()), ["swept", 3, false], "the sweep at the issued codes' expiry");
+      same((await rows(adapter, "authCodes")).map((row) => row.codeHash), ["q".repeat(43)], "the row left after the sweep");
+      same((await guard()).length, 1, "the guard while a row remains");
+    });
+
+    contractCase("TST-0099: sweepAuthCodes deletes at most 1,000 rows a run, continues its chain and clears its guard on an empty table", ["sweepAuthCodes"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_001; i += 1) await tx.insert("authCodes", codeRow(String(i).padStart(43, "0"), now));
+      });
+      same(swept(await adapter.sweepAuthCodes()), ["swept", 1_000, true], "the run over a full batch");
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "authcodes_sweep");
+      same((await guard()).length, 1, "the guard after a full batch");
+      same(adapter.jobs.list().length, 1, "the jobs after a full batch");
+      await adapter.jobs.runNext();
+      same((await rows(adapter, "authCodes")).length, 0, "the code rows after the successor ran");
+      same((await guard()).length, 0, "the guard once the table is empty");
+      same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
+    });
+  });
+
+  return { cases, pending };
+}

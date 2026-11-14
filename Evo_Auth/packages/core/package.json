@@ -1,0 +1,32 @@
+{
+  "name": "@evo-auth/core",
+  "version": "0.1.0",
+  "description": "Sign-in protocol, crypto and configuration with no runtime dependency.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./storage": {
+      "types": "./dist/storage/index.d.ts",
+      "default": "./dist/storage/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  },
+  "bin": {
+    "evo-auth": "./dist/cli/bin.js"
+  },
+  "files": [
+    "dist"
+  ]
+}

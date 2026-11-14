@@ -1,0 +1,12 @@
+{
+  "name": "@evo-auth/convex",
+  "version": "0.1.0",
+  "peerDependencies": {
+    "@evo-auth/core": "^0.2.0",
+    "convex": "^1.49.0"
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "convex": "1.49.0"
+  }
+}

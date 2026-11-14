@@ -1,0 +1,46 @@
+# Evo Auth: repository instructions
+
+These rules apply to both hosts. Talk: plain English, short, answer first. UK time. No timescales. Ask inline, no popups.
+
+## Hard lines
+
+- No secrets in code, commits or logs. Never commit `.env`.
+- Every child process starts hidden: no visible terminal, console or window.
+- No force-push or history rewrite.
+- No writes outside the repo (scratch and temp excepted). Other projects on this machine are read-only.
+- Tests run fail-fast.
+- Only models in `agents.json`.
+- No timescales or time framing.
+
+## Workflow
+
+Load the `workflow` skill before briefing, building, reviewing or merging, `testing` before writing or running tests, `debugging` when a cause is unknown, `unslop` for prose, and `prd-spec` to turn an idea into a spec.
+
+- The orchestrator (the main session) briefs; an implementor builds on a branch and hands over proof; review is sized to risk.
+- Trivial: the orchestrator's own review. Normal: reviewer A; B checks A's fixes only if they change behaviour.
+- Security, permissions, data loss, and tokens, sessions, cookies and keys: A and B alternate while fixes happen, at most 5 loops. A security finding is never dismissed as an edge case.
+- Critical and security findings and ordinary bugs are fixed in the review. Edge cases are listed as triage, not fixed. Handle a case only if it has happened, or if a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case says how a real user gets there.
+- The orchestrator's final review looks at anything visible on screen, at desktop size, then merges through `scripts/workspace_sync.py` (the `workspace-sync` skill).
+- Tests are scoped to the change, the fewest that prove it. The full suite (`pnpm check:repo`, with the three-browser Playwright suite) runs only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or when the owner asks (DEC-0011). Say what ran and why the rest did not.
+- Done means the owner can see and use it.
+- Sub-agents run by this repository's `agents.json`: auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5, mechanical work to Haiku 5.5. At most 3 at once.
+
+## What is particular to this repository
+
+- **GitHub is a monorepo folder.** On GitHub this repository is the `Evo_Auth/` folder of the private monorepo `weyaisoft/weyaisoft-workspace` (`main`); this checkout keeps its own layout and branch `master`. Pushes, pull requests, merges and pulls go through `scripts/workspace_sync.py` (the `workspace-sync` skill), never plain `git push`, `gh pr create` or `gh pr merge`. Pull requests merge with a merge commit only. Branches are still reviewed locally first, as the workflow says. There is no issue tracker and no CI: triage findings are written into the task's item in `PRD/implementation.json` when the task is marked built.
+- **Publishing needs the owner's go-ahead each time:** a release tag, a tarball upload, npm. Never run the release script's tag-and-upload step without it.
+- **Design gaps are settled with the spec's author** (DEC-0001), from the spec and its reviews under `.design/`, not by asking the owner. Product direction is the owner's (`decisions.json`).
+- **The planning records** are `PRD/brainstorm.json`, `prd.json`, `architecture.json` and `implementation.json` (`PRD/README.md`). Check them with `scripts/validate_planning.py --base <ref>` and `scripts/validate_records.py`. Requirement tracing is retired: `PRD/traceability.json`, its scripts and `trace:` comments are unused and not maintained. Hand-kept tracking is retired too: `memory.json`, `changelog.json` and `patterns.json` are unused; progress is read from Git, durable choices go in `decisions.json` and known traps in `pitfalls.json`.
+- **UI is desktop only.** A new screen in the approved look gets a mockup under `PRD/mockups/`, is shown to the owner and built.
+- **Servers and VMs run on the Ubuntu server**, through the `fleet-server` and `fleet-vm` skills, never on the Windows PC. Test processes are short-lived, hidden and on 127.0.0.1.
+- **Convex:** local backend only, on 127.0.0.1. No Convex login, account or cloud deployment.
+
+## Project facts
+
+- A pnpm workspace on Node 26.3 and pnpm 10.16, strict TypeScript. Packages: `packages/core` (`@evo-auth/core`, no runtime dependency, Web-standard globals only), `packages/convex`, `packages/react`, `packages/server` (Node HTTP and SQLite). Examples: `examples/tanstack-convex`, `examples/tanstack-server`. Browser tests: `tests/acceptance/`. Guides: `docs/`. Scratch: `temp/` (ignored).
+- Default branch `master`.
+- Install and build: `pnpm install --frozen-lockfile`, `pnpm build`.
+- Tests by package, with a folder to narrow and `--bail 1` to fail fast: `pnpm test:core test/tokens --bail 1`, `pnpm test:convex`, `pnpm test:react`, `pnpm test:server`. Browser cases: `pnpm exec playwright test <spec files>`, headless only.
+- Other checks: `pnpm lint`, `pnpm check:docs`, `pnpm check:snippets`, `node tests/acceptance/exports/check-exports.mjs` (after a build).
+- Python for the record scripts: the PC's shared interpreter under `~/.fleet/python`. Never bare `python`.
+- Run the second example: `examples/tanstack-server/README.md`. Run the server for real: `docs/server.md`.

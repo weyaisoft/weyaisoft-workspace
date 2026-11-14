@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0025 REQ-0036 ARC-0013 ARC-0024 IMP-0023 ARC-0004
+// The one auth config of the example (ARC-0004, ARC-0024): the object validateConfig returned, which is the only
+// config the Convex side and the Start side accept. publicUrl is the app's own origin plus /auth, and the development
+// cookie mode is on, which is right only for http://localhost. It reads no environment variable. The admins list
+// starts empty.
+
+import { validateConfig } from "@evo-auth/core";
+import { providers } from "./providers.js";
+
+export const authConfig = validateConfig({
+  publicUrl: "http://localhost:3000/auth",
+  cookies: { devMode: true },
+  providers,
+  // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
+  // is publicUrl's host name, localhost, which browsers accept on http.
+  passkeys: { enabled: true },
+  // Organisations: a signed-in user creates one from the switcher in the header, invites people with a link they copy
+  // from the organisation page and send themselves, and gives each member a role. The roles are the defaults: admin,
+  // who may do everything, and member, who may see the members. A link opens /accept-invitation, the page that renders
+  // AcceptInvitation.
+  organizations: { enabled: true, invitationUrl: "http://localhost:3000/accept-invitation" },
+  // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
+  // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
+  // list as a string, and deploy.
+  admins: { userIds: [] },
+});

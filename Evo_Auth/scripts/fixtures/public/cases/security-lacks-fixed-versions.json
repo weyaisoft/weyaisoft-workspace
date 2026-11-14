@@ -1,0 +1,5 @@
+{
+  "files": {
+    "SECURITY.md": "# Security policy\n\nReport a vulnerability privately through GitHub security advisories, once the repository is published.\n\nOnly the latest release gets fixes.\n\nA report is acknowledged, fixed in a new release and disclosed in an advisory once the fix is out.\n"
+  }
+}

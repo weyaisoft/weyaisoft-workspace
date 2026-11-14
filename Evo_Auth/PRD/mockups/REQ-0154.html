@@ -1,0 +1,1253 @@
+<!doctype html>
+<!-- trace: REQ-0154 -->
+<!-- OrganizationProfile in the pattern of the built UserProfile: members, invitations and settings, with the actions a role allows, in the approved look ("Porcelain", design B). Static: no external file of any kind. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: the organisation page (REQ-0154)</title>
+<script>
+  // The theme is chosen before the first paint: the mock strip's choice, else the system's.
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem('evo-mock-theme'); } catch (error) { chosen = null; }
+    var dark = chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-evo-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+/* =====================================================================================================================
+   Tokens: the --evo-* variables with the names and values packages/react/src/styles.css declares, light then dark.
+   ===================================================================================================================== */
+:root {
+  /* neutral scale, warm porcelain */
+  --evo-color-neutral-0: #ffffff;
+  --evo-color-neutral-25: #fbfbfa;
+  --evo-color-neutral-50: #f7f6f4;
+  --evo-color-neutral-75: #f3f2ef;
+  --evo-color-neutral-100: #eeede9;
+  --evo-color-neutral-200: #e6e4df;
+  --evo-color-neutral-300: #d6d4cd;
+  --evo-color-neutral-400: #b0aea6;
+  --evo-color-neutral-500: #85837c;
+  --evo-color-neutral-600: #5f5d57;
+  --evo-color-neutral-700: #45443f;
+  --evo-color-neutral-800: #2c2b28;
+  --evo-color-neutral-900: #1b1a18;
+
+  /* roles: the names the product already uses, then the ones this page adds */
+  --evo-color-bg: var(--evo-color-neutral-0);
+  --evo-color-bg-subtle: var(--evo-color-neutral-50);
+  --evo-color-bg-hover: #f8f7f4;
+  --evo-color-bg-pressed: var(--evo-color-neutral-100);
+  --evo-color-canvas: var(--evo-color-neutral-75);
+  --evo-color-text: var(--evo-color-neutral-900);
+  --evo-color-text-muted: var(--evo-color-neutral-600);
+  --evo-color-text-subtle: #6b6963;
+  --evo-color-border: #8e8d88;
+  --evo-color-border-subtle: var(--evo-color-neutral-200);
+  --evo-color-border-strong: #82817b;
+
+  --evo-color-accent: #2f48c9;
+  --evo-color-accent-hover: #263cad;
+  --evo-color-accent-subtle: #eef1fd;
+  --evo-color-accent-border: #c8d1f7;
+  --evo-color-accent-text: #2a40b4;
+  --evo-color-on-accent: #ffffff;
+  --evo-color-focus: #2f48c9;
+  --evo-color-focus-ring: #7c8ad4;
+
+  --evo-color-danger: #b42318;
+  --evo-color-danger-solid: #c4302b;
+  --evo-color-danger-hover: #a92520;
+  --evo-color-danger-subtle: #fdeeed;
+  --evo-color-danger-border: #f3c4c0;
+  --evo-color-danger-outline: #dc5f57;
+  --evo-color-on-danger: #ffffff;
+
+  --evo-color-success: #17723f;
+  --evo-color-success-subtle: #eaf6ee;
+  --evo-color-success-border: #bfe2cc;
+  --evo-color-warning: #8f5400;
+  --evo-color-warning-subtle: #fdf4e3;
+  --evo-color-warning-border: #f0d6a3;
+  --evo-color-info: #0b6488;
+  --evo-color-info-subtle: #e8f4f9;
+  --evo-color-info-border: #b8dbea;
+  --evo-color-violet: #6a3fc0;
+  --evo-color-violet-subtle: #f3eefd;
+  --evo-color-violet-border: #dccdf6;
+
+  /* avatars: a hue derived from the name */
+  --evo-color-avatar-1-bg: #fde4e9;
+  --evo-color-avatar-1-fg: #9f1f3c;
+  --evo-color-avatar-2-bg: #fdecd0;
+  --evo-color-avatar-2-fg: #864f00;
+  --evo-color-avatar-3-bg: #dff3e3;
+  --evo-color-avatar-3-fg: #1f6b38;
+  --evo-color-avatar-4-bg: #d7f1ed;
+  --evo-color-avatar-4-fg: #0e665e;
+  --evo-color-avatar-5-bg: #ddebfb;
+  --evo-color-avatar-5-fg: #1c5a97;
+  --evo-color-avatar-6-bg: #e4e7fc;
+  --evo-color-avatar-6-fg: #3640a8;
+  --evo-color-avatar-7-bg: #eee5fb;
+  --evo-color-avatar-7-fg: #6534b0;
+  --evo-color-avatar-8-bg: #f9e1f3;
+  --evo-color-avatar-8-fg: #93277d;
+
+  /* provider tiles: simple glyphs, no brand marks */
+  --evo-color-tile-ink: #24292f;
+  --evo-color-tile-amber: #a35f08;
+  --evo-color-tile-teal: #0f7a70;
+  --evo-color-on-tile: #ffffff;
+
+  /* code */
+  --evo-color-code-bg: #f7f8fc;
+  --evo-color-code-border: #e4e7f1;
+  --evo-color-code-gutter: #73726d;
+  --evo-color-code-key: #2a40b4;
+  --evo-color-code-string: #17723f;
+  --evo-color-code-number: #9a4d00;
+  --evo-color-code-literal: #6a3fc0;
+  --evo-color-code-punct: #73716a;
+
+  /* surfaces that float */
+  --evo-color-scrim: rgba(27, 26, 24, 0.34);
+  --evo-color-toast-bg: #1b1a18;
+  --evo-color-toast-text: #f4f3ef;
+  --evo-color-skeleton: #eeede9;
+  --evo-color-skeleton-shine: #f8f7f5;
+
+  --evo-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --evo-shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.04), 0 2px 8px -2px rgba(27, 26, 24, 0.06);
+  --evo-shadow-md: 0 1px 3px rgba(27, 26, 24, 0.05), 0 10px 28px -8px rgba(27, 26, 24, 0.10);
+  --evo-shadow-lg: 0 2px 6px rgba(27, 26, 24, 0.06), 0 28px 56px -14px rgba(27, 26, 24, 0.26);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --evo-focus-ring: 0 0 0 2px var(--evo-color-bg), 0 0 0 4px var(--evo-color-focus-ring);
+
+  --evo-radius-xs: 4px;
+  --evo-radius-sm: 6px;
+  --evo-radius-control: 8px;
+  --evo-radius-md: 10px;
+  --evo-radius-lg: 14px;
+  --evo-radius-xl: 18px;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 4px;
+  --evo-space-2: 8px;
+  --evo-space-3: 12px;
+  --evo-space-4: 16px;
+  --evo-space-5: 24px;
+  --evo-space-6: 32px;
+  --evo-space-7: 40px;
+  --evo-space-8: 48px;
+
+  --evo-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+  --evo-font-size-xs: 12px;
+  --evo-font-size-sm: 13px;
+  --evo-font-size-md: 14px;
+  --evo-font-size-lg: 16px;
+  --evo-font-size-xl: 20px;
+  --evo-font-size-2xl: 28px;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+
+  --evo-duration: 140ms;
+  --evo-ease: cubic-bezier(.2, .7, .3, 1);
+}
+:root[data-evo-theme="dark"] {
+  --evo-color-neutral-0: #1a1917;
+  --evo-color-neutral-25: #1d1c1a;
+  --evo-color-neutral-50: #201f1d;
+  --evo-color-neutral-75: #121110;
+  --evo-color-neutral-100: #262522;
+  --evo-color-neutral-200: #2e2d2a;
+  --evo-color-neutral-300: #3b3a36;
+  --evo-color-neutral-400: #57554f;
+  --evo-color-neutral-500: #85837b;
+  --evo-color-neutral-600: #aaa8a0;
+  --evo-color-neutral-700: #c9c7c0;
+  --evo-color-neutral-800: #e1dfd9;
+  --evo-color-neutral-900: #efeee9;
+  --evo-color-bg-hover: #201f1c;
+  --evo-color-text-subtle: #8f8d86;
+  --evo-color-border: #6c6a67;
+  --evo-color-border-subtle: #2b2a27;
+  --evo-color-border-strong: #797772;
+  --evo-color-accent: #8e9fff;
+  --evo-color-accent-hover: #a5b3ff;
+  --evo-color-accent-subtle: #1c2040;
+  --evo-color-accent-border: #333c72;
+  --evo-color-accent-text: #a8b6ff;
+  --evo-color-on-accent: #10132c;
+  --evo-color-focus: #8e9fff;
+  --evo-color-focus-ring: #6069a2;
+  --evo-color-danger: #ff8d86;
+  --evo-color-danger-solid: #c53b37;
+  --evo-color-danger-hover: #d0453e;
+  --evo-color-danger-subtle: #2b1615;
+  --evo-color-danger-border: #5a2826;
+  --evo-color-danger-outline: #b04a43;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-success: #6fd39a;
+  --evo-color-success-subtle: #14261b;
+  --evo-color-success-border: #234a33;
+  --evo-color-warning: #f0b65a;
+  --evo-color-warning-subtle: #29200e;
+  --evo-color-warning-border: #54411b;
+  --evo-color-info: #72c6ea;
+  --evo-color-info-subtle: #10232d;
+  --evo-color-info-border: #1f4558;
+  --evo-color-violet: #c3a6ff;
+  --evo-color-violet-subtle: #211a34;
+  --evo-color-violet-border: #42336a;
+  --evo-color-avatar-1-bg: #3a1d26;
+  --evo-color-avatar-1-fg: #ffaec0;
+  --evo-color-avatar-2-bg: #382a12;
+  --evo-color-avatar-2-fg: #ffcf7c;
+  --evo-color-avatar-3-bg: #17301f;
+  --evo-color-avatar-3-fg: #93dfab;
+  --evo-color-avatar-4-bg: #122f2c;
+  --evo-color-avatar-4-fg: #83dbcf;
+  --evo-color-avatar-5-bg: #152a3f;
+  --evo-color-avatar-5-fg: #91c5ff;
+  --evo-color-avatar-6-bg: #1f2346;
+  --evo-color-avatar-6-fg: #adb5ff;
+  --evo-color-avatar-7-bg: #2a1f44;
+  --evo-color-avatar-7-fg: #ccb2ff;
+  --evo-color-avatar-8-bg: #381b34;
+  --evo-color-avatar-8-fg: #f6aae6;
+  --evo-color-tile-ink: #f0efe9;
+  --evo-color-tile-amber: #e39a36;
+  --evo-color-tile-teal: #2aa696;
+  --evo-color-on-tile: #141312;
+  --evo-color-code-bg: #16161b;
+  --evo-color-code-border: #2a2b35;
+  --evo-color-code-gutter: #81807b;
+  --evo-color-code-key: #a8b6ff;
+  --evo-color-code-string: #7fd6a4;
+  --evo-color-code-number: #f0b65a;
+  --evo-color-code-literal: #c3a6ff;
+  --evo-color-code-punct: #85837b;
+  --evo-color-scrim: rgba(0, 0, 0, 0.58);
+  --evo-color-toast-bg: #2b2a27;
+  --evo-color-toast-text: #efeee9;
+  --evo-color-skeleton: #252421;
+  --evo-color-skeleton-shine: #2f2e2a;
+  --evo-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --evo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --evo-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --evo-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* =====================================================================================================================
+   Base
+   ===================================================================================================================== */
+html { color-scheme: light; }
+html[data-evo-theme="dark"] { color-scheme: dark; }
+body {
+  background: var(--evo-color-canvas);
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family);
+  font-size: var(--evo-font-size-md);
+  line-height: var(--evo-font-line-height);
+  -webkit-font-smoothing: antialiased;
+  min-width: 1280px;
+}
+main { padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); }
+.muted { color: var(--evo-color-text-muted); }
+.subtle { color: var(--evo-color-text-subtle); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(button, a, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* =====================================================================================================================
+   The host app's shell: its name, its pages, and the account control at the right, as the examples have it
+   ===================================================================================================================== */
+.site {
+  height: 56px; display: flex; align-items: center; gap: var(--evo-space-6); padding: 0 var(--evo-space-6);
+  background: var(--evo-color-bg); border-bottom: 1px solid var(--evo-color-border-subtle);
+  position: relative; z-index: 5;
+}
+.site-name { display: flex; align-items: center; gap: 10px; font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); letter-spacing: -0.01em; color: var(--evo-color-text); text-decoration: none; border-radius: var(--evo-radius-xs); }
+.site-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--evo-color-text); color: var(--evo-color-bg); display: grid; place-items: center; }
+.site-nav { display: flex; gap: var(--evo-space-1); height: 100%; margin-left: calc(-1 * var(--evo-space-3)); }
+.site-nav a { display: flex; align-items: center; padding: 0 var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); text-decoration: none; position: relative; border-radius: var(--evo-radius-sm); transition: color var(--evo-duration) var(--evo-ease); }
+.site-nav a:hover { color: var(--evo-color-text); }
+.site-nav a[aria-current="page"] { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--evo-color-text); }
+.site-account { margin-left: auto; display: flex; align-items: center; position: relative; }
+
+/* UserButton, as built */
+.ub-trigger { border-radius: var(--evo-radius-full); padding: 2px; display: inline-flex; transition: box-shadow var(--evo-duration) var(--evo-ease); }
+.ub-trigger:hover { box-shadow: 0 0 0 3px var(--evo-color-bg-pressed); }
+
+/* =====================================================================================================================
+   Shared parts: buttons, avatars, badges, provider tiles
+   ===================================================================================================================== */
+.btn {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  border: 1px solid transparent; border-radius: var(--evo-radius-control);
+  font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 1; text-decoration: none;
+  transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.btn-sm { height: 28px; padding: 0 10px; }
+.btn-primary { background: var(--evo-color-accent); color: var(--evo-color-on-accent); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-primary:hover { background: var(--evo-color-accent-hover); }
+.btn-secondary { background: var(--evo-color-bg); border-color: var(--evo-color-border); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs); }
+.btn-secondary:hover { background: var(--evo-color-bg-hover); border-color: var(--evo-color-border-strong); }
+.btn-secondary .i { color: var(--evo-color-text-muted); }
+.btn-quiet { color: var(--evo-color-text-muted); }
+.btn-quiet:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.btn-danger { background: var(--evo-color-danger-solid); color: var(--evo-color-on-danger); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-danger:hover { background: var(--evo-color-danger-hover); }
+.btn-danger-soft { background: var(--evo-color-bg); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); box-shadow: var(--evo-shadow-xs); }
+.btn-danger-soft:hover { background: var(--evo-color-danger-subtle); }
+.btn-danger-quiet { color: var(--evo-color-text-muted); }
+.btn-danger-quiet:hover { background: var(--evo-color-danger-subtle); color: var(--evo-color-danger); }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.btn-quiet[aria-disabled="true"]:hover, .btn-danger-quiet[aria-disabled="true"]:hover { background: none; color: var(--evo-color-text-muted); }
+.icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--evo-radius-control); color: var(--evo-color-text-muted); transition: background-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.icon-btn:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.link { color: var(--evo-color-accent-text); font-weight: var(--evo-font-weight-medium); text-decoration: none; border-radius: var(--evo-radius-xs); display: inline-flex; align-items: center; gap: 4px; font-size: var(--evo-font-size-sm); }
+.link:hover { color: var(--evo-color-accent-hover); }
+
+/* avatars: initials on the colour pair from the name */
+.av { flex: none; display: inline-grid; place-items: center; border-radius: var(--evo-radius-full); font-weight: var(--evo-font-weight-bold); letter-spacing: 0.01em; line-height: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); user-select: none; }
+.av-20 { width: 20px; height: 20px; font-size: 9px; }
+.av-24 { width: 24px; height: 24px; font-size: 10px; }
+.av-32 { width: 32px; height: 32px; font-size: 12px; }
+.av-48 { width: 48px; height: 48px; font-size: 17px; }
+.av-72 { width: 72px; height: 72px; font-size: 26px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent), 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.av-c1 { background: var(--evo-color-avatar-1-bg); color: var(--evo-color-avatar-1-fg); }
+.av-c2 { background: var(--evo-color-avatar-2-bg); color: var(--evo-color-avatar-2-fg); }
+.av-c3 { background: var(--evo-color-avatar-3-bg); color: var(--evo-color-avatar-3-fg); }
+.av-c4 { background: var(--evo-color-avatar-4-bg); color: var(--evo-color-avatar-4-fg); }
+.av-c5 { background: var(--evo-color-avatar-5-bg); color: var(--evo-color-avatar-5-fg); }
+.av-c6 { background: var(--evo-color-avatar-6-bg); color: var(--evo-color-avatar-6-fg); }
+.av-c7 { background: var(--evo-color-avatar-7-bg); color: var(--evo-color-avatar-7-fg); }
+.av-c8 { background: var(--evo-color-avatar-8-bg); color: var(--evo-color-avatar-8-fg); }
+
+/* badges, as the admin page has them */
+.badge {
+  height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+  border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg-subtle);
+  font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); line-height: 1;
+}
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge .i { width: 12px; height: 12px; stroke-width: 1.75; }
+.badge-sm { height: 20px; padding: 0 6px; }
+.badge-success { background: var(--evo-color-success-subtle); border-color: var(--evo-color-success-border); color: var(--evo-color-success); }
+.badge-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.badge-violet { background: var(--evo-color-violet-subtle); border-color: var(--evo-color-violet-border); color: var(--evo-color-violet); }
+.badge-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+
+
+/* provider tiles: a glyph on one of three colours, by the provider's place in the config */
+.tile { width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-sm); display: inline-grid; place-items: center; color: var(--evo-color-on-tile); font-size: 11px; font-weight: var(--evo-font-weight-bold); line-height: 1; }
+.tile-lg { width: 32px; height: 32px; border-radius: 9px; font-size: var(--evo-font-size-md); }
+.tile-1 { background: var(--evo-color-tile-ink); }
+.tile-2 { background: var(--evo-color-tile-amber); }
+.tile-3 { background: var(--evo-color-tile-teal); }
+
+
+/* =====================================================================================================================
+   The built components, as packages/react/src/styles.css draws them
+   ===================================================================================================================== */
+.evo-card { width: 100%; max-width: 384px; padding: var(--evo-space-6); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-md); }
+.evo-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); font-weight: var(--evo-font-weight-bold); line-height: 28px; letter-spacing: -0.01em; margin-bottom: var(--evo-space-5); }
+.evo-provider-list { display: grid; gap: var(--evo-space-2); }
+.evo-provider-button { display: flex; align-items: center; gap: var(--evo-space-3); width: 100%; min-height: 40px; padding: var(--evo-space-1) var(--evo-space-3); border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), opacity var(--evo-duration) var(--evo-ease); }
+.evo-provider-button > span:not(.tile) { flex: 1 1 auto; min-width: 0; }
+.evo-provider-button > .i { color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.evo-provider-button:hover { border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button:hover > .i { color: var(--evo-color-text); transform: translateX(2px); }
+.evo-provider-button[aria-disabled="true"] { opacity: .5; cursor: default; box-shadow: none; }
+.evo-provider-button[aria-disabled="true"]:hover { border-color: var(--evo-color-border); background: var(--evo-color-bg); }
+.evo-provider-button[aria-disabled="true"]:hover > .i { color: var(--evo-color-text-subtle); transform: none; }
+.evo-provider-button[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button[aria-busy="true"] > .i { color: var(--evo-color-text-muted); }
+
+.evo-message { display: flex; gap: 8px; align-items: flex-start; color: var(--evo-color-danger); font-size: var(--evo-font-size-sm); }
+.evo-message .i { margin-top: 2px; width: 14px; height: 14px; }
+.evo-notice { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.evo-reverify-button { display: inline; color: var(--evo-color-accent-text); font-size: inherit; font-weight: var(--evo-font-weight-medium); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--evo-radius-xs); }
+
+/* =====================================================================================================================
+   Confirmation dialog: the built alertdialog layout (icon beside the title, 460 px, no header rule), shared by the
+   profile's and the admin page's confirmations
+   ===================================================================================================================== */
+.scrim { position: fixed; inset: 0; background: var(--evo-color-scrim); backdrop-filter: blur(2px); display: grid; place-items: center; z-index: 60; animation: fade 160ms var(--evo-ease); }
+.dlg { position: relative; width: 460px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-xl); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.dlg-b { padding: var(--evo-space-5) var(--evo-space-5) 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--evo-space-4); }
+.dlg-icon { width: 40px; height: 40px; border-radius: var(--evo-radius-full); display: grid; place-items: center; border: 1px solid; }
+.dlg-icon .i { width: 18px; height: 18px; }
+.dlg-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.dlg-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+.dlg h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); line-height: 24px; margin-top: 8px; padding-right: 28px; overflow-wrap: anywhere; }
+.dlg p { color: var(--evo-color-text-muted); margin-top: 6px; }
+.dlg-f { display: flex; justify-content: flex-end; gap: var(--evo-space-2); padding: var(--evo-space-5); margin-top: var(--evo-space-1); }
+.dlg-x { position: absolute; top: 12px; right: 12px; }
+.dlg .card-mini { margin-top: var(--evo-space-4); display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); min-width: 0; }
+.dlg .card-mini .t { min-width: 0; display: grid; gap: 1px; }
+.dlg .card-mini b { font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.dlg .card-mini .s { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.consequence { margin-top: var(--evo-space-3); display: flex; gap: 8px; align-items: flex-start; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); }
+.consequence .i { width: 14px; height: 14px; margin-top: 2px; }
+.consequence.danger { color: var(--evo-color-danger); }
+.consequence.warning { color: var(--evo-color-warning); }
+.banner { display: flex; gap: var(--evo-space-3); align-items: flex-start; padding: 12px var(--evo-space-4); border-radius: var(--evo-radius-md); border: 1px solid; font-size: var(--evo-font-size-sm); }
+.banner > .i { margin-top: 1px; }
+.banner-info { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-text); }
+.banner-info > .i { color: var(--evo-color-accent-text); }
+.dlg .banner { margin-top: var(--evo-space-4); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+
+/* toast */
+.toast { position: fixed; left: 24px; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-toast-bg); color: var(--evo-color-toast-text); font-size: var(--evo-font-size-sm); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.toast .i { color: var(--evo-color-success); }
+html[data-evo-theme="dark"] .toast .i { color: var(--evo-color-success); }
+
+/* =====================================================================================================================
+   Mock-only chrome: the state strip. Not part of the design; its own --mock-* names.
+   ===================================================================================================================== */
+:root { --mock-bg: #0f0f0e; --mock-bg-2: #151513; --mock-fg: #d9d7d0; --mock-dim: #8b8981; --mock-line: #34332f; --mock-hot: #f5c84c; --mock-ink: #1b1a18; --mock-pressed-dim: #555350; }
+body { padding-top: 44px; }
+.mockbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 100; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: repeating-linear-gradient(135deg, var(--mock-bg) 0 12px, var(--mock-bg-2) 12px 24px); border-bottom: 1px dashed var(--mock-hot); font-family: var(--evo-font-family); font-size: 12px; color: var(--mock-fg); overflow-x: auto; }
+.mockbar .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--mock-hot); color: var(--mock-ink); font-family: var(--evo-font-family-mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
+.mockbar button { flex: none; height: 26px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--mock-line); color: var(--mock-fg); font-family: inherit; font-size: 12px; background: transparent; }
+.mockbar button b { font-family: var(--evo-font-family-mono); font-size: 11px; color: var(--mock-dim); margin-right: 3px; }
+.mockbar button[aria-pressed="true"] b { color: var(--mock-pressed-dim); }
+.mockbar button:hover { border-color: var(--mock-dim); }
+.mockbar button[aria-pressed="true"] { background: var(--mock-fg); color: var(--mock-bg); border-color: var(--mock-fg); }
+.mockbar .sep { flex: none; width: 1px; height: 20px; background: var(--mock-line); margin: 0 4px; }
+.mockbar .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mockbar button:focus-visible { box-shadow: 0 0 0 2px var(--mock-hot); }
+/* The review bar follows the system's scheme, not the mock's theme: keep its text on its own colours. */
+#review { color: var(--fg); font-family: system-ui, sans-serif; z-index: 110; }
+
+.menu {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 224px; padding: var(--evo-space-1);
+  background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md);
+  box-shadow: var(--evo-shadow-lg); z-index: 30;
+}
+.menu-item {
+  width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--evo-radius-sm);
+  font-size: var(--evo-font-size-sm); color: var(--evo-color-text); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease);
+}
+.menu-item .i { color: var(--evo-color-text-muted); }
+.menu-item:hover, .menu-item.is-hot { background: var(--evo-color-bg-pressed); }
+.menu-sep { height: 1px; margin: var(--evo-space-1) 6px; background: var(--evo-color-border-subtle); }
+
+/* =====================================================================================================================
+   Organisations: the parts every organisation screen shares
+   ===================================================================================================================== */
+
+/* The organisation's mark. A person is a circle; an organisation is a rounded square, so the two never read as each
+   other. With an image (an address the app supplies) the picture fills it; without one, the initials sit on the same
+   colour pair a person's initials would get from the name. */
+.om { position: relative; flex: none; display: inline-grid; place-items: center; overflow: hidden; font-weight: var(--evo-font-weight-bold); line-height: 1; letter-spacing: 0.01em; user-select: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.om > svg { width: 100%; height: 100%; display: block; }
+.om-img::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(27, 26, 24, 0.10); pointer-events: none; }
+html[data-evo-theme="dark"] .om-img::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+.om-20 { width: 20px; height: 20px; border-radius: 5px; font-size: 9px; }
+.om-24 { width: 24px; height: 24px; border-radius: 6px; font-size: 10px; }
+.om-32 { width: 32px; height: 32px; border-radius: 8px; font-size: 12px; }
+.om-40 { width: 40px; height: 40px; border-radius: 10px; font-size: 14px; }
+.om-48 { width: 48px; height: 48px; border-radius: 12px; font-size: 17px; }
+.om-72 { width: 72px; height: 72px; border-radius: 18px; font-size: 26px; overflow: visible; }
+.om-72 > svg { border-radius: 18px; }
+.om-72 { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent), 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.om-72.om-img { box-shadow: 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.om-blank { background: var(--evo-color-bg-subtle); color: var(--evo-color-text-subtle); box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle); }
+.om-blank .i { width: 45%; height: 45%; }
+
+/* Roles: a quiet badge, the same for every role, so an app's own role sits beside Admin and Member as an equal. */
+.role { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: var(--evo-radius-full); border: 1px solid var(--evo-color-border-subtle); background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; white-space: nowrap; flex: none; }
+.role-sm { height: 20px; padding: 0 6px; }
+
+/* "You" beside your own name, as the admin page marks it. */
+.you { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--evo-color-accent-border); border-radius: var(--evo-radius-full); background: var(--evo-color-accent-subtle); color: var(--evo-color-accent-text); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; flex: none; }
+
+/* The compact role control on a member's row: the role as a small button that opens the roles. */
+.rolebtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px 0 10px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); color: var(--evo-color-text); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); white-space: nowrap; transition: border-color var(--evo-duration) var(--evo-ease), background-color var(--evo-duration) var(--evo-ease); }
+.rolebtn .i { width: 14px; height: 14px; color: var(--evo-color-text-subtle); }
+.rolebtn:hover { border-color: var(--evo-color-border); background: var(--evo-color-bg-hover); }
+.rolebtn[aria-expanded="true"] { border-color: var(--evo-color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--evo-color-accent) 16%, transparent); }
+.rolebtn[aria-disabled="true"] { cursor: not-allowed; color: var(--evo-color-text-muted); background: var(--evo-color-bg-subtle); }
+.rolebtn[aria-disabled="true"]:hover { border-color: var(--evo-color-border-subtle); }
+.rolebtn[aria-disabled="true"] .i { opacity: .5; }
+.rolewrap { position: relative; display: inline-flex; }
+.rolemenu { position: absolute; top: calc(100% + 6px); right: 0; width: 184px; padding: var(--evo-space-1); background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); box-shadow: var(--evo-shadow-lg); z-index: 40; animation: rise 160ms var(--evo-ease); }
+.rolemenu .menu-label { padding: 6px 10px 4px; font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); }
+.rolemenu .menu-item { height: 32px; }
+.rolemenu .menu-item .check { margin-left: auto; color: var(--evo-color-accent); }
+
+/* A row's line about why a control is unavailable (the last admin). */
+.why { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; font-size: var(--evo-font-size-xs); color: var(--evo-color-warning); line-height: 16px; }
+.why .i { width: 13px; height: 13px; margin-top: 1px; flex: none; }
+
+/* Form fields: the search field's edge and focus, at the sign-in card's 36 px. */
+.fld { display: grid; gap: 6px; }
+.fld + .fld { margin-top: var(--evo-space-4); }
+.fld-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--evo-space-3); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 20px; }
+.fld-label .opt { font-weight: var(--evo-font-weight-normal); color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-xs); }
+.input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); color: var(--evo-color-text); font-size: var(--evo-font-size-md); box-shadow: var(--evo-shadow-xs); transition: border-color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease), background-color var(--evo-duration) var(--evo-ease); }
+.input::placeholder { color: var(--evo-color-text-subtle); }
+.input:hover { border-color: var(--evo-color-border-strong); }
+.input:focus, .input:focus-visible { outline: none; border-color: var(--evo-color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--evo-color-accent) 18%, transparent); }
+.input.mono-in { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-sm); }
+.input[aria-invalid="true"] { border-color: var(--evo-color-danger-outline); }
+.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--evo-color-danger-outline) 22%, transparent); }
+.input[disabled] { background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); box-shadow: none; cursor: default; }
+.input[readonly] { background: var(--evo-color-bg-subtle); }
+.fld-help { display: flex; justify-content: space-between; gap: var(--evo-space-3); font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); line-height: 16px; }
+.fld-help .count { flex: none; font-variant-numeric: tabular-nums; }
+.fld-err { display: flex; gap: 6px; align-items: flex-start; font-size: var(--evo-font-size-xs); color: var(--evo-color-danger); line-height: 16px; }
+.fld-err .i { width: 13px; height: 13px; margin-top: 1px; flex: none; }
+.fld-err code { font-family: var(--evo-font-family-mono); font-size: 11px; }
+.select { position: relative; display: block; }
+.select .input { appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer; }
+.select > .i { position: absolute; right: 10px; top: 10px; color: var(--evo-color-text-subtle); pointer-events: none; }
+html[data-evo-theme="dark"] .select option { background: var(--evo-color-bg); }
+
+/* The form dialog: the built profile dialog's frame (title row with a rule, then the body), at 480 px. */
+.fdlg { position: relative; width: 480px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-xl); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.fdlg-h { display: flex; align-items: center; gap: var(--evo-space-3); height: 56px; padding: 0 var(--evo-space-4) 0 var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.fdlg-h h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); }
+.fdlg-h .icon-btn { margin-left: auto; }
+.fdlg-b { padding: var(--evo-space-5); }
+.fdlg-b > .lede { color: var(--evo-color-text-muted); margin-bottom: var(--evo-space-5); }
+.fdlg-f { display: flex; align-items: center; justify-content: flex-end; gap: var(--evo-space-2); padding: var(--evo-space-4) var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); background: color-mix(in srgb, var(--evo-color-bg-subtle) 55%, var(--evo-color-bg)); border-radius: 0 0 var(--evo-radius-xl) var(--evo-radius-xl); }
+.fdlg-f .grow { flex: 1; }
+
+/* The once-only link: shown whole, wrapped, in the code colours, with its copy control beside it. */
+.linkbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--evo-space-3); padding: 10px 10px 10px 14px; border: 1px solid var(--evo-color-code-border); border-radius: var(--evo-radius-md); background: var(--evo-color-code-bg); }
+.linkbox output { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text); word-break: break-all; user-select: all; }
+.linkbox .btn.is-done, .linkbox .btn.is-done .i { color: var(--evo-color-success); }
+
+/* Warning and success banners, in the pattern of the info and danger banners. */
+.banner-warning { background: var(--evo-color-warning-subtle); border-color: var(--evo-color-warning-border); color: var(--evo-color-text); }
+.banner-warning > .i, .banner-warning b { color: var(--evo-color-warning); }
+.banner-success { background: var(--evo-color-success-subtle); border-color: var(--evo-color-success-border); color: var(--evo-color-text); }
+.banner-success > .i { color: var(--evo-color-success); }
+.banner .grow { flex: 1; min-width: 0; }
+.banner .act { flex: none; align-self: center; }
+
+/* What a dialog acts on: the organisation, or the person, in a small summary card. */
+.dlg .org-mini { margin-top: var(--evo-space-4); display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); min-width: 0; }
+.dlg .org-mini .t { min-width: 0; display: grid; gap: 1px; }
+.dlg .org-mini b { font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.dlg .org-mini .s { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+
+/* The surface every card sits on, as the admin page draws it. */
+.surface { background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); box-shadow: var(--evo-shadow-sm); }
+.surface-clip { overflow: hidden; }
+.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.new-note { display: inline-flex; align-items: center; gap: 6px; font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-accent-text); white-space: nowrap; }
+.new-note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--evo-color-accent); }
+.banner b { display: block; font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); margin-bottom: 2px; }
+
+/* =====================================================================================================================
+   The host app (Tidewater, fictional): its header with the organisation switcher beside the avatar menu, and its
+   Projects page, which follows the active organisation
+   ===================================================================================================================== */
+.site-mark { background: var(--evo-color-text); color: var(--evo-color-bg); }
+.site-account { gap: var(--evo-space-3); }
+.site-sep { width: 1px; height: 20px; background: var(--evo-color-border-subtle); }
+.site-nav a .i { width: 14px; height: 14px; margin-right: 6px; color: var(--evo-color-text-subtle); }
+.site-nav a[aria-current="page"] .i { color: var(--evo-color-text-muted); }
+
+/* OrganizationSwitcher: the trigger. The active organisation's mark and name, or your own avatar and "Personal". */
+.osw { position: relative; }
+.osw-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; max-width: 260px; padding: 0 6px 0 6px; border: 1px solid transparent; border-radius: var(--evo-radius-control); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text); transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease); }
+.osw-btn:hover { background: var(--evo-color-bg-pressed); }
+.osw-btn[aria-expanded="true"] { background: var(--evo-color-bg-pressed); border-color: var(--evo-color-border-subtle); }
+.osw-btn .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.osw-btn > .i { color: var(--evo-color-text-subtle); width: 14px; height: 14px; }
+
+/* the panel */
+.osw-pop { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; padding: var(--evo-space-1); background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); box-shadow: var(--evo-shadow-lg); z-index: 30; animation: rise 160ms var(--evo-ease); }
+.osw-list { display: grid; gap: 2px; }
+.osw-item { width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: var(--evo-radius-sm); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease); }
+.osw-item:hover { background: var(--evo-color-bg-pressed); }
+.osw-item .t { min-width: 0; display: grid; gap: 1px; }
+.osw-item b { font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.osw-item .s { font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.osw-item .check { color: var(--evo-color-accent); }
+.osw-item[aria-checked="true"] { background: color-mix(in srgb, var(--evo-color-accent-subtle) 70%, var(--evo-color-bg)); }
+.osw-item[aria-checked="true"]:hover { background: var(--evo-color-accent-subtle); }
+.osw-sep { height: 1px; margin: var(--evo-space-1) 6px; background: var(--evo-color-border-subtle); }
+.osw-act { width: 100%; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--evo-radius-sm); font-size: var(--evo-font-size-sm); color: var(--evo-color-text); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease); }
+.osw-act:hover { background: var(--evo-color-bg-pressed); }
+.osw-act .slot { width: 32px; display: grid; place-items: center; color: var(--evo-color-text-muted); }
+.osw-act .slot .box { width: 28px; height: 28px; border-radius: 8px; border: 1px dashed var(--evo-color-border); display: grid; place-items: center; }
+.osw-empty { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 10px 10px 12px; }
+.osw-empty .om-blank { margin-top: 1px; }
+.osw-empty b { display: block; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); }
+.osw-empty p { font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); margin-top: 2px; }
+
+/* The avatar menu, as built. */
+.ub-trigger[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--evo-color-accent-subtle), 0 0 0 4px var(--evo-color-accent-border); }
+
+/* The Projects page: the app's own content, which follows the active organisation. */
+.page-app { max-width: 1040px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.app-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--evo-space-5); margin-bottom: var(--evo-space-5); }
+.app-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-2xl); line-height: 36px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.015em; }
+.app-ctx { margin-top: var(--evo-space-1); display: flex; align-items: center; gap: 8px; color: var(--evo-color-text-muted); }
+.proj { display: grid; grid-template-columns: minmax(0, 1fr) 180px 160px 28px; align-items: center; gap: var(--evo-space-4); min-height: 60px; padding: 0 var(--evo-space-4) 0 var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.proj:last-child { border-bottom: 0; }
+.proj-head { min-height: 40px; background: var(--evo-color-bg-subtle); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-subtle); border-radius: var(--evo-radius-lg) var(--evo-radius-lg) 0 0; }
+.proj-name { display: flex; align-items: center; gap: var(--evo-space-3); min-width: 0; font-weight: var(--evo-font-weight-medium); }
+.proj-name .ft { width: 32px; height: 32px; flex: none; border-radius: var(--evo-radius-control); display: grid; place-items: center; background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); }
+.proj-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj .who { display: flex; align-items: center; gap: 8px; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); min-width: 0; }
+.proj .when { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); font-variant-numeric: tabular-nums; }
+.proj .chev { color: var(--evo-color-text-subtle); }
+.app-empty { display: grid; justify-items: center; text-align: center; gap: var(--evo-space-2); padding: 56px var(--evo-space-5); }
+.app-empty .halo { width: 48px; height: 48px; border-radius: var(--evo-radius-full); display: grid; place-items: center; background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); margin-bottom: var(--evo-space-2); box-shadow: 0 0 0 6px color-mix(in srgb, var(--evo-color-bg-subtle) 60%, transparent); }
+.app-empty h3 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); }
+.app-empty p { color: var(--evo-color-text-muted); max-width: 420px; }
+.app-empty .btn { margin-top: var(--evo-space-3); }
+
+/* =====================================================================================================================
+   The profile page: the built UserProfile, as packages/react/src/styles.css draws it, on the example's Profile page
+   ===================================================================================================================== */
+.page-narrow { max-width: 608px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.page-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-2xl); line-height: 36px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.015em; margin-bottom: var(--evo-space-5); }
+
+.evo-profile { width: 100%; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-md); }
+.evo-profile-header { display: flex; align-items: center; gap: var(--evo-space-4); padding: var(--evo-space-5); }
+.evo-profile-header > div { display: grid; gap: var(--evo-space-1); min-width: 0; }
+.evo-profile-name { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); }
+.evo-profile-id { display: inline-flex; align-items: center; gap: 2px; justify-self: start; height: 26px; padding: 0 2px 0 var(--evo-space-2); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-sm); background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); white-space: nowrap; }
+.evo-profile-id .lbl { margin-right: var(--evo-space-1); color: var(--evo-color-text-subtle); font-family: var(--evo-font-family); }
+.evo-copy-button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--evo-radius-xs); color: var(--evo-color-text-subtle); }
+.evo-copy-button:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+
+.evo-section { padding: 0 var(--evo-space-5) var(--evo-space-5); }
+.evo-section-title { margin-bottom: var(--evo-space-2); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-bold); letter-spacing: 0.02em; }
+.evo-list { border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); }
+.evo-list > li + li { border-top: 1px solid var(--evo-color-border-subtle); }
+.evo-account-row, .evo-session-row { display: flex; align-items: center; gap: var(--evo-space-3); min-height: 56px; padding: var(--evo-space-2) var(--evo-space-4); }
+.evo-account-row > div, .evo-session-row > div { flex: 1 1 auto; min-width: 0; }
+.evo-row-label { display: block; font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.evo-row-text { display: block; color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-sm); }
+.evo-meta { color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.evo-session-row > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--evo-space-2); }
+.evo-session-row > div > .evo-meta { flex-basis: 100%; }
+.device-tile { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); }
+.evo-current-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--evo-color-accent-border); border-radius: var(--evo-radius-full); background: var(--evo-color-accent-subtle); color: var(--evo-color-accent-text); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; }
+.evo-revoke-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: var(--evo-space-1) 10px; border-radius: var(--evo-radius-control); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 1; white-space: nowrap; }
+.evo-revoke-button:not([aria-disabled="true"]):hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.evo-revoke-button[aria-disabled="true"] { color: var(--evo-color-text-subtle); opacity: .55; cursor: not-allowed; }
+.evo-section > .evo-revoke-button { margin-top: var(--evo-space-3); border: 1px solid var(--evo-color-border); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); color: var(--evo-color-text); }
+.evo-section > .evo-revoke-button .i { color: var(--evo-color-text-muted); }
+.evo-section > .evo-revoke-button:hover { border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-danger-zone { display: flex; align-items: center; gap: var(--evo-space-4); margin: 0 var(--evo-space-5) var(--evo-space-5); padding: var(--evo-space-4); border: 1px solid var(--evo-color-danger-border); border-radius: var(--evo-radius-md); background: color-mix(in srgb, var(--evo-color-danger-subtle) 60%, var(--evo-color-bg)); }
+.evo-danger-zone p { flex: 1 1 14rem; color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.evo-danger-zone b { display: block; color: var(--evo-color-text); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); }
+.evo-quiet-row { min-height: 48px; display: flex; align-items: center; padding: 0 var(--evo-space-4); color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-sm); }
+
+/* =====================================================================================================================
+   REQ-0154: OrganizationProfile on the app's Organisation page, in the pattern of the built UserProfile. One card: the
+   organisation's header, then tabs for its three jobs (members, invitations, settings), each a profile section.
+   ===================================================================================================================== */
+.tabs { display: flex; gap: var(--evo-space-1); padding: 0 var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); }
+.tab { position: relative; height: 44px; padding: 0 var(--evo-space-3); display: inline-flex; align-items: center; gap: 8px; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); border-radius: var(--evo-radius-sm) var(--evo-radius-sm) 0 0; transition: color var(--evo-duration) var(--evo-ease); }
+.tab:hover { color: var(--evo-color-text); }
+.tab .i { color: var(--evo-color-text-subtle); }
+.tab[aria-selected="true"] { color: var(--evo-color-text); }
+.tab[aria-selected="true"] .i { color: var(--evo-color-accent); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--evo-color-accent); }
+.tab .count { min-width: 20px; height: 18px; padding: 0 6px; border-radius: var(--evo-radius-full); background: var(--evo-color-bg-pressed); color: var(--evo-color-text-muted); font-size: 11px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] .count { background: var(--evo-color-accent-subtle); color: var(--evo-color-accent-text); }
+.page-org { max-width: 720px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.page-org .page-title { margin-bottom: var(--evo-space-5); }
+.op-head { display: flex; align-items: center; gap: var(--evo-space-4); padding: var(--evo-space-5); }
+.op-head > div { display: grid; gap: 6px; min-width: 0; }
+.op-head .evo-profile-name { overflow-wrap: anywhere; }
+.op-meta { display: flex; align-items: center; gap: var(--evo-space-3); flex-wrap: wrap; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.op-meta .evo-profile-id { padding-right: var(--evo-space-2); }
+.op-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.op-meta .i { width: 14px; height: 14px; }
+.evo-profile .tabs { padding: 0 var(--evo-space-4); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.op-body { padding-top: var(--evo-space-5); }
+.op-intro { display: flex; align-items: center; gap: var(--evo-space-4); margin-bottom: var(--evo-space-3); }
+.op-intro p { flex: 1; color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+
+/* A member's row: who they are, when they joined, their role, and what you may do. */
+.mrow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 120px 112px 72px; align-items: center; gap: var(--evo-space-3); min-height: 60px; padding: var(--evo-space-2) var(--evo-space-2) var(--evo-space-2) var(--evo-space-4); }
+.mrow.ro { grid-template-columns: 32px minmax(0, 1fr) 120px 88px; padding-right: var(--evo-space-4); }
+.mrow .t { min-width: 0; display: grid; gap: 1px; }
+.mrow .nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mrow .nm b { font-weight: var(--evo-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow .sub { display: flex; gap: var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); min-width: 0; }
+.mrow .sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow .sub span:first-child { flex: none; }
+.mrow .evo-meta { justify-self: start; }
+.mrow .rolecell { justify-self: start; }
+.mrow.ro .rolecell { justify-self: end; }
+.mrow .act { justify-self: end; }
+.mrow.is-last { background: color-mix(in srgb, var(--evo-color-warning-subtle) 45%, var(--evo-color-bg)); }
+.mrow.is-last:first-child { border-radius: calc(var(--evo-radius-md) - 1px) calc(var(--evo-radius-md) - 1px) 0 0; }
+.mrow.is-changed { background: color-mix(in srgb, var(--evo-color-accent-subtle) 62%, var(--evo-color-bg)); box-shadow: inset 2px 0 0 var(--evo-color-accent); }
+.list-foot { display: flex; align-items: center; gap: 8px; margin-top: var(--evo-space-3); font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); }
+.list-foot .i { width: 13px; height: 13px; }
+
+/* Leaving: a quiet zone under the members, for everyone; the danger zone stays for deleting. */
+.leave-zone { display: flex; align-items: center; gap: var(--evo-space-4); margin-top: var(--evo-space-5); padding: var(--evo-space-4); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); }
+.leave-zone p { flex: 1; color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.leave-zone b { display: block; color: var(--evo-color-text); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); }
+.leave-zone .why { margin-top: 6px; }
+
+/* An invitation's row: its role, who made it and when, when it expires, and Revoke. Never the link. */
+.irow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 72px; align-items: center; gap: var(--evo-space-3); min-height: 64px; padding: var(--evo-space-2) var(--evo-space-2) var(--evo-space-2) var(--evo-space-4); }
+.irow .t { min-width: 0; display: grid; gap: 2px; }
+.irow .nm { display: flex; align-items: center; gap: 8px; }
+.irow .nm b { font-weight: var(--evo-font-weight-medium); }
+.irow .by { display: flex; align-items: center; gap: 6px; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.irow .exp { text-align: right; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.irow .exp b { display: block; font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-xs); }
+.irow.is-new { background: color-mix(in srgb, var(--evo-color-accent-subtle) 62%, var(--evo-color-bg)); box-shadow: inset 2px 0 0 var(--evo-color-accent); }
+.irow.is-new:first-child { border-radius: calc(var(--evo-radius-md) - 1px) calc(var(--evo-radius-md) - 1px) 0 0; }
+
+/* The empty invitations list: what an invitation is here, and the one action. */
+.inv-empty { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--evo-space-4); align-items: center; padding: var(--evo-space-4); background: color-mix(in srgb, var(--evo-color-bg-subtle) 70%, var(--evo-color-bg)); border-radius: calc(var(--evo-radius-md) - 1px); }
+.inv-empty .halo { width: 40px; height: 40px; border-radius: var(--evo-radius-full); display: grid; place-items: center; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); box-shadow: 0 0 0 4px color-mix(in srgb, var(--evo-color-bg-pressed) 70%, transparent); }
+.inv-empty b { display: block; font-weight: var(--evo-font-weight-medium); margin-bottom: 2px; }
+.inv-empty p { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); max-width: 46ch; }
+
+/* Settings: the organisation's three fields, then the danger zone. */
+.set-form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.set-img { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--evo-space-3); align-items: center; }
+.set-img .om { width: 36px; height: 36px; border-radius: 9px; }
+.set-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--evo-space-3); margin-top: var(--evo-space-5); padding-top: var(--evo-space-4); border-top: 1px solid var(--evo-color-border-subtle); }
+.set-actions .note { margin-right: auto; font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); }
+.op-body > .evo-danger-zone { margin: var(--evo-space-5) 0 0; }
+
+/* The once-only link in its dialog. */
+.inv-made { display: grid; gap: var(--evo-space-4); }
+.inv-made .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px var(--evo-space-4); font-size: var(--evo-font-size-sm); }
+.inv-made .facts dt { color: var(--evo-color-text-subtle); }
+.inv-made .facts dd { margin: 0; color: var(--evo-color-text); font-variant-numeric: tabular-nums; }
+.inv-made .banner { margin-top: 0; }
+.fdlg-b .fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--evo-space-4); }
+.fdlg-b .fld-row .fld + .fld { margin-top: 0; }
+.fdlg-b .fld-help + .fld-row, .fdlg-b .fld-row + .fld-help { margin-top: var(--evo-space-3); }
+.mrow > .why { grid-column: 2 / -1; margin-top: -4px; }
+.page-org .evo-section-title { margin-bottom: var(--evo-space-2); }
+
+</style>
+</head>
+<body data-requirement="REQ-0154">
+
+<!-- Icons: one set, drawn here, 16 px, 1.5 stroke, the same set as the approved admin mockup and the built components. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6.25 3.75 10.5 8l-4.25 4.25"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M9.75 3.75 5.5 8l4.25 4.25"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M4 6.25 8 10.25l4-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.75 13.25a4.25 4.25 0 0 1 8.5 0"/><path d="M10.5 3.2a2.4 2.4 0 0 1 0 4.6"/><path d="M12 9.3a4.2 4.2 0 0 1 2.25 3.95"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 16 16"><path d="M1.75 8.5h2.5l1.9-5 3.7 9 1.9-4h2.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1"/></symbol>
+    <symbol id="i-log-in" viewBox="0 0 16 16"><path d="M9.75 2.25h2.5a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-2.5"/><path d="M2.25 8h7.5"/><path d="M6.75 4.75 10 8l-3.25 3.25"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 16 16"><path d="M6.25 2.25h-2.5a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h2.5"/><path d="M6.5 8h7.25"/><path d="M10.5 4.75 13.75 8l-3.25 3.25"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M6 6l4 4M10 6l-4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5"/><path d="M6.25 4.25v-1.5h3.5v1.5"/><path d="M4 4.25l.6 8.4a1.25 1.25 0 0 0 1.25 1.1h4.3a1.25 1.25 0 0 0 1.25-1.1l.6-8.4"/><path d="M6.75 7v4M9.25 7v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.5l6.25-7"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M5.5 8.25l1.75 1.75 3.25-3.5"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 5v3.5"/><path d="M8 10.9h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 7.5v3.25"/><path d="M8 5.25h.01"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 16 16"><rect x="2.75" y="3.25" width="10.5" height="7" rx="1.25"/><path d="M1.25 12.75h13.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.75" width="7" height="12.5" rx="1.75"/><path d="M7.25 11.75h1.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.9 9.1a2.6 2.6 0 0 0 3.7 0l2.1-2.1a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M9.1 6.9a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.7-.7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 16 16"><rect x="2.25" y="3" width="11.5" height="10.75" rx="1.5"/><path d="M2.25 6.5h11.5M5.25 1.75v2.5M10.75 1.75v2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.75V8l2.25 1.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/><path d="M2.25 4.25 8 8.5l5.75-4.25"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/><path d="M5.75 8.1l1.6 1.6 2.9-3.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M3.95 3.95l8.1 8.1"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 16 16"><path d="M2 9.5c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5"/><path d="M2 6c1.5 0 1.5-1.5 3-1.5S6.5 6 8 6s1.5-1.5 3-1.5S12.5 6 14 6"/><path d="M2 13c1.5 0 1.5-1.5 3-1.5S6.5 13 8 13s1.5-1.5 3-1.5 1.5 1.5 3 1.5"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 16 16"><path d="M5.5 2.5c-1.4 0-2 .7-2 2v1.6c0 .9-.5 1.5-1.5 1.9 1 .4 1.5 1 1.5 1.9v1.6c0 1.3.6 2 2 2"/><path d="M10.5 2.5c1.4 0 2 .7 2 2v1.6c0 .9.5 1.5 1.5 1.9-1 .4-1.5 1-1.5 1.9v1.6c0 1.3-.6 2-2 2"/></symbol>
+    <symbol id="i-building" viewBox="0 0 16 16"><rect x="3" y="2.25" width="10" height="11.5" rx="1.5"/><path d="M6 5.25h1M9 5.25h1M6 8h1M9 8h1"/><path d="M7 13.75v-2.5h2v2.5"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 16 16"><path d="M5.25 6 8 3.25 10.75 6"/><path d="M5.25 10 8 12.75 10.75 10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.75 4.5h6.25M12.25 4.5h1M2.75 11.5h1M7 11.5h6.25"/><circle cx="10.6" cy="4.5" r="1.6"/><circle cx="5.4" cy="11.5" r="1.6"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 16 16"><circle cx="6.5" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.75 4.75 0 0 1 9.5 0"/><path d="M12.75 5.5v4M10.75 7.5h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.25 4.75a1.5 1.5 0 0 1 1.5-1.5h2.6l1.5 1.75h4.4a1.5 1.5 0 0 1 1.5 1.5v5.25a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2.75 13.25h10.5"/><path d="M4.75 10.75v-3M8 10.75v-6.5M11.25 10.75v-4.5"/></symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 16 16"><path d="M7.13 2.98a1 1 0 0 1 1.74 0l5.2 9.27a1 1 0 0 1-.87 1.5H2.8a1 1 0 0 1-.87-1.5z"/><path d="M8 6.5v3"/><path d="M8 11.6h.01"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.1"/><path d="M13.75 10.25 10.5 7.25l-6.25 6"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 16 16"><path d="M3 6h10.5M2.5 10H13M6.5 2.5 5.5 13.5M10.5 2.5l-1 11"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 16 16"><path d="M2.25 5.25a1 1 0 0 1 1-1h9.5a1 1 0 0 1 1 1v1.4a1.5 1.5 0 0 0 0 2.7v1.4a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-1.4a1.5 1.5 0 0 0 0-2.7z"/><path d="M9.75 4.5v1.25M9.75 7.4v1.2M9.75 10.25v1.25"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 16 16"><path d="M3.75 8h.01M8 8h.01M12.25 8h.01" stroke-width="2.2"/></symbol>
+  </defs>
+</svg>
+
+<nav class="mockbar" aria-label="Mock states (not part of the design)" id="mockbar"></nav>
+
+<main>
+  <header class="site" id="site"></header>
+  <div id="app"></div>
+</main>
+<div id="layer"></div>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+
+<script>
+/* ===================================================================================================================
+   Shared formatting and small parts. Fictional people and organisations, made-up ids, example.com addresses. Times are
+   UK local time, written as the built components write them in an en-GB browser.
+   =================================================================================================================== */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day = s => { const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${MONTHS[m - 1]} ${y}`; };
+const time = s => s.slice(11, 16);
+const dayTime = s => `${day(s)}, ${time(s)}`;
+const ic = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const initials = n => { const w = n.replace(/&/g, ' ').trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) >>> 0; return (h % 8) + 1; };
+const avatar = (name, size) => `<span class="av av-${size} av-c${hue(name)}" aria-hidden="true">${esc(initials(name))}</span>`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/* The organisations' pictures. In the product these are image addresses the app supplies; the mock draws them here so
+   the file has no outside image. They are artwork, so their colours are their own and stay the same in both themes. */
+const ART = {
+  harbour: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#1f3b63"/><circle cx="20" cy="16" r="6" fill="#f2c14e"/><path d="M7 26c3.25 0 3.25-2.2 6.5-2.2s3.25 2.2 6.5 2.2 3.25-2.2 6.5-2.2 3.25 2.2 6.5 2.2" stroke="#a9cbec" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M7 31.5c3.25 0 3.25-2.2 6.5-2.2s3.25 2.2 6.5 2.2 3.25-2.2 6.5-2.2 3.25 2.2 6.5 2.2" stroke="#a9cbec" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></svg>',
+  kestrel: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#0f6b5c"/><path d="M8 26.5 20 12l12 14.5-12-5.5z" fill="#f4f1e8"/><circle cx="20" cy="29" r="2" fill="#7fd6b8"/></svg>',
+  rivers: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#2c4f8f"/><path d="M9 10c7 0 6 7 11 7s5 7 11 7" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M9 18c7 0 6 7 11 7s5 7 11 7" stroke="#9fc0f0" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  orchard: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#b4532a"/><circle cx="20" cy="22" r="8.5" fill="#f6e3cf"/><path d="M20 13.5c0-3 2-5 5-5.5-.2 3-2.2 5-5 5.5z" fill="#9fd18b"/></svg>',
+  saltmarsh: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#24584f"/><path d="M8 28h24" stroke="#e8dcc0" stroke-width="2.4" stroke-linecap="round"/><path d="M13 27V15M20 27V11M27 27V17" stroke="#e8dcc0" stroke-width="2.4" stroke-linecap="round"/><path d="M20 11c-3 1-4 3-4 5M20 11c3 1 4 3 4 5M13 15c-2 .7-3 2-3 3.5M27 17c2 .7 3 2 3 3.5" stroke="#f2c14e" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  owl: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#6e4aa0"/><circle cx="14.5" cy="19" r="5.5" fill="#f5efe1"/><circle cx="25.5" cy="19" r="5.5" fill="#f5efe1"/><circle cx="14.5" cy="19" r="2.2" fill="#2b1d40"/><circle cx="25.5" cy="19" r="2.2" fill="#2b1d40"/><path d="M18.5 26l1.5 2.5 1.5-2.5z" fill="#f2c14e"/></svg>',
+};
+const orgMark = (o, size) => o.art
+  ? `<span class="om om-${size} om-img" aria-hidden="true">${ART[o.art]}</span>`
+  : `<span class="om om-${size} av-c${hue(o.name)}" aria-hidden="true">${esc(initials(o.name))}</span>`;
+
+/* The app's roles, from its configuration: the two defaults and one of the app's own. */
+const ROLES = { admin: 'Admin', member: 'Member', billing: 'Billing' };
+const MANAGES = r => r === 'admin';
+
+/* ===================================================================================================================
+   The mock's frame: the state strip, the theme, and one click handler. Each page supplies STATES, site(), view(),
+   layer() and onAct().
+   =================================================================================================================== */
+let S = {};
+function mockbar() {
+  const theme = document.documentElement.dataset.evoTheme;
+  return `<span class="tag">Mock states</span>${STATES.map(([n, l]) =>
+    `<button type="button" data-mock="${n}" aria-pressed="${S.n === n}" title="State ${n}"><b>${n}</b>${l}</button>`).join('')}
+    <div class="end"><span class="sep"></span><button type="button" data-theme="light" aria-pressed="${theme === 'light'}">Light</button><button type="button" data-theme="dark" aria-pressed="${theme === 'dark'}">Dark</button></div>`;
+}
+function render() {
+  document.getElementById('mockbar').innerHTML = mockbar();
+  document.getElementById('site').innerHTML = site();
+  document.getElementById('app').innerHTML = view();
+  document.getElementById('layer').innerHTML = layer() + toastHtml();
+  const focus = document.querySelector('[data-autofocus]');
+  if (focus) { focus.focus({ preventScroll: true }); if (focus.select && focus.dataset.autofocus === 'select') focus.select(); }
+  if (typeof afterRender === 'function') afterRender();
+}
+function go(n) { const st = STATES.find(s => s[0] === n); S = Object.assign({ n }, JSON.parse(JSON.stringify(st[2]))); window.scrollTo(0, 0); render(); }
+function setTheme(t) { document.documentElement.dataset.evoTheme = t; try { localStorage.setItem('evo-mock-theme', t); } catch (e) { /* the mock works without storage */ } render(); }
+let toastTimer;
+function toast(t) { S.toast = t; render(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3600); }
+const toastHtml = () => S.toast ? `<div class="toast" role="status">${ic('check-circle')}${esc(S.toast)}</div>` : '';
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-mock],[data-theme],[data-act]');
+  if (!t) { if (typeof onOutside === 'function') onOutside(); return; }
+  const d = t.dataset;
+  if (d.mock) { go(d.mock); return; }
+  if (d.theme) { setTheme(d.theme); return; }
+  if (d.act === 'scrim' && ev.target !== t) return;
+  if (t.getAttribute('aria-disabled') === 'true') return;
+  ev.preventDefault();
+  onAct(d.act, t);
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') onAct('escape', null); });
+window.mockGo = go;
+window.mockTheme = (t) => { document.documentElement.dataset.evoTheme = t; render(); };
+
+/* ===================================================================================================================
+   The host app, Tidewater: who is signed in, the organisations they belong to, and the app's own pages. The app's
+   content (projects) is the app's, not Evo Auth's; it is here only so the switch has something to change.
+   =================================================================================================================== */
+const APP = 'Tidewater';
+const ME = { key: 'isla', name: 'Isla Fenwick', login: 'isla', email: 'isla.fenwick@example.com', id: 'k5if8w2m4q7x1c9v3b6n0z8j2r4t6y1e', provider: 'GitHub' };
+
+// The signed-in person's organisations and their role in each, as useOrganizationList() returns them.
+const ORGS = {
+  harbour: { key: 'harbour', name: 'Harbour Lights Studio', slug: 'harbour-lights', art: 'harbour', role: 'admin', created: '2026-03-04T10:20' },
+  kestrel: { key: 'kestrel', name: 'Kestrel Analytics', slug: 'kestrel-analytics', art: 'kestrel', role: 'member', created: '2026-05-21T15:02' },
+  rivers: { key: 'rivers', name: 'Northern Rivers Community Housing Association', slug: 'northern-rivers-housing', art: 'rivers', role: 'billing', created: '2026-07-09T09:41' },
+  pennant: { key: 'pennant', name: 'Pennant & Vale', slug: 'pennant-vale', art: null, role: 'member', created: '2026-09-30T12:15' },
+};
+const PROJECTS = {
+  harbour: [['Autumn catalogue', 'Tomasz Brandt', '2026-11-13T11:52'], ['Quay Street signage', 'Isla Fenwick', '2026-11-12T16:30'], ['Website refresh', 'Priya Raman', '2026-11-10T09:18'], ['Annual report 2026', 'Owen Achterberg', '2026-11-04T14:05'], ['Winter open studio', 'Celeste Moreau', '2026-10-28T10:44']],
+  kestrel: [['Footfall model', 'Ravi Okafor', '2026-11-12T13:20'], ['Quarterly dashboard', 'Isla Fenwick', '2026-11-06T17:02']],
+  rivers: [['Repairs backlog', 'Hannah Cole', '2026-11-11T10:10']],
+  pennant: [['Shop fit-out', 'Isla Fenwick', '2026-11-09T15:45']],
+  personal: [['Reading list', 'Isla Fenwick', '2026-11-12T21:14'], ['Garden plan', 'Isla Fenwick', '2026-10-19T08:30']],
+};
+
+const navLink = (label, icon, current) => `<a href="#" onclick="return false"${current ? ' aria-current="page"' : ''}>${ic(icon)}${label}</a>`;
+
+/* The header. `settings` is the app's page wrapped in <Protect permission="org:profile:manage">: it is drawn only for a
+   person whose role in the active organisation holds that permission. */
+function appHeader({ active, open = false, orgs = Object.keys(ORGS), canCreate = true, page = 'projects', signedIn = true, extra = {} }) {
+  const org = active ? (extra[active] || ORGS[active]) : null;
+  const settings = org && MANAGES(org.role);
+  return `
+    <a class="site-name" href="#" onclick="return false"><span class="site-mark">${ic('wave', 'i-sm')}</span>${APP}</a>
+    <nav class="site-nav" aria-label="${APP}">
+      ${navLink('Projects', 'folder', page === 'projects')}${navLink('Reports', 'chart', page === 'reports')}${settings ? navLink('Settings', 'sliders', page === 'settings') : ''}
+    </nav>
+    <div class="site-account">
+      ${signedIn ? `${switcher({ active, open, orgs, canCreate, extra })}<span class="site-sep" aria-hidden="true"></span>
+      <button type="button" class="ub-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${ME.name}">${avatar(ME.name, 32)}</button>`
+      : `<button type="button" class="btn btn-secondary">Sign in</button>`}
+    </div>`;
+}
+
+/* OrganizationSwitcher: Personal first, then each organisation with your role, the active one checked; then Manage for
+   the active organisation and Create when creating is open to you. */
+function switcher({ active, open, orgs, canCreate, extra = {} }) {
+  const get = k => extra[k] || ORGS[k];
+  const org = active ? get(active) : null;
+  const trigger = `<button type="button" class="osw-btn" data-act="switcher" aria-haspopup="menu" aria-expanded="${open}" aria-label="Switch organisation. Now: ${org ? esc(org.name) : 'Personal'}">
+      ${org ? orgMark(org, 24) : avatar(ME.name, 24)}<span class="n">${org ? esc(org.name) : 'Personal'}</span>${ic('updown')}</button>`;
+  if (!open) return `<div class="osw">${trigger}</div>`;
+  const item = (key, mark, name, sub) => `<button type="button" class="osw-item" role="menuitemradio" aria-checked="${(active || null) === key}" data-act="pick" data-org="${key || ''}" title="${esc(name)}">
+      ${mark}<span class="t"><b>${esc(name)}</b><span class="s">${esc(sub)}</span></span>${(active || null) === key ? ic('check', 'check') : '<span></span>'}</button>`;
+  const rows = [item(null, avatar(ME.name, 32), 'Personal', ME.name), ...orgs.map(k => { const o = get(k); return item(k, orgMark(o, 32), o.name, ROLES[o.role]); })];
+  const empty = orgs.length ? '' : `<div class="osw-empty"><span class="om om-32 om-blank" aria-hidden="true">${ic('building')}</span><div><b>No organisations yet</b><p>Create one, or open an invitation link someone sent you.</p></div></div>`;
+  const acts = [];
+  if (org) acts.push(`<button type="button" class="osw-act" role="menuitem" data-act="manage"><span class="slot">${ic('sliders')}</span>Manage ${esc(org.name.length > 24 ? 'organisation' : org.name)}</button>`);
+  if (canCreate) acts.push(`<button type="button" class="osw-act" role="menuitem" data-act="create"><span class="slot"><span class="box">${ic('plus', 'i-sm')}</span></span>Create organisation</button>`);
+  return `<div class="osw">${trigger}
+    <div class="osw-pop" role="menu" aria-label="Organisations">
+      <div class="osw-list">${rows.join('')}</div>${empty}
+      ${acts.length ? `<div class="osw-sep" role="none"></div>${acts.join('')}` : ''}
+    </div></div>`;
+}
+
+/* The app's Projects page, for the active organisation or for Personal. */
+function projectsPage(active, extra = {}) {
+  const org = active ? (extra[active] || ORGS[active]) : null;
+  const list = PROJECTS[active || 'personal'] || [];
+  const ctx = org ? `${orgMark(org, 20)}<span>${esc(org.name)}</span>` : `${avatar(ME.name, 20)}<span>Personal</span>`;
+  const body = list.length
+    ? `<div class="proj proj-head"><span>Project</span><span>Owner</span><span>Updated</span><span></span></div>
+       ${list.map(([n, who, at]) => `<div class="proj"><span class="proj-name"><span class="ft">${ic('folder')}</span><span>${esc(n)}</span></span>
+         <span class="who">${avatar(who, 24)}<span class="trunc">${esc(who)}</span></span><span class="when">${dayTime(at)}</span>${ic('chevron-right', 'chev')}</div>`).join('')}`
+    : `<div class="app-empty"><span class="halo">${ic('folder', 'i-lg')}</span><h3>No projects yet</h3><p>Projects you make here belong to ${esc(org ? org.name : 'you')}${org ? ' and its members can see them' : ''}.</p><button type="button" class="btn btn-primary">${ic('plus', 'i-sm')}New project</button></div>`;
+  return `<div class="page-app">
+    <div class="app-head"><div><h1 class="app-title">Projects</h1><p class="app-ctx">${ctx}</p></div>${list.length ? `<button type="button" class="btn btn-primary">${ic('plus', 'i-sm')}New project</button>` : ''}</div>
+    <section class="surface" aria-label="Projects">${body}</section>
+  </div>`;
+}
+
+/* ===================================================================================================================
+   REQ-0154: the organisation's own page. What each person sees follows their role's permissions: an admin manages
+   members, invitations and settings; a member (or the app's own Billing role, which holds no managing permission)
+   sees the members read-only and can leave. Invitations show their role, who made them and when they expire, never
+   the link: the link is shown once, in the dialog that creates it.
+   =================================================================================================================== */
+const ORG = ORGS.harbour;
+const PEOPLE = {
+  isla: { name: 'Isla Fenwick', login: 'isla', email: 'isla.fenwick@example.com', joined: '2026-03-04T10:20' },
+  tomasz: { name: 'Tomasz Brandt', login: 'tbrandt', email: 'tomasz.brandt@example.com', joined: '2026-03-04T10:31' },
+  priya: { name: 'Priya Raman', login: 'priya.r', email: 'priya.raman@example.com', joined: '2026-05-19T14:02' },
+  owen: { name: 'Owen Achterberg', login: 'owenach', email: 'owen.achterberg@example.com', joined: '2026-07-02T09:15' },
+  celeste: { name: 'Celeste Moreau', login: 'cmoreau', email: null, joined: '2026-09-15T16:40' },
+  jun: { name: 'Jun Takeda', login: 'juntakeda', email: 'jun.takeda@example.com', joined: '2026-11-11T11:05' },
+};
+const ROLES_AT = { isla: 'admin', tomasz: 'admin', priya: 'billing', owen: 'member', celeste: 'member', jun: 'member' };
+const ORDER = ['isla', 'tomasz', 'priya', 'owen', 'celeste', 'jun'];
+const INVITES = {
+  a: { role: 'member', by: 'Isla Fenwick', created: '2026-11-10T09:12', expires: '2026-11-17T09:12' },
+  b: { role: 'billing', by: 'Tomasz Brandt', created: '2026-11-13T08:40', expires: '2026-12-13T08:40' },
+  n: { role: 'member', by: 'Isla Fenwick', created: '2026-11-13T15:24', expires: '2026-11-20T15:24' },
+};
+const LINK = 'https://tidewater.example.com/invite?evo_invitation=q8Zr3tW1yN0bVf6LkP2sXc9HdE4uJm7AoG5iRe1TnQw';
+const EXPIRY = { 1: '2026-11-14T15:24', 7: '2026-11-20T15:24', 14: '2026-11-27T15:24', 30: '2026-12-13T15:24' };
+const PROVIDER = 'GitHub';
+
+const base = { me: 'isla', roles: ROLES_AT, invites: ['a', 'b'], tab: 'members' };
+const STATES = [
+  ['1', 'Admin', { ...base }],
+  ['2', 'Role menu', { ...base, menu: 'owen' }],
+  ['3', 'Last admin', { ...base, roles: { ...ROLES_AT, tomasz: 'member' } }],
+  ['4', 'Member', { ...base, me: 'owen' }],
+  ['5', 'Invitations', { ...base, tab: 'invitations' }],
+  ['6', 'New invitation', { ...base, tab: 'invitations', modal: { kind: 'invite', role: 'member', days: 7 } }],
+  ['7', 'Link, once', { ...base, tab: 'invitations', invites: ['n', 'a', 'b'], fresh: 'n', modal: { kind: 'link', role: 'member', days: 7 } }],
+  ['8', 'No invitations', { ...base, tab: 'invitations', invites: [] }],
+  ['9', 'Settings', { ...base, tab: 'settings' }],
+  ['10a', 'Delete', { ...base, tab: 'settings', modal: { kind: 'delete' } }],
+  ['10b', 'Delete, confirmed', { ...base, tab: 'settings', modal: { kind: 'delete', returned: true } }],
+  ['11', 'Billing role', { ...base, me: 'priya' }],
+];
+
+const myRole = () => S.roles[S.me];
+const can = () => MANAGES(myRole());
+const members = () => ORDER.filter(k => S.roles[k]);
+const admins = () => members().filter(k => MANAGES(S.roles[k]));
+const isLastAdmin = k => MANAGES(S.roles[k]) && admins().length === 1;
+
+function site() { return appHeader({ active: 'harbour', page: 'org', extra: { harbour: { ...ORG, role: myRole() } } }); }
+
+function header() {
+  const n = members().length;
+  return `<div class="op-head">${orgMark(ORG, 48)}<div>
+    <p class="evo-profile-name" id="h-name">${esc(ORG.name)}</p>
+    <div class="op-meta"><span class="evo-profile-id"><span class="lbl">Slug</span><span>${ORG.slug}</span></span><span class="num">${ic('users')}${plural(n, 'member', 'members')}</span><span class="num">${ic('calendar')}Created ${day(ORG.created)}</span></div>
+  </div></div>`;
+}
+
+function tabs() {
+  if (!can()) return '';
+  const t = [['members', 'Members', 'users', members().length], ['invitations', 'Invitations', 'ticket', S.invites.length], ['settings', 'Settings', 'sliders', null]];
+  return `<div class="tabs" role="tablist" aria-label="${esc(ORG.name)}">${t.map(([k, l, i, c]) => `<button type="button" role="tab" class="tab" data-act="tab" data-tab="${k}" aria-selected="${S.tab === k}">${ic(i)}${l}${c != null ? `<span class="count">${c}</span>` : ''}</button>`).join('')}</div>`;
+}
+
+function memberRow(k) {
+  const p = PEOPLE[k], role = S.roles[k], me = k === S.me, last = isLastAdmin(k);
+  const who = `${avatar(p.name, 32)}<div class="t"><div class="nm"><b>${esc(p.name)}</b>${me ? '<span class="you">You</span>' : ''}</div>
+      <div class="sub"><span>@${esc(p.login)}</span>${p.email ? `<span>${esc(p.email)}</span>` : ''}</div>
+</div>`;
+  const why = can() && last ? `<p class="why" id="why-last">${ic('lock')}<span>${me ? 'You’re' : 'They’re'} the only admin, so ${me ? 'your' : 'their'} role can’t change and ${me ? 'you can’t leave' : 'they can’t be removed'}. Make another member an admin first.</span></p>` : '';
+  const joined = `<span class="evo-meta">Joined ${day(p.joined)}</span>`;
+  if (!can()) return `<li class="mrow ro">${who}${joined}<span class="rolecell"><span class="role">${ROLES[role]}</span></span></li>`;
+  const open = S.menu === k;
+  const roleCtl = `<span class="rolecell rolewrap"><button type="button" class="rolebtn" data-act="rolemenu" data-key="${k}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Role of ${esc(p.name)}: ${ROLES[role]}"${last ? ' aria-disabled="true" aria-describedby="why-last"' : ''}>${ROLES[role]}${ic('chevron-down')}</button>
+    ${open ? `<div class="rolemenu" role="menu" aria-label="Role"><p class="menu-label">Role</p>${Object.keys(ROLES).map(r => `<button type="button" role="menuitemradio" aria-checked="${r === role}" class="menu-item" data-act="setrole" data-key="${k}" data-role="${r}">${ROLES[r]}${r === role ? ic('check', 'check') : ''}</button>`).join('')}</div>` : ''}</span>`;
+  const act = me ? '<span></span>' : `<button type="button" class="evo-revoke-button act" data-act="remove" data-key="${k}" aria-label="Remove ${esc(p.name)}"${last ? ' aria-disabled="true"' : ''}>Remove</button>`;
+  return `<li class="mrow ${last ? 'is-last' : ''} ${S.changed === k ? 'is-changed' : ''}">${who}${joined}${roleCtl}${act}${why}</li>`;
+}
+
+function membersTab() {
+  const lastMe = isLastAdmin(S.me);
+  return `<div class="evo-section op-body">
+    ${can() ? '' : '<h3 class="evo-section-title" id="h-members">Members</h3>'}
+    <ul class="evo-list" aria-label="Members">${members().map(memberRow).join('')}</ul>
+    ${can() ? '' : `<p class="list-foot">${ic('lock')}<span>Only admins can change roles, remove members or invite people.</span></p>`}
+    <div class="leave-zone"><p><b>Leave organisation</b>You’ll lose access to ${esc(ORG.name)} and need a new invitation to join again.</p>
+      <button type="button" class="btn btn-danger-soft btn-sm" data-act="leave"${lastMe ? ' aria-disabled="true" aria-describedby="why-last"' : ''}>${ic('log-out', 'i-sm')}Leave</button></div>
+  </div>`;
+}
+
+function inviteRow(k) {
+  const v = INVITES[k];
+  return `<li class="irow ${S.fresh === k ? 'is-new' : ''}"><span class="device-tile" aria-hidden="true">${ic('ticket')}</span>
+    <div class="t"><div class="nm"><b>Joins as</b><span class="role role-sm">${ROLES[v.role]}</span>${S.fresh === k ? '<span class="new-note"><span class="dot" aria-hidden="true"></span>Just created</span>' : ''}</div>
+      <span class="by">${avatar(v.by, 20)}${esc(v.by)}, ${dayTime(v.created)}</span></div>
+    <span class="exp"><b>Expires</b>${dayTime(v.expires)}</span>
+    <button type="button" class="evo-revoke-button" data-act="revoke" data-key="${k}" aria-label="Revoke the ${ROLES[v.role]} invitation made by ${esc(v.by)}">Revoke</button></li>`;
+}
+
+function invitationsTab() {
+  if (!S.invites.length) {
+    return `<div class="evo-section op-body"><div class="evo-list"><div class="inv-empty"><span class="halo">${ic('ticket', 'i-lg')}</span>
+      <div><b>No pending invitations</b><p>Create a link to invite someone. You choose their role; the link works once, and you send it yourself.</p></div>
+      <button type="button" class="btn btn-secondary btn-sm" data-act="invite">${ic('plus', 'i-sm')}Create invitation</button></div></div></div>`;
+  }
+  return `<div class="evo-section op-body">
+    <div class="op-intro"><p>Each link works once and lets whoever opens it join with its role.</p><button type="button" class="btn btn-secondary btn-sm" data-act="invite">${ic('plus', 'i-sm')}Create invitation</button></div>
+    <ul class="evo-list" aria-label="Pending invitations">${S.invites.map(inviteRow).join('')}</ul>
+    <p class="list-foot">${ic('info')}<span>A link is shown only when it’s created. If one is lost, revoke it and create another.</span></p>
+  </div>`;
+}
+
+function settingsTab() {
+  return `<div class="evo-section op-body">
+    <form class="set-form" onsubmit="return false">
+      <div class="fld"><label class="fld-label" for="s-name">Name</label><input class="input" id="s-name" value="${esc(ORG.name)}" maxlength="80"></div>
+      <div class="fld"><label class="fld-label" for="s-slug">Slug</label><input class="input mono-in" id="s-slug" value="${ORG.slug}" spellcheck="false" aria-describedby="s-slug-help">
+        <p class="fld-help" id="s-slug-help"><span>A short, unique name the app can use in web addresses. Changing it can break links that use the old one.</span><span class="count">${ORG.slug.length} / 40</span></p></div>
+      <div class="fld"><label class="fld-label" for="s-img">Image address <span class="opt">Optional</span></label>
+        <div class="set-img">${orgMark(ORG, 32)}<input class="input" id="s-img" type="url" value="https://img.example.com/harbour-lights.png" spellcheck="false"></div></div>
+      <div class="set-actions"><span class="note">Members see changes the next time their page loads.</span><button type="button" class="btn btn-primary" aria-disabled="true">Save changes</button></div>
+    </form>
+    <div class="evo-danger-zone"><p><b>Delete organisation</b>Delete ${esc(ORG.name)} for everyone, with its ${members().length} memberships and ${S.invites.length} pending invitations. This cannot be undone.</p>
+      <button type="button" class="btn btn-danger btn-sm" data-act="delete">${ic('trash', 'i-sm')}Delete organisation</button></div>
+  </div>`;
+}
+
+function view() {
+  const body = !can() || S.tab === 'members' ? membersTab() : S.tab === 'invitations' ? invitationsTab() : settingsTab();
+  return `<div class="page-org">
+    <h1 class="page-title">Organisation</h1>
+    <section class="evo-profile" role="group" aria-labelledby="h-name">${header()}${tabs()}${body}</section>
+  </div>`;
+}
+
+/* --- dialogs --- */
+function layer() {
+  const m = S.modal;
+  if (!m) return '';
+  if (m.kind === 'invite') {
+    const opt = (v, l, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${l}</option>`;
+    return `<div class="scrim" data-act="scrim"><form class="fdlg" role="dialog" aria-modal="true" aria-labelledby="inv-title" onsubmit="return false">
+      <div class="fdlg-h"><h2 id="inv-title">Create invitation</h2><button type="button" class="icon-btn" data-act="close" aria-label="Close">${ic('x')}</button></div>
+      <div class="fdlg-b">
+        <p class="lede">You get a link to send yourself. The first person to open it and sign in joins ${esc(ORG.name)} with this role.</p>
+        <div class="fld-row">
+          <div class="fld"><label class="fld-label" for="inv-role">Role</label><span class="select"><select class="input" id="inv-role" data-autofocus>${Object.keys(ROLES).map(r => opt(r, ROLES[r], m.role)).join('')}</select>${ic('chevron-down')}</span></div>
+          <div class="fld"><label class="fld-label" for="inv-days">Link expires after</label><span class="select"><select class="input" id="inv-days">${[[1, '1 day'], [7, '7 days'], [14, '14 days'], [30, '30 days']].map(([d, l]) => opt(d, l, m.days)).join('')}</select>${ic('chevron-down')}</span></div>
+        </div>
+        <p class="fld-help" id="inv-days-help"><span>If no one uses it, the link stops working on ${dayTime(EXPIRY[m.days])}.</span></p>
+      </div>
+      <div class="fdlg-f"><button type="button" class="btn btn-secondary" data-act="close">Cancel</button><button type="submit" class="btn btn-primary" data-act="make">${ic('link', 'i-sm')}Create link</button></div>
+    </form></div>`;
+  }
+  if (m.kind === 'link') {
+    return `<div class="scrim"><div class="fdlg" role="dialog" aria-modal="true" aria-labelledby="link-title">
+      <div class="fdlg-h"><h2 id="link-title">Invitation link</h2></div>
+      <div class="fdlg-b inv-made">
+        <div class="banner banner-warning" role="note">${ic('alert-triangle')}<div><b>Copy it now. It’s shown only once.</b>After you close this, the link can’t be shown again. Send it to the person yourself, by email or chat.</div></div>
+        <div class="fld"><label class="fld-label" for="inv-link">Link</label>
+          <div class="linkbox"><output id="inv-link" aria-describedby="inv-facts">${LINK}</output><button type="button" class="btn btn-secondary btn-sm ${S.copied ? 'is-done' : ''}" data-act="copy" data-autofocus>${S.copied ? `${ic('check', 'i-sm')}Copied` : `${ic('copy', 'i-sm')}Copy link`}</button></div></div>
+        <dl class="facts" id="inv-facts"><dt>Joins as</dt><dd>${ROLES[m.role]}</dd><dt>Works</dt><dd>Once</dd><dt>Expires</dt><dd>${dayTime(EXPIRY[m.days])}</dd></dl>
+      </div>
+      <div class="fdlg-f"><button type="button" class="btn ${S.copied ? 'btn-primary' : 'btn-secondary'}" data-act="done">Done</button></div>
+    </div></div>`;
+  }
+  // confirmations: the built alertdialog layout
+  let tone = 'dlg-danger', icon = 'trash', title, body, ok, okAct;
+  if (m.kind === 'delete') {
+    title = `Delete ${ORG.name}?`;
+    body = `<p>It’s deleted for all ${members().length} members, with its pending invitations. This cannot be undone.</p>
+      <div class="org-mini">${orgMark(ORG, 32)}<div class="t"><b>${esc(ORG.name)}</b><span class="s">${ORG.slug}, ${plural(members().length, 'member', 'members')}</span></div></div>
+      ${m.returned ? `<div class="banner banner-info" role="status">${ic('shield-check')}<div>You confirmed with ${PROVIDER}. Confirm once more to delete ${esc(ORG.name)}.</div></div>` : ''}`;
+    ok = 'Delete organisation'; okAct = 'confirm-delete';
+  } else if (m.kind === 'remove') {
+    const p = PEOPLE[m.key];
+    icon = 'user'; title = `Remove ${p.name}?`;
+    body = `<p>They lose access to ${esc(ORG.name)} and would need a new invitation to join again.</p>
+      <div class="org-mini">${avatar(p.name, 32)}<div class="t"><b>${esc(p.name)}</b><span class="s">${ROLES[S.roles[m.key]]}, joined ${day(p.joined)}</span></div></div>`;
+    ok = 'Remove member'; okAct = 'confirm-remove';
+  } else if (m.kind === 'leave') {
+    icon = 'log-out'; title = `Leave ${ORG.name}?`;
+    body = `<p>You lose access to it straight away, and need a new invitation to join again.</p>`;
+    ok = 'Leave organisation'; okAct = 'confirm-leave';
+  } else if (m.kind === 'revoke') {
+    const v = INVITES[m.key];
+    icon = 'x-circle'; title = 'Revoke this invitation?';
+    body = `<p>Its link stops working. Anyone you sent it to will need a new one.</p>
+      <div class="org-mini"><span class="device-tile" aria-hidden="true" style="width:32px;height:32px">${ic('ticket')}</span><div class="t"><b>Joins as ${ROLES[v.role]}</b><span class="s">Made by ${esc(v.by)}, expires ${dayTime(v.expires)}</span></div></div>`;
+    ok = 'Revoke invitation'; okAct = 'confirm-revoke';
+  }
+  return `<div class="scrim" data-act="scrim"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">
+    <button type="button" class="icon-btn dlg-x" data-act="close" aria-label="Close">${ic('x')}</button>
+    <div class="dlg-b"><span class="dlg-icon ${tone}">${ic(icon)}</span><div><h2 id="dlg-title">${esc(title)}</h2>${body}</div></div>
+    <div class="dlg-f"><button type="button" class="btn btn-secondary" data-act="close" data-autofocus>Cancel</button><button type="button" class="btn btn-danger" data-act="${okAct}">${ic(icon)}${ok}</button></div>
+  </div></div>`;
+}
+
+/* --- clicking through --- */
+function onAct(act, el) {
+  const key = el && el.dataset.key;
+  if (act === 'escape' || act === 'close' || act === 'scrim') {
+    if (S.menu) { S.menu = null; render(); return; }
+    if (S.modal && S.modal.kind !== 'link') { S.modal = null; render(); }
+    return;
+  }
+  if (act === 'tab') { S.tab = el.dataset.tab; S.menu = null; S.fresh = null; S.changed = null; render(); return; }
+  if (act === 'rolemenu') { S.menu = S.menu === key ? null : key; render(); return; }
+  if (act === 'setrole') { const r = el.dataset.role; S.menu = null; if (S.roles[key] !== r) { S.roles = { ...S.roles, [key]: r }; S.changed = key; toast(`${PEOPLE[key].name} is now ${r === 'admin' ? 'an' : 'a'} ${ROLES[r]}`); } else render(); return; }
+  if (act === 'remove') { S.modal = { kind: 'remove', key }; S.menu = null; render(); return; }
+  if (act === 'confirm-remove') { const k = S.modal.key; S.roles = { ...S.roles }; delete S.roles[k]; S.modal = null; toast(`${PEOPLE[k].name} removed`); return; }
+  if (act === 'leave') { S.modal = { kind: 'leave' }; render(); return; }
+  if (act === 'confirm-leave') { S.modal = null; render(); toast(`You left ${ORG.name}`); return; }
+  if (act === 'invite') { S.modal = { kind: 'invite', role: 'member', days: 7 }; S.fresh = null; render(); return; }
+  if (act === 'make') {
+    const role = document.getElementById('inv-role').value, days = +document.getElementById('inv-days').value;
+    INVITES.n = { ...INVITES.n, role, expires: EXPIRY[days] };
+    S.invites = ['n', ...S.invites.filter(k => k !== 'n')]; S.fresh = 'n'; S.copied = false; S.modal = { kind: 'link', role, days }; render(); return;
+  }
+  if (act === 'copy') { try { navigator.clipboard.writeText(LINK); } catch (e) { /* the mock works without the clipboard */ } S.copied = true; render(); return; }
+  if (act === 'done') { S.modal = null; S.copied = false; render(); return; }
+  if (act === 'revoke') { S.modal = { kind: 'revoke', key }; render(); return; }
+  if (act === 'confirm-revoke') { S.invites = S.invites.filter(k => k !== S.modal.key); S.modal = null; S.fresh = null; toast('Invitation revoked'); return; }
+  if (act === 'delete') { S.modal = { kind: 'delete' }; render(); return; }
+  if (act === 'confirm-delete') { if (!S.modal.returned) { S.modal.returned = true; render(); return; } S.modal = null; render(); toast(`${ORG.name} deleted`); return; }
+}
+function onOutside() { if (S.menu) { S.menu = null; render(); } }
+
+go('1');
+window.mockShotPrep = () => { if (!S.modal && document.activeElement) document.activeElement.blur(); };
+
+</script>
+</body>
+</html>

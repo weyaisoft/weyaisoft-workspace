@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "source": "D:\\Projects\\fleet-source\\prd-kit",
+  "version": "1.1.0",
+  "status": "in_progress",
+  "baseline": "2b852ff",
+  "rule_decisions": [
+    {
+      "rule": "Development method: one branch per change, checks recorded as git notes, one review of the whole branch, local merge, no pull requests or paid CI, no QA stage.",
+      "sources": [
+        "AGENTS.md",
+        ".design/evo-auth-spec.md",
+        ".design/evo-auth-spec-review-2.md",
+        "decisions.json DEC-0002"
+      ],
+      "action": "resolved",
+      "rationale": "The build spec asks for this method and its author carried it over with changes. It overrides the kit's pull-request, CI and QA defaults; the kit's other rules stand."
+    },
+    {
+      "rule": "Shared rules live in AGENTS.md; CLAUDE.md imports it and keeps only Claude-specific notes.",
+      "sources": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "action": "retained",
+      "rationale": "The kit's layout, kept as shipped. The repository had no earlier rule files to merge."
+    },
+    {
+      "rule": "Planning and tracking records are JSON files.",
+      "sources": [
+        ".claude/skills",
+        ".agents/skills",
+        "CLAUDE.md",
+        "PRD/README.md"
+      ],
+      "action": "merged",
+      "rationale": "The skills and their references name the .json record files; compared with the kit source, those are their only differences."
+    }
+  ],
+  "unresolved_conflicts": [],
+  "integrations": [
+    {
+      "name": "SessionStart records brief",
+      "state": "enabled",
+      "evidence": "2026-11-11: .claude/settings.json has the SessionStart handlers and the brief listing tasks and decisions was printed at this session's start."
+    },
+    {
+      "name": "pre-commit secret scan",
+      "state": "enabled",
+      "evidence": "2026-11-11: core.hooksPath is .githooks and .githooks/pre-commit calls scripts/fleet_hook.sh pre-commit."
+    },
+    {
+      "name": "CI job",
+      "state": "not_enabled",
+      "evidence": "No remote is configured, and the development method keeps CI out of the merge path."
+    },
+    {
+      "name": "trace-map merge driver",
+      "state": "not_enabled",
+      "evidence": "2026-11-11: git config has no merge driver entry."
+    }
+  ],
+  "checks": [
+    {
+      "name": "fleet_hook_upgrade_review",
+      "command": "Review changed files; run fleet.py --check and the hook checks on each seat",
+      "result": "not_run",
+      "evidence": "Upgrade applied; current validation and review are pending. Earlier check results are retained as historical evidence, not proof of this upgrade."
+    },
+    {
+      "name": "records",
+      "command": "scripts/validate_records.py --ready",
+      "result": "pass",
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: the five tracking and adoption records pass their schemas with adoption verified."
+    },
+    {
+      "name": "traceability",
+      "command": "scripts/validate_traceability.py --base master",
+      "result": "pass",
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: 312 items and 376 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
+    },
+    {
+      "name": "regression",
+      "command": "python -m unittest discover -s scripts/tests -f",
+      "result": "pass",
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: 112 tests ran, all OK (the update removed the one standing-rule test)."
+    },
+    {
+      "name": "rule_consolidation",
+      "command": "compare every unreviewed mapped file with the kit source and its git history; read each local difference",
+      "result": "pass",
+      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values). Uniform records update (fleet-source 52d1dfe), reviewed 2026-11-11: of its 21 changed mapped files, ten match the kit payload byte for byte; the two prd-records skill copies and PRD/README.md differ only by the JSON file names; AGENTS.md adds only the development method; the two .fleet schema copies equal templates/schemas; .fleet/project.json updates two hashes; the four planning records changed only in kind, revision, history, link review numbers and the sources-gap marker, with no description, status or link target changed. Fleet update merged as 981318f (fleet-source fb000ab), reviewed 2026-11-11: of its 14 changed mapped files, nine match the kit source byte for byte (validate_traceability.py, its test, spec.py, the two prd-spec skill copies, the three riker scripts and the riker settings schema); PRD/README.md differs from the kit only by the JSON file names; .fleet/project.json and .fleet/source.json update the hashes of the changed files; scout-settings.json drops the retired guard's switch and limits; scripts/fleet_completion.py drops the UserPromptSubmit, SessionEnd and Interrupt branches, and this repository wires the completion check only to SessionStart and Stop."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Jev pre-tool guard; removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Adoption verified: every starter mapping reviewed against the kit source and hashed, the rule differences recorded, and the records, traceability and regression checks passed. The kit source has since gained a prd-spec skill and a newer validator; taking those is a kit update, not part of this adoption."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; 157 item kind(s) moved onto the stage lists, 18 research finding(s) marked with a sources gap. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Content review of the uniform records update done and its review hashes recorded; records, traceability and regression checks re-run on the result."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; every item kind already on its stage list. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Content review of the Fleet update merged as 981318f done and its 14 review hashes recorded; records, traceability and regression checks re-run on the result."
+    },
+    {
+      "date": "2026-11-13",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Jev memory scout; removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Added the .env read deny rule to .claude/settings.json and .env to .worktreeinclude. Added the Stop-time prose check (scripts/fleet_prose.py) for both hosts. Added scripts/code_map.py; the SessionStart brief rebuilds the git-ignored .fleet/codemap.md. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. Hand-kept tracking is retired: the SessionStart brief derives progress from Git and GitHub, SessionEnd writes the ignored .fleet/last-session.md, and pitfalls.json was added. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-13",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-14",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Added scripts/code_map.py; the SessionStart brief rebuilds the git-ignored .fleet/codemap.md. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    }
+  ]
+}
