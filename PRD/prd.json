@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 10,
+  "revision": 11,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -282,10 +282,10 @@
     },
     {
       "id": "REQ-0007",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Behaviour: one kind for everything an element can do",
-      "description": "Every action is a behaviour node of one shape: the capability it uses by name and its inputs, which may be bound to the values of sibling controls. Capabilities cover at least: run a tool (a service and tool from its UTCP manual, inputs checked against the tool's schema when set and again when run); start a program or script (executable or app ID, arguments, folder, no shell, hidden console; start in the background or bring to the front; switch layout on start or front; shows open while running; a second click offers to close it by asking its windows to close, never killing it); send an event to the element's owner with the controls' values; open a menu, panel or window; change a setting; show or hide parts; speak; set lights. Each run reports started or failed and its result (running, waiting, done, failed, cancelled, exit code). Parity: covers the old button actions (command, program, event, close), dock program behaviour and states (REQ-0053 there), hotkeys and the control dock's actions.",
+      "description": "Every action is a behaviour node of one shape: the capability it uses by name and its inputs, which may be bound to the values of sibling controls. Capabilities cover at least: run a tool (a service and tool from its UTCP manual, inputs checked against the tool's schema when set and again when run); start a program or script (executable or app ID, arguments, folder, no shell, hidden console; start in the background or bring to the front; switch layout on start or front; shows open while it has a window the owner can see, however it was started; clicking an open program brings it to the front; Close, after the close warning, asks its windows to close as their own close button would, never killing it; a script, having no window, is asked to end and its process tree is ended only after a wait when it cannot be asked); send an event to the element's owner with the controls' values; open a menu, panel or window; change a setting; show or hide parts; speak; set lights. Each run reports started or failed and its result (running, waiting, done, failed, cancelled, exit code). Parity: covers the old button actions (command, program, event, close), dock program behaviour and states (REQ-0053 there), hotkeys and the control dock's actions.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -324,16 +324,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        },
+        {
+          "revision": 3,
+          "summary": "Click on an open program brings it to the front (the old overlay's current behaviour) and scripts keep the ask-then-end fallback. Gap check against Synapse_Overlay, 14 November 2026: the owner asked for every gap at full scope, so the accepted wording is brought in line with what the old overlay does today."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0008",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Permission: one kind for who may do what",
-      "description": "Every permission is a node of one shape: who (the owner, an agent, a provider, a screen, or everyone), what (an action, tool or capability, on this node and below) and the answer (allow, ask the owner, or deny). Permissions cascade and a child may only tighten them (BRN-0009). Ask means the owner approves on a trusted surface: an overlay-owned window kept above other parts, answered only by his click. An approval gives a single-use grant bound to the caller, the tool and the SHA-256 of the inputs, lapsing after 5 minutes, spent once. A service's approval mode is ask by default; bypass is set only by the owner on the trusted surface and shows a standing warning while on, and closing the warning puts it back to ask. Changes to the owner's own setup always need his Approve. Parity: covers the old scopes (items, styles, approvals, programs, settings, attention, scene, lights, control, io), the per-repo io grants, grants and approval modes (REQ-0012 there) and the rule that agents can use every feature but changes to the owner's setup wait for his Approve (DEC-0012 there).",
+      "description": "Every permission is a node of one shape: who (the owner, an agent, a provider, a screen, or everyone), what (an action, tool or capability, on this node and below) and the answer (allow, ask the owner, or deny). Permissions cascade and a child may only tighten them (BRN-0009). Ask means the owner approves on a trusted surface: an overlay-owned window kept above other parts, answered only by his click. An approval gives a single-use grant bound to the caller, the tool and the SHA-256 of the inputs, lapsing after 5 minutes, spent once. A service's approval mode is ask by default; bypass is set only by the owner on the trusted surface and shows a standing warning while on, and closing the warning puts it back to ask. Whether an action needs the owner's Approve is permission data, never code. The defaults match the old overlay: agents ask before changing his setup (docks, modes, approval modes, services, settings, linked hosts), while the actions he chose to let agents do at once stay instant (setting the lights, by his decision DEC-0009 there; voice on and volume; a screen's layout; opening Settings at a group; hiding the overlay; the monitor panel; stopping or closing a camera; starting a dock slot). Asking for what is already so answers unchanged without asking him. Parity: covers the old scopes (items, styles, approvals, programs, settings, attention, scene, lights, control, io), the per-repo io grants, grants and approval modes (REQ-0012 there) and the rule that agents can use every feature but changes to the owner's setup wait for his Approve (DEC-0012 there).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -372,6 +376,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        },
+        {
+          "revision": 3,
+          "summary": "Instant agent actions kept as permission defaults instead of always asking. Gap check against Synapse_Overlay, 14 November 2026: the owner asked for every gap at full scope, so the accepted wording is brought in line with what the old overlay does today."
         }
       ],
       "evidence": []
