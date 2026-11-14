@@ -7,7 +7,7 @@
 //
 // The store: the one scripts/cas.py (or scripts/dev_store.py) started from this checkout, found by the record each
 // keeps in its data folder (dev-store.json: the backend's port, store name and the world it holds) and answering on
-// that port to that folder's key. It is the blank world unless CAS_WORLD names cas (world.ts): never CAS's world by accident. CAS_DATA_DIR
+// that port with that folder's store name and key. It is the blank world unless CAS_WORLD names cas (world.ts): never CAS's world by accident. CAS_DATA_DIR
 // names one data folder instead, whose store must still hold that world. Every reply names the world it changed.
 // The access key is derived from the store's admin key in that folder, as scripts/dev_store.py access_key derives it.
 // It is sent only to the store and never printed, logged or returned. CAS_AGENT_ID names the agent (default claude).
@@ -39,7 +39,8 @@ async function findStore(): Promise<Chosen> {
     const key = createHmac('sha256', readFileSync(keyFile, 'utf8').trim()).update('capsuleer store access key').digest('hex')
     // Answering on the port isn't enough: the store there must be this folder's (world.ts opens).
     const timed: typeof fetch = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(2000) })
-    if (!await opens(httpStore(`http://127.0.0.1:${backend.port}`, key, timed))) continue
+    const server = `http://127.0.0.1:${backend.port}`
+    if (!await opens(server, backend.db, httpStore(server, key, timed), timed)) continue
     answering.push({ dir, record: state, key })
   }
   return chooseStore(WORLD, answering)

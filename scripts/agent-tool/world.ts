@@ -32,9 +32,14 @@ export function chooseStore(world: string, answering: Answering[]): Chosen {
   return { server: `http://127.0.0.1:${backend.port}`, db: backend.db, world, key }
 }
 
-/** Whether the store answering on a record's port is the one that record's folder holds: its key opens it. A store
- * stopped without --stop (killed, or the PC restarted) leaves its record naming a port another store, CAS's perhaps,
- * may answer on now; that store refuses the key, so the record's world counts as not running. */
-export async function opens(store: Store): Promise<boolean> {
-  try { await store.query('read_store_audit', {}); return true } catch { return false }
+/** Whether the store answering on a record's port is the one that record's folder holds: it gives the record's store
+ * name, and then the folder's key opens it. A store stopped without --stop (killed, or the PC restarted) leaves its
+ * record naming a port another store, CAS's perhaps, may answer on now; the record's world then counts as not running.
+ * The name is asked first, with no key, so a store of another name is never sent this one's key. */
+export async function opens(server: string, db: string, store: Store, fetcher: typeof fetch = fetch): Promise<boolean> {
+  try {
+    if (await (await fetcher(`${server}/instance_name`)).text() !== db) return false
+    await store.query('read_store_audit', {})
+    return true
+  } catch { return false }
 }
