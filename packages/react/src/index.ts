@@ -13,6 +13,7 @@ export type {
   Localization,
   PublicConfig,
   PublicProvider,
+  PublicProviderIcon,
   SignedInInitialState,
   SignedOutInitialState,
 } from "./provider/index.js";

@@ -14,6 +14,7 @@ export type {
   PublicConfig,
   PublicOrganizations,
   PublicProvider,
+  PublicProviderIcon,
   PublicRole,
   SetActiveOutcome,
   SignedInInitialState,

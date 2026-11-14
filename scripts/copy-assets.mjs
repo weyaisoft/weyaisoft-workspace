@@ -5,7 +5,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const assets = [["packages/react/src/styles.css", "packages/react/dist/styles.css"]];
+const assets = [
+  ["packages/react/src/styles.css", "packages/react/dist/styles.css"],
+  // The notice for the provider marks core carries (review 14 section 15.1) ships inside core's package.
+  ["TRADEMARKS.md", "packages/core/dist/TRADEMARKS.md"],
+];
 
 for (const [from, to] of assets) {
   const source = resolve(root, from);

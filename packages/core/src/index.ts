@@ -27,6 +27,7 @@ export type {
   FetchProfileResult,
   Provider,
   ProviderFailure,
+  ProviderIcon,
   ProviderProfile,
   ProviderTokens,
 } from "./providers/index.js";

@@ -490,6 +490,52 @@
   background: var(--evo-color-tile-teal);
 }
 
+/*
+ * A provider's icon: the same box with the provider's own picture filling it, on no colour of ours. With a dark picture
+ * as well, the theme picks one: prefers-color-scheme, and data-evo-theme over it, as for the tokens.
+ */
+:where(.evo-root [data-evo-tile="icon"])::before {
+  content: none;
+}
+
+:where(.evo-root [data-evo-tile="icon"] > img) {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:where(.evo-root [data-evo-tile-image="dark"]) {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(.evo-root [data-evo-tile-image="light"]) {
+    display: none;
+  }
+
+  :where(.evo-root [data-evo-tile-image="dark"]) {
+    display: block;
+  }
+}
+
+:where([data-evo-theme="light"] .evo-root [data-evo-tile-image="light"]) {
+  display: block;
+}
+
+:where([data-evo-theme="light"] .evo-root [data-evo-tile-image="dark"]) {
+  display: none;
+}
+
+:where([data-evo-theme="dark"] .evo-root [data-evo-tile-image="light"]) {
+  display: none;
+}
+
+:where([data-evo-theme="dark"] .evo-root [data-evo-tile-image="dark"]) {
+  display: block;
+}
+
 /* ---- SignIn ---------------------------------------------------------------------------------------------------- */
 
 :where(.evo-card) {

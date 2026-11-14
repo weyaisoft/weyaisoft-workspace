@@ -61,7 +61,7 @@ async function chooserWorld(): Promise<ChooserWorld> {
   const gitlab = await fakeProvider(202, "grace");
   const world = await hubWorld({
     config: {
-      providers: [githubForTesting(github.urls), { ...githubForTesting(gitlab.urls), id: "gitlab", label: "GitLab" }],
+      providers: [githubForTesting(github.urls), { ...githubForTesting(gitlab.urls), id: "gitlab", label: "GitLab", icon: undefined }],
       hub: { enabled: true, allowedClients: [REDIRECT, "https://*.example.com/auth/evo/callback", "http://localhost/auth/evo/callback"] },
     },
     env: {
@@ -131,7 +131,9 @@ describe("TST-0103: when the page shows", () => {
     expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(document.querySelector("h1")?.textContent).toBe("Sign in to continue to");
     expect(document.querySelector(".origin-text")?.textContent).toBe(CLIENT);
-    expect([...document.querySelectorAll("a.pbtn")].map((link) => link.textContent)).toEqual(["GContinue with GitHub", "GContinue with GitLab"]);
+    // GitHub's tile is its mark, an image with no text; GitLab here has no icon, so its tile is its letter.
+    expect([...document.querySelectorAll("a.pbtn")].map((link) => link.textContent)).toEqual(["Continue with GitHub", "GContinue with GitLab"]);
+    expect(document.querySelector("a.pbtn .plogo img")?.getAttribute("alt")).toBe("");
     expect(providerLinks(document).map((link) => link.pathname)).toEqual([`${world.config.basePath}/github/start`, `${world.config.basePath}/gitlab/start`]);
   });
 
@@ -168,15 +170,19 @@ describe("TST-0103: what the page carries", () => {
   it("carries no script, no inline event handler, no style attribute, no form and no external resource of any kind", async () => {
     const { world } = await chooserWorld();
     const { html, document } = await showPage(world, await newAttempt());
-    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, img, base")).toHaveLength(0);
+    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, base")).toHaveLength(0);
     // One link element: the page's icon, written into the page as a data: address, so no icon is fetched.
     const links = [...document.querySelectorAll("link")];
     expect(links.map((link) => link.getAttribute("rel"))).toEqual(["icon"]);
     expect(links[0]?.getAttribute("href")).toMatch(/^data:image\/svg\+xml,/);
+    // The only images are GitHub's mark on its tile, light and dark, each a data: image (review 14 section 15.1).
+    const images = [...document.querySelectorAll("img")];
+    expect(images.map((img) => img.parentElement?.className)).toEqual(["ptile plogo", "ptile plogo"]);
     for (const element of document.querySelectorAll("*")) {
       for (const attribute of element.getAttributeNames()) {
         expect(attribute.startsWith("on"), attribute).toBe(false);
-        expect(["src", "srcset", "style", "action", "formaction", "background", "poster", "data"]).not.toContain(attribute);
+        if (attribute === "src" && element.tagName === "IMG") expect(element.getAttribute("src")).toMatch(/^data:image\/svg\+xml;base64,/);
+        else expect(["src", "srcset", "style", "action", "formaction", "background", "poster", "data"]).not.toContain(attribute);
       }
     }
     const css = document.querySelector("style")?.textContent as string;
@@ -252,7 +258,7 @@ describe("TST-0103: what the page carries", () => {
       for (const attribute of element.getAttributeNames()) expect(attribute.startsWith("on"), attribute).toBe(false);
     }
     const tags = new Set([...document.querySelectorAll("*")].map((element) => element.localName));
-    expect([...tags].filter((tag) => !["html", "head", "meta", "title", "style", "body", "div", "main", "span", "svg", "path", "rect", "circle", "section", "h1", "p", "ul", "li", "a", "wbr", "footer", "code", "link"].includes(tag))).toEqual([]);
+    expect([...tags].filter((tag) => !["html", "head", "meta", "title", "style", "body", "div", "main", "span", "svg", "path", "rect", "circle", "section", "h1", "p", "ul", "li", "a", "wbr", "footer", "code", "link", "img"].includes(tag))).toEqual([]);
   });
 
   it("breaks a long origin after its dots without changing its text", async () => {

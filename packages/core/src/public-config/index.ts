@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018
 // publicConfig(config) (ARC-0018): the part of a validated config the browser receives, as plain data. Exactly eight
-// fields; each extra one would show the browser something about the deployment it does not need. Core is the only
+// fields (a provider's icon, a picture already public, rides in its provider entry); each extra one would show the browser something about the deployment it does not need. Core is the only
 // place that can derive the uat cookie name and the loop-guard marker name from a validated config, so the builder
 // lives here and React keeps its own structural type. It reads no environment and no secret.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import { createCookies, loopGuardMarker } from "../cookies/index.js";
+import type { ProviderIcon } from "../providers/types.js";
 
 /** What the browser receives. React's PublicConfig has the same shape, declared there so the bundle imports nothing from core. */
 export interface PublicConfig {
@@ -18,8 +19,11 @@ export interface PublicConfig {
   readonly uatCookieName: string;
   /** The loop-guard marker's query parameter name, {prefix}_hs. */
   readonly loopGuardParam: string;
-  /** One entry per configured provider, in the config's order: its id and its button label. */
-  readonly providers: readonly { readonly id: string; readonly label: string }[];
+  /**
+   * One entry per configured provider, in the config's order: its id, its button label and, when it has one, its tile
+   * picture (review 14 section 15.1), which an older React ignores (ARC-0070).
+   */
+  readonly providers: readonly { readonly id: string; readonly label: string; readonly icon?: ProviderIcon }[];
   /** True when passkeys.enabled is true, so React offers passkeys (ARC-0073); an older React ignores it (ARC-0070). */
   readonly passkeys: boolean;
   /**
@@ -38,7 +42,9 @@ const CONFIG_REFUSED = "publicConfig: config must be the object validateConfig r
 /** Builds the browser's config from a config validateConfig returned. Returns a deeply frozen object; refuses any other value. */
 export function publicConfig(config: AuthConfig): PublicConfig {
   if (!isValidatedConfig(config)) throw new TypeError(CONFIG_REFUSED);
-  const providers = config.providers.map((provider) => Object.freeze({ id: provider.id, label: provider.label }));
+  const providers = config.providers.map((provider) =>
+    Object.freeze(provider.icon === undefined ? { id: provider.id, label: provider.label } : { id: provider.id, label: provider.label, icon: provider.icon }),
+  );
   const { enabled, roles } = config.organizations;
   const publicRoles = enabled ? Object.entries(roles).map(([key, role]) => Object.freeze({ key, label: role.label })) : [];
   return Object.freeze({

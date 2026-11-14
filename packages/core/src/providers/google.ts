@@ -20,7 +20,9 @@
 //      whose hd claim is absent or not exactly that domain is refused. The email's domain is never read for this.
 //   5. Every authorize request sends prompt=select_account, so a browser signed in to Google does not sign the user in
 //      as that account unasked; selectAccount: false keeps it for reverification only (review 14 section 15.4).
+//   6. It carries icon, Google's official G (review 14 section 15.1).
 
+import { GOOGLE_ICON } from "./logos.js";
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
 import type { OidcProvider } from "./types.js";
@@ -93,6 +95,7 @@ export function googleAt(caller: string, endpoints: GoogleEndpoints, options: un
     reauthenticate: "select_account",
     hostedDomain: typeof hostedDomain === "string" ? hostedDomain : null,
     selectAccount: selectAccount !== false,
+    icon: GOOGLE_ICON,
   });
 }
 

@@ -385,7 +385,7 @@ describe("secrets stay out of errors and results", () => {
   it("the module imports no storage, log or cookie module, and logs nothing", () => {
     const folder = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "providers");
     const files = readdirSync(folder).filter((name) => name.endsWith(".ts"));
-    expect(files.sort()).toEqual(["github.ts", "google.ts", "id-token.ts", "index.ts", "oauth2.ts", "oidc.ts", "options.ts", "request.ts", "types.ts"]);
+    expect(files.sort()).toEqual(["github.ts", "google.ts", "icon.ts", "id-token.ts", "index.ts", "logos.ts", "oauth2.ts", "oidc.ts", "options.ts", "request.ts", "types.ts"]);
     for (const name of files) {
       const text = readFileSync(join(folder, name), "utf8");
       const specifiers = [...text.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)].map((match) => match[1] as string);
@@ -508,11 +508,11 @@ describe("the endpoints", () => {
 });
 
 describe("the provider object", () => {
-  it("is a new plain object each call with exactly the six interface members", () => {
+  it("is a new plain object each call with exactly the six interface members and its icon", () => {
     const first = github();
     const second = github();
     expect(first).not.toBe(second);
-    expect(Object.keys(first).sort()).toEqual(["authorizationUrl", "exchangeCode", "fetchProfile", "id", "kind", "label"]);
+    expect(Object.keys(first).sort()).toEqual(["authorizationUrl", "exchangeCode", "fetchProfile", "icon", "id", "kind", "label"]);
     expect(Object.getPrototypeOf(first)).toBe(Object.prototype);
     expect(first.id).toBe("github");
     expect(first.kind).toBe("oauth2");

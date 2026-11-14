@@ -74,7 +74,7 @@ describe("core's publicConfig output through React's check", () => {
     const given = publicConfig(validateConfig({ ...input, providers: [github()] }));
     const checked = checkPublicConfig(given);
     expect(checked).toEqual(given);
-    expect(checked.providers).toEqual([{ id: "github", label: "GitHub" }]);
+    expect(checked.providers).toEqual([{ id: "github", label: "GitHub", icon: github().icon }]);
   });
 
   it("carries passkeys through as the server set it", () => {

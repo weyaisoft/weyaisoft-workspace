@@ -96,7 +96,9 @@ test.describe("hub: the sign-in page (chooser)", () => {
     await expect(page.locator(".origin-text")).toHaveText(`${APP_ORIGIN}This computer`);
     await expect(page.locator(".origin-host")).toHaveText("localhost");
     await expect(page.locator(".origin-port")).toHaveText("3000");
-    await expect(page.getByRole("link", { name: /^Continue with / })).toHaveText(["GContinue with GitHub", `AContinue with ${OIDC_PROVIDER.label}`]);
+    // GitHub's tile is its mark, an image with no text (review 14 section 15.1); the OIDC provider has none, so its letter.
+    await expect(page.getByRole("link", { name: /^Continue with / })).toHaveText(["Continue with GitHub", `AContinue with ${OIDC_PROVIDER.label}`]);
+    await expect(page.locator(".pbtn .plogo img:visible")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Cancel and go back" })).toBeVisible();
     await expect(page.locator(".lockup-host")).toHaveText(new URL(HUB_ORIGIN).host);
     await shot(page, browserName, "live-1-light.png");
@@ -105,7 +107,11 @@ test.describe("hub: the sign-in page (chooser)", () => {
   test("the page as the browser received it has no script, no form and no request but itself, and carries the whole policy", async ({ page, context }) => {
     const authorize = await appStart(context);
     const requested: string[] = [];
+    const errors: string[] = [];
     page.on("request", (request) => requested.push(request.url()));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     const response = await page.goto(authorize.href);
     if (response === null) throw new Error("the hub answered nothing");
     expect(response.status()).toBe(200);
@@ -114,8 +120,14 @@ test.describe("hub: the sign-in page (chooser)", () => {
     expect(response.headers()["referrer-policy"]).toBe("no-referrer");
     await expectWholePolicy(response);
     await settle(page);
-    expect(requested).toEqual([authorize.href]);
-    expect(await page.locator("script, form, input, button, iframe, img, object, embed").count()).toBe(0);
+    expect(requested.filter((url) => !url.startsWith("data:"))).toEqual([authorize.href]);
+    expect(await page.locator("script, form, input, button, iframe, object, embed").count()).toBe(0);
+    // The only images are GitHub's mark on its tile, light and dark, each a data: image the policy lets load.
+    const images = await page.locator("img").evaluateAll((list) =>
+      list.map((img) => ({ data: (img.getAttribute("src") ?? "").startsWith("data:image/"), loaded: (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0 })),
+    );
+    expect(images).toEqual([{ data: true, loaded: true }, { data: true, loaded: true }]);
+    expect(errors).toEqual([]);
     expect(await page.locator('link:not([rel="icon"][href^="data:"])').count()).toBe(0);
     expect(await page.locator("meta[http-equiv]").count()).toBe(0);
     const handlers = await page.evaluate(() => [...document.querySelectorAll("*")].flatMap((element) => element.getAttributeNames().filter((name) => name.startsWith("on") || name === "style")));

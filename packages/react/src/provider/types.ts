@@ -35,10 +35,22 @@ export interface HandshakeInitialState {
 /** What getAuth returns, passed to <AuthProvider initialState>. Leave it out for a page rendered only in the browser. */
 export type InitialState = SignedInInitialState | SignedOutInitialState | HandshakeInitialState;
 
-/** A sign-in provider as the browser sees it: its id and its button label. */
+/** A sign-in provider as the browser sees it: its id, its button label and, when it has one, its tile picture. */
 export interface PublicProvider {
   readonly id: string;
   readonly label: string;
+  /**
+   * The picture on the provider's tile in place of its first letter: `light` for a light theme and `dark`, when given,
+   * for a dark one. Each is a data:image/svg+xml or data:image/png URI of at most 8192 characters, only ever an image
+   * source. Absent when the server sends none, an older server included.
+   */
+  readonly icon?: PublicProviderIcon;
+}
+
+/** A provider's tile picture, as core's ProviderIcon. */
+export interface PublicProviderIcon {
+  readonly light: string;
+  readonly dark?: string;
 }
 
 /** The part of the config the browser receives (ARC-0018): nothing secret and nothing the provider does not use. */

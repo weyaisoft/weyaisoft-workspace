@@ -27,6 +27,7 @@ export type {
   OidcProvider,
   Provider,
   ProviderFailure,
+  ProviderIcon,
   ProviderProfile,
   ProviderTokens,
 } from "./types.js";

@@ -47,6 +47,7 @@ import type {
   FetchProfileContext,
   FetchProfileResult,
   OidcProvider,
+  ProviderIcon,
   ProviderProfile,
   ProviderTokens,
 } from "./types.js";
@@ -189,10 +190,18 @@ export interface OidcPresetRules {
   readonly hostedDomain: string | null;
   /** When true, every authorize request that is not a reverification sends prompt=select_account (google()). */
   readonly selectAccount: boolean;
+  /** The preset's official mark as the provider's icon member (google()), or null for none. */
+  readonly icon: ProviderIcon | null;
 }
 
 /** The rules every oidc() and evoHub() provider has. */
-const PLAIN_RULES: OidcPresetRules = Object.freeze({ otherIssuers: Object.freeze([]), reauthenticate: "login", hostedDomain: null, selectAccount: false });
+const PLAIN_RULES: OidcPresetRules = Object.freeze({
+  otherIssuers: Object.freeze([]),
+  reauthenticate: "login",
+  hostedDomain: null,
+  selectAccount: false,
+  icon: null,
+});
 
 /** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oidc(options: OidcOptions): OidcProvider {
@@ -367,6 +376,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
         ? [issuer, authorizationEndpoint, tokenEndpoint, jwksUri]
         : [issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint],
     ),
+    ...(rules.icon === null ? {} : { icon: rules.icon }),
   });
 }
 

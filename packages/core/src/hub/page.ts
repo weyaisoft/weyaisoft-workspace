@@ -7,23 +7,29 @@
 // PRD/mockups/REQ-0113.html on the product's tokens (packages/react/src/styles.css), light by default and dark under
 // prefers-color-scheme.
 //
-// What the sign-in page writes comes from two places only: the hub's own config (its origin, the providers' labels) and
+// What the sign-in page writes comes from two places only: the hub's own config (its origin, the providers' labels and
+// icons) and
 // the authorize request's values after the client rule and the parameter checks accepted them (the client's origin, the
 // links, among them the passkey link to the hub's own signInUrl). It never shows a name, logo, colour or text the requesting site supplied. Every value is HTML-escaped where it
 // is written. The refused-site page is a constant for a given hub: it quotes nothing of the request.
 //
 // The stylesheet is one fixed string, so the page's policy allows exactly it by its SHA-256 and nothing else:
 // default-src 'none', no script, no font, no form, no base URL, and frame-ancestors 'none'; images only from data:
-// addresses, for the page's own icon, which is written into the page (a browser that asks for /favicon.ico when a page
+// addresses, for the page's own icon and the providers' icons, which are written into the page (a browser that asks for /favicon.ico when a page
 // names no icon would otherwise have that request refused by the policy, and report it). The route sends the policy in
 // the Content-Security-Policy header; the fetch handler keeps it because it holds frame-ancestors 'none'.
 
 import { base64urlEncode, sha256 } from "../crypto/index.js";
+import type { ProviderIcon } from "../providers/types.js";
 
-/** One provider button: the provider's label from the hub's config, and the link to its start. */
+/**
+ * One provider button: the provider's label and tile picture from the hub's config, and the link to its start. The
+ * picture is a data: URI validateConfig accepted, written only as an <img> source.
+ */
 export interface HubPageProvider {
   readonly label: string;
   readonly href: string;
+  readonly icon?: ProviderIcon | undefined;
 }
 
 /**
@@ -237,6 +243,12 @@ code { font-family: var(--evo-font-family-mono); }
 .t2 { background: var(--evo-color-tile-amber); }
 .t3 { background: var(--evo-color-tile-teal); }
 .tpk { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
+.plogo > img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: contain; }
+.plogo > .pdark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .plogo > .plight:not(:only-child) { display: none; }
+  .plogo > .pdark { display: block; }
+}
 .tpk .i { width: 14px; height: 14px; stroke-width: 1.6; }
 .cancel {
   margin-top: var(--evo-space-4); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px 0 2px; margin-left: -2px;
@@ -370,6 +382,20 @@ function tileGlyph(label: string): string {
 }
 
 /**
+ * A provider's tile: its icon when it has one, as one <img> per theme with an empty alt (the label beside it is the
+ * name) and the stylesheet showing the one prefers-color-scheme picks; otherwise its glyph on its colour. Each URI is
+ * HTML-escaped into a quoted src attribute and nowhere else.
+ */
+function providerTile(provider: HubPageProvider, index: number): string {
+  const { icon } = provider;
+  if (icon === undefined) {
+    return `<span class="ptile t${(index % 3) + 1}" aria-hidden="true">${escapeHtml(tileGlyph(provider.label))}</span>`;
+  }
+  const dark = icon.dark === undefined ? "" : `<img class="pdark" src="${escapeHtml(icon.dark)}" alt="">`;
+  return `<span class="ptile plogo" aria-hidden="true"><img class="plight" src="${escapeHtml(icon.light)}" alt="">${dark}</span>`;
+}
+
+/**
  * The sign-in page (ARC-0055): the hub's mark and origin, the requesting site's validated origin, one link per provider
  * in configured order to that provider's start with the authorize request as its redirect; when passkeys are on,
  * "Sign in with a passkey" to the hub's signInUrl with the same redirect, after the providers as the sign-in card places
@@ -380,7 +406,7 @@ export async function chooserPage(input: ChooserPageInput): Promise<string> {
   const buttons = input.providers.map((provider, index) =>
     [
       `<li><a class="pbtn" href="${escapeHtml(provider.href)}">`,
-      `<span class="ptile t${(index % 3) + 1}" aria-hidden="true">${escapeHtml(tileGlyph(provider.label))}</span>`,
+      providerTile(provider, index),
       `<span>Continue with ${escapeHtml(provider.label)}</span>`,
       icon("i chev", ICON.chevronRight),
       "</a></li>",

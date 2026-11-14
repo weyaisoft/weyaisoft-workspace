@@ -21,6 +21,7 @@ import {
   type SettingDefinition,
 } from "./definition.js";
 import { hubWildcardDomain, isOriginOnlyEntry, parseClientEntry } from "../hub/clients.js";
+import { checkIcon } from "../providers/icon.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
@@ -502,6 +503,14 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
       const endpoints = copyEndpoints(record["endpoints"]);
       if (endpoints === undefined) refuse(".endpoints", ENDPOINTS_RULE);
       else copy["endpoints"] = endpoints;
+    }
+    // An icon is only ever an image source (review 14 section 15.1); undefined reads as no icon, so a spread can drop one.
+    if (record["icon"] === undefined) {
+      delete copy["icon"];
+    } else {
+      const icon = checkIcon(record["icon"]);
+      if (icon.ok) copy["icon"] = icon.icon;
+      else refuse(icon.member, icon.problem);
     }
     copies.push(Object.freeze(copy));
   });
