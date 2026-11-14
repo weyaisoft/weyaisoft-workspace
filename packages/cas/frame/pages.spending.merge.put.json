@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.merge.put",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.merge.put.title",
+    "help_key": "cas.pages.spending.merge.put.help",
+    "intent": "Put the row in by reference.",
+    "description": "records_put keyed by reference: the expense with the row's reference replaced, or the row added at the end."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.merge",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "records_put",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "reference": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "date": {
+              "kind": "date"
+            },
+            "description": {
+              "kind": "text",
+              "max_bytes": 200,
+              "format": "plain"
+            },
+            "amount": {
+              "kind": "decimal",
+              "unit": "none"
+            }
+          },
+          "required": [
+            "reference",
+            "date",
+            "description",
+            "amount"
+          ]
+        },
+        "max_items": 500
+      },
+      "key": "reference"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

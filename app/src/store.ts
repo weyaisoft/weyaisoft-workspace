@@ -753,9 +753,10 @@ export interface EffectRequest {
 }
 // EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
 // expires_ms, ended_ms, reason.
+// A command's request names the revision its change set made; a run's (a file save, goal 28e) has none, so revision 0.
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
   const message = 'A store effect request is malformed.'
-  if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !unsigned(value.revision, 1) || !text(value.effect) ||
+  if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !unsigned(value.revision) || !text(value.effect) ||
       !text(value.ports) || !REQUEST_STATES.includes(value.state as EffectRequest['state']) ||
       ![value.made_ms, value.expires_ms, value.ended_ms].every(n => unsigned(n)) || !text(value.reason)) throw Error(message)
   let ports: unknown

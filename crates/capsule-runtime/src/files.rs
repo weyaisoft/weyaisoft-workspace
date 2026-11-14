@@ -102,7 +102,13 @@ fn cell_value(field: &str, vt: &Json, cell: &str) -> Result<Value, String> {
         Some("text") => json!(cell),
         _ => json!(cell.trim()),
     };
-    Value::parse(vt, &written).map_err(|e| format!("{field} {cell:?}: {e}"))
+    // Say what a cell should look like in a person's words, not the value checker's pattern.
+    Value::parse(vt, &written).map_err(|e| match vt["kind"].as_str() {
+        Some("decimal") if crate::Decimal::parse(cell.trim()).is_none() => format!("{field} {cell:?} is not a number like -12.50"),
+        Some("date") => format!("{field} {cell:?} is not a date written 2026-11-01"),
+        Some("choice") => format!("{field} {cell:?} is not one of {}", vt["values"].as_array().map(|v| v.iter().filter_map(Json::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default()),
+        _ => format!("{field} {cell:?}: {e}"),
+    })
 }
 
 /// csv_read: the records each row makes, the rows refused with why, and how many rows were read. A file whose header
@@ -236,7 +242,8 @@ mod tests {
         assert_eq!(why.iter().map(|w| w.0).collect::<Vec<_>>(), vec![3, 4, 6]);
         assert!(why[0].1.contains("payee is empty"), "{why:?}");
         assert!(why[1].1.starts_with("date"), "{why:?}");
-        assert!(why[2].1.starts_with("amount"), "{why:?}");
+        assert_eq!(why[1].1, "date \"02/11/2026\" is not a date written 2026-11-01");
+        assert_eq!(why[2].1, "amount \"£5\" is not a number like -12.50");
     }
 
     #[test]

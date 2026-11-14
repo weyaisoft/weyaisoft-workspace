@@ -1,0 +1,130 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.ready",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.ready.title",
+    "help_key": "cas.pages.spending.ready.help",
+    "intent": "Preview the rows to import.",
+    "description": "A table of the rows of the last CSV file opened that fit an expense record."
+  },
+  "home": {
+    "capsule": "cas.pages.spending",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "label_keys": {
+        "date": "cas.pages.spending.ready.date",
+        "description": "cas.pages.spending.ready.description",
+        "amount": "cas.pages.spending.ready.amount",
+        "reference": "cas.pages.spending.ready.reference"
+      },
+      "key": "reference"
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "reference": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "date": {
+              "kind": "date"
+            },
+            "description": {
+              "kind": "text",
+              "max_bytes": 200,
+              "format": "plain"
+            },
+            "amount": {
+              "kind": "decimal",
+              "unit": "none"
+            }
+          },
+          "required": [
+            "reference",
+            "date",
+            "description",
+            "amount"
+          ]
+        },
+        "max_items": 500
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.spending.preview"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 4,
+    "content.table.columns": [
+      "date",
+      "description",
+      "amount",
+      "reference"
+    ],
+    "content.table.page_size": 10,
+    "design.parts": {
+      "title": {
+        "base": {
+          "font_size": 15,
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "row": {
+        "hover": {
+          "background": {
+            "token": "surface"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}
