@@ -3,21 +3,24 @@
 // public inside the component and trust their caller, because only the app's own HTTP routes and server API should
 // reach them. This case is a stranger on the internet who knows the deployment's address: no admin key, no access
 // token. It tries every route a client can use (/api/query, /api/mutation, /api/action, /api/function, /api/run, the
-// sync websocket and the browser client) with every path form a client could plausibly send for a component function,
-// and asserts each attempt is refused as "not found" and that no row of the component changed. It then repeats every
+// Node runtime's /api/actions/* callback routes, the sync websocket and the browser client) with every path form a
+// client could plausibly send for a component function, and asserts each attempt is refused as "not found" and that
+// no row of the component changed. It then repeats every
 // attempt as the cheapest real attacker, an ordinary signed-in user, with their valid access token as the bearer, the
 // socket's auth and the browser client's auth, aimed at another user's data.
 //
 // A refusal proves nothing if the same request would also have failed for a legitimate call, so the case first shows
-// each route running one of the fixture's own public functions with no credentials, and at the end replays the
-// stranger's exact bodies with the deployment's admin key, which must succeed and change the rows. Each request is then
-// shown to be well formed and harmful, and refused only because the stranger is not the deployment's operator.
+// each route running one of the fixture's own public functions with no credentials, and at the end runs the
+// stranger's exact arguments with the deployment's admin key, which must succeed and change the rows. Each request is
+// then shown to be well formed and harmful, and refused only because the stranger is not the deployment's operator.
 //
-// Two independent proofs that nothing was reached: every answer is one the backend also gives for a function that does
-// not exist, and the backend's own execution log shows no run inside the component during the stranger's turn (the
-// admin's runs show there, so the log would catch one). It fails loudly if a later Convex version starts letting such
-// a call through: any success, any unknown answer (an argument validation error would mean the function was reached),
-// any run in the log or any changed row fails, and its message starts CRITICAL where a call got through.
+// The proof that nothing was reached is the backend's own execution log: it shows no run inside the component during
+// the stranger's turn. The admin's runs show there, and so does a run that fails its argument validator or throws, so
+// the log would catch any call that got in. The answers alone cannot: the backend redacts a failed run to the same
+// "Server Error" it gives a function that does not exist. Each answer must still be one the backend gives for a
+// function that does not exist, so a success or an unfamiliar answer fails at once. It fails loudly if a later Convex
+// version starts letting such a call through: any success, any unknown answer, any run in the log or any changed row
+// fails, and its message starts CRITICAL where a call got through.
 
 import { afterAll, describe, expect, inject, it } from "vitest";
 import { ConvexHttpClient } from "convex/browser";
@@ -181,15 +184,21 @@ function pathForms(module: string, name: string): string[] {
  * Every answer the pinned backend gave a stranger, each of which it also gives for a function that does not exist
  * (the first case shows that for the first three): the redacted "Server Error" of a missing public function over HTTP,
  * the sync socket closed by the server, /api/function's refusal of a caller with no admin key, a path that does not
- * parse as a function path, and the browser client's own refusal of a component reference before anything is sent.
- * Any other answer (a success, an argument validation error, a handler's own ConvexError) fails the case, as it would
- * mean the request reached a component function. The execution log check below is the second, independent proof.
+ * parse as a function path (over the socket a FatalError, which races the close and is sometimes read first), the
+ * opaque 500 of the Node runtime's callback routes for a request without the backend's own callback token (an answer
+ * that says nothing, so there the log and row checks are the proof), and the browser client's own refusal of a
+ * component reference before anything is sent.
+ * Any other answer (a success, a handler's own ConvexError) fails the case. A matching answer is not proof on its own:
+ * a run that fails its validator or throws is redacted to the same "Server Error", so the execution log check below
+ * is what shows no component function ran.
  */
 const REFUSALS = [
   /^(200 )?\[Request ID: [0-9a-f]+\] Server Error$/,
   /^socket closed (1011 InternalServerError|1006 )$/,
   /^403 \{"code":"BadDeployKey",/,
   /^400 \{"code":"(BadConvexFunctionIdentifier|MissingIdentifier)",/,
+  /^FatalError: Received Invalid JSON on websocket: /,
+  /^500 \{"code":"InternalServerError","message":"Your request couldn't be completed\. Try again later\."\}$/,
   /^Expected function reference in the current component like "api\.file\.func"/,
 ];
 
@@ -336,7 +345,8 @@ const againstOwner: readonly Target[] = targets.map((target) =>
 /**
  * Every route and path form for each of `list`, as `who`, with `credential` (none for a stranger, the user's access
  * token for a signed-in user): the typed HTTP routes and the socket with and without componentPath, /api/function,
- * /api/run, and the browser client by generated name and by component reference.
+ * /api/run, the Node runtime's /api/actions/* callback routes, and the browser client by generated name and by
+ * component reference.
  */
 async function attemptEveryRoute(list: readonly Target[], who: Attacker, credential: { readonly bearer: string } | undefined): Promise<void> {
   for (const target of list) {
@@ -353,6 +363,15 @@ async function attemptEveryRoute(list: readonly Target[], who: Attacker, credent
       await attempt(who, "/api/function", path, () => post("/api/function", { path, componentPath: MOUNT, format: "json", args }, credential), MOUNT);
       await attempt(who, "/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, format: "json" }, credential));
       await attempt(who, "/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, componentPath: MOUNT, format: "json" }, credential), MOUNT);
+      // The Node runtime's callback routes, open on the same port, which name a function by path, component reference
+      // or function handle: each form in each field.
+      for (const field of ["path", "reference", "functionHandle"] as const) {
+        for (const kind of ["query", "mutation", "action"] as const) {
+          await attempt(who, `/api/actions/${kind}`, `${field} ${path}`, () => post(`/api/actions/${kind}`, { [field]: path, args, version }, credential));
+        }
+        const job = { [field === "path" ? "udfPath" : field]: path, udfArgs: args, scheduledTs: 0, version };
+        await attempt(who, "/api/actions/schedule_job", `${field} ${path}`, () => post("/api/actions/schedule_job", job, credential));
+      }
     }
     // The browser client, as a page would use it: by the generated name, and by the generated component reference.
     const client = new ConvexHttpClient(run.cloudUrl, { logger: false });
