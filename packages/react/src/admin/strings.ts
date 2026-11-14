@@ -162,6 +162,7 @@ export const defaultAdminLocalization = Object.freeze({
   reasonReplaced: "Replaced",
   reasonDelete: "Deletion",
   reasonSignFailed: "Signing failed",
+  reasonCredentialRemoved: "Sign-in method removed",
 
   banTitle: "Ban {name}?",
   banBody: "{name} won't be able to sign in until an admin unbans them.",

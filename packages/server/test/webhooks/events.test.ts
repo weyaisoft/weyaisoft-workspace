@@ -83,7 +83,7 @@ describe("the outbox", () => {
     expect(await storage.linkAccount(fresh, GOOGLE, 600)).toEqual({ outcome: "linked" });
     expectUpdated([]);
 
-    expect(await storage.unlinkAccount(userId, { provider: GOOGLE.provider, providerUserId: GOOGLE.providerUserId })).toEqual({ outcome: "unlinked" });
+    expect(await storage.unlinkAccount(userId, { provider: GOOGLE.provider, providerUserId: GOOGLE.providerUserId }, fresh)).toEqual({ outcome: "unlinked" });
     expectUpdated([]);
 
     expect(await storage.setPrivateMetadata(userId, { plan: "pro" })).toEqual({ outcome: "updated" });

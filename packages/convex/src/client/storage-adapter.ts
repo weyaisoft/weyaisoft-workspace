@@ -108,10 +108,11 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         },
         maxAgeSeconds,
       }),
-    unlinkAccount: (userId, account) =>
+    unlinkAccount: (userId, account, sessionId) =>
       binding.mutate("unlinkAccount", mutations.unlinkAccount, {
         userId,
         account: { provider: account.provider, providerUserId: account.providerUserId },
+        sessionId,
       }),
     hitRateLimit: (key, limit, windowSeconds, peek) =>
       binding.mutate("hitRateLimit", mutations.hitRateLimit, peek === undefined ? { key, limit, windowSeconds } : { key, limit, windowSeconds, peek }),

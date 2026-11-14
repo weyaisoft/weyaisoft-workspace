@@ -81,6 +81,7 @@ describe("defaultLocalization", () => {
       unlinkAccountLabel: "Disconnect {login} on {provider}",
       unlinkConfirmTitle: "Disconnect {login} on {provider}?",
       unlinkConfirmBody: "You will no longer be able to sign in with this account. You can connect it again later.",
+      otherDevicesSignedOut: "Your other devices will be signed out.",
       unlinkConfirm: "Disconnect",
       unlinking: "Disconnecting…",
       unlinkReturned: "You confirmed with {provider}. Confirm once more to disconnect {login}.",

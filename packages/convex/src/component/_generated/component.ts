@@ -2874,7 +2874,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | "refresh_reuse"
             | "replaced"
             | "delete"
-            | "sign_failed";
+            | "sign_failed"
+            | "credential_removed";
           sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
@@ -3823,6 +3824,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;

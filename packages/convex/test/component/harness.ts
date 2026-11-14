@@ -333,7 +333,7 @@ class Harness {
       revokeAllSessions: (userId, actorUserId) => m("mutations.revokeAllSessions")({ userId, actorUserId }),
       reverify: (sessionId, account) => m("mutations.reverify")({ sessionId, account: { ...account } }),
       linkAccount: (sessionId, profile, maxAgeSeconds) => m("mutations.linkAccount")({ sessionId, profile: { ...profile }, maxAgeSeconds }),
-      unlinkAccount: (userId, account) => m("mutations.unlinkAccount")({ userId, account: { ...account } }),
+      unlinkAccount: (userId, account, sessionId) => m("mutations.unlinkAccount")({ userId, account: { ...account }, sessionId }),
       banUser: (userId, actorUserId) => m("mutations.banUser")({ userId, actorUserId }),
       unbanUser: (userId, actorUserId) => m("mutations.unbanUser")({ userId, actorUserId }),
       setPublicMetadata: (userId, metadata) => m("mutations.setPublicMetadata")({ userId, metadata }),

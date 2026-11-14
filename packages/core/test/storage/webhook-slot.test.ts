@@ -187,7 +187,7 @@ const FIRES: readonly {
   },
   { name: "revokeAllSessions", run: (tx, w) => flows.revokeAllSessions(tx, w.userId), outcome: { outcome: "revoked" }, hooks: [] },
   { name: "linkAccount", setup: reverified, run: (tx, w) => flows.linkAccount(tx, w.sessionId, GOOGLE, 600), outcome: { outcome: "linked" }, hooks: [] },
-  { name: "unlinkAccount", setup: linked, run: (tx, w) => flows.unlinkAccount(tx, w.userId, GOOGLE), outcome: { outcome: "unlinked" }, hooks: [] },
+  { name: "unlinkAccount", setup: linked, run: (tx, w) => flows.unlinkAccount(tx, w.userId, GOOGLE, w.sessionId), outcome: { outcome: "unlinked" }, hooks: [] },
   {
     name: "addPasskey",
     setup: reverified,
@@ -317,7 +317,7 @@ describe("the webhook slot does not fire", () => {
       (tx) => flows.unbanUser(tx, "users:none"),
       (tx) => flows.setPublicMetadata(tx, "users:none", {}),
       (tx) => flows.revokeAllSessions(tx, "users:none"),
-      (tx) => flows.unlinkAccount(tx, world.userId, GITHUB),
+      (tx) => flows.unlinkAccount(tx, world.userId, GITHUB, world.sessionId),
       (tx) => flows.linkAccount(tx, world.sessionId, GOOGLE, 600),
     ];
     for (const run of unchanged) expect((await withRecordingSlot(world.adapter, run)).events).toEqual([]);

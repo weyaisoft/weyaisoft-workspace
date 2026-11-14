@@ -580,6 +580,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
           }
         >
           <p>{text.removePasskeyBody}</p>
+          <p>{text.otherDevicesSignedOut}</p>
           <div data-evo-passkey-card="">
             <PasskeyTile />
             <div>

@@ -117,7 +117,7 @@ Before it leaves for the provider, for a delete, a Connect, a Disconnect, or add
 A user can hold one account at each configured provider and sign in with any of them. `UserProfile` lists a Connect button for each configured provider the user has no account at, and a Disconnect button on each account while another one remains. Accounts are only ever joined this way: two sign-ins with the same email through two providers make two users.
 
 - **Connect** opens a confirmation. Its confirm sends `POST {basePath}/{provider}/link` with `{ "redirect": "<this page>" }` and the access token. When the last confirmation with the provider is too old, the answer is `403 reverification_required` and the browser goes to the provider and back, as for deletion; the confirmation then opens again and nothing is sent until the user confirms once more. With a recent confirmation the answer is `200 { "url": "..." }`, and the browser goes to that provider page to choose the account. On the way back the page's address carries `evo_linked=1`, and the profile says "Connected {login} on {provider}" for the account `GET /me` lists with the latest `linkedAt`, never one the address names, so a wrong account can be disconnected at once. Each completed link uses up the confirmation, so a second link asks for a new one.
-- **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last way to sign in cannot be disconnected; while passkeys are on, a passkey counts as a way in.
+- **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last way to sign in cannot be disconnected; while passkeys are on, a passkey counts as a way in. Disconnecting signs the user out on every other device, and the confirmation says so.
 
 While passkeys are on, every one of these confirmations (deleting, Connect, Disconnect, adding or removing a passkey) offers "Use a passkey" beside "Continue with {provider}" when the user has a passkey this browser can use. A passkey confirms in place, with no round trip, and the action is sent again at once.
 
@@ -238,6 +238,7 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `unlinkAccountLabel` | Disconnect {login} on {provider} |
 | `unlinkConfirmTitle` | Disconnect {login} on {provider}? |
 | `unlinkConfirmBody` | You will no longer be able to sign in with this account. You can connect it again later. |
+| `otherDevicesSignedOut` | Your other devices will be signed out. |
 | `unlinkConfirm` | Disconnect |
 | `unlinking` | Disconnecting… |
 | `unlinkReturned` | You confirmed with {provider}. Confirm once more to disconnect {login}. |

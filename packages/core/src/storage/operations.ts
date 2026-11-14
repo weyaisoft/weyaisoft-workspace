@@ -750,9 +750,10 @@ export interface Operations {
   linkAccount(tx: Transaction, sessionId: string, profile: SignInProfile, maxAgeSeconds: number): Promise<LinkAccountOutcome>;
   /**
    * POST /account/unlink's change (ARC-0048): removes one of the user's accounts while another account or a passkey
-   * remains (ARC-0077).
+   * remains (ARC-0077), and in the same operation ends every other session of the user with reason
+   * credential_removed, keeping `sessionId`, the caller's session (review 14 section 16.2).
    */
-  unlinkAccount(tx: Transaction, userId: string, account: ProviderAccount): Promise<UnlinkAccountOutcome>;
+  unlinkAccount(tx: Transaction, userId: string, account: ProviderAccount, sessionId: string): Promise<UnlinkAccountOutcome>;
   banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome>;
   unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome>;
   setPublicMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
@@ -809,7 +810,11 @@ export interface Operations {
   ): Promise<PasskeySignInOutcome>;
   /** Renames one of the user's passkeys (ARC-0077); `name` must pass isPasskeyName. */
   renamePasskey(tx: Transaction, userId: string, passkeyId: string, name: string): Promise<RenamePasskeyOutcome>;
-  /** Removes one passkey, by the user or by an admin, while another way to sign in remains (ARC-0077). */
+  /**
+   * Removes one passkey, by the user or by an admin, while another way to sign in remains (ARC-0077), and in the same
+   * operation ends the user's other sessions with reason credential_removed: all but the caller's for the user's own
+   * removal, all of them for an admin's (review 14 section 16.2).
+   */
   removePasskey(tx: Transaction, remover: PasskeyRemover, passkeyId: string): Promise<RemovePasskeyOutcome>;
   /** The passkey reverify route's change (ARC-0077): stamps the session as reverify does, with the session user's passkey. */
   reverifyWithPasskey(tx: Transaction, sessionId: string, assertion: PasskeyAssertion): Promise<ReverifyWithPasskeyOutcome>;

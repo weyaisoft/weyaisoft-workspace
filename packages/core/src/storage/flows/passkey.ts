@@ -29,12 +29,13 @@ import type {
   RenamePasskeyOutcome,
   ReplacedSession,
 } from "../operations.js";
-import { isPasskeyName, type PasskeyDoc } from "../records.js";
+import { isPasskeyName, type PasskeyDoc, type SessionDoc } from "../records.js";
 import type { Patch, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { writeSessionEvents } from "./purge.js";
 import { createSession } from "./session.js";
+import { revokeForRemovedCredential } from "./revoke.js";
 import { endReplacedSession, readReplaced } from "./signin.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 import { leavesAWayIn } from "./ways-in.js";
@@ -393,8 +394,11 @@ function readRemover(remover: unknown): PasskeyRemover {
  * 3. The passkey by its id: missing, or another user's, is `not_found`.
  * 4. The user's last way to sign in, no account and no other passkey, is `last_method`, for the user and for an admin
  *    alike.
- * 5. The row is deleted; passkey_removed is recorded with the user and, for an admin, the admin as actorUserId; the
- *    webhook slot gets user.updated. The removal does not use up the reverification, as unlinking does not.
+ * 5. The row is deleted; passkey_removed is recorded with the user and, for an admin, the admin as actorUserId.
+ * 6. The user's other sessions end (revokeForRemovedCredential, reason credential_removed): the user's own removal
+ *    keeps the session it was made from; an admin's ends all of them, since none is the admin's, and records the admin
+ *    as actorUserId. Then the webhook slot gets user.updated. The removal does not use up the reverification, as
+ *    unlinking does not.
  */
 export async function removePasskey(tx: Transaction, remover: PasskeyRemover, passkeyId: string): Promise<RemovePasskeyOutcome> {
   const by = readRemover(remover);
@@ -402,6 +406,7 @@ export async function removePasskey(tx: Transaction, remover: PasskeyRemover, pa
 
   let userId: string;
   let actorUserId: string | undefined;
+  let spared: SessionDoc | null = null;
   if ("sessionId" in by) {
     const [session] = await tx.query("sessions", "by_sessionId", { eq: [by.sessionId], limit: 1 });
     if (session === undefined) return REFUSED;
@@ -409,6 +414,7 @@ export async function removePasskey(tx: Transaction, remover: PasskeyRemover, pa
     const now = tx.now();
     if (user === null || !sessionIsLive(user, session, now) || !recentlyVerified(session.lastVerifiedAt, now, by.maxAgeSeconds)) return REFUSED;
     userId = user._id;
+    spared = session;
   } else {
     const user = await tx.get("users", by.userId);
     if (user === null || user.deletedAt !== undefined) return NOT_FOUND;
@@ -422,6 +428,7 @@ export async function removePasskey(tx: Transaction, remover: PasskeyRemover, pa
 
   await tx.delete("passkeys", row._id);
   await recordEvent(tx, { type: "passkey_removed", userId }, actorUserId);
+  await revokeForRemovedCredential(tx, userId, spared, actorUserId);
   await userUpdatedSlot(tx, "removePasskey", userId);
   return { outcome: "removed" };
 }

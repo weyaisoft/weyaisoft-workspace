@@ -761,6 +761,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
           }
         >
           <p>{action.kind === "link" ? formatMessage(text.connectConfirmBody, { provider: labelOf(action.provider) }) : text.unlinkConfirmBody}</p>
+          {action.kind === "link" ? null : <p>{text.otherDevicesSignedOut}</p>}
           {choosing ? (
             <IdentityChoices
               intro={text.confirmIdentityNeeded}
