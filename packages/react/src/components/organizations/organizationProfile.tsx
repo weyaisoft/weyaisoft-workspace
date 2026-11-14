@@ -58,22 +58,55 @@ export function OrganizationProfile({ organizationId }: OrganizationProfileProps
   const part = usePartClass();
   const text = useLocalization();
   const variablesRef = useVariablesRef();
+  // Leaving or deleting the active organisation makes none active, which unmounts its page; what ended is kept here
+  // so the page says so instead of only "choose an organisation". The next organisation's page clears it.
+  const [lastEnded, setLastEnded] = useState<EndedFor | null>(null);
   if (userId === null || !publicConfig.organizations.enabled) return null;
   const id = organizationId ?? organization?.id ?? null;
   if (id === null) {
+    if (lastEnded !== null && lastEnded.me === userId) return <EndedPage ended={lastEnded.ended} />;
     return (
       <section ref={variablesRef} className={`${ROOT_CLASS} ${part("orgProfile")}`} data-evo-state="none">
         <p className={part("notice")}>{text.orgNoneActive}</p>
       </section>
     );
   }
-  return <ProfileBody key={`${userId}\n${id}`} me={userId} organizationId={id} mayReturn={mayReturn} />;
+  return <ProfileBody key={`${userId}\n${id}`} me={userId} organizationId={id} mayReturn={mayReturn} onEnded={setLastEnded} />;
 }
 
 type Tab = "members" | "invitations" | "settings";
 type Ended = { readonly kind: "left" | "deleted"; readonly name: string } | { readonly kind: "unavailable" };
+interface EndedFor {
+  readonly me: string;
+  readonly ended: Ended;
+}
 
-function ProfileBody({ me, organizationId, mayReturn }: { readonly me: string; readonly organizationId: string; readonly mayReturn: boolean }): ReactNode {
+function EndedPage({ ended, toast }: { readonly ended: Ended; readonly toast?: ReactNode }): ReactNode {
+  const part = usePartClass();
+  const text = useLocalization();
+  const variablesRef = useVariablesRef();
+  const title = ended.kind === "unavailable" ? text.orgUnavailableTitle : formatMessage(ended.kind === "left" ? text.orgLeft : text.orgDeleted, { name: ended.name });
+  return (
+    <section ref={variablesRef} className={`${ROOT_CLASS} ${part("orgProfile")}`} data-evo-state="ended">
+      <div data-evo-ended="">
+        <BlankMark icon="building" size={48} />
+        <h3>{title}</h3>
+        {ended.kind === "unavailable" ? <p>{text.orgUnavailableBody}</p> : null}
+      </div>
+      {toast}
+    </section>
+  );
+}
+
+interface ProfileBodyProps {
+  readonly me: string;
+  readonly organizationId: string;
+  readonly mayReturn: boolean;
+  /** What ended this page (left or deleted), for OrganizationProfile to keep once none is active; null when shown. */
+  readonly onEnded: (ended: EndedFor | null) => void;
+}
+
+function ProfileBody({ me, organizationId, mayReturn, onEnded }: ProfileBodyProps): ReactNode {
   const { getToken, publicConfig, organization: active, setActiveOrganization } = useAuthContext();
   const host = useContext(OrganizationProfileHostContext);
   const inDialog = host !== null;
@@ -92,7 +125,45 @@ function ProfileBody({ me, organizationId, mayReturn }: { readonly me: string; r
   const [detailVersion, setDetailVersion] = useState(0);
   const [membersVersion, setMembersVersion] = useState(0);
   const [invitationsVersion, setInvitationsVersion] = useState(0);
+  // Set by a matching return from confirming identity for a delete: the Settings tab opens with the confirmation.
+  const [resumeDelete, setResumeDelete] = useState(false);
+  const returnChecked = useRef(false);
   const { basePath } = publicConfig;
+
+  // This page is shown: an earlier organisation's "deleted" or "left" is no longer what the page says.
+  useEffect(() => {
+    onEnded(null);
+  }, [onEnded]);
+
+  // Back from the provider: when the marker matches the stored entry for this organisation, open Settings and its delete
+  // confirmation; the entry and the markers go either way. Read here, where the page mounts, not in the Settings tab,
+  // which is not on screen yet. On a page of its own only without evo_profile, in the switcher's dialog only with it.
+  useEffect(() => {
+    if (!mayReturn || returnChecked.current) return;
+    returnChecked.current = true;
+    if (inDialog && host?.returned !== true) return;
+    const markers = readMarkers(window.location.search);
+    if (markers.profile !== (inDialog ? ORGANIZATION_HOST : null) || !isOrganizationMarker(markers.reverified)) return;
+    const back = readOrganizationReturn(markers.reverified, me);
+    forgetOrganizationReturn();
+    removeMarkers();
+    if (back === organizationId) {
+      setResumeDelete(true);
+      setTab("settings");
+    }
+  }, [mayReturn, inDialog, host, me, organizationId]);
+
+  // Someone else changed this user's role here: the refreshed token names the new role, so what the person may do is
+  // loaded again. Only a change of the claim's role does that; an ordinary token refresh asks nothing.
+  const claimRole = active?.id === organizationId ? active.role : null;
+  const seenRole = useRef(claimRole);
+  useEffect(() => {
+    const before = seenRole.current;
+    seenRole.current = claimRole;
+    if (before === null || claimRole === null || before === claimRole) return;
+    setDetailVersion((current) => current + 1);
+    setMembersVersion((current) => current + 1);
+  }, [claimRole]);
 
   // A token is used only while this person's page is still mounted.
   const call = useCallback<GetToken>(
@@ -200,30 +271,22 @@ function ProfileBody({ me, organizationId, mayReturn }: { readonly me: string; r
             reloadInvitations: () => setInvitationsVersion((current) => current + 1),
             changed: (organization) => setDetail((current) => (current === null ? current : { ...current, organization })),
             ended: (kind) => {
-              setEnded({ kind, name: detail.organization.name });
+              const what = { kind, name: detail.organization.name };
+              setEnded(what);
+              onEnded({ me, ended: what });
               void leaveActive();
             },
           },
-    [detail, organizationId, me, members, invitations, can, call, basePath, publicConfig, text, part, notify, refusal, leaveActive],
+    [detail, organizationId, me, members, invitations, can, call, basePath, publicConfig, text, part, notify, refusal, leaveActive, onEnded],
   );
+
+  const resumed = useCallback(() => setResumeDelete(false), []);
 
   // A tab the person may no longer see falls back to Members.
   const tabs: Tab[] = ["members", ...(can.invite ? (["invitations"] as const) : []), ...(can.edit || can.remove ? (["settings"] as const) : [])];
   const shownTab: Tab = tabs.includes(tab) ? tab : "members";
 
-  if (ended !== null) {
-    const title = ended.kind === "unavailable" ? text.orgUnavailableTitle : formatMessage(ended.kind === "left" ? text.orgLeft : text.orgDeleted, { name: ended.name });
-    return (
-      <section ref={variablesRef} className={`${ROOT_CLASS} ${part("orgProfile")}`} data-evo-state="ended">
-        <div data-evo-ended="">
-          <BlankMark icon="building" size={48} />
-          <h3>{title}</h3>
-          {ended.kind === "unavailable" ? <p>{text.orgUnavailableBody}</p> : null}
-        </div>
-        {toast}
-      </section>
-    );
-  }
+  if (ended !== null) return <EndedPage ended={ended} toast={toast} />;
 
   if (scope === null) {
     return (
@@ -287,7 +350,7 @@ function ProfileBody({ me, organizationId, mayReturn }: { readonly me: string; r
           {shownTab === "members" ? <MembersTab heading={tabs.length === 1} /> : null}
           {shownTab === "invitations" ? <InvitationsTab /> : null}
           {shownTab === "settings" ? (
-            <SettingsTab>{can.remove ? <DeleteZone inDialog={inDialog} returned={host?.returned === true} mayReturn={mayReturn} onDeleted={() => scope.ended("deleted")} /> : null}</SettingsTab>
+            <SettingsTab>{can.remove ? <DeleteZone inDialog={inDialog} resume={resumeDelete} onResumed={resumed} onDeleted={() => scope.ended("deleted")} /> : null}</SettingsTab>
           ) : null}
         </div>
         {toast}
@@ -298,16 +361,25 @@ function ProfileBody({ me, organizationId, mayReturn }: { readonly me: string; r
 
 type DeleteProblem = "failed" | "again" | "unavailable" | { readonly sentence: string };
 
+interface DeleteZoneProps {
+  readonly inDialog: boolean;
+  /** True after a matching return from confirming identity: the confirmation opens at once, saying so. */
+  readonly resume: boolean;
+  /** Called once the resumed confirmation has opened, so it does not open again when the tab is shown again. */
+  readonly onResumed: () => void;
+  readonly onDeleted: () => void;
+}
+
 /** The danger zone and its confirmation, with the confirm-identity path. */
-function DeleteZone({ inDialog, returned: hostReturned, mayReturn, onDeleted }: { readonly inDialog: boolean; readonly returned: boolean; readonly mayReturn: boolean; readonly onDeleted: () => void }): ReactNode {
+function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps): ReactNode {
   const scope = useContext(ProfileScopeContext) as ProfileScope;
   const { organizationId, me, detail, call, basePath, config, text, part, notify, refusal } = scope;
   const { organization } = detail;
   const accounts = useUser().user?.accounts;
   const passkeys = usePasskeys();
   const [supported, setSupported] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [returned, setReturned] = useState(false);
+  const [open, setOpen] = useState(resume);
+  const [returned, setReturned] = useState(resume);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [problem, setProblem] = useState<DeleteProblem | null>(null);
@@ -316,7 +388,6 @@ function DeleteZone({ inDialog, returned: hostReturned, mayReturn, onDeleted }: 
   const [passkeyFailed, setPasskeyFailed] = useState(false);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const checked = useRef(false);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -327,22 +398,9 @@ function DeleteZone({ inDialog, returned: hostReturned, mayReturn, onDeleted }: 
     };
   }, []);
 
-  // Back from the provider: reopen this organisation's confirmation when the marker matches the stored entry; the entry
-  // and the markers go either way. On a page of its own only without evo_profile, in the switcher's dialog only with it.
   useEffect(() => {
-    if (!mayReturn || checked.current) return;
-    checked.current = true;
-    if (inDialog && !hostReturned) return;
-    const markers = readMarkers(window.location.search);
-    if (markers.profile !== (inDialog ? ORGANIZATION_HOST : null) || !isOrganizationMarker(markers.reverified)) return;
-    const back = readOrganizationReturn(markers.reverified, me);
-    forgetOrganizationReturn();
-    removeMarkers();
-    if (back === organizationId) {
-      setReturned(true);
-      setOpen(true);
-    }
-  }, [mayReturn, inDialog, hostReturned, me, organizationId]);
+    if (resume) onResumed();
+  }, [resume, onResumed]);
 
   const passkeyOffered = config.passkeys && supported && passkeys.passkeys.length > 0;
   const providerId = reverifyProvider(accounts, config);
