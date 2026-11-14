@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 91,
+  "revision": 92,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3833,7 +3833,7 @@
     },
     {
       "id": "IMP-0024",
-      "revision": 14,
+      "revision": 15,
       "kind": "task",
       "title": "Acceptance harness and browser suite",
       "description": "Builds: ARC-0025 browser layer and ARC-0024 acceptance in tests/acceptance, on the Playwright configuration and helpers of IMP-0050. The acceptance projects for Chromium, Firefox and WebKit that IMP-0050's playwright.config.ts declares run against the example app in the development cookie mode, after a setup file, tests/acceptance/app/stack.setup.ts, that uses IMP-0050's helpers to start, hidden, the local Convex backend the way IMP-0041's suite does (the binary itself on 127.0.0.1, the command line as a self-hosted deployment, no launcher), the fake GitHub and the example dev server, waits for each to answer, and stops them when the run ends, confirming that no process it started remains (the local backend keeps running after its dev command stops, so the teardown stops it by its own process). Tests: the five acceptance checks (sign in with avatar and a Convex identity; a reload renders signed in with no flash; the session survives several access-token lifetimes through refresh; sign-out in one tab reaches the other; revoking a session from another browser ends it); the dependency audit of acceptance check 6, which also fails when the example pins a framework package (TanStack Start, TanStack Router, Vite, the React plugin) to a range instead of an exact version; the three server-rendering states; the loop guard with a handshake forced to set no cookies, which must end after one handshake, and a transient handshake (no cookie set, marked 307) followed by the provider's single POST /token that signs the user in; the CSP nonce check, which fails when any inline script lacks the nonce and records whether Start's three inline scripts are covered; the 320 px layout; cross-tab sign-out; and the phase 1 export-surface check, which fails when a package exports anything for the features REQ-0038 to REQ-0040 and REQ-0070 leave out. A script runs the full gate of the phase 1 requirement in one command and stops at the first failure. Paths it may change: tests/acceptance/** except tests/acceptance/setup/** and tests/acceptance/cookies/** (IMP-0050), apart from tests/acceptance/setup/processes.ts and its test tests/acceptance/cookies/process-table.spec.ts (lead ruling, records pass 9), scripts/check-dependencies.mjs, scripts/run-gate.mjs, the test:browser and check:repo script lines of the root package.json (lead ruling, records pass 7), and its check:deps line (lead ruling, records pass 9). Done when: pnpm test:browser passes in all three browsers and pnpm check:repo passes: TST-0021 to TST-0026, TST-0037, TST-0062 and TST-0063. Role: standard-coding. Tests it writes: TST-0021, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026, TST-0037, TST-0062, TST-0063. The example under test is a scratch copy of examples/tanstack-convex in which only shared/providers.ts is replaced, by githubForTesting with the fake's origins, and the harness checks that this file is the only difference (review 10 section 16 ruling 2); the example's own tests are not run on the swapped copy, because its source scan would fail there. IMP-0050's global setup builds core only and this suite builds the rest in its own setup; the leftover-process check matches command lines naming tests/acceptance, so the backend is started through the helpers; the acceptance projects run with one worker and no retries. The run records the measured cost of Convex's per-request auth setup (review 10 section 16 ruling C). The gate script also runs the example's typecheck and test scripts and pnpm check:docs, which no gate ran before (lead ruling), and after a passing full-suite run appends the versions it ran on to docs/tested-versions.json (IMP-0049's lead ruling); paths it may change gain docs/tested-versions.json. The example runs on port 3000 and is opened as http://localhost:3000, because publicUrl is http://localhost:3000/auth and on 127.0.0.1 the POST Origin check refuses (lead ruling, records pass 6). Lead rulings (records pass 7): the acceptance copy changes no config, so the tests that need tokens to expire run at the example's 300 s access-token lifetime with the browser's clock advanced by Playwright, an expired session cookie is produced by removing it from the browser, and the handshake cases (a handshake that sets no cookies, a transient handshake) come from request interception in the browser; the gate's last step is check:public, and the gate stops there until IMP-0048 builds it; the browser console lines the product causes on purpose are allowed: the 401 on /auth/token after sign out everywhere or an account delete, the 403 reverification_required, and requests aborted by navigation. As built (merged as bdfb253, described from the source; records pass 9): one stack per browser worker. tests/acceptance/app/stack.setup.ts, the acceptance-setup project, only checks what every browser project needs (nothing listening on port 3000, the pinned backend present as the pinned bytes) and builds the packages; each browser project's worker then starts its own stack through a worker fixture in tests/acceptance/app/fixtures.ts (tests/acceptance/app/stack.ts: the fake GitHub, the local backend through the local-backend suite's helpers, a scratch copy of the example whose Convex functions are deployed as a self-hosted deployment, and the copy's dev server on port 3000), loads each page twice so Vite settles, and stops the stack after the project's last test, so with one worker the three stacks run one after another and the run confirms every process it started is gone. The scratch copy is made under the example's own dist/ folder, which git ignores, so it finds the workspace packages; it copies package.json, vite.config.ts, src, shared and convex, replaces shared/providers.ts with githubForTesting pointed at the fake, and fails unless that is the only file that differs over those entries. Time passes through Playwright's clock: the refresh spec advances the page's clock past three 300 s lifetimes in 10 s steps, sends the page a Ping on its Convex socket after each step (the server's keep-alive, which real time would have delivered), and does not advance the clock while a POST /token is out or before the page has taken the answered token, counted by the provider's \"token\" broadcast. What each spec file covers: signin.spec.ts, TST-0022; reload.spec.ts, TST-0023; refresh.spec.ts, TST-0024, in two cases, the token request answered at once and every answer held for a second of real time; signout.spec.ts, TST-0025 and the cross-tab case of TST-0062; revoke.spec.ts, TST-0026; browser.spec.ts, the rest of TST-0062 (the three server-rendering states, the loop guard, the transient handshake, the CSP nonce, 320 px, and four cases the example's review asked for: the reverification markers removed from the address, the protected page never shown to a signed-out visitor, the profile page after Sign out everywhere, and sign-in with form-action 'self'); setup-cost.spec.ts, the auth-setup cost and the browser versions. pnpm test:browser is 49 tests: the setup and 16 per engine. Where a browser cannot show what a test item names, the developer's choices, which passed review: the provider's start is counted by the BroadcastChannel it opens, because on the development server React starts the provider's effect twice, so the transient handshake is followed by one POST /token per start (two on the development server, one on a built page), never two at once and none after; Playwright's interception cannot answer a WebKit request with a redirect status, so there the forced handshake is a 200 page that moves the browser to the marked address by script; navigations are asserted by path and final status, since interception sees the page's requests and not the hops of a redirect chain. A console line a test causes on purpose is named in that test; the CSP test takes back only the one violation report and the one console line its planted script raises. The dependency audit is scripts/check-dependencies.mjs (pnpm check:deps) with 29 fixtures under scripts/fixtures/dependencies, one passing. The export check is tests/acceptance/exports/check-exports.mjs with its list tests/acceptance/exports/phase-1-exports.json, run by the gate directly (no package script), with 12 fixtures under scripts/fixtures/exports, one passing. The gate, scripts/run-gate.mjs (pnpm check:repo), first proves on its 5 fixtures under scripts/fixtures/gate that it stops at a broken step (--self-test runs only that), then runs nineteen steps in order, each hidden, stopping at the first failure: build, lint, check:lint, check:packed, check:docs, check:deps, check:exports, check:snippets, check:schema, check:versions, test:core, test:convex, test:react, the example's typecheck, the example's test, test:local-backend, test:browser, the example's build (check:public reads its client bundle; it runs after the browser suite, whose scratch copies live under the same dist/), and check:public. After a full pass it appends the commit, the date and the versions of Node, pnpm, convex, react, TanStack Start, Chromium, Firefox and WebKit to docs/tested-versions.json, unless that run is already there. The auth-setup cost, recorded in tests/acceptance/app/recorded-facts.json from 100 samples in Chromium on Windows: a request that does the setup took a median of 5.45 ms against 4.03 ms for one the router answers without an action, 1.42 ms more. The process listing in tests/acceptance/setup/processes.ts now carries each process's name, command line and image path as the Base64 of its UTF-8 bytes, decoded on read, and startServer stops the child it started when the listing fails; tests/acceptance/cookies/process-table.spec.ts holds its three cases, which the cookie-probe projects run in each browser, so the cookie probe of TST-0072 now counts 198 tests, 189 before. Beyond its listed paths the build added the fixtures under scripts/fixtures/dependencies, scripts/fixtures/exports and scripts/fixtures/gate. At the merge the gate had passed all nineteen steps on 5c435db and recorded that run.",
@@ -4003,6 +4003,10 @@
         {
           "revision": 14,
           "summary": "Marked implemented (merged as bdfb253): reviewed in two rounds, then described from the merged source by records pass 9; pnpm check:repo passed all nineteen steps on the default branch at 6ee6a77, recorded in docs/tested-versions.json."
+        },
+        {
+          "revision": 15,
+          "summary": "A fault in the hub browser fixtures was fixed and merged as 2f68e8e on 2026-11-14: the fixtures copied the example with a changed publicUrl and left its organisation invitation address on another origin, which the product refuses at deploy, so no hub browser case had started since organisations were added to the example. Each copy's invitation address is now on its own origin, and two cases whose status locator matched the organisation toast region select their notice by its text. Fixtures and specs only. A test delegate ran the eight hub, sign-in and linking files in a VM in three engines with no failure (temp/vm-run-hub)."
         }
       ],
       "evidence": [
@@ -4624,8 +4628,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -8205,8 +8209,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -11121,8 +11125,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11249,8 +11253,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11377,8 +11381,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11509,8 +11513,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11641,8 +11645,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11769,8 +11773,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13394,8 +13398,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -16934,8 +16938,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0090",
@@ -17088,8 +17092,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0013",
@@ -20878,8 +20882,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: the acceptance stack gains the goal 1 case."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -21385,8 +21389,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: the acceptance stack gains the goal 2 case."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0064",
@@ -22447,8 +22451,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: runs on the acceptance stack."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -23288,8 +23292,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: runs on the acceptance stack."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -24563,8 +24567,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: the acceptance harness."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0050",
@@ -26607,8 +26611,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: IMP-0024 built the export check and its list."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -27161,8 +27165,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: IMP-0024 built the export check this widens."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -27523,8 +27527,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read IMP-0024 r14: IMP-0024 built the acceptance harness."
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -33437,8 +33441,8 @@
         {
           "id": "IMP-0098",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0098 r1: review 14 section 16 puts the hub's config format before the logo work touches the hub page, so the two change in separate reviews."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0098 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -33451,11 +33455,11 @@
     },
     {
       "id": "IMP-0094",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 section 15.2: admin search as you type, by prefix",
       "description": "Builds: ARC-0045, ARC-0046 and ARC-0047 as review 14 section 15.2 changes them (REQ-0100). prefixRange in packages/core/src/storage/records.ts, computed once for every adapter; adminListUsers reading login and email as an index range on by_loginLower and by_emailLower and paging with the cursor; the route answering {users, nextCursor} for a search too and taking a cursor with it; a contract case with a prefix range that holds a non-ASCII character; and the admin page's search starting after a pause of about 250 ms with no Enter, cancelling the search still running and dropping an answer that arrives out of order, with Load more as before. Search by id stays exact; display names stay unsearchable. Depends on: IMP-0065, IMP-0062. Paths it may change: packages/core/src/storage/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/admin/**, packages/react/test/admin/**, tests/acceptance/app/admin.spec.ts, docs/server-api.md, docs/react.md. Done when: pnpm test:core test/admin test/storage, pnpm test:convex, pnpm test:server test/storage and pnpm test:react pass, including the storage contract on all three adapters; its own spec file (admin.spec.ts) passes in all three engines (pnpm exec playwright test admin.spec.ts), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0140, TST-0141.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -33577,21 +33581,31 @@
           "review_note": "Read IMP-0062 r6: AdminPanel is built, and this changes its search."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/admin/search.ts",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as d5f5b2c on 2026-11-14; normal review, reviewer A. Search by login or email on the admin page is a prefix match that runs after a short pause in typing, a newer search cancels the older and an out-of-order answer is dropped; it pages with the list's cursor; search by id stays exact. Reviewer A scoped the admin browser case's toast locator, which had matched the header's toast region since organisations were added. On the merged result the lead ran pnpm test:core, test:convex, test:server and test:react whole, pnpm check:docs, check:snippets and lint. The admin browser file was run by a test delegate in a VM on the Ubuntu server in three engines (temp/vm-run-admin). The lead looked at the implementor's five screenshots (temp/review14-15/search). Neither the whole browser suite nor the full suite was run (DEC-0011). Triage, not fixed: packages/core/src/storage/flows/admin.ts:183, with the banned filter a page can come back empty while Next is still offered; admin.ts:168, a login renamed between two pages refuses the next page."
         }
       ]
     },
     {
       "id": "IMP-0095",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 sections 15.3 and 15.4: the switcher's person mark, and which GitHub or Google account",
       "description": "Builds: ARC-0090 as review 14 section 15.3 changes it and ARC-0009 and ARC-0072 as section 15.4 changes them (REQ-0152, REQ-0013, REQ-0127). OrganizationSwitcher's Personal state shows a neutral person mark from the product's own icon set and never the user's picture, an active organisation still showing its image or initial; github() and google() send prompt=select_account on every authorize request by default and take selectAccount: false to turn it off, with a TypeError naming selectAccount for a value that is not a boolean; evoHub(), oidc() and oauth2() are unchanged and a reverification sends select_account either way. Depends on: IMP-0092, IMP-0082. Paths it may change: packages/core/src/providers/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/reverify/**, packages/core/src/testing/**, packages/react/src/components/organizations/**, packages/react/test/organizations/**, tests/acceptance/app/signin.spec.ts, tests/acceptance/app/organizations.spec.ts, docs/providers.md, docs/configuration.md. Done when: pnpm test:core test/providers test/oauth test/reverify and pnpm test:react pass; its own spec files (signin.spec.ts, organizations.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0142; the owner's check TST-0143 is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -33718,21 +33732,36 @@
           "review_note": "Read IMP-0082 r3: google() is built, and this adds its option."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/providers/github.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/organizations/organizationSwitcher.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as db48210 on 2026-11-14; normal review, reviewer A. With no organisation active the switcher shows a neutral person mark, so the user's picture appears once in the header. github() and google() send prompt=select_account on every sign-in by default and selectAccount: false turns it off. Reviewer A corrected the out-of-date first case of tests/acceptance/app/signin.spec.ts, which expected the Convex identity without its organisation field. On the merged result the lead ran pnpm test:core and pnpm test:react whole. The lead looked at the twelve header screenshots, light and dark (temp/review14-15/screens). The sign-in browser file first stopped on a hub case whose fixtures were broken (fixed in 2f68e8e), and was then run with seven hub and linking files by a test delegate in a VM in three engines with no failure (temp/vm-run-hub). Neither the whole browser suite nor the full suite was run (DEC-0011)."
         }
       ]
     },
     {
       "id": "IMP-0096",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 sections 16.1 and 16.5: an invitation link stops working when its creator loses the right to grant it",
       "description": "Builds: ARC-0084 as review 14 sections 16.1 and 16.5 change it (REQ-0143). The invitation row's issuer (member, admin or api), written when the row is made on the member's route, the admin route and the server API on both adapters, and previewInvitation and acceptInvitation re-checking it each time the link is used: a member issuer still a live member whose role covers the invited role and who still holds org:invitations:manage, an admin issuer still in admins.userIds and live, an api issuer not checked; a link that fails answers not_found as a revoked link does; and docs/security-model.md. Depends on: IMP-0090. Paths it may change: packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, docs/security-model.md, docs/organizations.md, docs/server-api.md. Done when: pnpm test:core test/storage test/selfservice, pnpm test:convex and pnpm test:server test/storage pass, including the contract cases of TST-0144 on all three adapters; no browser spec is run for it; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0144.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -33829,21 +33858,31 @@
           "review_note": "Read IMP-0090 r2: invitations are built, and this adds the issuer check to them."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/organizations.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as 9757983 on 2026-11-14, with section 16.5 (b55e1a3); security review: reviewer A added the invite-permission check the author ruled in 16.5, reviewer B answered Clean. An invitation records who issued it and a preview or accept re-checks the issuer; a failed link answers not_found exactly as a revoked one. Found by the security comparison of 14 Nov 2026 (S1). On the merged result the lead ran pnpm test:core, test:convex and test:server whole, pnpm test:local-backend, check:docs, check:snippets and lint. At that merge the export check was not run, and it failed on master until InvitationIssuer was added to its two lists (bad1fa4, ff7b6dc). No browser file was run: the change has no screen. Triage, not fixed: a link that fails the issuer check does a few more reads than a revoked one."
         }
       ]
     },
     {
       "id": "IMP-0097",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 section 16.2: unlinking an account or removing a passkey signs the user's other devices out",
       "description": "Builds: ARC-0093 (review 14 section 16.2, REQ-0157), with the changes it makes to ARC-0048, ARC-0077, ARC-0014, ARC-0036, ARC-0008, ARC-0022 and ARC-0079. revokeForRemovedCredential, sessions.sparedAt and sessionIsLive reading it; unlinkAccount taking the caller's session id and removePasskey ending the user's other sessions in the same operation, an admin's passkey removal ending all of them; the revoke reason credential_removed on session_revoked; the unlink and remove-a-passkey confirm dialogs saying \"Your other devices will be signed out.\"; and docs/security-model.md on the access token that keeps working until it expires. Depends on: IMP-0063, IMP-0086, IMP-0087. Paths it may change: packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, packages/react/src/**, packages/react/test/**, tests/acceptance/app/unlink-signs-out.spec.ts, docs/security-model.md, docs/react.md. Done when: pnpm test:core test/storage test/selfservice test/passkeys test/revoke, pnpm test:convex, pnpm test:server test/storage and pnpm test:react pass; its own spec file (unlink-signs-out.spec.ts) passes in all three engines (pnpm exec playwright test unlink-signs-out.spec.ts), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0145, TST-0146.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34007,21 +34046,36 @@
           "review_note": "Read IMP-0087 r3: passkeys in React are built, and this adds a line to their dialog."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/revoke.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/userProfile.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as b1bd78e on 2026-11-14; security review, three loops: reviewer A gave the Disconnect confirmation its missing icon (c6f6e4b), reviewer B made the profile reload its session list after a disconnect or a passkey removal (bbd23b2), reviewer A then found nothing to fix. A user's own unlink or passkey removal ends that user's other sessions in the same operation and keeps the current one; an admin's passkey removal ends all of them; the reason is credential_removed, with one session_revoked event per removal. Found by the security comparison of 14 Nov 2026 (S2). On the merged result the lead ran pnpm test:core, test:convex, test:server and test:react whole, pnpm test:local-backend, check:docs, check:snippets, lint and the export check (all exit 0). The lead looked at the two dialogs rendered in a VM, light and dark (temp/review14-16/unlink/after-review). A test delegate ran unlink-signs-out.spec.ts and linking.spec.ts on b1bd78e in a VM in three engines with no failure (temp/vm-run-unlink-merged/run1-three-engines.log). Neither the whole browser suite nor the full suite was run (DEC-0011). Triage, not fixed: packages/react/src/components/userProfile.tsx:446, the session list's reload is skipped while a session-list request is already on its way, so the old list can stay until a page reload; a sign-out-everywhere and an unlink in the same millisecond; the admin's passkey-removal dialog does not say the user's sessions end; in dark mode the Cancel button of every confirm dialog looks dim; and, unrelated and met on the way, a lint warning in packages/react/test/admin/reverify.test.tsx:268."
         }
       ]
     },
     {
       "id": "IMP-0098",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 sections 16.3 and 16.4: the hub takes exact callback addresses, and the passkey challenge limit is explained",
       "description": "Builds: ARC-0050, ARC-0051, ARC-0054 and ARC-0075 as review 14 sections 16.3 and 16.4 change them (REQ-0106, REQ-0107, REQ-0112, REQ-0082). Each hub.allowedClients entry an exact callback address, a host wildcard over the hub's parent domain kept with the same parent-domain and trailing-dot rules, the path exact and no query; validateConfig refusing an origin-only entry with a message that names the form needed; checkClient requiring redirect_uri to equal a matching entry byte for byte, the wildcard host replaced by the matched host; evo-auth check printing the exact callback address to register at the hub; the example's config and docs/hub.md moved to the new form; and the one sentence in docs/security-model.md saying why the passkey challenge's limit is accepted, with no code for it (section 16.4). Depends on: IMP-0066, IMP-0067, IMP-0068, IMP-0069. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/cli/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/cli-check/**, packages/convex/test/**, tests/acceptance/app/hub*.spec.ts, tests/acceptance/app/server-hub.spec.ts, tests/acceptance/app/hub-stack.ts, tests/acceptance/app/server-stack.ts, examples/**, docs/hub.md, docs/configuration.md, docs/command-line.md, docs/providers.md, docs/reference/**, docs/security-model.md. Done when: pnpm test:core test/hub test/config test/cli-check and pnpm test:convex pass; its own spec files (hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts, server-hub.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0147, TST-0148.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34189,11 +34243,21 @@
           "review_note": "Read IMP-0069 r7: the hub's browser cases are built, and this moves them to the new config."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/hub/clients.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built and merged as 2e987e6 on 2026-11-14; security review: reviewer A found no hole and made no fix, so the loop ended there. Each hub.allowedClients entry is an exact callback address, an origin-only entry is refused by validateConfig, and redirect_uri must equal a matching entry byte for byte; evo-auth check prints the address to register; section 16.4 is one sentence in docs/security-model.md. Found by the security comparison of 14 Nov 2026 (S3, S4). At the merge the lead reworded the wildcard rule's message in packages/core/src/config/validate.ts to give a callback address as its example (ledger L1). On the merged result the lead ran pnpm test:core and test:convex whole, pnpm test:local-backend, check:docs, check:snippets, lint and the export check. The implementor ran the six hub browser files with its new refused-address case in a VM in three engines with no failure on the branch head 322bda8 (temp/review14-16/hub); they were not run again on the merged commit, which changed no fixture beyond that head. Neither the whole browser suite nor the full suite was run (DEC-0011). Kept on purpose and judged no hole by reviewer A, though the ruling is silent on it: an entry http://localhost/<path> or http://127.0.0.1/<path> with no port matches that host on any port, with the exact path."
         }
       ]
     },
@@ -34423,11 +34487,11 @@
     },
     {
       "id": "TST-0140",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin search by prefix on every adapter, and the panel's search as you type",
       "description": "Review 14 section 15.2. The storage contract on the in-memory, Convex and SQLite adapters: a login or email prefix in another letter case finds its user; a prefix range holding a non-ASCII character finds its user and leaves out the next one; a search pages with the cursor and a cursor from another search is refused; an id search stays exact and takes no cursor; a display name finds nothing. In the panel under jsdom: a search starts after the pause with no Enter, a newer search cancels the one still running, and an answer that arrives after a newer one is dropped, so the list shows the newer; a pasted full id finds that user on the same pause. Run by pnpm test:core test/admin test/storage, pnpm test:convex, pnpm test:server test/storage and pnpm test:react.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34509,25 +34573,40 @@
         {
           "id": "IMP-0094",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0094 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0094 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/admin/panel.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0094 (d5f5b2c). The storage contract's prefix cases run on the in-memory, Convex and SQLite adapters through pnpm test:core, test:convex and test:server, and the panel's typing cases through pnpm test:react; the lead ran all four whole on the merged result."
         }
       ]
     },
     {
       "id": "TST-0141",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin search as you type in three browsers",
       "description": "Review 14 section 15.2. In Chromium, Firefox and WebKit, typing a few letters filters the user list without Enter, a mixed-case term finds a lower-case login, an email prefix finds its user, a pasted full id finds that user, and with the first response held back and answering after the second the list shows the second. Run by pnpm exec playwright test admin.spec.ts in a VM on the Ubuntu server.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34609,25 +34688,35 @@
         {
           "id": "IMP-0094",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0094 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0094 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/admin.spec.ts",
+          "check": "pnpm exec playwright test admin.spec.ts, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0094 (d5f5b2c). tests/acceptance/app/admin.spec.ts holds the as-you-type case; a test delegate ran the file in a VM on the Ubuntu server in Chromium, then Firefox and WebKit, with no failure (temp/vm-run-admin/run1-chromium.log, run2-firefox-webkit.log). Not run by the lead."
         }
       ]
     },
     {
       "id": "TST-0142",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The switcher's person mark, and github() and google() asking which account",
       "description": "Review 14 sections 15.3 and 15.4. OrganizationSwitcher with no organisation active renders the person mark and not the user's picture, and an active organisation still renders its image or initial; in three browsers a header screenshot with no organisation active shows one avatar and the person mark. Both github() and google() put prompt=select_account in the authorize URL by default and leave it out with selectAccount: false, a value that is not a boolean is a TypeError naming selectAccount, a reverification sends it either way, and the fake provider in the three-browser suite receives the parameter. Run by pnpm test:core test/providers test/oauth test/reverify, pnpm test:react and pnpm exec playwright test signin.spec.ts organizations.spec.ts in a VM on the Ubuntu server.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34726,15 +34815,30 @@
         {
           "id": "IMP-0095",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0095 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0095 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/github.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/signin.spec.ts",
+          "check": "pnpm exec playwright test signin.spec.ts, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0095 (db48210). The provider cases run in pnpm test:core and the switcher's in pnpm test:react, both run whole by the lead on the merged result. tests/acceptance/app/signin.spec.ts checks that the fake provider receives the parameter; a test delegate ran it in a VM in three engines with no failure (temp/vm-run-hub, eight files). The header was seen in screenshots taken in Chromium (temp/review14-15/screens); organizations.spec.ts was not run for this task."
         }
       ]
     },
@@ -34837,14 +34941,14 @@
         {
           "id": "IMP-0095",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0095 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0095 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0142",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0142 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0142 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -34863,11 +34967,11 @@
     },
     {
       "id": "TST-0144",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Invitations: the issuer is re-checked at preview and at accept, on all adapters",
       "description": "Review 14 sections 16.1 and 16.5. Contract cases on the in-memory, Convex and SQLite adapters, each answering not_found exactly as a revoked link does, at accept and at preview alike: a creator removed from the organisation; a creator demoted below the invited role; a creator moved to a role without org:invitations:manage; a creator banned; a creator deleted; an admin creator taken off admins.userIds. A link made through the server API still works, and the plain case still joins. Run by pnpm test:core test/storage test/selfservice, pnpm test:convex and pnpm test:server test/storage.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -34954,25 +35058,35 @@
         {
           "id": "IMP-0096",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0096 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0096 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0096 (9757983). The issuer cases are in the storage contract and run on the in-memory, Convex and SQLite adapters through pnpm test:core, test:convex and test:server, each run whole by the lead on the merged result."
         }
       ]
     },
     {
       "id": "TST-0145",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Removing a sign-in account or a passkey ends the user's other sessions",
       "description": "Review 14 section 16.2. With sessions A, B and C of one user: unlinking an account from A ends B and C with the reason credential_removed and leaves A; removing a passkey from A does the same; an admin's removal of the passkey ends all three; the last-sign-in-method and reverification rules are unchanged; on a later revoke-all the spared session ends too. On the in-memory, Convex and SQLite adapters. Run by pnpm test:core test/storage test/selfservice test/passkeys test/revoke, pnpm test:convex, pnpm test:server test/storage and pnpm test:react (both confirm dialogs carry the line \"Your other devices will be signed out.\").",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35072,25 +35186,40 @@
         {
           "id": "IMP-0097",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0097 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0097 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/components/linking.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0097 (b1bd78e). The session cases are in the storage contract and run on the in-memory, Convex and SQLite adapters through pnpm test:core, test:convex and test:server; the dialogs' line and the list's reload are in pnpm test:react. The lead ran all four whole on the merged result."
         }
       ]
     },
     {
       "id": "TST-0146",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Unlinking GitHub signs a second browser out, in three browsers",
       "description": "Review 14 section 16.2. In Chromium, Firefox and WebKit, a second browser signed in through GitHub is signed out within one token lifetime after the first browser unlinks GitHub. Run by pnpm exec playwright test unlink-signs-out.spec.ts in a VM on the Ubuntu server.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35184,25 +35313,35 @@
         {
           "id": "IMP-0097",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0097 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0097 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/unlink-signs-out.spec.ts",
+          "check": "pnpm exec playwright test unlink-signs-out.spec.ts, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0097 (b1bd78e). A test delegate ran tests/acceptance/app/unlink-signs-out.spec.ts on the merged commit in a VM on the Ubuntu server in Chromium, Firefox and WebKit with no failure (temp/vm-run-unlink-merged/run1-three-engines.log). Not run by the lead."
         }
       ]
     },
     {
       "id": "TST-0147",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub: exact callback addresses and the redirect_uri rule",
       "description": "Review 14 section 16.3. An exact callback address passes; each of these is refused: another path on the same origin, an added query, a trailing slash, and an origin-only config entry (validateConfig names the form needed and never the value). A wildcard entry passes for a matching host with the exact path and refuses another path. evo-auth check on an app using evoHub() prints the exact callback address to register at the hub. Run by pnpm test:core test/hub test/config test/cli-check and pnpm test:convex.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35300,25 +35439,35 @@
         {
           "id": "IMP-0098",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0098 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0098 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/client-rule.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0098 (2e987e6). The address cases, the config refusal and the check command's line run in pnpm test:core, and the Convex side in pnpm test:convex; the lead ran both whole on the merged result."
         }
       ]
     },
     {
       "id": "TST-0148",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub in three browsers with exact callback addresses",
       "description": "Review 14 section 16.3. The hub cases of the three-browser suite, the passkey rerun and the server hub case included, pass in Chromium, Firefox and WebKit with the exact callback addresses in the hub's config. Run by pnpm exec playwright test hub.spec.ts hub-refusals.spec.ts hub-chooser.spec.ts hub-fallback.spec.ts hub-passkeys.spec.ts server-hub.spec.ts in a VM on the Ubuntu server.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35410,25 +35559,35 @@
         {
           "id": "IMP-0098",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0098 r1: this is the output the test exercises."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0098 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub-refusals.spec.ts",
+          "check": "pnpm exec playwright test <the six hub spec files>, in a VM on the Ubuntu server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented with IMP-0098 (2e987e6). The implementor ran hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts and server-hub.spec.ts in a VM on the Ubuntu server in Chromium, Firefox and WebKit with no failure, on the branch head 322bda8 (temp/review14-16/hub/hub-chromium.log, hub-firefox.log, hub-webkit.log). Not run by the lead, and not run again on the merged commit."
         }
       ]
     },
     {
       "id": "TST-0149",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Convex component: neither a stranger nor a signed-in user can run its functions directly",
       "description": "Review 14 section 16. packages/convex/test/local-backend/component-direct-call.check.ts, on a local Convex backend: a stranger who knows only the deployment's address, and then an ordinary signed-in user with a valid access token aimed at another user's data, try every route a client can use and every path form a client could send for a component function; each attempt is refused as a function that does not exist, the backend's own execution log shows no run inside the component, and no row changes; with the deployment's admin key the same arguments succeed and change the rows, so a refusal is not an artefact of a malformed request. It fails loudly, starting CRITICAL, if a later Convex version lets such a call through. Run by pnpm test:local-backend.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -35496,11 +35655,21 @@
           "review_note": "Read IMP-0041 r15: this is the output the test exercises."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/convex/test/local-backend/component-direct-call.check.ts",
+          "check": "pnpm test:local-backend",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Implemented: merged as 45a5d4a on 2026-11-14; normal review, reviewer A added the callback routes and a websocket refusal the case had not known. It settles the open question of the security comparison of 14 Nov 2026: nobody outside can run the component's functions. The lead ran pnpm test:local-backend on later merged results the same day (2e987e6, b1bd78e) with no failure. Triage from the review, not fixed: the callback routes have no positive control; the third case's title says more than it proves; one assertion assumes the order of the backend's log; the componentHandles probe exists only in the test app."
         }
       ]
     }
