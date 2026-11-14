@@ -51,20 +51,17 @@ const roundPoint = (p: { x: number; y: number }) => ({ x: round(p.x), y: round(p
 
 /**
  * Each capsule's place in the box map: its box, centre and corners in px from the page's top left, the capsule it is
- * inside (the smallest box drawn before it in the page that holds it wholly), and which capsules inside the same one
- * it is left of, above and overlapping. `only` keeps the entries for those capsules; the relations still count every
- * capsule beside them.
+ * inside (its nearest home in the image that is drawn, so a capsule scrolled or spilling out of its host's box is still
+ * inside that host), and which capsules inside the same one it is left of, above and overlapping. `only` keeps the
+ * entries for those capsules; the relations still count every capsule beside them.
  */
-export function positions(map: BoxMap, titles: Map<string, string> = new Map(), only?: string[]) {
-  const boxes = map.boxes
-  const area = (r: Rect) => r.width * r.height
-  const inside = boxes.map((entry, index) => {
-    let best: CapsuleBox | undefined
-    for (const other of boxes.slice(0, index)) {
-      if (other.id === entry.id || !relation(entry.id, other.box, entry.box).inside) continue
-      if (!best || area(other.box) <= area(best.box)) best = other
-    }
-    return best?.id ?? null
+export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }, only?: string[]) {
+  const boxes = map.boxes, titles = titlesOf(image), drawn = new Set(boxes.map(b => b.id))
+  const inside = boxes.map(entry => {
+    const seen = new Set([entry.id])
+    let home = homeOf(image, entry.id)
+    while (home && !drawn.has(home) && !seen.has(home)) { seen.add(home); home = homeOf(image, home) }
+    return home && drawn.has(home) ? home : null
   })
   const wanted = only ? new Set(only) : undefined
   const missing = only?.filter(id => !boxes.some(b => b.id === id)) ?? []
@@ -88,7 +85,7 @@ export function positions(map: BoxMap, titles: Map<string, string> = new Map(), 
   return { screen: map.screen, capsules: entries, ...(missing.length ? { not_drawn: missing } : {}) }
 }
 
-interface Image { capsules: Record<string, Json>; text: Record<string, Record<string, { text?: string }>> }
+export interface Image { capsules: Record<string, Json>; text: Record<string, Record<string, { text?: string }>> }
 async function readImage(store: Store): Promise<Image> {
   const row = await store.query('app_image', {}) as { image?: string } | null
   if (!row?.image) throw new Refused('The store has no image of this world yet; try again once it has compiled.')
@@ -98,6 +95,11 @@ const titlesOf = (image: Image) => new Map(Object.entries(image.capsules).flatMa
   const title = image.text[LOCALE]?.[c.text?.title_key ?? c.declaration?.text?.title_key]?.text
   return typeof title === 'string' ? [[id, title]] : []
 }))
+// The capsule a capsule's home names, when that is another capsule of the image.
+const homeOf = (image: Image, id: string) => {
+  const home = image.capsules[id]?.home?.capsule
+  return typeof home === 'string' && home !== id && home in image.capsules ? home : undefined
+}
 
 /**
  * What is inside what, from the image: each capsule with its id, type, renderer, name, the host of its parent it sits
@@ -105,15 +107,11 @@ const titlesOf = (image: Image) => new Map(Object.entries(image.capsules).flatMa
  * capsule with no home.
  */
 export function tree(image: Image, root?: string) {
-  const titles = titlesOf(image)
-  const homeOf = (id: string) => {
-    const home = image.capsules[id].home?.capsule
-    return typeof home === 'string' && home !== id && home in image.capsules ? home : undefined
-  }
+  const titles = titlesOf(image), home = (id: string) => homeOf(image, id)
   const children = new Map<string, string[]>()
   for (const id of Object.keys(image.capsules)) {
-    const home = homeOf(id)
-    if (home) children.set(home, [...children.get(home) ?? [], id])
+    const parent = home(id)
+    if (parent) children.set(parent, [...children.get(parent) ?? [], id])
   }
   const node = (id: string, seen: Set<string>): Json => {
     const c = image.capsules[id], d = c.declaration ?? {}
@@ -131,7 +129,7 @@ export function tree(image: Image, root?: string) {
     if (!(root in image.capsules)) throw new Refused(`There is no capsule ${JSON.stringify(root)} in this world.`)
     return node(root, new Set([root]))
   }
-  return Object.keys(image.capsules).filter(id => !homeOf(id)).map(id => node(id, new Set([id])))
+  return Object.keys(image.capsules).filter(id => !home(id)).map(id => node(id, new Set([id])))
 }
 
 async function screenshot(_store: Store, options: Options, a: Json) {
@@ -145,10 +143,10 @@ async function positionsTool(store: Store, options: Options, a: Json) {
   if (a.capsules !== undefined && !(Array.isArray(a.capsules) && a.capsules.every((c: unknown) => typeof c === 'string'))) {
     throw new Refused('capsules must be a list of capsule ids.')
   }
-  const titles = titlesOf(await readImage(store))
+  const image = await readImage(store)
   const taken = await camera(options).take({ name: shotName(a, 'positions'), width, height, boxes: true })
   if (!taken.boxMap) throw new Refused('The screenshot tool saved no box map for this page.')
-  return { screenshot: taken.png, box_map: taken.boxMap.path, ...positions(taken.boxMap.map, titles, a.capsules),
+  return { screenshot: taken.png, box_map: taken.boxMap.path, ...positions(taken.boxMap.map, image, a.capsules),
     ...(taken.pageErrors.length ? { page_errors: taken.pageErrors } : {}) }
 }
 

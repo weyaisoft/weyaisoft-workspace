@@ -6,21 +6,27 @@
 import { expect, test } from 'vitest'
 // tools.ts first: it imports sight.ts for TOOLS, and the two import each other.
 import { callTool, type Store } from '../../scripts/agent-tool/tools.ts'
-import { positions, type BoxMap, type Camera } from '../../scripts/agent-tool/sight.ts'
+import { positions, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
 import walkthrough from './fixtures/walkthrough-boxes.json'
 import cas from '../cas-image.json'
 
-const store: Store = {
-  query: async name => { if (name !== 'app_image') throw Error(`unexpected query ${name}`); return { revision: 1, image: JSON.stringify(cas) } },
+const storeOf = (image: unknown): Store => ({
+  query: async name => { if (name !== 'app_image') throw Error(`unexpected query ${name}`); return { revision: 1, image: JSON.stringify(image) } },
   mutation: async name => { throw Error(`sight operations write nothing, but called ${name}`) },
-}
+})
+const store = storeOf(cas)
+// The walkthrough's capsules and their homes, as the blank world's image holds them.
+const homes: Record<string, string> = { 'blank.first': 'blank.app', 'blank.banner': 'blank.first', 'blank.tabs-nav': 'blank.banner',
+  'blank.main': 'blank.first', 'blank.app-1': 'blank.main', 'blank.app-2': 'blank.main' }
+const blank: Image = { text: {}, capsules: Object.fromEntries(['blank.app', ...Object.keys(homes)].map(id =>
+  [id, { declaration: { id }, ...(homes[id] ? { home: { capsule: homes[id], host: 'children' } } : {}) }])) }
 const reply = (result: { content: { text: string }[]; isError?: boolean }) => ({ error: result.isError === true, text: result.content[0].text })
 
 test('positions gives each capsule its box, the capsule it is inside and how it sits beside the others, from the box map', async () => {
   const asked: unknown[] = []
   const camera: Camera = { take: async request => { asked.push(request)
     return { png: 'shot.png', boxMap: { path: 'shot.boxes.json', map: walkthrough as BoxMap }, pageErrors: [] } } }
-  const result = reply(await callTool(store, { agent: 'claude', camera } as never, 'positions',
+  const result = reply(await callTool(storeOf(blank), { agent: 'claude', camera } as never, 'positions',
     { capsules: ['blank.main', 'blank.app-1', 'blank.app-2', 'blank.gone'] }))
   expect(result.error).toBe(false)
   expect(asked).toEqual([{ name: 'positions', width: 1440, height: 900, boxes: true }])
@@ -37,10 +43,16 @@ test('positions gives each capsule its box, the capsule it is inside and how it 
   expect(Math.abs(across - at['blank.main'].centre.x)).toBeLessThan(0.5)
 
   // Every capsule: the banner is above main, and tabs/nav is inside the banner; the app root is inside nothing.
-  const all = Object.fromEntries(positions(walkthrough as BoxMap).capsules.map(c => [c.id, c]))
+  const all = Object.fromEntries(positions(walkthrough as BoxMap, blank).capsules.map(c => [c.id, c]))
   expect(all['blank.banner']).toMatchObject({ inside: 'blank.first', above: ['blank.main'] })
   expect(all['blank.tabs-nav'].inside).toBe('blank.banner')
   expect(all['blank.app'].inside).toBeNull()
+
+  // A capsule scrolled or spilling out of its host's box is still inside its host, and beside only its host's others.
+  const spilt = structuredClone(walkthrough) as BoxMap
+  const app2 = spilt.boxes.find(b => b.id === 'blank.app-2')!
+  app2.box = { ...app2.box, y: 870 }
+  expect(positions(spilt, blank, ['blank.app-2']).capsules[0]).toMatchObject({ inside: 'blank.main', above: [], overlapping: [] })
 
   expect(reply(await callTool(store, { agent: 'claude', camera } as never, 'positions', { size: '10x10' })))
     .toEqual({ error: true, text: expect.stringContaining('size must be WIDTHxHEIGHT') })
