@@ -416,3 +416,106 @@ Invitations (section 5 step 10), the member count (section 12 ruling 3) and the 
 Author's rating: complexity low, confidence 80%.
 
 5. **The server API's `createInvitation` returns the link and runs no hook, on every adapter** (added after ruling 1 was built; the author's reply, as given). On Convex the server API runs inside the app's own mutation, so nothing can run after that mutation commits; running the hook after the commit on the standalone server alone would make one API whose hook fires on one adapter and not the other, and an app moved from the server to Convex would lose delivery without an error. The caller already holds the link and delivers it itself. `onInvitationCreated` therefore fires only for invitations created through the HTTP routes. `docs/server-api.md` says so, with one line for Convex: deliver the link from an action that called the mutation (`runMutation` returns it), and never pass it to `ctx.scheduler`, because scheduled functions keep their arguments and the token would then be stored. Confidence: 85%.
+
+## 15. Rulings after the owner's real-account session (2026-11-14)
+
+The owner ran his four own checks by hand with real accounts on 14 Nov 2026 (TST-0095, TST-0106, TST-0135, TST-0136, all passed). His session raised four design points. The author's rulings follow as given, numbered 15 by the author.
+
+### 15.1 Real provider logos
+
+**Ruling:** logos come through one optional provider field, `icon`. The built-in `github()` and `google()` set it to the official marks. Everything else keeps the letter tile unless the app supplies its own.
+
+**What changes**
+- **core, the provider interface.**
+  - New optional member `icon: { light: string; dark?: string }`.
+  - Each value must be a `data:image/svg+xml` or `data:image/png` URI of at most 8 KB. `validateConfig` checks it and refuses anything else by name, including `https:` URLs.
+  - Data URIs are required for two reasons: the hub page's content policy allows images only from `data:`, and an icon then needs no network.
+  - `dark` falls back to `light`.
+- **core, `github()` and `google()`.**
+  - Both set `icon` from the official files, unmodified.
+  - GitHub: the mark, black on light and white on dark. Its brand page allows the marks "only... in white, black", and forbids "changing the color, dimensions, or combining with other words".
+  - Google: the standard full-colour "G" in both themes. Google says "you can't change the size or color" and "Don't use monochrome versions".
+  - Sources: `brand.github.com/GitHub_Logos.zip` and Google's `signin-assets.zip`. Download each into its own folder, check it, then commit only the SVG data.
+- **core, `publicConfig`.** Provider entries gain `icon`. The tolerant reader from IMP-0081 means older React packages ignore it.
+- **core, the hub chooser page.** It renders `icon` as `<img>` inside its existing policy, with `light` and `dark` switched by `prefers-color-scheme`.
+- **react.**
+  - `ProviderTile` renders `<img src={icon}>` when a provider has one, and the letter tile otherwise.
+  - It applies everywhere tiles appear: the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips.
+  - Never inline the SVG markup. An `<img>` can't run script from an SVG an app supplies.
+- **Notice.** The marks aren't covered by the MIT licence. Add a trademark notice beside it saying they're the owners' marks, included only to identify the sign-in provider and not to be modified.
+
+**What stays**
+- The button wording. "Sign in with {provider}" and "Continue with {provider}" are both wording Google recommends.
+- Button size and weight. All provider buttons are already equal, which meets Google's rule to display its button "at least as prominently as other third party sign-in options".
+- `oidc()`, `oauth2()` and `evoHub()` show the letter tile unless the app passes `icon`.
+
+**The check**
+- Three-browser screenshots in light and dark: the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G.
+- The hub chooser shows both, with no refused image in the console.
+- A custom `oidc()` provider shows its letter tile, and a provider given a data-URI `icon` shows that icon.
+- `validateConfig` refuses an `https:` icon and one over 8 KB.
+
+Confidence: 85%.
+
+### 15.2 Admin search as you type
+
+**Ruling:** login and email become prefix matches that run as the admin types. Search by id stays exact.
+
+**What changes**
+- **core, the admin flow and route.**
+  - For `searchBy` login or email, the term is put through `searchForm` (lower case) and read as an index range on `by_loginLower` or `by_emailLower`.
+  - The range runs from the term up to the term with its last character replaced by the next character. Core computes that bound once; each adapter doesn't.
+  - Paging is the existing cursor, with the page size as now.
+  - A contract case covers a prefix range containing a non-ASCII character.
+- **react, the admin page.**
+  - A search starts after a short pause in typing, about 250 ms, with no Enter needed.
+  - A newer search cancels the one still in flight, and an answer that arrives out of order is dropped.
+  - "Load more" works as now.
+
+**What stays**
+- The `searchBy` picker.
+- Id search stays an exact lookup, because a prefix of a random id means nothing. It runs on the same pause, so it needs no Enter either.
+- Display names stay unsearchable, since they have no index.
+
+**The check**
+- Three-browser: typing "mar" filters the list without Enter, and a mixed-case term finds a lower-case login.
+- An email prefix finds its user.
+- A pasted full id finds that user.
+- With the first response held back and answering after the second, the list shows the second.
+
+Confidence: 85%.
+
+### 15.3 Two pictures in the header
+
+**Ruling:** agreed. The switcher's Personal state shows a neutral person mark from the product's own icon set and never the user's picture. The user's picture appears once, in `UserButton`.
+
+**What changes:** react `OrganizationSwitcher`, the Personal state only. An active organisation still shows its image or initial.
+
+**The check:** a header screenshot with no organisation active shows one avatar and the person mark.
+
+Confidence: 90%.
+
+### 15.4 Which GitHub or Google account
+
+**Ruling:** `github()` and `google()` ask which account on every sign-in by default.
+
+**What changes**
+- **core, `github()` and `google()`.**
+  - Both send `prompt=select_account` on every authorize request, not only on reverification.
+  - A new option, `selectAccount: false`, turns it off for an app that wants sign-in to go straight through.
+  - GitHub documents the parameter: it "forces the account picker to appear". So does Google: `select_account` "prompts the user to select a user account".
+
+**Why on by default:** the owner signed in as the wrong account twice without being asked. Signing in happens once per session lifetime, so one extra click costs little, and landing in the wrong account is confusing and hard to notice.
+
+**What stays:** `evoHub()`, `oidc()` and `oauth2()` are unchanged. Reverification already sends `select_account`.
+
+**The check**
+- A unit test: both factories put `prompt=select_account` in the authorize URL by default, and leave it out with `selectAccount: false`.
+- The fake provider in the three-browser suite receives the parameter.
+- The owner's next by-hand pass shows GitHub's picker with his two accounts.
+
+Confidence: 75%. This is partly taste, which is why the option exists.
+
+**Order:** 15.3 and 15.4 are small and stand alone. 15.2 touches the admin flow and the contract suite. 15.1 is the largest: it touches the provider interface, `publicConfig`, the hub page and React, and needs the stricter review for the `validateConfig` icon rule and the hub page.
+
+Sources: [GitHub brand toolkit](https://brand.github.com/foundations/logo), [Google sign-in branding guidelines](https://developers.google.com/identity/branding-guidelines), [GitHub account picker changelog](https://github.blog/changelog/2024-06-07-account-picker-updates-for-oauth-and-github-app-sign-in/), [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
