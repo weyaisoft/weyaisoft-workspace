@@ -4,7 +4,9 @@
 // reach them. This case is a stranger on the internet who knows the deployment's address: no admin key, no access
 // token. It tries every route a client can use (/api/query, /api/mutation, /api/action, /api/function, /api/run, the
 // sync websocket and the browser client) with every path form a client could plausibly send for a component function,
-// and asserts each attempt is refused as "not found" and that no row of the component changed.
+// and asserts each attempt is refused as "not found" and that no row of the component changed. It then repeats every
+// attempt as the cheapest real attacker, an ordinary signed-in user, with their valid access token as the bearer, the
+// socket's auth and the browser client's auth, aimed at another user's data.
 //
 // A refusal proves nothing if the same request would also have failed for a legitimate call, so the case first shows
 // each route running one of the fixture's own public functions with no credentials, and at the end replays the
@@ -21,23 +23,31 @@ import { afterAll, describe, expect, inject, it } from "vitest";
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { version } from "convex";
-import { newSessionId } from "../../../core/dist/crypto/index.js";
+import { importSigningKey, jwkThumbprint, newSessionId } from "../../../core/dist/crypto/index.js";
+import { createAccessTokenSigner } from "../../../core/dist/tokens/sign.js";
 import { organizationPolicy } from "../../../core/dist/config/organizations.js";
 import { plainPolicy, storageSettings } from "../../dist/client/component.js";
-import { orgConfig } from "./app/shared/configs.js";
+import { devConfig, orgConfig } from "./app/shared/configs.js";
 import { components } from "./app/convex/_generated/api.js";
 import { Run, randomHex } from "./harness/backend.js";
 
 // oxlint-disable-next-line typescript/no-explicit-any
 const api = anyApi as any;
-const run = new Run(inject("localBackend").run);
+const context = inject("localBackend");
+const run = new Run(context.run);
 const MOUNT = "evoauth";
 
 /** What one attempt came to: whether the function ran, and the refusal's first line when it did not. */
 type Outcome = { ok: true; value: unknown } | { ok: false; message: string };
 
+/** Who an attempt is made as: a stranger with nothing, or an ordinary signed-in user with their access token. */
+type Attacker = "stranger" | "signed-in user";
+
 /** Every attempt, for the report the case prints at the end. */
-const attempts: { route: string; path: string; componentPath?: string; outcome: Outcome }[] = [];
+const attempts: { who: Attacker; route: string; path: string; componentPath?: string; outcome: Outcome }[] = [];
+
+/** The credential a request carries: the deployment's admin key, or a user's access token as the bearer. */
+type Credential = "admin" | { readonly bearer: string } | undefined;
 
 const firstLine = (text: string): string => run.scrub(text).split("\n")[0] ?? "";
 
@@ -50,10 +60,11 @@ function parseReply(text: string): { status?: string; value?: unknown; errorMess
   }
 }
 
-/** POSTs `body` to `route` on the deployment, with the admin key only when `asAdmin`; the reply read as a client reads it. */
-async function post(route: string, body: unknown, asAdmin = false): Promise<Outcome & { status: number }> {
+/** POSTs `body` to `route` with `credential`, as the browser client sends it; the reply read as it reads it. */
+async function post(route: string, body: unknown, credential?: Credential): Promise<Outcome & { status: number }> {
   const headers: Record<string, string> = { "Content-Type": "application/json", "Convex-Client": `npm-${version}` };
-  if (asAdmin) headers["Authorization"] = `Convex ${run.adminKey()}`;
+  if (credential === "admin") headers["Authorization"] = `Convex ${run.adminKey()}`;
+  else if (credential !== undefined) headers["Authorization"] = `Bearer ${credential.bearer}`;
   const response = await fetch(`${run.cloudUrl}${route}`, { method: "POST", headers, body: JSON.stringify(body) });
   const text = await response.text();
   const parsed = parseReply(text);
@@ -62,10 +73,11 @@ async function post(route: string, body: unknown, asAdmin = false): Promise<Outc
 }
 
 /**
- * One message over the sync websocket, as the browser client sends it after Connect; the first answer to it. With
- * `asAdmin` the socket first authenticates with the admin key, as the CLI's `convex data` does.
+ * One message over the sync websocket, as the browser client sends it after Connect; the first answer to it. With a
+ * credential the socket first authenticates: with the admin key as the CLI's `convex data` does, or with a user's
+ * access token as the browser client does.
  */
-function overSocket(message: Record<string, unknown>, asAdmin = false): Promise<Outcome> {
+function overSocket(message: Record<string, unknown>, credential?: Credential): Promise<Outcome> {
   const socket = new WebSocket(`${run.cloudUrl.replace(/^http/, "ws")}/api/${version}/sync`);
   return new Promise((done) => {
     let finished = false;
@@ -77,7 +89,8 @@ function overSocket(message: Record<string, unknown>, asAdmin = false): Promise<
     };
     socket.addEventListener("open", () => {
       socket.send(JSON.stringify({ type: "Connect", sessionId: crypto.randomUUID(), connectionCount: 0, lastCloseReason: "InitialConnect", clientTs: 0 }));
-      if (asAdmin) socket.send(JSON.stringify({ type: "Authenticate", baseVersion: 0, tokenType: "Admin", value: run.adminKey() }));
+      if (credential === "admin") socket.send(JSON.stringify({ type: "Authenticate", baseVersion: 0, tokenType: "Admin", value: run.adminKey() }));
+      else if (credential !== undefined) socket.send(JSON.stringify({ type: "Authenticate", baseVersion: 0, tokenType: "User", value: credential.bearer }));
       socket.send(JSON.stringify(message));
     });
     socket.addEventListener("message", (event) => {
@@ -114,7 +127,7 @@ function socketMessage(kind: Kind, udfPath: string, args: unknown, componentPath
 
 /** A system query of the component, run with the admin key over the websocket, as the CLI's `convex data` runs it. */
 async function adminSystemQuery(functionName: string, args: Record<string, unknown>): Promise<unknown> {
-  const answer = await overSocket(socketMessage("query", functionName, args, MOUNT), true);
+  const answer = await overSocket(socketMessage("query", functionName, args, MOUNT), "admin");
   if (!answer.ok) throw new Error(`${functionName} as admin: ${answer.message}`);
   return answer.value;
 }
@@ -189,12 +202,16 @@ function expectRefused(outcome: Outcome, what: string): void {
   ).toBe(true);
 }
 
-/** Runs one stranger attempt, records it and asserts it was refused. */
-async function strangerAttempt(route: string, path: string, attempt: () => Promise<Outcome>, componentPath?: string): Promise<void> {
-  const outcome = await attempt();
-  attempts.push({ route, path, ...(componentPath === undefined ? {} : { componentPath }), outcome });
-  expectRefused(outcome, `${route} ${path}${componentPath === undefined ? "" : ` (componentPath ${componentPath})`}`);
+/** Runs one attempt as `who`, records it and asserts it was refused. */
+async function attempt(who: Attacker, route: string, path: string, call: () => Promise<Outcome>, componentPath?: string): Promise<void> {
+  const outcome = await call();
+  attempts.push({ who, route, path, ...(componentPath === undefined ? {} : { componentPath }), outcome });
+  expectRefused(outcome, `${who}: ${route} ${path}${componentPath === undefined ? "" : ` (componentPath ${componentPath})`}`);
 }
+
+/** Runs one stranger attempt: no credential at all. */
+const strangerAttempt = (route: string, path: string, call: () => Promise<Outcome>, componentPath?: string): Promise<void> =>
+  attempt("stranger", route, path, call, componentPath);
 
 /** One run of a function as the backend's log sink records it. */
 interface Execution {
@@ -254,6 +271,8 @@ const seedSignIn = {
 };
 const strangerProvider = `direct-call-stranger-${randomHex(6)}`;
 let ownerId = "";
+/** Function handles of the four, as the app makes them; filled by the second case. */
+let handles: Record<string, string> = {};
 const newSessionIdOnce = newSessionId();
 const orgSlug = `direct-call-${randomHex(4)}`;
 
@@ -302,11 +321,61 @@ const targets: readonly Target[] = [
     }),
   },
 ];
+/**
+ * The four aimed at the first user's data, for the signed-in attacker: a sign-in completed as the first user (their
+ * provider account, a session the attacker would hold), and the revocation, read and organisation write above, which
+ * already name the first user.
+ */
+const takeoverSession = newSessionId();
+const againstOwner: readonly Target[] = targets.map((target) =>
+  target.name !== "completeSignIn"
+    ? target
+    : { ...target, label: "completing a sign-in as the first user", args: () => ({ ...seedSignIn, newSessionId: takeoverSession, newNonceHash: takeoverSession }) },
+);
+
+/**
+ * Every route and path form for each of `list`, as `who`, with `credential` (none for a stranger, the user's access
+ * token for a signed-in user): the typed HTTP routes and the socket with and without componentPath, /api/function,
+ * /api/run, and the browser client by generated name and by component reference.
+ */
+async function attemptEveryRoute(list: readonly Target[], who: Attacker, credential: { readonly bearer: string } | undefined): Promise<void> {
+  for (const target of list) {
+    const args = target.args();
+    const forms = [...pathForms(target.module, target.name), handles[target.name] ?? ""];
+    for (const path of forms) {
+      for (const kind of ["query", "mutation", "action"] as const) {
+        await attempt(who, `/api/${kind}`, path, () => post(`/api/${kind}`, { path, format: "convex_encoded_json", args: [args] }, credential));
+        await attempt(who, `/api/${kind}`, path, () => post(`/api/${kind}`, { path, componentPath: MOUNT, format: "convex_encoded_json", args: [args] }, credential), MOUNT);
+        await attempt(who, `socket ${kind}`, path, () => overSocket(socketMessage(kind, path, args), credential));
+        await attempt(who, `socket ${kind}`, path, () => overSocket(socketMessage(kind, path, args, MOUNT), credential), MOUNT);
+      }
+      await attempt(who, "/api/function", path, () => post("/api/function", { path, format: "json", args }, credential));
+      await attempt(who, "/api/function", path, () => post("/api/function", { path, componentPath: MOUNT, format: "json", args }, credential), MOUNT);
+      await attempt(who, "/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, format: "json" }, credential));
+      await attempt(who, "/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, componentPath: MOUNT, format: "json" }, credential), MOUNT);
+    }
+    // The browser client, as a page would use it: by the generated name, and by the generated component reference.
+    const client = new ConvexHttpClient(run.cloudUrl, { logger: false });
+    if (credential !== undefined) client.setAuth(credential.bearer);
+    const call = (reference: unknown): Promise<unknown> =>
+      target.kind === "query" ? client.query(reference as never, args as never) : client.mutation(reference as never, args as never);
+    await attempt(who, "ConvexHttpClient", `api.${MOUNT}.${target.module}.${target.name}`, () =>
+      outcomeOf(() => call(api[MOUNT][target.module][target.name])),
+    );
+    const reference = (components.evoauth as unknown as Record<string, Record<string, unknown>>)[target.module]?.[target.name];
+    const refused = await outcomeOf(() => call(reference));
+    attempts.push({ who, route: "ConvexHttpClient", path: `components.${MOUNT}.${target.module}.${target.name}`, outcome: refused });
+    // The client itself refuses a component reference before anything is sent.
+    expect(refused).toMatchObject({ ok: false, message: expect.stringMatching(/Expected function reference in the current component/) });
+  }
+
+}
+
 afterAll(() => {
   // The report: each distinct refusal and how many attempts met it.
   const tally = new Map<string, number>();
-  for (const { outcome } of attempts) {
-    const key = outcome.ok ? "RAN" : outcome.message.replace(/Request ID: [0-9a-f]+/, "Request ID: …").replace(/","message":.*/, '"…');
+  for (const { who, outcome } of attempts) {
+    const key = `${who}: ` + (outcome.ok ? "RAN" : outcome.message.replace(/Request ID: [0-9a-f]+/, "Request ID: …").replace(/","message":.*/, '"…'));
     tally.set(key, (tally.get(key) ?? 0) + 1);
   }
   console.log(`direct-call attempts: ${attempts.length}, of which ran: ${attempts.filter((each) => each.outcome.ok).length}`);
@@ -340,14 +409,15 @@ describe("a stranger calling the component's functions directly", () => {
   it("refuses every route and path form for sign-in, revocation, a user read and an organisation write, and nothing changes", async () => {
     // The admin's sign-in seeds the owner the other three aim at; it is also the first proof that the body is valid.
     const seedFrom = run.log().length;
-    const seeded = await post("/api/function", { componentPath: MOUNT, path: "mutations:completeSignIn", format: "json", args: seedSignIn }, true);
+    const seeded = await post("/api/function", { componentPath: MOUNT, path: "mutations:completeSignIn", format: "json", args: seedSignIn }, "admin");
     expect(seeded).toMatchObject({ ok: true, value: { outcome: "signed_in" } });
     ownerId = (seeded as { value: { userId: string } }).value.userId;
-    const handles = (await post("/api/query", { path: "probes:componentHandles", format: "convex_encoded_json", args: [{}] })) as {
+    const handed = (await post("/api/query", { path: "probes:componentHandles", format: "convex_encoded_json", args: [{}] })) as {
       ok: true;
       value: Record<string, string>;
     };
-    expect(handles.ok).toBe(true);
+    expect(handed.ok).toBe(true);
+    handles = handed.value;
     // The admin's sign-in is in the log as a run inside the component: the log check below would see one. Its entry is
     // awaited from the seed on, as earlier cases also signed in through the component, so the stranger's turn starts
     // with it already written.
@@ -356,34 +426,7 @@ describe("a stranger calling the component's functions directly", () => {
     const before = await componentRows();
     expect(before["users"]?.length ?? 0).toBeGreaterThan(0);
     const from = run.log().length;
-    for (const target of targets) {
-      const args = target.args();
-      const forms = [...pathForms(target.module, target.name), handles.value[target.name] ?? ""];
-      for (const path of forms) {
-        for (const kind of ["query", "mutation", "action"] as const) {
-          await strangerAttempt(`/api/${kind}`, path, () => post(`/api/${kind}`, { path, format: "convex_encoded_json", args: [args] }));
-          await strangerAttempt(`/api/${kind}`, path, () => post(`/api/${kind}`, { path, componentPath: MOUNT, format: "convex_encoded_json", args: [args] }), MOUNT);
-          await strangerAttempt(`socket ${kind}`, path, () => overSocket(socketMessage(kind, path, args)));
-          await strangerAttempt(`socket ${kind}`, path, () => overSocket(socketMessage(kind, path, args, MOUNT)), MOUNT);
-        }
-        await strangerAttempt("/api/function", path, () => post("/api/function", { path, format: "json", args }));
-        await strangerAttempt("/api/function", path, () => post("/api/function", { path, componentPath: MOUNT, format: "json", args }), MOUNT);
-        await strangerAttempt("/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, format: "json" }));
-        await strangerAttempt("/api/run", path, () => post(`/api/run/${path.replace(/:/g, "/")}`, { args, componentPath: MOUNT, format: "json" }), MOUNT);
-      }
-      // The browser client, as a page would use it: by the generated name, and by the generated component reference.
-      const client = new ConvexHttpClient(run.cloudUrl, { logger: false });
-      const call = (reference: unknown): Promise<unknown> =>
-        target.kind === "query" ? client.query(reference as never, args as never) : client.mutation(reference as never, args as never);
-      await strangerAttempt("ConvexHttpClient", `api.${MOUNT}.${target.module}.${target.name}`, () =>
-        outcomeOf(() => call(api[MOUNT][target.module][target.name])),
-      );
-      const reference = (components.evoauth as unknown as Record<string, Record<string, unknown>>)[target.module]?.[target.name];
-      const refused = await outcomeOf(() => call(reference));
-      attempts.push({ route: "ConvexHttpClient", path: `components.${MOUNT}.${target.module}.${target.name}`, outcome: refused });
-      // The client itself refuses a component reference before anything is sent.
-      expect(refused).toMatchObject({ ok: false, message: expect.stringMatching(/Expected function reference in the current component/) });
-    }
+    await attemptEveryRoute(targets, "stranger", undefined);
 
     await expectNoComponentRunSince(from);
     expect(await componentRows()).toEqual(before);
@@ -410,12 +453,72 @@ describe("a stranger calling the component's functions directly", () => {
     expect(await componentRows()).toEqual(before);
   });
 
+  it("refuses an ordinary signed-in user's token aimed at another user's data at every route and path form, and nothing changes", async () => {
+    // The attacker signs up like anyone: an account and a session made by the component's own sign-in, as the auth
+    // route makes them, and the access token the token route would hand them, signed by core's signer with the
+    // deployment's active key, as the suite's other cases make accepted tokens. No admin key is used after this.
+    const seedFrom = run.log().length;
+    const attackerProvider = `direct-call-user-${randomHex(6)}`;
+    const attackerSession = newSessionId();
+    const signedUp = await post(
+      "/api/function",
+      {
+        componentPath: MOUNT,
+        path: "mutations:completeSignIn",
+        format: "json",
+        args: {
+          ...seedSignIn,
+          profile: { provider: "github", providerUserId: attackerProvider, login: attackerProvider, displayName: "Mallory", avatarUrl: null },
+          accountSubject: `${attackerProvider}-subject`,
+          newSessionId: attackerSession,
+          newNonceHash: newSessionId(),
+        },
+      },
+      "admin",
+    );
+    expect(signedUp).toMatchObject({ ok: true, value: { outcome: "signed_in" } });
+    const attackerId = (signedUp as { value: { userId: string } }).value.userId;
+    expect(attackerId).not.toBe(ownerId);
+    expect(await waitForLogSince(seedFrom, (entry) => ranInComponent(entry) && entry.function?.path === "mutations:completeSignIn")).toBe(true);
+
+    const pair = context.environment.active;
+    const signingKey = { key: await importSigningKey(pair.privateJwk), kid: await jwkThumbprint(pair.publicJwk) };
+    const now = Date.now();
+    const { accessToken } = await createAccessTokenSigner(devConfig).signAccessToken(signingKey, {
+      userId: attackerId,
+      sessionId: attackerSession,
+      displayName: "Mallory",
+      avatarUrl: "https://example.com/mallory.png",
+      expiresAt: now + 3_600_000,
+      jti: newSessionId(),
+      issuedAtMs: now,
+    });
+    run.keepSecret(accessToken);
+    const credential = { bearer: accessToken };
+
+    // The token is valid: the app's whoami returns this user over HTTP, the socket and the browser client.
+    expect(await post("/api/query", { path: "probes:whoami", format: "convex_encoded_json", args: [{}] }, credential)).toMatchObject({
+      ok: true,
+      value: { userId: attackerId },
+    });
+    expect(await overSocket(socketMessage("query", "probes:whoami", {}), credential)).toMatchObject({ ok: true, value: { userId: attackerId } });
+    const client = new ConvexHttpClient(run.cloudUrl, { logger: false });
+    client.setAuth(accessToken);
+    expect(await client.query(api.probes.whoami, {})).toMatchObject({ userId: attackerId });
+
+    const before = await componentRows();
+    const from = run.log().length;
+    await attemptEveryRoute(againstOwner, "signed-in user", credential);
+    await expectNoComponentRunSince(from);
+    expect(await componentRows()).toEqual(before);
+  });
+
   it("runs the stranger's exact requests when the admin key is added, so each refusal was the missing key", async () => {
     const before = await componentRows();
     const from = run.log().length;
     const answers: Record<string, unknown> = {};
     for (const target of targets) {
-      const answer = await post("/api/function", { componentPath: MOUNT, path: `${target.module}:${target.name}`, format: "json", args: target.args() }, true);
+      const answer = await post("/api/function", { componentPath: MOUNT, path: `${target.module}:${target.name}`, format: "json", args: target.args() }, "admin");
       expect(answer.ok, `${target.label} as admin: ${answer.ok ? "" : answer.message}`).toBe(true);
       answers[target.name] = (answer as { value: unknown }).value;
     }
