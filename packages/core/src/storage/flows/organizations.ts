@@ -994,8 +994,8 @@ const ISSUER_OF: Readonly<Record<Actor["kind"], InvitationIssuer>> = { member: "
 /**
  * True when whoever issued the invitation may still grant its role (review 14 section 16.1), checked each time the link
  * is previewed or accepted, so a link stops working when its creator loses the right: a member must still be a live
- * member of the organisation whose current role covers the invited role (section 11 ruling 1, the check createInvitation
- * makes through authorize and mayHandle); an app admin must still be live and in policy.adminUserIds; the server API
+ * member of the organisation whose current role holds org:invitations:manage (the addendum to 16.1) and covers the
+ * invited role (section 11 ruling 1): the check createInvitation makes through authorize and mayHandle; an app admin must still be live and in policy.adminUserIds; the server API
  * always may. A row with any other issuer may not.
  */
 async function issuerMayGrant(tx: Transaction, invitation: InvitationDoc, organization: OrganizationDoc, policy: Policy): Promise<boolean> {
@@ -1005,7 +1005,7 @@ async function issuerMayGrant(tx: Transaction, invitation: InvitationDoc, organi
     case "admin":
       return policy.adminUserIds.has(invitation.invitedBy) && (await liveUser(tx, invitation.invitedBy)) !== null;
     case "member": {
-      const allowed = await authorize(tx, { kind: "member", userId: invitation.invitedBy }, organization, null, policy);
+      const allowed = await authorize(tx, { kind: "member", userId: invitation.invitedBy }, organization, MANAGE_INVITATIONS, policy);
       return typeof allowed !== "string" && mayHandle(allowed, policy, invitation.role);
     }
     default:

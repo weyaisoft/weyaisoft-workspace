@@ -104,7 +104,7 @@ Deleting needs a recent confirmation of identity. With a passkey this browser ca
 
 A visitor who is signed out sees the invitation and the sign-in card, which brings them back to this page. To find the token after sign-in, the component keeps it in this tab's `sessionStorage` under `evo-auth:invitation`, with an expiry, and deletes it once the invitation is accepted, turns out not to work, or is replaced by another link. After accepting, the organisation becomes active and the browser goes to `afterAcceptUrl`.
 
-A link that is missing, expired, revoked or used says "This invitation link doesn't work", as does one whose creator can no longer grant its role: a member who has since been removed, demoted below it, banned or deleted, or an app admin taken off `admins.userIds`. Someone who is already a member is told so, with a Continue button.
+A link that is missing, expired, revoked or used says "This invitation link doesn't work", as does one whose creator can no longer grant its role: a member who has since been removed, demoted below it or to a role that cannot invite, banned or deleted, or an app admin taken off `admins.userIds`. Someone who is already a member is told so, with a Continue button.
 
 ### Refusals
 

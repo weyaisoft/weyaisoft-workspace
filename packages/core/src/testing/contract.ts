@@ -1925,13 +1925,15 @@ export function runStorageContract(
     );
 
     contractCase(
-      "review 14 section 16.1: the row records its issuer, and a link stops working when the member or admin who made it may no longer grant its role; preview answers as accept does, not_found like a revoked link",
+      "review 14 section 16.1: the row records its issuer, and a link stops working when the member or admin who made it may no longer grant its role or a member issuer may no longer invite; preview answers as accept does, not_found like a revoked link",
       [...INVITE_FLOWS, "addMember", "removeMember", "setMemberRole", "banUser", "deleteUserStart", "revokeInvitation"],
       async () => {
         const adapter = createAdapter({});
         const owner = await signIn(adapter);
         const appAdmin = await signIn(adapter);
-        const policy = orgPolicy({ adminUserIds: [appAdmin.userId] });
+        // inviter may invite and covers member but not admin; steward covers member but may not invite.
+        const roles = { ...orgPolicy().roles, inviter: ["org:memberships:read", "org:invitations:manage"], steward: ["org:memberships:read", "org:memberships:manage"] };
+        const policy = orgPolicy({ adminUserIds: [appAdmin.userId], roles });
         const id = await organizationFor(adapter, owner, policy);
         const add = async (role: string): Promise<SignedIn> => {
           const signed = await signIn(adapter);
@@ -1968,6 +1970,8 @@ export function runStorageContract(
         const demoted = await add("admin");
         const aboveDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "admin", policy);
         const withinDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "member", policy);
+        const unseated = await add("admin");
+        const byUnseated = await invited(adapter, memberOf(unseated), id, unseated.userId, "member", policy);
         const banned = await add("admin");
         const byBanned = await invited(adapter, memberOf(banned), id, banned.userId, "member", policy);
         const deleted = await add("admin");
@@ -1988,9 +1992,13 @@ export function runStorageContract(
         await refusedLink(byRemoved.tokenHash, "a removed member's link");
 
         // Creator demoted below the invited role; a link for a role still within the new role keeps working.
-        same(await adapter.setMemberRole(APP, id, demoted.userId, "member", policy), { outcome: "updated" }, "demoting the creator");
+        same(await adapter.setMemberRole(APP, id, demoted.userId, "inviter", policy), { outcome: "updated" }, "demoting the creator");
         await refusedLink(aboveDemoted.tokenHash, "a demoted member's link for a role above their new one");
         await workingLink(withinDemoted.tokenHash, "member", "a demoted member's link for a role within their new one");
+
+        // Creator moved to a role that still covers the invited role but may no longer invite (the addendum to 16.1).
+        same(await adapter.setMemberRole(APP, id, unseated.userId, "steward", policy), { outcome: "updated" }, "taking the invite permission from the creator");
+        await refusedLink(byUnseated.tokenHash, "the link of a member who may no longer invite");
 
         // Creator banned: refused, and a banned holder hears not_found too, not that they are banned.
         await adapter.banUser(banned.userId);
@@ -2004,7 +2012,7 @@ export function runStorageContract(
         await refusedLink(byDeleted.tokenHash, "a deleted member's link");
 
         // App admin taken off admins.userIds: the link stops working under that policy.
-        await refusedLink(byAdmin.tokenHash, "a former app admin's link", orgPolicy());
+        await refusedLink(byAdmin.tokenHash, "a former app admin's link", orgPolicy({ roles }));
         await workingLink(byAdmin.tokenHash, "admin", "an app admin's link while they are still one");
 
         // A server-API link has no issuer check, even when the user it names is gone.
