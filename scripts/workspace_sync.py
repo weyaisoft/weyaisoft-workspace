@@ -1,0 +1,190 @@
+"""Sync this folder with its Synapse_HUD/ folder in the weyaisoft-workspace monorepo, through git subtree.
+
+This checkout keeps its own layout (project files at the root, branch master). The monorepo on GitHub holds the same
+history under Synapse_HUD/ on main. A hidden clone of the monorepo in temp/workspace does the subtree work, so nothing
+outside this folder changes.
+
+  py scripts/workspace_sync.py send [BRANCH] [--title T] [--body B]   put BRANCH (default: the current branch) on the
+                                                                       monorepo as sync/BRANCH and open its pull request
+  py scripts/workspace_sync.py merge BRANCH                           merge sync/BRANCH's pull request with a merge
+                                                                       commit, then land
+  py scripts/workspace_sync.py land                                   bring the monorepo's main back into master
+                                                                       (fast-forward only) and delete merged branches
+
+Pull requests must merge with a merge commit: a squash or rebase merge breaks the way land finds master's history.
+The GitHub token is GITHUB_TOKEN in .env, handed to git and gh only through the environment (gh is git's credential
+helper here); it is never printed, written to disk or put on a command line. Every child process starts hidden.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = 'weyaisoft/weyaisoft-workspace'
+URL = f'https://github.com/{REPO}.git'
+PREFIX = 'Synapse_HUD'
+MAIN = 'main'
+LOCAL_MAIN = 'master'
+WS = ROOT / 'temp' / 'workspace'
+HIDDEN = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+CRED = ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential']
+
+
+class SyncError(Exception):
+    pass
+
+
+def token_env() -> dict:
+    env = dict(os.environ)
+    env_file = ROOT / '.env'
+    if 'GH_TOKEN' not in env and env_file.exists():
+        for line in env_file.read_text(encoding='utf-8').splitlines():
+            key, sep, value = line.partition('=')
+            if sep and key.strip() == 'GITHUB_TOKEN':
+                env['GH_TOKEN'] = value.strip().strip('"').strip("'")
+                break
+    if not env.get('GH_TOKEN'):
+        raise SyncError('no GitHub token: set GITHUB_TOKEN in .env')
+    env['GIT_TERMINAL_PROMPT'] = '0'
+    return env
+
+
+ENV: dict = {}
+
+
+def run(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
+    result = subprocess.run(list(args), cwd=cwd, env=ENV, capture_output=True, text=True, encoding='utf-8',
+                            errors='replace', creationflags=HIDDEN)
+    if check and result.returncode != 0:
+        raise SyncError(f'{" ".join(args[:3])} failed: {(result.stderr or result.stdout).strip()[-600:]}')
+    return result.stdout.strip()
+
+
+def git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
+    return run('git', *CRED, *args, cwd=cwd, check=check)
+
+
+def remote_has(ref: str) -> bool:
+    return bool(git('ls-remote', '--heads', 'origin', ref, cwd=WS))
+
+
+def ensure_clone() -> None:
+    """The hidden monorepo clone in temp/workspace, and origin on this checkout for fetching main."""
+    if not (WS / '.git').exists():
+        WS.parent.mkdir(exist_ok=True)
+        git('clone', '--quiet', URL, str(WS))
+    urls = git('remote', check=False).split()
+    if 'origin' not in urls:
+        git('remote', 'add', 'origin', URL)
+    elif git('remote', 'get-url', 'origin') != URL:
+        raise SyncError(f'origin here is not {URL}; fix it by hand')
+    git('fetch', '--quiet', '--prune', 'origin', cwd=WS)
+
+
+def ensure_main() -> None:
+    """An empty monorepo gets one root commit on main, so pull requests have a base."""
+    if remote_has(MAIN):
+        return
+    git('checkout', '--quiet', '--orphan', MAIN, cwd=WS)
+    (WS / 'README.md').write_text('# weyaisoft-workspace\n\nWeyaisoft\'s monorepo: one folder per project.\n',
+                                  encoding='utf-8')
+    git('add', 'README.md', cwd=WS)
+    git('commit', '--quiet', '-m', 'Start the workspace', cwd=WS)
+    git('push', '--quiet', 'origin', MAIN, cwd=WS)
+    git('fetch', '--quiet', 'origin', cwd=WS)
+
+
+def send(branch: str | None, title: str | None, body: str | None) -> None:
+    branch = branch or git('branch', '--show-current')
+    if not branch:
+        raise SyncError('not on a branch; name one')
+    if git('status', '--porcelain', '--untracked-files=no'):
+        raise SyncError('commit or stash the changes here first')
+    head = git('rev-parse', '--verify', f'refs/heads/{branch}')
+    ensure_clone()
+    ensure_main()
+    sync = f'sync/{branch}'
+    if git('status', '--porcelain', cwd=WS):
+        raise SyncError(f'{WS} has uncommitted changes; look before deleting anything there')
+    base = f'origin/{sync}' if remote_has(sync) else f'origin/{MAIN}'
+    git('checkout', '--quiet', '-B', sync, base, cwd=WS)
+    git('fetch', '--quiet', str(ROOT), head, cwd=WS)
+    if (WS / PREFIX).exists():
+        git('subtree', 'merge', '--quiet', f'--prefix={PREFIX}', '-m', f'Sync {branch} into {PREFIX}/', 'FETCH_HEAD',
+            cwd=WS)
+    else:
+        git('subtree', 'add', '--quiet', f'--prefix={PREFIX}', 'FETCH_HEAD', cwd=WS)
+    git('push', '--quiet', '-u', 'origin', sync, cwd=WS)
+    existing = run('gh', 'pr', 'list', '--repo', REPO, '--head', sync, '--state', 'open', '--json', 'url',
+                   '--jq', '.[0].url')
+    if existing:
+        print(f'updated {existing}')
+        return
+    title = title or git('log', '-1', '--format=%s', head)
+    if body is None:
+        commits = git('log', '--format=- %s', f'{LOCAL_MAIN}..{head}', check=False) or '- (no new commits)'
+        body = f'Synapse_HUD branch `{branch}`, synced into `{PREFIX}/`.\n\n{commits}\n\nMerge with a merge commit.'
+    print(run('gh', 'pr', 'create', '--repo', REPO, '--base', MAIN, '--head', sync, '--title', title, '--body', body))
+
+
+def merge(branch: str) -> None:
+    sync = branch if branch.startswith('sync/') else f'sync/{branch}'
+    run('gh', 'pr', 'merge', sync, '--repo', REPO, '--merge')
+    git('push', '--quiet', URL, '--delete', sync)
+    land()
+
+
+def land() -> None:
+    if git('branch', '--show-current') != LOCAL_MAIN:
+        raise SyncError(f'switch to {LOCAL_MAIN} first')
+    if git('status', '--porcelain', '--untracked-files=no'):
+        raise SyncError('commit or stash the changes here first')
+    ensure_clone()
+    git('fetch', '--quiet', '--prune', 'origin')
+    split = git('subtree', 'split', f'--prefix={PREFIX}', f'origin/{MAIN}')
+    if not split:
+        raise SyncError(f'origin/{MAIN} has no {PREFIX}/ yet')
+    ancestor = subprocess.run(['git', 'merge-base', '--is-ancestor', LOCAL_MAIN, split], cwd=ROOT, env=ENV,
+                              capture_output=True, creationflags=HIDDEN).returncode == 0
+    if not ancestor:
+        raise SyncError(f'{LOCAL_MAIN} has commits the monorepo does not; send them, or a squash merge broke the link')
+    git('merge', '--quiet', '--ff-only', split)
+    merged = [b.strip() for b in git('branch', '--merged', LOCAL_MAIN, '--format=%(refname:short)').splitlines()]
+    for b in merged:
+        if b and b != LOCAL_MAIN:
+            git('branch', '-d', b)
+            print(f'deleted merged branch {b}')
+    print(f'{LOCAL_MAIN} is at {git("rev-parse", "--short", "HEAD")}, matching {REPO} {MAIN}/{PREFIX}')
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('send')
+    s.add_argument('branch', nargs='?')
+    s.add_argument('--title')
+    s.add_argument('--body')
+    m = sub.add_parser('merge')
+    m.add_argument('branch')
+    sub.add_parser('land')
+    args = parser.parse_args()
+    try:
+        ENV.update(token_env())
+        if args.cmd == 'send':
+            send(args.branch, args.title, args.body)
+        elif args.cmd == 'merge':
+            merge(args.branch)
+        else:
+            land()
+    except SyncError as error:
+        print(f'workspace_sync: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

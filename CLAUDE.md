@@ -35,7 +35,7 @@ Workflow
 - Clean-up worktrees and branches after a merge.
 
 Project facts
-- Repo: Synapse_HUD; default branch master.
+- Repo: Synapse_HUD; default branch master. On GitHub it is the Synapse_HUD/ folder of weyaisoft/weyaisoft-workspace (main); push, PRs, merges and pulls go through scripts/workspace_sync.py (workspace-sync skill), never plain git push.
 - Layout: README.md is the entry point, scripts/ holds maintained tools, temp/ is ignored scratch, .fleet/ is Fleet runtime (do not edit).
 - Build, test and run commands: not set yet. The first agent to learn them replaces this line.
 

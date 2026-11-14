@@ -2,6 +2,8 @@
 
 Initialized with Fleet 1.0.0, using JSON planning and working records.
 
+On GitHub this project is the `Synapse_HUD/` folder of the private monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace); this folder keeps its own layout. Push, pull requests, merges and pulls go through `scripts/workspace_sync.py` (see the workspace-sync skill).
+
 Start with `PRD/README.md` and record the project intent before implementation.
 Run the Fleet skill with `--check` to inspect setup (`/fleet` in Claude, `$fleet` in Codex). Generated starter files are not product acceptance or sign-off.
 
