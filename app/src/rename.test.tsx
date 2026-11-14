@@ -390,9 +390,12 @@ test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a new
   } finally { release() }
 })
 
-test('D2 shipped demo without Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
+test('D2 the demo without its Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
+  // The demo carries the platform's Rename words since issue 696; an image without them still gets usable labels.
   const image = structuredClone(demo) as unknown as AppImage, id = 'climate.app'
-  expect(Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))).toEqual([])
+  const renameKeys = Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))
+  expect(renameKeys.sort()).toEqual(Object.keys(RENAME_WORDS).sort())
+  for (const key of renameKeys) delete image.text['en-GB'][key]
   const original = text(image, 'en-GB', image.capsules[id].text.title_key)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = renameTransport(source)
