@@ -320,6 +320,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.shop
+
+- Type: tab
+- Title: Shopping
+- Intent: Open the Shopping page.
+- Description: The top-bar tab for the Shopping page.
+
 ### cas.header.tally
 
 - Type: tab
@@ -495,6 +502,13 @@
 - Intent: Find the six CAS pages.
 - Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
+### cas.navigation.shop
+
+- Type: tab
+- Title: Shopping
+- Intent: Open the Shopping page.
+- Description: The navigation entry for the Shopping page.
+
 ### cas.navigation.tally
 
 - Type: tab
@@ -620,6 +634,587 @@
 - Title: Follow device
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
+
+### cas.pages.shop
+
+- Type: page
+- Title: Shopping
+- Intent: Keep a shopping list that lasts for each profile.
+- Description: A shopping list built from capsules: inputs and buttons add, change and remove items, a table shows them, and the list is kept in the store for the profile, so it survives a reload and a restart and each profile has its own.
+
+### cas.pages.shop.draft_item
+
+- Type: variable
+- Title: Item typed
+- Intent: Hold what the Item field shows.
+- Description: The picked item's name, or blank when adding a new one; the list script sets it.
+
+### cas.pages.shop.draft_qty
+
+- Type: variable
+- Title: Quantity typed
+- Intent: Hold what the Quantity field shows.
+- Description: The quantity a new item takes, or the picked item's; the list script sets it.
+
+### cas.pages.shop.form
+
+- Type: panel
+- Title: Add or change
+- Intent: Hold the shopping list's inputs and buttons.
+- Description: A panel of the inputs and buttons that act on the list.
+
+### cas.pages.shop.form.bought
+
+- Type: control
+- Title: Bought or needed
+- Intent: Mark the picked item bought or needed.
+- Description: A button whose press flips the picked item between needed and bought.
+
+### cas.pages.shop.form.fresh
+
+- Type: control
+- Title: New item
+- Intent: Start a new item.
+- Description: A button whose press clears the pick and the fields.
+
+### cas.pages.shop.form.item
+
+- Type: input
+- Title: Item
+- Intent: Add an item, or rename the picked one.
+- Description: A text input whose Enter adds the item typed, or renames the picked item.
+
+### cas.pages.shop.form.qty
+
+- Type: input
+- Title: Quantity
+- Intent: Set the quantity.
+- Description: A whole-number input from 1 to 99 whose Enter sets the quantity of the next item, or of the picked one.
+
+### cas.pages.shop.form.remove
+
+- Type: control
+- Title: Remove
+- Intent: Take the picked item off the list.
+- Description: A button whose press removes the picked item.
+
+### cas.pages.shop.how
+
+- Type: text
+- Title: How it works
+- Intent: Say how to use the shopping list.
+- Description: A short note on adding, changing and removing items.
+
+### cas.pages.shop.items
+
+- Type: variable
+- Title: Shopping list
+- Intent: Keep the profile's shopping list.
+- Description: A list of item records (id, item, quantity, status), kept in the store per profile; the list script adds, changes and removes them by id, and the table reads them through its rows binding.
+
+### cas.pages.shop.list_script
+
+- Type: script
+- Title: List script
+- Intent: Keep the shopping list.
+- Description: Starts on the Item and Quantity fields, the three buttons and a row picked, and adds, changes or removes the item records; its own state counts the next id and holds the row picked.
+
+### cas.pages.shop.list_script.added_list
+
+- Type: rule
+- Title: List with a new item
+- Intent: Put the item to add.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### cas.pages.shop.list_script.added_record
+
+- Type: rule
+- Title: New item
+- Intent: Make the item to add.
+- Description: The record with the new item added at the end.
+
+### cas.pages.shop.list_script.after
+
+- Type: rule
+- Title: Id after
+- Intent: Count one more id.
+- Description: The next id plus one, which the script keeps once an item is added.
+
+### cas.pages.shop.list_script.blank
+
+- Type: rule
+- Title: Blank item
+- Intent: Give a blank item.
+- Description: An empty item, read when no item is picked.
+
+### cas.pages.shop.list_script.blank_text
+
+- Type: rule
+- Title: Blank text
+- Intent: Give blank text.
+- Description: An empty item name, which clears the Item field.
+
+### cas.pages.shop.list_script.bought_status
+
+- Type: rule
+- Title: Bought
+- Intent: Give the bought status.
+- Description: What the Bought or needed button marks a needed item.
+
+### cas.pages.shop.list_script.chose
+
+- Type: step
+- Title: Row picked
+- Intent: Start on a row picked.
+- Description: The table.row_selected trigger, with the row's id as text on its key port.
+
+### cas.pages.shop.list_script.chose_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the pick shows.
+- Description: Ends the run once the pick shows.
+
+### cas.pages.shop.list_script.chosen
+
+- Type: rule
+- Title: Picked item
+- Intent: Read the picked item.
+- Description: The found item, or the blank one when none is picked.
+
+### cas.pages.shop.list_script.clear_fresh
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field for a new item.
+- Description: Sets the item typed to blank.
+
+### cas.pages.shop.list_script.clear_item
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field.
+- Description: Sets the item typed to blank.
+
+### cas.pages.shop.list_script.clear_removed
+
+- Type: step
+- Title: Clear Item
+- Intent: Clear the Item field.
+- Description: Sets the item typed to blank.
+
+### cas.pages.shop.list_script.count
+
+- Type: step
+- Title: Count the id
+- Intent: Move the next id on.
+- Description: Writes the next id plus one to the script's own state.
+
+### cas.pages.shop.list_script.counted
+
+- Type: step
+- Title: Quantity typed
+- Intent: Start on a quantity typed.
+- Description: The input.number trigger, with the number on its value port.
+
+### cas.pages.shop.list_script.counted_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the quantity is kept.
+- Description: Ends the run once the quantity is kept.
+
+### cas.pages.shop.list_script.dropped
+
+- Type: rule
+- Title: List without it
+- Intent: Remove the picked item.
+- Description: The list without the item whose id is the one picked.
+
+### cas.pages.shop.list_script.fill_item
+
+- Type: step
+- Title: Show its name
+- Intent: Show the picked item's name.
+- Description: Sets the item typed to the picked item's name.
+
+### cas.pages.shop.list_script.fill_qty
+
+- Type: step
+- Title: Show its quantity
+- Intent: Show the picked item's quantity.
+- Description: Sets the quantity typed to the picked item's quantity.
+
+### cas.pages.shop.list_script.find
+
+- Type: rule
+- Title: Find picked
+- Intent: Find the picked item.
+- Description: The item whose id is the one picked, and whether there is one.
+
+### cas.pages.shop.list_script.flip
+
+- Type: rule
+- Title: Other status
+- Intent: Pick the other status.
+- Description: Needed when the item was bought, else bought.
+
+### cas.pages.shop.list_script.flip_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to mark it.
+- Description: Takes then when the picked id names an item on the list, to mark it.
+
+### cas.pages.shop.list_script.flipped
+
+- Type: step
+- Title: Bought pressed
+- Intent: Start on Bought or needed.
+- Description: The button trigger of Bought or needed.
+
+### cas.pages.shop.list_script.flipped_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the status is kept.
+- Description: Ends the run once the status is kept.
+
+### cas.pages.shop.list_script.fresh
+
+- Type: step
+- Title: New item pressed
+- Intent: Start on New item.
+- Description: The button trigger of New item.
+
+### cas.pages.shop.list_script.fresh_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the fields are clear.
+- Description: Ends the run once the fields are clear.
+
+### cas.pages.shop.list_script.id_of
+
+- Type: rule
+- Title: Picked id
+- Intent: Read the picked item's id.
+- Description: The id of the picked item, which a change keeps unless it sets it.
+
+### cas.pages.shop.list_script.item_me
+
+- Type: rule
+- Title: Item field capsule
+- Intent: Name the item field.
+- Description: The item field this flow serves, since every capsule of its kind raises the event.
+
+### cas.pages.shop.list_script.item_mine
+
+- Type: step
+- Title: Is it the item field
+- Intent: Serve only the item field.
+- Description: Takes then when the event came from the item field.
+
+### cas.pages.shop.list_script.item_of
+
+- Type: rule
+- Title: Picked item
+- Intent: Read the picked item's item.
+- Description: The item of the picked item, which a change keeps unless it sets it.
+
+### cas.pages.shop.list_script.item_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to rename it.
+- Description: Takes then when the picked id names an item on the list, to rename it.
+
+### cas.pages.shop.list_script.item_same
+
+- Type: rule
+- Title: From the item field
+- Intent: Check the event came from the item field.
+- Description: True when the event's capsule is the item field.
+
+### cas.pages.shop.list_script.keep_added
+
+- Type: step
+- Title: Keep with a new item
+- Intent: Keep the list to add.
+- Description: Sets the shopping list to the list with the new item added at the end.
+
+### cas.pages.shop.list_script.keep_dropped
+
+- Type: step
+- Title: Keep without it
+- Intent: Keep the list without it.
+- Description: Sets the shopping list to the list without the picked item.
+
+### cas.pages.shop.list_script.keep_marked
+
+- Type: step
+- Title: Keep with the item marked
+- Intent: Keep the list marked.
+- Description: Sets the shopping list to the list with the picked item's status flipped in place.
+
+### cas.pages.shop.list_script.keep_recounted
+
+- Type: step
+- Title: Keep with the quantity changed
+- Intent: Keep the list with its new quantity.
+- Description: Sets the shopping list to the list with the picked item's quantity changed in place.
+
+### cas.pages.shop.list_script.keep_renamed
+
+- Type: step
+- Title: Keep with the item renamed
+- Intent: Keep the list renamed.
+- Description: Sets the shopping list to the list with the picked item renamed in place.
+
+### cas.pages.shop.list_script.marked_list
+
+- Type: rule
+- Title: List with the item marked
+- Intent: Put the item marked.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### cas.pages.shop.list_script.marked_record
+
+- Type: rule
+- Title: Marked item
+- Intent: Make the item marked.
+- Description: The record with the picked item's status flipped in place.
+
+### cas.pages.shop.list_script.needed
+
+- Type: rule
+- Title: Needed
+- Intent: Give the needed status.
+- Description: A new item starts needed.
+
+### cas.pages.shop.list_script.next_id
+
+- Type: rule
+- Title: Next id
+- Intent: Read the next id.
+- Description: The script's own count of ids given, from its state.
+
+### cas.pages.shop.list_script.no_pick
+
+- Type: rule
+- Title: No pick
+- Intent: Give no pick.
+- Description: A blank id, which clears the pick.
+
+### cas.pages.shop.list_script.one
+
+- Type: rule
+- Title: One
+- Intent: Give the step between ids.
+- Description: The number one, added to the next id.
+
+### cas.pages.shop.list_script.one_qty
+
+- Type: rule
+- Title: One of each
+- Intent: Give a quantity of one.
+- Description: The Quantity field's starting value.
+
+### cas.pages.shop.list_script.pick
+
+- Type: step
+- Title: Hold the pick
+- Intent: Hold the row picked.
+- Description: Writes the row's id to the script's own state.
+
+### cas.pages.shop.list_script.picked
+
+- Type: rule
+- Title: Row picked
+- Intent: Read the row picked.
+- Description: The picked item's id as text, from the script's own state.
+
+### cas.pages.shop.list_script.qty_me
+
+- Type: rule
+- Title: Quantity field capsule
+- Intent: Name the quantity field.
+- Description: The quantity field this flow serves, since every capsule of its kind raises the event.
+
+### cas.pages.shop.list_script.qty_mine
+
+- Type: step
+- Title: Is it the quantity field
+- Intent: Serve only the quantity field.
+- Description: Takes then when the event came from the quantity field.
+
+### cas.pages.shop.list_script.qty_of
+
+- Type: rule
+- Title: Picked qty
+- Intent: Read the picked item's qty.
+- Description: The qty of the picked item, which a change keeps unless it sets it.
+
+### cas.pages.shop.list_script.qty_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to change its quantity.
+- Description: Takes then when the picked id names an item on the list, to change its quantity.
+
+### cas.pages.shop.list_script.qty_same
+
+- Type: rule
+- Title: From the quantity field
+- Intent: Check the event came from the quantity field.
+- Description: True when the event's capsule is the quantity field.
+
+### cas.pages.shop.list_script.recounted_list
+
+- Type: rule
+- Title: List with the quantity changed
+- Intent: Put the item with its new quantity.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### cas.pages.shop.list_script.recounted_record
+
+- Type: rule
+- Title: Recounted item
+- Intent: Make the item with its new quantity.
+- Description: The record with the picked item's quantity changed in place.
+
+### cas.pages.shop.list_script.remove_picked
+
+- Type: step
+- Title: Is one picked
+- Intent: Act only on a picked item to remove it.
+- Description: Takes then when the picked id names an item on the list, to remove it.
+
+### cas.pages.shop.list_script.removed
+
+- Type: step
+- Title: Remove pressed
+- Intent: Start on Remove.
+- Description: The button trigger of Remove.
+
+### cas.pages.shop.list_script.removed_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the item is gone.
+- Description: Ends the run once the item is gone.
+
+### cas.pages.shop.list_script.renamed_list
+
+- Type: rule
+- Title: List with the item renamed
+- Intent: Put the item renamed.
+- Description: The list with the record put by its id: replaced in place, or added at the end.
+
+### cas.pages.shop.list_script.renamed_record
+
+- Type: rule
+- Title: Renamed item
+- Intent: Make the item renamed.
+- Description: The record with the picked item renamed in place.
+
+### cas.pages.shop.list_script.reset_qty
+
+- Type: step
+- Title: Reset Quantity
+- Intent: Put the quantity back to one.
+- Description: Sets the quantity typed to one.
+
+### cas.pages.shop.list_script.reset_removed
+
+- Type: step
+- Title: Reset Quantity
+- Intent: Put the quantity back to one after a removal.
+- Description: Sets the quantity typed to one.
+
+### cas.pages.shop.list_script.show_name
+
+- Type: step
+- Title: Show the name
+- Intent: Show the new name.
+- Description: Sets the item typed to the new name.
+
+### cas.pages.shop.list_script.show_qty
+
+- Type: step
+- Title: Show the quantity
+- Intent: Keep the quantity typed.
+- Description: Sets the quantity typed, which a new item takes.
+
+### cas.pages.shop.list_script.status_of
+
+- Type: rule
+- Title: Picked status
+- Intent: Read the picked item's status.
+- Description: The status of the picked item, which a change keeps unless it sets it.
+
+### cas.pages.shop.list_script.table_me
+
+- Type: rule
+- Title: Shopping table capsule
+- Intent: Name the shopping table.
+- Description: The shopping table this flow serves, since every capsule of its kind raises the event.
+
+### cas.pages.shop.list_script.table_mine
+
+- Type: step
+- Title: Is it the shopping table
+- Intent: Serve only the shopping table.
+- Description: Takes then when the event came from the shopping table.
+
+### cas.pages.shop.list_script.table_same
+
+- Type: rule
+- Title: From the shopping table
+- Intent: Check the event came from the shopping table.
+- Description: True when the event's capsule is the shopping table.
+
+### cas.pages.shop.list_script.typed
+
+- Type: step
+- Title: Item typed
+- Intent: Start on an item typed.
+- Description: The input.text trigger, with the text on its value port.
+
+### cas.pages.shop.list_script.typed_end
+
+- Type: step
+- Title: End
+- Intent: End the run once the list is kept.
+- Description: Ends the run once the list is kept.
+
+### cas.pages.shop.list_script.unpick
+
+- Type: step
+- Title: Clear the pick
+- Intent: Clear the pick.
+- Description: Writes a blank id to the script's own state.
+
+### cas.pages.shop.list_script.unpick_fresh
+
+- Type: step
+- Title: Clear the pick
+- Intent: Clear the pick for a new item.
+- Description: Writes a blank id to the script's own state.
+
+### cas.pages.shop.list_script.was_bought
+
+- Type: rule
+- Title: Was bought
+- Intent: Check whether the picked item is bought.
+- Description: True when the picked item's status is bought.
+
+### cas.pages.shop.table
+
+- Type: table
+- Title: Shopping list
+- Intent: Show the shopping list.
+- Description: A table of the profile's shopping list: item, quantity and status, needed first. Picking a row raises table.row_selected with the item's id, which the list script picks.
 
 ### cas.pages.showcase
 
@@ -1649,6 +2244,13 @@
 - Title: Orders this month
 - Intent: List this month's wholesale orders, priority orders first.
 - Description: A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected.
+
+### cas.tests.shop.add
+
+- Type: test
+- Title: Adding an item
+- Intent: Check an item typed with nothing picked is added.
+- Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
 
 ### cas.tests.showcase.compact
 

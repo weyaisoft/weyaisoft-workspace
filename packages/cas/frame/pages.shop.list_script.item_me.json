@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script.item_me",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.item_me.title",
+    "help_key": "cas.pages.shop.list_script.item_me.help",
+    "intent": "Name the item field.",
+    "description": "The item field this flow serves, since every capsule of its kind raises the event."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "value": "cas.pages.shop.form.item"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

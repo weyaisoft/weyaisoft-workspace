@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script.no_pick",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.no_pick.title",
+    "help_key": "cas.pages.shop.list_script.no_pick.help",
+    "intent": "Give no pick.",
+    "description": "A blank id, which clears the pick."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 256,
+        "format": "plain"
+      },
+      "value": ""
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 256,
+        "format": "plain"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

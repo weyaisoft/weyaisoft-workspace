@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.list_script.one",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.list_script.one.title",
+    "help_key": "cas.pages.shop.list_script.one.help",
+    "intent": "Give the step between ids.",
+    "description": "The number one, added to the next id."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.list_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "int",
+        "min": 1,
+        "max": 100000,
+        "unit": "count"
+      },
+      "value": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "int",
+        "min": 1,
+        "max": 100000,
+        "unit": "count"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

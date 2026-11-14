@@ -1,0 +1,95 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.shop.form.item",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.shop.form.item.title",
+    "help_key": "cas.pages.shop.form.item.help",
+    "intent": "Add an item, or rename the picked one.",
+    "description": "A text input whose Enter adds the item typed, or renames the picked item."
+  },
+  "home": {
+    "capsule": "cas.pages.shop.form",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "text"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.shop.draft_item"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 1,
+    "placement.display": "inline",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            5,
+            10,
+            5,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}
