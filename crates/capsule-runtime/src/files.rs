@@ -91,8 +91,10 @@ fn field_name(cell: &str) -> String {
 }
 
 /// What an exported text cell may start with that a spreadsheet would run as a formula: = + - @, a tab or a carriage
-/// return. csv_write puts a ' before such a cell and csv_read takes it off again, so the content round-trips.
+/// return. csv_write puts a ' before such a cell and csv_read takes one off again, so the content round-trips; a text
+/// that already starts with 's before such a character gets one more, so it keeps its own.
 const FORMULA_START: &[char] = &['=', '+', '-', '@', '\t', '\r'];
+fn formula_like(text: &str) -> bool { text.trim_start_matches('\'').starts_with(FORMULA_START) }
 
 /// A cell written dd/mm/yyyy (a day and month of one or two digits) as yyyy-mm-dd, or None when it isn't one.
 fn iso_date(cell: &str) -> Option<String> {
@@ -131,7 +133,7 @@ fn cell_value(field: &str, vt: &Json, csv: &Json, cell: &str) -> Result<Value, S
             "false" => json!(false),
             _ => return Err(format!("{field} {cell:?} is not true or false")),
         },
-        Some("text") => json!(cell.strip_prefix('\'').filter(|rest| rest.starts_with(FORMULA_START)).unwrap_or(cell)),
+        Some("text") => json!(cell.strip_prefix('\'').filter(|rest| formula_like(rest)).unwrap_or(cell)),
         Some("date") if dmy => json!(iso_date(cell.trim()).unwrap_or_default()),
         Some("decimal") => json!(plain_amount(csv, cell.trim()).unwrap_or_default()),
         _ => json!(cell.trim()),
@@ -230,7 +232,7 @@ fn cell(vt: &Json, csv: &Json, v: Option<&Value>) -> String {
         Some(Json::String(s)) => s,
         Some(other) => other.to_string(),
     };
-    if vt["kind"] == "text" && text.starts_with(FORMULA_START) {
+    if vt["kind"] == "text" && formula_like(&text) {
         text.insert(0, '\'');
     } else if vt["kind"] == "date" && csv["date_format"] == "dd/mm/yyyy" {
         if let [y, m, d] = text.split('-').collect::<Vec<_>>()[..] { text = format!("{d}/{m}/{y}"); }
@@ -334,6 +336,13 @@ mod tests {
         let text = write(&vt(), &Json::Null, &records).unwrap();
         assert_eq!(text, "date,payee,amount,note\r\n2026-11-01,\"'=HYPERLINK(\"\"x\"\")\",-1,'@SUM(A1)\r\n2026-11-02,'+44 20,2,'-refund\r\n");
         assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records);
+        // A text that already starts with ' before such a character (typed in, not read) keeps it, however many there are.
+        let (mut records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,x,1,\n").unwrap();
+        let Value::Record(fields) = &mut records[0] else { unreachable!() };
+        fields.insert("payee".into(), Value::Text("'-5 refund".into()));
+        fields.insert("note".into(), Value::Text("''=x".into()));
+        let text = write(&vt(), &Json::Null, &records).unwrap();
+        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records, "{text}");
     }
 
     #[test]
