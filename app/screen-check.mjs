@@ -89,17 +89,28 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
-  command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'] }
+  command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
+  // Issue 596: the content renderers' own words (a table's pager, a chart's months and label, a bool's Yes and No).
+  text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
+const FILLED = '￼'
 const drawable = image => {
   const tables = Object.values(image.text ?? {})
   const tableWords = key => tables.flatMap(table => typeof table?.[key]?.text === 'string' ? [table[key].text] : [])
   const definition = id => definitions.get(id) ?? image.settings?.[id]?.definition
   const out = {}
   for (const [id, capsule] of Object.entries(image.capsules)) {
-    const found = new Set(), add = text => { if (typeof text === 'string') found.add(text.replace(/\s+/g, ' ').trim()) }
+    // Issue 588: a text body (src/text-body.tsx) draws each blank-line paragraph of a word on its own, each {placeholder}
+    // filled into its own [data-filled] element, so every paragraph of a word with a placeholder or more than one
+    // paragraph is also kept as a unit, its placeholders standing as FILLED, to match a drawn paragraph read the same way.
+    const found = new Set(), units = new Set(), squash = text => text.replace(/\s+/g, ' ').trim()
+    const add = text => {
+      if (typeof text !== 'string') return
+      found.add(squash(text))
+      if (/\{[^{}]+\}|\n\s*\n/.test(text)) for (const paragraph of text.split(/\n\s*\n/)) units.add(squash(paragraph.replace(/\{[^{}]+\}/g, FILLED)))
+    }
     const settingWords = setting => {
       const value = definition(setting)
       if (!value) return
@@ -109,13 +120,18 @@ const drawable = image => {
     const walk = (value, name = '') => {
       if (typeof value === 'string') { if (name.endsWith('_key')) tableWords(value).forEach(add); else add(value) }
       else if (Array.isArray(value)) for (const item of value) walk(item)
-      else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, key)
+      // A *_keys map (a chart's or table's label_keys) holds a text key under each name, as a *_key name does.
+      else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, name.endsWith('_keys') ? '_key' : key)
     }
     walk(capsule)
     for (const word of tableWords(core.types.find(type => type.id === capsule.declaration?.type?.id)?.label_key)) add(word)
     for (const setting of Object.keys(capsule.settings ?? {})) settingWords(setting)
     const bound = capsule.renderer === 'setting_field' && /^[^/]+\/([^/]+)$/.exec(capsule.family?.binding?.key ?? '')?.[1]
     if (bound) settingWords(bound)
+    // Issue 596: the frame draws any capsule's loading or stale mark in the table's cas.state.* words (src/renderers.tsx
+    // Surface), and the empty state only for a data renderer's (src/capsule-state.ts isEmpty).
+    const states = ['cas.state.loading', 'cas.state.stale', ...['table', 'chart', 'menu', 'logic_graph'].includes(capsule.renderer) ? ['cas.state.empty'] : []]
+    for (const key of states) tableWords(key).forEach(add)
     for (const prefix of shared[capsule.renderer] ?? [])
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
     for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
@@ -141,7 +157,7 @@ const drawable = image => {
       add(other); tableWords(each.text?.title_key).forEach(add)
     }
     const words = [...found].filter(Boolean)
-    out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
+    out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)), units: [...units] }
   }
   return out
 }
@@ -197,7 +213,7 @@ try {
     })
   }
   async function inspect(page, image, width, errors, selectedPage) {
-    const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity }) => {
+    const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity, FILLED }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
       const { image, defaults, core, drawable } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
@@ -460,22 +476,38 @@ try {
       const allowed = new Map()
       const wordsOf = id => {
         if (!allowed.has(id)) {
-          const own = drawable[id] ?? { words: [], templates: [] }
-          allowed.set(id, { words: new Set(own.words), templates: own.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
+          const own = drawable[id] ?? { words: [], templates: [], units: [] }
+          allowed.set(id, { words: new Set(own.words), units: new Set(own.units), templates: own.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
             .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`)) })
         }
         return allowed.get(id)
       }
       const keyed = (text, id) => {
         if (!/\p{L}/u.test(text)) return true
-        const { words, templates } = wordsOf(id)
-        return words.has(text) || templates.some(template => template.test(text))
+        const { words, units, templates } = wordsOf(id)
+        return words.has(text) || units.has(text) || templates.some(template => template.test(text))
+      }
+      // Issue 596: text inside a [data-filled] element is a value the renderer drew from its bound data (a filled
+      // placeholder, a table cell, a chart's tick), not a word, so it is not checked against the capsule's words; a word
+      // of the table the renderer adds to a value (a month, Yes or No, a tick's k) is marked [data-word] and is checked.
+      const data = parent => parent.closest('[data-filled], [data-word], [data-capsule-id]')?.hasAttribute('data-filled')
+      // Issue 588: an element holding [data-filled] values beside its own text is read whole, each value as FILLED, and
+      // must be one of its capsule's units exactly, so a literal beside or between the values that its word lacks fails.
+      const filledUnit = unit => {
+        if (!unit.querySelector(':scope > [data-filled]')) return null
+        const marked = [...unit.childNodes].map(child =>
+          child.nodeType === Node.ELEMENT_NODE && child.hasAttribute('data-filled') ? FILLED : child.textContent).join('')
+        return { marked: marked.replace(/\s+/g, ' ').trim(), text: unit.textContent.replace(/\s+/g, ' ').trim() }
       }
       const inside = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let node = inside.nextNode(); node; node = inside.nextNode()) {
-        const parent = node.parentElement, text = node.textContent.replace(/\s+/g, ' ').trim()
+        const parent = node.parentElement
+        let text = node.textContent.replace(/\s+/g, ' ').trim()
         const owner = parent?.closest('[data-capsule-id]')
-        if (!text || !owner || parent.closest('script, style') || keyed(text, owner.getAttribute('data-capsule-id'))) continue
+        if (!text || !owner || parent.closest('script, style') || data(parent)) continue
+        const unit = filledUnit(parent), id = owner.getAttribute('data-capsule-id')
+        if (unit ? wordsOf(id).units.has(unit.marked) : keyed(text, id)) continue
+        if (unit) text = unit.text
         // Goal 28b: a chip shows its variable's value, which is data a person or a script set, not a word of the table.
         if (parent.closest('[data-renderer="control"] [data-value]')) continue
         const style = getComputedStyle(parent)
@@ -494,7 +526,7 @@ try {
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
       return null
-    }, { width, selectedPage, zeroOpacity: declaredZero(image) })
+    }, { width, selectedPage, zeroOpacity: declaredZero(image), FILLED })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
     if (problem) throw Error(`${width}px: ${problem}`)
   }
@@ -523,8 +555,9 @@ try {
           e.hasAttribute('data-map-arrived') ? `map-arrived:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-diagram-box') ? `map-diagram:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices.
-          e.matches(':is([data-renderer="control"], [data-renderer="input"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+          // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
+          // a table's headings, rows and pager buttons (src/table.tsx).
+          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
             [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
@@ -779,7 +812,9 @@ try {
       const roots = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()
       const root = roots[0]
       const pages = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'page' && capsule.home?.capsule === root).map(([id]) => id).sort()
-      for (const id of pages) {
+      // Issue 596: a root with one page draws it from the start, checked above as the initial page, and has no other
+      // page for a tab to open, so only a root with pages to choose between needs a tab to each.
+      for (const id of pages.length > 1 ? pages : []) {
         await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         const tabs = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'tab' && capsule.family?.binding?.kind === 'record' && capsule.family.binding.key === id).map(([key]) => key)
         let reached = false
