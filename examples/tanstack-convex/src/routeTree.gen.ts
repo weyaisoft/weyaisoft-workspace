@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root.js'
 import { Route as IndexRouteImport } from './routes/index.js'
+import { Route as AcceptInvitationRouteImport } from './routes/accept-invitation.js'
 import { Route as AdminRouteImport } from './routes/admin.js'
+import { Route as OrganizationRouteImport } from './routes/organization.js'
 import { Route as ProfileRouteImport } from './routes/profile.js'
 import { Route as ProtectedRouteImport } from './routes/protected.js'
+import { Route as SettingsRouteImport } from './routes/settings.js'
 import { Route as SignInRouteImport } from './routes/sign-in.js'
 import { Route as AuthSplatRouteImport } from './routes/auth/$.js'
 
@@ -21,9 +24,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcceptInvitationRoute = AcceptInvitationRouteImport.update({
+  id: '/accept-invitation',
+  path: '/accept-invitation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationRoute = OrganizationRouteImport.update({
+  id: '/organization',
+  path: '/organization',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -34,6 +47,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/protected',
   path: '/protected',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -49,49 +67,82 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
+  '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/auth/$': typeof AuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
+  '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/auth/$': typeof AuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
+  '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/auth/$': typeof AuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
+  fullPaths:
+    | '/'
+    | '/accept-invitation'
+    | '/admin'
+    | '/organization'
+    | '/profile'
+    | '/protected'
+    | '/settings'
+    | '/sign-in'
+    | '/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
+  to:
+    | '/'
+    | '/accept-invitation'
+    | '/admin'
+    | '/organization'
+    | '/profile'
+    | '/protected'
+    | '/settings'
+    | '/sign-in'
+    | '/auth/$'
   id:
     | '__root__'
     | '/'
+    | '/accept-invitation'
     | '/admin'
+    | '/organization'
     | '/profile'
     | '/protected'
+    | '/settings'
     | '/sign-in'
     | '/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcceptInvitationRoute: typeof AcceptInvitationRoute
   AdminRoute: typeof AdminRoute
+  OrganizationRoute: typeof OrganizationRoute
   ProfileRoute: typeof ProfileRoute
   ProtectedRoute: typeof ProtectedRoute
+  SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
   AuthSplatRoute: typeof AuthSplatRoute
 }
@@ -105,11 +156,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accept-invitation': {
+      id: '/accept-invitation'
+      path: '/accept-invitation'
+      fullPath: '/accept-invitation'
+      preLoaderRoute: typeof AcceptInvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organization': {
+      id: '/organization'
+      path: '/organization'
+      fullPath: '/organization'
+      preLoaderRoute: typeof OrganizationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -124,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/protected'
       fullPath: '/protected'
       preLoaderRoute: typeof ProtectedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -145,9 +217,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcceptInvitationRoute: AcceptInvitationRoute,
   AdminRoute: AdminRoute,
+  OrganizationRoute: OrganizationRoute,
   ProfileRoute: ProfileRoute,
   ProtectedRoute: ProtectedRoute,
+  SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
   AuthSplatRoute: AuthSplatRoute,
 }

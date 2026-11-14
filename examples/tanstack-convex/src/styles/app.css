@@ -210,6 +210,11 @@ a:focus-visible {
   color: var(--app-text);
 }
 
+/* Signed in, the organisation switcher stands before the avatar menu. */
+.site-account {
+  gap: 0.75rem;
+}
+
 /* ---- page content ----------------------------------------------------------------------------------------------- */
 
 .content {
@@ -269,5 +274,34 @@ p:not(.evo-root p) {
 }
 
 .facts dd {
+  margin: 0;
+}
+
+/* ---- the settings page: the package's field, input and button inside an evo-root, laid out as a short form ------- */
+
+.settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-note {
+  height: auto;
+  min-height: 6rem;
+  padding-block: 0.5rem;
+  resize: vertical;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.settings p {
   margin: 0;
 }

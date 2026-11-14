@@ -11,7 +11,7 @@
 // - EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET come from a GitHub OAuth app whose callback URL is
 //   publicUrl plus /github/callback.
 
-import { SignedIn, SignedOut } from "@evo-auth/react";
+import { SignedIn, SignedOut, useOrganization } from "@evo-auth/react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -31,10 +31,23 @@ function HomePage(): ReactNode {
       </SignedOut>
       <SignedIn>
         <p>You are signed in.</p>
+        <ActiveOrganization />
         <p>
           Open the <Link to="/protected">protected page</Link> or your <Link to="/profile">profile</Link>.
         </p>
       </SignedIn>
     </>
+  );
+}
+
+/** Where the person is working now: the organisation the switcher in the header made active, or their own account. */
+function ActiveOrganization(): ReactNode {
+  const { isLoaded, organization } = useOrganization();
+  if (!isLoaded) return null;
+  if (organization === null) return <p>You're working in your personal account.</p>;
+  return (
+    <p>
+      You're working in {organization.name}. Its <Link to="/settings">settings</Link> are open to members who can manage it.
+    </p>
   );
 }
