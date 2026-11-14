@@ -6,7 +6,7 @@
 // them.
 
 import { type HeldToken, decodeAccessToken } from "./token.js";
-import type { PublicConfig, PublicOrganizations, PublicProvider, PublicRole } from "./types.js";
+import type { PublicConfig, PublicOrganizations, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
 
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
 const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -14,6 +14,9 @@ const UAT_NAME = /^(__Host-)?[a-z0-9]+_uat$/;
 const MARKER = /^[a-z0-9]+_hs$/;
 const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PATH_BASE = "http://base.invalid";
+/** A provider icon value, as core's validator accepts it: a PNG or SVG data URI of printable ASCII, at most 8192 long. */
+const ICON_URI = /^data:image\/(?:svg\+xml|png)[;,][\x21-\x7e]*$/;
+const ICON_MAX_LENGTH = 8192;
 
 /** True when text holds a control character, U+0000 to U+001F or U+007F. */
 function hasControl(text: string): boolean {
@@ -48,6 +51,17 @@ function isTarget(value: unknown): value is string {
   }
 }
 
+const isIconUri = (value: unknown): value is string => typeof value === "string" && value.length <= ICON_MAX_LENGTH && ICON_URI.test(value) && value.includes(",");
+
+/** A provider entry's icon: absent stays absent; anything but { light, dark? } of icon URIs is refused. */
+function checkIcon(field: string, value: unknown): PublicProviderIcon | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value) || !isIconUri(value.light) || (value.dark !== undefined && !isIconUri(value.dark))) {
+    refuse(`${field}.icon`, "must be { light, dark? }, each a data:image/svg+xml or data:image/png URI of at most 8192 characters");
+  }
+  return Object.freeze(value.dark === undefined ? { light: value.light } : { light: value.light, dark: value.dark as string });
+}
+
 function checkProviders(value: unknown): readonly PublicProvider[] {
   if (!Array.isArray(value)) refuse("providers", "must be an array of { id, label }");
   return Object.freeze(
@@ -56,7 +70,8 @@ function checkProviders(value: unknown): readonly PublicProvider[] {
       if (!isRecord(entry)) refuse(field, "must be an object { id, label }");
       if (typeof entry.id !== "string" || !PROVIDER_ID.test(entry.id)) refuse(`${field}.id`, "must be a provider id of lowercase letters, digits and single hyphens");
       if (typeof entry.label !== "string" || entry.label === "" || hasControl(entry.label)) refuse(`${field}.label`, "must be non-empty text");
-      return Object.freeze({ id: entry.id, label: entry.label });
+      const icon = checkIcon(field, entry.icon);
+      return Object.freeze(icon === undefined ? { id: entry.id, label: entry.label } : { id: entry.id, label: entry.label, icon });
     }),
   );
 }

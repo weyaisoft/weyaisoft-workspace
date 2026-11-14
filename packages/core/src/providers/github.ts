@@ -20,6 +20,7 @@ import {
   requireObject,
   requireText,
 } from "./request.js";
+import { GITHUB_ICON } from "./logos.js";
 import { optionChecks } from "./options.js";
 import type {
   AuthorizationUrlInput,
@@ -108,7 +109,7 @@ export function github(options?: GithubOptions): OAuth2Provider {
   return buildGithub(DEFAULT_LOGIN_BASE, DEFAULT_API_BASE, readSelectAccount("github", given["selectAccount"]));
 }
 
-/** Each call returns a new plain object whose only members are the six of the interface. */
+/** Each call returns a new plain object whose only members are the six of the interface and icon, GitHub's official mark. */
 function buildGithub(loginBase: string, apiBase: string, selectAccount: boolean): OAuth2Provider {
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
@@ -174,5 +175,5 @@ function buildGithub(loginBase: string, apiBase: string, selectAccount: boolean)
     return { ok: true, profile: Object.freeze(profile) };
   };
 
-  return Object.freeze({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl, exchangeCode, fetchProfile });
+  return Object.freeze({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl, exchangeCode, fetchProfile, icon: GITHUB_ICON });
 }

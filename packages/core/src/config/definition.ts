@@ -536,7 +536,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "a list of plain provider objects whose own data members are a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), the functions authorizationUrl, exchangeCode and fetchProfile, and optionally endpoints, a list of absolute https URLs with no user name, password, query or fragment (http on a loopback host needs cookies.devMode)",
+      "a list of plain provider objects whose own data members are a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), the functions authorizationUrl, exchangeCode and fetchProfile, and optionally endpoints, a list of absolute https URLs with no user name, password, query or fragment (http on a loopback host needs cookies.devMode), and icon, { light, dark? }, each a data:image/svg+xml or data:image/png URI of at most 8192 characters",
     doc: "The enabled sign-in providers, for example `[github()]`, or a provider object the app writes itself. Each provider's client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with its id in upper case.",
     sources: ["ARC-0004", "ARC-0009", "ARC-0040", "ARC-0043", "REQ-0055", "REQ-0092", "REQ-0094"],
   },
@@ -548,9 +548,10 @@ export const SETTINGS: readonly SettingDefinition[] = Object.freeze(
 
 /**
  * The members a provider object may have (ARC-0009, ARC-0040): the six it must have, and endpoints, the list of URLs
- * it talks to, which it may have. Any other member is refused, so no secret can ride along.
+ * it talks to, and icon, the picture on its sign-in tile, which it may have. Any other member is refused, so no secret
+ * can ride along.
  */
-export const PROVIDER_MEMBERS = Object.freeze(["id", "kind", "label", "authorizationUrl", "exchangeCode", "fetchProfile", "endpoints"] as const);
+export const PROVIDER_MEMBERS = Object.freeze(["id", "kind", "label", "authorizationUrl", "exchangeCode", "fetchProfile", "endpoints", "icon"] as const);
 export const PROVIDER_FUNCTIONS = Object.freeze(["authorizationUrl", "exchangeCode", "fetchProfile"] as const);
 export const PROVIDER_KINDS = Object.freeze(["oauth2", "oidc"] as const);
 

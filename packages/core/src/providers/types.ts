@@ -2,8 +2,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0013 REQ-0014 REQ-0059 ARC-0009 IMP-0011
 // The provider interface (ARC-0009, ARC-0040, REQ-0059, REQ-0092), exported from the package root as Provider. A
 // provider is a plain object with the six members the configuration validator requires: an id, a kind, a label, and
-// the three functions of the authorization code flow, and optionally a seventh, endpoints, the list of URLs it talks
-// to, which the validator checks. Core names no provider; what a provider needs beyond these members lives in its own
+// the three functions of the authorization code flow, and optionally endpoints, the list of URLs it talks to, and
+// icon, the picture on its sign-in tile, both of which the validator checks. Core names no provider; what a provider needs beyond these members lives in its own
 // closure. An app may write its own provider object: core keeps the state, the PKCE verifier, the nonce,
 // the sealed sign-in cookie and the session whatever the provider does, and treats a function that throws, rejects or
 // returns anything other than the result shapes below as the one oauth_failed refusal.
@@ -118,6 +118,26 @@ export interface Provider {
    * password, query or fragment) and keeps a frozen copy.
    */
   readonly endpoints?: readonly string[];
+  /**
+   * The picture on the provider's sign-in tile, in place of its first letter (review 14 section 15.1). github() and
+   * google() set their official marks; any other provider shows the letter unless the app adds this member. Each value
+   * is a data:image/svg+xml or data:image/png URI of at most 8192 characters, which validateConfig checks. It is only
+   * ever an image source, never markup written into a page.
+   */
+  readonly icon?: ProviderIcon;
+}
+
+/**
+ * A provider's tile picture: `light` for a light page, `dark` for a dark one, which falls back to `light`. Each is a
+ * data:image/svg+xml or data:image/png URI of at most 8192 characters with no space, control or non-ASCII character
+ * (percent-encode SVG markup, or use base64). A data URI keeps the image inside the page: the shared sign-in server's
+ * page allows images only from data: addresses, and a sign-in page then asks the network for nothing. Every tile weighs
+ * the same (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size on a
+ * plain tile. The light picture's type decides.
+ */
+export interface ProviderIcon {
+  readonly light: string;
+  readonly dark?: string;
 }
 
 /** A provider of kind oauth2, such as the one github() returns. */

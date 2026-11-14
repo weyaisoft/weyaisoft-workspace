@@ -15,7 +15,7 @@ const NEWER = {
   ...CONFIG,
   billing: { plans: true },
   providers: [
-    { id: "github", label: "GitHub", icon: "github.svg" },
+    { id: "github", label: "GitHub", badge: "github.svg" },
     { id: "acme-sso", label: "Acme", kind: "oidc", order: 2 },
   ],
 };
@@ -76,7 +76,7 @@ describe("TST-0121: fields the package does not know", () => {
   it("do not stop a missing or malformed known field being refused by name", () => {
     const { basePath: _basePath, ...missing } = NEWER;
     expect(() => checkPublicConfig(missing)).toThrow(new TypeError("AuthProvider: publicConfig.basePath must be one or more /segments with no trailing /, as the server config has it"));
-    const badEntry = { ...NEWER, providers: [{ id: "Git Hub", label: "GitHub", icon: "github.svg" }] };
+    const badEntry = { ...NEWER, providers: [{ id: "Git Hub", label: "GitHub", badge: "github.svg" }] };
     expect(() => checkPublicConfig(badEntry)).toThrow("publicConfig.providers[0].id");
   });
 

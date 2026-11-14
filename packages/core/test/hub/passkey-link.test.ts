@@ -154,7 +154,7 @@ describe("the hub's sign-in page with passkeys", () => {
     const document = await showPage(world, attempt);
     const [provider, passkey] = links(document);
     expect(links(document)).toHaveLength(2);
-    expect(provider?.text).toBe("GContinue with GitHub");
+    expect(provider?.text).toBe("Continue with GitHub");
     expect(passkey?.text).toBe("Sign in with a passkey");
     const link = passkey?.url as URL;
     expect(link.origin + link.pathname).toBe(`${new URL(world.config.publicUrl).origin}${world.config.signInUrl}`);
@@ -165,8 +165,10 @@ describe("the hub's sign-in page with passkeys", () => {
     expect(redirect.startsWith(`${world.config.basePath}${AUTHORIZE}?`)).toBe(true);
     expect(Object.fromEntries(new URL(redirect, ORIGIN).searchParams)).toEqual(attempt.params);
     expect(validateRedirect(redirect, { config: world.config, relativeOnly: true })).toEqual({ target: redirect, fellBack: false });
-    // Still no script, form or external resource; the passkey's tile is drawn inline and hidden from assistive technology.
-    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, img, base")).toHaveLength(0);
+    // Still no script, form or external resource (GitHub's mark is a data: image); the passkey's tile is drawn inline
+    // and hidden from assistive technology.
+    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, base")).toHaveLength(0);
+    expect([...document.querySelectorAll("img")].every((img) => img.getAttribute("src")?.startsWith("data:image/"))).toBe(true);
     expect(document.querySelector("a.pbtn .ptile.tpk")?.getAttribute("aria-hidden")).toBe("true");
   });
 

@@ -387,7 +387,7 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     const html = await chooserPage({
       publicUrl: config.publicUrl,
       clientId: authorize.clientId,
-      providers: config.providers.map((provider) => ({ label: provider.label, href: startUrl(provider.id, false) })),
+      providers: config.providers.map((provider) => ({ label: provider.label, href: startUrl(provider.id, false), icon: provider.icon })),
       passkeyHref,
       cancelHref: clientUrl(authorize.redirectUri, { error: "access_denied", state: authorize.state }),
     });

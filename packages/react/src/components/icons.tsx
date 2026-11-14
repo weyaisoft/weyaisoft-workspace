@@ -4,7 +4,8 @@
 // in the current colour, and a provider's tile. Each is hidden from assistive technology, because the text beside it
 // names the control, and carries no class: the stylesheet finds it by its data attribute.
 
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
+import { AuthContext } from "../provider/index.js";
 
 const PATHS = {
   user: ["M8 2.5a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5z", "M2.75 13.75a5.25 5.25 0 0 1 10.5 0"],
@@ -56,11 +57,25 @@ export function tileGlyph(label: string): string {
 }
 
 /**
- * A provider's tile: its glyph on one of three colours, chosen by the provider's place in the public config, so the same
- * provider has the same tile on the sign-in card and in the profile. The glyph is drawn by the stylesheet from the data
- * attribute, so it adds nothing to the button's or row's text.
+ * A provider's tile, chosen by the provider's place in the public config, so the same provider has the same tile on the
+ * sign-in card, in the profile, in the confirm-identity dialog and in the admin panel. A provider whose config entry has
+ * an icon (review 14 section 15.1) shows it: one <img> per theme with an empty alt, since the text beside the tile names
+ * the provider, and the stylesheet shows the one the page's theme picks. Every provider weighs the same (review 14
+ * section 15.5): a PNG icon is a whole tile, such as Google's button square, and fills the box ("icon"); an SVG icon is
+ * a mark, such as GitHub's, drawn at the size of a letter on a plain tile ("mark"). The light picture's type decides.
+ * The icon is only ever an image source. Any other provider shows its glyph on one of three colours, drawn by the
+ * stylesheet from the data attribute, so it adds nothing to the button's or row's text.
  */
 export function ProviderTile({ index, label }: { readonly index: number; readonly label: string }): ReactNode {
+  const icon = useContext(AuthContext)?.publicConfig.providers[index]?.icon;
+  if (icon !== undefined) {
+    return (
+      <span data-evo-tile={icon.light.startsWith("data:image/png") ? "icon" : "mark"} aria-hidden="true">
+        <img src={icon.light} alt="" data-evo-tile-image={icon.dark === undefined ? "any" : "light"} />
+        {icon.dark === undefined ? null : <img src={icon.dark} alt="" data-evo-tile-image="dark" />}
+      </span>
+    );
+  }
   const tone = index < 0 ? 1 : (index % 3) + 1;
   return <span data-evo-tile={tone} data-evo-glyph={tileGlyph(label)} aria-hidden="true" />;
 }

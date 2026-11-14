@@ -186,9 +186,41 @@ export default validateConfig({
 
 A user who signs in through the server for the first time is a new user in the app, even when an existing user has the same email: users are found by provider account, never by email. To move an existing user over, they sign in the old way, then Connect the server's account in `UserProfile` (see [Linking a second provider to a user](#linking-a-second-provider-to-a-user)). From then on, signing in through the server reaches the same user, and once every user who needs it has linked, the old provider can be removed from the config.
 
+## The icon on the button
+
+Each provider's button, and its tile wherever a provider is named (the profile's linked accounts, the confirm-identity dialog, the admin panel and the shared sign-in server's page), shows the provider's icon when it has one, and the first letter of its label on a coloured square when it has none.
+
+`github()` and `google()` carry their official marks: the GitHub mark, black on a light page and white on a dark one, and Google's full-colour G on its sign-in square, the light square on a light page and the dark one on a dark page. Both are the owners' files unchanged. They are trademarks, not covered by the MIT licence: see `TRADEMARKS.md`, which ships in `@evo-auth/core`. `oauth2()`, `oidc()` and `evoHub()` carry none, so their buttons show the letter.
+
+To give any provider an icon, add the member:
+
+```ts mount=node
+import { oidc, validateConfig } from "@evo-auth/core";
+
+const acmeLogo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0f7a70"/></svg>')}`;
+
+const acme = {
+  ...oidc({
+    id: "acme",
+    label: "Acme",
+    issuer: "https://id.acme.example",
+    authorizationEndpoint: "https://id.acme.example/authorize",
+    tokenEndpoint: "https://id.acme.example/token",
+    jwksUri: "https://id.acme.example/jwks",
+  }),
+  icon: { light: acmeLogo },
+};
+
+export const config = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [acme] });
+```
+
+`light` is drawn on a light page and `dark`, when you give it, on a dark one; without `dark`, `light` is drawn on both. Each value must be a `data:image/svg+xml` or `data:image/png` URI of at most 8192 characters, the whole URI counted, written with no space, control or non-ASCII character: percent-encode SVG markup with `encodeURIComponent`, or use base64. `validateConfig` refuses anything else, an `https:` address included, naming the provider and what is wrong. A data URI keeps the picture inside the page: the shared sign-in server's page allows images only from `data:` addresses, and no sign-in page asks the network for a picture. Setting `icon: undefined` on a spread of `github()` or `google()` drops its mark.
+
+The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, so its type decides how it is drawn (the `light` picture's type, when the two differ): a PNG is a whole tile, as Google's sign-in square is, and fills the tile's square, so draw it square with its own margin and corner; an SVG is a mark, as GitHub's is, drawn at the size of a tile's letter, centred on a plain tile with an outline, so draw it square with little or no margin.
+
 ## What a provider object is
 
-A provider is a plain object with six members, and an optional seventh, `endpoints`. Its type is `Provider`, exported from `@evo-auth/core`.
+A provider is a plain object with six members, and two optional ones, `endpoints` and `icon`. Its type is `Provider`, exported from `@evo-auth/core`.
 
 | Member | Type | What it is |
 | --- | --- | --- |
@@ -199,8 +231,9 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 | `exchangeCode` | `(input) => Promise<result>` | Swaps the code from the callback for an access token. |
 | `fetchProfile` | `(tokens, context) => Promise<result>` | Reads who signed in, with the tokens `exchangeCode` returned. |
 | `endpoints` | list of URL text, optional | The URLs the provider talks to. `oauth2()` sets it to its three endpoints, `oidc()` to its issuer and endpoints. |
+| `icon` | `{ light, dark? }`, optional | The picture on the provider's sign-in tile, in place of its first letter. See [The icon on the button](#the-icon-on-the-button). |
 
-`validateConfig` checks every provider, whichever way it was made: the id, the label, that `kind` is one of the two values, that the three functions are functions, that no two providers share an id, and, when `endpoints` is there, that each one is an absolute `https:` URL, or `http:` on a loopback host only with `cookies.devMode`, with no user name, password, query string or fragment. Each refusal names the provider by its place in the list, and by its id once the id is valid. The object must be a plain object whose members are its own data properties: a class instance, a getter or any other member is refused. `validateConfig` copies the members into a new frozen object, so changing your object afterwards changes nothing.
+`validateConfig` checks every provider, whichever way it was made: the id, the label, that `kind` is one of the two values, that the three functions are functions, that no two providers share an id, and, when `endpoints` is there, that each one is an absolute `https:` URL, or `http:` on a loopback host only with `cookies.devMode`, with no user name, password, query string or fragment. When `icon` is there, it checks it as [The icon on the button](#the-icon-on-the-button) says. Each refusal names the provider by its place in the list, and by its id once the id is valid. The object must be a plain object whose members are its own data properties: a class instance, a getter or any other member is refused. `validateConfig` copies the members into a new frozen object, so changing your object afterwards changes nothing.
 
 ## The three functions
 
