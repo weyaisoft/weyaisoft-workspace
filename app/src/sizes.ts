@@ -8,7 +8,8 @@ import { catalogueDefault, numberSetting, type Capsule } from './image'
 
 const SIDES = [['width', 'minWidth', 'maxWidth'], ['height', 'minHeight', 'maxHeight']] as const
 
-// The CSS sizes the capsule's settings give it. With alerted, its height is left to the alert it shows.
+// The CSS sizes the capsule's settings give it, scrolling what doesn't fit inside a fixed or greatest size as a
+// floating capsule's does. With alerted, its height is left to the alert it shows.
 export function sizeStyle(capsule: Capsule, alerted = false): CSSProperties {
   const style: CSSProperties = {}
   for (const [side, min, max] of SIDES) {
@@ -21,5 +22,6 @@ export function sizeStyle(capsule: Capsule, alerted = false): CSSProperties {
     if (least !== undefined) style[min] = least
     if (most !== undefined && !(alerted && side === 'height')) style[max] = most
   }
+  if (['width', 'height', 'maxWidth', 'maxHeight'].some(key => key in style)) style.overflow = 'auto'
   return style
 }

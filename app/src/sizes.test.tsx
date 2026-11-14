@@ -33,9 +33,9 @@ test('a capsule draws its own width, height and bounds; one that never sets them
     own(capsule('auto', 'text'), { 'layout.width': -1, 'layout.height': -1 }),
     capsule('plain', 'text'))} />)
   const style = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!.style
-  expect(style('sized')).toMatchObject({ width: '300px', height: '200px' })
-  expect(style('bounded')).toMatchObject({ minWidth: '120px', maxWidth: '480px', minHeight: '60px', maxHeight: '90px', width: '', height: '' })
+  expect(style('sized')).toMatchObject({ width: '300px', height: '200px', overflow: 'auto' })
+  expect(style('bounded')).toMatchObject({ minWidth: '120px', maxWidth: '480px', minHeight: '60px', maxHeight: '90px', width: '', height: '', overflow: 'auto' })
   for (const id of ['auto', 'plain', 'app']) {
-    expect(style(id)).toMatchObject({ width: '', height: '', minWidth: '', maxWidth: '', minHeight: '', maxHeight: '' })
+    expect(style(id)).toMatchObject({ width: '', height: '', minWidth: '', maxWidth: '', minHeight: '', maxHeight: '', overflow: '' })
   }
 })
