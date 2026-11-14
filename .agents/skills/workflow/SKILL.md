@@ -35,6 +35,12 @@ Add the repo, branch, base, files other agents own, and the review size (below).
 The implementor hands over the branch, head SHA and proof: scoped test output (see the `testing` skill) and, for
 anything visible, screenshots or captures of the changed view. Say what was not checked and why.
 
+**Screenshots.** Implementors, reviewers and testers take every screenshot with `app/shots.mjs` (app/README.md,
+Screenshots): it builds and serves the app or uses a running CAS, drives hidden headless Chrome through pages, clicks,
+keys and waits, and removes its temp files even when stopped or killed. Never write your own script that builds the
+app or launches a browser: those left gigabytes of folders in the Windows temp folder (issue 660). If the tool can't
+do a step you need, add it to the tool.
+
 ## Review loop
 
 Every review costs a full pass, and a reviewer asked to find problems always finds something, so the review is sized

@@ -14,7 +14,7 @@ Breakage outside the issue is left to CI where the repo has it; that trade-off i
 - **Skip** what the type system guarantees, trivial logic, copy text and tests that only mirror mock calls.
 - **Extend an existing test** before adding a new one, at the lowest layer where the failure shows.
 - **Logic, data, state or protocol bug**: write the failing test first and watch it fail, then fix.
-- **Visual bug**: take before-and-after captures (same view, same size, same data) in place of a unit test.
+- **Visual bug**: take before-and-after captures (same view, same size, same data) with `app/shots.mjs` in place of a unit test.
 - A reviewer's fix adds **one regression test**, and only when it fixes a real bug.
 
 ## How to write them
