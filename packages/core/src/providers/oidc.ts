@@ -4,7 +4,8 @@
 // endpoints are explicit and nothing is discovered when it is made or when it runs; evo-auth check compares them with
 // the issuer's discovery document. The authorize request is the oauth2() one plus the nonce core sealed in the sign-in
 // cookie, and a reverification adds prompt=login and max_age=0 (REQ-0097). The client authenticates at the token
-// endpoint by HTTP Basic (client_secret_basic, tokenAuth "basic"), and the token response must carry an id_token,
+// endpoint by HTTP Basic (client_secret_basic, tokenAuth "basic") or in the form body (client_secret_post, tokenAuth
+// "post"), and the token response must carry an id_token,
 // which fetchProfile checks with verifyIdToken (ARC-0041) before anything of it is read. The account id is always the
 // id_token's sub; with a user-info endpoint configured, its sub must equal the id_token's and its fields take
 // priority. Every request follows the shared rule of request.ts, every failure is the one oauth_failed carrying
@@ -21,12 +22,22 @@
 //
 // google() (ARC-0072, in google.ts) is made by the same private builder through oidcPreset(), which takes three rules
 // no option of oidc() can set: further accepted issuer forms, prompt=select_account in place of prompt=login and
-// max_age=0 for a reverification, and a hosted domain the id_token's hd claim must equal. oidcPreset() always
-// authenticates with client_secret_basic, and it is exported from this module only, not from the provider module's
+// max_age=0 for a reverification, and a hosted domain the id_token's hd claim must equal. oidcPreset()
+// authenticates with client_secret_basic unless the preset asks for post, and it is exported from this module only, not from the provider module's
 // index or the package, so only a preset inside the package reaches the rules. They live in the closures of the
 // provider's functions, bound to the preset's own endpoints: a copy of the provider carries them only to those.
+//
+// Review 15 section 3 adds what the named presets need. Two are options of oidc() itself, because any service may
+// need them and neither loosens a check: tokenAuth "post", and authorizationParams, fixed extra authorize parameters
+// that may not name one core sets. Four are rules only oidcPreset() takes, because each either widens what is accepted
+// or runs code: an issuer template, which accepts iss equal to the template with the token's own claim put in
+// (Microsoft's per-tenant issuer); a clientSecret function that computes the secret for each exchange from the
+// credentials and core's clock (Apple's signed secret); response_mode=form_post, whose provider core gives a POST
+// callback that only hands over to the GET one (usesFormPost below); and postedUserName, which reads a display name from
+// the form_post callback's unsigned user field when neither the user-info answer nor the id_token gave one.
 
-import { verifyIdToken } from "./id-token.js";
+import type { ProviderCredentials } from "../secrets/index.js";
+import { type IssuerTemplate, verifyIdToken } from "./id-token.js";
 import { type OptionChecks, basicAuthorization, optionChecks, readClaim } from "./options.js";
 import {
   USER_AGENT,
@@ -87,14 +98,24 @@ export interface OidcOptions {
   readonly scopes?: readonly string[];
   readonly profile?: OidcProfileMapping;
   /**
-   * How the client authenticates at the token endpoint. "basic", the default and the only value accepted here, is
-   * client_secret_basic. "none", an exchange without a client secret, is refused: only the evoHub() preset makes it.
+   * How the client authenticates at the token endpoint. "basic", the default, is client_secret_basic: the id and secret
+   * in the Authorization header. "post" is client_secret_post: both in the form body, for a service that accepts only
+   * that. "none", an exchange without a client secret, is refused: only the evoHub() preset makes it.
    */
   readonly tokenAuth?: OidcTokenAuth;
+  /**
+   * Fixed extra parameters added to every authorize request, such as a claims request. A name core sets itself
+   * (response_type, client_id, redirect_uri, scope, state, the PKCE pair, nonce, prompt, max_age, hd, response_mode),
+   * request or request_uri is refused. Values are non-empty text of at most 2,048 characters.
+   */
+  readonly authorizationParams?: Readonly<Record<string, string>>;
 }
 
-/** "basic": client_secret_basic. "none": a public client with no secret, which only evoHub() makes. */
-export type OidcTokenAuth = "basic" | "none";
+/**
+ * "basic": client_secret_basic. "post": client_secret_post. "none": a public client with no secret, which only
+ * evoHub() makes.
+ */
+export type OidcTokenAuth = "basic" | "post" | "none";
 
 /** The issuer and endpoints an oidc() provider was made with, by option name, as evo-auth check compares them. */
 export interface OidcSettings {
@@ -118,6 +139,7 @@ const OPTIONS = [
   "scopes",
   "profile",
   "tokenAuth",
+  "authorizationParams",
 ] as const;
 const PROFILE_FIELDS = ["login", "name", "avatarUrl", "email", "emailVerified"] as const;
 const TEXT_FIELDS = ["login", "name", "avatarUrl"] as const;
@@ -174,7 +196,9 @@ function readContext(context: unknown): FetchProfileContext {
   if (reauthenticatedAfter !== null && !isWholeSeconds(reauthenticatedAfter)) {
     throw new TypeError("fetchProfile: context.reauthenticatedAfter must be whole seconds since the epoch, or null");
   }
-  return { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter };
+  const postedUser = given["postedUser"];
+  if (postedUser !== undefined && typeof postedUser !== "string") throw new TypeError("fetchProfile: context.postedUser must be text when present");
+  return { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter, ...(postedUser === undefined ? {} : { postedUser }) };
 }
 
 /**
@@ -192,6 +216,23 @@ export interface OidcPresetRules {
   readonly selectAccount: boolean;
   /** The preset's official mark as the provider's icon member (google()), or null for none. */
   readonly icon: ProviderIcon | null;
+  /**
+   * When set, iss may also equal the template with `{claim}` replaced by the token's own claim of that name, when that
+   * value is 1 to 128 letters, digits, _ or - (microsoft(): https://login.microsoftonline.com/{tid}/v2.0).
+   */
+  readonly issuerTemplate?: IssuerTemplate | null;
+  /**
+   * When set, computes the client secret for each exchange from the credentials and core's clock in whole seconds
+   * (apple(): an ES256-signed JWT), sent by the provider's tokenAuth in place of credentials.clientSecret.
+   */
+  readonly clientSecret?: ((credentials: ProviderCredentials, nowSeconds: number) => Promise<string>) | null;
+  /** "form_post": the authorize request asks for response_mode=form_post, and core accepts a POST on the callback. */
+  readonly responseMode?: "query" | "form_post";
+  /**
+   * With form_post only: the display name read from the callback's posted user field, parsed as a JSON object, used
+   * only when neither the user-info answer nor the id_token gave a name (apple(), which sends the name once).
+   */
+  readonly postedUserName?: ((user: Readonly<Record<string, unknown>>) => string | undefined) | null;
 }
 
 /** The rules every oidc() and evoHub() provider has. */
@@ -206,19 +247,71 @@ const PLAIN_RULES: OidcPresetRules = Object.freeze({
 /** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oidc(options: OidcOptions): OidcProvider {
   const given = checks.readPlain("options", options, OPTIONS);
-  // "none" is refused whatever else the options say: an exchange without a client secret is evoHub()'s alone.
-  if (given["tokenAuth"] !== undefined && given["tokenAuth"] !== "basic") {
-    throw checks.fault("tokenAuth", "must be basic; a token exchange without a client secret is made only by evoHub()");
-  }
-  return buildOidc(checks, given, "basic", PLAIN_RULES);
+  return buildOidc(checks, given, readTokenAuth(checks, given["tokenAuth"]), PLAIN_RULES);
+}
+
+/**
+ * The token auth an oidc() or preset option asks for: "basic" when absent, or "post". "none" is refused whatever else
+ * the options say: an exchange without a client secret is evoHub()'s alone.
+ */
+function readTokenAuth(optionChecks: OptionChecks, value: unknown): "basic" | "post" {
+  if (value === undefined || value === "basic") return "basic";
+  if (value === "post") return "post";
+  if (value === "none") throw optionChecks.fault("tokenAuth", "must be basic; a token exchange without a client secret is made only by evoHub()");
+  throw optionChecks.fault("tokenAuth", "must be basic or post");
 }
 
 /**
  * The provider a preset inside this package makes (ARC-0072): oidc() over options already read into `given`, with
- * client_secret_basic and the preset's rules. Not exported from the provider module's index or the package.
+ * the tokenAuth they name (client_secret_basic unless "post") and the preset's rules. Not exported from the provider
+ * module's index or the package.
  */
 export function oidcPreset(presetChecks: OptionChecks, given: Record<string, unknown>, rules: OidcPresetRules): OidcProvider {
-  return buildOidc(presetChecks, given, "basic", rules);
+  return buildOidc(presetChecks, given, readTokenAuth(presetChecks, given["tokenAuth"]), rules);
+}
+
+/**
+ * The authorizationUrl function of every provider a preset made with response_mode=form_post. The handler accepts a
+ * POST on a provider's callback only when its authorizationUrl is one of these (usesFormPost), so a provider that asks
+ * its service for a form_post answer is the only one with that route, and no option, id or member can add it.
+ */
+const FORM_POST = new WeakSet<object>();
+
+/**
+ * Whether the provider asks its service for response_mode=form_post: kind oidc and an authorizationUrl a form_post
+ * preset of this copy made. Only such a provider gets the POST callback.
+ */
+export function usesFormPost(provider: unknown): boolean {
+  if (!isRecord(provider) || provider["kind"] !== "oidc") return false;
+  const authorizationUrl = provider["authorizationUrl"];
+  return typeof authorizationUrl === "function" && FORM_POST.has(authorizationUrl);
+}
+
+/** A claim name an issuer template may name: an identifier. */
+const TEMPLATE_CLAIM = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** A preset's issuer template, checked: the claim named once in it, and the result an endpoint whatever value goes in. */
+function checkedTemplate(presetChecks: OptionChecks, template: IssuerTemplate): IssuerTemplate {
+  const { claim } = template;
+  const text = template.template;
+  if (typeof claim !== "string" || !TEMPLATE_CLAIM.test(claim) || typeof text !== "string") throw presetChecks.fault("issuerTemplate", "must name a claim");
+  const placeholder = `{${claim}}`;
+  const at = text.indexOf(placeholder);
+  if (at < 0 || text.indexOf(placeholder, at + 1) >= 0) throw presetChecks.fault("issuerTemplate", "must hold the claim's placeholder exactly once");
+  presetChecks.endpoint("issuerTemplate", text.replace(placeholder, "x"));
+  return Object.freeze({ template: text, claim });
+}
+
+/** The display name a preset reads from the posted user field, or undefined when it is not a JSON object or has none. */
+function postedName(read: (user: Readonly<Record<string, unknown>>) => string | undefined, posted: string | undefined): string | undefined {
+  if (posted === undefined) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(posted);
+  } catch {
+    return undefined;
+  }
+  return isRecord(parsed) ? optionalText(read(Object.freeze({ ...parsed }))) : undefined;
 }
 
 /**
@@ -243,9 +336,18 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     paths[field] =
       field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, mapping[field]) : checks.claimPath(`profile.${field}`, mapping[field]);
   }
+  const extraParams = checks.authorizationParams(given["authorizationParams"]);
   const scope = scopes.join(" ");
   const otherIssuers = Object.freeze([...rules.otherIssuers]);
   const { reauthenticate, hostedDomain, selectAccount } = rules;
+  const issuerTemplate = rules.issuerTemplate == null ? undefined : checkedTemplate(checks, rules.issuerTemplate);
+  const computeSecret = rules.clientSecret ?? null;
+  const formPost = rules.responseMode === "form_post";
+  const readPostedName = rules.postedUserName ?? null;
+  // Rules a preset can only get wrong in code, never through a request: a public client has no secret to compute, and a
+  // posted user field exists only with form_post.
+  if (computeSecret !== null && tokenAuth === "none") throw new TypeError("oidcPreset: a computed client secret needs tokenAuth basic or post");
+  if (readPostedName !== null && !formPost) throw new TypeError("oidcPreset: postedUserName needs responseMode form_post");
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -258,6 +360,10 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
     url.searchParams.set("nonce", requireText("authorizationUrl: nonce", args["nonce"]));
+    // The service answers with a POST to the callback, which core hands over to the GET callback (review 15 section 3).
+    if (formPost) url.searchParams.set("response_mode", "form_post");
+    // Fixed extras, none of them a parameter set here: authorizationParams refuses those names.
+    for (const [name, value] of extraParams) url.searchParams.set(name, value);
     // A hint for the service's account chooser only; the hd claim is what fetchProfile checks (ARC-0072).
     if (hostedDomain !== null) url.searchParams.set("hd", hostedDomain);
     if (readReauthenticate(args["reauthenticate"])) {
@@ -280,8 +386,19 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     const args = requireObject("exchangeCode: input", input);
     const credentials = requireObject("exchangeCode: credentials", args["credentials"]);
     const clientId = requireText("exchangeCode: credentials.clientId", credentials["clientId"]);
-    // A public client never reads a secret, so none can be sent, whatever the credentials hold.
-    const clientSecret = tokenAuth === "basic" ? requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]) : null;
+    // A public client never reads a secret, so none can be sent, whatever the credentials hold. A preset that computes
+    // its secret makes it now, from the credentials and core's clock, for this exchange only.
+    let clientSecret: string | null = null;
+    if (tokenAuth !== "none") {
+      if (computeSecret === null) {
+        clientSecret = requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]);
+      } else {
+        const nowSeconds = args["nowSeconds"];
+        if (!isWholeSeconds(nowSeconds)) throw new TypeError("exchangeCode: nowSeconds must be whole seconds since the epoch");
+        const computed = await computeSecret(credentials as unknown as ProviderCredentials, nowSeconds);
+        clientSecret = requireText("exchangeCode: the computed client secret", computed);
+      }
+    }
     const redirectUri = requireText("exchangeCode: redirectUri", args["redirectUri"]);
     const codeVerifier = requireText("exchangeCode: codeVerifier", args["codeVerifier"]);
     // The code comes from the callback's query string, which anyone can send: a missing or empty one is a refused
@@ -294,9 +411,13 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
       "Content-Type": "application/x-www-form-urlencoded",
       "User-Agent": USER_AGENT,
     };
-    if (clientSecret !== null) {
-      // client_secret_basic, the one method oidc() accepts: the secret goes in this header and nowhere else.
+    if (clientSecret !== null && tokenAuth === "basic") {
+      // client_secret_basic: the secret goes in this header and nowhere else.
       headers["Authorization"] = basicAuthorization(clientId, clientSecret);
+    } else if (clientSecret !== null) {
+      // client_secret_post: the id and secret in the body, and no Authorization header.
+      form.set("client_id", clientId);
+      form.set("client_secret", clientSecret);
     } else {
       // A public client (RFC 6749 section 2.3.1; OpenID Connect Core section 9, "none"): client_id in the body, no
       // Authorization header and no secret. PKCE S256 and the id_token checks bind the code to this attempt.
@@ -312,12 +433,13 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
   const fetchProfile = async (tokens: ProviderTokens, context: FetchProfileContext): Promise<FetchProfileResult> => {
     const given = requireObject("fetchProfile: tokens", tokens);
     const accessToken = requireText("fetchProfile: tokens.accessToken", given["accessToken"]);
-    const { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter } = readContext(context);
+    const { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter, postedUser } = readContext(context);
     const idToken = given["idToken"];
     if (typeof idToken !== "string" || idToken === "") return oauthFailed();
     const verified = await verifyIdToken(idToken, {
       issuer,
       otherIssuers,
+      ...(issuerTemplate === undefined ? {} : { issuerTemplate }),
       clientId,
       jwksUri,
       nonce,
@@ -350,6 +472,12 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
       const value = (userinfo === undefined ? undefined : optionalText(readClaim(userinfo, path))) ?? optionalText(readClaim(claims, path));
       if (value !== undefined) profile[field] = value;
     }
+    // A form_post preset's name from the posted user field, only when no signed or fetched answer gave one. It is the
+    // user's own unsigned word, and only ever a display name.
+    if (profile.name === undefined && readPostedName !== null) {
+      const name = postedName(readPostedName, postedUser);
+      if (name !== undefined) profile.name = name;
+    }
     // The email and its verified flag come from the same answer, so a flag never vouches for another answer's email:
     // the user-info answer when it has an email, else the id_token. Only the boolean true counts (ARC-0044).
     const emailSource = userinfo !== undefined && optionalText(readClaim(userinfo, paths.email)) !== undefined ? userinfo : claims;
@@ -361,6 +489,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
   };
 
+  if (formPost) FORM_POST.add(authorizationUrl);
   SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint, tokenAuth }));
   Object.defineProperty(fetchProfile, OIDC_MARK, { value: true });
 

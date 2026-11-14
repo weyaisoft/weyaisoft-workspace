@@ -10,7 +10,7 @@
 // a TypeError because it is a fault in the calling code, not a request; then, for everything after it, the cache
 // headers on whatever response leaves (Cache-Control: private, no-store and Vary: Cookie; the JWKS route sets its
 // own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST but the hub's token
-// route; then the route. Storage is never touched before the route runs. Anything thrown after the wiring check is
+// route and a form_post provider's POST callback; then the route. Storage is never touched before the route runs. Anything thrown after the wiring check is
 // logged by event name and answered unavailable, with nothing of the exception in the response.
 //
 // In hub mode (ARC-0051) the table also holds the hub's three paths, and every response to a request on one of them,
@@ -46,7 +46,7 @@ import { handshake } from "../handshake/index.js";
 import { HUB_PATHS, HUB_STORAGE_OPERATIONS, type HubRouteContext, applyHubHeaders, hubAuthorize, hubDiscovery, hubToken } from "../hub/index.js";
 import { JWKS_CACHE_CONTROL } from "../keys/index.js";
 import type { Logger } from "../log/index.js";
-import { callback, start } from "../oauth/index.js";
+import { callback, formPostCallback, start } from "../oauth/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
 import type { OAuth2Provider } from "../providers/index.js";
 import { type AuthSecrets, bindHubClients } from "../secrets/index.js";
@@ -228,8 +228,10 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
 
     // The CSRF defence (REQ-0017): before the body or any cookie is read and before any bucket. A repeated header
     // reaches here joined into one value, which is never an exact listed origin. The hub's token route is the one POST
-    // an app's server calls; it applies its own Origin rule (ARC-0051).
-    if (request.method === "POST" && route.name !== "hubToken") {
+    // an app's server calls; it applies its own Origin rule (ARC-0051). A form_post provider's POST callback is sent by
+    // the service's page on its own origin; it reads no cookie, touches no storage and only hands over to the GET
+    // callback, whose state check is the defence (review 15 section 3).
+    if (request.method === "POST" && route.name !== "hubToken" && route.name !== "callback") {
       const origin = request.headers.get("origin");
       if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
     }
@@ -262,7 +264,10 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "start":
         return start(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
       case "callback":
-        return callback(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
+        // POST reaches here only for a form_post provider's callback (the table lists it for no other).
+        return request.method === "POST"
+          ? formPostCallback(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash })
+          : callback(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
       case "handshake":
         return handshake(request, { config, cookies, macKey, pipeline });
       case "token":

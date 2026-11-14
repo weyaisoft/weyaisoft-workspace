@@ -26,6 +26,12 @@ export interface VerifyIdTokenOptions {
    * preset inside this package (google(), ARC-0072); oidc() has no option that reaches it.
    */
   readonly otherIssuers?: readonly string[];
+  /**
+   * One further form iss may take: the template with `{claim}` replaced by the token's own claim of that name (review
+   * 15 section 3, Microsoft's per-tenant issuer). The claim counts only when it is 1 to 128 letters, digits, _ or -.
+   * Set only by a preset inside this package; oidc() has no option that reaches it.
+   */
+  readonly issuerTemplate?: IssuerTemplate;
   /** The provider's client id; aud must contain it. */
   readonly clientId: string;
   /** The configured JWKS address, fetched on each call. */
@@ -38,6 +44,23 @@ export interface VerifyIdTokenOptions {
   readonly skewSeconds: number;
   /** For a reverification, when it started, in whole seconds since the epoch; otherwise null. */
   readonly reauthenticatedAfter: number | null;
+}
+
+/** An issuer with one claim's value put in: `template` holds `{claim}` exactly once. */
+export interface IssuerTemplate {
+  readonly template: string;
+  readonly claim: string;
+}
+
+/** A claim value an issuer template accepts: no slash, dot, colon or anything else that could reshape the address. */
+const TEMPLATE_VALUE = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** The issuer the template gives for this token, or undefined when the token's claim is absent or not a plain value. */
+function templatedIssuer(issuerTemplate: IssuerTemplate | undefined, payload: Record<string, unknown>): string | undefined {
+  if (issuerTemplate === undefined) return undefined;
+  const value = own(payload, issuerTemplate.claim);
+  if (typeof value !== "string" || !TEMPLATE_VALUE.test(value)) return undefined;
+  return issuerTemplate.template.replace(`{${issuerTemplate.claim}}`, () => value);
 }
 
 /** The token's claims after every check passed, or the one refusal. */
@@ -185,10 +208,16 @@ async function checked(idToken: unknown, options: VerifyIdTokenOptions): Promise
   );
   if (!(await verifiesWithAny(rule, candidates, signature, utf8(`${headerPart}.${payloadPart}`)))) return undefined;
 
-  // (5) The issuer exactly (the configured one, or one of the preset's other documented forms); the client among the
-  // audiences; azp naming the client when there are several audiences, and whenever azp is present.
+  // (5) The issuer exactly (the configured one, one of the preset's other documented forms, or the preset's template
+  // with the token's own claim put in); the client among the audiences; azp naming the client when there are several
+  // audiences, and whenever azp is present.
   const iss = own(payload, "iss");
-  if (typeof iss !== "string" || (iss !== options.issuer && !(options.otherIssuers ?? []).includes(iss))) return undefined;
+  if (
+    typeof iss !== "string" ||
+    (iss !== options.issuer && !(options.otherIssuers ?? []).includes(iss) && iss !== templatedIssuer(options.issuerTemplate, payload))
+  ) {
+    return undefined;
+  }
   const aud = own(payload, "aud");
   const audiences = typeof aud === "string" ? [aud] : Array.isArray(aud) && aud.every((each) => typeof each === "string") ? (aud as string[]) : [];
   if (!audiences.includes(options.clientId)) return undefined;

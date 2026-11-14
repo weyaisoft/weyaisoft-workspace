@@ -13,6 +13,7 @@
 
 import type { AdminRouteName } from "../admin/index.js";
 import type { ConfigProvider } from "../config/index.js";
+import { usesFormPost } from "../providers/oidc.js";
 import type { OrganizationRouteName } from "../selfservice/organizations.js";
 import type { PasskeyRouteName } from "../selfservice/passkeys.js";
 
@@ -158,6 +159,12 @@ const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
   ["link", entry("link", POST, false)],
 ]);
 
+/**
+ * The callback of a provider that asks its service for response_mode=form_post (review 15 section 3): the same GET,
+ * and a POST that only hands over to it. Every other provider's callback stays GET only.
+ */
+const FORM_POST_CALLBACK: RouteEntry = entry("callback", Object.freeze(["GET", "POST"]), true);
+
 /** The path's route and, for a provider route, the config's provider object; or no route at all. */
 export type PathMatch =
   | { readonly found: true; readonly route: RouteEntry; readonly provider: ConfigProvider | null }
@@ -205,6 +212,7 @@ export function matchPath(
     const id = parts[1] as string;
     provider = providers.find((listed) => listed.id === id) ?? null;
     if (provider === null) return NOT_FOUND;
+    if (route.name === "callback" && usesFormPost(provider)) route = FORM_POST_CALLBACK;
   }
   if (!route.query && url.search !== "") return NOT_FOUND;
   return Object.freeze({ found: true, route, provider });
