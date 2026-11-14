@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 3,
+  "revision": 4,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -130,10 +130,10 @@
     },
     {
       "id": "REQ-0004",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
-      "title": "Dock: one kind for every dock",
-      "description": "Every dock uses the one dock kind: the control dock, the notifications (bell) dock, program docks, scripts docks and any new dock, which is a copy of the empty dock template. A dock holds buttons (and may hold docks). Its settings, all cascading: placement (monitor; an anchor such as left, top_right or centre, or a region; offsets; or pinned to another app's window found by process, title or class, shown when that app is in front or visible); orientation (row or column); how buttons show (icons, labels or both); size; frame (opacity, lock, click-through, auto-hide after seconds, minimum and maximum size); when it shows (always, on hover, on a hotkey, when something needs the owner, hidden while the pointer is over it, held hidden); kept above other parts or not; a title bar with padlock, menu and close in edit mode. It never takes focus unless the owner clicks or uses a hotkey, and stays out of screen captures. Parity: the old overlay had two different dock schemas (overlay-docks for program and scripts docks, overlay-dock-keys for the control and bell docks) plus container parts; this one kind replaces all of them, with the old frame, region, pin, layout show rules (always, hover, hotkey, hide_under_pointer) and edit-mode title bar (REQ-0047, REQ-0048, REQ-0050 there).",
+      "title": "Dock: one kind for every dock and window",
+      "description": "Every dock uses the one dock kind: the control dock, the notifications (bell) dock, program docks, scripts docks and any new dock, which is a copy of the empty dock template. Every surface drawn as its own window is also a dock (BRN-0016): the old panels, windows, toasts, HUD pieces, launcher and see-through marks layer. A dock holds buttons, content elements of any kind and other docks. Its settings, all cascading: placement (monitor; an anchor such as left, top_right or centre, or a region; offsets; or pinned to another app's window found by process, title or class, shown when that app is in front or visible); orientation (row or column); how buttons show (icons, labels or both); frame (opacity, lock, click-through, auto-hide after seconds, minimum and maximum size); when it shows (always, on hover, on a hotkey, when something needs the owner, hidden while the pointer is over it, held hidden); kept above other parts or not; title bar: never, only in edit mode, or always (title, the window's own controls as one group, padlock, menu, close; dragged by the bar unless locked); size: fit to content, or resizable from the corner unless locked, the size kept until Reset; a toast is a dock with a lifetime. It never takes focus unless the owner clicks or uses a hotkey, and stays out of screen captures. Parity: the old overlay had two different dock schemas (overlay-docks for program and scripts docks, overlay-dock-keys for the control and bell docks) plus container parts; this one kind replaces all of them, with the old frame, region, pin, layout show rules (always, hover, hotkey, hide_under_pointer) and edit-mode title bar (REQ-0047, REQ-0048 there) and the one window frame for every panel and window (REQ-0050 there), and the part types panel, hud, toast, launcher and marks.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -144,7 +144,8 @@
         "BRN-0007",
         "BRN-0009",
         "BRN-0010",
-        "BRN-0011"
+        "BRN-0011",
+        "BRN-0016"
       ],
       "links": [
         {
@@ -164,6 +165,12 @@
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Dock is a kind."
+        },
+        {
+          "id": "BRN-0016",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Windows, panels, toasts and HUD pieces are docks."
         }
       ],
       "history": [
@@ -174,6 +181,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        },
+        {
+          "revision": 3,
+          "summary": "Widened to every window-like surface (BRN-0016). Agent's decision under WWUD at the owner's request, 14 November 2026: one structure for every window he sees follows BRN-0006, and the old overlay's separate part types each needed their own code and drifted apart."
         }
       ],
       "evidence": []
