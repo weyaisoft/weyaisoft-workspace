@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 7,
+  "revision": 8,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -585,6 +585,25 @@
           "checked": "2026-11-14"
         }
       ]
+    },
+    {
+      "id": "BRN-0020",
+      "revision": 1,
+      "kind": "decision",
+      "status": "accepted",
+      "title": "Like-for-like comparisons with the old overlay run in a VM",
+      "description": "During implementation, every like-for-like comparison of a Synapse_HUD feature against Synapse_Overlay runs in a VM where possible, never on the owner's PC. Both products are Windows programs, so this needs a Windows VM: the Cua install on the Ubuntu PC offers a windows image, while the fleet-vm tool currently makes Ubuntu VMs only (not yet tried with Windows).",
+      "origin_ids": [
+        "BRN-0020"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "the owner's recommendation, 14 November 2026; Cua's windows image and the fleet-vm Ubuntu-only limit checked on the Ubuntu PC the same day."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
