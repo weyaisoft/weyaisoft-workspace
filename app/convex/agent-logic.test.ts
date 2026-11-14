@@ -119,8 +119,11 @@ test('an agent wires a press to open a page, then adds, changes and removes logi
 
   // Changing the open step points it at the other page; removing the set step joins the flow up again; undo puts it back.
   await ok('change_logic', { capsule: open, step: { do: 'open', capsule: 'blank.page-2' } })
-  held = (await world(t)).capsules
+  const changed = await world(t)
+  held = changed.capsules
   expect(held.has(rule)).toBe(false)
+  // Its title follows what it now does, so History and the map don't name the old page.
+  expect(changed.text.get(held.get(open).text.title_key)).toBe('open app 2')
   const feeds = held.get(added.script).wires.filter((w: { to: { capsule: string } }) => w.to.capsule === open)
   expect(feeds).toHaveLength(1)
   expect(held.get(feeds[0].from.capsule).logic.op.value).toBe('blank.page-2')

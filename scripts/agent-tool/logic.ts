@@ -146,11 +146,13 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
   const ports = step.do === 'open' ? [{ name: port, direction: 'in', value_type: valueType }] : undefined
   if (replacing) {
     for (const rule of fedBy(draft, scriptId, id)) draft.drop(rule)
-    draft.edit(id, next => {
+    const step = draft.edit(id, next => {
       next.logic = { op }
       if (ports) next.ports = ports; else delete next.ports
       next.text = { ...next.text, intent: says.slice(0, 160) }
     })
+    // Its title says what it now does, as a new step's would.
+    if (step.text?.title_key) draft.text[step.text.title_key] = title
   } else {
     draft.add(id, 'step', home, title, says.slice(0, 160), `A step of ${scriptId}. ${says}`.slice(0, 1000), { logic: { op }, ...(ports ? { ports } : {}) })
   }
