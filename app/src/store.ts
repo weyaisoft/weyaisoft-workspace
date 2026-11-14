@@ -557,16 +557,19 @@ export async function loadLasting(address: StoreAddress, fetcher: Fetcher = (inp
 }
 // Saves lasting values for the profile: one change set whose lasting entries name the stored revision each replaces
 // (null for a first write), at the given world revision. A person value is saved as the profile's; a world value has
-// none. It resolves when the store accepted the whole set, and the store writes none of it on a refusal.
+// none. Person state a script's state_set wrote (goal 28c) goes in the same set, as the profile's state entries. It
+// resolves when the store accepted the whole set, and the store writes none of it on a refusal.
 export async function saveLasting(address: StoreAddress, base: number,
   entries: { variable: string; instance?: string; lifetime: 'person' | 'world'; value: unknown; replaces_revision: number | null }[],
-  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init),
+  state: { capsule: string; field: string; value: unknown; replaces_revision: number | null }[] = []): Promise<void> {
   if (!TOKEN.test(address.profile)) throw Error(`The profile ${address.profile} is not a Token, so the store can't keep its values.`)
   const id = `lasting.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {},
     lasting: entries.map(({ variable, instance, lifetime, value, replaces_revision }) => ({ variable,
-      ...instance !== undefined && { instance }, ...lifetime === 'person' && { profile: address.profile }, value, replaces_revision })) }
+      ...instance !== undefined && { instance }, ...lifetime === 'person' && { profile: address.profile }, value, replaces_revision })),
+    ...state.length > 0 && { state: state.map(entry => ({ ...entry, profile: address.profile })) } }
   await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 

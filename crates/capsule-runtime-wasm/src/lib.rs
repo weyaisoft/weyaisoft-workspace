@@ -149,9 +149,13 @@ fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
 }
 
 /// The session, device, person and world values a Session holds, for the host to store where each lifetime says (decision
-/// variable_lifetimes): `[{variable, instance, lifetime, value}]`, instance null for all but a machine's named instance.
+/// variable_lifetimes): `[{variable, instance, lifetime, value}]`, instance null for all but a machine's named instance,
+/// then each capsule's session, device and person state field a state_set wrote or the host kept, as
+/// `{capsule, field, lifetime, value}`.
 fn lasting(session: &Session) -> Json {
-    Json::Array(session.lasting().iter().map(|l| json!({"variable":l.variable,"instance":l.instance,"lifetime":l.lifetime,"value":l.value.to_json()})).collect())
+    Json::Array(session.lasting().iter().map(|l| json!({"variable":l.variable,"instance":l.instance,"lifetime":l.lifetime,"value":l.value.to_json()}))
+        .chain(session.held_state().iter().map(|h| json!({"capsule":h.capsule,"field":h.field,"lifetime":h.lifetime,"value":h.value.to_json()})))
+        .collect())
 }
 fn values(map: &BTreeMap<String, Runtime>) -> Json {
     Json::Object(map.iter().map(|(k,v)| (k.clone(),v.to_json())).collect())
@@ -176,22 +180,50 @@ fn script(run: ScriptRun) -> Json {
         "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
 }
 
-/// Gives the Session the values the host kept, each `{variable, instance?, value}`. A malformed or repeated entry is the
-/// host's mistake and refuses the request before any is given. One the runtime refuses (the image dropped the variable,
-/// or changed its type or lifetime) is left out and returned, so the host can forget it.
+/// What a kept entry names: a variable (and machine instance), or a capsule's state field.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Held { Variable(String, Option<String>), State(String, String) }
+impl Held {
+    fn json(&self) -> Json {
+        match self {
+            Held::Variable(variable, instance) => json!({"variable":variable,"instance":instance}),
+            Held::State(capsule, field) => json!({"capsule":capsule,"field":field}),
+        }
+    }
+    /// What a kept or lasting entry names, if it names one thing.
+    fn of(entry: &Json) -> Option<Held> {
+        match (entry["variable"].as_str(), entry["capsule"].as_str(), entry["field"].as_str()) {
+            (Some(variable), None, None) => Some(Held::Variable(variable.into(), entry.get("instance").and_then(Json::as_str).map(str::to_string))),
+            (None, Some(capsule), Some(field)) => Some(Held::State(capsule.into(), field.into())),
+            _ => None,
+        }
+    }
+}
+
+/// Gives the Session the values the host kept, each `{variable, instance?, value}` or, for a capsule's state field,
+/// `{capsule, field, value}`. A malformed or repeated entry is the host's mistake and refuses the request before any is
+/// given. One the runtime refuses (the image dropped the variable or field, or changed its type or lifetime) is left out
+/// and returned, so the host can forget it.
 fn keep(session: &mut Session, v: &Json) -> Result<Vec<Json>, Error> {
     let mut seen = std::collections::BTreeSet::new();
     let mut entries = Vec::new();
     for entry in array(v,"kept")? {
-        fields(entry,&["variable","instance","value"])?;
-        let variable = text(entry,"variable")?;
-        let instance = entry.get("instance").filter(|i| !i.is_null()).map(|_| text(entry,"instance")).transpose()?;
+        let held = if entry.get("capsule").is_some() {
+            fields(entry,&["capsule","field","value"])?;
+            Held::State(text(entry,"capsule")?.into(), text(entry,"field")?.into())
+        } else {
+            fields(entry,&["variable","instance","value"])?;
+            let instance = entry.get("instance").filter(|i| !i.is_null()).map(|_| text(entry,"instance")).transpose()?;
+            Held::Variable(text(entry,"variable")?.into(), instance.map(str::to_string))
+        };
         let value = entry.get("value").ok_or_else(|| bad("a kept entry needs a value"))?;
-        if !seen.insert((variable,instance)) { return Err(bad("each variable and instance is kept once")); }
-        entries.push((variable,instance,value));
+        if !seen.insert(held.clone()) { return Err(bad("each variable and instance, and each state field, is kept once")); }
+        entries.push((held,value));
     }
-    Ok(entries.into_iter().filter_map(|(variable,instance,value)| session.keep(variable,instance,value).err()
-        .map(|r| json!({"variable":variable,"instance":instance,"code":r.code,"reason":r.message}))).collect())
+    Ok(entries.into_iter().filter_map(|(held,value)| match &held {
+        Held::Variable(variable, instance) => session.keep(variable,instance.as_deref(),value),
+        Held::State(capsule, field) => session.keep_state(capsule,field,value),
+    }.err().map(|r| { let mut e = held.json(); e["code"] = json!(r.code); e["reason"] = json!(r.message); e })).collect())
 }
 
 fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
@@ -310,13 +342,17 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             // declared value: a host that replayed machines to the states they had on screen gives back exactly the values
             // it holds, so the replay's actions don't count twice, and a value the store reset or refused stays reset.
             "keep" => keep(session,&v).map(|refused| {
-                let key = |e: &Json| e["variable"].as_str().map(|v| (v.to_string(),e.get("instance").and_then(Json::as_str).map(str::to_string)));
-                let refusals: std::collections::BTreeSet<_> = refused.iter().filter_map(key).collect();
-                let given: std::collections::BTreeSet<_> = array(&v,"kept").into_iter().flatten().filter_map(key)
+                let refusals: std::collections::BTreeSet<_> = refused.iter().filter_map(Held::of).collect();
+                let given: std::collections::BTreeSet<_> = array(&v,"kept").into_iter().flatten().filter_map(Held::of)
                     .filter(|k| !refusals.contains(k)).collect();
-                let others: Vec<(String,Option<String>)> = session.lasting().iter()
-                    .map(|l| (l.variable.to_string(),l.instance.map(str::to_string))).filter(|k| !given.contains(k)).collect();
-                for (variable,instance) in &others { session.forget_lasting(variable,instance.as_deref()); }
+                let others: Vec<Held> = lasting(session).as_array().into_iter().flatten().filter_map(Held::of)
+                    .filter(|k| !given.contains(k)).collect();
+                for held in &others {
+                    match held {
+                        Held::Variable(variable, instance) => session.forget_lasting(variable,instance.as_deref()),
+                        Held::State(capsule, field) => session.forget_state(capsule,field),
+                    }
+                }
                 json!({"kept_refused":refused,"lasting":lasting(session)})
             }),
             "inspect" => {

@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 15,
+ "version": 16,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -4625,6 +4625,122 @@
      "direction": "in",
      "type": {
       "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "records_find",
+   "purpose": "Finds the first item whose key field, as text, is key (a table.row_selected key): found says whether one is, out is it, or absent.",
+   "params": {
+    "value_type": "The exact input value descriptor: a list whose item is a record; all derived ports preserve its types and units.",
+    "key": "The record field that identifies an item: a required text, int, choice or date field of the item, matched by its value as text, as a table's key is."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_item"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "records_put",
+   "purpose": "Replaces the first item whose key field equals record's, in place, or adds record at the end when none does.",
+   "params": {
+    "value_type": "The exact input value descriptor: a list whose item is a record; all derived ports preserve its types and units.",
+    "key": "The record field that identifies an item: a required text, int, choice or date field of the item, matched by its value as text, as a table's key is."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "record",
+     "direction": "in",
+     "type": {
+      "from": "list_item"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "records_remove",
+   "purpose": "Drops every item whose key field, as text, is key, keeping the rest in order; the list is unchanged when none is. A list that declares min_items refuses a result shorter than that.",
+   "params": {
+    "value_type": "The exact input value descriptor: a list whose item is a record; all derived ports preserve its types and units.",
+    "key": "The record field that identifies an item: a required text, int, choice or date field of the item, matched by its value as text, as a table's key is."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
      },
      "required": true
     },

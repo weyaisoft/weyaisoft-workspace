@@ -1,0 +1,1676 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "errands",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.items",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.items.title",
+        "intent": "Keep the profile's errands.",
+        "description": "A list of errand records, kept per profile in the store; scripts add, change and remove them by id."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "value": [],
+          "lifetime": "person",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.title",
+        "intent": "Add, change and remove errands.",
+        "description": "Adds an errand under the next id its own state counts, renames one by its id as text (a table key) and removes one the same way."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "state_fields": {
+        "next": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "person",
+          "audience": "local"
+        },
+        "last": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "session",
+          "audience": "local"
+        }
+      },
+      "ports": [
+        {
+          "name": "task",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "format": "plain",
+            "max_bytes": 256
+          }
+        },
+        {
+          "name": "id",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 256,
+            "format": "plain"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "from": "errands.list.add",
+          "exit": "next",
+          "to": "errands.list.put"
+        },
+        {
+          "from": "errands.list.put",
+          "exit": "next",
+          "to": "errands.list.remember"
+        },
+        {
+          "from": "errands.list.remember",
+          "exit": "next",
+          "to": "errands.list.count"
+        },
+        {
+          "from": "errands.list.count",
+          "exit": "next",
+          "to": "errands.list.end"
+        },
+        {
+          "from": "errands.list.rename",
+          "exit": "next",
+          "to": "errands.list.known"
+        },
+        {
+          "from": "errands.list.known",
+          "exit": "then",
+          "to": "errands.list.put_renamed"
+        },
+        {
+          "from": "errands.list.known",
+          "exit": "else",
+          "to": "errands.list.end"
+        },
+        {
+          "from": "errands.list.put_renamed",
+          "exit": "next",
+          "to": "errands.list.end"
+        },
+        {
+          "from": "errands.list.drop",
+          "exit": "next",
+          "to": "errands.list.put_dropped"
+        },
+        {
+          "from": "errands.list.put_dropped",
+          "exit": "next",
+          "to": "errands.list.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "errands.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "errands.list.new",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.open",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.new",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.new",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.new",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.added",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.added",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.put",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.plus",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.one",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.plus",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.plus",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.count",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.remember",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "errands.list.found",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.found",
+            "port": "found"
+          },
+          "to": {
+            "capsule": "errands.list.known",
+            "port": "when"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.found",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.blank",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.read",
+            "port": "fallback"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.id_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.status_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.id_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.renamed",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "errands.list.renamed",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.status_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.renamed",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.renamed",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.replaced",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.replaced",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.put_renamed",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "errands.list.dropped",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "errands.list.dropped",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "errands.list.put_dropped",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.add",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.add.title",
+        "intent": "Start on a call to add an errand.",
+        "description": "A call trigger: the script's task input names the new errand."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.rename",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.rename.title",
+        "intent": "Start on a call to rename an errand.",
+        "description": "A call trigger: the id input names the errand and task its new name."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.drop",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.drop.title",
+        "intent": "Start on a call to remove an errand.",
+        "description": "A call trigger: the id input names the errand to remove."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.next_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.next_get.title",
+        "intent": "Read the next id number.",
+        "description": "The script's own count of errands added, from its state."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_get",
+          "capsule": "errands.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.one",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.one.title",
+        "intent": "Give the step between ids.",
+        "description": "One, added to the next id number."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "value": 1
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.plus",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.plus.title",
+        "intent": "Count one more errand.",
+        "description": "The next id number plus one."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "add"
+        }
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.open",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.open.title",
+        "intent": "Give the open status.",
+        "description": "A new errand starts open."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "open",
+              "done"
+            ]
+          },
+          "value": "open"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.new",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.new.title",
+        "intent": "Make the new errand.",
+        "description": "Its id, task and open status as one record."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.added",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.added.title",
+        "intent": "Add the errand.",
+        "description": "The errands with the new one added at the end."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "errands.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.put",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.put.title",
+        "intent": "Keep the errands.",
+        "description": "Sets the errands to the list with the new one."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "errands.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.count",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.count.title",
+        "intent": "Count the errand.",
+        "description": "Writes the next id number to the script's own state."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "errands.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.remember",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.remember.title",
+        "intent": "Remember the new errand's id.",
+        "description": "Writes the id added last to the script's own state for this session (1 before any)."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "errands.list",
+          "field": "last"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.found",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.found.title",
+        "intent": "Find the errand.",
+        "description": "Whether an errand has the id, and which."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_find",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "errands.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.known",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.known.title",
+        "intent": "Rename only an errand that exists.",
+        "description": "Takes then when the id names an errand."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.blank",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.blank.title",
+        "intent": "Give an empty errand.",
+        "description": "What the found errand reads as when there is none."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "value": {
+            "id": 1,
+            "task": "",
+            "status": "open"
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.read.title",
+        "intent": "Read the errand found.",
+        "description": "The found errand, else the empty one."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "optional_read",
+          "value_type": {
+            "kind": "optional",
+            "of": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.id_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.id_of.title",
+        "intent": "Read its id.",
+        "description": "A rename keeps the errand's id."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "id"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.status_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.status_of.title",
+        "intent": "Read its status.",
+        "description": "A rename keeps the errand's status."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "status"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.renamed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.renamed.title",
+        "intent": "Make the renamed errand.",
+        "description": "The same id and status with the new task."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.replaced",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.replaced.title",
+        "intent": "Rename the errand.",
+        "description": "The errands with the one of that id replaced in place."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "errands.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.put_renamed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.put_renamed.title",
+        "intent": "Keep the renamed errands.",
+        "description": "Sets the errands to the list with the rename."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "errands.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.dropped",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.dropped.title",
+        "intent": "Remove the errand.",
+        "description": "The errands without the one of that id."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_remove",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "errands.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.put_dropped",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.put_dropped.title",
+        "intent": "Keep the errands left.",
+        "description": "Sets the errands to the list without it."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "errands.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errands.list.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errands"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errands"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.errands.list.end.title",
+        "intent": "End the script.",
+        "description": "Returns once the errands are kept."
+      },
+      "home": {
+        "capsule": "errands.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.errands.items.title": "items",
+    "capsule.errands.list.title": "list",
+    "capsule.errands.list.add.title": "list add",
+    "capsule.errands.list.rename.title": "list rename",
+    "capsule.errands.list.drop.title": "list drop",
+    "capsule.errands.list.next_get.title": "list next get",
+    "capsule.errands.list.one.title": "list one",
+    "capsule.errands.list.plus.title": "list plus",
+    "capsule.errands.list.open.title": "list open",
+    "capsule.errands.list.new.title": "list new",
+    "capsule.errands.list.added.title": "list added",
+    "capsule.errands.list.put.title": "list put",
+    "capsule.errands.list.count.title": "list count",
+    "capsule.errands.list.remember.title": "list remember",
+    "capsule.errands.list.found.title": "list found",
+    "capsule.errands.list.known.title": "list known",
+    "capsule.errands.list.blank.title": "list blank",
+    "capsule.errands.list.read.title": "list read",
+    "capsule.errands.list.id_of.title": "list id of",
+    "capsule.errands.list.status_of.title": "list status of",
+    "capsule.errands.list.renamed.title": "list renamed",
+    "capsule.errands.list.replaced.title": "list replaced",
+    "capsule.errands.list.put_renamed.title": "list put renamed",
+    "capsule.errands.list.dropped.title": "list dropped",
+    "capsule.errands.list.put_dropped.title": "list put dropped",
+    "capsule.errands.list.end.title": "list end"
+  }
+}

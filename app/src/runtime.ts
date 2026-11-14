@@ -41,8 +41,18 @@ export interface Trace { schema: string; run_id: string; target: { capsule: stri
 // A value for a variable that outlasts a run, which the host keeps where its lifetime says and gives back when it opens a
 // session: session values for the page, device values on this device, person and world values in the store.
 export type Lifetime = 'session' | 'device' | 'person' | 'world'
-export interface Lasting { variable: string; instance: string | null; lifetime: Lifetime; value: unknown }
-export interface Kept { variable: string; instance?: string | null; value: unknown }
+export interface LastingVariable { variable: string; instance: string | null; lifetime: Lifetime; value: unknown }
+// A capsule's session, device or person state field that a script's state_set wrote (goal 28c), kept the same way; person
+// state goes to the store's person-state rows.
+export interface LastingState { capsule: string; field: string; lifetime: Exclude<Lifetime, 'world'>; value: unknown }
+export type Lasting = LastingVariable | LastingState
+export type Kept = { variable: string; instance?: string | null; value: unknown } | { capsule: string; field: string; value: unknown }
+export const isState = <T extends object>(entry: T): entry is Extract<T, { capsule: string }> => 'capsule' in entry
+// A kept entry as the ABI takes it.
+export const keptEntry = (entry: Kept) => isState(entry) ? { capsule: entry.capsule, field: entry.field, value: entry.value }
+  : { variable: entry.variable, instance: entry.instance ?? null, value: entry.value }
+export type KeptAddress = { variable: string; instance: string | null } | { capsule: string; field: string }
+export type KeptRefusal = KeptAddress & { code: string; reason: string }
 // One interface port's value, as the ABI's Runtime::to_json reports it: known with a value, or unknown/error with a reason.
 export interface RuntimeValue { state: string; value?: unknown; reason?: string }
 // One program's evaluation (the ABI's Evaluation::to_json), including its interface outputs.
@@ -90,8 +100,8 @@ export interface RuntimeSession {
   // Goal 6 (REQ-0036): what loading left out, by capsule id, as "CODE: reason": each malformed capsule, and each
   // program, script or machine that uses one. The rest of the image runs.
   leftOut?: Record<string, string>
-  // Each kept value the session refused (a variable the image no longer has, or a value that no longer fits it).
-  keptRefused?: { variable: string; instance: string | null; code: string; reason: string }[]
+  // Each kept value the session refused (a variable or state field the image no longer has, or a value that no longer fits it).
+  keptRefused?: KeptRefusal[]
 }
 export interface Runtime { open(image: unknown, locale?: string, kept?: Kept[]): RuntimeSession }
 
@@ -142,10 +152,10 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
   return { open(image, locale = 'en-GB', kept = []) {
     const { session, left_out: leftOut = {}, kept_refused: keptRefused = [] } = call<{ session: number;
       left_out?: Record<string, { code: string; reason: string }>; kept_refused?: RuntimeSession['keptRefused'] }>(
-      { op: 'open', image, locale, kept: kept.map(({ variable, instance, value }) => ({ variable, instance: instance ?? null, value })) })
+      { op: 'open', image, locale, kept: kept.map(keptEntry) })
     let closed = false
     const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
-    const given = (kept: Kept[]) => kept.map(({ variable, instance, value }) => ({ variable, instance: instance ?? null, value }))
+    const given = (kept: Kept[]) => kept.map(keptEntry)
     const snapshot = () => request<{ machines: RuntimeSnapshot }>('inspect').machines
     const states = (instance?: string) => Object.fromEntries(Object.entries(snapshot()).flatMap(([id, machine]) => {
       const state = instance === undefined ? machine.state : machine.instances?.[instance]?.state

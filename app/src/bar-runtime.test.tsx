@@ -13,7 +13,7 @@ import { givenImage, readImage, type AppImage } from './image'
 import { keptTypes } from './live-store'
 import { revisedType } from './fixtures/compiled'
 import type { FoldStore } from './fold'
-import { loadLasting, withStoredValues, type StoreAddress, type StoredValue } from './store'
+import { loadLasting, loadPersonState, withStoredValues, type StoreAddress, type StoredValue } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -349,15 +349,17 @@ test('a timed program\'s steps never redraw the frame: unwatched nothing is sche
 // The bottom bar's opening counts (cas.machines.bar_count) on a page over a fake store: each lifetime's count, read from
 // the showcase's status line.
 const KEPT = 'cas.pages.showcase.kept', COUNT = 'cas.machines.bar_count'
-async function barCounts() {
+// capsules: what the store's image declares, for the state fields it keeps.
+async function barCounts(capsules: Record<string, unknown> = {}) {
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
-  const fake = fakeStore({ image: { capsules: {} } })
+  const fake = fakeStore({ image: { capsules } })
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => String(url).includes('/api/') ? fake.fetch(url, init!) : new Response(module)))
   const line = (session: number, device: number, person: number, world: number) =>
     `Bottom bar opened ${session} this session, ${device} on this device, ${person} by you, ${world} by everyone`
   const read = (profile = 'ann') => {
     const address: StoreAddress = { store: STORE, db: DB, profile }
-    const again = async (): Promise<FoldStore> => ({ address, revision: fake.world.revision, rows: [], lasting: await loadLasting(address, fake.fetch), refresh: again })
+    const again = async (): Promise<FoldStore> => ({ address, revision: fake.world.revision, rows: await loadPersonState(address, fake.fetch),
+      lasting: await loadLasting(address, fake.fetch), refresh: again })
     return again()
   }
   const page = async (store: FoldStore) => {
@@ -452,6 +454,36 @@ test('a press through the frame\'s old handle reaches the session that replaced 
     expect(hook.result.current.status?.(KEPT)).toBe(line(4, 4, 1, 1))
     await waitFor(() => expect(fake.world.lasting).toEqual(kept(1, 1)))
     hook.unmount()
+  } finally { window.localStorage.clear() }
+})
+
+// Issue #603: two pages that change one stored value at once each make their change; the save the store refuses because
+// the value moved is made again over the stored value, so both changes are kept and neither page shows an error.
+test('two pages that open the bottom bar at once count both openings', async () => {
+  const { fake, read, page, press, kept } = await barCounts()
+  try {
+    const one = await page(await read()), two = await page(await read())
+    press(one)
+    press(two)
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(2, 2)))
+    expect([one.result.current.lastingErrors, two.result.current.lastingErrors]).toEqual([[], []])
+    one.unmount()
+    two.unmount()
+  } finally { window.localStorage.clear() }
+})
+
+test('two pages that each add an item to the shopping list at once keep both items', async () => {
+  const SCRIPT = 'cas.pages.shop.list_script', ITEM = 'cas.pages.shop.form.item'
+  const { fake, read, page } = await barCounts({ [SCRIPT]: (cas.capsules as Record<string, unknown>)[SCRIPT] })
+  const items = () => fake.world.lasting.find(row => row.variable === 'cas.pages.shop.items')?.value
+  try {
+    const one = await page(await read()), two = await page(await read())
+    act(() => { expect(one.result.current.enter?.(ITEM, 'milk')).toBeUndefined() })
+    act(() => { expect(two.result.current.enter?.(ITEM, 'eggs')).toBeUndefined() })
+    await waitFor(() => expect(items()).toEqual([expect.objectContaining({ id: 1, item: 'milk' }), expect.objectContaining({ id: 2, item: 'eggs' })]))
+    expect([one.result.current.lastingErrors, two.result.current.lastingErrors]).toEqual([[], []])
+    one.unmount()
+    two.unmount()
   } finally { window.localStorage.clear() }
 })
 

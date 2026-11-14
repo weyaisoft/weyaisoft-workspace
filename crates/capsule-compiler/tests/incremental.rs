@@ -21,10 +21,11 @@ fn report(r: Report) -> Value {
     json!({"accepted": r.accepted(), "refusals": r.refusals.iter().map(|d| d.json()).collect::<Vec<_>>(), "skipped":r.skipped,"documents":r.documents})
 }
 // The small generated world. Sizes include the installed baseline (472 capsules once the use-each batch-approval
-// examples landed), and change-sets.mjs's trials need the generated part to reach the script bundle: the shell form,
-// the program bundle, nine single capsules and the 17-capsule script bundle, 38 capsules. 500 left too little room, and
-// 600 did once the timers example's 13 capsules (goal 28d) landed.
-const SMALL: usize = 620;
+// examples landed, 27 more with the records-and-state example), and change-sets.mjs's trials need the generated part to
+// reach the script bundle: the shell form, the program bundle, nine single capsules and the 17-capsule script bundle,
+// 38 capsules. 500 left too little room, 600 did once the timers example's 13 capsules (goal 28d) landed, and 620 did
+// once the records example joined them.
+const SMALL: usize = 680;
 fn generated(size: usize) -> (PathBuf, Options) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
