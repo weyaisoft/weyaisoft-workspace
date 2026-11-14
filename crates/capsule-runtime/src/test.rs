@@ -187,6 +187,7 @@ impl Session<'_> {
         let mut completed = vec![];
         let (mut effects, mut emits) = (vec![], vec![]);
         let count = if script { triggers.len() } else { 1 };
+        let mut previous = inputs.at;
         for index in 0..count {
             let first_outcome = isolated.test.as_ref().unwrap().outcomes.len();
             let evaluated = if script {
@@ -200,6 +201,9 @@ impl Session<'_> {
                         _ => return refused(trigger,"a trigger's time needs a recording and cannot be before its start"),
                     }
                 }
+                // The triggers run in order in one session, so none starts before the one before it.
+                if supplied.at < previous { return refused(trigger,"a trigger's run cannot start before the trigger before it"); }
+                previous = supplied.at;
                 if let Some(c) = image.capsules.get(trigger) {
                     let ports: Vec<_> = c.ports.iter().filter(|p| !p.input).collect();
                     let Some(payload) = triggers[index]["payload"].as_object() else { return refused(trigger,"trigger payload is not an object"); };

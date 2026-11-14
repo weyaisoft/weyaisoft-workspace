@@ -72,4 +72,13 @@ fn script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs() {
     let early = report("cas.tests.tea.ready", &|t: &mut Json| { t["triggers"][1].as_object_mut().unwrap().remove("at"); });
     assert_eq!(early["status"], "refused", "{early}");
     assert!(early["refusal"]["reason"].as_str().unwrap().contains("isn't due until"), "{early}");
+    // The triggers run in order in one session: a check-in a minute in, then one at the start, would turn the clock back.
+    let back = report("cas.tests.tally.check_in", &|t: &mut Json| {
+        t["recording"] = serde_json::json!({"at": 1794668400000_i64, "events": []});
+        let press = t["triggers"][0].clone();
+        t["triggers"][0]["at"] = serde_json::json!(1794668460000_i64);
+        t["triggers"].as_array_mut().unwrap().push(press);
+    });
+    assert_eq!(back["status"], "refused", "{back}");
+    assert!(back["refusal"]["reason"].as_str().unwrap().contains("before the trigger before it"), "{back}");
 }

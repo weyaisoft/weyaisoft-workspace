@@ -1312,7 +1312,8 @@ time order; events retain declaration order for ties. A timed completion is cons
 per run and must arrive at or after its effect request; the effect's timeout and any
 caller deadline still apply. Untimed stubs keep their immediate response behavior.
 A trigger may declare `at`, its run's start in place of the recording's, at or after it: the triggers run in order
-in one session, so a later trigger's run can take the due of a timer an earlier one started.
+in one session, so a later trigger's run can take the due of a timer an earlier one started, and none starts before
+the trigger before it (`X_TEST_RECORDING`).
 A required signal interface input must occur. Expectations name typed outputs,
 program verdicts, step exits or catalogued error codes, and a script test's `writes` name variables with the value
 the last set step to run gave each, typed as the variable is; a variable no set step in the target sets is refused

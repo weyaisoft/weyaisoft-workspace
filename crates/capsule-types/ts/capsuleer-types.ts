@@ -241,7 +241,7 @@ export namespace test {
     capsule: value_types.DottedId;
     payload: Record<string, unknown>;
     /**
-     * This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start.
+     * This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start; no trigger's run, with or without its own time, starts before the trigger before it.
      */
     at?: Timestamp;
   }
