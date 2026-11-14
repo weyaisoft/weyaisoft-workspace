@@ -668,3 +668,33 @@ test('a program\'s own timer is kept on the device, so a new session keeps its p
     expect(due()).toBe(T0 + 1200)
   } finally { two.close() }
 })
+
+// #608: two pages on one device (two tabs) both on screen wake a script timer once between them. The second to wake it
+// finds the device has moved on, and takes what the first left instead of running the script again.
+test('two pages on one device wake a script timer once between them', async () => {
+  const storage = deviceStorage(), woken = []
+  const counting = name => ({ open(...given) {
+    const session = runtime.open(...given), run = session.run
+    session.run = (script, trigger, ...rest) => {
+      const done = run(script, trigger, ...rest)
+      if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
+      return done
+    }
+    return session
+  } })
+  const a = page(storage), one = startCapsuleMachines(counting('a'), cas, 'en-GB', cas, {}, a.host)
+  one.pressed(STEEP)
+  // The other tab, opened once the steep began, reads what this device kept.
+  const other = new LastingHost(storage), drawn = { count: 0 }
+  other.adopt(undefined)
+  const two = startCapsuleMachines(counting('b'), cas, 'en-GB', cas, {},
+    { now: a.host.now, clocks: new Map(), lasting: other, woke: () => { drawn.count++ } })
+  try {
+    expect(two.status(POT)).toBe('Steeping. Leave it be.')
+    vi.advanceTimersByTime(MINUTE)
+    await vi.waitFor(() => expect([a.drawn.count, drawn.count]).toEqual([1, 1]))
+    expect(woken).toEqual(['a'])
+    expect([two.status(POT), two.input(POTS_CHIP, 'value'), keptDue(other)]).toEqual(['Ready. Pour it now.', '1', null])
+    expect([one.status(POT), one.input(POTS_CHIP, 'value')]).toEqual(['Ready. Pour it now.', '1'])
+  } finally { one.close(); two.close() }
+})

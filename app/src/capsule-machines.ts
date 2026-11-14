@@ -75,12 +75,17 @@ export function machineBindings(image: AppImage) {
 // starts is a lasting value the page keeps on the device (its next due time, src/lasting.ts), and the session that is on
 // screen wakes the script's timer triggers at exactly that time, with a recorded time of the due time or later, so a
 // timer keeps its phase across a store refresh, Hide and Restore, a reload and an app restart; one due while the app was
-// closed wakes once as the next session starts. What the wake leaves is kept, programs read it again, watched timed
+// closed wakes once as the next session starts. Of two pages on the device with it on screen, one wakes it (#608). What the wake leaves is kept, programs read it again, watched timed
 // programs are evaluated at once, and the host draws again.
 export interface ProgramClock { origin: number; paused: number; since?: number }
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
 // a new session, what each run leaves, and the kept values a session refused, which the page forgets.
-export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
+// wake runs a script timer's wake alone among this device's pages, once the page has read the device's values again, and
+// tells it whether they changed (#608).
+export interface LastingKeeper {
+  kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void
+  wake?(timer: string, work: (changed: boolean) => void): Promise<unknown>
+}
 // effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
 // woke: a script's timer woke it, and what the page shows may have changed.
 export interface HostClock {
@@ -520,11 +525,21 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         wakes.delete(timer)
         if (closed || resting) return
         if (now() < due) { arm(); return }
-        runScripts(scripts, 'timer', { capsule: scripts[0][0] }, true, () => ({}), Math.max(now(), due))
-        // A wake the runtime refused changed nothing, so it isn't armed again for the same due time.
-        if (shared.get(timer) === due) shared.set(timer, null)
-        arm()
-        woke?.()
+        // Another page on this device may wake it too (#608): this one takes what the device now holds first, and wakes
+        // the timer only if it is still due as this session had it.
+        const fire = (changed: boolean) => {
+          if (closed || resting) return
+          if (changed) retake()
+          if (shared.get(timer) === due) {
+            runScripts(scripts, 'timer', { capsule: scripts[0][0] }, true, () => ({}), Math.max(now(), due))
+            // A wake the runtime refused changed nothing, so it isn't armed again for the same due time.
+            if (shared.get(timer) === due) shared.set(timer, null)
+            arm()
+          } else if (!changed) return
+          woke?.()
+        }
+        if (lasting?.wake) void lasting.wake(timer, fire)
+        else fire(false)
       }, Math.min(LONGEST_WAIT, Math.max(0, due - now()))) })
     }
   }
