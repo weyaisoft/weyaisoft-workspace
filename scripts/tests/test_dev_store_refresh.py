@@ -1411,11 +1411,11 @@ class SeedWorldTests(unittest.TestCase):
     def test_the_blank_worlds_first_capsule_as_its_agent_built_it_is_kept_on_a_restart(self):
         """REQ-0004: the blank world's package is a seed. Once an agent has made its first capsule a panel named Viewport,
         a restart's refresh plans no change set, so it doesn't put the package's capsule and text back."""
-        once, package = dev_store.WORLDS["blank"]
-        self.assertEqual((once, package), ((dev_store.BLANK,), None))
+        once, package, seed = dev_store.WORLDS["blank"]
+        self.assertEqual((once, package, seed), ((), None, dev_store.BLANK))
         first = json.loads((support.ROOT / "packages/blank/first.json").read_text(encoding="utf-8"))
         built = dict(first, revision=3, type={"id": "panel", "version": 1})
-        rows = {"world": [{"revision": 5}], "document": [{"ordinal": 1, "name": "packages/blank/first.json", "active": True,
+        rows = {"world": [{"revision": 5}], "document": [{"ordinal": 1, "name": "packages/blank/seed@1.put[1].capsule", "active": True,
                 "template": "null"}], "capsule": [{"id": "blank.first", "document": 1, "body": json.dumps(built)}],
                 "text_entry": [{"locale": "en-GB", "key": "blank.first.title", "document": 1, "value": "Viewport"}],
                 "setting_value": []}

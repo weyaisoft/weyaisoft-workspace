@@ -18,9 +18,10 @@ In order, it:
    that backend by its self-hosted URL and admin key;
 4. loads the world (WORLDS) through load_world_batch: the store's embedded baseline (the catalogues, migrations, text
    and themes crates/capsule-store/build.rs embeds as BASELINE, in its order), then every JSON file in each of the
-   world's folders, sorted. CAS's world adds capsuleer-schemas/examples/valid/ and packages/cas/frame/; with --blank,
-   a blank world adds only packages/blank/ (its app root and first capsule), in its own store (--db capsuleer-blank,
-   data in <data-dir>-blank), so CAS's store is never touched;
+   world's folders, sorted. CAS's world adds capsuleer-schemas/examples/valid/ and packages/cas/frame/. A world's seed
+   folder then comes in as one checked change set (seed_change), so the log holds it and an undo knows what the seed
+   held: with --blank, a blank world loads only the baseline and seeds packages/blank/ (its app root and first
+   capsule), in its own store (--db capsuleer-blank, data in <data-dir>-blank), so CAS's store is never touched;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
@@ -31,7 +32,7 @@ this script sets on the backend as CAS_STORE_KEY each time it starts the store a
 scripts/cas.py gives the app; it is never printed either.
 
 A store it loaded is refreshed on the next run through one checked change set containing only the differences in
-the world's package (packages/cas/frame/; the blank world's packages/blank/ is a seed, loaded once and never refreshed), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
+the world's package (packages/cas/frame/; the blank world's packages/blank/ is a seed, put in once and never refreshed), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
 the old functions and every row stay). Before that, when the checkout ships a newer setting catalogue than the store
 holds, it steps the catalogue through one checked change set per released version, in order, each with `catalogues`
 holding that version's released catalogue (capsuleer-schemas/catalogue/releases/, checked against the ledger) and the
@@ -189,10 +190,11 @@ FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
 BLANK = "packages/blank/"
 # What each world loads after the store's embedded baseline: folders loaded once, then its package, the folder a refresh
-# keeps in step with the checkout. Each folder's JSON files load sorted by name. The blank world's folder is a seed,
-# loaded once and never refreshed (REQ-0004): its first capsule is the owner's to build on, through their agent, so a
-# restart must not put it back as the checkout ships it.
-WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME), "blank": ((BLANK,), None)}
+# keeps in step with the checkout, then its seed. Each folder's JSON files load sorted by name. A seed comes in once, as
+# a logged change set after the load (seed_change), and is never refreshed (REQ-0004): the blank world's first capsule is
+# the owner's to build on, through their agent, so a restart must not put it back as the checkout ships it, and its
+# first change must be undoable, which needs the seed's own values in the log (issue 687).
+WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK)}
 BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
@@ -606,10 +608,28 @@ def world_documents(root=ROOT, world="cas"):
     paths = [schemas / name for name in catalogue] + setting_migrations(schemas / "catalogue")
     for folder in folders:
         paths += json_files(schemas / folder)
-    once, package = WORLDS[world]
+    once, package, _ = WORLDS[world]
     for folder in (*once, *([package] if package else [])):
         paths += json_files(root / folder)
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
+
+
+def seed_change(folder, root=ROOT):
+    """The change set that puts a world's seed folder (WORLDS) into the world just loaded, at revision 0: each capsule
+    put new and each text entry added, made by dev-store like a refresh. The store logs it like any change set, so an
+    undo of a later change to a seed capsule or its text finds the value before it (issue 687)."""
+    put, text = [], {}
+    for path in sorted((p for p in (Path(root) / folder).iterdir() if p.is_file() and p.suffix == ".json"), key=lambda p: p.name):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") == "capsuleer/capsule@1":
+            put.append({"capsule": doc, "replaces_revision": None})
+        elif doc.get("schema") == "capsuleer/text@1":
+            text.setdefault(doc["locale"], {}).update(doc["entries"])
+        else:
+            raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule nor a text document")
+    return dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
+                intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=0, check_only=False, put=put,
+                delete=[], text=text)
 
 
 def load_plan(documents, max_bytes=LOAD_BYTES):
@@ -1023,8 +1043,17 @@ def load(args, data, server, state, key):
             call(server, "mutation", "load_world_batch", batch, key=key)
         except StoreError as error:
             raise Refused(f"loading {args.db} failed: {error.reason}") from None
+    seed = WORLDS[args.world][2]
+    if seed:
+        try:
+            apply(server, key, seed + "seed", seed_change(seed))
+        except StoreError as error:
+            raise Refused(f"seeding {args.db} with {seed} failed: {error.reason}") from None
+        print(f"Seeded {args.db} with {seed} at revision 1.")
+    # Marked loaded only now, so a store left without its seed is loaded again from empty on the next run.
     state["databases"][args.db] = {"loaded": True, "world": args.world}
     write_state(data, state)
+    return 1 if seed else 0
 
 
 def wait_for_image(server, db, key, *, min_revision=0):
@@ -1073,7 +1102,7 @@ def run(args):
     image_revision = 0
     if fresh:
         deploy(data, server, key)
-        load(args, data, server, state, key)
+        image_revision = load(args, data, server, state, key)
     else:
         try:
             deploy(data, server, key)

@@ -1,7 +1,7 @@
 // trace: REQ-0004 ARC-0003 IMP-0003 BRN-0147 BRN-0149
 // IMP-0003: the agent tool's change operations (scripts/agent-tool/tools.ts) against a real store: the store's Convex
 // functions in convex-test's backend with the real store module, holding the blank world as scripts/dev_store.py loads
-// it (the baseline crates/capsule-store/build.rs embeds, then packages/blank). Every operation goes through callTool, as
+// it (the baseline crates/capsule-store/build.rs embeds, then packages/blank as its seed change set). Every operation goes through callTool, as
 // the MCP server calls it; only the transport differs (the server speaks Convex's HTTP API with the access key).
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test'
@@ -25,22 +25,31 @@ const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsule
   '../../packages/blank/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
   .map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
 // The blank world's documents in dev_store.world_documents' order: the baseline's catalogue files, its migrations by
-// number, its folders' files, then packages/blank, each folder's files sorted by name.
+// number, then its folders' files, each folder's files sorted by name.
 function blankWorld(): [string, string][] {
   const catalogue = [...build.matchAll(/"(catalogue\/[^"]+\.json)"/g)].map(m => m[1])
   const folders = [...build.matchAll(/paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)/g)].map(m => m[1])
   const json = (folder: string) => Object.keys(FILES).filter(p => p.startsWith(`${folder}/`) && !p.slice(folder.length + 1).includes('/')).sort()
   const migrations = Object.keys(FILES).map(p => /^capsuleer-schemas\/catalogue\/setting-migration-(\d+)\.json$/.exec(p))
     .filter(m => m !== null).sort((a, b) => Number(a![1]) - Number(b![1])).map(m => m![0])
-  const paths = [...catalogue.map(n => `capsuleer-schemas/${n}`), ...migrations, ...folders.flatMap(f => json(`capsuleer-schemas/${f}`)),
-    ...json('packages/blank')]
+  const paths = [...catalogue.map(n => `capsuleer-schemas/${n}`), ...migrations, ...folders.flatMap(f => json(`capsuleer-schemas/${f}`))]
   expect(paths.every(p => p in FILES), `the baseline lists files this test didn't read: ${paths.filter(p => !(p in FILES))}`).toBe(true)
   return paths.map(p => [p, FILES[p]])
+}
+// packages/blank as dev_store.seed_change puts it in: each capsule new, each text entry added, by dev-store.
+function seedChange() {
+  const docs = Object.keys(FILES).filter(p => /^packages\/blank\/[^/]+\.json$/.test(p)).sort().map(p => JSON.parse(FILES[p]))
+  const text: Record<string, Record<string, string>> = {}
+  for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/blank',
+    base_world_revision: 0, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1').map(capsule => ({ capsule, replaces_revision: null })),
+    delete: [], text }
 }
 
 async function loaded() {
   const t = convexTest(schema, modules)
   await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: blankWorld() }), finish: true })
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/blank/seed', change_set: JSON.stringify(seedChange()) })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   return t
 }
@@ -129,11 +138,32 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   held = await world(t)
   expect([held.capsules.has(app.capsule), held.capsules.has(main.capsule)]).toEqual([false, false])
 
-  // History: every change is the agent's, the undos among them.
+  // History: every change after the seed is the agent's, the undos among them.
   const history = await t.query(api.store.history, { key: KEY, limit: 50, person: null }) as { name: string; made_by: { kind: string; id: string }; intent: string }[]
-  expect(history.every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
+  expect(history.at(-1)).toMatchObject({ made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/blank' })
+  expect(history.slice(0, -1).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
-    'Undo revision 6', 'Undo revision 7'])
+    'Undo revision 7', 'Undo revision 8'])
+})
+
+test("an agent's first changes to the seed's first capsule undo back to the seed (issue 687)", async () => {
+  const t = await loaded()
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const seed = await world(t)
+  // The walkthrough's first step: the first capsule renamed Viewport and made a panel, each then undone.
+  await ok('rename', { capsule: 'blank.first', name: 'Viewport' })
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  expect((await ok('undo')).intent).toBe('Set type of Viewport to "panel"')
+  expect((await world(t)).capsules.get('blank.first').type).toEqual({ id: 'text', version: 1 })
+  expect((await ok('undo')).intent).toMatch(/^Rename /)
+  const back = await world(t)
+  expect(back.text.get('blank.first.title')).toBe('This is your first capsule. Tell your agent what you would like to do with it.')
+  expect(back.text).toEqual(seed.text)
 })
 
 test("the store's reason reaches the agent without the access key, though Convex's argument errors quote it", async () => {
