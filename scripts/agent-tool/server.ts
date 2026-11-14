@@ -6,8 +6,9 @@
 //   node --experimental-strip-types scripts/agent-tool/server.ts
 //
 // The store: the one scripts/cas.py (or scripts/dev_store.py) started from this checkout, found by the record each
-// keeps in its data folder (dev-store.json: the backend's port and store name) and answering on that port. CAS_DATA_DIR
-// names one data folder instead; with several running, the most recently started is used, and every reply names it.
+// keeps in its data folder (dev-store.json: the backend's port, store name and the world it holds) and answering on
+// that port with that folder's store name and key. It is the blank world unless CAS_WORLD names cas (world.ts): never CAS's world by accident. CAS_DATA_DIR
+// names one data folder instead, whose store must still hold that world. Every reply names the world it changed.
 // The access key is derived from the store's admin key in that folder, as scripts/dev_store.py access_key derives it.
 // It is sent only to the store and never printed, logged or returned. CAS_AGENT_ID names the agent (default claude).
 //
@@ -16,48 +17,50 @@
 // in a hidden headless Chrome. The PNGs and box maps go in temp/agent-shots/.
 import { spawn } from 'node:child_process'
 import { createHmac } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { callTool, Refused, TOOLS } from './tools.ts'
 import type { Camera, SightOptions, Taken } from './sight.ts'
 import { httpStore } from './transport.ts'
+import { chooseStore, opens, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
-// Where scripts/cas.py and scripts/dev_store.py keep their stores, blank world first.
-const DATA_DIRS = ['temp/cas-blank', 'temp/cas', 'temp/dev-store-blank', 'temp/dev-store']
+// The world the tool changes: blank unless CAS_WORLD names another (world.ts).
+const WORLD = process.env.CAS_WORLD || 'blank'
 
-interface Running { server: string; db: string; key: string; started: number; dir: string }
+// The running store this checkout started that holds WORLD: its address, name and access key.
+async function findStore(): Promise<Chosen> {
+  const dirs = process.env.CAS_DATA_DIR ? [resolve(process.env.CAS_DATA_DIR)] : (Object.hasOwn(WORLD_DIRS, WORLD) ? WORLD_DIRS[WORLD] : []).map(d => join(ROOT, d))
+  const answering: Answering[] = []
+  for (const dir of dirs) {
+    const record = join(dir, 'dev-store.json')
+    if (!existsSync(record)) continue
+    const state = JSON.parse(readFileSync(record, 'utf8')) as Answering['record']
+    const backend = state.backend
+    if (!backend?.port || !backend.db) continue
+    const keyFile = join(dir, backend.db, 'admin_key')
+    if (!existsSync(keyFile)) continue
+    const key = createHmac('sha256', readFileSync(keyFile, 'utf8').trim()).update('capsuleer store access key').digest('hex')
+    // Answering on the port isn't enough: the store there must be this folder's (world.ts opens).
+    const timed: typeof fetch = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(2000) })
+    const server = `http://127.0.0.1:${backend.port}`
+    if (!await opens(server, backend.db, httpStore(server, key, timed), timed)) continue
+    answering.push({ dir, record: state, key })
+  }
+  return chooseStore(WORLD, answering)
+}
 
 async function answers(server: string) {
   try { return (await fetch(`${server}/version`, { signal: AbortSignal.timeout(2000) })).ok } catch { return false }
 }
-// The running store this checkout started: its address, name and access key.
-async function findStore(): Promise<Running> {
-  const dirs = process.env.CAS_DATA_DIR ? [resolve(process.env.CAS_DATA_DIR)] : DATA_DIRS.map(d => join(ROOT, d))
-  const found: Running[] = []
-  for (const dir of dirs) {
-    const record = join(dir, 'dev-store.json')
-    if (!existsSync(record)) continue
-    const backend = JSON.parse(readFileSync(record, 'utf8')).backend as { port?: number; db?: string } | null
-    if (!backend?.port || !backend.db) continue
-    const keyFile = join(dir, backend.db, 'admin_key')
-    const server = `http://127.0.0.1:${backend.port}`
-    if (!existsSync(keyFile) || !await answers(server)) continue
-    const admin = readFileSync(keyFile, 'utf8').trim()
-    found.push({ server, db: backend.db, key: createHmac('sha256', admin).update('capsuleer store access key').digest('hex'), started: statSync(record).mtimeMs, dir })
-  }
-  if (!found.length) throw new Error('No running CAS world was found. Start one with scripts/cas.py (add --blank for a blank world), or set CAS_DATA_DIR to its data folder.')
-  return found.sort((a, b) => b.started - a.started)[0]
-}
-
 // The world's app as scripts/cas.py prints its address, refused when cas.py started none beside this store.
-async function appAddress(running: Running) {
+async function appAddress(running: Chosen) {
   const record = join(running.dir, 'cas.json')
   const port = existsSync(record) ? (JSON.parse(readFileSync(record, 'utf8')) as { port?: number }).port : undefined
   const app = port && `http://127.0.0.1:${port}/`
-  if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${running.dir.includes('blank') ? ' --blank' : ''}.`)
+  if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${running.world === 'blank' ? ' --blank' : ''}.`)
   return `${app}?store=${running.server}&db=${running.db}&profile=${process.env.CAS_PROFILE || 'owner'}`
 }
 const SHOTS = join(ROOT, 'temp', 'agent-shots')
@@ -77,7 +80,7 @@ function runShots(args: string[]) {
 }
 // One visit through shots.mjs: the box map (when asked) and the shot, after the page has had a moment to settle its
 // layout passes. The steps file lives only while the tool runs.
-function cameraFor(running: Running): Camera {
+function cameraFor(running: Chosen): Camera {
   return { async take({ name, width, height, boxes }): Promise<Taken> {
     const address = await appAddress(running)
     mkdirSync(SHOTS, { recursive: true })
@@ -106,11 +109,11 @@ async function handle(message: Message): Promise<unknown> {
     case 'ping': return {}
     case 'tools/list': return { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) }
     case 'tools/call': {
-      let running: Running
+      let running: Chosen
       try { running = await findStore() } catch (error) { return { content: [{ type: 'text', text: (error as Error).message }], isError: true } }
       const result = await callTool(httpStore(running.server, running.key), { agent, camera: cameraFor(running) } satisfies SightOptions,
         message.params?.name, message.params?.arguments)
-      result.content.push({ type: 'text', text: `World: ${running.db} at ${running.server}` })
+      result.content.push({ type: 'text', text: `World: ${running.world} (${running.db} at ${running.server})` })
       return result
     }
     default: throw Object.assign(new Error(`Method not found: ${message.method}`), { code: -32601 })
