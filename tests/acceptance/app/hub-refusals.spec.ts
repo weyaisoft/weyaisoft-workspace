@@ -7,11 +7,13 @@
 //      origin;
 //   2. a redirect_uri the token request does not repeat,
 //   3. a code redeemed twice, and
-//   4. a wrong PKCE verifier are each refused at the token endpoint (the hub logs hub.token_refused), and when the app
-//      is the one redeeming, it shows oauth_failed and has no session;
+//   4. a wrong PKCE verifier are each refused at the token endpoint with invalid_grant (review 14 section 17.3; the hub
+//      logs hub.token_refused), and when the app is the one redeeming, it shows oauth_failed and has no session;
 //   5. an authorize request with no nonce is refused before any code is issued;
 //   6. an allowed site asking for a return address on another path of its origin, with an added query or with a
-//      trailing slash is refused on the refused-site page, and nothing is sent to it (review 14 section 16.3).
+//      trailing slash is refused on the refused-site page, and nothing is sent to it (review 14 section 16.3);
+//   7. a request object (request or request_uri) is answered with its own error and the state, and a request_uri is
+//      never fetched (review 14 section 17.2).
 //
 // Every case runs with a live hub session in the browser, so the hub would otherwise have issued a code at once.
 //
@@ -21,6 +23,8 @@
 // on to the next address with goto.
 
 import { createHash, randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import type { BrowserContext, Page } from "@playwright/test";
 
 import { COOKIES, expect, fakeUser, settle } from "./fixtures.js";
@@ -130,7 +134,7 @@ test.describe("hub: the refusal cases", () => {
     // As a client: a code bound to one redirect_uri, presented with another, is refused; presented with its own, it works.
     const first = pkce();
     const refused = await redeem(await issuedCode(context, elsewhere, first.challenge), APP_HUB_CALLBACK, first.verifier);
-    expect(refused).toEqual({ status: 400, body: { error: "invalid_request" } });
+    expect(refused).toEqual({ status: 400, body: { error: "invalid_grant" } });
     const control = pkce();
     const accepted = await redeem(await issuedCode(context, elsewhere, control.challenge), elsewhere, control.verifier);
     expect(accepted.status).toBe(200);
@@ -159,7 +163,7 @@ test.describe("hub: the refusal cases", () => {
     const pair = pkce();
     const code = await issuedCode(context, APP_HUB_CALLBACK, pair.challenge);
     expect((await redeem(code, APP_HUB_CALLBACK, pair.verifier)).status).toBe(200);
-    expect(await redeem(code, APP_HUB_CALLBACK, pair.verifier)).toEqual({ status: 400, body: { error: "invalid_request" } });
+    expect(await redeem(code, APP_HUB_CALLBACK, pair.verifier)).toEqual({ status: 400, body: { error: "invalid_grant" } });
 
     // As the app: the code on its way back to the app is redeemed first by someone else, which uses it up; the app's own
     // redemption, with the right verifier, is then refused, and the app shows oauth_failed.
@@ -180,7 +184,7 @@ test.describe("hub: the refusal cases", () => {
     // As a client: a verifier that is not the challenge's is refused.
     const pair = pkce();
     const code = await issuedCode(context, APP_HUB_CALLBACK, pair.challenge);
-    expect(await redeem(code, APP_HUB_CALLBACK, pkce().verifier)).toEqual({ status: 400, body: { error: "invalid_request" } });
+    expect(await redeem(code, APP_HUB_CALLBACK, pkce().verifier)).toEqual({ status: 400, body: { error: "invalid_grant" } });
 
     // As the app: the challenge in the authorize request is swapped for another on its way to the hub; the app's own
     // verifier then does not match the code, the hub refuses it, and the app shows oauth_failed.
@@ -225,6 +229,36 @@ test.describe("hub: the refusal cases", () => {
       expect(requested.filter((url) => new URL(url).origin === APP_ORIGIN), `nothing was sent to the app for ${redirectUri}`).toEqual([]);
       await settle(page);
       await expect.poll(() => hub.hubLog().split("hub.authorize_refused").length).toBeGreaterThan(refusedBefore);
+    }
+  });
+
+  test("7. a request object is answered with its own error and the state, and a request_uri is never fetched", async ({ page, context, hub }) => {
+    await signInAtHub(page, hub, fakeUser(8207));
+    // A listener the test owns on the loopback address, which counts every request that reaches it.
+    let fetched = 0;
+    const listener = createServer((_request, response) => {
+      fetched += 1;
+      response.end();
+    });
+    await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
+    try {
+      const requestUri = `http://127.0.0.1:${(listener.address() as AddressInfo).port}/request.jwt`;
+      for (const [name, value, error] of [
+        ["request", "eyJhbGciOiJub25lIn0.e30.", "request_not_supported"],
+        ["request", "not a request object", "request_not_supported"],
+        ["request_uri", requestUri, "request_uri_not_supported"],
+      ] as const) {
+        const asked = authorizeUrl({ [name]: value, code_challenge: pkce().challenge });
+        const back = await hubAnswer(context, asked);
+        expect(`${back.origin}${back.pathname}`).toBe(APP_HUB_CALLBACK);
+        expect([...back.searchParams]).toEqual([
+          ["error", error],
+          ["state", asked.searchParams.get("state")],
+        ]);
+      }
+      expect(fetched).toBe(0);
+    } finally {
+      await new Promise<void>((resolve) => listener.close(() => resolve()));
     }
   });
 });

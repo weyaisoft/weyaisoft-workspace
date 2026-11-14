@@ -8,6 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { base64urlDecode, base64urlEncode, sha256 } from "../../src/crypto/index.js";
+import { checkClient } from "../../src/hub/clients.js";
 import { evoHub } from "../../src/providers/oidc.js";
 import { ADDRESS, Browser, ORIGIN, SECOND, type World, createWorld, expectRefusal, operations, request, signInThrough } from "../handler/support.js";
 import {
@@ -23,6 +24,7 @@ import {
   codeFor,
   exchange,
   expectHubHeaders,
+  expectInvalidGrant,
   expectRefusedPage,
   expectSentToClient,
   expectShownOnHub,
@@ -95,6 +97,8 @@ describe("TST-0100: the discovery document", () => {
       token_endpoint_auth_methods_supported: ["none"],
       scopes_supported: ["openid", "profile", "email"],
       claims_supported: ["iss", "sub", "aud", "iat", "exp", "nonce", "auth_time", "name", "preferred_username", "picture", "email", "email_verified"],
+      request_parameter_supported: false,
+      request_uri_parameter_supported: false,
     });
     expect(world.calls).toEqual([]);
   });
@@ -185,6 +189,46 @@ describe("TST-0100: authorize, refusals after the redirect is validated go to re
     const response = await sendHub(new Browser(world), authorizePath(attempt, "&nonce=second"));
     expectSentToClient(response, REDIRECT, attempt.state);
   });
+
+  // Review 14 section 17.2: a request object gets its own error, with the state, and is never fetched.
+  for (const [name, value, error] of [
+    ["request", "eyJhbGciOiJub25lIn0.e30.", "request_not_supported"],
+    ["request_uri", "https://attacker.example.org/request.jwt", "request_uri_not_supported"],
+  ] as const) {
+    it(`sends ${name} back to redirect_uri with error=${error} and the state, never reading it`, async () => {
+      const world = await hubWorld();
+      const { browser } = await signedIn(world);
+      const fetched = vi.fn(async () => new Response(null, { status: 500 }));
+      vi.stubGlobal("fetch", fetched);
+      const attempt = await newAttempt({ [name]: value });
+      const response = await sendHub(browser, authorizePath(attempt));
+      expect(response.status).toBe(303);
+      const location = locationOf(response);
+      expect(location.origin + location.pathname).toBe(REDIRECT);
+      expect([...location.searchParams]).toEqual([
+        ["error", error],
+        ["state", attempt.state],
+      ]);
+      expect(fetched).not.toHaveBeenCalled();
+      expect(authCodeRows(world)).toEqual([]);
+    });
+
+    it(`answers ${name} with ${error} and no state when the state is not valid, whatever the value holds`, async () => {
+      const world = await hubWorld();
+      for (const held of [value, "not a request object", ""]) {
+        const attempt = await newAttempt({ [name]: held, state: null });
+        const location = locationOf(await sendHub(new Browser(world), authorizePath(attempt)));
+        expect(location.origin + location.pathname).toBe(REDIRECT);
+        expect([...location.searchParams]).toEqual([["error", error]]);
+      }
+    });
+
+    it(`still shows a client off the list the refused-site page when the request carries ${name}`, async () => {
+      const world = await hubWorld();
+      const attempt = await newAttempt({ [name]: value, client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" });
+      await expectRefusedPage(world, await sendHub(new Browser(world), authorizePath(attempt)));
+    });
+  }
 
   it("ignores a parameter it does not know", async () => {
     const world = await hubWorld();
@@ -334,33 +378,33 @@ describe("TST-0100: the token route", () => {
     expect(authCodeRows(world)).toEqual([]);
   });
 
-  it("refuses the same code again, with the same 400 invalid_request", async () => {
+  it("refuses the same code again with 400 invalid_grant", async () => {
     const { world, attempt, code } = await issued();
     expect((await exchange(world, goodForm(code, attempt))).status).toBe(200);
-    await expectRefusal(await exchange(world, goodForm(code, attempt)), 400, "invalid_request");
+    await expectInvalidGrant(await exchange(world, goodForm(code, attempt)));
   });
 
   for (const [what, change] of [
     ["a wrong verifier", (attempt: Attempt) => ({ code_verifier: `${attempt.verifier.slice(0, -1)}${attempt.verifier.endsWith("A") ? "B" : "A"}` })],
     ["another redirect_uri on the client's origin", () => ({ redirect_uri: `${CLIENT}/elsewhere` })],
   ] as const) {
-    it(`refuses ${what} with 400 invalid_request, and the code is used up`, async () => {
+    it(`refuses ${what} with 400 invalid_grant, and the code is used up`, async () => {
       const { world, attempt, code } = await issued();
-      await expectRefusal(await exchange(world, goodForm(code, attempt, change(attempt))), 400, "invalid_request");
-      await expectRefusal(await exchange(world, goodForm(code, attempt)), 400, "invalid_request");
+      await expectInvalidGrant(await exchange(world, goodForm(code, attempt, change(attempt))));
+      await expectInvalidGrant(await exchange(world, goodForm(code, attempt)));
     });
   }
 
   it("refuses a code presented by another allowed client, and the code is used up", async () => {
     const { world, attempt, code } = await issued();
-    await expectRefusal(await exchange(world, goodForm(code, attempt, { client_id: OTHER_CLIENT, redirect_uri: OTHER_REDIRECT })), 400, "invalid_request");
-    await expectRefusal(await exchange(world, goodForm(code, attempt)), 400, "invalid_request");
+    await expectInvalidGrant(await exchange(world, goodForm(code, attempt, { client_id: OTHER_CLIENT, redirect_uri: OTHER_REDIRECT })));
+    await expectInvalidGrant(await exchange(world, goodForm(code, attempt)));
   });
 
   it("refuses a code after 61 seconds", async () => {
     const { world, attempt, code } = await issued();
     world.clock.advance(61 * SECOND);
-    await expectRefusal(await exchange(world, goodForm(code, attempt)), 400, "invalid_request");
+    await expectInvalidGrant(await exchange(world, goodForm(code, attempt)));
   });
 
   it("gives one success to two requests for one code at once", async () => {
@@ -369,7 +413,9 @@ describe("TST-0100: the token route", () => {
     expect(answers.map((answer) => answer.status).sort()).toEqual([200, 400]);
   });
 
-  // The stored redirect_uri and the presented one are compared unit for unit, before any URL parsing.
+  // The stored redirect_uri and the presented one are compared unit for unit, before any URL parsing. A variant the
+  // client rule refuses never reaches the code and is invalid_request; one it accepts meets the code and is
+  // invalid_grant (review 14 section 17.3).
   for (const [what, variant] of [
     ["a default port", "https://notes.example.net:443/auth/evo/callback"],
     ["upper-case letters in the host", "https://NOTES.example.net/auth/evo/callback"],
@@ -379,7 +425,9 @@ describe("TST-0100: the token route", () => {
   ] as const) {
     it(`refuses a redirect_uri that differs from the authorize request's only by ${what}`, async () => {
       const { world, attempt, code } = await issued();
-      await expectRefusal(await exchange(world, goodForm(code, attempt, { redirect_uri: variant })), 400, "invalid_request");
+      const response = await exchange(world, goodForm(code, attempt, { redirect_uri: variant }));
+      if (checkClient(world.config, CLIENT, variant).ok) await expectInvalidGrant(response);
+      else await expectRefusal(response, 400, "invalid_request");
     });
   }
 
@@ -488,7 +536,7 @@ describe("TST-0100: the authorize and token buckets count refusals only", () => 
     const { world, browser } = await signedIn();
     const attempt = await newAttempt();
     const code = await codeFor(browser, attempt);
-    for (let n = 0; n < 20; n += 1) await expectRefusal(await exchange(world, goodForm("not-a-code", attempt)), 400, "invalid_request");
+    for (let n = 0; n < 20; n += 1) await expectInvalidGrant(await exchange(world, goodForm("not-a-code", attempt)));
     const limited = await exchange(world, goodForm(code, attempt));
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toMatch(/^[1-9][0-9]*$/);

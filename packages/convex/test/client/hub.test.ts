@@ -74,7 +74,8 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
     expect(payload).not.toHaveProperty("sid");
     expect(await componentRows(world, "authCodes")).toEqual([]);
 
-    await expectRefusal(await token(world, form), 400, "invalid_request");
+    // The code is used up: a second exchange is refused as caused by the code (review 14 section 17.3).
+    await expectRefusal(await token(world, form), 400, "invalid_grant");
   });
 
   it("refuses an authorize request from a client off the list on the hub", async () => {
