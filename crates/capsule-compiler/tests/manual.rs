@@ -10,7 +10,10 @@ fn capc(output: &Path, paths: &[PathBuf], check: bool) -> Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_capc"));
     cmd.arg("manual").arg("--output").arg(output);
     if check { cmd.arg("--check"); }
-    cmd.args(paths);
+    // Each frame file relative to the repository root, so the command line stays inside Windows' 32767-character limit
+    // as the CAS package grows.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    cmd.current_dir(&root).args(paths.iter().map(|p| p.strip_prefix(&root).unwrap_or(p)));
     #[cfg(windows)] { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }
     cmd.output().unwrap()
 }

@@ -27,6 +27,14 @@
     "behaviour.pop_out": false
   },
   "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    },
     "next": {
       "value_type": {
         "kind": "int",
