@@ -103,13 +103,13 @@ const drawable = image => {
   const out = {}
   for (const [id, capsule] of Object.entries(image.capsules)) {
     // Issue 588: a text body (src/text-body.tsx) draws each blank-line paragraph of a word on its own, each {placeholder}
-    // filled into its own [data-filled] element, so every paragraph of a word with a placeholder is also kept as a unit,
-    // its placeholders standing as FILLED, to match a drawn paragraph read the same way.
+    // filled into its own [data-filled] element, so every paragraph of a word with a placeholder or more than one
+    // paragraph is also kept as a unit, its placeholders standing as FILLED, to match a drawn paragraph read the same way.
     const found = new Set(), units = new Set(), squash = text => text.replace(/\s+/g, ' ').trim()
     const add = text => {
       if (typeof text !== 'string') return
       found.add(squash(text))
-      if (/\{[^{}]+\}/.test(text)) for (const paragraph of text.split(/\n\s*\n/)) units.add(squash(paragraph.replace(/\{[^{}]+\}/g, FILLED)))
+      if (/\{[^{}]+\}|\n\s*\n/.test(text)) for (const paragraph of text.split(/\n\s*\n/)) units.add(squash(paragraph.replace(/\{[^{}]+\}/g, FILLED)))
     }
     const settingWords = setting => {
       const value = definition(setting)
@@ -128,7 +128,9 @@ const drawable = image => {
     for (const setting of Object.keys(capsule.settings ?? {})) settingWords(setting)
     const bound = capsule.renderer === 'setting_field' && /^[^/]+\/([^/]+)$/.exec(capsule.family?.binding?.key ?? '')?.[1]
     if (bound) settingWords(bound)
-    for (const prefix of shared[capsule.renderer] ?? [])
+    // Issue 596: the frame draws any capsule's loading, stale or empty state in the table's cas.state.* words
+    // (src/renderers.tsx Surface), so every capsule may draw them.
+    for (const prefix of ['cas.state.', ...shared[capsule.renderer] ?? []])
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
     for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
     // Ticket 2682: its status line is its own status output's value (src/status-line.ts), so it may draw the strings
