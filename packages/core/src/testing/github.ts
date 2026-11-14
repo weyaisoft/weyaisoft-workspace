@@ -12,6 +12,8 @@ export interface GithubTestingOrigins {
   readonly loginBase: string;
   /** Serves /user. */
   readonly apiBase: string;
+  /** As github()'s option: whether every sign-in asks for the account picker. On by default. */
+  readonly selectAccount?: boolean;
 }
 
 /** Builds the same provider as github(), against the given origins. Throws a TypeError naming the option, never its value. */

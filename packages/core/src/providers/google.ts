@@ -18,6 +18,8 @@
 //      nothing finds, matches or links a user by it.
 //   4. With hostedDomain, the authorize request carries hd (a hint for Google's account chooser only), and an id_token
 //      whose hd claim is absent or not exactly that domain is refused. The email's domain is never read for this.
+//   5. Every authorize request sends prompt=select_account, so a browser signed in to Google does not sign the user in
+//      as that account unasked; selectAccount: false keeps it for reverification only (review 14 section 15.4).
 
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
@@ -30,6 +32,11 @@ export interface GoogleOptions {
    * carries exactly this hd claim sign in.
    */
   readonly hostedDomain?: string;
+  /**
+   * Whether every sign-in shows Google's account chooser, so the user chooses which Google account to use. On by
+   * default; false lets a user signed in to Google through without a question. Reverification asks either way.
+   */
+  readonly selectAccount?: boolean;
 }
 
 /** The endpoints google() talks to, by oidc() option name. */
@@ -51,7 +58,7 @@ export const GOOGLE_ENDPOINTS: GoogleEndpoints = Object.freeze({
   jwksUri: "https://www.googleapis.com/oauth2/v3/certs",
 });
 
-const OPTIONS = ["hostedDomain"] as const;
+const OPTIONS = ["hostedDomain", "selectAccount"] as const;
 const ENDPOINTS = ["authorizationEndpoint", "tokenEndpoint", "jwksUri"] as const;
 
 /** A lower-case DNS name of two or more labels, each 1 to 63 letters, digits or inner hyphens; 253 characters at most. */
@@ -70,6 +77,8 @@ export function googleAt(caller: string, endpoints: GoogleEndpoints, options: un
   if (hostedDomain !== undefined && (typeof hostedDomain !== "string" || !DOMAIN.test(hostedDomain))) {
     throw checks.fault("hostedDomain", "must be a domain name in lower case, such as example.com");
   }
+  const selectAccount = given["selectAccount"];
+  if (selectAccount !== undefined && typeof selectAccount !== "boolean") throw checks.fault("selectAccount", "must be true or false");
   const settings = Object.create(null) as Record<string, unknown>;
   settings["id"] = "google";
   settings["label"] = "Google";
@@ -83,12 +92,14 @@ export function googleAt(caller: string, endpoints: GoogleEndpoints, options: un
     otherIssuers: [GOOGLE_ISSUER_WITHOUT_SCHEME],
     reauthenticate: "select_account",
     hostedDomain: typeof hostedDomain === "string" ? hostedDomain : null,
+    selectAccount: selectAccount !== false,
   });
 }
 
 /**
  * The provider for Google. Its endpoints are fixed, so a config cannot point it elsewhere. Throws a TypeError naming
- * the option, never its value, for an option it does not take or a hostedDomain that is not a lower-case domain name.
+ * the option, never its value, for an option it does not take, a hostedDomain that is not a lower-case domain name or
+ * a selectAccount that is not a boolean.
  */
 export function google(options?: GoogleOptions): OidcProvider {
   return googleAt("google", GOOGLE_ENDPOINTS, options);

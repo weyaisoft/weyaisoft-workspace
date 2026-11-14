@@ -118,12 +118,29 @@ To get a client id and secret, open the Google Cloud console, choose a project, 
 
 The id is `google` and the button reads Google. The issuer is `https://accounts.google.com`, and the authorize, token and JWKS addresses are the ones in Google's discovery document; nothing is looked up at run time, and `evo-auth check` compares them with that document as for any `oidc()` provider. The scopes are `openid`, `profile` and `email`, and the profile comes from the id_token, with no user-info request. It differs from a plain `oidc()` provider in four ways:
 
-- **Reverification asks which account, not for a fresh login.** Google does not offer `prompt=login` or `max_age`, so a reverification sends `prompt=select_account`, as `github()` does. It confirms which Google account the user holds; it does not make them sign in to Google again. Passkey reverification is the strong one.
+- **Reverification asks which account, not for a fresh login.** Google does not offer `prompt=login` or `max_age`, so a reverification sends `prompt=select_account`, as `github()` does, whatever `selectAccount` says. It confirms which Google account the user holds; it does not make them sign in to Google again. Passkey reverification is the strong one.
 - **Two issuer forms.** Google writes `iss` as `https://accounts.google.com` or `accounts.google.com`, and both are accepted. A provider made with `oidc()` accepts only its `issuer`.
 - **The login is the email.** Google sends no `preferred_username`, so the account's login is its email address. Like every login it is shown, never used to find or link a user.
 - **`hostedDomain`, to admit one organisation.** `google({ hostedDomain: "example.com" })` sends `hd=example.com`, which only steers Google's account chooser, and refuses with `oauth_failed` any id_token whose `hd` claim is not exactly `example.com`, a missing one included. Google sets `hd` only for accounts of a Google Workspace or Cloud organisation. The email's domain is never read for this: a personal account can carry any address.
 
-`google()` takes `hostedDomain` and nothing else, and throws a `TypeError` naming the option, never its value, for any other option or for a `hostedDomain` that is not a domain name in lower case.
+`google()` takes `hostedDomain` and `selectAccount` (see [Which account](#which-account-selectaccount)) and nothing else, and throws a `TypeError` naming the option, never its value, for any other option, for a `hostedDomain` that is not a domain name in lower case, or for a `selectAccount` that is not `true` or `false`.
+
+## Which account: selectAccount
+
+`github()` and `google()` ask which account on every sign-in: each authorize request sends `prompt=select_account`, so GitHub shows its account picker and Google its account chooser, even when the browser is already signed in there. Without it, a browser signed in to GitHub or Google as one account signs the user in as that account with no question, which is easy to miss when someone has two accounts or shares a browser.
+
+To let sign-in go straight through for a user already signed in at the provider, pass `selectAccount: false`:
+
+```ts mount=node
+import { github, google, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [github({ selectAccount: false }), google({ selectAccount: false })],
+});
+```
+
+Reverification and linking a second account still send `prompt=select_account` with `selectAccount: false`. `githubForTesting()` takes the same option beside its two origins. `oidc()`, `oauth2()` and `evoHub()` have no such option and send no prompt on a sign-in. A shared sign-in server's own `github()` or `google()` follows the same default, so a person signing in through it is asked there.
 
 ## evoHub(): the shared sign-in server
 
@@ -187,7 +204,7 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 
 ## The three functions
 
-`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` and `google()` add `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
+`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` and `google()` add `prompt=select_account` (which they also send on every sign-in unless `selectAccount` is `false`), `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
 `exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 

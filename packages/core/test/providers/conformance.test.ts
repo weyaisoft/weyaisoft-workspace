@@ -101,12 +101,13 @@ async function fakeHubHarness(): Promise<ConformanceHarness> {
 
 const ENTRIES: readonly ConformanceEntry[] = [
   {
+    // With selectAccount: false, so the reverification's prompt is the only one; github.test.ts holds the default.
     name: "github()",
     clientAuth: "post",
     reauthenticateParams: { prompt: "select_account" },
     sendsNonce: false,
     profileRequests: 1,
-    start: () => fakeGithubHarness((urls) => githubForTesting({ loginBase: urls.loginBase, apiBase: urls.apiBase })),
+    start: () => fakeGithubHarness((urls) => githubForTesting({ loginBase: urls.loginBase, apiBase: urls.apiBase, selectAccount: false })),
   },
   {
     name: "oauth2() with client_secret_basic",

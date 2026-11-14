@@ -34,9 +34,9 @@ afterAll(() => {
 });
 
 describe("the package root", () => {
-  it("exports github", () => {
+  it("exports github, which takes its one options object", () => {
     expect(typeof root.github).toBe("function");
-    expect(root.github.length).toBe(0);
+    expect(root.github.length).toBe(1);
   });
 
   it("builds github()'s authorize URL on GitHub's login origin", () => {

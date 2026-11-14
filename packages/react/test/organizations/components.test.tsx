@@ -89,6 +89,24 @@ describe("OrganizationSwitcher", () => {
     expect(setActiveOrganization).toHaveBeenLastCalledWith(null);
   });
 
+  it("Personal shows the person mark, never the user's picture, in the trigger and in its row; an active organisation keeps its mark", async () => {
+    const user = { id: "user_a", name: "Ada Lovelace", picture: "https://avatars.example.com/ada.png" };
+    api.current.on("GET", "/organizations", listReply(), listReply());
+    const tab = await mountWith(context({ user, organization: null }), () => createElement(OrganizationSwitcher));
+    const trigger = q(tab.container, "button.evo-org-trigger");
+    expect(trigger.querySelector("img")).toBeNull();
+    expect(trigger.querySelector('.evo-org-mark[data-evo-blank] svg[data-evo-icon="user"]')).not.toBeNull();
+    await click(trigger);
+    const personal = all(tab.container, '[role="menuitemradio"]')[0] as HTMLElement;
+    expect(personal.querySelector("img")).toBeNull();
+    expect(personal.querySelector('.evo-org-mark[data-evo-blank] svg[data-evo-icon="user"]')).not.toBeNull();
+
+    const active = await mountWith(context({ user }), () => createElement(OrganizationSwitcher));
+    const activeTrigger = q(active.container, "button.evo-org-trigger");
+    expect(activeTrigger.querySelector('svg[data-evo-icon="user"]')).toBeNull();
+    expect(activeTrigger.querySelector(".evo-org-mark")?.textContent).toBe("HL");
+  });
+
   it("offers Create organisation only when the server says the user may create one", async () => {
     for (const canCreate of [true, false]) {
       api.current.on("GET", "/organizations", listReply(canCreate));

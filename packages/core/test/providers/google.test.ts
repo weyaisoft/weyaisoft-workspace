@@ -97,13 +97,29 @@ describe("google()", () => {
     expect(Object.isFrozen(provider)).toBe(true);
   });
 
-  it("asks for openid, profile and email with PKCE S256 and the nonce, and sends no hd and no prompt for a sign-in", () => {
+  it("asks for openid, profile and email with PKCE S256 and the nonce, and sends prompt=select_account and no hd or max_age for a sign-in", () => {
     const url = new URL(google().authorizationUrl(authorizeInput));
     expect(`${url.origin}${url.pathname}`).toBe("https://accounts.google.com/o/oauth2/v2/auth");
     expect(url.searchParams.get("scope")).toBe("openid profile email");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("nonce")).toBe("nonce");
+    expect(url.searchParams.getAll("prompt")).toEqual(["select_account"]);
+    for (const name of ["hd", "max_age"]) expect(url.searchParams.has(name), name).toBe(false);
+    for (const options of [{}, { selectAccount: true }, { hostedDomain: "example.com" }]) {
+      expect(new URL(google(options).authorizationUrl(authorizeInput)).searchParams.getAll("prompt"), JSON.stringify(options)).toEqual(["select_account"]);
+    }
+  });
+
+  it("with selectAccount: false, sends no prompt for a sign-in and prompt=select_account alone for a reverification", () => {
+    const quiet = google({ selectAccount: false });
+    const url = new URL(quiet.authorizationUrl(authorizeInput));
     for (const name of ["hd", "prompt", "max_age"]) expect(url.searchParams.has(name), name).toBe(false);
+    const again = new URL(quiet.authorizationUrl({ ...authorizeInput, reauthenticate: true }));
+    expect(again.searchParams.getAll("prompt")).toEqual(["select_account"]);
+    expect(again.searchParams.has("max_age")).toBe(false);
+    for (const bad of ["false", 0, null]) {
+      expect(thrownBy(() => google({ selectAccount: bad } as never)).message).toBe("google(): selectAccount must be true or false");
+    }
   });
 
   it("refuses an option it does not take and a hostedDomain that is not a lower-case domain name, naming the option and never the value", () => {

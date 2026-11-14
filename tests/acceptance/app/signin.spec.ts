@@ -43,3 +43,11 @@ test("signing in shows the fake profile picture and Convex reads the identity", 
   await expect(facts).toContainText(user.name);
   await expect(facts).toContainText(claims.sub);
 });
+
+test("signing in asks GitHub which account: the fake receives prompt=select_account on the sign-in's authorize request", async ({ page, stack }) => {
+  // Review 14 section 15.4: github() sends the account picker's parameter on every sign-in, not only on reverification.
+  const asked = stack.fake.authorizeRequests.length;
+  await signIn(page, stack, fakeUser(1002));
+  expect(stack.fake.authorizeRequests.length).toBe(asked + 1);
+  expect(stack.fake.authorizeRequests.at(-1)).toMatchObject({ redirectUri: `${stack.origin}/auth/github/callback`, prompt: "select_account" });
+});

@@ -3,7 +3,7 @@
 // The provider module (ARC-0009, ARC-0040, ARC-0054, ARC-0072): the interface, the GitHub provider, oauth2(), oidc()
 // and its two presets, evoHub() and google().
 
-export { github, githubAt, type GithubOrigins } from "./github.js";
+export { github, githubAt, type GithubOptions, type GithubOrigins } from "./github.js";
 export { google, type GoogleOptions } from "./google.js";
 export { oauth2, type OAuth2Options, type OAuth2ProfileMapping, type OAuth2TokenAuth } from "./oauth2.js";
 export {

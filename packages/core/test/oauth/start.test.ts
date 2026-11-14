@@ -52,7 +52,7 @@ describe("a plain start (TST-0002)", () => {
     expect(attempt).toMatchObject({ provider: "github", redirect: "/dashboard", intent: "signin", sessionId: null });
   });
 
-  it("puts an S256 challenge of the sealed verifier, no scope and the redirect_uri from publicUrl on the authorize URL", async () => {
+  it("puts an S256 challenge of the sealed verifier, no scope, prompt=select_account and the redirect_uri from publicUrl on the authorize URL", async () => {
     const w = await createWorld();
     const response = await runStart(w, new Browser());
     const url = new URL(response.headers.get("location") as string);
@@ -65,7 +65,7 @@ describe("a plain start (TST-0002)", () => {
     expect(url.searchParams.get("client_id")).toBe(w.fake.clientId);
     expect(url.searchParams.get("state")).toBe(attempt.state);
     expect(url.searchParams.has("scope")).toBe(false);
-    expect(url.searchParams.has("prompt")).toBe(false);
+    expect(url.searchParams.getAll("prompt")).toEqual(["select_account"]);
     // The state and the verifier are 256-bit values, never the same.
     expect(attempt.state).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(attempt.codeVerifier).not.toBe(attempt.state);

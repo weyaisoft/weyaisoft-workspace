@@ -91,12 +91,12 @@ export function OrgMark({ name, imageUrl, size }: { readonly name: string; reado
   );
 }
 
-/** The blank mark: an outlined square with an icon, for no organisation or no picture yet. */
-export function BlankMark({ icon, size }: { readonly icon: IconName; readonly size: 32 | 36 | 48 }): ReactNode {
+/** The blank mark: an outlined square with an icon, for no organisation, no picture yet, or the switcher's Personal state. */
+export function BlankMark({ icon, size }: { readonly icon: IconName; readonly size: 24 | 32 | 36 | 48 }): ReactNode {
   const part = usePartClass();
   return (
     <span className={part("orgMark")} data-evo-size={size} data-evo-blank="" aria-hidden="true">
-      <Icon name={icon} />
+      <Icon name={icon} size={size === 24 ? 14 : 16} />
     </span>
   );
 }

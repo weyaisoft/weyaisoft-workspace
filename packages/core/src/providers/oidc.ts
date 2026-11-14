@@ -187,10 +187,12 @@ export interface OidcPresetRules {
   readonly reauthenticate: "login" | "select_account";
   /** When not null, sent as hd on the authorize request, and the id_token's hd claim must equal it exactly. */
   readonly hostedDomain: string | null;
+  /** When true, every authorize request that is not a reverification sends prompt=select_account (google()). */
+  readonly selectAccount: boolean;
 }
 
 /** The rules every oidc() and evoHub() provider has. */
-const PLAIN_RULES: OidcPresetRules = Object.freeze({ otherIssuers: Object.freeze([]), reauthenticate: "login", hostedDomain: null });
+const PLAIN_RULES: OidcPresetRules = Object.freeze({ otherIssuers: Object.freeze([]), reauthenticate: "login", hostedDomain: null, selectAccount: false });
 
 /** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oidc(options: OidcOptions): OidcProvider {
@@ -234,7 +236,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
   }
   const scope = scopes.join(" ");
   const otherIssuers = Object.freeze([...rules.otherIssuers]);
-  const { reauthenticate, hostedDomain } = rules;
+  const { reauthenticate, hostedDomain, selectAccount } = rules;
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -258,6 +260,9 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
         url.searchParams.set("prompt", "login");
         url.searchParams.set("max_age", "0");
       }
+    } else if (selectAccount) {
+      // Every sign-in shows the service's account chooser, so the user picks the account (review 14 section 15.4).
+      url.searchParams.set("prompt", "select_account");
     }
     return url.href;
   };

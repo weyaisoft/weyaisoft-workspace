@@ -386,11 +386,11 @@ describe("the start step's hand-off to the provider and the oauth cookie", () =>
     await fake.stop();
   });
 
-  it("gives a reauthenticate the real GitHub provider turns into prompt=select_account, which a URL built without it lacks", async () => {
+  it("gives a reauthenticate the real GitHub provider turns into prompt=select_account, which a URL built without it lacks when selectAccount is false", async () => {
     const { world, browser } = await signedIn();
     const result = await startReverification(cookieHeader(world, browser.uat, [browser.refresh]), world.macKey, world.jar, world.adapter);
     if (result.outcome !== "accepted") throw new Error(`expected accepted, got ${result.outcome}`);
-    const provider = githubForTesting(await fake.start());
+    const provider = githubForTesting({ ...(await fake.start()), selectAccount: false });
     const base = { clientId: FAKE_GITHUB_CLIENT_ID, state: newState(), codeChallenge: await codeChallengeS256(newCodeVerifier()), redirectUri: REDIRECT_URI };
 
     const reverifyUrl = new URL(provider.authorizationUrl({ ...base, reauthenticate: result.reauthenticate }));
