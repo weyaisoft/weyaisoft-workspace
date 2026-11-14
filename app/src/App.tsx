@@ -433,8 +433,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
   }, id => signals.values(id), redrawing, previewing)
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
-  // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
-  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
+  // What a live machine run asks the app to do (goal 13): its notices show with the store's own. A live run reads the world
+  // as saved, so what it names resolves there, even when it fires (a script timer's wake, goal 28d) while a command previews.
+  const effectNotices = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals)
   // The app map's Locate (goal 23): shows a capsule's page and focuses it; its notice shows with the others.
   const located = useLocate(image, locale, pages, frame.choosePage, elements.current, root)
   const shownNotices = effectNotices || located.notice ? <>{notices}{effectNotices}{located.notice}</> : notices
@@ -741,9 +742,16 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const capsule = image.capsules[id]
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
     // capsule alone (src/capsule-machines.ts); nothing watches a program no capsule draws.
-    const watch = frame.machines?.watch, watched = !!watch && drawsOutputs(image, capsule, form)
-    useSyncExternalStore(useCallback((notify: () => void) => watched && watch ? watch(id, notify) : () => {}, [watch, watched, id]),
-      () => watched ? frame.machines?.stamp?.(id) ?? 0 : 0)
+    // So do the programs its content ports read (a chip's or a text's bound output, goal 28d): a countdown redraws as it
+    // steps.
+    const watch = frame.machines?.watch, stamp = frame.machines?.stamp
+    const programs = (watch ? [...new Set([...drawsOutputs(image, capsule, form) ? [id] : [],
+      ...(capsule?.ports ?? []).filter(port => port.direction === 'in').map(port => boundProgram(capsule, port.name))
+        .filter((program): program is string => program !== undefined)])] : []).join('\n')
+    useSyncExternalStore(useCallback((notify: () => void) => {
+      const stops = watch && programs ? programs.split('\n').map(program => watch(program, notify)) : []
+      return () => { for (const stop of stops) stop() }
+    }, [watch, programs]), () => programs ? programs.split('\n').map(program => stamp?.(program) ?? 0).join(',') : '')
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     // The root isn't placed anywhere, so a placement error of its own (it shows on it as a stored-value error does) never
     // stands in for what it draws.

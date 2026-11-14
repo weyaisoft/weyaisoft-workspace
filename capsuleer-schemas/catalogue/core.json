@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 14,
+ "version": 15,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -3896,7 +3896,7 @@
   },
   {
    "name": "timer",
-   "purpose": "Signals due duration_ms after start, and again every duration_ms when repeat is on. stop ends it; reset starts the count again.",
+   "purpose": "Signals due duration_ms after start, and again every duration_ms when repeat is on. stop ends it; reset starts the count again. A script's timer wakes the script's timer triggers when it comes due, and the host keeps it running on the device until then.",
    "params": {
     "duration_ms": "How long it runs.",
     "repeat": "Whether it starts again each time it is due."
@@ -4251,8 +4251,8 @@
    "name": "trigger",
    "purpose": "Starts a script on a kind declared in trigger_kinds, with the catalogued event payload for event, button and change triggers.",
    "params": {
-    "on": "One kind from trigger_kinds: call, event, button, clock or change.",
-    "ref": "Event id, button capsule id, or change source capsule id, according to on.",
+    "on": "One kind from trigger_kinds: call, event, button, clock, change or timer.",
+    "ref": "Event id, button capsule id, change source capsule id, or the timer rule a timer trigger wakes on, according to on.",
     "every_ms": "A clock trigger's period.",
     "source": "change only: variable or state.",
     "field": "change on state only: a declared instance field."
@@ -5132,6 +5132,43 @@
      "type": {
       "kind": "time_of_day"
      }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "time_between",
+   "purpose": "The duration from timestamp from until timestamp to on out, zero once to is not after from: the time left until to.",
+   "params": {},
+   "type_vars": {
+    "Duration": {
+     "kinds": [
+      "duration"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "from",
+     "direction": "in",
+     "type": {
+      "kind": "timestamp"
+     },
+     "required": true
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "type": {
+      "kind": "timestamp"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "Duration"
     }
    ],
    "exits": [],
@@ -7668,6 +7705,10 @@
   {
    "name": "change",
    "purpose": "state.changed for the variable or instance field named by source, ref and field; carries that event payload."
+  },
+  {
+   "name": "timer",
+   "purpose": "The timer rule named by ref, owned by the same script, comes due: starts a run with no payload, which takes that due."
   }
  ]
 }

@@ -57,55 +57,85 @@ export function machineBindings(image: AppImage) {
 }
 
 // lifecycle.runs_hidden (goal 2, TST-0013): the runtime reads no clock; a run's recorded time is the host's to give. So
-// each program the app reads (an output named status or count) with a timed rule, a cycle or a timer, in it or in a
-// program it uses, runs on a host clock of its own, which every session reads and the app keeps across sessions. It is
-// evaluated at its clock's time whenever it is read. While the frame draws its status or count (watch), it is also
-// evaluated at each of its own steps: its clock's origin plus a whole number of its shortest duration_ms, so the first
-// comes at the next step, not a period after the watch began; a change tells only its watchers. Nothing evaluates a
-// program nobody draws. While the program's capsule, or a capsule it lives in by home, resolves placement.shown false,
-// its clock runs on when its lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when
-// that resolves false (the catalogue's default) its clock stops, so restored it resumes where it paused. A new session (a
-// store refresh's, Hide's and Restore's included) first evaluates it at its clock's origin, so a cycle walks on exactly
-// from where it started. A timer's state is the session's own, and the app gives a program no start signal of its own:
-// in a new session a timer starts again from its next start, so its phase restarts. Steps fall on the shortest period's
-// points, so a timer due between them (one started at an evaluation, or a longer period that isn't a multiple of the
-// shortest) shows up to one step late.
+// each program with a timed rule, a cycle or a timer, or the clock op, in it or in a program it uses, runs on a host
+// clock of its own, which every session reads and the app keeps across sessions. It is evaluated at its clock's time
+// whenever it is read. While the frame draws its outputs (watch: its status or count, or a content port bound to one),
+// it is also evaluated at each of its own steps: its clock's origin plus a whole number of its shortest duration_ms (a
+// second for the clock op, which shows the time to the second), so the first comes at the next step, not a period after
+// the watch began; a change tells only its watchers. Nothing evaluates a program nobody draws. While the program's
+// capsule, or a capsule it lives in by home, resolves placement.shown false, its clock runs on when its
+// lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when that resolves false (the
+// catalogue's default) its clock stops, so restored it resumes where it paused. A program whose only time-keeping is the
+// clock op never pauses: what it shows is the time now. A new session (a store refresh's, Hide's and Restore's included)
+// first evaluates it at its clock's origin, so a cycle walks on exactly from where it started. A program's own timer
+// rule is a lasting value the page keeps on the device (its next due time on the program's clock), so a new session keeps
+// its phase, and so does a reload unless its clock had paused (a reload starts the clocks again); it shows due only at its
+// program's next step.
+// Goal 28d: a script's timer is kept the same way, and woken. Script runs are recorded at the wall clock's time. A timer a script
+// starts is a lasting value the page keeps on the device (its next due time, src/lasting.ts), and the session that is on
+// screen wakes the script's timer triggers at exactly that time, with a recorded time of the due time or later, so a
+// timer keeps its phase across a store refresh, Hide and Restore, a reload and an app restart; one due while the app was
+// closed wakes once as the next session starts. Of two pages on the device with it on screen, one wakes it (#608). What the wake leaves is kept, programs read it again, watched timed
+// programs are evaluated at once, and the host draws again.
 export interface ProgramClock { origin: number; paused: number; since?: number }
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
 // a new session, what each run leaves, and the kept values a session refused, which the page forgets.
-export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
+// wake runs a script timer's wake alone among this device's pages, once the page has read the device's values again, and
+// tells it whether they changed (#608).
+export interface LastingKeeper {
+  kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void
+  wake?(timer: string, work: (changed: boolean) => void): Promise<unknown>
+}
 // effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
+// woke: a script's timer woke it, and what the page shows may have changed.
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
   effects?: (effects: Effect[], capsule: string) => void
+  woke?: () => void
 }
 const TIMED = new Set(['cycle', 'timer'])
+// The step of a program that reads the clock op: it shows the time to the second.
+const CLOCK_STEP = 1000
+// The longest wait setTimeout keeps: a longer one fires at once, so a wake further off waits this long and again.
+const LONGEST_WAIT = 2 ** 31 - 1
 
-// Each program the app reads with a timed rule, and the shortest duration_ms among its timed rules.
-export function timedPrograms(image: AppImage): Map<string, number> {
+// Each timed program: the shortest step among its timed rules, and whether the clock op is its only time-keeping.
+function timing(image: AppImage): Map<string, { every: number; wall: boolean }> {
   const programs = (image as unknown as { programs?: Record<string, { order?: { capsule: string }[] }> }).programs ?? {}
-  const shortest = (program: string, seen: Set<string>): number | undefined => {
-    if (seen.has(program) || !Object.hasOwn(programs, program)) return undefined
+  const walk = (program: string, seen: Set<string>): { least?: number; ruled: boolean } => {
+    if (seen.has(program) || !Object.hasOwn(programs, program)) return { ruled: false }
     seen.add(program)
-    let least: number | undefined
+    let least: number | undefined, ruled = false
     for (const node of programs[program].order ?? []) {
       const op = image.capsules[node.capsule]?.declaration.logic?.op as Fields | undefined
       const every = op?.duration_ms
-      const ms = op?.name === 'use' && typeof op.component === 'string' ? shortest(op.component, seen)
-        : TIMED.has(op?.name as string) && typeof every === 'number' && Number.isSafeInteger(every) && every >= 1 ? every
-          : undefined
+      let ms: number | undefined
+      if (op?.name === 'use' && typeof op.component === 'string') {
+        const used = walk(op.component, seen)
+        ms = used.least
+        ruled ||= used.ruled
+      } else if (TIMED.has(op?.name as string) && typeof every === 'number' && Number.isSafeInteger(every) && every >= 1) {
+        ms = every
+        ruled = true
+      } else if (op?.name === 'clock') ms = CLOCK_STEP
       if (ms !== undefined && (least === undefined || ms < least)) least = ms
     }
-    return least
+    return { least, ruled }
   }
-  const timed = new Map<string, number>()
+  const timed = new Map<string, { every: number; wall: boolean }>()
   for (const program of Object.keys(programs)) {
-    if (!(image.capsules[program]?.ports ?? []).some(port => port.direction === 'out' && ['status', 'count'].includes(port.name)))
-      continue
-    const ms = shortest(program, new Set())
-    if (ms !== undefined) timed.set(program, ms)
+    const { least, ruled } = walk(program, new Set())
+    if (least !== undefined) timed.set(program, { every: least, wall: !ruled })
   }
   return timed
+}
+// Each timed program and its step.
+export function timedPrograms(image: AppImage): Map<string, number> {
+  return new Map([...timing(image)].map(([program, { every }]) => [program, every]))
+}
+// A timed program the frame pauses while it is hidden: one with a timed rule whose lifecycle.runs_hidden isn't true.
+function pausable(image: AppImage, program: string, wall: boolean) {
+  return !wall && hiddenIn(image, program) && setting(image.capsules[program], 'lifecycle.runs_hidden') !== true
 }
 
 // The capsule, or a capsule it lives in by home, resolves placement.shown false.
@@ -128,8 +158,7 @@ export function machineInputs(image: AppImage): string {
     const names = kinds.map(kind => setting(capsule, settings[kind]))
     if (names.some(name => name !== undefined)) named[id] = names
   }
-  const paused = [...timedPrograms(image).keys()].filter(program =>
-    hiddenIn(image, program) && setting(image.capsules[program], 'lifecycle.runs_hidden') !== true)
+  const paused = [...timing(image)].filter(([program, { wall }]) => pausable(image, program, wall)).map(([program]) => program)
   return JSON.stringify([machineBindings(image), named, paused])
 }
 
@@ -171,6 +200,8 @@ export interface CapsuleMachines {
   watch(program: string, notify: () => void): () => void
   // How many times a watched program's outputs have changed in this session, so a drawing can tell it has moved on.
   stamp(program: string): number
+  // A newer session has replaced this one on screen: it stops waking script timers, which the newer one wakes.
+  rest(): void
   // The page's kept values changed outside this session's runs (a store read, a reset, a refused save, another page on
   // this device): the session takes exactly them, so a value the page no longer holds goes back to its declared value.
   retake(): void
@@ -205,13 +236,13 @@ export interface CapsuleMachines {
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}, host: HostClock = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}, failures: CapsuleFailures = {}
-  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting, effects: handle } = host
+  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting, effects: handle, woke } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
-  const timed = timedPrograms(image), paused = new Set<string>(), wall = now()
-  for (const program of timed.keys()) {
+  const timings = timing(image), timed = timedPrograms(image), paused = new Set<string>(), wall = now()
+  for (const [program, { wall: walled }] of timings) {
     let clock = clocks.get(program)
     if (!clock) clocks.set(program, clock = { origin: wall, paused: 0 })
-    if (hiddenIn(image, program) && setting(image.capsules[program], 'lifecycle.runs_hidden') !== true) {
+    if (pausable(image, program, walled)) {
       paused.add(program)
       clock.since ??= wall
     } else if (clock.since !== undefined) {
@@ -314,12 +345,18 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const watchers = new Map<string, Set<() => void>>(), steps = new Map<string, ReturnType<typeof setTimeout>>()
   const stamps = new Map<string, number>()
   let closed = false
+  // Goal 28d: the wait for each script timer's due time (arm, below), and whether a newer session has taken over waking.
+  const wakes = new Map<string, { due: number; wait: ReturnType<typeof setTimeout> }>()
+  let resting = false
   const evaluate = (program: string): Record<string, unknown> => {
     try {
       const clock = timed.has(program) ? clocks.get(program) : undefined
       if (!clock) return session.evaluate(program).outputs ?? {}
       if (!replayed.has(program)) { replayed.add(program); session.evaluate(program, {}, clock.origin) }
-      return session.evaluate(program, {}, timeOf(clock)).outputs ?? {}
+      const evaluation = session.evaluate(program, {}, timeOf(clock))
+      // A program's own timer is kept as a script's is, so a new session or a reload keeps its phase (goal 28d).
+      if (evaluation.lasting && !replaying) keep(evaluation.lasting)
+      return evaluation.outputs ?? {}
     } catch { return {} /* A refused program has no outputs. */ }
   }
   // Evaluates the program now and says whether its outputs changed since its last evaluation.
@@ -344,14 +381,25 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   }
   // A run that changed a value programs may read is kept by the page, and programs that aren't timed are read again.
   let held: string | undefined
-  const reread = () => { for (const program of [...evaluations.keys()]) if (!timed.has(program)) evaluations.delete(program) }
-  function commit(values: Lasting[]) {
+  // A timed program reads them too: a watched one is evaluated at once and its watchers hear of a change; any other is
+  // evaluated afresh when it is next read.
+  const reread = () => {
+    for (const program of [...evaluations.keys()]) if (!watchers.has(program)) evaluations.delete(program)
+    for (const program of [...watchers.keys()]) if (refresh(program)) for (const notify of [...watchers.get(program) ?? []]) notify()
+  }
+  // The page keeps what the session now holds; says whether that changed.
+  function keep(values: Lasting[]) {
     const now = JSON.stringify(values)
-    if (now === held) return
+    if (now === held) return false
     held = now
     hold(values)
     lasting?.record(values)
+    return true
+  }
+  function commit(values: Lasting[]) {
+    if (!keep(values)) return
     reread()
+    arm()
   }
   const output = (program: string, name: string) => {
     if (!evaluations.has(program)) evaluations.set(program, evaluate(program))
@@ -378,6 +426,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // Each script that starts on an event, with its trigger step, found once for the session; and each that starts on a
   // button trigger, by the capsule it names.
   const listeners = new Map<string, [string, string][]>(), buttons = new Map<string, [string, string][]>()
+  // Goal 28d: each script's timer triggers, by the timer they wake on.
+  const wakers = new Map<string, [string, string][]>()
   // The chain each script's last raised run for a capsule gave back, by capsule and script.
   const chains = new Map<string, Map<string, RunChain>>()
   const scripts = (image as unknown as { scripts?: Record<string, { steps?: { capsule?: unknown }[] }> }).scripts ?? {}
@@ -385,14 +435,17 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const trigger = typeof step?.capsule === 'string' ? step.capsule : undefined
     const op = trigger === undefined ? undefined : image.capsules[trigger]?.declaration.logic?.op
     const heard = op?.name === 'trigger' && typeof op.ref === 'string'
-      ? op.on === 'event' ? listeners : op.on === 'button' ? buttons : undefined : undefined
+      ? op.on === 'event' ? listeners : op.on === 'button' ? buttons : op.on === 'timer' ? wakers : undefined : undefined
     if (heard) heard.set(op!.ref as string, [...heard.get(op!.ref as string) ?? [], [script, trigger!]])
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false) {
     return runScripts(listeners.get(event) ?? [], event, payload, fresh)
   }
-  function runScripts(scripts: [string, string][], event: string, payload: { capsule: string } & Record<string, unknown>, fresh: boolean) {
+  // Each run is recorded at the wall clock's time (a wake's at its timer's due time, if that is later), so the timers
+  // and clock reads in a script see the time it ran at.
+  function runScripts(scripts: [string, string][], event: string, payload: { capsule: string } & Record<string, unknown>, fresh: boolean,
+    inputs: (trigger: string) => RuntimeInputs = trigger => ({ [trigger]: payload }), at = now()) {
     const id = payload.capsule
     if (fresh) chains.delete(id)
     for (const [script, trigger] of scripts) {
@@ -400,7 +453,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       // A failure, or a success clearing one the app shows, changes the capsule's status signal, so either keeps the
       // chain going (decision capsule_signals). A run the runtime refuses gives back no chain, so the one it was handed
       // is kept: a capsule whose runs are refused and succeed by turns still stops at its chain budget.
-      try { run = session.run(script, trigger, { [trigger]: payload }, chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined) }
+      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
       if (run?.chain && typeof run.chain === 'object') (chains.get(id) ?? chains.set(id, new Map()).get(id)!).set(script, run.chain)
       else if (run) chains.get(id)?.delete(script)
@@ -449,12 +502,47 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       hold(given.lasting)
     }
     reread()
+    arm()
   }
   if (replaying) {
     replaying = false
     retake()
   }
+  arm()
   const pressed = (id: string) => runScripts(buttons.get(id) ?? [], 'gesture.press', { capsule: id }, true)
+  // Goal 28d: a wake waits for each script timer's due time, as the values this session holds give it (a timestamp while
+  // it runs), and wakes its triggers then: an input no other run caused, under the script's own id, with no payload. A
+  // timer whose due time changed, or that stopped, has its wait replaced or cleared. A wake that fires early on the
+  // wall clock waits again; one the runtime refuses (the timer had already stopped) says why on the script.
+  function arm() {
+    for (const [timer, scripts] of wakers) {
+      const due = shared.get(timer), had = wakes.get(timer)
+      if (had && had.due === due) continue
+      if (had) clearTimeout(had.wait)
+      wakes.delete(timer)
+      if (closed || resting || typeof due !== 'number') continue
+      wakes.set(timer, { due, wait: setTimeout(() => {
+        wakes.delete(timer)
+        if (closed || resting) return
+        if (now() < due) { arm(); return }
+        // Another page on this device may wake it too (#608): this one takes what the device now holds first, and wakes
+        // the timer only if it is still due as this session had it.
+        const fire = (changed: boolean) => {
+          if (closed || resting) return
+          if (changed) retake()
+          if (shared.get(timer) === due) {
+            runScripts(scripts, 'timer', { capsule: scripts[0][0] }, true, () => ({}), Math.max(now(), due))
+            // A wake the runtime refused changed nothing, so it isn't armed again for the same due time.
+            if (shared.get(timer) === due) shared.set(timer, null)
+            arm()
+          } else if (!changed) return
+          woke?.()
+        }
+        if (lasting?.wake) void lasting.wake(timer, fire)
+        else fire(false)
+      }, Math.min(LONGEST_WAIT, Math.max(0, due - now()))) })
+    }
+  }
   function enter(id: string, value: unknown): Refusal | undefined {
     const capsule = image.capsules[id]
     if (capsule?.renderer !== 'input') return 'not_input'
@@ -507,6 +595,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       }
     },
     stamp: program => stamps.get(program) ?? 0,
+    rest() {
+      resting = true
+      for (const { wait } of wakes.values()) clearTimeout(wait)
+      wakes.clear()
+    },
     token(capsule, stored) {
       if (closed) return undefined
       try { return session.token([capsule], stored).tokens[capsule] } catch { return undefined }
@@ -515,6 +608,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       closed = true
       for (const step of steps.values()) clearTimeout(step)
       steps.clear()
+      for (const { wait } of wakes.values()) clearTimeout(wait)
+      wakes.clear()
       session.close()
     },
   }

@@ -1060,6 +1060,29 @@ fn timers_fire_on_the_recorded_clock() {
     assert_eq!(code(&failed[0]), "timeout");
 }
 
+/// Goal 28d: a program's own timer is a lasting value too (lifetime device, its next due time), so a new Session given
+/// it keeps the timer's phase: a store refresh, Hide and Restore, or a reload don't start it again.
+#[test]
+fn a_programs_timer_keeps_its_phase_in_a_new_session_given_its_due_time() {
+    let ports = [input("start", signal()), input("stop", signal()), input("reset", signal()), output("due", signal())];
+    let image = Build::new().rule("t.r", json!({"name": "timer", "duration_ms": 10, "repeat": true}), &ports)
+        .program("t.p", &[], &["t.r"], &[], None).image();
+    let mut first = Session::new(&image, "en-GB");
+    first.evaluate("t.p", &Inputs::new().at(3).value("t.r", "start", Runtime::Known(Value::Signal))).unwrap();
+    let kept: Vec<_> = first.lasting().iter().map(|l| (l.variable.to_string(), l.lifetime.to_string(), l.value.to_json())).collect();
+    assert_eq!(kept, [("t.r".to_string(), "device".to_string(), json!(13))]);
+    let mut second = Session::new(&image, "en-GB");
+    second.keep("t.r", None, &json!(13)).unwrap();
+    let due = |session: &mut Session, at: i64| session.evaluate("t.p", &Inputs::new().at(at)).unwrap().value("t.r", "due").unwrap().to_json();
+    assert_eq!(due(&mut second, 12)["state"], "unknown");
+    assert_eq!(due(&mut second, 13), known(json!({"signal": true})));
+    assert_eq!(second.lasting()[0].value.to_json(), json!(23));
+    // Kept as stopped, it stays stopped until something starts it.
+    let mut third = Session::new(&image, "en-GB");
+    third.keep("t.r", None, &Json::Null).unwrap();
+    assert_eq!(due(&mut third, 13)["state"], "unknown");
+}
+
 #[test]
 fn one_shot_reset_at_or_after_due_restarts_the_timer() {
     let ports = [input("start", signal()), input("stop", signal()), input("reset", signal()), output("due", signal())];

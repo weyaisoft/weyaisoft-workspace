@@ -1161,7 +1161,7 @@ fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
         "record_fields" => entries(&o["value_type"]["fields"]).map(|(field,t)| json!({"name":o["field_ports"].get(field).cloned().unwrap_or(json!(field)),"direction":"in","type":t,"required":list(&o["value_type"]["required"]).contains(&json!(field))})).collect(),
         "script_outputs" => given(&container(w,c).map(|c| declared(w,c).into_iter().filter(|p| p["direction"]=="out").collect::<Vec<_>>()).unwrap_or_default(),&from["direction"]),
         "action" => given(w.get("effect",s(&o["action"])).map(|e| list(&e["ports"])).unwrap_or(&[]),&from["direction"]),
-        "event" => { let event=if o["name"]=="emit" || EVENT_WAITS.contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
+        "event" => { let event=if o["name"]=="emit" || EVENT_WAITS.contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else if o["on"]=="timer" {""} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
         _ => vec![],
     };
     own.extend(extra);

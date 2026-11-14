@@ -10,7 +10,7 @@
 //! subsequent requests carry that session and op start_machine(machine), machine_event(machine,event),
 //! run(script,trigger), evaluate(program), or inspect(). Runs accept optional inputs, default {}.
 //! Run results have their Rust result's field names, Runtime::to_json values and "capsule#port" value keys;
-//! evaluate returns Evaluation::to_json. inspect returns {shared:{id:Runtime},machines:{id:{state,variables}},lasting:[...]}.
+//! evaluate returns Evaluation::to_json with the lasting values, as a run does. inspect returns {shared:{id:Runtime},machines:{id:{state,variables}},lasting:[...]}.
 //! inputs mirrors Inputs: at, clock; events [{event,at,payload}]; completions [{step,at,outputs}];
 //! ports [[capsule,port,JSON]] -> Inputs::json; values [[capsule,port,Runtime JSON]] -> Inputs::value;
 //! state [[capsule,field,JSON]]; stored [[store,capsule,setting,JSON]]. JSON data isn't auto-unwrapped.
@@ -188,12 +188,12 @@ fn program_results_match_native_without_unwrapping_ordinary_json_data() {
     for value in [Runtime::Known(capsule_runtime::Value::Bool(true)),Runtime::unknown("not supplied"),Runtime::error("cancelled","host cancelled")] {
         let expected = native.evaluate("climate.guard",&Inputs::new().at(AT).value("climate.guard.pick","when",value.clone())).unwrap();
         assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
-            "inputs":{"at":AT,"values":[["climate.guard.pick","when",value.to_json()]]}})),expected.to_json());
+            "inputs":{"at":AT,"values":[["climate.guard.pick","when",value.to_json()]]}})),held(expected.to_json(),&native));
     }
     let ordinary = json!({"state":"known","value":true});
     let expected = native.evaluate("climate.guard",&Inputs::new().at(AT).json("climate.guard.pick","when",ordinary.clone())).unwrap();
     assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
-        "inputs":{"at":AT,"ports":[["climate.guard.pick","when",ordinary]]}})),expected.to_json());
+        "inputs":{"at":AT,"ports":[["climate.guard.pick","when",ordinary]]}})),held(expected.to_json(),&native));
 }
 
 /// Done 2: recorded events unblock waits; completions and stored budgets produce a coded rollback, not a trap.

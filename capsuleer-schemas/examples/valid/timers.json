@@ -1,0 +1,631 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "timers",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.title",
+    "intent": "Keeps time for brew.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "flow": [
+    {
+     "from": "timers.brew.go",
+     "exit": "next",
+     "to": "timers.brew.start"
+    },
+    {
+     "from": "timers.brew.start",
+     "exit": "next",
+     "to": "timers.brew.end"
+    },
+    {
+     "from": "timers.brew.woke",
+     "exit": "next",
+     "to": "timers.brew.pour"
+    },
+    {
+     "from": "timers.brew.pour",
+     "exit": "next",
+     "to": "timers.brew.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "timers.brew.start",
+      "port": "started"
+     },
+     "to": {
+      "capsule": "timers.brew.timer",
+      "port": "start"
+     }
+    },
+    {
+     "from": {
+      "capsule": "timers.brew.yes",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "timers.brew.pour",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.go.title",
+    "intent": "Keeps time for brew.go.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.start.title",
+    "intent": "Keeps time for brew.start.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "timer_start",
+     "timer": "timers.brew.timer"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.timer",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.timer.title",
+    "intent": "Keeps time for brew.timer.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "timer",
+     "duration_ms": 60000,
+     "repeat": false
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.woke",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.woke.title",
+    "intent": "Keeps time for brew.woke.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "timer",
+     "ref": "timers.brew.timer"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.yes",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.yes.title",
+    "intent": "Keeps time for brew.yes.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": true
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.pour",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.pour.title",
+    "intent": "Keeps time for brew.pour.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "timers.brew.ready"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.ready",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.ready.title",
+    "intent": "Keeps time for brew.ready.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": false,
+     "audience": "shared",
+     "lifetime": "device"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.brew.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.brew.end.title",
+    "intent": "Keeps time for brew.end.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "timers.brew",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.left",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.left.title",
+    "intent": "Keeps time for left.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "ports": [
+    {
+     "name": "left",
+     "direction": "out",
+     "value_type": {
+      "kind": "duration",
+      "min_ms": 0,
+      "max_ms": 3600000
+     }
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "timers.left.now",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "timers.left.between",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "timers.left.until",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "timers.left.between",
+      "port": "to"
+     }
+    },
+    {
+     "from": {
+      "capsule": "timers.left.between",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "timers.left",
+      "port": "left"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.left.now",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.left.now.title",
+    "intent": "Keeps time for left.now.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "clock"
+    }
+   },
+   "home": {
+    "capsule": "timers.left",
+    "host": "nodes"
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "timestamp"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.left.until",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.left.until.title",
+    "intent": "Keeps time for left.until.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "timestamp"
+     },
+     "value": 1793059260000
+    }
+   },
+   "home": {
+    "capsule": "timers.left",
+    "host": "nodes"
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "timestamp"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "timers.left.between",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "timers"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "timers"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.timers.left.between.title",
+    "intent": "Keeps time for left.between.",
+    "description": "A timer a script starts and wakes on, and a program that reads the time left."
+   },
+   "logic": {
+    "op": {
+     "name": "time_between"
+    }
+   },
+   "home": {
+    "capsule": "timers.left",
+    "host": "nodes"
+   },
+   "ports": [
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "timestamp"
+     }
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "timestamp"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "duration",
+      "min_ms": 0,
+      "max_ms": 3600000
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.timers.brew.title": "brew",
+  "capsule.timers.brew.go.title": "brew go",
+  "capsule.timers.brew.start.title": "brew start",
+  "capsule.timers.brew.timer.title": "brew timer",
+  "capsule.timers.brew.woke.title": "brew woke",
+  "capsule.timers.brew.yes.title": "brew yes",
+  "capsule.timers.brew.pour.title": "brew pour",
+  "capsule.timers.brew.ready.title": "brew ready",
+  "capsule.timers.brew.end.title": "brew end",
+  "capsule.timers.left.title": "left",
+  "capsule.timers.left.now.title": "left now",
+  "capsule.timers.left.until.title": "left until",
+  "capsule.timers.left.between.title": "left between"
+ }
+}

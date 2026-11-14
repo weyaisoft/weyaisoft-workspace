@@ -1,7 +1,8 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0024
 //! The valid corpus's image, emitted by the compiler's emit (what `capc emit` runs), loads, and every program in it
 //! evaluates without a panic - twice, to the same values - every setting it lists resolves, and every script runs from
-//! each of its triggers.
+//! each of its triggers. A timer trigger's run takes its timer's due (goal 28d), so timer triggers run after the others,
+//! a day later, when a timer another trigger started is due; one whose timer nothing started is refused with R_TIMER.
 use capsule_runtime::{Image, Inputs, Session};
 
 #[test]
@@ -40,13 +41,21 @@ fn evaluates_every_program_of_the_valid_corpus() {
 
     // Every script runs from each of its triggers, with every payload field unknown, without a panic or a refusal -
     // twice, to the same result.
+    let woken = Inputs::new().at(1_793_059_200_000 + 86_400_000);
     let scripts = || {
         let mut session = Session::new(&image, "en-GB");
         let mut runs = vec![];
-        for script in image.scripts() {
-            for trigger in image.triggers(script) {
-                let given = image.ports(trigger).iter().filter(|p| !p.input).fold(inputs.clone(), |i, p| i.value(trigger, &p.name, capsule_runtime::Runtime::unknown("the corpus run gives no payload")));
-                runs.push(session.run(script, trigger, &given).unwrap_or_else(|e| panic!("{script} from {trigger}: {e}")));
+        for wakes in [false, true] {
+            for script in image.scripts() {
+                for trigger in image.triggers(script).into_iter().filter(|t| image.wakes_on_timer(t) == wakes) {
+                    let given = image.ports(trigger).iter().filter(|p| !p.input).fold(if wakes { woken.clone() } else { inputs.clone() },
+                        |i, p| i.value(trigger, &p.name, capsule_runtime::Runtime::unknown("the corpus run gives no payload")));
+                    match session.run(script, trigger, &given) {
+                        Ok(run) => runs.push(run),
+                        Err(e) if wakes && e.code == "R_TIMER" => {}
+                        Err(e) => panic!("{script} from {trigger}: {e}"),
+                    }
+                }
             }
         }
         runs

@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tea.brew_script.steep_line",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tea.brew_script.steep_line.title",
+    "help_key": "cas.pages.tea.brew_script.steep_line.help",
+    "intent": "Hold the steeping line.",
+    "description": "The line while the tea steeps."
+  },
+  "home": {
+    "capsule": "cas.pages.tea.brew_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      },
+      "value": "Steeping. Leave it be."
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795046400000
+  }
+}

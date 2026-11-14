@@ -320,6 +320,18 @@ impl<'a> Session<'a> {
         if !sc.members.iter().any(|m| m == trigger) || image.capsules[trigger].op["name"] != "trigger" {
             return Err(Refusal::new("R_TRIGGER", format!("script {script} declares no trigger {trigger}")));
         }
+        // A timer trigger's run takes its timer's due, so it runs only while that timer is running and due at the run's
+        // recorded time: a wake the host asks for early, late after a cancel, or twice is refused before anything runs.
+        if image.capsules[trigger].op["on"] == "timer" {
+            let timer = s(&image.capsules[trigger].op["ref"]);
+            let refuse = |reason: String| Refusal::new("R_TIMER", format!("{trigger} wakes on {timer}: {reason}"));
+            let at = inputs.at.ok_or_else(|| refuse("the run has no recorded time to take its due at".into()))?;
+            match self.state.get(&format!("{script}/{timer}")) {
+                Some(crate::ops::State::Timer(Some(due))) if at >= *due => {}
+                Some(crate::ops::State::Timer(Some(due))) => return Err(refuse(format!("it isn't due until {due}, and the run is at {at}"))),
+                _ => return Err(refuse("it isn't running".into())),
+            }
+        }
         let mut payload = BTreeMap::new();
         for port in image.capsules[trigger].ports.iter().filter(|p| !p.input) {
             let given = inputs.port(trigger, &port.name).ok_or_else(|| Refusal::new("R_TRIGGER", format!("{trigger}'s payload has no {}", port.name)))?;
@@ -631,6 +643,10 @@ impl<'a> Session<'a> {
         self.delayed(f, w)?;
         match s(&op["name"]) {
             "trigger" => {
+                // A timer trigger takes its timer's due first: the timer stops, or a repeating one is next due a period on.
+                if op["on"] == "timer" {
+                    self.drive_timer(f, id, s(&op["ref"]), None, w)?;
+                }
                 if f.budgets.len() == 1 && f.interface_bytes.is_empty() {
                     f.interface_bytes = self.own_interface(&f.interface,BTreeMap::new())?;
                 }
@@ -689,14 +705,14 @@ impl<'a> Session<'a> {
                 Ok("next")
             }
             "timer_start" => {
-                self.drive_timer(f, id, "start", w)?;
+                self.drive_timer(f, id, s(&op["timer"]), Some("start"), w)?;
                 let outs = Outs::from([("started".into(), Runtime::Known(Value::Signal))]);
                 self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
                 f.put(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
                 Ok("next")
             }
             "timer_cancel" => {
-                self.drive_timer(f, id, "stop", w)?;
+                self.drive_timer(f, id, s(&op["timer"]), Some("stop"), w)?;
                 Ok("next")
             }
             "use" => {
@@ -872,18 +888,17 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
-    /// A timer_start or timer_cancel step: the timer rule it names takes one evaluation, by its own op and state, with a
-    /// signal on its start or stop input. Values read the timer's outputs from that evaluation for the rest of the
-    /// pass, and an error the timer reports is the step's.
-    fn drive_timer(&mut self, f: &mut Frame, id: &str, input: &str, w: &mut Walk) -> Result<(), Stop> {
+    /// A timer_start or timer_cancel step, or a timer trigger: the timer rule it names takes one evaluation, by its own op
+    /// and state, with a signal on its start or stop input (none for a trigger, which takes the timer's due). Values read
+    /// the timer's outputs from that evaluation for the rest of the pass, and an error the timer reports is the step's.
+    fn drive_timer(&mut self, f: &mut Frame, id: &str, timer: &str, input: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
-        let timer = s(&image.capsules[id].op["timer"]);
         if !image.body(&f.script).members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
             return Err(fail(REFUSED, format!("{id} names {timer}, which is not a timer rule in {}", f.script)));
         }
         let result = (|| {
-            let mut read = self.ins_except(f,timer,Some(input),w)?;
-            read.values.insert(input.into(),vec![Runtime::Known(Value::Signal)]);
+            let mut read = self.ins_except(f,timer,input,w)?;
+            if let Some(input) = input { read.values.insert(input.into(),vec![Runtime::Known(Value::Signal)]); }
             w.stats.nodes += 1;
             let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
             let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });

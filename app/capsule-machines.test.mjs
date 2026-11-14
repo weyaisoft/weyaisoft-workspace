@@ -17,6 +17,7 @@ import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
 import { machineBindings, startCapsuleMachines, timedPrograms } from './src/capsule-machines'
 import { setFixed } from './src/fixtures/compiled'
+import { LastingHost } from './src/lasting'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', NOTES = 'cas.dock.notes', ACTIVITY = 'cas.dock.activity'
@@ -303,7 +304,10 @@ const runsHidden = value => { const copy = structuredClone(cas); own(copy, RUNNI
 test('a timed program is evaluated at its clock\'s time when read; a program without a timed rule keeps its one value', () => {
   const time = host(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
   try {
-    expect(timedPrograms(cas)).toEqual(new Map([[RUNNING, 1000]]))
+    // The Gallery's running count and the Tea page's breathing count step on their cycles; the pot reads the clock.
+    const timed = timedPrograms(cas)
+    expect([RUNNING, 'cas.pages.tea.breath', 'cas.pages.tea.pot'].map(program => timed.get(program))).toEqual([1000, 1000, 1000])
+    expect(timed.has('cas.pages.showcase.compact')).toBe(false)
     time.move(2500)
     expect(machines.count(RUNNING)).toBe(2)
     expect(machines.status('cas.pages.showcase.compact')).toBe('Two notes are waiting')
@@ -523,4 +527,174 @@ test('a pop-out hands the host its open_capsule effect once, and a session taken
       expect(again).toEqual([])
     } finally { second.close() }
   } finally { first.close() }
+})
+
+// Goal 28d: the Tea page's Steep button starts a one-minute script timer; when it comes due the session wakes the tea
+// script with no input, exactly on time, and the page changes. The timer is a lasting value the page keeps on the device,
+// so a new session (a store refresh, Hide or Restore) and a reload wake on the same due time.
+const STEEP = 'cas.pages.tea.steep', POT = 'cas.pages.tea.pot', COUNTDOWN = 'cas.pages.tea.countdown'
+const POTS_CHIP = 'cas.pages.tea.pots_chip', BREATH = 'cas.pages.tea.breath', BREW_TIMER = 'cas.pages.tea.brew_script.timer'
+const MINUTE = 60_000
+// This device's storage, which a reload keeps.
+function deviceStorage() {
+  const items = new Map()
+  return { getItem: key => items.get(key) ?? null, setItem: (key, value) => { items.set(key, String(value)) } }
+}
+// A page on the device: the values it keeps, its program clocks and how often a wake asked it to draw again.
+function page(storage) {
+  const lasting = new LastingHost(storage)
+  lasting.adopt(undefined)
+  const time = fakeHost(), drawn = { count: 0 }
+  return { lasting, drawn, host: { ...time, lasting, woke: () => { drawn.count++ } } }
+}
+const keptDue = lasting => lasting.kept().find(entry => entry.variable === BREW_TIMER)?.value
+
+test('Steep starts a timer that wakes the tea script a minute later, with no input, and the page changes', () => {
+  const { lasting, drawn, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  try {
+    expect(machines.status(POT)).toBe('Put the kettle on, then start the steep.')
+    machines.pressed(STEEP)
+    expect([machines.status(POT), keptDue(lasting)]).toEqual(['Steeping. Leave it be.', T0 + MINUTE])
+    // A second press while it steeps changes nothing: the due time stays where the first press put it.
+    vi.advanceTimersByTime(10_000)
+    machines.pressed(STEEP)
+    expect(keptDue(lasting)).toBe(T0 + MINUTE)
+    vi.advanceTimersByTime(MINUTE - 10_001)
+    expect([machines.status(POT), drawn.count]).toEqual(['Steeping. Leave it be.', 0])
+    vi.advanceTimersByTime(1)
+    expect([machines.status(POT), machines.input(POTS_CHIP, 'value'), drawn.count, keptDue(lasting)])
+      .toEqual(['Ready. Pour it now.', '1', 1, null])
+    expect(machines.scriptFailures).toEqual({})
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
+test('the countdown reads the clock each second while drawn, and the breathing count steps 1 to 4 and back', () => {
+  const { host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  try {
+    expect(machines.input(COUNTDOWN, 'left')).toBe(0)
+    machines.pressed(STEEP)
+    let heard = 0
+    const stop = machines.watch(POT, () => { heard++ })
+    expect(machines.input(COUNTDOWN, 'left')).toBe(MINUTE)
+    vi.advanceTimersByTime(2500)
+    expect([machines.input(COUNTDOWN, 'left'), heard]).toEqual([MINUTE - 2000, 2])
+    stop()
+    const levels = [machines.status(BREATH)], quit = machines.watch(BREATH, () => { levels.push(machines.status(BREATH)) })
+    vi.advanceTimersByTime(6000)
+    quit()
+    expect(levels.map(line => line.at(-1))).toEqual(['3', '4', '3', '2', '1', '2', '3'])
+  } finally { machines.close() }
+})
+
+test('a timer keeps its phase across a new session and a reload, and one due while closed wakes as the next opens', () => {
+  const storage = deviceStorage(), first = page(storage)
+  const one = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, first.host)
+  one.pressed(STEEP)
+  vi.advanceTimersByTime(20_000)
+  // A store refresh, Hide or Restore: a new session on the same page, which takes over waking.
+  const two = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, first.host)
+  one.rest()
+  vi.advanceTimersByTime(20_000)
+  one.close(); two.close()
+  // A reload: a new page reads what this device kept.
+  const reloaded = page(storage), three = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, reloaded.host)
+  try {
+    expect(three.status(POT)).toBe('Steeping. Leave it be.')
+    vi.advanceTimersByTime(19_999)
+    expect([three.status(POT), first.drawn.count, reloaded.drawn.count]).toEqual(['Steeping. Leave it be.', 0, 0])
+    vi.advanceTimersByTime(1)
+    expect([three.status(POT), three.input(POTS_CHIP, 'value'), reloaded.drawn.count]).toEqual(['Ready. Pour it now.', '1', 1])
+    three.pressed(STEEP)
+  } finally { three.close() }
+  // Closed for five minutes with a steep running: the next page wakes it once, as it opens.
+  vi.setSystemTime(Date.now() + 5 * MINUTE)
+  const later = page(storage), four = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, later.host)
+  try {
+    vi.advanceTimersByTime(0)
+    expect([four.status(POT), four.input(POTS_CHIP, 'value'), later.drawn.count]).toEqual(['Ready. Pour it now.', '2', 1])
+  } finally { four.close() }
+})
+
+test('a session a newer one replaced wakes nothing', () => {
+  const { drawn, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  try {
+    machines.pressed(STEEP)
+    machines.rest()
+    vi.advanceTimersByTime(2 * MINUTE)
+    expect([machines.status(POT), drawn.count, vi.getTimerCount()]).toEqual(['Steeping. Leave it be.', 0, 0])
+  } finally { machines.close() }
+})
+
+test('a script timer due further off than setTimeout can wait wakes on time, without waking early again and again', () => {
+  const image = structuredClone(cas), month = 30 * 24 * 60 * MINUTE
+  image.capsules[BREW_TIMER].declaration.logic.op.duration_ms = image.capsules[BREW_TIMER].execution.op.duration_ms = month
+  const { lasting, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  try {
+    machines.pressed(STEEP)
+    expect(machines.scriptFailures).toEqual({})
+    expect(keptDue(lasting)).toBe(T0 + month)
+    const waits = vi.spyOn(globalThis, 'setTimeout')
+    vi.advanceTimersByTime(1000)
+    expect(waits).not.toHaveBeenCalled()
+    waits.mockRestore()
+    vi.advanceTimersByTime(month - 1001)
+    expect(machines.status(POT)).toBe('Steeping. Leave it be.')
+    vi.advanceTimersByTime(1)
+    expect([machines.status(POT), keptDue(lasting)]).toEqual(['Ready. Pour it now.', null])
+  } finally { machines.close() }
+})
+
+test('a program\'s own timer is kept on the device, so a new session keeps its phase', () => {
+  const image = structuredClone(cas), node = `${RUNNING}.count`
+  image.capsules[node].declaration.logic = { op: { name: 'timer', duration_ms: 400, repeat: true } }
+  image.capsules[node].execution.op = image.capsules[node].declaration.logic.op
+  // Running, next due 400 ms on, as an earlier session left it.
+  const storage = deviceStorage()
+  storage.setItem('capsuleer.lasting.device:[]', JSON.stringify([{ variable: node, instance: null, value: T0 + 400 }]))
+  const { lasting, host } = page(storage), due = () => lasting.kept().find(entry => entry.variable === node)?.value
+  const one = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  one.watch(RUNNING, () => {})
+  vi.advanceTimersByTime(400)
+  expect(due()).toBe(T0 + 800)
+  // A store refresh, Hide or Restore: the new session takes the timer where the last one left it.
+  const two = startCapsuleMachines(runtime, image, 'en-GB', image, {}, host)
+  one.rest(); one.close()
+  try {
+    two.watch(RUNNING, () => {})
+    vi.advanceTimersByTime(399)
+    expect(due()).toBe(T0 + 800)
+    vi.advanceTimersByTime(1)
+    expect(due()).toBe(T0 + 1200)
+  } finally { two.close() }
+})
+
+// #608: two pages on one device (two tabs) both on screen wake a script timer once between them. The second to wake it
+// finds the device has moved on, and takes what the first left instead of running the script again.
+test('two pages on one device wake a script timer once between them', async () => {
+  const storage = deviceStorage(), woken = []
+  const counting = name => ({ open(...given) {
+    const session = runtime.open(...given), run = session.run
+    session.run = (script, trigger, ...rest) => {
+      const done = run(script, trigger, ...rest)
+      if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
+      return done
+    }
+    return session
+  } })
+  const a = page(storage), one = startCapsuleMachines(counting('a'), cas, 'en-GB', cas, {}, a.host)
+  one.pressed(STEEP)
+  // The other tab, opened once the steep began, reads what this device kept.
+  const other = new LastingHost(storage), drawn = { count: 0 }
+  other.adopt(undefined)
+  const two = startCapsuleMachines(counting('b'), cas, 'en-GB', cas, {},
+    { now: a.host.now, clocks: new Map(), lasting: other, woke: () => { drawn.count++ } })
+  try {
+    expect(two.status(POT)).toBe('Steeping. Leave it be.')
+    vi.advanceTimersByTime(MINUTE)
+    await vi.waitFor(() => expect([a.drawn.count, drawn.count]).toEqual([1, 1]))
+    expect(woken).toEqual(['a'])
+    expect([two.status(POT), two.input(POTS_CHIP, 'value'), keptDue(other)]).toEqual(['Ready. Pour it now.', '1', null])
+    expect([one.status(POT), one.input(POTS_CHIP, 'value')]).toEqual(['Ready. Pour it now.', '1'])
+  } finally { one.close(); two.close() }
 })
