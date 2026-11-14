@@ -365,14 +365,19 @@ class DevStoreTests(unittest.TestCase):
         for (name, text), (_, wanted) in zip(documents, expected):
             self.assertEqual(json.loads(text), json.loads(wanted), name)
 
-    def test_blank_world_is_the_baseline_then_the_blank_package_without_examples_or_the_cas_frame(self):
+    def test_blank_world_loads_the_baseline_then_puts_its_seed_in_one_logged_change_set(self):
+        """Issue 687: the seed comes in as a change set, so the log holds what an undo of its first change puts back."""
         names = [name for name, _ in dev_store.world_documents(ROOT, "blank")]
         baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
-        package = [p.relative_to(ROOT).as_posix() for p in json_in(ROOT / "packages/blank")]
-        self.assertEqual(names, baseline + package)
-        self.assertIn("packages/blank/first.json", names)
+        self.assertEqual(names, baseline)
         self.assertIn("capsuleer-schemas/catalogue/core.json", names)
-        self.assertFalse([n for n in names if n.startswith(("capsuleer-schemas/examples/", "packages/cas/"))])
+        change = dev_store.seed_change(dev_store.WORLDS["blank"][2])
+        docs = [json.loads(p.read_text(encoding="utf-8")) for p in json_in(ROOT / "packages/blank")]
+        self.assertEqual(change["put"], [{"capsule": d, "replaces_revision": None} for d in docs if d["schema"] == "capsuleer/capsule@1"])
+        self.assertEqual([e["capsule"]["id"] for e in change["put"]], ["blank.app", "blank.first"])
+        text = json.loads((ROOT / "packages/blank/text.en-GB.json").read_text(encoding="utf-8"))["entries"]
+        self.assertEqual(change["text"], {"en-GB": text})
+        self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "agent", "id": "dev-store"}))
 
     def test_documents_take_only_json_from_the_frame_folder_sorted_by_name(self):
         root = self.tmp / "checkout"

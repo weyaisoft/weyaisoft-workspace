@@ -93,8 +93,11 @@ An occupied port without a matching process record is refused before either serv
 `--blank` starts a blank world instead of CAS's: the store's baseline (the catalogues, text and themes
 `crates/capsule-store/build.rs` embeds as `BASELINE`) and `packages/blank/`, an app root holding one text capsule, with
 no schema examples and no CAS frame. It has a store of its own, `capsuleer-blank` in `temp/cas-blank/` (`--db` and
-`--data-dir` change them), so CAS's store and saved values are untouched. Each start refreshes it from
-`packages/blank/` as CAS's start does from its frame. Stop it with `--blank --stop`. It takes the same ports by
+`--data-dir` change them), so CAS's store and saved values are untouched. `packages/blank/` is a seed: a new store
+takes it in as one change set made by `dev-store` (revision 1 in History), so an agent's first change to it can be
+undone, and a restart never puts it back, so what an agent built survives. A blank store made before the seed was
+logged says so on start, with the steps to load it again (`scripts/dev_store.py --blank --reset --data-dir
+temp/cas-blank`, which clears what was built). Stop it with `--blank --stop`. It takes the same ports by
 default; give it others (`--port 3399 --app-port 5273`) to run it beside CAS. A store loaded with one world is refused
 when started as the other.
 
