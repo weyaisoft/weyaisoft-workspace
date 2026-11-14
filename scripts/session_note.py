@@ -15,11 +15,13 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import threading
 import time
 
 NOTE = '.fleet/last-session.md'
 SESSIONS = '.fleet/sessions'
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # Never open a console window on Windows.
+STDIN_TIMEOUT = 2  # Seconds to wait for the host's event; hosts write it at once, and an open stdin must not hold us.
 
 
 _EVENTS = None
@@ -60,14 +62,43 @@ def git(root, *args):
     return result.stdout if result.returncode == 0 else None
 
 
-def read_event():
-    """The hook event from stdin, or {} when there is none (a manual run)."""
+def parse_event(data):
+    """The event in these bytes, or None while they are not yet one whole JSON value. PowerShell pipes can prefix
+    a byte-order mark."""
+    try:
+        return json.loads(data.decode('utf-8-sig') or '{}')
+    except ValueError:
+        return None
+
+
+def read_event(stats=None):
+    """The hook event from stdin, or {} when there is none (a manual run). Reading stops at the end of input or at
+    the end of the first whole JSON value, whichever comes first; a stdin that stays open with nothing more on it
+    (a parent that never closes it) is given up after STDIN_TIMEOUT seconds, and stats, when given, records that."""
     if sys.stdin is None or sys.stdin.isatty():
         return {}
-    try:  # PowerShell pipes can prefix a byte-order mark.
-        event = json.loads(sys.stdin.buffer.read().decode('utf-8-sig') or '{}')
-    except ValueError:
+    chunks, done = [], threading.Event()
+
+    def drain():  # os.read on the raw descriptor: an abandoned read holds no Python lock at exit.
+        try:
+            descriptor = sys.stdin.fileno()
+            while True:
+                chunk = os.read(descriptor, 65536)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                if parse_event(b''.join(chunks)) is not None:
+                    break
+        except (OSError, ValueError):
+            pass
+        done.set()
+
+    threading.Thread(target=drain, daemon=True).start()
+    if not done.wait(STDIN_TIMEOUT):
+        if stats is not None:
+            stats['stdin'] = 'timeout'
         return {}
+    event = parse_event(b''.join(chunks))
     return event if isinstance(event, dict) else {}
 
 

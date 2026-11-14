@@ -6,20 +6,26 @@ The map is rebuilt from the files Git tracks or would track (ignored files, vend
 build folders, and files reached through a link stay out) and is never edited by hand. Output is deterministic: the same files give the same bytes. No model
 call and no network. Python files are read with the ast module; JavaScript, TypeScript, Go
 and Rust with regular expressions; any text file counts as a caller of a file whose path it
-names.
+names. The SessionStart brief calls refresh(), which reuses the saved map while nothing it is
+built from has changed (see source_key) and rebuilds it otherwise.
 """
 from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
+import os
 from pathlib import PurePosixPath, Path
 import re
 import subprocess
 import sys
+import time
 
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # never open a console window on Windows
-MAP_NAME = '.fleet/codemap.md'  # Git-ignored; the SessionStart brief rebuilds it.
+MAP_NAME = '.fleet/codemap.md'  # Git-ignored; the SessionStart brief keeps it current.
+KEY_NAME = 'fleet-codemap.json'  # In this checkout's own Git folder: never tracked, listed or shared by a worktree.
+SETTLE_NS = 2 * 10**9  # A file modified this recently may change again with the same time (FAT keeps 2 seconds).
 SKIPPED_FOLDERS = {'.git', 'node_modules', 'target', 'vendor', 'temp'}  # Vendored, build and scratch output.
 PURPOSE_CHARS = 240  # One line per file; the file itself holds the rest.
 
@@ -46,9 +52,14 @@ RUST_EXPORTS = re.compile(r'^\s*pub\s+(?:async\s+)?(?:fn|struct|enum|trait|mod|t
 TOKENS = re.compile(r'[\w.$@+\-/]+')
 
 
+def git(root, *args):
+    """A git command's output, run hidden with no console input."""
+    return subprocess.run(['git', '-C', str(root), *args], capture_output=True, stdin=subprocess.DEVNULL,
+                          creationflags=HIDDEN)
+
+
 def git_files(root):
-    result = subprocess.run(['git', '-C', str(root), 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-                            capture_output=True, creationflags=HIDDEN)
+    result = git(root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z')
     if result.returncode:
         raise ValueError('git ls-files failed: ' + result.stderr.decode('utf-8', errors='replace').strip())
     names = {name for name in result.stdout.decode('utf-8').split('\0') if name}
@@ -307,9 +318,9 @@ def describe(root, files):
     return info, callers
 
 
-def render(root):
+def render(root, files=None):
     root = Path(root).resolve()
-    files = git_files(root)
+    files = git_files(root) if files is None else files
     info, callers = describe(root, files)
     folders = {}
     for name in files:
@@ -338,10 +349,10 @@ def render(root):
     return '\n'.join(lines), len(files)
 
 
-def write(root, output=None):
+def write(root, output=None, files=None):
     """Rebuild the map; writes only when its bytes change. Returns (path, file count, changed)."""
     root = Path(root).resolve()
-    text, count = render(root)
+    text, count = render(root, files)
     path = Path(output) if output else root / MAP_NAME
     if path.is_symlink() or path.parent.is_symlink():
         raise ValueError('refusing to write the code map through a link: ' + str(path))
@@ -351,6 +362,60 @@ def write(root, output=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     return path, count, changed
+
+
+def source_key(root, files):
+    """(key, settled). The key is a digest of everything the map is built from: this script, the commit checked
+    out, and each listed file's path, size and modified time (and, outside Windows, its change time, which no tool
+    can set back). An edited, new, deleted or renamed file, a new commit or a new version of this script each give
+    a different key. settled is False when a file was modified within SETTLE_NS of now: a file system clock ticks
+    coarsely, so a second write in the same tick could keep the same time, and such a key is not trusted later."""
+    now = time.time_ns()
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    digest.update(git(root, 'rev-parse', '-q', '--verify', 'HEAD').stdout.strip() + b'\n')
+    newest = 0
+    for name in files:
+        stat = os.stat(root / name)
+        changed = stat.st_ctime_ns if os.name != 'nt' else 0
+        digest.update(f'{name}\0{stat.st_size}\0{stat.st_mtime_ns}\0{changed}\n'.encode('utf-8'))
+        newest = max(newest, stat.st_mtime_ns, changed)
+    return digest.hexdigest(), newest < now - SETTLE_NS
+
+
+def stamp(path):
+    """The map file's size and modified time, or None when it is missing: a map edited or removed is rebuilt."""
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return [stat.st_size, stat.st_mtime_ns]
+
+
+def refresh(root):
+    """Keep the map current for the session brief. Returns (path, file count, rebuilt): the saved map is reused
+    when its source key matches the one saved beside it, and rebuilt otherwise. The key is taken before any file is
+    read, so a file that changes during the rebuild leaves a key that no longer matches and the next call rebuilds;
+    a key that is not settled is not saved, so the next call rebuilds too."""
+    root = Path(root).resolve()
+    files = git_files(root)
+    key, settled = source_key(root, files)
+    path = root / MAP_NAME
+    result = git(root, 'rev-parse', '--git-path', KEY_NAME)
+    if result.returncode:
+        raise ValueError('git rev-parse failed: ' + result.stderr.decode('utf-8', errors='replace').strip())
+    record = root / result.stdout.decode('utf-8').strip()
+    try:
+        saved = json.loads(record.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        saved = None
+    current = stamp(path)
+    if current is not None and isinstance(saved, dict) and saved.get('key') == key and saved.get('map') == current:
+        return path, len(files), False
+    path, count, _ = write(root, files=files)
+    temporary = record.with_name(record.name + '.tmp')
+    temporary.write_text(json.dumps({'key': key if settled else None, 'map': stamp(path)}) + '\n', encoding='utf-8')
+    temporary.replace(record)
+    return path, count, True
 
 
 def main():
