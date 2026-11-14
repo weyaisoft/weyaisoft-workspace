@@ -1,36 +1,99 @@
 {
-  "schema_version": 1,
-  "id": "DOC-0003",
-  "revision": 1,
-  "document": "architecture",
-  "status": "draft",
-  "title": "Architecture",
-  "items": [
+ "schema_version": 1,
+ "id": "DOC-0003",
+ "revision": 2,
+ "document": "architecture",
+ "status": "draft",
+ "title": "Architecture",
+ "items": [
+  {
+   "id": "ARC-0001",
+   "revision": 1,
+   "kind": "method",
+   "title": "Versioned YAML graph and schema checks",
+   "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0001"
+   ],
+   "links": [
     {
-      "id": "ARC-0001",
-      "revision": 1,
-      "kind": "method",
-      "title": "Versioned YAML graph and schema checks",
-      "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
-      "status": "draft",
-      "origin_ids": [
-        "BRN-0001"
-      ],
-      "links": [
-        {
-          "id": "REQ-0001",
-          "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        }
-      ],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Planning method starter; no product approval or delivery claim."
-        }
-      ],
-      "evidence": []
+     "id": "REQ-0001",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
     }
-  ]
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Planning method starter; no product approval or delivery claim."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "ARC-0002",
+   "revision": 1,
+   "kind": "component",
+   "title": "Blank world start",
+   "description": "A start option for scripts/cas.py and scripts/dev_store.py that opens a separate store whose world holds the core catalogue, settings, text and themes but not examples/valid or packages/cas/frame, plus one small package with an app root and the first capsule.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0146"
+   ],
+   "links": [
+    {
+     "id": "REQ-0003",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Makes the blank world."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "ARC-0003",
+   "revision": 1,
+   "kind": "component",
+   "title": "Agent tool",
+   "description": "A local MCP server in TypeScript that agents in T3 use. It reads the store's access key locally without printing it, builds complete capsules (type, owner and origin as the agent, text with intent and description, revision) and sends them as checked change sets through apply_change_set; undo through undo_change_set; screenshots and the box map through app/shots.mjs; the tree from the store's image.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "REQ-0004",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Change operations."
+    },
+    {
+     "id": "REQ-0005",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Sight operations."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  }
+ ]
 }

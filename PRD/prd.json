@@ -1,36 +1,199 @@
 {
-  "schema_version": 1,
-  "id": "DOC-0002",
-  "revision": 1,
-  "document": "product_requirements",
-  "status": "draft",
-  "title": "Product Requirements",
-  "items": [
+ "schema_version": 1,
+ "id": "DOC-0002",
+ "revision": 2,
+ "document": "product_requirements",
+ "status": "draft",
+ "title": "Product Requirements",
+ "items": [
+  {
+   "id": "REQ-0001",
+   "revision": 1,
+   "kind": "method",
+   "title": "Maintain project planning and records",
+   "description": "Keep permanent planning IDs, explicit upstream reviews, complete file coverage and truthful durable records.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0001"
+   ],
+   "links": [
     {
-      "id": "REQ-0001",
-      "revision": 1,
-      "kind": "method",
-      "title": "Maintain project planning and records",
-      "description": "Keep permanent planning IDs, explicit upstream reviews, complete file coverage and truthful durable records.",
-      "status": "draft",
-      "origin_ids": [
-        "BRN-0001"
-      ],
-      "links": [
-        {
-          "id": "BRN-0001",
-          "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        }
-      ],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Planning method starter; no product approval or delivery claim."
-        }
-      ],
-      "evidence": []
+     "id": "BRN-0001",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
     }
-  ]
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Planning method starter; no product approval or delivery claim."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "REQ-0002",
+   "revision": 1,
+   "kind": "goal",
+   "title": "Goal 29: build an app live with an agent",
+   "description": "From a blank world, an agent builds the owner's walkthrough live in CAS through a tool, seeing what it built, with every step on screen as it happens. Comes before the agent harness and the 10 apps (BRN-0148).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Goal for the walkthrough."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Goal agreed 14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "REQ-0003",
+   "revision": 1,
+   "kind": "requirement",
+   "title": "A blank world with one capsule",
+   "description": "Starting CAS on a new, blank world shows one capsule in the middle of the screen saying 'This is your first capsule. Tell your agent what you would like to do with it.' and nothing else (BRN-0146). No example app or CAS frame capsule is in that world. Today's CAS world is untouched in its own store.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0146"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "First step of the walkthrough."
+    },
+    {
+     "id": "BRN-0146",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Only the first capsule shows."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "REQ-0004",
+   "revision": 1,
+   "kind": "requirement",
+   "title": "An agent changes the running world through a tool",
+   "description": "An agent can, in the running CAS: create a capsule of any drawable type inside any other; rename it; move it into another; set any of its settings (size, alignment, weight, style and design parts, shown or hidden, text and values); delete it; add or change logic, such as a press that opens a page; and undo its last change. Each change is one checked world change set marked as made by the agent, lands at once (BRN-0147), shows on screen without a restart and appears in History. A refused change returns the compiler's reason to the agent.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Every walkthrough step after the first."
+    },
+    {
+     "id": "BRN-0147",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "Changes land straight away with undo."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "REQ-0005",
+   "revision": 1,
+   "kind": "requirement",
+   "title": "The agent sees what it built",
+   "description": "An agent can get a screenshot of the running world at a given size, the positions of capsules (box, centre, corners, which capsule each is inside, left of, above, overlapping), and the tree of what is inside what. Positions come from CAS's own box map, not a guess.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "The agent checks each step."
+    },
+    {
+     "id": "BRN-0122",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "BRN-0122: the agent can see its world."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "REQ-0006",
+   "revision": 1,
+   "kind": "constraint",
+   "title": "Gaps are fixed in the platform",
+   "description": "Anything the walkthrough shows CAS can't do is fixed in CAS, its schemas or its compiler so any agent can do it; never by hand-written capsule files, a special case for the walkthrough, or host code drawing what a capsule should (BRN-0124).",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0124",
+    "BRN-0145"
+   ],
+   "links": [
+    {
+     "id": "BRN-0145",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "How gaps found by the walkthrough are handled."
+    },
+    {
+     "id": "BRN-0124",
+     "relation": "derives_from",
+     "reviewed_revision": 1,
+     "review_note": "No cheating: everything is a capsule."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  }
+ ]
 }

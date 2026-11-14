@@ -1,74 +1,292 @@
 {
-  "schema_version": 1,
-  "id": "DOC-0004",
-  "revision": 1,
-  "document": "implementation_plan",
-  "status": "draft",
-  "title": "Implementation Plan",
-  "items": [
+ "schema_version": 1,
+ "id": "DOC-0004",
+ "revision": 2,
+ "document": "implementation_plan",
+ "status": "draft",
+ "title": "Implementation Plan",
+ "items": [
+  {
+   "id": "IMP-0001",
+   "revision": 1,
+   "kind": "method",
+   "title": "Adopt the planning method",
+   "description": "Consolidate repository rules, bind the local setup and run validation without overwriting existing intent.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0001"
+   ],
+   "links": [
     {
-      "id": "IMP-0001",
-      "revision": 1,
-      "kind": "method",
-      "title": "Adopt the planning method",
-      "description": "Consolidate repository rules, bind the local setup and run validation without overwriting existing intent.",
-      "status": "draft",
-      "origin_ids": [
-        "BRN-0001"
-      ],
-      "links": [
-        {
-          "id": "REQ-0001",
-          "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        },
-        {
-          "id": "ARC-0001",
-          "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        }
-      ],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Planning method starter; no product approval or delivery claim."
-        }
-      ],
-      "evidence": []
+     "id": "REQ-0001",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
     },
     {
-      "id": "TST-0001",
-      "revision": 1,
-      "kind": "method",
-      "title": "Check planning invariants",
-      "description": "Verify valid graphs and refuse stale reviews, missing coverage, rewritten history and unsupported completion claims.",
-      "status": "draft",
-      "origin_ids": [
-        "BRN-0001"
-      ],
-      "links": [
-        {
-          "id": "REQ-0001",
-          "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        },
-        {
-          "id": "IMP-0001",
-          "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Initial method contract; inspect before adopting."
-        }
-      ],
-      "history": [
-        {
-          "revision": 1,
-          "summary": "Planning method starter; no product approval or delivery claim."
-        }
-      ],
-      "evidence": []
+     "id": "ARC-0001",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
     }
-  ]
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Planning method starter; no product approval or delivery claim."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "TST-0001",
+   "revision": 1,
+   "kind": "method",
+   "title": "Check planning invariants",
+   "description": "Verify valid graphs and refuse stale reviews, missing coverage, rewritten history and unsupported completion claims.",
+   "status": "draft",
+   "origin_ids": [
+    "BRN-0001"
+   ],
+   "links": [
+    {
+     "id": "REQ-0001",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
+    },
+    {
+     "id": "IMP-0001",
+     "relation": "depends_on",
+     "reviewed_revision": 1,
+     "review_note": "Initial method contract; inspect before adopting."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "Planning method starter; no product approval or delivery claim."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "IMP-0002",
+   "revision": 1,
+   "kind": "task",
+   "title": "Blank world start",
+   "description": "Add the blank start to cas.py and dev_store.py, a store baseline without examples/valid, and a package holding the app root and first capsule with its text. Prove with a screenshot of the blank world and one scoped test.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0145",
+    "BRN-0146"
+   ],
+   "links": [
+    {
+     "id": "REQ-0003",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "ARC-0002",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "IMP-0003",
+   "revision": 1,
+   "kind": "task",
+   "title": "Agent tool: change operations",
+   "description": "MCP server with create, rename, move, set setting, delete and undo, each one checked change set made by the agent. Prove each against a running blank world with a scoped test and screenshots.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145",
+    "BRN-0146",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "REQ-0004",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "ARC-0003",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "IMP-0002",
+     "relation": "depends_on",
+     "reviewed_revision": 1,
+     "review_note": "Needs it first."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "IMP-0004",
+   "revision": 1,
+   "kind": "task",
+   "title": "Agent tool: sight operations",
+   "description": "Screenshot, box map and tree operations; shots.mjs gains a step that saves the page's box map. Prove on the blank world.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145",
+    "BRN-0146",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "REQ-0005",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "ARC-0003",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "IMP-0002",
+     "relation": "depends_on",
+     "reviewed_revision": 1,
+     "review_note": "Needs it first."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "IMP-0005",
+   "revision": 1,
+   "kind": "task",
+   "title": "Agent tool: logic operations",
+   "description": "Add and change logic through the tool: a trigger on a capsule's press that runs a script with an open_capsule step, and setting values from logic. Prove with 'clicking app 1 opens its page' on the blank world.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145",
+    "BRN-0146",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "REQ-0004",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "ARC-0003",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Built by this task."
+    },
+    {
+     "id": "IMP-0003",
+     "relation": "depends_on",
+     "reviewed_revision": 1,
+     "review_note": "Needs it first."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "TST-0002",
+   "revision": 1,
+   "kind": "user_check",
+   "title": "The owner's walkthrough, done by an agent",
+   "description": "The owner watches an agent build his walkthrough from a blank world.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0118",
+    "BRN-0122",
+    "BRN-0145",
+    "BRN-0146",
+    "BRN-0147"
+   ],
+   "links": [
+    {
+     "id": "REQ-0002",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Proves the goal."
+    },
+    {
+     "id": "REQ-0003",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Blank world."
+    },
+    {
+     "id": "REQ-0004",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Changes."
+    },
+    {
+     "id": "REQ-0005",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Sight."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "14 Nov."
+    }
+   ],
+   "evidence": [],
+   "steps": [
+    "Start CAS on a blank world and open it: one capsule in the middle says 'This is your first capsule. Tell your agent what you would like to do with it.'",
+    "Tell the agent to make it fill the screen and rename it Viewport: the capsule fills the window and is called Viewport.",
+    "Tell it to spawn app 1 and app 2 inside Viewport, side by side and centred both ways: both appear, centred.",
+    "Tell it to spawn banner and main, banner at the top like a website, and move app 1 and app 2 into main: the page looks like a website with a banner over a content area holding both apps.",
+    "Tell it to add tabs/nav inside banner: a tabs/nav capsule shows in the banner.",
+    "Tell it to make clicking app 1 or app 2 open a new Page that uses viewport, banner and tabs/nav, then click app 1: its page opens with the same banner and tabs/nav.",
+    "Tell it to undo its last change: that change disappears from the screen and History shows the undo.",
+    "Every step showed on screen as the agent made it, with no restart and no capsule files written by hand."
+   ]
+  }
+ ]
 }
