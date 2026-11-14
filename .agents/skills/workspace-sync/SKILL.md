@@ -25,3 +25,4 @@ Rules:
 - If `land` says master has commits the monorepo does not, send them; never force anything.
 - Leave `temp/workspace` alone; the script creates and updates it. Do not commit from it by hand.
 - The token is `GITHUB_TOKEN` in `.env`; the script passes it to git and gh through the environment only.
+- Fleet's memory names the project from the `origin` remote unless `FLEET_MEMORY_PROJECT` is set, and the script adds `origin` (the shared monorepo), so the memory project is pinned to `evo-auth` in `.claude/settings.json` (for worktrees, which have no `.env`) and in the main checkout's `.env`. Keep both pins.
