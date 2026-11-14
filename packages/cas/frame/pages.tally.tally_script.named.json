@@ -38,7 +38,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "input.text"
+      "ref": "input.text",
+      "from": [
+        "cas.pages.tally.add.guest"
+      ]
     }
   },
   "origin": {

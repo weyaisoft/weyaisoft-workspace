@@ -24,7 +24,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "signal.status"
+      "ref": "signal.status",
+      "from": [
+        "cas.pages.showcase.signals"
+      ]
     }
   },
   "values": {

@@ -61,17 +61,7 @@
     {
       "from": "cas.pages.shop.list_script.typed",
       "exit": "next",
-      "to": "cas.pages.shop.list_script.item_mine"
-    },
-    {
-      "from": "cas.pages.shop.list_script.item_mine",
-      "exit": "then",
       "to": "cas.pages.shop.list_script.item_picked"
-    },
-    {
-      "from": "cas.pages.shop.list_script.item_mine",
-      "exit": "else",
-      "to": "cas.pages.shop.list_script.typed_end"
     },
     {
       "from": "cas.pages.shop.list_script.item_picked",
@@ -111,17 +101,7 @@
     {
       "from": "cas.pages.shop.list_script.counted",
       "exit": "next",
-      "to": "cas.pages.shop.list_script.qty_mine"
-    },
-    {
-      "from": "cas.pages.shop.list_script.qty_mine",
-      "exit": "then",
       "to": "cas.pages.shop.list_script.show_qty"
-    },
-    {
-      "from": "cas.pages.shop.list_script.qty_mine",
-      "exit": "else",
-      "to": "cas.pages.shop.list_script.counted_end"
     },
     {
       "from": "cas.pages.shop.list_script.show_qty",
@@ -221,17 +201,7 @@
     {
       "from": "cas.pages.shop.list_script.chose",
       "exit": "next",
-      "to": "cas.pages.shop.list_script.table_mine"
-    },
-    {
-      "from": "cas.pages.shop.list_script.table_mine",
-      "exit": "then",
       "to": "cas.pages.shop.list_script.pick"
-    },
-    {
-      "from": "cas.pages.shop.list_script.table_mine",
-      "exit": "else",
-      "to": "cas.pages.shop.list_script.chose_end"
     },
     {
       "from": "cas.pages.shop.list_script.pick",
@@ -338,36 +308,6 @@
       "to": {
         "capsule": "cas.pages.shop.list_script.status_of",
         "port": "record"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.typed",
-        "port": "capsule"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.item_same",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.item_me",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.item_same",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.item_same",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.item_mine",
-        "port": "when"
       }
     },
     {
@@ -518,36 +458,6 @@
       "to": {
         "capsule": "cas.pages.shop.list_script.show_name",
         "port": "value"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.counted",
-        "port": "capsule"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.qty_same",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.qty_me",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.qty_same",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.qty_same",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.qty_mine",
-        "port": "when"
       }
     },
     {
@@ -838,36 +748,6 @@
       "to": {
         "capsule": "cas.pages.shop.list_script.reset_qty",
         "port": "value"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.chose",
-        "port": "capsule"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.table_same",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.table_me",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.table_same",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.shop.list_script.table_same",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.shop.list_script.table_mine",
-        "port": "when"
       }
     },
     {

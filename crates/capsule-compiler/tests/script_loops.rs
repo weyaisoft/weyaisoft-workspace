@@ -75,12 +75,13 @@ fn an_incremental_check_of_a_change_that_touches_no_script_accepts_what_a_full_c
 }
 
 /// The state-and-time world with lifetimes.watch_clock waiting for the engine's state.changed and emitting
-/// lifetimes.input (lifetimes.run.emit moved under it and pointed at that event, with lifetimes.run's budget for it): any write fires
-/// watch_clock, which fires lifetimes.watch_event, which writes nothing yet, so there is no loop.
+/// lifetimes.input (lifetimes.run.emit moved under it and pointed at that event, with lifetimes.run's budget for it): a
+/// write to lifetimes.person, the capsule it listens to, fires watch_clock, which fires lifetimes.watch_event,
+/// which writes nothing yet, so there is no loop.
 fn through_the_engine() -> Vec<(String, Value)> {
     let mut docs = world(&["state-and-time"]);
     capsule_mut(&mut docs, "lifetimes.watch_clock.start")["logic"]["op"] =
-        serde_json::json!({"name": "trigger", "on": "event", "ref": "state.changed"});
+        serde_json::json!({"name": "trigger", "on": "event", "ref": "state.changed", "from": ["lifetimes.person"]});
     let emit = capsule_mut(&mut docs, EMIT);
     emit["home"]["capsule"] = "lifetimes.watch_clock".into();
     emit["logic"]["op"]["event"] = "lifetimes.input".into();

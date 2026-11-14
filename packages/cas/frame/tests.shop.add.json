@@ -114,10 +114,6 @@
     "expect": {
       "exits": [
         {
-          "capsule": "cas.pages.shop.list_script.item_mine",
-          "exit": "then"
-        },
-        {
           "capsule": "cas.pages.shop.list_script.item_picked",
           "exit": "else"
         },

@@ -38,7 +38,10 @@
     "op": {
       "name": "trigger",
       "on": "event",
-      "ref": "input.choice"
+      "ref": "input.choice",
+      "from": [
+        "cas.pages.tally.add.ticket_type"
+      ]
     }
   },
   "origin": {

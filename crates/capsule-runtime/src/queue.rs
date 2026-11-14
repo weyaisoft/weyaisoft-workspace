@@ -343,7 +343,7 @@ impl Session<'_> {
     }
 
     fn queue_event(&mut self, inputs: &Inputs, event: &str, payload: &BTreeMap<String, Runtime>, variable: Option<&str>) {
-        self.queue_triggers(inputs, payload, |op| (op["on"] == "event" && s(&op["ref"]) == event)
+        self.queue_triggers(inputs, payload, |op| (op["on"] == "event" && s(&op["ref"]) == event && crate::hears(op, payload))
             || (op["on"] == "change" && op["source"] == "variable" && variable == op["ref"].as_str()));
     }
 

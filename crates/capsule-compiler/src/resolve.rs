@@ -3521,7 +3521,8 @@ mod tests {
 
 /// The capsules a capsule refers to, each with the field that names it: its home, family, verdict, finally, the capsule
 /// field of the op it writes (a use, map, filter, reduce or group's component, a set's variable, an effect's
-/// compensation, a state read or write's capsule, a timer, a button or change trigger's ref), its wires' ends, its
+/// compensation, a state read or write's capsule, a timer, a button or change trigger's ref, an event trigger's from), its
+/// wires' ends, its
 /// variable bindings, its flow and its machine's entry and exit actions and guards. A delete is refused while any of these
 /// names the deleted capsule (R_DELETE_USED), and a rollback adds the capsules they name or that name it (goal 24c). A
 /// type's own op carries only its name, never a capsule field, so only an op the capsule writes is read.
@@ -3550,6 +3551,11 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
     if let Some(f) = field {
         if let Some(id) = o[f].as_str() {
             refs.push((format!("logic.op.{f}"), id.into()));
+        }
+    }
+    if o["name"] == "trigger" && o["on"] == "event" {
+        for (i, id) in list(&o["from"]).iter().enumerate() {
+            refs.push((format!("logic.op.from[{i}]"), s(id).into()));
         }
     }
     for (i, w) in list(&c["wires"]).iter().enumerate() {
