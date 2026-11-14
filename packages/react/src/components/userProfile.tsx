@@ -737,6 +737,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       {action !== null ? (
         <Dialog
           role={action.kind === "unlink" ? "alertdialog" : "dialog"}
+          icon={action.kind === "unlink" ? <Icon name="link" size={18} /> : undefined}
           title={actionTitle}
           onClose={closeAction}
           returnFocus={actionOpenerRef}
