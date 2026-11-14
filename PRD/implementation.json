@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 88,
+  "revision": 89,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29319,7 +29319,7 @@
     },
     {
       "id": "IMP-0082",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 14 step 2: the google() preset",
       "description": "Builds: ARC-0072 and google's place in ARC-0091 (review 14 section 2). google({ hostedDomain? }) on oidc() with its four rules, the internal issuer list and select_account prompt reached only through the builder's mark, the fake OIDC provider set to Google's issuer forms and hd for the tests, and the docs. First checks Google's documented prompt values and records what it found (BRN-0099 ruling 5). Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: nothing new; it builds on IMP-0059's oidc(). Paths it may change: packages/core/src/providers/**, packages/core/src/index.ts, packages/core/src/testing/** (the fake OIDC provider only), packages/core/test/providers/**, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/security-model.md, examples/tanstack-convex/** (only to list google() when its variables are set, for the owner's check). Done when: pnpm test:core test/providers passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0123. The owner's check TST-0135 is his own and blocks nothing.",
@@ -29446,6 +29446,10 @@
         {
           "revision": 2,
           "summary": "Marked implemented (branch commit 6715795, merged on 2026-11-13): reviewer A reviewed the whole diff as security work under the workflow skill and answered Clean; the lead read the source diff. On the merged result, by the lead: pnpm test:core test/providers test/hub, 15 files and 522 tests passed; the example's test/convex-source.test.ts and test/auth-config.test.ts, 12 tests passed; the export check after a build, pnpm check:docs and pnpm check:snippets, each exit 0. The developer read Google's OpenID Connect reference and discovery document that day: prompt lists only none, consent and select_account; max_age is not mentioned; auth_time is sent only when asked for through the claims parameter; the issuer is https://accounts.google.com or accounts.google.com; id_tokens are signed with RS256; the page does not say whether the client secret is required with PKCE, and the design's statement that it is was kept. As built: google(options?: { hostedDomain? }) is on core's root; its rules pass through oidcPreset(), which is exported from oidc.ts only; hostedDomain must be a lower-case domain name; hd is sent on every authorize request; there is no user-info call; the fake OIDC provider is under packages/core/test-support and was not changed. The example lists google() when EVO_AUTH_GOOGLE_CLIENT_ID is set where the config is built, not when both variables are (the lead accepted the developer's choice: the client secret stays on the Convex deployment only, as docs/providers.md requires). The branch's PRD/traceability.json was not taken (DEC-0013). Nothing was listed as triage. Not exercised: a real Google sign-in, which is the owner's check TST-0135."
+        },
+        {
+          "revision": 3,
+          "summary": "A bug in the example's use of the preset, found in the owner's real-account session on 14 Nov 2026 (finding 1 on TST-0095) and fixed: the example's shared/providers.ts read EVO_AUTH_GOOGLE_CLIENT_ID to decide whether to list google(), and Convex refuses a push whose auth config reads a variable the deployment does not have, so the example as shipped could not be deployed with GitHub alone. The browser suite never met it because its copy replaces that file. The example now lists github() alone and reads no variable; adding Google is importing google beside github, listing it, setting its two variables on the deployment and deploying, written in the file, .env.example, docs/convex.md and docs/providers.md. Branch head 3d5abd1, merged as dc37d13 on 2026-11-14; normal review, reviewer A answered Clean and saw the new case fail with the old file put back. Regression test: packages/convex/test/local-backend/example.deploy.ts, in its own project of vitest.local.config.ts, deploys the example's real folder to a local backend of its own with exactly the variables named in .env.example and sees /auth/github/start send the browser to GitHub. On the merged result the lead ran that case (1 passed), the example's own tests (14 files, 105 passed), pnpm check:docs and pnpm lint (exit 0, one warning that was already there). Neither the browser suite nor the full suite was run (DEC-0011: an example's config, two docs and one new case). Not seen: the sign-in page showing the Google button after the documented edit; the implementor saw the deploy accepted and /auth/google/start reach Google with throwaway values."
         }
       ]
     },
@@ -31344,8 +31348,8 @@
         {
           "id": "IMP-0082",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0082 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0082 r3: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -32920,8 +32924,8 @@
         {
           "id": "IMP-0082",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0082 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0082 r3: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
