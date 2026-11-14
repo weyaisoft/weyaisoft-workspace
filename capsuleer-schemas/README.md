@@ -1346,8 +1346,13 @@ types come from the catalogue. Events and stub completions enter the runtime inp
 time order; events retain declaration order for ties. A timed completion is consumed once
 per run and must arrive at or after its effect request; the effect's timeout and any
 caller deadline still apply. Untimed stubs keep their immediate response behavior.
+A trigger may declare `at`, its run's start in place of the recording's, at or after it: the triggers run in order
+in one session, so a later trigger's run can take the due of a timer an earlier one started, and none starts before
+the trigger before it (`X_TEST_RECORDING`).
 A required signal interface input must occur. Expectations name typed outputs,
-program verdicts, step exits or catalogued error codes. A run that stops with an
+program verdicts, step exits or catalogued error codes, and a script test's `writes` name variables with the value
+the last set step to run gave each, typed as the variable is; a variable no set step in the target sets is refused
+(`X_TEST_WRITE`), and one no run sets fails as not set. A run that stops with an
 error expects the step's exit as `null` with its `error_code`. A stubbed step's
 expected result must be its stub's, so a test whose stub returns `exit: null`,
 `error_code: "refused"` passes only when it expects exactly that. `mode: isolated` and

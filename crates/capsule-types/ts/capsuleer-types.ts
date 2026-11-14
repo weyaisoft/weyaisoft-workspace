@@ -240,10 +240,18 @@ export namespace test {
   export interface TestTriggersItem {
     capsule: value_types.DottedId;
     payload: Record<string, unknown>;
+    /**
+     * This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start; no trigger's run, with or without its own time, starts before the trigger before it.
+     */
+    at?: Timestamp;
   }
 
   export interface TestExpect {
     outputs?: Record<string, unknown>;
+    /**
+     * A script test's expected variable values: for each variable named, the value the last set step to run in any of the test's runs gave it. A variable no run sets fails as not set. Only a variable a set step in the target sets can be named.
+     */
+    writes?: Record<string, unknown>;
     /**
      * Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.
      */

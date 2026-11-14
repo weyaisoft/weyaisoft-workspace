@@ -966,6 +966,7 @@ impl<'a> Session<'a> {
         let scope = if shared { "shared" } else { path };
         self.byte_publish("",&format!("@write:{scope}:{variable}"),&Outs::from([("value".into(),Runtime::Known(v.clone()))]),crate::ByteOwners::from([("value".into(),owners)]))
             .map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        self.test_write(variable, &v);
         let writes = self.writes.as_mut().expect("a script run keeps its writes");
         let to = if shared { &mut writes.shared } else { writes.locals.last_mut().expect("a running script has its locals") };
         to.insert(variable.into(), Runtime::Known(v));

@@ -1567,7 +1567,7 @@
  "observe-test-no-expectation.json": {
   "code": "X_TEST_EXPECTATION",
   "path": ".put[0].capsule.test.expect",
-  "message": "test requires an output, exit or error expectation"
+  "message": "test requires an output, write, exit or error expectation"
  },
  "observe-test-no-trigger.json": {
   "code": "X_TEST_TRIGGER",
@@ -2703,6 +2703,16 @@
   "code": "T_SIGNAL",
   "path": ".put[0].capsule.test.inputs.tick",
   "message": "signal requires an occurrence, not a stored value"
+ },
+ "test-trigger-before-start.json": {
+  "code": "X_TEST_RECORDING",
+  "path": ".put[0].capsule.test.triggers[0].at",
+  "message": "trigger time 1793059199999 is before the start 1793059200000"
+ },
+ "test-write-not-set.json": {
+  "code": "X_TEST_WRITE",
+  "path": ".put[0].capsule.test.expect.writes.errorcases.s.branch",
+  "message": "expected write names errorcases.s.branch, which no set step in the target sets"
  },
  "test-verdict.json": {
   "code": "X_TEST_VERDICT",
