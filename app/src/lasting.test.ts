@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { FoldStore } from './fold'
 import { LastingHost } from './lasting'
-import type { Lasting } from './runtime'
+import { isState, type Kept, type Lasting } from './runtime'
 import { loadLasting, loadPersonState, type StoreAddress, type StoredValueError } from './store'
 import { DB, STORE, fakeStore, type LastingRow } from './fixtures/store'
 
@@ -245,6 +245,37 @@ test('two pages on one profile that change a list at once: the later save is ref
   expect(errors).toEqual([expect.objectContaining({ capsule: 'shop.items', message: expect.stringMatching(/was not kept/) })])
   laptop.adopt(await read())
   expect(laptop.kept()).toContainEqual({ variable: 'shop.items', instance: null, value: [{ id: 1 }, { id: 2 }] })
+})
+
+test('a save refused because the value moved shows as not kept when its run can\'t be made again, or the value moves every time', async () => {
+  const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }], revision: 1 }])
+  let errors: StoredValueError[] = []
+  const page = new LastingHost(undefined, shown => { errors = shown })
+  page.adopt(await read())
+  // Another device adds item 2; this page's run, made again over that, is refused.
+  fake.world.lasting[0] = { ...fake.world.lasting[0], value: [{ id: 1 }, { id: 2 }], revision: 2 }
+  page.record([value('shop.items', 'person', [{ id: 1 }, { id: 3 }])], () => undefined)
+  await settled(page)
+  expect(fake.world.lasting[0]).toMatchObject({ value: [{ id: 1 }, { id: 2 }], revision: 2 })
+  expect(errors).toEqual([expect.objectContaining({ capsule: 'shop.items', message: expect.stringMatching(/was not kept/) })])
+  // Another device saves the list between every read and send: the page sends it ATTEMPTS (3) times, then gives up.
+  page.adopt(await read())
+  const sends = vi.fn(async (...call: Parameters<typeof fetch>) => {
+    if (String(call[0]).includes('/api/mutation')) {
+      const row = fake.world.lasting[0]
+      fake.world.lasting[0] = { ...row, value: [...row.value as unknown[], { id: 10 + row.revision }], revision: row.revision + 1 }
+    }
+    return fake.fetch(...call)
+  })
+  vi.stubGlobal('fetch', sends)
+  const add = (kept: Kept[]) => [value('shop.items', 'person',
+    [...(kept.find(entry => !isState(entry) && entry.variable === 'shop.items')?.value as unknown[]), { id: 4 }])]
+  errors = []
+  page.record([value('shop.items', 'person', [{ id: 1 }, { id: 2 }, { id: 4 }])], add)
+  await settled(page)
+  expect(sends.mock.calls.filter(([url]) => String(url).includes('/api/mutation'))).toHaveLength(3)
+  expect(fake.world.lasting[0].value).not.toContainEqual({ id: 4 })
+  expect(errors).toEqual([expect.objectContaining({ capsule: 'shop.items', message: expect.stringMatching(/was not kept/) })])
 })
 
 test('a device value the storage could not take stays for as long as the page, through later store reads', async () => {

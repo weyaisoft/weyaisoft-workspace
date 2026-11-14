@@ -2,7 +2,7 @@
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
 import { bindingOf, outputRef } from './content'
 import { refusal, type Refusal } from './entries'
-import { isState, type Effect, type Kept, type KeptAddress, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
+import { isState, type Effect, type Kept, type KeptAddress, type Lasting, type MachineRun, type Runtime, type RunChain, type RuntimeSession, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -72,8 +72,12 @@ export function machineBindings(image: AppImage) {
 // shortest) shows up to one step late.
 export interface ProgramClock { origin: number; paused: number; since?: number }
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
-// a new session, what each run leaves, and the kept values a session refused, which the page forgets.
-export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: KeptAddress[]): void }
+// a new session, what each run leaves (with how to run it again), and the kept values a session refused, which the page forgets.
+export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[], again?: Again): void; forget(refused: KeptAddress[]): void }
+// A run made again from the values given, in a session of its own: every lasting value it then holds, or undefined when
+// it fails, is refused or can't be made again. A save the store refused because a value moved since it was read runs
+// what it saves again over the store's newest values (src/lasting.ts).
+export type Again = (kept: Kept[]) => Lasting[] | undefined
 // effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
@@ -245,7 +249,18 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // Every run is traced, so a run that fails can show where and why; each gets its own run id.
   let runs = 0
   const traced = () => `cas.run.${++runs}`
-  const checked = (run: MachineRun, id: string, kind: MachineKind) => {
+  // A run again from the values given, in a session opened from them. Its effects reached the app when it first ran, so
+  // none go anywhere now; the runtime reads no clock and draws no random number in a run, so the same trigger and input
+  // over the same values make the same change.
+  const again = (act: (scratch: RuntimeSession, kept: Kept[]) => { failure: unknown; lasting?: Lasting[] } | undefined): Again => kept => {
+    let scratch: RuntimeSession | undefined
+    try {
+      scratch = runtime.open(givenImage(compiled), locale, keptFor(kept))
+      const run = act(scratch, keptFor(kept))
+      return run && run.failure == null ? run.lasting ?? [] : undefined
+    } catch { return undefined } finally { scratch?.close() }
+  }
+  const checked = (run: MachineRun, id: string, kind: MachineKind, rerun?: Again) => {
     if (run.failure != null) {
       const failure = { message: failureMessage(run), ...run.trace && { trace: run.trace } }
       ;(failures[id] ??= {})[kind] = failure
@@ -253,7 +268,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
     delete failures[id]?.[kind]
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
-    if (run.lasting && !replaying) commit(run.lasting)
+    if (run.lasting && !replaying) commit(run.lasting, rerun)
     // A replayed run already did what it asked when it first ran, so only a live run's effects reach the app.
     if (run.effects?.length && !replaying) handle?.(run.effects, id)
   }
@@ -281,7 +296,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           Object.keys(definition.states).length !== contracts[kind].length ||
           !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
         throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind)
+      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind,
+        again(scratch => scratch.start(machine, inputsFor(machine, id), id)))
       active.set(id, { ...active.get(id), [kind]: machine })
     } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
   }
@@ -308,11 +324,20 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const machine = active.get(id)?.[kind]
     if (errors[id]?.[kind]) throw Error(errors[id][kind])
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
+    // Made again, the machine starts and is taken to the state it had (as a new session's machines are), takes the
+    // values given, and then has the event.
+    const had = state(id, kind)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
     snapshot = undefined
     // A person's event is an input no raised run caused, so the layout runs after it start fresh chains.
     chains.clear()
-    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind)
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind, again((scratch, kept) => {
+      scratch.start(machine, inputsFor(machine, id), id)
+      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id)
+      if (scratch.state(machine, id) !== had || !scratch.keep) return undefined
+      scratch.keep(kept)
+      return scratch.event(machine, event, inputsFor(machine, id, allowed), id)
+    }))
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
@@ -352,12 +377,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // A run that changed a value programs may read is kept by the page, and programs that aren't timed are read again.
   let held: string | undefined
   const reread = () => { for (const program of [...evaluations.keys()]) if (!timed.has(program)) evaluations.delete(program) }
-  function commit(values: Lasting[]) {
+  function commit(values: Lasting[], rerun?: Again) {
     const now = JSON.stringify(values)
     if (now === held) return
     held = now
     hold(values)
-    lasting?.record(values)
+    lasting?.record(values, rerun)
     reread()
   }
   const output = (program: string, name: string) => {
@@ -417,7 +442,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           (typeof failure.code === 'string' ? ` (${failure.code})` : '')
       } else if (run) {
         // As a machine run's: the lasting values it leaves are kept, and programs read again what it set.
-        if (run.lasting) commit(run.lasting)
+        if (run.lasting) commit(run.lasting, again(scratch => scratch.run(script, trigger, { [trigger]: payload })))
         reread()
       }
       // A failed run's effects still reach the app, as its compensations do; an app handler that throws is said apart
@@ -479,7 +504,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     // keep forgets a value it refuses, so a refused one gives the session back the values it held, and says why.
     if (refused) given = session.keep(before)
     if (given.keptRefused.length) lasting?.forget(given.keptRefused)
-    commit(given.lasting)
+    commit(given.lasting, refused ? undefined : again((scratch, kept) => {
+      const set = scratch.keep?.([...kept.filter(entry => isState(entry) || entry.variable !== id || (entry.instance ?? null) !== null),
+        { variable: id, instance: null, value }])
+      return set && { failure: set.keptRefused.some(entry => !isState(entry) && entry.variable === id && entry.instance === null) || null,
+        lasting: set.lasting }
+    }))
     if (refused) throw Error(`${refused.code}: ${refused.reason}`)
   }
   return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,

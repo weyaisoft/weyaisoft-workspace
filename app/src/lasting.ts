@@ -7,9 +7,9 @@
 // long as the page does. A capsule's state field a script's state_set writes (goal 28c) is kept the same way: session and
 // device state as above, and person state in the store's person-state rows for the profile, which the page reads whole
 // (folds among them) and capsule-machines.ts gives a session only for the fields its image's state_set steps write.
-import type { LastingKeeper } from './capsule-machines'
+import type { Again, LastingKeeper } from './capsule-machines'
 import type { FoldStore } from './fold'
-import { isState, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
+import { isState, keptEntry, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
 import { canonical, saveLasting, type StoredLasting, type StoredValueError } from './store'
 
 const address = (variable: string, instance: string | null | undefined) => JSON.stringify([variable, instance ?? null])
@@ -25,6 +25,15 @@ const DEVICE = 'capsuleer.lasting.device:'
 // replaces, so a page reloaded or closed before its save landed sends it when it next reads that store (issue #599).
 const UNSAVED = 'capsuleer.lasting.unsaved:'
 interface Unsaved { entry: Lasting; base: number | null }
+// A run that changed person or world values, until a save that sends them settles: their addresses, the values the page
+// held before it, and how to make it again (a value sent again after a reload has only its value).
+interface Run { keys: string[]; before: Lasting[]; again?: Again }
+// How many times one save is sent while the store refuses it because a value moved since the page read it; before each
+// next time the page reads the store again and makes the save's runs again over it. The cap stops a livelock: another
+// page or device that saves the same value between every read and send would otherwise keep this save going for ever.
+// At the cap the values show as not kept.
+const ATTEMPTS = 3
+const moved = (error: unknown) => /\bR_(REPLACES|WORLD)_REVISION\b/.test(error instanceof Error ? error.message : String(error))
 
 export class LastingHost implements LastingKeeper {
   // The newest value the page holds for each variable and machine instance.
@@ -49,6 +58,8 @@ export class LastingHost implements LastingKeeper {
   private readonly bases = new Map<string, number | null>()
   // The store and profile whose unsaved values this page has sent again, once per page.
   private replayed?: string
+  // The runs whose values no settled save has sent yet, in the order they ran.
+  private readonly runs: Run[] = []
 
   // taken: the page's values changed outside a run (a store snapshot, read by the app or by a save here), so the session
   // on screen takes them before its next run writes its old ones back.
@@ -71,10 +82,7 @@ export class LastingHost implements LastingKeeper {
         : { variable: entry.variable, instance: entry.instance ?? null, lifetime: 'device', value: entry.value })
     }
     if (store) {
-      const rows = new Map<string, Lasting>((store.lasting ?? []).map(row => [address(row.variable, row.instance),
-        { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value }]))
-      for (const row of store.rows) rows.set(stateAddress(row.capsule, row.field),
-        { capsule: row.capsule, field: row.field, lifetime: 'person', value: row.value })
+      const rows = this.stored(store)
       for (const [key, value] of this.held) if (inStore(value) && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
       for (const [key, row] of rows) if (!this.pending.get(key)) this.held.set(key, row)
       for (const [key, made] of this.made) if (store.revision >= made.world) this.made.delete(key)
@@ -85,6 +93,14 @@ export class LastingHost implements LastingKeeper {
     if (changed) this.taken()
     return changed
   }
+  // A snapshot's person and world values, by address.
+  private stored(store: FoldStore) {
+    const rows = new Map<string, Lasting>((store.lasting ?? []).map(row => [address(row.variable, row.instance),
+      { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value }]))
+    for (const row of store.rows) rows.set(stateAddress(row.capsule, row.field),
+      { capsule: row.capsule, field: row.field, lifetime: 'person', value: row.value })
+    return rows
+  }
   private fingerprint() { return canonical([...this.held].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) }
 
   kept(): Kept[] {
@@ -92,9 +108,10 @@ export class LastingHost implements LastingKeeper {
       : { variable: entry.variable, instance: entry.instance, value: entry.value })
   }
 
-  // What a run left: each changed value is kept where its lifetime says.
-  record(lasting: Lasting[]) {
-    const device: string[] = [], saving: string[] = []
+  // What a run left: each changed value is kept where its lifetime says. again makes the run again, should its save find
+  // a value moved.
+  record(lasting: Lasting[], again?: Again) {
+    const device: string[] = [], saving: string[] = [], prior = [...this.held.values()]
     for (const value of lasting) {
       const key = addressOf(value), before = this.held.get(key)
       if (before && before.lifetime === value.lifetime && canonical(before.value) === canonical(value.value)) continue
@@ -111,7 +128,9 @@ export class LastingHost implements LastingKeeper {
       const unsaved = this.unsaved()
       for (const key of saving) unsaved.set(key, { entry: this.held.get(key)!, base: this.bases.get(key)! })
       this.keepUnsaved(unsaved)
-      this.save(saving)
+      const run = { keys: saving, before: prior, again }
+      this.runs.push(run)
+      this.save(run)
     }
   }
 
@@ -177,7 +196,11 @@ export class LastingHost implements LastingKeeper {
       keys.push(key)
     }
     this.keepUnsaved(unsaved)
-    if (keys.length) this.save(keys)
+    if (keys.length) {
+      const run = { keys, before: [] }
+      this.runs.push(run)
+      this.save(run)
+    }
   }
 
   // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten by this
@@ -227,12 +250,15 @@ export class LastingHost implements LastingKeeper {
 
   // One change set at a time, as folds save (src/fold.tsx): each names the world revision of the newest store snapshot,
   // read again after the previous save settled, and for each value the stored revision it was made over (bases), so a
-  // value another page or device saved since is refused rather than overwritten: two pages that change a list at once
-  // keep the first save, and the other shows as not kept (issue #603). A refusal shows on the variable, and once nothing
-  // is pending the store's next read puts the value back as the store kept it.
-  private save(keys: string[]) {
+  // value another page or device saved since is refused rather than overwritten (issue #603). A save sends what every
+  // run not yet sent changed. When the store refuses it because a value moved, the page reads the store again and makes
+  // those runs again over the store's values (again), so two pages that add to a list at once, or count at once, keep
+  // both changes; a value with no run to make again (sent after a reload) is sent again only if its row hasn't moved.
+  // A save still refused shows on the variable, and once nothing is pending the store's next read puts the value back as
+  // the store kept it.
+  private save(run: Run) {
     this.queue = this.queue.then(async () => {
-      const values = keys.map(key => this.held.get(key)).filter((value): value is Lasting => value !== undefined)
+      let values: Lasting[] = [], covered: Run[] = []
       const made = new Map<string, number>()
       let landed = false
       try {
@@ -242,27 +268,42 @@ export class LastingHost implements LastingKeeper {
           if (!read) throw Error('The store could not be read before saving.')
           this.adopt(read)
         }
-        const snapshot = this.snapshot!
-        const row = (value: LastingVariable): StoredLasting | undefined => snapshot.lasting?.find(row => row.variable === value.variable &&
-          (row.instance ?? null) === value.instance && (value.lifetime === 'person' ? row.profile === snapshot.address.profile : row.profile === undefined))
-        const stateRow = (value: LastingState) => snapshot.rows.find(row => row.capsule === value.capsule && row.field === value.field)
-        const changed = (stored: { value: unknown } | undefined, value: Lasting) => !stored || canonical(stored.value) !== canonical(value.value)
-        const replaces = (value: Lasting, stored: { revision: number } | undefined) => {
-          const key = addressOf(value), revision = this.bases.has(key) ? this.bases.get(key)! : stored?.revision ?? null
-          made.set(key, (revision ?? 0) + 1)
-          return revision
+        for (let attempt = 1; ; attempt++) {
+          covered = [...this.runs]
+          values = [...new Set([...run.keys, ...covered.flatMap(run => run.keys)])].map(key => this.held.get(key))
+            .filter((value): value is Lasting => value !== undefined)
+          made.clear()
+          const snapshot = this.snapshot!
+          const row = (value: LastingVariable): StoredLasting | undefined => snapshot.lasting?.find(row => row.variable === value.variable &&
+            (row.instance ?? null) === value.instance && (value.lifetime === 'person' ? row.profile === snapshot.address.profile : row.profile === undefined))
+          const stateRow = (value: LastingState) => snapshot.rows.find(row => row.capsule === value.capsule && row.field === value.field)
+          const changed = (stored: { value: unknown } | undefined, value: Lasting) => !stored || canonical(stored.value) !== canonical(value.value)
+          const replaces = (value: Lasting, stored: { revision: number } | undefined) => {
+            const key = addressOf(value), revision = this.bases.has(key) ? this.bases.get(key)! : stored?.revision ?? null
+            made.set(key, (revision ?? 0) + 1)
+            return revision
+          }
+          const entries = values.filter((value): value is LastingVariable => !isState(value) && inStore(value))
+            .filter(value => changed(row(value), value))
+            .map(value => ({ variable: value.variable, ...value.instance !== null && { instance: value.instance },
+              lifetime: value.lifetime as 'person' | 'world', value: value.value, replaces_revision: replaces(value, row(value)) }))
+          const state = values.filter((value): value is LastingState => isState(value) && value.lifetime === 'person')
+            .filter(value => changed(stateRow(value), value))
+            .map(value => ({ capsule: value.capsule, field: value.field, value: value.value, replaces_revision: replaces(value, stateRow(value)) }))
+          try {
+            if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
+              `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
+            for (const [key, revision] of made) { this.made.set(key, { revision, world: snapshot.revision + 1 }); this.bases.set(key, revision) }
+            break
+          } catch (error) {
+            if (attempt === ATTEMPTS || !moved(error) || !snapshot.refresh) throw error
+            const read = await snapshot.refresh()
+            if (!read) throw error
+            this.adopt(read)
+            if (!this.again([...this.runs], values.map(addressOf))) throw error
+          }
         }
-        const entries = values.filter((value): value is LastingVariable => !isState(value) && inStore(value))
-          .filter(value => changed(row(value), value))
-          .map(value => ({ variable: value.variable, ...value.instance !== null && { instance: value.instance },
-            lifetime: value.lifetime as 'person' | 'world', value: value.value, replaces_revision: replaces(value, row(value)) }))
-        const state = values.filter((value): value is LastingState => isState(value) && value.lifetime === 'person')
-          .filter(value => changed(stateRow(value), value))
-          .map(value => ({ capsule: value.capsule, field: value.field, value: value.value, replaces_revision: replaces(value, stateRow(value)) }))
-        if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
-          `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
         landed = true
-        for (const [key, revision] of made) { this.made.set(key, { revision, world: snapshot.revision + 1 }); this.bases.set(key, revision) }
         const saved = new Set(values.map(nameOf))
         this.show(this.errors.filter(error => !saved.has(error.capsule)))
       } catch (error) {
@@ -270,12 +311,40 @@ export class LastingHost implements LastingKeeper {
         this.show([...this.errors.filter(error => !failed.has(error.capsule)), ...[...failed].map(variable => ({ capsule: variable, setting: '',
           message: `The value of ${variable} was not kept, so it goes back to what the store holds. ${(error as Error).message}` }))])
       } finally {
+        for (const sent of covered) if (this.runs.includes(sent)) this.runs.splice(this.runs.indexOf(sent), 1)
         this.settled(values, landed ? made : new Map())
-        for (const key of keys) this.pending.set(key, this.pending.get(key)! - 1)
+        for (const key of run.keys) this.pending.set(key, this.pending.get(key)! - 1)
         this.stale = true
-        if (keys.every(key => !this.pending.get(key))) void this.snapshot?.refresh?.()
+        if (run.keys.every(key => !this.pending.get(key))) void this.snapshot?.refresh?.()
       }
     })
+  }
+  // A save the store refused because a value moved, over the store's newest values: each run again, from the values the
+  // one before it left (the first from the store's and those the page held before it), and the page takes what they
+  // leave. A value with no run to make again (one sent after a reload) is sent again only while its stored row is the one
+  // it was made over, so it never overwrites a newer value. False when the save can't be sent again: a run fails, is
+  // refused or has nothing to make it again, or such a value's row moved.
+  private again(runs: Run[], keys: string[]): boolean {
+    if (!runs.length || runs.some(run => !run.again))
+      return keys.every(key => !this.bases.has(key) || this.bases.get(key) === this.revision(key))
+    const values = new Map<string, Lasting>(runs[0].before.filter(value => !inStore(value)).map(value => [addressOf(value), value]))
+    for (const [key, value] of this.stored(this.snapshot!)) values.set(key, value)
+    for (const run of runs) {
+      const left = run.again!([...values.values()].map(keptEntry))
+      if (!left) return false
+      for (const value of left) values.set(addressOf(value), value)
+    }
+    const unsaved = this.unsaved()
+    for (const key of new Set(runs.flatMap(run => run.keys))) {
+      const value = values.get(key)
+      if (!value || !inStore(value)) continue
+      this.held.set(key, value)
+      this.bases.set(key, this.revision(key))
+      unsaved.set(key, { entry: value, base: this.revision(key) })
+    }
+    this.keepUnsaved(unsaved)
+    this.taken()
+    return true
   }
   private show(errors: StoredValueError[]) {
     if (errors.length === 0 && this.errors.length === 0) return
