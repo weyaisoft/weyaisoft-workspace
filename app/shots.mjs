@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -61,6 +61,11 @@ export async function options(argv, cwd = process.cwd()) {
       if (kind.length !== 1) throw Error(`${visit.name}: each step is one of ${STEPS.join(', ')}: ${JSON.stringify(step)}`)
       if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
       if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
+      if (kind[0] === 'choose') {
+        if (!Array.isArray(step.files) || !step.files.length || !step.files.every(file => typeof file === 'string'))
+          throw Error(`${visit.name}: a choose step needs files, a list of paths`)
+        step.files = step.files.map(file => resolve(cwd, file))
+      }
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
@@ -74,6 +79,11 @@ export async function options(argv, cwd = process.cwd()) {
 
 async function step(page, entry, out, timeout) {
   if ('click' in entry) await page.click(entry.click)
+  // A click that opens a file chooser, which is given the step's files.
+  else if ('choose' in entry) {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout }), page.click(entry.choose)])
+    await chooser.setFiles(entry.files)
+  }
   else if ('press' in entry) await page.keyboard.press(entry.press)
   else if ('fill' in entry) await page.fill(entry.fill, entry.text)
   else if ('hover' in entry) await page.hover(entry.hover)
@@ -114,6 +124,10 @@ export async function shots({ out, url, image, timeout, visits }, run) {
     ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
   for (const visit of visits) {
     const context = await browser.newContext({ viewport: visit.size })
+    // "pickers": false takes away the browser's file pickers, so the app opens a file through its file input (which a
+    // choose step drives) and saves one as a download, both of which a headless browser can do.
+    if (visit.pickers === false)
+      await context.addInitScript(() => { delete window.showOpenFilePicker; delete window.showSaveFilePicker })
     try {
       const page = await context.newPage()
       page.setDefaultTimeout(timeout)

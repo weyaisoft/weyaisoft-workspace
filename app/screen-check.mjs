@@ -89,7 +89,9 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
-const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
+const shared = { setting_field: ['cas.setting.'],
+  // Issue #659: a hidden row's Restore and its refusal reason (src/app-map.tsx Restore, src/shown.ts shownReason).
+  app_map: ['cas.map.', 'action.restore.label', 'cas.setting.no_store', 'cas.layout.locked', 'cas.setting.protected', 'cas.setting.not_removable'], history: ['cas.history.', 'cas.setting.no_store'],
   command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
   // Issue 596: the content renderers' own words (a table's pager, a chart's months and label, a bool's Yes and No).
   text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'],
@@ -160,8 +162,10 @@ const drawable = image => {
       add(other); tableWords(each.text?.title_key).forEach(add)
     }
     // Goal 28f: a launcher (src/launcher.tsx) draws each app the store holds by its title (its id when it has none) and
-    // its purpose, words of that app's own text keys.
+    // its purpose, words of that app's own text keys. Issue #659: a tile also names the app's pages, each by its title
+    // or the title of the tab that opens it.
     if (capsule.renderer === 'launcher') for (const [other, each] of Object.entries(image.capsules)) {
+      if (each.renderer === 'page' || each.renderer === 'tab') { tableWords(each.text?.title_key).forEach(add); continue }
       if (each.renderer !== 'app' || each.home) continue
       add(other); tableWords(each.text?.title_key).forEach(add); tableWords(each.text?.purpose_key).forEach(add)
     }
@@ -264,6 +268,23 @@ try {
         const key = `${where.parent}/${where.host}`, list = children.get(key) ?? []
         list.push({ id, order: where.order }); children.set(key, list)
       }
+      // Issue #659: a shell (a shell capsule with no home, of the root app's owner) frames the app, as src/App.tsx scene()
+      // draws it: its contents join the app's contents, and a capsule another app put in one of its hosts isn't drawn.
+      const ownerOf = id => capsules[id]?.declaration?.owner
+      const shells = Object.keys(capsules).filter(id => capsules[id].renderer === 'shell' && !capsules[id].home &&
+        ownerOf(id)?.kind === ownerOf(root)?.kind && ownerOf(id)?.id === ownerOf(root)?.id).sort()
+      if (shells.length) {
+        const top = id => { const seen = new Set(); let at = id
+          while (!seen.has(at) && capsules[at]?.home) { seen.add(at); at = capsules[at].home.capsule }
+          return at }
+        const inShell = id => shells.includes(top(id))
+        for (const [key, items] of children) if (inShell(key.split('/')[0]))
+          children.set(key, items.filter(item => inShell(item.id) || top(item.id) === root))
+        for (const shell of shells) {
+          children.set(`${root}/contents`, [...children.get(`${root}/contents`) ?? [], ...children.get(`${shell}/contents`) ?? []])
+          children.delete(`${shell}/contents`)
+        }
+      }
       // Bars follow the renderer's first-draw rules (src/frame.tsx): shown always is open; slide and hover start
       // closed, to a rail (children compact), a strip (nothing inside) or nothing; placement.phone hide removes a bar
       // below 700 px. A setting the type turns off takes the catalogue default, as there.
@@ -343,12 +364,13 @@ try {
           // for its frameless parent. Only a zero on the parent or its ancestors excuses the whole surface.
           for (let current = owner; current; current = current.parentElement)
             if (Number(getComputedStyle(current).opacity) === 0) return false
-          const before = scrollY
+          const before = owner.getBoundingClientRect().top
           const floating = !!owner.closest('[data-floating="true"]')
           if (!floating) scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
           await paintedFrame()
-          // rect was measured before scrolling; retain its document coordinates.
-          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
+          // rect was measured before scrolling; shift it by how far its owner actually moved, which is not the scroll
+          // distance for a sticky or fixed owner (issue #659: the side bar stays put while the page scrolls).
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 + owner.getBoundingClientRect().top - before)
           return !!hit && (hit === owner || owner.contains(hit))
         }
         const svgPaint = async (owner, style) => {
@@ -397,9 +419,14 @@ try {
       for (const id of expected) {
         const matches = drawn.filter(element => element.getAttribute('data-capsule-id') === id)
         if (matches.length !== 1) return `${id}: expected once, found ${matches.length}`
-        const element = matches[0], rect = element.getBoundingClientRect()
+        // Issue #659: a setting field drawn as a toolbar is a bar fixed at the foot of the screen while its setting is on and
+        // draws nothing while it is off (src/setting-field.tsx); its own box takes no room, so its bar is what must show.
+        const overlay = capsules[id].renderer === 'setting_field' && setting(capsules[id], 'placement.display') === 'toolbar'
+        const bar = overlay && [...matches[0].children].find(child => !child.hidden && getComputedStyle(child).display !== 'none')
+        if (overlay && !bar) continue
+        const element = matches[0], box = overlay ? bar : element, rect = box.getBoundingClientRect()
         if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth ||
-            rect.bottom + scrollY <= 0 || rect.top + scrollY >= document.documentElement.scrollHeight || clippedAway(element)) return `${id}: not visible`
+            rect.bottom + scrollY <= 0 || rect.top + scrollY >= document.documentElement.scrollHeight || clippedAway(box)) return `${id}: not visible`
         if (matches[0].getAttribute('data-renderer') !== capsules[id].renderer) return `${id}: wrong renderer`
         const declaredInvisible = [element]
         for (let parent = element.parentElement; parent; parent = parent.parentElement) declaredInvisible.push(parent)
@@ -542,7 +569,7 @@ try {
       return null
     }, { width, selectedPage, zeroOpacity: declaredZero(image), FILLED })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
-    if (problem) throw Error(`${width}px: ${problem}`)
+    if (problem) throw Error(`${width}px${selectedPage ? ` page ${selectedPage}` : ''}: ${problem}`)
   }
   async function walk(page, width, reverse = false, image) {
     const order = [], required = new Set(), insideDisclosure = new Set()
@@ -571,7 +598,8 @@ try {
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
           // a table's headings, rows and pager buttons (src/table.tsx). Goal 28f: a launcher's app tiles (src/launcher.tsx).
-          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"], [data-renderer="launcher"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+          // Goal 28g: a requests capsule's rail button, panel close and approve buttons (src/requests.tsx).
+          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"], [data-renderer="launcher"], [data-renderer="requests"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
             [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
@@ -610,9 +638,9 @@ try {
         element.after(clone)
         const unfocused = getComputedStyle(clone), plainOutline = unfocused.outline, plainShadow = unfocused.boxShadow
         clone.remove()
-        return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour) && outline !== plainOutline) || (shadow !== 'none' && shadow !== plainShadow) }
+        return { id, landed: id ? null : `${element.tagName.toLowerCase()}${element.className ? '.' + String(element.className).trim().split(/\s+/).join('.') : ''} in ${element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? 'no capsule'}`, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour) && outline !== plainOutline) || (shadow !== 'none' && shadow !== plainShadow) }
       }, { capsuleIds, zeroOpacity: declaredZero(image) })
-      if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
+      if (!state.id) throw Error(`${width}px: keyboard focus escaped the image (on ${state.landed})`)
       if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
       if (i && state.id === order[0]) {
         if (i === 1) throw Error(`${width}px: keyboard focus trap at ${state.id}`)
