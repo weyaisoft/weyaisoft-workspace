@@ -43,11 +43,11 @@ test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and
 
 // Issue 620: D6's budget is per page the screen check opens, so a new page doesn't break it while a slow page still does.
 // The check opens the first root's initial page and, when it has more than one, each of its pages, at both widths
-// (screen-check.mjs). Measured on PR 597 with its review fixes, cas-image.json --faults on windows-host, 1% and 9% CPU
-// load before each run: 135,031 ms and 136,155 ms for 22 pages (10 pages and the initial one, at 1440 and 375 px), so
-// 6,138 ms a page, best of two. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about
-// 12%): 7,000 ms a page, 154 s for those 22. The child's process limit is twice the budget, as it was (240 s for 120 s).
-const PAGE_BUDGET = 7000
+// (screen-check.mjs). Measured as D6 itself on PR 597 with its review fixes, windows-host, 1% and 7% CPU load before each
+// run: 149,580 ms and 150,368 ms for 22 pages (10 pages and the initial one, at 1440 and 375 px), so 6,799 ms a page,
+// best of two. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about 12%): 7,600 ms a
+// page, 167.2 s for those 22. The child's process limit is twice the budget, as it was (240 s for 120 s).
+const PAGE_BUDGET = 7600
 function pagesChecked(image) {
   const root = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()[0]
   const pages = Object.values(image.capsules).filter(capsule => capsule.renderer === 'page' && capsule.home?.capsule === root).length
