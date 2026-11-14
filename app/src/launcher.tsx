@@ -94,7 +94,8 @@ export function Launcher({ view }: { view: RendererView }) {
       </>
       return <li key={tile.id}>{tile.current
         ? <span className="launcher-tile" aria-current="page" data-app={tile.id} data-selected="true" {...view.part('item')}>{body}</span>
-        : <a className="launcher-tile" href={tile.href} data-app={tile.id} {...view.part('item')}>{body}</a>}</li>
+        // A Tab stop of its own (data-focus-stop, which keys.ts honours), so the keyboard reaches each app and Enter opens it.
+        : <a className="launcher-tile" href={tile.href} data-app={tile.id} data-focus-stop="" {...view.part('item')}>{body}</a>}</li>
     })}
   </ul>
 }

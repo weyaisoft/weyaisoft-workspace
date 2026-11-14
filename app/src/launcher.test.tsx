@@ -6,6 +6,7 @@ import { cleanup, render, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { appRoots } from './App'
 import { appTab, type Frame } from './frame'
+import { focusStop } from './keys'
 import { appHref, appOf, appTiles, listedApps, openingApp } from './launcher'
 import { renderers, type RendererView } from './renderers'
 import { text, type AppImage } from './image'
@@ -43,6 +44,8 @@ test("each tile has the app's mark in its own colours, its name and purpose, and
   expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
     ['ShoppingA shopping list that stays with you between visits.', tiles[1].href],
     ['TeaTime a pot to the second and breathe while it steeps.', tiles[2].href]])
+  // Each link is a Tab stop, so the keyboard reaches it (keys.ts moves Tab through capsules and focus stops only).
+  expect(links.map(link => focusStop(link))).toEqual([true, true])
   // The app open now is marked, not offered as a link.
   const here = container.querySelector('[aria-current="page"]')!
   expect([here.tagName, here.textContent]).toEqual(['SPAN', 'CASOpen nowYour workspace: settings, the app map, history and the demo pages.'])
