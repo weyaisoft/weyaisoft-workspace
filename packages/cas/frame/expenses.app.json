@@ -5,7 +5,7 @@
     "id": "app",
     "version": 1
   },
-  "revision": 2,
+  "revision": 1,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -19,7 +19,7 @@
   },
   "values": {
     "appearance.icon": "receipt",
-    "appearance.theme": "ledger",
+    "appearance.theme": "lined",
     "appearance.show_status_line": true,
     "appearance.show_title": false
   },

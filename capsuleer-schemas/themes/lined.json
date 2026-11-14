@@ -1,8 +1,8 @@
 {
   "schema": "capsuleer/theme@1",
-  "id": "ledger",
+  "id": "lined",
   "version": 1,
-  "label_key": "theme.ledger",
+  "label_key": "theme.lined",
   "colour_scheme": "light",
   "tokens": {
     "surface": {

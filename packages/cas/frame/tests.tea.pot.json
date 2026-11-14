@@ -5,7 +5,7 @@
     "id": "test",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -19,7 +19,7 @@
   "test": {
     "target": {
       "capsule": "cas.pages.tea.pot",
-      "revision": 1
+      "revision": 2
     },
     "mode": "isolated",
     "inputs": {},

@@ -253,8 +253,12 @@ The `launcher` drawn `compact` is the app switcher: a button naming the app that
 opens a menu of the store's apps and All apps, leading to the app that holds a launcher in full.
 
 A `page` takes a `lead_key` prop, a line under its title saying what the page is for. A `setting_field` drawn as a
-`control` is its title and its editor only; its `inverted` prop draws a switch on while its setting is off, so an Edit
-layout switch can edit `layout.locked`.
+`control` is its title and its editor only; its `inverted` prop counts an on or off setting as on while it is off, so
+an Edit layout switch can edit `layout.locked`. Drawn as a `toolbar`, a field bound to an on or off setting is a bar at the
+foot of the screen while that setting is on (counted as `inverted` says): its title, its `hint_key` line, Undo, which
+undoes the person's newest change set saved since the setting went on, one at a time, and Done, which turns the setting
+off. While the setting is off it draws nothing. CAS's shell holds one bound to its `layout.locked`, saying the layout is
+being edited; the bar is that capsule, not a side effect of the switch.
 
 The core catalogue lists the glyphs the app draws (`icons`), and capc refuses an `appearance.icon` outside the list with
 `R_UNKNOWN_ICON`, naming the nearest (`examples/invalid/icon-unknown.json`).

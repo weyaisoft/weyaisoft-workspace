@@ -16,8 +16,11 @@ export interface Place { target: string; label: string }
 // Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
 // Issue #659: the shells that frame an app: each shell (a shell capsule, which has no home) of the app's own owner, so a
 // package's shell frames its own apps and not another publisher's held in the same store.
+// A root the image doesn't hold, or holds as a left-out entry, has no shell.
 export const shellsOf = (image: AppImage, root: string): string[] => {
-  const owner = image.capsules[root].declaration.owner
+  const declaration = Object.hasOwn(image.capsules, root) ? image.capsules[root].declaration : undefined
+  if (!declaration) return []
+  const owner = declaration.owner
   return Object.keys(image.capsules).filter(id => {
     const capsule = image.capsules[id], own = capsule.declaration.owner
     return capsule.renderer === 'shell' && !capsule.home && own?.kind === owner?.kind && own?.id === owner?.id

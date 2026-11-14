@@ -22,7 +22,7 @@
     "of": "cas.sidebar.foot",
     "binding": {
       "kind": "record",
-      "key": "cas.pages.help"
+      "key": "cas.pages.support"
     }
   },
   "values": {

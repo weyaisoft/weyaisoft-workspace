@@ -84,7 +84,7 @@
 
 - Version: 1
 - Label: Launcher
-- Purpose: Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it.
+- Purpose: Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it. Compact, it is the app switcher: a button naming the app that is open, with a menu of the apps.
 
 ### layout
 
@@ -116,6 +116,12 @@
 - Label: Program
 - Purpose: A program: a wired set of logic and data capsules with a boolean verdict.
 
+### requests
+
+- Version: 1
+- Label: Requests
+- Purpose: Requests: what waits for the person in the app that is open (file saves to approve, with their previews, and notices), each with its actions. As an icon it shows how many wait.
+
 ### reviewchecks.script_type
 
 - Version: 1
@@ -145,6 +151,12 @@
 - Version: 1
 - Label: Setting field
 - Purpose: One setting as its own capsule; summoned onto any page and returned home.
+
+### shell
+
+- Version: 1
+- Label: Shell
+- Purpose: The shell: capsules every app in the store takes on (navigation, a command line, a tool rail), drawn in the frame of whichever app is open beside its own. It has no home, and holds no logic or data, so it never ties one app to another.
 
 ### state_machine
 
@@ -461,52 +473,59 @@
 
 ### cas.navigation
 
-- Type: bar
+- Type: group
 - Title: Navigation
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.history
 
 - Type: tab
 - Title: History
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.map
 
 - Type: tab
 - Title: Map
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
+
+### cas.navigation.pages
+
+- Type: group
+- Title: Pages
+- Intent: Group CAS's demo pages under a heading.
+- Description: A heading and the Wholesale and Door tabs.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
 
 ### cas.navigation.spending
 
@@ -527,12 +546,19 @@
 - Type: tab
 - Title: Wholesale
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
+- Description: CAS's page tabs in the side bar: Home, then Pages and Workspace, with Settings at the side bar's foot.
+
+### cas.navigation.workspace
+
+- Type: group
+- Title: Workspace
+- Intent: Group CAS's workspace pages under a heading.
+- Description: A heading and the Map, History and Gallery tabs.
 
 ### cas.pages.home
 
 - Type: page
-- Title: Home
+- Title: Your apps
 - Intent: The starting page for the workspace.
 - Description: Home introduces the shell and its navigation.
 
@@ -2636,6 +2662,13 @@
 - Intent: Show the time left.
 - Description: A text whose body fills in the pot's left output, which counts down each second on its own.
 
+### cas.pages.tea.countdown_words
+
+- Type: text
+- Title: Left in the steep
+- Intent: Say what the large number is.
+- Description: The words beside the countdown: the time shown is what is left in the steep.
+
 ### cas.pages.tea.desk
 
 - Type: panel
@@ -2699,12 +2732,33 @@
 - Intent: Show the pots made.
 - Description: A chip that shows the pots made, one more each time the timer fires.
 
+### cas.pages.tea.side
+
+- Type: group
+- Title: While it steeps
+- Intent: Stack the pot and the breathing count beside the steep.
+- Description: A plain group: the pot's state, then the breathing count.
+
 ### cas.pages.tea.steep
 
 - Type: control
 - Title: Steep for a minute
 - Intent: Start the steep.
 - Description: A button whose press runs the tea script, which starts the one-minute timer.
+
+### cas.pages.tea.steep_card
+
+- Type: panel
+- Title: Steep
+- Intent: Hold the countdown and its controls in one large card.
+- Description: The steep card: the time left, then Steep for a minute and the pots made.
+
+### cas.pages.tea.time
+
+- Type: group
+- Title: Time left
+- Intent: Set the time left beside its words.
+- Description: A plain group: the large countdown, then the words saying what it counts.
 
 ### cas.pages.wholesale
 
@@ -2831,6 +2885,97 @@
 - Title: Orders this month
 - Intent: List this month's wholesale orders, priority orders first.
 - Description: A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected.
+
+### cas.pages.wholesale.top
+
+- Type: group
+- Title: This month at a glance
+- Intent: Put the month's summary beside the revenue chart.
+- Description: A plain group of two columns: the summary card and the revenue chart.
+
+### cas.rail
+
+- Type: bar
+- Title: Tools
+- Intent: Keep the tools every app shares within reach on the right.
+- Description: A thin tool rail on the right: Requests first, then notes, activity and reference, each drawn as its icon.
+
+### cas.rail.activity
+
+- Type: panel
+- Title: Activity
+- Intent: Keep activity within reach of every app.
+- Description: Activity in the tool rail, drawn as its icon.
+
+### cas.rail.notes
+
+- Type: panel
+- Title: Notes
+- Intent: Keep notes within reach of every app.
+- Description: Notes in the tool rail, drawn as its icon.
+
+### cas.rail.reference
+
+- Type: panel
+- Title: Reference
+- Intent: Keep reference within reach of every app.
+- Description: Reference in the tool rail, drawn as its icon.
+
+### cas.rail.requests
+
+- Type: requests
+- Title: Requests
+- Intent: Show what waits for the person in the app that is open.
+- Description: Requests as an icon with how many wait; it opens the saves and notices in a panel from the right, and opens by itself when a save arrives.
+
+### cas.shell
+
+- Type: shell
+- Title: Workbench
+- Intent: Give every app in the store the same side bar and tool rail.
+- Description: The shell: the side bar (app switcher, command line, each app's pages, Edit layout and Help) and the tool rail with Requests, drawn in whichever app is open.
+
+### cas.shell.editing
+
+- Type: setting_field
+- Title: Editing the layout
+- Intent: Say the layout is being edited, with Undo and Done, while the shell's Edit layout switch is on.
+- Description: A bar at the foot of the screen, bound to the shell's layout.locked and drawn only while it is off.
+
+### cas.sidebar
+
+- Type: bar
+- Title: Side bar
+- Intent: Hold what every app shows down its left side.
+- Description: The side bar: the app switcher first, then the command line, the open app's own page tabs, and Edit layout and Help at its foot.
+
+### cas.sidebar.foot
+
+- Type: group
+- Title: Side bar foot
+- Intent: Keep Edit layout, Settings and Help at the foot of the side bar.
+- Description: A plain group at the side bar's foot; each app may put its own Settings tab here.
+
+### cas.sidebar.foot.help
+
+- Type: tab
+- Title: Help
+- Intent: Keep Edit layout, Settings and Help at the foot of the side bar.
+- Description: A plain group at the side bar's foot; each app may put its own Settings tab here.
+
+### cas.sidebar.foot.lock
+
+- Type: setting_field
+- Title: Edit layout
+- Intent: Keep Edit layout, Settings and Help at the foot of the side bar.
+- Description: A plain group at the side bar's foot; each app may put its own Settings tab here.
+
+### cas.sidebar.switcher
+
+- Type: launcher
+- Title: Switch app
+- Intent: Name the app that is open and switch to another.
+- Description: The launcher drawn compact: a button naming the open app in its own mark and type, whose menu lists the store's apps and All apps.
 
 ### cas.tests.shop.add
 
@@ -3035,6 +3180,48 @@
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
 
+### expenses.app
+
+- Type: app
+- Title: Expenses
+- Intent: Keep expenses from bank statements, in an app of its own.
+- Description: Expenses: import a bank statement from a CSV file, keep its rows for your profile and export them, in its own Ledger look. Its script, records and tests are its own.
+
+### expenses.header
+
+- Type: group
+- Title: Expenses pages
+- Intent: List Expenses' pages in the side bar.
+- Description: Expenses' page tabs and All apps, put in the shared side bar.
+
+### expenses.header.apps
+
+- Type: tab
+- Title: All apps
+- Intent: List Expenses' pages in the side bar.
+- Description: Expenses' page tabs and All apps, put in the shared side bar.
+
+### expenses.header.how
+
+- Type: tab
+- Title: How it works
+- Intent: List Expenses' pages in the side bar.
+- Description: Expenses' page tabs and All apps, put in the shared side bar.
+
+### expenses.header.list
+
+- Type: tab
+- Title: Expenses
+- Intent: List Expenses' pages in the side bar.
+- Description: Expenses' page tabs and All apps, put in the shared side bar.
+
+### expenses.pages.how
+
+- Type: page
+- Title: How it works
+- Intent: Explain importing and exporting expenses on a page of its own.
+- Description: The Expenses app's second page: how a statement is read, what is kept and how export asks first.
+
 ### shop.app
 
 - Type: app
@@ -3044,7 +3231,7 @@
 
 ### shop.header
 
-- Type: bar
+- Type: group
 - Title: Shopping
 - Intent: Name Shopping and hold its page tabs.
 - Description: The top bar holds Shopping's name, a tab for each of its pages and one back to all apps.
@@ -3086,7 +3273,7 @@
 
 ### tea.header
 
-- Type: bar
+- Type: group
 - Title: Tea
 - Intent: Name Tea and hold its page tabs.
 - Description: The top bar holds Tea's name, a tab for each of its pages and one back to all apps.

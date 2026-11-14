@@ -216,7 +216,8 @@
    "forms": [
     "control",
     "inline",
-    "full"
+    "full",
+    "toolbar"
    ],
    "purpose": "One setting as an editor: label, value, provenance, reset."
   },
@@ -2653,7 +2654,8 @@
    "forms": [
     "control",
     "inline",
-    "full"
+    "full",
+    "toolbar"
    ],
    "defaults": {
     "settings.summonable": false

@@ -5,7 +5,7 @@
     "id": "panel",
     "version": 1
   },
-  "revision": 2,
+  "revision": 1,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -23,7 +23,17 @@
     "placement.order": 1,
     "behaviour.foldable": false,
     "layout.weight": 3,
-    "layout.min_height": 746
+    "layout.min_height": 746,
+    "design.parts": {
+      "title": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_weight": 400
+        }
+      }
+    }
   },
   "state_fields": {
     "folded": {

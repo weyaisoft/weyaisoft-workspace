@@ -2872,7 +2872,7 @@
  "theme-wallpaper-url.json": {
   "code": "S_ENUM",
   "path": ".tokens.wallpaper.value",
-  "message": "value is not in [\"none\",\"dots\",\"grid\",\"wash\"]"
+  "message": "value is not in [\"none\",\"dots\",\"grid\",\"wash\",\"ruled\"]"
  },
  "time-between-type.json": {
   "code": "T_OP_KIND",

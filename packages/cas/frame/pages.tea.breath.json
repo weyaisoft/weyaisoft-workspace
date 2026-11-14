@@ -73,7 +73,7 @@
       "status_line": {
         "base": {
           "font_size": 20,
-          "font_weight": 600,
+          "font_weight": 400,
           "text_colour": {
             "token": "text"
           }
@@ -84,7 +84,7 @@
           "text_colour": {
             "token": "text_2"
           },
-          "font_weight": 600
+          "font_weight": 400
         }
       }
     },

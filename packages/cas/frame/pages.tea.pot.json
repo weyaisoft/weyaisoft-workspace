@@ -91,7 +91,7 @@
       "status_line": {
         "base": {
           "font_size": 26,
-          "font_weight": 700,
+          "font_weight": 400,
           "letter_spacing": -1,
           "text_colour": {
             "token": "text"
@@ -103,7 +103,7 @@
           "text_colour": {
             "token": "text_2"
           },
-          "font_weight": 600
+          "font_weight": 400
         }
       }
     }

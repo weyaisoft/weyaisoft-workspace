@@ -9009,6 +9009,7 @@
    "theme.blueprint": {"source":{"path":"/entries/theme.blueprint","text":"en-GB"},"text":"Blueprint"},
    "theme.dark": {"source":{"path":"/entries/theme.dark","text":"en-GB"},"text":"Dark"},
    "theme.light": {"source":{"path":"/entries/theme.light","text":"en-GB"},"text":"Light"},
+   "theme.lined": {"source":{"path":"/entries/theme.lined","text":"en-GB"},"text":"Ledger"},
    "theme.market": {"source":{"path":"/entries/theme.market","text":"en-GB"},"text":"Market"},
    "theme.steeped": {"source":{"path":"/entries/theme.steeped","text":"en-GB"},"text":"Steeped"},
    "type.app": {"source":{"path":"/entries/type.app","text":"en-GB"},"text":"App"},
@@ -9128,6 +9129,14 @@
    "label_key": "theme.light",
    "schema": "capsuleer/theme@1",
    "tokens": {"accent":{"kind":"colour","value":"#1d5fd6"},"attention":{"kind":"animation","value":"pulse"},"body_font":{"kind":"font","value":"inter"},"gain":{"kind":"colour","value":"#137a3a"},"line_2":{"kind":"colour","value":"#d0d6de"},"loss":{"kind":"colour","value":"#c0262d"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"standard"},"radius":{"kind":"px","value":10},"surface":{"kind":"colour","value":"#f3f5f8"},"surface_2":{"kind":"colour","value":"#ffffff"},"text":{"kind":"colour","value":"#1a1f27"},"text_2":{"kind":"colour","value":"#4b5563"},"title_size":{"kind":"font_size","value":15},"warning":{"kind":"colour","value":"#a85a00"}},
+   "version": 1
+  },
+  "lined": {
+   "colour_scheme": "light",
+   "id": "lined",
+   "label_key": "theme.lined",
+   "schema": "capsuleer/theme@1",
+   "tokens": {"accent":{"kind":"colour","value":"#3640b8"},"attention":{"kind":"animation","value":"fade_in"},"body_font":{"kind":"font","value":"system"},"density":{"kind":"density","value":"comfortable"},"gain":{"kind":"colour","value":"#137a3a"},"line_2":{"kind":"colour","value":"#d6d9e4"},"loss":{"kind":"colour","value":"#b3262d"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"none"},"radius":{"kind":"px","value":6},"shape":{"kind":"shape","value":"rounded"},"surface":{"kind":"colour","value":"#f3f4f8"},"surface_2":{"kind":"colour","value":"#ffffff"},"text":{"kind":"colour","value":"#1b1f3b"},"text_2":{"kind":"colour","value":"#535a78"},"title_size":{"kind":"font_size","value":15},"wallpaper":{"kind":"wallpaper","value":"ruled"},"warning":{"kind":"colour","value":"#8a5a00"}},
    "version": 1
   },
   "market": {

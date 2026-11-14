@@ -3560,12 +3560,25 @@ export namespace renderer_contracts {
         version: 1;
         props: {
           inverted: {
-            purpose: "For an on or off setting: true draws its switch on while the setting is off, so a switch named for what the setting stops (Edit layout, for layout.locked) reads the right way. The setting is its family binding.";
+            purpose: "For an on or off setting: true counts it as on while the setting is off, so a switch named for what the setting stops (Edit layout, for layout.locked) reads the right way. The setting is its family binding.";
             value_type: {
               kind: "bool";
             };
             required: false;
             default: false;
+          };
+          hint_key: {
+            purpose: "In the toolbar form, the line beside its title while its on or off setting is on, as a text key.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 128;
+                format: "text_key";
+              };
+            };
+            required: false;
+            default: null;
           };
         };
       };
