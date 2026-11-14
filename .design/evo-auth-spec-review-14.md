@@ -519,3 +519,99 @@ Confidence: 75%. This is partly taste, which is why the option exists.
 **Order:** 15.3 and 15.4 are small and stand alone. 15.2 touches the admin flow and the contract suite. 15.1 is the largest: it touches the provider interface, `publicConfig`, the hub page and React, and needs the stricter review for the `validateConfig` icon rule and the hub page.
 
 Sources: [GitHub brand toolkit](https://brand.github.com/foundations/logo), [Google sign-in branding guidelines](https://developers.google.com/identity/branding-guidelines), [GitHub account picker changelog](https://github.blog/changelog/2024-06-07-account-picker-updates-for-oauth-and-github-app-sign-in/), [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
+
+## 16. Rulings on the security comparison's findings (2026-11-14)
+
+The owner asked for Evo Auth's security to be compared with other open-source auth systems. A researcher read Better Auth, Auth.js, Convex Auth, Lucia, SuperTokens, Ory, Keycloak, Supabase Auth and Logto and their 162 published advisories against this code on 14 Nov 2026 and reported four findings, S1 to S4. The author's rulings follow as given, numbered 16 by the author. S1, S2 and S3 are real holes and get fixed. S4 isn't a hole, and the documented limit stays. The comparison's one open question, whether anyone outside can call the Convex component's public functions, was settled by a test the same day: neither a stranger nor a signed-in user can (`packages/convex/test/local-backend/component-direct-call.check.ts`).
+
+### 16.1 (S1) An invitation outlives its creator
+
+**Ruling:** it's a hole. It breaks section 11's rule that nobody grants beyond their own role, just later in time. Fix it by checking the creator's standing when the link is used, and don't void links when people change.
+
+**Why check on use rather than void:** one check at accept covers removal, demotion, ban, deletion and a role edited in config, with no writes spread across every change path. Voiding would miss the config case and would need to run in four places.
+
+**What changes**
+- **core, invitations storage.**
+  - The row records who issued it: `member`, `admin` or `api`. The schema isn't released, so this needs no migration.
+  - `acceptInvitation` and `previewInvitation` both re-check the issuer:
+    - **member:** a live member of the organisation, not banned or deleted, whose current role covers the invited role under section 11's subset rule;
+    - **admin:** still listed in `admins.userIds` and live;
+    - **api:** no check, because it's the app's own backend.
+  - A link that fails the check answers `not_found`, the same as a revoked link, so the person holding it learns nothing more.
+- **Both adapters.** No new table, only the extra field.
+- **docs/security-model.md:** a link stops working when its creator loses the right to grant it.
+
+**What stays:** single use, the expiry and the managers' revoke.
+
+**The check:** unit tests on all adapters for each case:
+- creator removed: refused;
+- creator demoted below the invited role: refused;
+- creator banned: refused;
+- creator deleted: refused;
+- admin creator taken off `admins.userIds`: refused;
+- a server-API link: still works;
+- the plain case: still joins;
+- preview: answers the same way as accept in each case.
+
+Confidence: 85%. Security review size.
+
+### 16.2 (S2) Unlinking or removing a passkey ends no session
+
+**Ruling:** it's a hole. The fix: when a user unlinks an account or removes a passkey, every other session of theirs ends. Sessions don't record how they were made.
+
+**Why all others rather than only those made that way:** it's the simplest mechanism, and it's the safe outcome for the person this protects. Someone unlinking because they think the account was compromised wants every intruder out, including one who later confirmed identity some other way. The cost is that unlinking a harmless old account also signs out the user's other devices. It's a rare, deliberate action, and the confirm dialog can say so.
+
+**What changes**
+- **core, the link and passkey flows.**
+  - A user's own unlink or passkey removal revokes every live session of that user except the current one, in the same operation.
+  - An admin's passkey removal revokes all of that user's sessions, since none of them is the admin's.
+  - New revoke reason `credential_removed`, recorded on each `session_revoked` event.
+- **react.** The unlink and remove confirm dialogs add one line: "Your other devices will be signed out."
+- **docs/security-model.md:** on Convex, an access token already issued keeps working until it expires (300 s by default), the same documented limit as signing out everywhere.
+
+**What stays:** the current session, the reverification rules and the last-sign-in-method rule.
+
+**The check**
+- Unit: sessions A, B and C. Unlink from A ends B and C with reason `credential_removed` and leaves A. Passkey removal does the same. An admin removal ends all three.
+- Three-browser: a second browser signed in through GitHub is signed out within one token lifetime after the first browser unlinks GitHub.
+
+Confidence: 80%. Security review size.
+
+### 16.3 (S3) The hub accepts any return address on an allowed site
+
+**Ruling:** it's a hole. A victim's code, and so their id_token with name and email, can be sent to any page on an allowed origin that leaks its address. The fix is exact return addresses, as OAuth 2.1, RFC 9700 and every other system read here require.
+
+**What changes**
+- **core config, `hub.allowedClients`.**
+  - Each entry becomes an exact callback address, such as `https://app.example.com/api/auth/hub/callback`.
+  - The host wildcard from earlier rulings stays, as `https://*.example.com/api/auth/hub/callback`, with the same parent-domain and trailing-dot rules. The path must be exact and the entry may have no query.
+  - `validateConfig` refuses an origin-only entry and its message names the form needed.
+  - The hub isn't publicly released, so this format change breaks no outside user. The example's config is updated with it.
+- **core, `checkClient`** (`hub/clients.ts:155`).
+  - `client_id` stays the origin. `redirect_uri` must equal a matching entry byte for byte, with the wildcard host replaced by the matched host.
+  - Any other path, an added query or a trailing slash is refused.
+- **core CLI.** On a client app using `evoHub()`, `evo-auth check` prints the exact callback address to register at the hub, because that address is its fixed `{publicUrl}/{providerId}/callback`.
+- **docs/hub.md:** the new entry form.
+
+**What stays:** `prompt=none` still issues a code with nothing shown, which is safe once the address is exact. PKCE, the byte-for-byte check at the token route and the per-client buckets all stay.
+
+**The check**
+- Unit: an exact address passes. Each of these is refused: another path on the same origin, an added query, a trailing slash, an origin-only config entry.
+- A wildcard entry passes for a matching host and exact path, and refuses another path.
+- Three-browser hub cases pass with the new config, including the passkey rerun.
+
+Confidence: 85%. Security review size.
+
+### 16.4 (S4) A passkey challenge is used up only in the browser's cookie
+
+**Ruling:** this isn't a hole. Keep the documented limit, `docs/security-model.md:84` and `:87`.
+
+**Why:** the race needs two things at once, the victim's HttpOnly passkey cookie and their signed response. Anyone holding both in time can already sign in with them, and could equally take the session cookie that comes back. So winning the race gives an attacker nothing they didn't already have. SuperTokens fixed theirs, but their challenge lived where this precondition didn't hold. The OAuth flow cookie works the same way and was ruled acceptable on the same reasoning (review 14 section C).
+
+**What changes:** one sentence in the security model saying why this is accepted, so a later reviewer doesn't reopen it. No code.
+
+**The check:** none beyond the docs reading. Normal review size.
+
+Confidence: 75%.
+
+**Order:** S3 first. It changes a config format, and the owner's hub config has to move to it before anything else is built on the hub. Then S1, then S2. Brief S3 before 15.1's logo work touches the hub page, so the hub's config format and page change in separate reviews, not in one combined change.
