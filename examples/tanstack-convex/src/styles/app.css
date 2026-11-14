@@ -229,6 +229,11 @@ a:focus-visible {
   padding-block-start: 2rem;
 }
 
+/* The organisation page: OrganizationProfile is laid out for up to 45rem, wider than the text column. */
+.content:has(> .evo-org-profile) {
+  max-width: calc(45rem + 2rem);
+}
+
 /* The sign-in page: the card, and the line above it when a sign-in did not finish, centred in the column. */
 .content > .evo-card {
   margin: 2.5rem auto 0;

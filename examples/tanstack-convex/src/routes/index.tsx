@@ -47,7 +47,7 @@ function ActiveOrganization(): ReactNode {
   if (organization === null) return <p>You're working in your personal account.</p>;
   return (
     <p>
-      You're working in {organization.name}. Its <Link to="/settings">settings</Link> are open to members who can manage it.
+      You're working in {organization.name}. See its <Link to="/settings">settings</Link>.
     </p>
   );
 }
