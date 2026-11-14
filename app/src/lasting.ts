@@ -4,13 +4,21 @@
 // a session value in page memory, so the session that replaces one (after a store refresh brings a new image) carries
 // it, and an app restart loses it; a device value in this device's storage, for every profile; a person value in the
 // store for the profile, and a world value in the store for everyone. Without a store, person and world values last as
-// long as the page does.
+// long as the page does. A capsule's state field a script's state_set writes (goal 28c) is kept the same way: session and
+// device state as above, and person state in the store's person-state rows for the profile, which the page reads whole
+// (folds among them) and capsule-machines.ts gives a session only for the fields its image's state_set steps write.
 import type { LastingKeeper } from './capsule-machines'
 import type { FoldStore } from './fold'
-import type { Kept, Lasting } from './runtime'
+import { isState, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
 import { canonical, saveLasting, type StoredLasting, type StoredValueError } from './store'
 
 const address = (variable: string, instance: string | null | undefined) => JSON.stringify([variable, instance ?? null])
+// A state field's address: three parts, so it never meets a variable's two.
+const stateAddress = (capsule: string, field: string) => JSON.stringify([capsule, field, 'state'])
+const addressOf = (entry: Kept | Lasting | KeptAddress) => isState(entry) ? stateAddress(entry.capsule, entry.field)
+  : address(entry.variable, entry.instance)
+const inStore = (entry: Lasting) => entry.lifetime === 'person' || entry.lifetime === 'world'
+const nameOf = (entry: Lasting) => isState(entry) ? `${entry.capsule}.${entry.field}` : entry.variable
 // The device's storage key: device values are this device's, for every profile, per store (a world's variables are its own).
 const DEVICE = 'capsuleer.lasting.device:'
 
@@ -45,15 +53,17 @@ export class LastingHost implements LastingKeeper {
     const device = this.device(true)
     if (device) {
       for (const [key, value] of this.held) if (value.lifetime === 'device') this.held.delete(key)
-      for (const { variable, instance, value } of device) this.held.set(address(variable, instance),
-        { variable, instance: instance ?? null, lifetime: 'device', value })
+      for (const entry of device) this.held.set(addressOf(entry), isState(entry)
+        ? { capsule: entry.capsule, field: entry.field, lifetime: 'device', value: entry.value }
+        : { variable: entry.variable, instance: entry.instance ?? null, lifetime: 'device', value: entry.value })
     }
     if (store) {
-      const rows = new Map((store.lasting ?? []).map(row => [address(row.variable, row.instance), row]))
-      for (const [key, value] of this.held)
-        if ((value.lifetime === 'person' || value.lifetime === 'world') && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
-      for (const [key, row] of rows) if (!this.pending.get(key))
-        this.held.set(key, { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value })
+      const rows = new Map<string, Lasting>((store.lasting ?? []).map(row => [address(row.variable, row.instance),
+        { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value }]))
+      for (const row of store.rows) rows.set(stateAddress(row.capsule, row.field),
+        { capsule: row.capsule, field: row.field, lifetime: 'person', value: row.value })
+      for (const [key, value] of this.held) if (inStore(value) && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
+      for (const [key, row] of rows) if (!this.pending.get(key)) this.held.set(key, row)
     }
     const changed = this.fingerprint() !== before
     if (changed) this.taken()
@@ -61,13 +71,16 @@ export class LastingHost implements LastingKeeper {
   }
   private fingerprint() { return canonical([...this.held].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) }
 
-  kept(): Kept[] { return [...this.held.values()].map(({ variable, instance, value }) => ({ variable, instance, value })) }
+  kept(): Kept[] {
+    return [...this.held.values()].map(entry => isState(entry) ? { capsule: entry.capsule, field: entry.field, value: entry.value }
+      : { variable: entry.variable, instance: entry.instance, value: entry.value })
+  }
 
   // What a run left: each changed value is kept where its lifetime says.
   record(lasting: Lasting[]) {
     const device: string[] = [], saving: string[] = []
     for (const value of lasting) {
-      const key = address(value.variable, value.instance), before = this.held.get(key)
+      const key = addressOf(value), before = this.held.get(key)
       if (before && before.lifetime === value.lifetime && canonical(before.value) === canonical(value.value)) continue
       this.held.set(key, value)
       if (value.lifetime === 'device') device.push(key)
@@ -83,8 +96,8 @@ export class LastingHost implements LastingKeeper {
   // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten by this
   // page. The device keeps them, since another page on it may run an image that still declares them, and a stored row
   // stays until a change set resets it.
-  forget(refused: { variable: string; instance: string | null }[]) {
-    for (const { variable, instance } of refused) this.held.delete(address(variable, instance))
+  forget(refused: KeptAddress[]) {
+    for (const entry of refused) this.held.delete(addressOf(entry))
   }
 
   private deviceKey() {
@@ -103,17 +116,19 @@ export class LastingHost implements LastingKeeper {
       if (!text) return []
       const values: unknown = JSON.parse(text)
       if (!Array.isArray(values)) return []
-      return values.filter((value): value is Kept => typeof value === 'object' && value !== null && typeof value.variable === 'string' &&
-        (value.instance === null || typeof value.instance === 'string') && Object.hasOwn(value, 'value'))
+      return values.filter((value): value is Kept => typeof value === 'object' && value !== null && Object.hasOwn(value, 'value') &&
+        (typeof value.variable === 'string' ? value.instance === null || typeof value.instance === 'string'
+          : typeof value.capsule === 'string' && typeof value.field === 'string'))
     } catch { return undefined }
   }
   // Writes only what these addresses changed (or forgot) over what the device holds now, so another page on this device
   // keeps what it wrote to other variables.
   private keepDevice(keys: string[]) {
-    const values = new Map((this.device() ?? []).map(value => [address(value.variable, value.instance), value]))
+    const values = new Map((this.device() ?? []).map(value => [addressOf(value), value]))
     for (const key of keys) {
       const value = this.held.get(key)
-      if (value?.lifetime === 'device') values.set(key, { variable: value.variable, instance: value.instance, value: value.value })
+      if (value?.lifetime === 'device') values.set(key, isState(value) ? { capsule: value.capsule, field: value.field, value: value.value }
+        : { variable: value.variable, instance: value.instance, value: value.value })
       else values.delete(key)
     }
     try {
@@ -138,17 +153,23 @@ export class LastingHost implements LastingKeeper {
           this.adopt(read)
         }
         const snapshot = this.snapshot!
-        const row = (value: Lasting): StoredLasting | undefined => snapshot.lasting?.find(row => row.variable === value.variable &&
+        const row = (value: LastingVariable): StoredLasting | undefined => snapshot.lasting?.find(row => row.variable === value.variable &&
           (row.instance ?? null) === value.instance && (value.lifetime === 'person' ? row.profile === snapshot.address.profile : row.profile === undefined))
-        const entries = values.filter(value => value.lifetime === 'person' || value.lifetime === 'world')
-          .filter(value => { const stored = row(value); return !stored || canonical(stored.value) !== canonical(value.value) })
+        const stateRow = (value: LastingState) => snapshot.rows.find(row => row.capsule === value.capsule && row.field === value.field)
+        const changed = (stored: { value: unknown } | undefined, value: Lasting) => !stored || canonical(stored.value) !== canonical(value.value)
+        const entries = values.filter((value): value is LastingVariable => !isState(value) && inStore(value))
+          .filter(value => changed(row(value), value))
           .map(value => ({ variable: value.variable, ...value.instance !== null && { instance: value.instance },
             lifetime: value.lifetime as 'person' | 'world', value: value.value, replaces_revision: row(value)?.revision ?? null }))
-        if (entries.length) await saveLasting(snapshot.address, snapshot.revision, entries, `Keep ${entries.map(e => e.variable).join(', ')}`)
-        const saved = new Set(values.map(value => value.variable))
+        const state = values.filter((value): value is LastingState => isState(value) && value.lifetime === 'person')
+          .filter(value => changed(stateRow(value), value))
+          .map(value => ({ capsule: value.capsule, field: value.field, value: value.value, replaces_revision: stateRow(value)?.revision ?? null }))
+        if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
+          `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
+        const saved = new Set(values.map(nameOf))
         this.show(this.errors.filter(error => !saved.has(error.capsule)))
       } catch (error) {
-        const failed = new Set(values.map(value => value.variable))
+        const failed = new Set(values.map(nameOf))
         this.show([...this.errors.filter(error => !failed.has(error.capsule)), ...[...failed].map(variable => ({ capsule: variable, setting: '',
           message: `The value of ${variable} was not kept, so it goes back to what the store holds. ${(error as Error).message}` }))])
       } finally {

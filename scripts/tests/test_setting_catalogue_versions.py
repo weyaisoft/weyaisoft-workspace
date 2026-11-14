@@ -119,7 +119,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # (crates/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
 # and type in place after owner's store was built (1 Nov 2026), and his store never saw them. Version 7 gives use its
-# batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6.
+# batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6. Version 15 adds the records_find,
+# records_put and records_remove ops (goal 28c).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -132,7 +133,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  11: "594bd5b2f1c267461c06ec4e3d640df5690952903fef03dde8bf723970e6d08c",
                  12: "008ae9f45f20741e4750fcc5f72120fd1940e6afd03c256defb551cfa53cc217",
                  13: "1a65ca657a79efc5c6adc52f99fb8d0ae7e2adee9fc9b8965faae37830325efb",
-                 14: "bb8ddae623ac2c12acb6585a407a42877777f2736cea6337a56c7098f48b89ec"}
+                 14: "bb8ddae623ac2c12acb6585a407a42877777f2736cea6337a56c7098f48b89ec",
+                 15: "8322e9a49facb744e89de9824fa215f54dc059e291338e033944bc26fc49fb48"}
 
 
 class ShippedCoreTests(unittest.TestCase):

@@ -19,6 +19,8 @@ pub(super) type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
 pub(super) type Ports = BTreeMap<String, Vec<Value>>;
 const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
 const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
+/// The ops on a list of records keyed by one of their fields.
+const RECORDS: &[&str] = &["records_find", "records_put", "records_remove"];
 const RESERVED: &[&str] = &[
     "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+shift+n", "ctrl+shift+t", "ctrl+shift+w",
     "ctrl+tab", "ctrl+shift+tab", "alt+f4", "ctrl+alt+delete", "meta+l", "meta+d",
@@ -1118,6 +1120,8 @@ fn derived(w: &World, o: &Value, from: &str) -> Value {
         "groups" => {
             json!({"kind":"map","value":{"kind":"list","item":vt["item"],"max_items":vt["max_items"]},"max_entries":vt["max_items"]})
         }
+        "list_item" => vt["item"].clone(),
+        "optional_item" => optional(&vt["item"]),
         _ => Value::Null,
     }
 }
@@ -1905,6 +1909,29 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     &op_path,
                     "interval_math requires numeric intervals",
                 );
+            }
+            if RECORDS.contains(&name) {
+                let item = &o["value_type"]["item"];
+                if item["kind"] != "object" {
+                    issue(errors, "T_RECORDS_ITEM", id, &format!("{op_path}.value_type.item"),
+                        format!("{name} needs a list of records, not of {}", s(&item["kind"])));
+                } else {
+                    let key = s(&o["key"]);
+                    let field = &item["fields"][key];
+                    let reason = if field.is_null() {
+                        Some(format!("{name}'s key {key} is not a field of its records"))
+                    } else if !list(&item["required"]).iter().any(|f| f == key) {
+                        Some(format!("{name}'s key {key} is not a required field, so an item may have none"))
+                    } else if !["text", "int", "choice", "date"].contains(&s(&field["kind"])) {
+                        Some(format!("{name}'s key {key} is a {} field; a key is a text, int, choice or date field, as a table's is", s(&field["kind"])))
+                    } else { None };
+                    if let Some(reason) = reason {
+                        issue(errors, "T_RECORDS_KEY", id, &format!("{op_path}.key"), reason);
+                        if field.is_null() {
+                            errors.last_mut().unwrap().nearest = nearest(key, entries(&item["fields"]).map(|(k, _)| k.as_str()));
+                        }
+                    }
+                }
             }
             if name == "sort"
                 && !ORDERED.contains(&s(&o["value_type"]["item"]["kind"]))

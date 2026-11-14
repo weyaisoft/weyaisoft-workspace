@@ -2,7 +2,7 @@
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
 import { bindingOf, outputRef } from './content'
 import { refusal, type Refusal } from './entries'
-import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
+import { isState, type Effect, type Kept, type KeptAddress, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -73,7 +73,7 @@ export function machineBindings(image: AppImage) {
 export interface ProgramClock { origin: number; paused: number; since?: number }
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
 // a new session, what each run leaves, and the kept values a session refused, which the page forgets.
-export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
+export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: KeptAddress[]): void }
 // effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
@@ -220,12 +220,19 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
   }
   const timeOf = (clock: ProgramClock) => (clock.since ?? now()) - clock.paused
-  const session = runtime.open(givenImage(compiled), locale, lasting?.kept())
+  // The page keeps every person-state row the store holds (folds among them); a session is given only the state fields
+  // a state_set of its image writes (goal 28c), so what it reports back is what its scripts keep.
+  const written = new Set(Object.values(image.capsules).flatMap(capsule => {
+    const op = (capsule.declaration as { logic?: { op?: { name?: string; capsule?: string; field?: string } } }).logic?.op
+    return op?.name === 'state_set' ? [JSON.stringify([op.capsule, op.field])] : []
+  }))
+  const keptFor = (kept: Kept[]) => kept.filter(entry => !isState(entry) || written.has(JSON.stringify([entry.capsule, entry.field])))
+  const session = runtime.open(givenImage(compiled), locale, keptFor(lasting?.kept() ?? []))
   if (session.keptRefused?.length) lasting?.forget(session.keptRefused)
   // The shared variables' values this session holds beyond their declared ones: what the page kept, then what runs leave.
   const shared = new Map<string, unknown>()
-  const hold = (values: { variable: string; instance?: string | null; value: unknown }[]) => {
-    for (const { variable, instance, value } of values) if (instance == null) shared.set(variable, value)
+  const hold = (values: (Kept | Lasting)[]) => {
+    for (const entry of values) if (!isState(entry) && entry.instance == null) shared.set(entry.variable, entry.value)
   }
   hold(lasting?.kept() ?? [])
   // While machines are taken back to the states they had on screen, what their actions leave isn't kept: the page's
@@ -442,7 +449,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // the page doesn't hold (reset in the store, or refused) goes back to its declared value.
   const retake = () => {
     if (lasting && session.keep) {
-      const given = session.keep(lasting.kept())
+      const given = session.keep(keptFor(lasting.kept()))
       if (given.keptRefused.length) lasting.forget(given.keptRefused)
       held = JSON.stringify(given.lasting)
       shared.clear()
@@ -465,10 +472,10 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   }
   function setVariable(id: string, value: unknown) {
     if (!session.keep) throw Error('This runtime cannot take a value from the app.')
-    const before = lasting?.kept() ?? []
-    let given = session.keep([...before.filter(entry => entry.variable !== id || (entry.instance ?? null) !== null),
+    const before = keptFor(lasting?.kept() ?? [])
+    let given = session.keep([...before.filter(entry => isState(entry) || entry.variable !== id || (entry.instance ?? null) !== null),
       { variable: id, instance: null, value }])
-    const refused = given.keptRefused.find(entry => entry.variable === id && entry.instance === null)
+    const refused = given.keptRefused.find(entry => !isState(entry) && entry.variable === id && entry.instance === null)
     // keep forgets a value it refuses, so a refused one gives the session back the values it held, and says why.
     if (refused) given = session.keep(before)
     if (given.keptRefused.length) lasting?.forget(given.keptRefused)

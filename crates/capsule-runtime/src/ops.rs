@@ -433,6 +433,48 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             Value::Record(args) => known("out", Value::Text(format(node, cx, args)?)),
             v => Err(refused(format!("format needs a record of args, not {}", v.kind()))),
         },
+        // A list of records keyed by one of their fields, matched by its value as text, as a table's key is.
+        "records_find" | "records_put" | "records_remove" => {
+            let Value::List(items) = get(ins, "items")? else { return Err(refused(format!("{} needs a list", op["name"]))) };
+            let field = param(node, "key");
+            let key_of = |item: &Value| -> Result<String, Runtime> {
+                match item {
+                    Value::Record(fields) => match fields.get(field) {
+                        Some(Value::Text(s) | Value::Choice(s)) => Ok(s.clone()),
+                        Some(Value::Int { value, .. }) => Ok(value.to_string()),
+                        Some(Value::Date(d)) => Ok(d.to_string()),
+                        Some(v) => Err(refused(format!("key {field} is a {}, not text, an int, a choice or a date", v.kind()))),
+                        None => Err(refused(format!("an item has no key {field}"))),
+                    },
+                    v => Err(refused(format!("an item is a {}, not a record", v.kind()))),
+                }
+            };
+            let key = match op["name"].as_str() {
+                Some("records_put") => key_of(get(ins, "record")?)?,
+                _ => match get(ins, "key")? { Value::Text(t) => t.clone(), v => return Err(refused(format!("key is a {}, not text", v.kind()))) },
+            };
+            let mut place = None;
+            for (i, item) in items.iter().enumerate() {
+                if key_of(item)? == key { place = Some(i); break; }
+            }
+            match op["name"].as_str() {
+                Some("records_find") => Ok(BTreeMap::from([
+                    ("found".into(), Runtime::Known(Value::Bool(place.is_some()))),
+                    ("out".into(), Runtime::Known(Value::Optional(place.map(|i| Box::new(items[i].clone()))))),
+                ])),
+                Some("records_put") => {
+                    let mut out = items.clone();
+                    let record = get(ins, "record")?.clone();
+                    match place { Some(i) => out[i] = record, None => out.push(record) }
+                    known("out", Value::List(out))
+                }
+                _ => {
+                    let mut out = Vec::with_capacity(items.len());
+                    for item in items { if key_of(item)? != key { out.push(item.clone()); } }
+                    known("out", Value::List(out))
+                }
+            }
+        }
         "sort" => match get(ins, "items")? {
             Value::List(items) => {
                 if let Some(first) = items.first() {

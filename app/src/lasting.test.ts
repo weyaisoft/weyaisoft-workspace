@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { FoldStore } from './fold'
 import { LastingHost } from './lasting'
 import type { Lasting } from './runtime'
-import { loadLasting, type StoreAddress, type StoredValueError } from './store'
+import { loadLasting, loadPersonState, type StoreAddress, type StoredValueError } from './store'
 import { DB, STORE, fakeStore, type LastingRow } from './fixtures/store'
 
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -170,4 +170,38 @@ test('a device value the storage could not take stays for as long as the page, t
   page.record([value('demo.device', 'device', 7)])
   expect(page.adopt(await read())).toBe(false)
   expect(page.kept()).toEqual([{ variable: 'demo.device', instance: null, value: 7 }])
+})
+
+test('a script\'s state fields are kept as variables are: person state in the profile\'s state rows, session state in the page', async () => {
+  // The store checks a state entry against the field the image declares.
+  const next = { value_type: { kind: 'int', min: 1, max: 100000, unit: 'count' }, default: 1, lifetime: 'person', audience: 'local' }
+  const fake = fakeStore({ image: { capsules: { 'shop.list': { declaration: { state_fields: { next } } } } } as never })
+  vi.stubGlobal('fetch', fake.fetch)
+  const read = async (address = ann): Promise<FoldStore> => ({ address, revision: fake.world.revision,
+    rows: await loadPersonState(address, fake.fetch), lasting: await loadLasting(address, fake.fetch), refresh: () => read(address) })
+  const page = new LastingHost(window.localStorage)
+  page.adopt(await read())
+  page.record([{ capsule: 'shop.list', field: 'next', lifetime: 'person', value: 3 }, { capsule: 'shop.list', field: 'picked', lifetime: 'session', value: '2' },
+    value('shop.items', 'person', [{ id: 1 }])])
+  await settled(page)
+  // One change set holds the variable as a lasting entry and the person state as the profile's state entry.
+  const [change] = fake.changeSets() as { lasting?: unknown; state?: unknown }[]
+  expect(change.lasting).toEqual([{ variable: 'shop.items', profile: 'ann', value: [{ id: 1 }], replaces_revision: null }])
+  expect(change.state).toEqual([{ capsule: 'shop.list', field: 'next', value: 3, replaces_revision: null, profile: 'ann' }])
+  // The next save names the stored revision it replaces.
+  page.record([{ capsule: 'shop.list', field: 'next', lifetime: 'person', value: 4 }])
+  await settled(page)
+  expect((fake.changeSets()[1] as { state?: unknown }).state).toEqual([{ capsule: 'shop.list', field: 'next', value: 4, replaces_revision: 1, profile: 'ann' }])
+  // A restart reads the person state back with the profile's records; session state is gone; another profile has neither.
+  const restarted = new LastingHost(window.localStorage)
+  restarted.adopt(await read())
+  expect(restarted.kept()).toEqual(expect.arrayContaining([{ capsule: 'shop.list', field: 'next', value: 4 },
+    { variable: 'shop.items', instance: null, value: [{ id: 1 }] }]))
+  expect(restarted.kept()).toHaveLength(2)
+  const bob = new LastingHost(window.localStorage)
+  bob.adopt(await read({ ...ann, profile: 'bob' }))
+  expect(bob.kept()).toEqual([])
+  // A state field a session refused is forgotten by the page.
+  restarted.forget([{ capsule: 'shop.list', field: 'next' }])
+  expect(restarted.kept()).toEqual([{ variable: 'shop.items', instance: null, value: [{ id: 1 }] }])
 })

@@ -836,7 +836,7 @@ const NUMBER = /^-?\d+(\.\d+)?$/
 // Where an op's further exits come from (exits_from), as core.schema.json's rules say; each has a word.
 const EXITS_FROM = ['branch_arms']
 const FROM = ['value_type', 'variable', 'inner', 'field', 'case_value', 'optional_case', 'optional_inner', 'list_result',
-  'filtered_list', 'groups', 'result_type', 'state_field']
+  'filtered_list', 'groups', 'result_type', 'state_field', 'list_item', 'optional_item']
 export function kindWords(say: Say, type: unknown, vars: Record<string, TypeVar> = {}): string {
   if (typeof type === 'string') {
     const found = vars[type] ?? {}, when = found.kinds_when

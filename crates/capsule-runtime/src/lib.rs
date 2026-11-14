@@ -77,6 +77,10 @@
 //! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
 //! A run reads shared variables as they stood when it started: its own shared writes, and a called script's, apply
 //! only when it ends without an error (REQ-0037). Its local variables are its working state and read what it set.
+//! state_set writes a capsule's state field by the same rule (a local field reads the run's write, a shared one the run's
+//! start); a session, device or person field the run committed is held for later runs and the host
+//! ([`Session::held_state`], [`Session::keep_state`]). records_find, records_put and records_remove work on a list of
+//! records by its key field's value as text, as a table's key is (goal 28c).
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
 //! Left for later stages: the store write of shared variables, a program's
@@ -1038,6 +1042,8 @@ struct Writes {
     locals: Vec<BTreeMap<String, Runtime>>,
     shared: BTreeMap<String, Runtime>,
     kept: BTreeMap<String, Runtime>,
+    /// State fields the run wrote with state_set, by state_key; they apply when the run ends without an error.
+    state: BTreeMap<String, Runtime>,
 }
 
 /// The lifetimes whose values the host keeps outside a Session (decision variable_lifetimes): session values for as long
@@ -1058,6 +1064,16 @@ pub struct Lasting<'s> {
     pub instance: Option<&'s str>,
     pub lifetime: &'s str,
     pub value: &'s Value,
+}
+
+/// A value the Session holds for a capsule's session, device or person state field, for the host to keep where its
+/// lifetime says.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HeldState {
+    pub capsule: String,
+    pub field: String,
+    pub lifetime: String,
+    pub value: Value,
 }
 
 /// Logical value ownership, independent of Rust clones and allocator layouts. Undo snapshots share these charges.
@@ -1196,6 +1212,10 @@ mod byte_budget_tests {
 pub(crate) fn taint_key(kind: &str, key: &str) -> String {
     format!("{kind}:{key}")
 }
+/// A state field's address in the Session: its capsule and field, without delimiter collisions.
+pub(crate) fn state_key(capsule: &str, field: &str) -> String {
+    json!([capsule, field]).to_string()
+}
 
 /// Evaluates programs and runs scripts of one image; stateful ops and stateful destinations keep their values between
 /// evaluations, and shared variables the values script runs set.
@@ -1211,6 +1231,9 @@ pub struct Session<'a> {
     /// The host's values for machines' session, device, person and world locals, by variable and instance: an instance starts
     /// from them.
     seeded: BTreeMap<(String, Option<String>), Runtime>,
+    /// Capsules' state fields that outlast a run, by state_key: what the last run that wrote each one with state_set left,
+    /// else the host's value for a session, device or person one.
+    pub(crate) state_held: BTreeMap<String, Runtime>,
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
@@ -1233,7 +1256,7 @@ pub struct Session<'a> {
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
             tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
     }
 
@@ -1267,6 +1290,7 @@ impl<'a> Session<'a> {
                         if self.image.capsules.get(variable).is_some_and(|v| v.op["audience"] == "shared") { found.insert(taint_key("shared", variable)); }
                         else if outlasts_run(self.image, variable) { found.insert(taint_key("kept", variable)); }
                     }
+                    Some("state_set") => { found.insert(taint_key("statefield", &state_key(s(&c.op["capsule"]), s(&c.op["field"])))); }
                     Some("use") => next.push(c.op["component"].as_str().unwrap_or_default().to_string()),
                     _ => {}
                 }
@@ -1708,14 +1732,76 @@ impl<'a> Session<'a> {
         }
     }
 
-    /// A capsule's state field: the host's current value, else its declared default.
+    /// A capsule's state field. A run reads a local field as its own working state, so it sees what it wrote with
+    /// state_set; a shared one as it stood when the run started, as a shared variable is read (REQ-0037). Otherwise it is
+    /// what the last run that wrote it left (one that outlasts a run), else what the host kept for it, else the host's
+    /// current value, else its declared default.
     fn state_field(&self, capsule: &str, field: &str, inputs: &Inputs) -> Runtime {
-        let f = &self.image.json["capsules"][capsule]["declaration"]["state_fields"][field];
-        if !f.is_object() {
+        let Some(f) = self.state_declaration(capsule, field) else {
             return Runtime::error(value::REFUSED, format!("{capsule} declares no state field {field}"));
+        };
+        let key = state_key(capsule, field);
+        if let Some(v) = self.writes.as_ref().filter(|_| f["audience"] == "local").and_then(|w| w.state.get(&key)) {
+            return v.clone();
+        }
+        self.peek("statefield", &key);
+        if let Some(v) = self.state_held.get(&key) {
+            return v.clone();
         }
         let v = inputs.state.get(&(capsule.to_string(), field.to_string())).unwrap_or(&f["default"]);
         admit(&f["value_type"], &Input::Json(v.clone()))
+    }
+
+    /// A state field's declaration, if `capsule` declares `field`.
+    pub(crate) fn state_declaration(&self, capsule: &str, field: &str) -> Option<&'a Json> {
+        Some(&self.image.json["capsules"][capsule]["declaration"]["state_fields"][field]).filter(|f| f.is_object())
+    }
+
+    /// Commits a successful run's state_set writes: each that outlasts a run is held for later runs and the host
+    /// ([`Session::held_state`]); a run-lifetime one ends with its run. Gives the fields written, by state_key.
+    pub(crate) fn commit_state(&mut self, written: BTreeMap<String, Runtime>) -> Vec<String> {
+        let mut changed = vec![];
+        for (key, value) in written {
+            let Ok((capsule, field)) = serde_json::from_str::<(String, String)>(&key) else { continue };
+            if self.state_declaration(&capsule, &field).is_some_and(|f| f["lifetime"] != "run") {
+                self.touch("statefield", &key);
+                self.state_held.insert(key.clone(), value);
+            }
+            changed.push(key);
+        }
+        changed
+    }
+
+    /// Gives a capsule's session, device or person state field the value the host kept for it, before the runs that read
+    /// it, or after runs, whose value for it it then replaces (decision variable_lifetimes). A field the capsule doesn't
+    /// declare, a run or world one (the store keeps person state only, so capc refuses a state_set of a world one), or a
+    /// value its type refuses is refused.
+    pub fn keep_state(&mut self, capsule: &str, field: &str, value: &Json) -> Result<(), Refusal> {
+        let refuse = |reason: String| Refusal::new("R_KEPT", format!("kept value for {capsule}.{field}: {reason}"));
+        let f = self.state_declaration(capsule, field).ok_or_else(|| refuse("not a state field in the image".into()))?;
+        let lifetime = f["lifetime"].as_str().unwrap_or_default();
+        if !["session", "device", "person"].contains(&lifetime) {
+            return Err(refuse(format!("its lifetime is {lifetime}, and the host keeps only session, device and person state")));
+        }
+        let value = Runtime::Known(Value::parse(&f["value_type"], value).map_err(refuse)?);
+        self.state_held.insert(state_key(capsule, field), value);
+        Ok(())
+    }
+
+    /// Puts a state field back to the host's current value or its default: the host holds none for it.
+    pub fn forget_state(&mut self, capsule: &str, field: &str) {
+        self.state_held.remove(&state_key(capsule, field));
+    }
+
+    /// Every known value this Session holds for a session, device or person state field, for the host to keep where its
+    /// lifetime says: what runs committed, else what the host kept. Sorted by capsule, then field.
+    pub fn held_state(&self) -> Vec<HeldState> {
+        self.state_held.iter().filter_map(|(key, value)| {
+            let Runtime::Known(value) = value else { return None };
+            let (capsule, field) = serde_json::from_str::<(String, String)>(key).ok()?;
+            let lifetime = self.state_declaration(&capsule, &field)?["lifetime"].as_str()?.to_string();
+            Some(HeldState { capsule, field, lifetime, value: value.clone() })
+        }).collect()
     }
 
     /// The component a use or list op runs, if it is a program that isn't already running.

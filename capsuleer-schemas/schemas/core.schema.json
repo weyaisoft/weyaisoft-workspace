@@ -448,7 +448,7 @@
               ],
               "properties": {
                 "from": {
-                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items.",
+                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.",
                   "enum": [
                     "value_type",
                     "variable",
@@ -461,7 +461,9 @@
                     "filtered_list",
                     "groups",
                     "result_type",
-                    "state_field"
+                    "state_field",
+                    "list_item",
+                    "optional_item"
                   ]
                 }
               }
