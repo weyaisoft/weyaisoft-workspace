@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 90,
+  "revision": 91,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -253,14 +253,14 @@
         {
           "id": "REQ-0051",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "ARC-0016",
@@ -625,8 +625,8 @@
         {
           "id": "REQ-0013",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3 again: the sealed attempt replaces stored state; redirect_uri always sent; fake GitHub refuses a mismatch. In this item: the crypto task now owns sealing and the refresh token format, which every storage and sign-in task builds on."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0004",
@@ -840,8 +840,8 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: publicConfig's provider entries carry the provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0026",
@@ -858,8 +858,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "ARC-0011",
@@ -870,8 +870,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0014 r14: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: the event types account_linked and account_unlinked."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0031",
@@ -1401,8 +1401,8 @@
         {
           "id": "ARC-0008",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0008 r13 (records pass 7): writeSessionEvents and writeRevocation with purgeAt = max(rule, eventsUntil), eventsUntil at creation, and checkSession's owner on not_live; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0008 r14: sessionIsLive reads sparedAt, so a credential removal can keep the current session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0008",
@@ -1579,14 +1579,14 @@
         {
           "id": "REQ-0059",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0059 r4: review 11 makes the provider interface public and builds oauth2() and oidc() now. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0059 r5: a provider gains the optional member icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "REQ-0013",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3 again: the sealed attempt replaces stored state; redirect_uri always sent; fake GitHub refuses a mismatch. In this item: the provider always sends redirect_uri and can pass prompt."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0014",
@@ -1597,8 +1597,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0006",
@@ -1757,8 +1757,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: a credential removal reuses the flag-first write and spares the caller's session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         }
       ],
       "history": [
@@ -2364,8 +2364,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0022 r13: review 11 adds POST /account/unlink and providerUserId in GET /me's accounts. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0007",
@@ -2532,8 +2532,8 @@
         {
           "id": "REQ-0051",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0020",
@@ -2550,8 +2550,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "IMP-0003",
@@ -3094,8 +3094,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the public config carries provider icons and ProviderTile draws them (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0019",
@@ -4172,8 +4172,8 @@
         {
           "id": "REQ-0082",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. This item carries the same change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0082 r7: the security model carries one sentence on why the passkey challenge limit is accepted (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0083",
@@ -4196,8 +4196,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0038 r9 (records pass 9): the quick start's order now follows IMP-0025, with evo-auth check last, and the header sentence and the check except generated files; the merged README already gives that order, so this implemented task needs no change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0049",
@@ -4810,8 +4810,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0048",
@@ -5558,8 +5558,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0014 r14: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: the event types account_linked and account_unlinked."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0008",
@@ -5582,8 +5582,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: a credential removal reuses the flag-first write and spares the caller's session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         }
       ],
       "history": [
@@ -5858,8 +5858,8 @@
         {
           "id": "REQ-0013",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3 again: the sealed attempt replaces stored state; redirect_uri always sent; fake GitHub refuses a mismatch. In this item: start stores nothing, the callback opens the sealed cookie and sets four headers, and a replaced session is revoked."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0014",
@@ -5876,8 +5876,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0010",
@@ -6294,8 +6294,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: a credential removal reuses the flag-first write and spares the caller's session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0010",
@@ -6771,8 +6771,8 @@
         {
           "id": "REQ-0051",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0026",
@@ -6801,8 +6801,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "ARC-0012",
@@ -7351,8 +7351,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the public config carries provider icons and ProviderTile draws them (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0015",
@@ -7527,8 +7527,8 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: publicConfig's provider entries carry the provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "REQ-0055",
@@ -8181,8 +8181,8 @@
         {
           "id": "REQ-0062",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0062 r4: generated files are excepted from the header sentence, as this item already says or does. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0062 r5: a trademark notice for the GitHub and Google marks joins the public files (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "REQ-0054",
@@ -8193,8 +8193,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0038 r9 (records pass 9): the quick start's order now follows IMP-0025, with evo-auth check last, and the header sentence and the check except generated files; this item already says both, and its as-built text lists the ten generated files."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0005",
@@ -8229,8 +8229,8 @@
         {
           "id": "REQ-0082",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0082 r7: the security model carries one sentence on why the passkey challenge limit is accepted (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0084",
@@ -8265,8 +8265,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         }
       ],
       "history": [
@@ -8391,8 +8391,8 @@
         {
           "id": "REQ-0013",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3 again: the sealed attempt replaces stored state; redirect_uri always sent; fake GitHub refuses a mismatch. In this item: the test now covers the sealed cookie and the redirect_uri refusal."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0052",
@@ -10074,8 +10074,8 @@
         {
           "id": "REQ-0051",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0020",
@@ -15038,8 +15038,8 @@
         {
           "id": "REQ-0051",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0026",
@@ -16024,8 +16024,8 @@
         {
           "id": "REQ-0062",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0062 r4: generated files are excepted from the header sentence, as this item already says or does. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0062 r5: a trademark notice for the GitHub and Google marks joins the public files (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "REQ-0054",
@@ -16042,8 +16042,8 @@
         {
           "id": "REQ-0082",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0082 r7: the security model carries one sentence on why the passkey challenge limit is accepted (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0084",
@@ -16621,14 +16621,14 @@
         {
           "id": "REQ-0059",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0059 r4: review 11 makes the provider interface public and builds oauth2() and oidc() now. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0059 r5: a provider gains the optional member icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "REQ-0013",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0013 r3 again: the sealed attempt replaces stored state; redirect_uri always sent; fake GitHub refuses a mismatch. In this item: the test covers prompt and the redirect_uri check."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() carries the GitHub mark and asks which account on every authorize request unless selectAccount is false (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0011",
@@ -17242,8 +17242,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0038 r9 (records pass 9): the quick start's order now follows IMP-0025, with evo-auth check last, and the header sentence and the check except generated files; nothing here concerns the quick start or the header, so this implemented task needs no change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0025",
@@ -18550,8 +18550,8 @@
         {
           "id": "ARC-0008",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0008 r13 (records pass 7): writeSessionEvents and writeRevocation with purgeAt = max(rule, eventsUntil), eventsUntil at creation, and checkSession's owner on not_live; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0008 r14: sessionIsLive reads sparedAt, so a credential removal can keep the current session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0008",
@@ -19182,20 +19182,20 @@
         {
           "id": "ARC-0008",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0008 r13 (records pass 7): writeSessionEvents and writeRevocation with purgeAt = max(rule, eventsUntil), eventsUntil at creation, and checkSession's owner on not_live; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0008 r14: sessionIsLive reads sparedAt, so a credential removal can keep the current session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: a credential removal reuses the flag-first write and spares the caller's session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "IMP-0010",
@@ -19436,8 +19436,8 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: publicConfig's provider entries carry the provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0026",
@@ -19722,8 +19722,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0022 r13: review 11 adds POST /account/unlink and providerUserId in GET /me's accounts. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0010",
@@ -19740,8 +19740,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the public config carries provider icons and ProviderTile draws them (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0013",
@@ -20016,8 +20016,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: a credential removal reuses the flag-first write and spares the caller's session (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0005",
@@ -20262,14 +20262,14 @@
         {
           "id": "REQ-0051",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Fixes the Convex component adapter's cursor."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0015 r15: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "ARC-0005",
@@ -20394,8 +20394,8 @@
         {
           "id": "REQ-0051",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Checks the Convex component adapter's cursor."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: the direct-call test that holds the component's boundary is named (records pass 25, review 14). This item was built before the change and its own contract is unchanged; TST-0149 builds the change."
         },
         {
           "id": "REQ-0022",
@@ -20508,8 +20508,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0094",
@@ -20520,8 +20520,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0043",
@@ -20669,14 +20669,14 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0049",
@@ -20800,8 +20800,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0093",
@@ -20818,8 +20818,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0041",
@@ -20989,20 +20989,20 @@
         {
           "id": "REQ-0095",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0095 r1: email as display data only."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0095 r2: the admin's email search is by prefix, still only a lookup (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "ARC-0044",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0044 r1: the email fields of the account and user records."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0044 r2: the admin's email search is by prefix, still only a lookup (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0040 r4: the public Provider type gains the optional icon, checked by validateConfig (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0059",
@@ -21154,8 +21154,8 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0101",
@@ -21172,14 +21172,14 @@
         {
           "id": "ARC-0045",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0045 r2 (records pass 13): the flow's search is {by, text}, each entry carries login?, providers and email? from one accounts read per row, the lookups' bounds and the worst-case cost (review 11 section E, IMP-0065); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0045 r3: a search by login or email reads a prefix range by cursor in place of one equality read (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "ARC-0046",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0046 r3 (records pass 13): searchBy required and refused otherwise, the search text's bound, isAdmin and the new fields named in the route's allow-list (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0046 r4: GET /admin/users takes a cursor with a search and answers {users, nextCursor} for a search too (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0012",
@@ -21337,8 +21337,8 @@
         {
           "id": "REQ-0091",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no confirmation (section G) and a deleted user is shown by a shortened id marked Deleted; this item describes both as built in r5."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0102",
@@ -21355,8 +21355,8 @@
         {
           "id": "ARC-0047",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0047 r4 (records pass 15): section G's stored entry and nonce in place of B8 point 3's sentence, the events' shortened id with a Deleted badge and the not-available state as merged; this item describes the build in r5."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0047 r5: the admin provider chips show the provider's icon and the user list's search runs as you type (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0094 builds the change."
         },
         {
           "id": "IMP-0061",
@@ -21526,8 +21526,8 @@
         {
           "id": "REQ-0096",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0096 r3: the Connected line names GET /me's most recently linked account, and Connect's and Disconnect's pending actions travel in this tab (review 11 section G points 4 and 5); it is implemented and keeps its older wording, as history of what it built."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: unlinking an account ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "REQ-0044",
@@ -21538,8 +21538,8 @@
         {
           "id": "ARC-0048",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0048 r4: Connect and Disconnect carry their pending action in a stored entry and the Connected line names GET /me's most recently linked account (IMP-0071); the link.<provider> and unlink.<provider> markers this item describes are replaced; it is implemented and keeps its older wording, as history of what it built."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0048 r5: unlinkAccount ends the user's other sessions and takes the caller's session id, and the earlier rule that unlinking ended no session is replaced (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0042",
@@ -21690,8 +21690,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the public config carries provider icons and ProviderTile draws them (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0019",
@@ -21809,8 +21809,8 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0102",
@@ -21821,8 +21821,8 @@
         {
           "id": "ARC-0045",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0045 r2 (records pass 13): the flow's search is {by, text}, each entry carries login?, providers and email? from one accounts read per row, the lookups' bounds and the worst-case cost (review 11 section E, IMP-0065); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0045 r3: a search by login or email reads a prefix range by cursor in place of one equality read (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0060",
@@ -21833,8 +21833,8 @@
         {
           "id": "ARC-0046",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0046 r3 (records pass 13): searchBy required and refused otherwise, the search text's bound, isAdmin and the new fields named in the route's allow-list (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0046 r4: GET /admin/users takes a cursor with a search and answers {users, nextCursor} for a search too (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0061",
@@ -21946,8 +21946,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "REQ-0094",
@@ -22070,8 +22070,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0058",
@@ -22194,8 +22194,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0059",
@@ -22435,8 +22435,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: github() and google() carry an icon and take selectAccount, oauth2() and oidc() take the optional icon, and validateConfig checks every provider's icon (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0059",
@@ -22549,8 +22549,8 @@
         {
           "id": "REQ-0095",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0095 r1: email as display data only."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0095 r2: the admin's email search is by prefix, still only a lookup (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0060",
@@ -22781,8 +22781,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0102",
@@ -23012,8 +23012,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0101",
@@ -23140,8 +23140,8 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3 (records pass 15): a link alone opens no confirmation and a deleted user's shortened id marked Deleted; this test carries both in r2."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "REQ-0102",
@@ -23276,8 +23276,8 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0091 r3 (records pass 15): section G changes no step of the browser case, which goes through the real round trip; the deleted user's shortened id marked Deleted is in r3."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the user list's search runs as you type (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0062",
@@ -23394,8 +23394,8 @@
         {
           "id": "REQ-0096",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0096 r3: the Connected line names GET /me's most recently linked account, and Connect's and Disconnect's pending actions travel in this tab (review 11 section G points 4 and 5); it is implemented and keeps its older wording, as history of what it built."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: unlinking an account ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0063",
@@ -23857,8 +23857,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: login and email search by prefix and page with the cursor, id stays exact, and the panel searches as the admin types (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0094 builds the change."
         },
         {
           "id": "IMP-0065",
@@ -23973,14 +23973,14 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0105",
@@ -23991,8 +23991,8 @@
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0050 r6: validateConfig no longer refuses hub mode with more than one provider (removed by IMP-0070, 5acbfdc); this implemented task built that refusal and keeps its wording; IMP-0070 removed it."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0050 r7: each hub.allowedClients entry is an exact callback address, an origin-only entry is refused, and checkClient requires redirect_uri to equal a matching entry (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "ARC-0052",
@@ -24157,8 +24157,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0111",
@@ -24169,8 +24169,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0108",
@@ -24181,8 +24181,8 @@
         {
           "id": "ARC-0051",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0051 r6: the refused-site page for a refusal before the redirect is validated, the sign-in page with more than one provider, the rerun's provider read with getSelf and oauth_failed when the hub no longer lists it, and the header rule, as IMP-0070 built them; this implemented task built the routes before those changes and keeps its wording."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0051 r7: the client rule's refusals include a redirect_uri that is not a listed callback address (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "ARC-0053",
@@ -24229,8 +24229,8 @@
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0050 r6: validateConfig no longer refuses hub mode with more than one provider (removed by IMP-0070, 5acbfdc); the routes this implemented task built are unchanged by it; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0050 r7: each hub.allowedClients entry is an exact callback address, an origin-only entry is refused, and checkClient requires redirect_uri to equal a matching entry (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0068",
@@ -24362,8 +24362,8 @@
         {
           "id": "REQ-0107",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); what this task built."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: evo-auth check prints the exact callback address to register at the hub, not the origin (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0110",
@@ -24380,8 +24380,8 @@
         {
           "id": "ARC-0054",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0054 r5: the start route does not contact the hub, so an unreachable hub makes no session and a failure during the exchange is oauth_failed (review 12 section 10 point 10); the corrected sentence describes the merged start route; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0054 r6: evo-auth check prints the exact callback address the hub must list (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0059",
@@ -24539,14 +24539,14 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and refusal case 1 this task wrote now expects that page (TST-0105, revised in the same pass); no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "ARC-0056",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0056 r5: the two-provider hub through the worker option hubProviders, added by IMP-0070 for the sign-in page's cases only; the stack this task built is otherwise unchanged, so no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0056 r6: the test hub lists the example's exact callback address (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0067",
@@ -24695,14 +24695,14 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0113 r5: the page is built (IMP-0070, 5acbfdc), the lead found nothing to fix against the approved mockup, the mockup's state 5 is the app's own card, and the check's refused site sees the refused-site page on the hub; this task built it; no further change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0055",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0055 r5: the page as built: when it shows, what it shows, its policy in the header with the stylesheet's hash and the data: icon, the handler's rule and the refused-site page; this task built it, and its as-built text is added in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0055 r6: the chooser draws a provider's icon as an <img> inside its existing policy (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0067",
@@ -24839,14 +24839,14 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0066",
@@ -24969,8 +24969,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0066",
@@ -25095,8 +25095,8 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0111",
@@ -25107,8 +25107,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0067",
@@ -25246,8 +25246,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0067",
@@ -25365,8 +25365,8 @@
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); this item's cases cover it, the unreachable hub included."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: evo-auth check prints the exact callback address to register at the hub, not the origin (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0068",
@@ -25499,8 +25499,8 @@
         {
           "id": "REQ-0113",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0113 r5: the page is built (IMP-0070, 5acbfdc), the lead found nothing to fix against the approved mockup, the mockup's state 5 is the app's own card, and the check's refused site sees the refused-site page on the hub; this test's as-built cases are added in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0070",
@@ -25642,8 +25642,8 @@
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0107 r4: url with its basePath, the default label Evo, and check on a hub that does not answer (review 12 section 10 point 3); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: evo-auth check prints the exact callback address to register at the hub, not the origin (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0108",
@@ -25786,14 +25786,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and refusal case 1, revised in the same pass, proves it in three engines."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; refusal case 1, revised in this pass, proves it in three engines."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: hub.allowedClients entries are exact callback addresses in place of origins, and the redirect_uri must equal one byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0069",
@@ -26045,8 +26045,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0112 r6: the check a person can follow now says that a client the list does not name, and a client_id ending in a dot, see the hub's refused-site page, as IMP-0070 built it; the properties are unchanged, and this implemented item keeps its wording; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri must equal a listed callback address byte for byte (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "IMP-0066",
@@ -26156,8 +26156,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: the public config carries provider icons and ProviderTile draws them (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "IMP-0062",
@@ -27493,8 +27493,8 @@
         {
           "id": "ARC-0068",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0068 r1: ARC-0068 is the example and stack."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0068 r2: the server hub case lists the example's exact callback address (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "ARC-0066",
@@ -29272,8 +29272,8 @@
         {
           "id": "ARC-0070",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0070 r1: ARC-0070 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0070 r2: core's publicConfig provider entry gains icon, which an older reader ignores (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
         },
         {
           "id": "ARC-0071",
@@ -29404,14 +29404,14 @@
         {
           "id": "REQ-0127",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0127 r1: REQ-0127 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: google() asks which account on every authorize request unless selectAccount is false, and carries the Google G (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "ARC-0072",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0072 r1: ARC-0072 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0072 r2: google() takes selectAccount, asks which account by default and carries the Google G (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "ARC-0091",
@@ -29680,8 +29680,8 @@
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: the switcher's Personal state shows a neutral person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "REQ-0153",
@@ -29704,14 +29704,14 @@
         {
           "id": "ARC-0079",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0079 r1: ARC-0079 is the passkey screens."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0079 r2: the remove-a-passkey confirm dialog says other devices will be signed out (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0090",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0090 r1: ARC-0090 is the organisation screens."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0090 r2: the switcher's Personal state draws a person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         }
       ],
       "evidence": [
@@ -29966,8 +29966,8 @@
         {
           "id": "REQ-0131",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "REQ-0132",
@@ -29990,8 +29990,8 @@
         {
           "id": "ARC-0075",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0075 r1: ARC-0075 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0075 r2: the passkey challenge's known limit stays, with the reason it is accepted (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0098 builds the change."
         },
         {
           "id": "ARC-0076",
@@ -30002,8 +30002,8 @@
         {
           "id": "ARC-0077",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0077 r1: ARC-0077 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0077 r2: removePasskey ends the user's other sessions, all of them for an admin's removal (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0078",
@@ -30158,8 +30158,8 @@
         {
           "id": "ARC-0079",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0079 r1: ARC-0079 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0079 r2: the remove-a-passkey confirm dialog says other devices will be signed out (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "ARC-0080",
@@ -30671,14 +30671,14 @@
         {
           "id": "REQ-0143",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
         },
         {
           "id": "ARC-0084",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0084 r1: ARC-0084 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0084 r2: the invitation row records its issuer and preview and accept re-check it (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
         },
         {
           "id": "ARC-0085",
@@ -30941,8 +30941,8 @@
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: the switcher's Personal state shows a neutral person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "REQ-0153",
@@ -30965,8 +30965,8 @@
         {
           "id": "ARC-0090",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0090 r1: ARC-0090 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0090 r2: the switcher's Personal state draws a person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "ARC-0091",
@@ -31346,8 +31346,8 @@
         {
           "id": "REQ-0127",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0127 r1: REQ-0127 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: google() asks which account on every authorize request unless selectAccount is false, and carries the Google G (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0082",
@@ -31717,8 +31717,8 @@
         {
           "id": "REQ-0131",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "REQ-0132",
@@ -31977,8 +31977,8 @@
         {
           "id": "REQ-0131",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "REQ-0132",
@@ -32409,8 +32409,8 @@
         {
           "id": "REQ-0143",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
         },
         {
           "id": "IMP-0090",
@@ -32645,8 +32645,8 @@
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: the switcher's Personal state shows a neutral person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "REQ-0153",
@@ -32790,8 +32790,8 @@
         {
           "id": "REQ-0143",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
         },
         {
           "id": "REQ-0148",
@@ -32802,8 +32802,8 @@
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: the switcher's Personal state shows a neutral person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "IMP-0092",
@@ -32922,8 +32922,8 @@
         {
           "id": "REQ-0127",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0127 r1: REQ-0127 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: google() asks which account on every authorize request unless selectAccount is false, and carries the Google G (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 and IMP-0095 builds the change."
         },
         {
           "id": "IMP-0082",
@@ -33060,8 +33060,8 @@
         {
           "id": "REQ-0131",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0131 r1: REQ-0131 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: removing a passkey ends the user's other sessions (REQ-0157) (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
         },
         {
           "id": "IMP-0087",
@@ -33193,8 +33193,8 @@
         {
           "id": "REQ-0143",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0143 r1: REQ-0143 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: an invitation records its issuer and preview and accept re-check it, answering not_found for a creator who may no longer grant the role (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0096 builds the change."
         },
         {
           "id": "REQ-0148",
@@ -33205,8 +33205,8 @@
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: the switcher's Personal state shows a neutral person mark, not the user's picture (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0095 builds the change."
         },
         {
           "id": "IMP-0092",
@@ -33239,6 +33239,2269 @@
         "Switch between personal and the organisation.",
         "Remove them and see they lose access.",
         "Open the admin page and see each step there."
+      ]
+    },
+    {
+      "id": "IMP-0093",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 section 15.1: provider icons, the official GitHub and Google marks, and the trademark notice",
+      "description": "Builds: ARC-0092 (review 14 section 15.1, REQ-0156). The optional provider member icon, { light, dark? }, and its validateConfig rule (a data:image/svg+xml or data:image/png URI of at most 8 KB, anything else refused by name, an https: URL included); the official GitHub and Google marks, each downloaded into its own folder, checked, and only the SVG data committed as the constants github() and google() set, unmodified; icon in publicConfig's provider entries and in React's structural check; the hub chooser's <img> with light and dark by prefers-color-scheme; ProviderTile drawing <img src={icon}> or the letter tile in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips; the trademark notice beside the licence; and the docs. oidc(), oauth2() and evoHub() keep the letter tile unless the app passes an icon. Depends on: IMP-0082, IMP-0070, IMP-0062, and IMP-0098, so that the hub's config format and its page change in separate reviews (review 14 section 16, order). Paths it may change: packages/core/src/providers/**, packages/core/src/config/**, packages/core/src/public-config/**, packages/core/src/hub/**, packages/core/test/**, packages/react/src/**, packages/react/test/**, tests/acceptance/app/provider-icons.spec.ts (new), tests/acceptance/app/hub-chooser.spec.ts, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/hub.md, docs/react.md, NOTICE (new), README.md. Done when: pnpm test:core test/providers test/config test/public-config test/hub and pnpm test:react pass; its own spec files (provider-icons.spec.ts, hub-chooser.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0138, TST-0139.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0100"
+      ],
+      "links": [
+        {
+          "id": "REQ-0156",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0156 r1: this task builds it."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: the validator and the factories it changes."
+        },
+        {
+          "id": "REQ-0113",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0113 r6: the chooser page draws the icon."
+        },
+        {
+          "id": "REQ-0062",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0062 r5: the trademark notice sits with the public files."
+        },
+        {
+          "id": "REQ-0127",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: google() sets the Google mark."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() sets the GitHub mark."
+        },
+        {
+          "id": "ARC-0092",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0092 r1: this task builds it."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0040 r4: the Provider type and the validator."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0004 r17: publicConfig and its provider entries."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0018 r16: ProviderTile and the public-config shape."
+        },
+        {
+          "id": "ARC-0055",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0055 r6: the chooser page."
+        },
+        {
+          "id": "ARC-0047",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0047 r5: the admin provider chips."
+        },
+        {
+          "id": "ARC-0038",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0038 r10: the public files, with the notice."
+        },
+        {
+          "id": "ARC-0072",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0072 r2: google() and its icon."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "implements",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: github() and its icon."
+        },
+        {
+          "id": "IMP-0082",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0082 r3: google() is built, and this adds its mark."
+        },
+        {
+          "id": "IMP-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0070 r7: the chooser page is built, and this adds the icon to it."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: AdminPanel is built, and this adds the icon to its chips."
+        },
+        {
+          "id": "IMP-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0098 r1: review 14 section 16 puts the hub's config format before the logo work touches the hub page, so the two change in separate reviews."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0094",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 section 15.2: admin search as you type, by prefix",
+      "description": "Builds: ARC-0045, ARC-0046 and ARC-0047 as review 14 section 15.2 changes them (REQ-0100). prefixRange in packages/core/src/storage/records.ts, computed once for every adapter; adminListUsers reading login and email as an index range on by_loginLower and by_emailLower and paging with the cursor; the route answering {users, nextCursor} for a search too and taking a cursor with it; a contract case with a prefix range that holds a non-ASCII character; and the admin page's search starting after a pause of about 250 ms with no Enter, cancelling the search still running and dropping an answer that arrives out of order, with Load more as before. Search by id stays exact; display names stay unsearchable. Depends on: IMP-0065, IMP-0062. Paths it may change: packages/core/src/storage/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/admin/**, packages/react/test/admin/**, tests/acceptance/app/admin.spec.ts, docs/server-api.md, docs/react.md. Done when: pnpm test:core test/admin test/storage, pnpm test:convex, pnpm test:server test/storage and pnpm test:react pass, including the storage contract on all three adapters; its own spec file (admin.spec.ts) passes in all three engines (pnpm exec playwright test admin.spec.ts), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0140, TST-0141.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: this task builds it."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: the panel's search runs as you type."
+        },
+        {
+          "id": "REQ-0095",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0095 r2: the email search is by prefix and stays a lookup."
+        },
+        {
+          "id": "ARC-0045",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0045 r3: this task builds it."
+        },
+        {
+          "id": "ARC-0046",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0046 r4: the route takes a cursor with a search."
+        },
+        {
+          "id": "ARC-0047",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0047 r5: the panel's search."
+        },
+        {
+          "id": "ARC-0044",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0044 r2: the lowercase indexes it reads."
+        },
+        {
+          "id": "IMP-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0065 r3: the exact search is built, and this changes it to a prefix search."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: AdminPanel is built, and this changes its search."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0095",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 sections 15.3 and 15.4: the switcher's person mark, and which GitHub or Google account",
+      "description": "Builds: ARC-0090 as review 14 section 15.3 changes it and ARC-0009 and ARC-0072 as section 15.4 changes them (REQ-0152, REQ-0013, REQ-0127). OrganizationSwitcher's Personal state shows a neutral person mark from the product's own icon set and never the user's picture, an active organisation still showing its image or initial; github() and google() send prompt=select_account on every authorize request by default and take selectAccount: false to turn it off, with a TypeError naming selectAccount for a value that is not a boolean; evoHub(), oidc() and oauth2() are unchanged and a reverification sends select_account either way. Depends on: IMP-0092, IMP-0082. Paths it may change: packages/core/src/providers/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/reverify/**, packages/core/src/testing/**, packages/react/src/components/organizations/**, packages/react/test/organizations/**, tests/acceptance/app/signin.spec.ts, tests/acceptance/app/organizations.spec.ts, docs/providers.md, docs/configuration.md. Done when: pnpm test:core test/providers test/oauth test/reverify and pnpm test:react pass; its own spec files (signin.spec.ts, organizations.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0142; the owner's check TST-0143 is his own and blocks nothing.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0152",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: this task builds it."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: github() asks which account."
+        },
+        {
+          "id": "REQ-0127",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: google() asks which account."
+        },
+        {
+          "id": "ARC-0090",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0090 r2: this task builds it."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "implements",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0009 r13: github() and its option."
+        },
+        {
+          "id": "ARC-0072",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0072 r2: google() and its option."
+        },
+        {
+          "id": "IMP-0092",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0092 r5: the switcher is built, and this changes its Personal state."
+        },
+        {
+          "id": "IMP-0082",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0082 r3: google() is built, and this adds its option."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0096",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 sections 16.1 and 16.5: an invitation link stops working when its creator loses the right to grant it",
+      "description": "Builds: ARC-0084 as review 14 sections 16.1 and 16.5 change it (REQ-0143). The invitation row's issuer (member, admin or api), written when the row is made on the member's route, the admin route and the server API on both adapters, and previewInvitation and acceptInvitation re-checking it each time the link is used: a member issuer still a live member whose role covers the invited role and who still holds org:invitations:manage, an admin issuer still in admins.userIds and live, an api issuer not checked; a link that fails answers not_found as a revoked link does; and docs/security-model.md. Depends on: IMP-0090. Paths it may change: packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, docs/security-model.md, docs/organizations.md, docs/server-api.md. Done when: pnpm test:core test/storage test/selfservice, pnpm test:convex and pnpm test:server test/storage pass, including the contract cases of TST-0144 on all three adapters; no browser spec is run for it; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0144.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0143",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: this task builds it."
+        },
+        {
+          "id": "ARC-0084",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0084 r2: this task builds it."
+        },
+        {
+          "id": "IMP-0090",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0090 r2: invitations are built, and this adds the issuer check to them."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0097",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 section 16.2: unlinking an account or removing a passkey signs the user's other devices out",
+      "description": "Builds: ARC-0093 (review 14 section 16.2, REQ-0157), with the changes it makes to ARC-0048, ARC-0077, ARC-0014, ARC-0036, ARC-0008, ARC-0022 and ARC-0079. revokeForRemovedCredential, sessions.sparedAt and sessionIsLive reading it; unlinkAccount taking the caller's session id and removePasskey ending the user's other sessions in the same operation, an admin's passkey removal ending all of them; the revoke reason credential_removed on session_revoked; the unlink and remove-a-passkey confirm dialogs saying \"Your other devices will be signed out.\"; and docs/security-model.md on the access token that keeps working until it expires. Depends on: IMP-0063, IMP-0086, IMP-0087. Paths it may change: packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/testing/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, packages/react/src/**, packages/react/test/**, tests/acceptance/app/unlink-signs-out.spec.ts, docs/security-model.md, docs/react.md. Done when: pnpm test:core test/storage test/selfservice test/passkeys test/revoke, pnpm test:convex, pnpm test:server test/storage and pnpm test:react pass; its own spec file (unlink-signs-out.spec.ts) passes in all three engines (pnpm exec playwright test unlink-signs-out.spec.ts), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0145, TST-0146.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101"
+      ],
+      "links": [
+        {
+          "id": "REQ-0157",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0157 r1: this task builds it."
+        },
+        {
+          "id": "REQ-0096",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: the unlink now ends other sessions."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: the passkey removal now ends other sessions."
+        },
+        {
+          "id": "ARC-0093",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0093 r1: this task builds it."
+        },
+        {
+          "id": "ARC-0048",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0048 r5: the unlink flow and its dialog."
+        },
+        {
+          "id": "ARC-0077",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0077 r2: the passkey removal."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0014 r15: the reason credential_removed."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "implements",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0036 r15: the flag-first write it reuses."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "implements",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0008 r14: sessionIsLive reading sparedAt."
+        },
+        {
+          "id": "ARC-0022",
+          "relation": "implements",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0022 r14: the self-service routes it changes."
+        },
+        {
+          "id": "ARC-0079",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0079 r2: the passkey remove dialog."
+        },
+        {
+          "id": "IMP-0063",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0063 r4: linking and unlinking are built, and this changes unlinking."
+        },
+        {
+          "id": "IMP-0086",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0086 r2: passkey removal is built, and this changes it."
+        },
+        {
+          "id": "IMP-0087",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0087 r3: passkeys in React are built, and this adds a line to their dialog."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0098",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 14 sections 16.3 and 16.4: the hub takes exact callback addresses, and the passkey challenge limit is explained",
+      "description": "Builds: ARC-0050, ARC-0051, ARC-0054 and ARC-0075 as review 14 sections 16.3 and 16.4 change them (REQ-0106, REQ-0107, REQ-0112, REQ-0082). Each hub.allowedClients entry an exact callback address, a host wildcard over the hub's parent domain kept with the same parent-domain and trailing-dot rules, the path exact and no query; validateConfig refusing an origin-only entry with a message that names the form needed; checkClient requiring redirect_uri to equal a matching entry byte for byte, the wildcard host replaced by the matched host; evo-auth check printing the exact callback address to register at the hub; the example's config and docs/hub.md moved to the new form; and the one sentence in docs/security-model.md saying why the passkey challenge's limit is accepted, with no code for it (section 16.4). Depends on: IMP-0066, IMP-0067, IMP-0068, IMP-0069. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/cli/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/cli-check/**, packages/convex/test/**, tests/acceptance/app/hub*.spec.ts, tests/acceptance/app/server-hub.spec.ts, tests/acceptance/app/hub-stack.ts, tests/acceptance/app/server-stack.ts, examples/**, docs/hub.md, docs/configuration.md, docs/command-line.md, docs/providers.md, docs/reference/**, docs/security-model.md. Done when: pnpm test:core test/hub test/config test/cli-check and pnpm test:convex pass; its own spec files (hub.spec.ts, hub-refusals.spec.ts, hub-chooser.spec.ts, hub-fallback.spec.ts, hub-passkeys.spec.ts, server-hub.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; Neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026). after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0147, TST-0148.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: this task builds it."
+        },
+        {
+          "id": "REQ-0107",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: check prints the callback address."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: the redirect_uri rule."
+        },
+        {
+          "id": "REQ-0082",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0082 r7: the security model's sentence on the passkey challenge."
+        },
+        {
+          "id": "ARC-0050",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0050 r7: this task builds it."
+        },
+        {
+          "id": "ARC-0051",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0051 r7: the refusals of the authorize and token routes."
+        },
+        {
+          "id": "ARC-0054",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0054 r6: evo-auth check on the app side."
+        },
+        {
+          "id": "ARC-0075",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0075 r2: the passkey challenge's accepted limit."
+        },
+        {
+          "id": "ARC-0056",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0056 r6: the test hub's config."
+        },
+        {
+          "id": "ARC-0068",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0068 r2: the server hub case's config."
+        },
+        {
+          "id": "ARC-0038",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0038 r10: ARC-0038 is the public files and docs/security-model.md, where this task writes the one sentence on the passkey challenge's limit."
+        },
+        {
+          "id": "IMP-0066",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0066 r5: the client rule is built, and this changes its entry form."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0067 r6: the hub routes are built, and this changes their redirect_uri rule."
+        },
+        {
+          "id": "IMP-0068",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0068 r5: evoHub() and check are built, and this changes what check prints."
+        },
+        {
+          "id": "IMP-0069",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0069 r7: the hub's browser cases are built, and this moves them to the new config."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0138",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Provider icons: the icon rule, the official marks, publicConfig and ProviderTile",
+      "description": "Review 14 section 15.1. validateConfig accepts an icon that is a data:image/svg+xml or data:image/png URI of at most 8 KB, with dark optional and falling back to light, and refuses, naming the provider and icon and never the value, an https: URL, a URI over 8 KB, another data type and an icon whose light or dark is not text; github() and google() carry the official marks unmodified, GitHub's black on light and white on dark and Google's full-colour G in both; oidc(), oauth2() and evoHub() carry none unless the app passes one; publicConfig's provider entries carry icon, and React's check accepts and an older check ignores it; ProviderTile renders an <img src> for a provider with an icon and the letter tile for one without, in the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin provider chips, and never writes the SVG into the page as markup; the hub chooser's HTML draws the icon as an <img> and keeps its policy. Run by pnpm test:core test/providers test/config test/public-config test/hub and pnpm test:react.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0100"
+      ],
+      "links": [
+        {
+          "id": "REQ-0156",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0156 r1: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0092 r5: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0093",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0093 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0139",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Provider icons in three browsers",
+      "description": "Review 14 section 15.1. In Chromium, Firefox and WebKit, in light and dark, screenshots of the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G; the hub chooser shows both, with no refused image in the console; a custom oidc() provider shows its letter tile and a provider given a data-URI icon shows that icon. Run by pnpm exec playwright test provider-icons.spec.ts hub-chooser.spec.ts in a VM on the Ubuntu server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0100"
+      ],
+      "links": [
+        {
+          "id": "REQ-0156",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0156 r1: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0113",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0113 r6: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0093",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0093 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0140",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin search by prefix on every adapter, and the panel's search as you type",
+      "description": "Review 14 section 15.2. The storage contract on the in-memory, Convex and SQLite adapters: a login or email prefix in another letter case finds its user; a prefix range holding a non-ASCII character finds its user and leaves out the next one; a search pages with the cursor and a cursor from another search is refused; an id search stays exact and takes no cursor; a display name finds nothing. In the panel under jsdom: a search starts after the pause with no Enter, a newer search cancels the one still running, and an answer that arrives after a newer one is dropped, so the list shows the newer; a pasted full id finds that user on the same pause. Run by pnpm test:core test/admin test/storage, pnpm test:convex, pnpm test:server test/storage and pnpm test:react.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0094",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0094 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0141",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin search as you type in three browsers",
+      "description": "Review 14 section 15.2. In Chromium, Firefox and WebKit, typing a few letters filters the user list without Enter, a mixed-case term finds a lower-case login, an email prefix finds its user, a pasted full id finds that user, and with the first response held back and answering after the second the list shows the second. Run by pnpm exec playwright test admin.spec.ts in a VM on the Ubuntu server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0100 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0091 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0094",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0094 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0142",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "The switcher's person mark, and github() and google() asking which account",
+      "description": "Review 14 sections 15.3 and 15.4. OrganizationSwitcher with no organisation active renders the person mark and not the user's picture, and an active organisation still renders its image or initial; in three browsers a header screenshot with no organisation active shows one avatar and the person mark. Both github() and google() put prompt=select_account in the authorize URL by default and leave it out with selectAccount: false, a value that is not a boolean is a TypeError naming selectAccount, a reverification sends it either way, and the fake provider in the three-browser suite receives the parameter. Run by pnpm test:core test/providers test/oauth test/reverify, pnpm test:react and pnpm exec playwright test signin.spec.ts organizations.spec.ts in a VM on the Ubuntu server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0152",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0152 r3: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0127",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0095",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0095 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0143",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Owner's check: GitHub asks which account",
+      "description": "The owner's own check of review 14 section 15.4, which needs his two GitHub accounts; it blocks nothing. TST-0142 proves the parameter is sent and the fake provider receives it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0013 r5: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0127",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0127 r2: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0095",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0095 r1: this is the output the test exercises."
+        },
+        {
+          "id": "TST-0142",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0142 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 15 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ],
+      "steps": [
+        "Open the example while two GitHub accounts are signed in to GitHub in the same browser.",
+        "Choose Sign in with GitHub.",
+        "See GitHub's account picker listing both accounts before anything is approved.",
+        "Pick the account you did not use last time and see the app show that account's login."
+      ]
+    },
+    {
+      "id": "TST-0144",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Invitations: the issuer is re-checked at preview and at accept, on all adapters",
+      "description": "Review 14 sections 16.1 and 16.5. Contract cases on the in-memory, Convex and SQLite adapters, each answering not_found exactly as a revoked link does, at accept and at preview alike: a creator removed from the organisation; a creator demoted below the invited role; a creator moved to a role without org:invitations:manage; a creator banned; a creator deleted; an admin creator taken off admins.userIds. A link made through the server API still works, and the plain case still joins. Run by pnpm test:core test/storage test/selfservice, pnpm test:convex and pnpm test:server test/storage.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0143",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0143 r2: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0096",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0096 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0145",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Removing a sign-in account or a passkey ends the user's other sessions",
+      "description": "Review 14 section 16.2. With sessions A, B and C of one user: unlinking an account from A ends B and C with the reason credential_removed and leaves A; removing a passkey from A does the same; an admin's removal of the passkey ends all three; the last-sign-in-method and reverification rules are unchanged; on a later revoke-all the spared session ends too. On the in-memory, Convex and SQLite adapters. Run by pnpm test:core test/storage test/selfservice test/passkeys test/revoke, pnpm test:convex, pnpm test:server test/storage and pnpm test:react (both confirm dialogs carry the line \"Your other devices will be signed out.\").",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101"
+      ],
+      "links": [
+        {
+          "id": "REQ-0157",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0157 r1: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0096",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0131 r2: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0097",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0097 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0146",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Unlinking GitHub signs a second browser out, in three browsers",
+      "description": "Review 14 section 16.2. In Chromium, Firefox and WebKit, a second browser signed in through GitHub is signed out within one token lifetime after the first browser unlinks GitHub. Run by pnpm exec playwright test unlink-signs-out.spec.ts in a VM on the Ubuntu server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101"
+      ],
+      "links": [
+        {
+          "id": "REQ-0157",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0157 r1: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0096",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0096 r4: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0097",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0097 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0147",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub: exact callback addresses and the redirect_uri rule",
+      "description": "Review 14 section 16.3. An exact callback address passes; each of these is refused: another path on the same origin, an added query, a trailing slash, and an origin-only config entry (validateConfig names the form needed and never the value). A wildcard entry passes for a matching host with the exact path and refuses another path. evo-auth check on an app using evoHub() prints the exact callback address to register at the hub. Run by pnpm test:core test/hub test/config test/cli-check and pnpm test:convex.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0107",
+          "relation": "verifies",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0107 r5: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0098 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0148",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub in three browsers with exact callback addresses",
+      "description": "Review 14 section 16.3. The hub cases of the three-browser suite, the passkey rerun and the server hub case included, pass in Chromium, Firefox and WebKit with the exact callback addresses in the hub's config. Run by pnpm exec playwright test hub.spec.ts hub-refusals.spec.ts hub-chooser.spec.ts hub-fallback.spec.ts hub-passkeys.spec.ts server-hub.spec.ts in a VM on the Ubuntu server.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0106 r6: this is the behaviour the test proves."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0112 r7: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0098",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0098 r1: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0149",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Convex component: neither a stranger nor a signed-in user can run its functions directly",
+      "description": "Review 14 section 16. packages/convex/test/local-backend/component-direct-call.check.ts, on a local Convex backend: a stranger who knows only the deployment's address, and then an ordinary signed-in user with a valid access token aimed at another user's data, try every route a client can use and every path form a client could send for a component function; each attempt is refused as a function that does not exist, the backend's own execution log shows no run inside the component, and no row changes; with the deployment's admin key the same arguments succeed and change the rows, so a refusal is not an artefact of a malformed request. It fails loudly, starting CRITICAL, if a later Convex version lets such a call through. Run by pnpm test:local-backend.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "REQ-0051",
+          "relation": "verifies",
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0051 r9: this is the behaviour the test proves."
+        },
+        {
+          "id": "IMP-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0041 r15: this is the output the test exercises."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        }
       ]
     }
   ]
