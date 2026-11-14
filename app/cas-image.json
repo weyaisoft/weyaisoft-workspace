@@ -2,7 +2,7 @@
  "built_against": {
   "core": 19,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 11
+  "setting_catalogue": 12
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -14788,7 +14788,7 @@
    "setting.layout.on_top.label": {"source":{"path":"/entries/setting.layout.on_top.label","text":"en-GB"},"text":"On top"},
    "setting.layout.padding.help": {"source":{"path":"/entries/setting.layout.padding.help","text":"en-GB"},"text":"Padding (layout): a whole number from 0 to 200, in px. It can be set for everyone or just for you."},
    "setting.layout.padding.label": {"source":{"path":"/entries/setting.layout.padding.label","text":"en-GB"},"text":"Padding"},
-   "setting.layout.place_contents.help": {"source":{"path":"/entries/setting.layout.place_contents.help","text":"en-GB"},"text":"Place contents (layout): start keeps what this capsule holds at its start; centre puts it in the middle of the capsule, both ways. It can be set for everyone or just for you."},
+   "setting.layout.place_contents.help": {"source":{"path":"/entries/setting.layout.place_contents.help","text":"en-GB"},"text":"Place contents (layout): start keeps what this capsule holds at its start; centre puts it in the middle of the capsule, both ways; fill stretches it to fill the capsule, both ways, its height shared by each one's layout weight. It can be set for everyone or just for you."},
    "setting.layout.place_contents.label": {"source":{"path":"/entries/setting.layout.place_contents.label","text":"en-GB"},"text":"Place contents"},
    "setting.layout.resizable.help": {"source":{"path":"/entries/setting.layout.resizable.help","text":"en-GB"},"text":"Resizable (layout): on or off. It can be set for everyone or just for you."},
    "setting.layout.resizable.label": {"source":{"path":"/entries/setting.layout.resizable.label","text":"en-GB"},"text":"Resizable"},
@@ -14800,7 +14800,7 @@
    "setting.layout.space_below.label": {"source":{"path":"/entries/setting.layout.space_below.label","text":"en-GB"},"text":"Space below"},
    "setting.layout.thickness.help": {"source":{"path":"/entries/setting.layout.thickness.help","text":"en-GB"},"text":"Thickness (layout): a whole number from 8 to 1200, in px. It can be set for everyone or just for you."},
    "setting.layout.thickness.label": {"source":{"path":"/entries/setting.layout.thickness.label","text":"en-GB"},"text":"Thickness"},
-   "setting.layout.weight.help": {"source":{"path":"/entries/setting.layout.weight.help","text":"en-GB"},"text":"Share of the free space in a row or bar body, from 0 to 100. Default 1. Zero keeps the content size; minimum and maximum sizes still apply."},
+   "setting.layout.weight.help": {"source":{"path":"/entries/setting.layout.weight.help","text":"en-GB"},"text":"Share of the free space in a row, a bar body or a capsule whose contents fill it, from 0 to 100. Default 1. Zero keeps the content size; minimum and maximum sizes still apply."},
    "setting.layout.weight.label": {"source":{"path":"/entries/setting.layout.weight.label","text":"en-GB"},"text":"Layout weight"},
    "setting.layout.width.help": {"source":{"path":"/entries/setting.layout.width.help","text":"en-GB"},"text":"Width (layout): a whole number from 40 to 4000, in px. It can be set for everyone or just for you."},
    "setting.layout.width.label": {"source":{"path":"/entries/setting.layout.width.label","text":"en-GB"},"text":"Width"},

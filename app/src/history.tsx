@@ -68,8 +68,9 @@ export function historyRows(entries: readonly HistoryEntry[], word: Word): Histo
   })
 }
 
-// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else,
-// as the store's undo_change_set allows (crates/capsule-store/src/lib.rs). The store checks again when it is pressed.
+// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else.
+// The store's undo_change_set (crates/capsule-store/src/lib.rs) also undoes capsules and text, which the agent tool uses
+// (REQ-0004); History offers it for a person's value saves only. The store checks again when it is pressed.
 export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
   entry.counts.set + entry.counts.reset > 0 && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || entry.counts[count] === 0)
 

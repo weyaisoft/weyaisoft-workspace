@@ -8,7 +8,8 @@ Start CAS and its local store (a self-hosted Convex backend, fetched on the firs
 scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](app/README.md#start-against-a-local-store)).
 Add `--blank` to start a new, blank world instead: one capsule in the middle of the screen, in a store of its own
 (`temp/cas-blank/`), so CAS's store is untouched. Use `--blank --stop` to stop it, and `--port` and `--app-port` to
-run it beside CAS.
+run it beside CAS. The blank world's first capsule is a seed: what you or your agent build from it is kept when CAS
+starts again. An agent changes the running world through the [agent tool](#agent-tool).
 CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built for.
 
 ## Setup
@@ -43,12 +44,38 @@ browser. Run it again to reuse what is running; `--stop` stops it, and the store
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
-  (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests.
+  (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
+  server agents change the running world through ([Agent tool](#agent-tool)).
 - `tools/worldgen/`: generates deterministic test worlds for load and scaling measurements.
 - [`docs/manual/`](docs/manual/README.md): the manual, with screenshots.
 - `archive/`: the old working process (rules, records, planning, hooks, skills and helper scripts), kept for
   reference and not used.
 - `temp/`: ignored scratch space.
+
+## Agent tool
+
+An agent in Claude Code changes the running CAS world through `scripts/agent-tool/`, a local MCP server
+(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`; no install step). `.mcp.json`
+registers it for this project as `cas`, so a Claude Code session started in the repository offers its tools once you
+approve the server. Start a world first, for example `scripts/cas.py --blank`.
+
+- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
+  `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
+  catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
+  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
+  agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes.
+- Each change is one change set made by the agent (`made_by` kind `agent`, id `claude`, or `CAS_AGENT_ID`) sent through
+  the store's `apply_change_set`, and undo goes through `undo_change_set`; the compiler in the store decides. A refused
+  change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History.
+- The tool changes the blank world and nothing else unless told otherwise: `CAS_WORLD` (in `.mcp.json`'s `env`) names
+  the world, `blank` by default or `cas` for CAS's own. It finds that world's store, started by `scripts/cas.py` or
+  `scripts/dev_store.py` from this checkout, by the world its record says it holds; `CAS_DATA_DIR` names one data folder,
+  whose store must still hold that world. When that world isn't running (or runs from two folders) the tool refuses
+  and changes nothing, even with another world running, so an agent never changes CAS's world by accident.
+- The server derives the store's access key from its admin key in the data folder. The key is never printed, logged or
+  returned, and is cut out of any reason the store gives. Every reply names the world it changed.
+
+`app/convex/agent-tool.test.ts` runs the tools against the real store module on the blank world.
 
 ## Checks
 

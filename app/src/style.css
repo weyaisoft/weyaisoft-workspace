@@ -103,6 +103,9 @@ body { margin: 0; }
 /* layout.place_contents centre: what the capsule holds sits in its middle, both ways, at its own width. */
 [data-place-contents="centre"] { display: flex; flex-direction: column; }
 [data-place-contents="centre"] > .capsule-host { flex: 1; justify-content: center; align-content: center; }
+/* layout.place_contents fill: what the capsule holds fills it, both ways; its rows share the height (App.tsx hostTracks). */
+[data-place-contents="fill"] { display: flex; flex-direction: column; }
+[data-place-contents="fill"] > .capsule-host { flex: 1; }
 .host-nodes, .host-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
 .host-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }

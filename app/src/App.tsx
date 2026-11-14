@@ -554,8 +554,28 @@ export function distributeWeight(available: number | undefined,
 // always the sequence's first ones. Each measurement takes one step from the children's own widths, never the shares
 // the weight gives them: another gives way while the row is wider than the host, and the last one comes back when its
 // full width, remembered from before it gave way, fits again. So one width always settles on the same row.
-function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
-  sequence: readonly string[]; framed?: boolean;
+// REQ-0004 (setting catalogue 12): a host's grid tracks from its capsule's layout.columns and layout.place_contents.
+// Columns share the width equally, or sit at their own width when the capsule centres what it holds. A capsule whose
+// contents fill it shares its height between its rows by each child's layout.weight (a row takes its heaviest child's);
+// a weight of 0 keeps a row at its content's height.
+const placeContents = (place: unknown) => place === 'centre' || place === 'fill' ? place : undefined
+export function hostTracks(owner: Capsule, children: Capsule[]): CSSProperties {
+  const columns = Math.max(1, Math.min(12, Math.floor(numberSetting(owner, 'layout.columns', 1))))
+  const place = setting(owner, 'layout.place_contents'), style: CSSProperties = {}
+  if (columns > 1) style.gridTemplateColumns = `repeat(${columns}, ${place === 'centre' ? 'max-content' : 'minmax(0, 1fr)'})`
+  if (place === 'fill' && children.length) {
+    const rows: number[] = []
+    children.forEach((child, index) => {
+      const row = Math.floor(index / columns)
+      rows[row] = Math.max(rows[row] ?? 0, numberSetting(child, 'layout.weight', 1))
+    })
+    style.gridTemplateRows = rows.map(weight => weight > 0 ? `minmax(max-content, ${weight}fr)` : 'max-content').join(' ')
+  }
+  return style
+}
+
+function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, tracks, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
+  sequence: readonly string[]; framed?: boolean; tracks?: CSSProperties;
   children: (rows: HostRows, flows: Map<string, CSSProperties>, gave: ReadonlySet<string>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
@@ -732,7 +752,7 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     }
   }, [owner, host, gap, structure, image, framed, children, sequence, count])
   return framed ? children(layout, flows, gave) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows, gave)}</div>
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ ...tracks, gap }}>{children(layout, flows, gave)}</div>
 }
 
 // What the drawing components draw from: the image, its scene and locale, and what is worked out once per image. They
@@ -886,7 +906,9 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       // The placed children that can give way in a one-row host, in the order they do (ticket 2427).
       const sequence = collapseSequence(image.capsules, placed.filter(child => child.form === 'full' &&
         image.capsules[child.id].renderer !== 'bar').map(child => child.id))
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}>
+      const tracks = hostTracks(capsule, placed.map(child => image.capsules[child.id]))
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}
+        tracks={tracks}>
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
@@ -989,7 +1011,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
-      data-place-contents={setting(capsule, 'layout.place_contents') === 'centre' ? 'centre' : undefined}
+      data-place-contents={placeContents(setting(capsule, 'layout.place_contents'))}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),

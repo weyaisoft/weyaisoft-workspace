@@ -89,6 +89,6 @@ fn a_refused_value_writes_nothing() {
 #[test]
 fn undo_refuses_a_change_set_with_lasting_values() {
     let mut store = holding();
-    let undone = undo_change_set(&mut store, 1, "ann", &mut NoMeter);
+    let undone = undo_change_set(&mut store, 1, &Maker::person("ann"), &mut NoMeter);
     assert!(undone.as_ref().is_err_and(|e| e.contains("lasting values")), "{undone:?}");
 }

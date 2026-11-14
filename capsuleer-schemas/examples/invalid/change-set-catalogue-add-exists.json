@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 11,
-      "version": 12,
+      "replaces_version": 12,
+      "version": 13,
       "add": [
         {
           "id": "appearance.opacity",
@@ -29,7 +29,7 @@
             "personal"
           ],
           "label_key": "setting.appearance.opacity.label",
-          "since": 12,
+          "since": 13,
           "help_key": "setting.appearance.opacity.help"
         }
       ],
