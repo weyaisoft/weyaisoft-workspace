@@ -11,7 +11,7 @@ import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
 import type { BarSizes } from './bar-size'
 import { controls, focusStop } from './keys'
-import { openApp } from './launcher'
+import { appOf, openApp } from './launcher'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -182,6 +182,17 @@ export function appTab(image: AppImage, capsule: Capsule, frame: Frame): string 
   return target?.renderer === 'app' && !target.home ? binding.key : undefined
 }
 
+// Issue #659: the app and page a tab is bound to when it names a page of another app the store holds; such a tab (a
+// shell's Help, drawn in every app) opens that app on that page.
+export function otherAppPage(image: AppImage, capsule: Capsule, frame: Frame): { app: string; page: string } | undefined {
+  const binding = capsule.family?.binding
+  if (capsule.renderer !== 'tab' || binding?.kind !== 'record' || frame.pages.includes(binding.key)) return undefined
+  const page = Object.hasOwn(image.capsules, binding.key) ? image.capsules[binding.key] : undefined
+  if (page?.renderer !== 'page') return undefined
+  const app = appOf(image, binding.key)
+  return app !== undefined && app !== frame.root ? { app, page: binding.key } : undefined
+}
+
 const owns = (event: { target: EventTarget; currentTarget: Element }) =>
   event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget
 // Every frame action runs through this. An event a keymap binding in keys.ts already consumed (a bound key, a pending
@@ -201,6 +212,8 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   const capsule = image.capsules[id]
   const app = appTab(image, capsule, frame)
   if (app) { const open = () => openApp(app); return { 'data-app-tab': app, onClick: clicked(open), onKeyDown: pressed(open) } }
+  const away = otherAppPage(image, capsule, frame)
+  if (away) { const open = () => openApp(away.app, away.page); return { 'data-app-tab': away.app, onClick: clicked(open), onKeyDown: pressed(open) } }
   const page = pageTab(capsule, frame), dock = parent && image.capsules[parent]?.renderer === 'dock' ? parent : undefined
   // A page tab inside a dock is both: activating it chooses it in the dock, then shows its page.
   if (page || dock) {

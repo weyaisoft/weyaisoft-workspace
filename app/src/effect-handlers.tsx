@@ -18,9 +18,11 @@ import type { StoreAddress } from './store'
 // files opens a file the person picks and keeps a file save waiting for their approval of its preview, in the store at
 // address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices, and
 // requestsChanged is told when one settles.
+// The saves and notices, together as the app root draws them (all), and apart for a requests capsule (issue #659).
+export interface Handled { all: ReactNode; saves: ReactNode[]; waiting: number; approved: number; notices: ReactNode }
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
-  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): ReactNode {
+  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): Handled {
   const [notices, setNotices] = useState<{ key: number; text: string }[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
@@ -65,5 +67,6 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
         ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
         onClick={() => close(key)}>×</button>
     </p>) : undefined
-  return files.panel || shown ? <>{files.panel}{shown}</> : undefined
+  return { all: files.panel || shown ? <>{files.panel}{shown}</> : undefined, saves: files.saves, waiting: files.waiting,
+    approved: files.approved, notices: shown }
 }

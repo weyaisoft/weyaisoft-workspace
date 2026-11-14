@@ -70,6 +70,29 @@ const glyphs: Record<string, ReactNode> = {
   cup: <path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4zM11.5 7h1a1.75 1.75 0 0 1 0 3.5h-1.2M5.5 1.5v2.5M8 1.5v2.5" />,
   basket: <path d="M1.5 6.5h13l-1.5 7h-10zM5 6.5l2-5M11 6.5l-2-5M5.5 9v2.5M8 9v2.5M10.5 9v2.5" />,
   apps: <><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></>,
+  // Issue #659: the glyphs a designed CAS draws in its navigation, tool rail and requests. The core catalogue lists every
+  // name here (core.json icons), and capc refuses an appearance.icon outside it.
+  chart: <path d="M2 13.5h12M3 11l3.5-4 3 2.5L14 4" />,
+  door: <path d="M3.5 14.5V2h9v12.5M2 14.5h12M9.75 8.25v.5" />,
+  map: <path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5zM5.5 2v10M10.5 4v10" />,
+  history: <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2 2.5v3h3M8 5v3.2l2 1.3" />,
+  gallery: <><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" /><circle cx="5.5" cy="6.5" r="1.25" /><path d="M1.5 11.5l3.5-3 3 2.5 2.5-2 4 3" /></>,
+  pencil: <path d="M10.5 2.5l3 3-8 8H2.5v-3zM9 4l3 3" />,
+  inbox: <path d="M1.5 9.5l2-6.5h9l2 6.5v4h-13zM1.5 9.5h4l1 1.5h3l1-1.5h4" />,
+  receipt: <path d="M3.5 1.5h9v13l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM5.5 5h5M5.5 7.5h5M5.5 10h3" />,
+  file: <path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3" />,
+  pin: <path d="M6 1.5h4M7 1.5v4L4.5 8.5h7L9 5.5v-4M8 8.5v6" />,
+  search: <><circle cx="7" cy="7" r="4.5" /><path d="M10.3 10.3 14 14" /></>,
+  folder: <path d="M1.5 4a1 1 0 0 1 1-1h3.5l1.5 1.5h6a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" />,
+  check: <path d="M3 8.5l3 3 7-7" />,
+  undo: <path d="M5.5 3.5 2.5 6.5l3 3M2.5 6.5h7a4 4 0 0 1 0 8h-2" />,
+  close: <path d="M4 4l8 8M12 4l-8 8" />,
+  upload: <path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6M2.5 10.5v3h11v-3" />,
+  download: <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M2.5 10.5v3h11v-3" />,
+  book: <path d="M8 4c-1.5-1.2-3.5-1.5-6-1.5v10c2.5 0 4.5.3 6 1.5 1.5-1.2 3.5-1.5 6-1.5v-10c-2.5 0-4.5.3-6 1.5zM8 4v10" />,
+  move: <path d="M8 1.5v13M1.5 8h13M6 3.5 8 1.5l2 2M6 12.5l2 2 2-2M3.5 6 1.5 8l2 2M12.5 6l2 2-2 2" />,
+  clock: <><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5V8l2.5 1.5" /></>,
+  leaf: <path d="M3 13c0-6 4-10 10.5-10.5C13 9 9 13 3 13zM3 13l6-6" />,
 }
 export const iconNames = Object.keys(glyphs)
 // The glyph for a name in the set, or the capsule glyph for any other: for a launcher's tile, where one app's bad icon

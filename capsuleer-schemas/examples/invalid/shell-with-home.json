@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/change-set@1",
+ "id": "deck.shell_with_home",
+ "made_by": {
+  "kind": "package",
+  "id": "deck"
+ },
+ "intent": "Refuse a shell placed inside an app.",
+ "base_world_revision": 0,
+ "check_only": true,
+ "put": [
+  {
+   "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "deck.inner.shell",
+    "type": {
+     "id": "shell",
+     "version": 1
+    },
+    "revision": 1,
+    "owner": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "text": {
+     "title_key": "capsule.deck.inner.shell.title",
+     "intent": "Draw a shell inside the Figures app.",
+     "description": "A shell with a home, though a shell is drawn in every app and has none."
+    },
+    "home": {
+     "capsule": "deck.two.app",
+     "host": "contents"
+    },
+    "origin": {
+     "made_by": {
+      "kind": "package",
+      "id": "deck"
+     },
+     "created_ms": 1795132800000
+    }
+   },
+   "replaces_revision": null
+  }
+ ],
+ "delete": [],
+ "text": {
+  "en-GB": {
+   "capsule.deck.inner.shell.title": "Inner shell"
+  }
+ }
+}

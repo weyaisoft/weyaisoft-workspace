@@ -19,7 +19,8 @@ import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
-import { Launcher, type AppTile } from './launcher'
+import { Launcher, Switcher, type AppTile } from './launcher'
+import { Requests, type RequestsView } from './requests'
 import { CommandLine } from './command'
 import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
 import { Table } from './table'
@@ -76,6 +77,8 @@ export interface RendererView {
   act?: Act
   // A launcher's tiles: the store's apps, worked out by the engine from the image (goal 28f, src/launcher.tsx).
   apps?: readonly AppTile[]
+  // A requests capsule's saves and notices, and closing the bar it opened in (issue #659, src/requests.tsx).
+  requests?: RequestsView
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -83,7 +86,7 @@ export type Renderer = ComponentType<RendererView>
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', history: 'frame', input: 'field', launcher: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
-  setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
+  requests: 'frame', setting_field: 'field', shell: 'gap', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
 export const outerPart = (renderer: string, form: string) =>
@@ -97,7 +100,7 @@ export const outerPart = (renderer: string, form: string) =>
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
 // plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
-function Surface({ view, head, title, brand, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; children?: ReactNode }) {
+function Surface({ view, head, title, brand, lead, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; lead?: string; children?: ReactNode }) {
   const badge = view.count !== undefined
     ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
   if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
@@ -129,10 +132,17 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
     {mark}{badge}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
+    {lead !== undefined && <p className="capsule-lead">{lead}</p>}
   </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{empty}{view.form === 'full' && status}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
-function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }
+// A page's lead_key (issue #659) is a line under its title saying what the page is for.
+function PageRenderer(v: RendererView) {
+  const lead = typeof v.inputs.lead_key === 'string' ? v.inputs.lead_key : undefined
+  return <Surface view={v} lead={lead !== undefined ? v.word(lead) : undefined}>{v.hosts.main}</Surface>
+}
+// A shell draws nothing of its own: the frame draws its contents in the app that is open (App.tsx scene).
+function ShellRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function BarRenderer(v: RendererView) {
   return <Surface view={v} head="bar_head" title="bar_name" brand={v.inputs.about === true}>{v.hosts.body}</Surface>
 }
@@ -149,7 +159,7 @@ function TextRenderer(v: RendererView) {
 }
 function CellRenderer(v: RendererView) { return <Surface view={v} /> }
 // The capsule's title, then its setting's label, value, provenance, reset and refusal (src/setting-field.tsx).
-function SettingFieldRenderer(v: RendererView) { return <><Surface view={v} /><SettingField {...v} /></> }
+function SettingFieldRenderer(v: RendererView) { return v.form === 'control' ? <SettingField {...v} /> : <><Surface view={v} /><SettingField {...v} /></> }
 // The rows bound to its rows port, with its columns, sort, paging, pinning and row selection (src/table.tsx).
 function TableRenderer(v: RendererView) {
   return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}<Table view={v} /></Surface>
@@ -176,7 +186,12 @@ function AppMapRenderer(v: RendererView) {
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
 // The store's apps as tiles; choosing one opens it (goal 28f, src/launcher.tsx).
-function LauncherRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface> }
+// Compact, it is the app switcher: a button naming the app that is open, with a menu of the apps (issue #659).
+function LauncherRenderer(v: RendererView) {
+  return v.form === 'compact' ? <Switcher view={v} /> : <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface>
+}
+// What waits for the person in the app that is open (issue #659, src/requests.tsx); as an icon, its mark and how many.
+function RequestsRenderer(v: RendererView) { return <Requests view={v} /> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
 function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 
@@ -184,6 +199,6 @@ function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer, launcher: LauncherRenderer,
-  logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
-  setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
+  logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer, requests: RequestsRenderer,
+  setting_field: SettingFieldRenderer, shell: ShellRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }

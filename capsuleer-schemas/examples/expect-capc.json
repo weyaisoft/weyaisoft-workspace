@@ -1124,6 +1124,11 @@
   "path": ".capsules[0].home",
   "message": "home chain loops back"
  },
+ "icon-unknown.json": {
+  "code": "R_UNKNOWN_ICON",
+  "path": ".put[0].capsule.values.appearance.icon",
+  "message": "unknown icon star"
+ },
  "input-choice-empty.json": {
   "code": "T_INPUT_CHOICES",
   "path": ".put[0].capsule",
@@ -2443,6 +2448,26 @@
   "code": "E_SETTING_SINCE",
   "path": ".settings[0].since",
   "message": "setting layout.later is since version 2, but the catalogue is only at version 1"
+ },
+ "shell-logic.json": {
+  "code": "R_SHELL_LOGIC",
+  "path": ".put[0].capsule.type",
+  "message": "deck.shell.side.visits is logic in shell deck.shell, which every app draws"
+ },
+ "shell-reach-in.json": {
+  "code": "R_SHELL_REACH",
+  "path": ".put[0].capsule.family.of",
+  "message": "deck.shell.side.from_app names deck.shell.side, a capsule of shell deck.shell"
+ },
+ "shell-reach-out.json": {
+  "code": "R_SHELL_REACH",
+  "path": ".put[0].capsule.family.of",
+  "message": "deck.one.app.in_shell is in shell deck.shell and names deck.one.app, outside it"
+ },
+ "shell-with-home.json": {
+  "code": "R_HOME_ROOT",
+  "path": ".put[0].capsule.home",
+  "message": "a shell is drawn in every app and has no home"
  },
  "show-machine-missing.json": {
   "code": "R_MACHINE_SETTING",

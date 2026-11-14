@@ -6,7 +6,7 @@
 // Which apps are listed: those that say what they are for (text.purpose_key), so the schema examples the store holds
 // beside them stay out of the way. The one the launcher sits in comes first, marked as open; the rest follow by name.
 // Each tile's mark is the app's appearance.icon drawn in that app's own theme, so the launcher shows each app's look.
-import type { CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { glyphFor } from './forms'
 import { appOf, setting, text, type AppImage } from './image'
 
@@ -17,6 +17,8 @@ import { activeTheme, themeStyle, type Theme } from './theme'
 export interface AppTile {
   id: string; name: string; purpose: string; icon: string; current: boolean; href: string
   look: { surface: string; accent: string; line: string; font: string }
+  // Whether the app holds a launcher drawn in full, so the switcher's All apps leads to it (issue #659).
+  launcher: boolean
 }
 
 const has = (image: AppImage, id: string) => Object.hasOwn(image.capsules, id)
@@ -40,13 +42,14 @@ export function openingApp(image: AppImage, locale: string, roots: readonly stri
 }
 
 // The address of an app: this one's, naming the app and no page, so its own first page shows.
-export function appHref(id: string, from = typeof window === 'undefined' ? 'http://localhost/' : window.location.href): string {
+// Issue #659: with a page, that page of the app (a shell's tab bound to one app's page, opened from another).
+export function appHref(id: string, from = typeof window === 'undefined' ? 'http://localhost/' : window.location.href, page?: string): string {
   const url = new URL(from)
   url.searchParams.set('app', id)
-  url.searchParams.delete('page')
+  if (page === undefined) url.searchParams.delete('page'); else url.searchParams.set('page', page)
   return `${url.pathname}${url.search}`
 }
-export function openApp(id: string) { window.location.assign(appHref(id)) }
+export function openApp(id: string, page?: string) { window.location.assign(appHref(id, undefined, page)) }
 
 const colour = (theme: Theme, token: string, fallback: string) => {
   const value = theme.tokens[token]?.value
@@ -59,13 +62,15 @@ const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', s
 // capsule mark, so one broken app never hides the others.
 export function appTiles(image: AppImage, locale: string, here: string | undefined, roots: readonly string[]): AppTile[] {
   const collator = new Intl.Collator(locale)
+  const holders = new Set(Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'launcher'
+    && setting(capsule, 'placement.display') !== 'compact').map(([id]) => appOf(image, id)))
   return listedApps(image, locale, roots).map(id => {
     const capsule = image.capsules[id]
     let theme: Theme
     try { theme = activeTheme(image, id) } catch { theme = image.theme }
     const icon = setting(capsule, 'appearance.icon')
     return { id, name: word(image, locale, capsule.text.title_key) ?? id, purpose: word(image, locale, purposeKey(image, id))!,
-      icon: typeof icon === 'string' ? icon : 'capsule', current: id === here, href: appHref(id),
+      icon: typeof icon === 'string' ? icon : 'capsule', current: id === here, href: appHref(id), launcher: holders.has(id),
       look: { surface: colour(theme, 'surface_2', '#1b1f26'), accent: colour(theme, 'accent', '#4f8cff'),
         line: colour(theme, 'line_2', '#2a303a'), font: fonts[String(theme.tokens.body_font?.value)] ?? fonts.inter } }
   }).sort((a, b) => Number(b.current) - Number(a.current) || collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
@@ -76,7 +81,8 @@ const WORDS = { here: ['cas.launcher.here', 'Open now'], none: ['cas.launcher.no
   missing: ['cas.launcher.missing.title', "This app isn't in this store"],
   asked: ['cas.launcher.missing.asked', 'The address asks for {app}.'],
   hint: ['cas.launcher.missing.hint', 'No app here has that name: it may have been removed, or the link may be mistyped. All apps lists every app this store holds.'],
-  all: ['cas.launcher.missing.all', 'All apps'] } as const
+  all: ['cas.launcher.missing.all', 'All apps'], store: ['cas.launcher.store', 'Capsuleer store'],
+  switch: ['cas.launcher.switch', 'Switch app'] } as const
 const say = (view: RendererView, [key, english]: readonly [string, string]) => { try { return view.word(key) } catch { return english } }
 
 // Issue #648: an address naming an app the store doesn't hold (removed since, mistyped, or not an app at all) says so,
@@ -120,4 +126,53 @@ export function Launcher({ view }: { view: RendererView }) {
         : <a className="launcher-tile" href={tile.href} data-app={tile.id} data-focus-stop="" {...view.part('item')}>{body}</a>}</li>
     })}
   </ul>
+}
+
+// Issue #659: the launcher drawn compact is the app switcher. Its button names the app that is open, in that app's mark
+// and type, with the store's name under it; pressing it opens a menu of the store's apps, the open one ticked, and All
+// apps, which leads to the app that holds a launcher in full. Escape, a press outside it or choosing an app closes it.
+export function Switcher({ view }: { view: RendererView }) {
+  const tiles = view.apps ?? []
+  const here = tiles.find(tile => tile.current) ?? tiles[0]
+  const [open, setOpen] = useState(false)
+  const menuId = useId(), box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', outside, true)
+    return () => document.removeEventListener('pointerdown', outside, true)
+  }, [open])
+  const all = tiles.find(tile => tile.launcher)
+  const mark = (tile: AppTile) => <span className="launcher-mark switcher-mark" aria-hidden="true"
+    style={{ '--app-surface': tile.look.surface, '--app-accent': tile.look.accent, '--app-line': tile.look.line } as CSSProperties}>
+    <svg viewBox="0 0 16 16">{glyphFor(tile.icon)}</svg></span>
+  if (!here) return <p className="launcher-none">{say(view, WORDS.none)}</p>
+  return <div className="switcher" ref={box} onKeyDown={event => {
+    if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); button.current?.focus() }
+  }}>
+    <button ref={button} type="button" className="switcher-button" data-focus-stop="" aria-haspopup="menu" aria-expanded={open}
+      aria-controls={open ? menuId : undefined} onClick={() => setOpen(!open)} {...view.part('item')}>
+      {mark(here)}
+      <span className="switcher-words">
+        <span className="switcher-name" style={{ fontFamily: here.look.font }} {...view.part('label')}>{here.name}</span>
+        <span className="switcher-store">{say(view, WORDS.store)}</span>
+      </span>
+      <svg className="switcher-chevrons" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 6l3-3 3 3M5 10l3 3 3-3" /></svg>
+    </button>
+    {open && <div id={menuId} className="switcher-menu" role="menu" aria-label={say(view, WORDS.switch)}>
+      <p className="switcher-heading" aria-hidden="true">{say(view, WORDS.switch)}</p>
+      {tiles.map(tile => <a key={tile.id} role="menuitem" className="switcher-item" href={tile.href} data-app={tile.id}
+        data-focus-stop="" aria-current={tile.current ? 'page' : undefined} {...view.part('item')}
+        onClick={event => { if (tile.current) { event.preventDefault(); setOpen(false); button.current?.focus() } }}>
+        {mark(tile)}
+        <span className="switcher-words">
+          <span className="switcher-name" style={{ fontFamily: tile.look.font }}>{tile.name}</span>
+          <span className="switcher-purpose" {...view.part('body')}>{tile.purpose}</span>
+        </span>
+        {tile.current && <svg className="switcher-check" viewBox="0 0 16 16" aria-hidden="true">{glyphFor('check')}</svg>}
+      </a>)}
+      {all && <a role="menuitem" className="switcher-all" href={all.href} data-focus-stop="">
+        <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('apps')}</svg>{say(view, WORDS.all)}</a>}
+    </div>}
+  </div>
 }

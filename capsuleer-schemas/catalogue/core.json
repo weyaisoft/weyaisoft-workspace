@@ -1,7 +1,8 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 19,
+ "icons": ["capsule", "home", "settings", "help", "notes", "activity", "reference", "cup", "basket", "apps", "chart", "door", "map", "history", "gallery", "pencil", "inbox", "receipt", "file", "pin", "search", "folder", "check", "undo", "close", "upload", "download", "book", "move", "clock", "leaf"],
+ "version": 20,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -306,9 +307,27 @@
    "id": "launcher",
    "version": 1,
    "forms": [
+    "full",
+    "compact"
+   ],
+   "purpose": "The launcher, drawn from the image: one tile per app in it, with its mark, name and purpose; choosing a tile opens that app, and the app it sits in is marked as the one open. Compact, it is the app switcher: a button naming the app drawn, which opens a menu of the apps and a way to all of them."
+  },
+  {
+   "id": "shell",
+   "version": 1,
+   "forms": [
     "full"
    ],
-   "purpose": "The launcher, drawn from the image: one tile per app in it, with its mark, name and purpose; choosing a tile opens that app, and the app it sits in is marked as the one open."
+   "purpose": "The shell: capsules every app in the store takes on, such as a navigation bar, a command line and a tool rail. It draws nothing of its own; its contents are drawn in the frame of whichever app is open, beside that app's own."
+  },
+  {
+   "id": "requests",
+   "version": 1,
+   "forms": [
+    "full",
+    "icon"
+   ],
+   "purpose": "The requests waiting for the person in the app that is open: each file save to approve, with its preview and its Approve and Deny, and each notice the app gave. As an icon it shows how many wait."
   },
   {
    "id": "command",
@@ -2021,10 +2040,11 @@
    "id": "launcher",
    "version": 1,
    "label_key": "type.launcher",
-   "purpose": "Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it.",
+   "purpose": "Launcher: every app in the store as a tile with its mark, name and purpose; choosing one opens it. Compact, it is the app switcher: a button naming the app that is open, with a menu of the apps.",
    "renderer": "launcher",
    "forms": [
-    "full"
+    "full",
+    "compact"
    ],
    "defaults": {},
    "policy": {
@@ -2101,6 +2121,168 @@
    ],
    "locked_reason_key": "type.launcher.locked_reason"
   },
+ {
+  "schema": "capsuleer/capsule-type@1",
+  "id": "shell",
+  "version": 1,
+  "label_key": "type.shell",
+  "purpose": "The shell: capsules every app in the store takes on (navigation, a command line, a tool rail), drawn in the frame of whichever app is open beside its own. It has no home, and holds no logic or data, so it never ties one app to another.",
+  "renderer": "shell",
+  "forms": [
+   "full"
+  ],
+  "defaults": {
+   "lifecycle.removable": false,
+   "behaviour.foldable": false
+  },
+  "policy": {
+   "*": "on",
+   "group:logic": "off",
+   "layout.edge": "off",
+   "layout.edge_order": "off",
+   "layout.thickness": "off",
+   "layout.min_thickness": "off",
+   "layout.max_thickness": "off",
+   "layout.length": "off",
+   "layout.length_px": "off",
+   "layout.align": "off",
+   "layout.layer": "off",
+   "layout.on_top": "off",
+   "layout.space_above": "off",
+   "layout.space_below": "off",
+   "behaviour.show": "off",
+   "behaviour.opens": "off",
+   "behaviour.closed": "off",
+   "behaviour.push": "off",
+   "behaviour.expand": "off",
+   "behaviour.splittable": "off",
+   "content.table.page_size": "off",
+   "content.table.columns": "off",
+   "content.table.sort": "off",
+   "content.table.pinned_first": "off",
+   "content.chart.height": "off",
+   "content.chart.legend": "off",
+   "content.chart.crosshair": "off",
+   "content.chart.range": "off",
+   "content.chart.max_lines": "off",
+   "content.menu.items": "off",
+   "content.menu.opens": "off",
+   "logic.bypassed": "off",
+   "group:placement": "locked",
+   "behaviour.foldable": "off",
+   "behaviour.pop_out": "off",
+   "content.keymap.bindings": "off",
+   "content.keymap.show_hints": "off"
+  },
+  "parts": [
+   {
+    "name": "gap",
+    "label_key": "part.gap"
+   }
+  ],
+  "locked_reason_key": "type.shell.locked_reason",
+  "hosts": [
+   {
+    "name": "contents",
+    "label_key": "host.contents",
+    "accepts": [
+     "*"
+    ],
+    "max_children": 256,
+    "arrangement": "stack"
+   }
+  ]
+ },
+ {
+  "schema": "capsuleer/capsule-type@1",
+  "id": "requests",
+  "version": 1,
+  "label_key": "type.requests",
+  "purpose": "Requests: what waits for the person in the app that is open (file saves to approve, with their previews, and notices), each with its actions. As an icon it shows how many wait.",
+  "renderer": "requests",
+  "forms": [
+   "full",
+   "icon"
+  ],
+  "defaults": {},
+  "policy": {
+   "*": "on",
+   "group:logic": "off",
+   "layout.edge": "off",
+   "layout.edge_order": "off",
+   "layout.thickness": "off",
+   "layout.min_thickness": "off",
+   "layout.max_thickness": "off",
+   "layout.length": "off",
+   "layout.length_px": "off",
+   "layout.align": "off",
+   "layout.layer": "off",
+   "layout.on_top": "off",
+   "layout.space_above": "off",
+   "layout.space_below": "off",
+   "behaviour.show": "off",
+   "behaviour.opens": "off",
+   "behaviour.closed": "off",
+   "behaviour.push": "off",
+   "behaviour.expand": "off",
+   "behaviour.splittable": "off",
+   "content.menu.items": "off",
+   "content.menu.opens": "off",
+   "content.chart.height": "off",
+   "content.chart.legend": "off",
+   "content.chart.crosshair": "off",
+   "content.chart.range": "off",
+   "content.chart.max_lines": "off",
+   "logic.bypassed": "off",
+   "content.keymap.bindings": "off",
+   "content.keymap.show_hints": "off"
+  },
+  "parts": [
+   {
+    "name": "frame",
+    "label_key": "part.frame",
+    "states": [
+     "hover",
+     "focus",
+     "selected"
+    ]
+   },
+   {
+    "name": "head",
+    "label_key": "part.head"
+   },
+   {
+    "name": "title",
+    "label_key": "part.title"
+   },
+   {
+    "name": "item",
+    "label_key": "part.item",
+    "states": [
+     "hover",
+     "focus",
+     "selected"
+    ]
+   },
+   {
+    "name": "icon",
+    "label_key": "part.icon"
+   },
+   {
+    "name": "label",
+    "label_key": "part.label"
+   },
+   {
+    "name": "body",
+    "label_key": "part.body"
+   },
+   {
+    "name": "count_badge",
+    "label_key": "part.count_badge"
+   }
+  ],
+  "locked_reason_key": "type.requests.locked_reason"
+ },
   {
    "schema": "capsuleer/capsule-type@1",
    "id": "command",

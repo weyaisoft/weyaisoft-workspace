@@ -13,6 +13,7 @@
 // Without a store (a page opened with no store address), requests and content last as long as the page.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
+import { glyphFor } from './forms'
 import { loadEffectRequests, putFile, readFile, requestEffects, settleRequest, type EffectRequest, type StoreAddress } from './store'
 
 // The most bytes a file holds: a file handle's size allows no more (core catalogue, file.opened).
@@ -146,6 +147,10 @@ export interface FileEffects {
   take(effect: HandedEffect): void
   // The saves waiting for approval, each with its preview.
   panel: ReactNode
+  // The same saves one by one, and how many wait for approval and for a place, for a requests capsule (issue #659).
+  saves: ReactNode[]
+  waiting: number
+  approved: number
 }
 // changed is told once a save has settled, so another list of the profile's requests (the command line's) reads again.
 export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAddress | undefined, word: Word,
@@ -338,9 +343,11 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     const [header, ...body] = rows
     const shown = body.slice(0, PREVIEW_ROWS)
     const id = `file-save-${request}`
+    const glyph = (name: string) => <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor(name)}</svg>
     return <section key={request} className="live-status file-save" aria-labelledby={`${id}-title`} data-request={request}>
+      <span className="file-save-mark" aria-hidden="true">{glyph('file')}</span>
       <p id={`${id}-title`} className="file-save-title">
-        {word('cas.files.save_title', 'Save this file?')} <strong>{file.name}</strong>
+        <span className="file-save-ask">{word('cas.files.save_title', 'Save this file?')}</span> <strong>{file.name}</strong>
         <span className="file-save-size"> {body.length} {body.length === 1 ? word('cas.files.row', 'row') : word('cas.files.rows', 'rows')}, {file.size} {word('cas.files.bytes', 'bytes')}</span>
       </p>
       {problem ? <p className="file-save-problem">{problem}</p> : header && <div className="file-save-preview">
@@ -353,18 +360,20 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
       <p className="file-save-actions">{actions}</p>
     </section>
   }
+  const icon = (name: string) => <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor(name)}</svg>
   const saves = [...ready.map(item => section(item.request, item.file, item.text, undefined, <>
-    <span>{word('cas.files.choose_help', 'Approved. Nothing is written until you choose where to save it.')}</span>
-    <button type="button" id={`file-save-${item.request}-choose`} className="reset-link" data-focus-stop=""
-      onClick={() => choose(item)}>{word('cas.files.choose', 'Choose where to save')}</button>
+    <span className="file-save-help">{word('cas.files.choose_help', 'Approved. Nothing is written until you choose where to save it.')}</span>
+    <button type="button" id={`file-save-${item.request}-choose`} className="reset-link file-save-primary" data-focus-stop=""
+      onClick={() => choose(item)}>{icon('folder')}{word('cas.files.choose', 'Choose where to save')}</button>
+    <span className="file-save-approved">{icon('check')}{word('cas.files.approved', 'Approved')}</span>
   </>)), ...pending.filter(item => !ready.some(r => r.request === item.request.id)).map(item =>
     section(item.request.id, item.file, item.content, item.problem, <>
-      <span>{word('cas.files.save_help', 'Nothing is written until you approve and choose where to save it.')}</span>
-      <button type="button" id={`file-save-${item.request.id}-approve`} className="reset-link" data-focus-stop=""
-        disabled={busy === item.request.id || item.content === undefined} onClick={() => approve(item)}>{word('cas.files.approve', 'Approve and choose where to save')}</button>
-      <button type="button" className="reset-link" data-focus-stop="" disabled={busy === item.request.id}
+      <span className="file-save-help">{word('cas.files.save_help', 'Nothing is written until you approve and choose where to save it.')}</span>
+      <button type="button" id={`file-save-${item.request.id}-approve`} className="reset-link file-save-primary" data-focus-stop=""
+        disabled={busy === item.request.id || item.content === undefined} onClick={() => approve(item)}>{icon('check')}{word('cas.files.approve', 'Approve and choose where to save')}</button>
+      <button type="button" className="reset-link file-save-secondary" data-focus-stop="" disabled={busy === item.request.id}
         onClick={() => void deny(item)}>{word('cas.files.deny', 'Deny')}</button>
     </>))]
   const panel = saves.length ? saves : undefined
-  return { take, panel }
+  return { take, panel, saves, waiting: saves.length - ready.length, approved: ready.length }
 }

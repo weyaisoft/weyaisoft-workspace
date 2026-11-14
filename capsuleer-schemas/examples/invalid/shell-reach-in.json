@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/change-set@1",
+ "id": "deck.shell_reach_in",
+ "made_by": {
+  "kind": "package",
+  "id": "deck"
+ },
+ "intent": "Refuse an app capsule whose family is a shell capsule.",
+ "base_world_revision": 0,
+ "check_only": true,
+ "put": [
+  {
+   "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "deck.shell.side.from_app",
+    "type": {
+     "id": "tab",
+     "version": 1
+    },
+    "revision": 1,
+    "owner": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "text": {
+     "title_key": "capsule.deck.shell.side.from_app.title",
+     "intent": "Put a tab of the shell's side bar on the Guide page.",
+     "description": "A tab on one app's page whose family is the shell's side bar, tying that app to the shell every app draws."
+    },
+    "home": {
+     "capsule": "deck.one.guide",
+     "host": "main"
+    },
+    "family": {
+     "of": "deck.shell.side",
+     "binding": {
+      "kind": "record",
+      "key": "deck.two.home"
+     }
+    },
+    "origin": {
+     "made_by": {
+      "kind": "package",
+      "id": "deck"
+     },
+     "created_ms": 1795132800000
+    }
+   },
+   "replaces_revision": null
+  }
+ ],
+ "delete": [],
+ "text": {
+  "en-GB": {
+   "capsule.deck.shell.side.from_app.title": "Figures"
+  }
+ }
+}

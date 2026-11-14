@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/change-set@1",
+ "id": "deck.shell_logic",
+ "made_by": {
+  "kind": "package",
+  "id": "deck"
+ },
+ "intent": "Refuse a variable kept in the shell.",
+ "base_world_revision": 0,
+ "check_only": true,
+ "put": [
+  {
+   "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "deck.shell.side.visits",
+    "type": {
+     "id": "variable",
+     "version": 1
+    },
+    "revision": 1,
+    "owner": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "text": {
+     "title_key": "capsule.deck.shell.side.visits.title",
+     "intent": "Count visits in the shell.",
+     "description": "A variable in the shell's side bar, which every app draws, so every app would share its value."
+    },
+    "home": {
+     "capsule": "deck.shell.side",
+     "host": "body"
+    },
+    "logic": {
+     "op": {
+      "name": "variable",
+      "value_type": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "value": "0",
+      "lifetime": "device",
+      "audience": "shared"
+     }
+    },
+    "ports": [
+     {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     }
+    ],
+    "origin": {
+     "made_by": {
+      "kind": "package",
+      "id": "deck"
+     },
+     "created_ms": 1795132800000
+    }
+   },
+   "replaces_revision": null
+  }
+ ],
+ "delete": [],
+ "text": {
+  "en-GB": {
+   "capsule.deck.shell.side.visits.title": "Visits"
+  }
+ }
+}

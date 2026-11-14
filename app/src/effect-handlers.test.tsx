@@ -34,7 +34,7 @@ function setUp(signals?: SignalControls) {
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
     const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
-    return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
+    return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices.all}</div>
   }
   const view = render(<Host />)
   const hand = (given: HandedEffect) => act(() => { for (const take of [...takers]) take(given) })

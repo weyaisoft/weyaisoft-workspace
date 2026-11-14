@@ -14,7 +14,7 @@ import { Component, createContext, useCallback, useContext, useEffect, useId, us
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
-import { withTargets } from './place-in'
+import { shellsOf, withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
@@ -50,6 +50,7 @@ import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
+import type { RequestsView } from './requests'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -145,7 +146,7 @@ const heldLogic = (image: AppImage, capsule: Capsule) => capsule.home?.host === 
 const rootsIn = (image: AppImage, unplaced: ReadonlyMap<string, string>) => Object.entries(image.capsules)
   .filter(([id, c]) => c.renderer === 'app' && (!c.home || unplaced.has(id))).map(([id]) => id).sort()
 export const appRoots = (image: AppImage) => rootsIn(image, scene(image).unplaced)
-function scene(image: AppImage): Scene {
+function scene(image: AppImage, root?: string): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
   const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
   // targeted: placed where a capsule-id/host placement.target says, not at home. looped and notes: see Scene.
@@ -230,6 +231,21 @@ function scene(image: AppImage): Scene {
     const hosts = children.get(where.parent) ?? new Map<string, string[]>()
     hosts.set(where.host, [...(hosts.get(where.host) ?? []), id])
     children.set(where.parent, hosts)
+  }
+  // Issue #659: a shell's contents are drawn in the frame of each app of the same owner while it is open, beside its own
+  // and in one order with them. A capsule an app put in one of the shell's hosts (its placement.target) is drawn there
+  // only while that app is.
+  const shells = root === undefined || !Object.hasOwn(image.capsules, root) ? [] : shellsOf(image, root)
+  if (shells.length) {
+    const top = (id: string) => { const seen = new Set<string>(); let at = id
+      while (!seen.has(at) && Object.hasOwn(image.capsules, at) && image.capsules[at].home) { seen.add(at); at = image.capsules[at].home!.capsule }
+      return at }
+    const inShell = (id: string) => shells.includes(top(id))
+    for (const [parent, hosts] of children) if (inShell(parent))
+      for (const [host, ids] of hosts) hosts.set(host, ids.filter(id => inShell(id) || top(id) === root))
+    const own = children.get(root!) ?? new Map<string, string[]>()
+    own.set('contents', [...own.get('contents') ?? [], ...shells.flatMap(shell => children.get(shell)?.get('contents') ?? [])])
+    children.set(root!, own)
   }
   for (const hosts of children.values()) for (const ids of hosts.values())
     ids.sort((a, b) => (order.get(a)! - order.get(b)!) || a.localeCompare(b, 'en'))
@@ -370,7 +386,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, [barRuntime])
   const layouts = useLayouts(placed, root, locale, store, elements.current, machines?.layout)
   const image = layouts.image
-  const layout = useMemo(() => scene(image), [image])
+  const layout = useMemo(() => scene(image, root), [image, root])
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
@@ -442,7 +458,18 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own. A live run reads the world
   // as saved, so what it names resolves there, even when it fires (a script timer's wake, goal 28d) while a command previews.
-  const effectNotices = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals, store?.address, commands.reread)
+  const handled = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals, store?.address, commands.reread)
+  // Issue #659: with a requests capsule drawn in this app, the saves and the app's notices are its to draw; without one
+  // they show above the frame, with the store's own notes.
+  const asks = useMemo(() => {
+    const seen = new Set<string>(), queue = [root]
+    for (let at; (at = queue.pop()) !== undefined;) for (const ids of layout.children.get(at)?.values() ?? [])
+      for (const id of ids) if (!seen.has(id)) { seen.add(id); queue.push(id) }
+    return [...seen].some(id => image.capsules[id]?.renderer === 'requests')
+  }, [layout, root, image])
+  const requests = useMemo(() => asks ? { saves: handled.saves, waiting: handled.waiting, approved: handled.approved, notices: handled.notices } : undefined,
+    [asks, handled.saves, handled.waiting, handled.approved, handled.notices])
+  const effectNotices = asks ? undefined : handled.all
   // The app map's Locate (goal 23): shows a capsule's page and focuses it; its notice shows with the others.
   const located = useLocate(image, locale, pages, frame.choosePage, elements.current, root)
   const shownNotices = effectNotices || located.notice ? <>{notices}{effectNotices}{located.notice}</> : notices
@@ -508,8 +535,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
+    <RequestsContext.Provider value={requests}>
     <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} /></ThemeShapeContext.Provider>
-    </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
+    </RequestsContext.Provider></StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
@@ -525,6 +553,8 @@ const StoredContext = createContext<{ errors: StoredValueError[]; root?: string;
   { errors: [], mark: () => {}, undrawn: [] })
 // The live store's notes the app root draws (ticket 2645).
 const NoticeContext = createContext<ReactNode>(undefined)
+// The saves and notices a requests capsule draws, while one is drawn in the app (issue #659, src/requests.tsx).
+const RequestsContext = createContext<RequestsView | undefined>(undefined)
 
 // The move grip's name (ticket 1901), from the image's text table.
 const MOVE_KEY = 'cas.app.move'
@@ -750,7 +780,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
   function Content({ id, ancestors, form, problem, state, stateId }: { id: string; ancestors: string[]; form: Form; problem?: string
     state?: Exclude<CapsuleState, 'ready' | 'error'>; stateId?: string }) {
     const { image, layout, locale, map, boxes, locate } = useContext(DrawnContext)!
-    const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
+    const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext), requests = useContext(RequestsContext)
     const capsule = image.capsules[id]
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
     // capsule alone (src/capsule-machines.ts); nothing watches a program no capsule draws.
@@ -908,6 +938,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
+        requests={renderer === 'requests' ? requests : undefined}
         act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>

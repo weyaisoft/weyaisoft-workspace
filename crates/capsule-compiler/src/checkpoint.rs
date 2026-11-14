@@ -150,7 +150,7 @@ impl Codec for &'static str {
             "event" => "event", "effect" => "effect", "error" => "error", "action" => "action", "capsule" => "capsule", "renderer" => "renderer",
             "log level" => "log level", "port" => "port", "pc" => "pc", "decision" => "decision", "term" => "term", "state" => "state",
             "fired_event" => "fired_event", "fired_state" => "fired_state", "fired_variable" => "fired_variable",
-            "machine" => "machine",
+            "machine" => "machine", "icon" => "icon",
             _ => return Err(format!("unknown checked-state tag {tag:?}")),
         })
     }

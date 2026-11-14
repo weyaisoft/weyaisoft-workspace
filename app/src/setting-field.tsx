@@ -290,7 +290,8 @@ function typed(type: Fields, entered: string): { value: unknown } | { refused: s
     : { refused: `Not saved: ${JSON.stringify(entered)} is not a whole number.` }
 }
 
-function Control({ field, id, described, editable }: { field: BoundSetting; id: string; described: string; editable: boolean }) {
+// inverted (the renderer's prop) draws a switch on while its setting is off: an Edit layout switch edits layout.locked.
+function Control({ field, id, described, editable, inverted = false }: { field: BoundSetting; id: string; described: string; editable: boolean; inverted?: boolean }) {
   const edits = useContext(SettingEditContext)
   // A number or text being typed; it's committed on Enter or when the control is left, once. The draft lives with the
   // image view, so a live update that redraws the field keeps it, and the redrawn control takes the keyboard back: a
@@ -323,8 +324,8 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
   // control are): keys.ts would otherwise hand focus straight back to the field's capsule and typing would go
   // nowhere. A disabled editor can't take focus, so it isn't one.
   const keyboard = editable ? { 'data-focus-stop': '' } : {}
-  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} {...common} {...keyboard}
-    onChange={event => submit(event.target.checked)} />
+  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={inverted ? value !== true : value === true} {...common} {...keyboard}
+    onChange={event => submit(inverted ? !event.target.checked : event.target.checked)} />
   if (type.kind === 'int') {
     const unit = typeof type.unit === 'string' ? units[type.unit] ?? type.unit : undefined
     return <><input type="number" step={1} min={typeof type.min === 'number' ? type.min : undefined}
@@ -372,12 +373,23 @@ export function SettingField(v: RendererView) {
     : edits.pending.has(field.field) ? NOT_DEFAULT.pending : undefined
   // Ticket 2497: the buttons' words are text keys, with no English stand-in. A key the table lacks throws here, so the
   // capsule's boundary shows "Missing text in <locale>." as its error, as a menu's missing word does.
+  const inverted = v.inputs.inverted === true
+  // Issue #659: drawn as a control, it is its title and its editor only, as a switch in a navigation bar is; its
+  // provenance, why it can't be changed and any refusal still describe the editor.
+  if (v.form === 'control') return <div className="setting-field setting-control">
+    <label htmlFor={control} {...v.part('label')}>{v.title}</label>
+    <span className="setting-value" {...v.part('value')}>
+      <Control field={field} id={control} described={described} editable={!blocked} inverted={inverted} /></span>
+    <span id={provenance} hidden>{reason(v, layerNames[field.layer])}</span>
+    {blocked && <span id={why} hidden>{reason(v, READ_ONLY[blocked])}</span>}
+    {refusals.length > 0 && <span id={refusal} role="alert" className="setting-refusal">{refusals.join(' ')}</span>}
+  </div>
   const words = { reset: v.word('cas.setting.reset'), all: v.word('cas.setting.reset_all').replaceAll('{count}', String(own)),
     makeDefault: v.word('cas.setting.make_default') }
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
-      <Control field={field} id={control} described={described} editable={!blocked} /></span>
+      <Control field={field} id={control} described={described} editable={!blocked} inverted={inverted} /></span>
     <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{reason(v, layerNames[field.layer])}</span>
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}

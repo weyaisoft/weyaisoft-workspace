@@ -14,8 +14,19 @@ import { capsuleLabel } from './rename'
 
 export interface Place { target: string; label: string }
 // Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
-export const layoutLocked = (image: AppImage, root: string) =>
-  !!image.capsules[root] && setting(image.capsules[root], 'layout.locked') === true
+// Issue #659: the shells that frame an app: each shell (a shell capsule, which has no home) of the app's own owner, so a
+// package's shell frames its own apps and not another publisher's held in the same store.
+export const shellsOf = (image: AppImage, root: string): string[] => {
+  const owner = image.capsules[root].declaration.owner
+  return Object.keys(image.capsules).filter(id => {
+    const capsule = image.capsules[id], own = capsule.declaration.owner
+    return capsule.renderer === 'shell' && !capsule.home && own?.kind === owner?.kind && own?.id === owner?.id
+  }).sort()
+}
+// An app's layout is locked while its own layout.locked is on, or that of a shell that frames it (issue #659): the
+// shell's Edit layout switch holds the lock for every app it frames.
+export const layoutLocked = (image: AppImage, root: string) => !!image.capsules[root] && (setting(image.capsules[root], 'layout.locked') === true
+  || shellsOf(image, root).some(id => setting(image.capsules[id], 'layout.locked') === true))
 
 export function layoutLockReason(image: AppImage, locale: string): string {
   try { return text(image, locale, 'cas.layout.locked') } catch { return 'The layout is locked' }

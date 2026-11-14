@@ -2415,6 +2415,10 @@ export namespace core_schema {
      */
     frame_pairs?: Array<CoreFramePairsItem>;
     /**
+     * The glyphs the app draws, which appearance.icon names (issue #659). capc refuses an appearance.icon outside the list with R_UNKNOWN_ICON. Optional so a core from before version 20 still reads; every core from version 20 lists them.
+     */
+    icons?: Array<value_types.Token>;
+    /**
      * Closed catalogue of trace log levels.
      */
     log_levels: Array<value_types.Token>;
@@ -3501,7 +3505,17 @@ export namespace renderer_contracts {
       launcher: {
         version: 1;
         props: Record<string, never>;
-        no_props: "Takes no props. It reads the image: one tile per app root, with the root's appearance.icon as its mark, its title and its purpose_key text (its intent when it has none), the app it sits in first and marked as open, the rest by name; choosing a tile opens that app.";
+        no_props: "Takes no props. It reads the image: one tile per app root, with the root's appearance.icon as its mark, its title and its purpose_key text (its intent when it has none), the app it sits in first and marked as open, the rest by name; choosing a tile opens that app. Compact, it is the app switcher: a button naming the app that is open, whose menu lists the same apps and leads to the app that holds a full launcher.";
+      };
+      requests: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It draws what waits for the person in the app that is open, read from the runtime, not the image: each file save to approve with its preview, Approve and Deny, then Choose where to save; and each notice the app gave, with Dismiss. As an icon it draws its mark and how many wait.";
+      };
+      shell: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It draws nothing of its own: the capsules in its contents host are drawn in the frame of whichever app is open, beside that app's own, each by its own renderer.";
       };
       logic_graph: {
         version: 1;
@@ -3520,13 +3534,34 @@ export namespace renderer_contracts {
       };
       page: {
         version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings.";
+        props: {
+          lead_key: {
+            purpose: "A line under the page's title saying what the page is for, as a text key; none draws the title alone. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 128;
+                format: "text_key";
+              };
+            };
+            required: false;
+            default: null;
+          };
+        };
       };
       setting_field: {
         version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props. The setting it edits is its family binding (kind setting, key <capsule id>/<setting id>); its label, value type, provenance and reset come from that setting's definition and layers.";
+        props: {
+          inverted: {
+            purpose: "For an on or off setting: true draws its switch on while the setting is off, so a switch named for what the setting stops (Edit layout, for layout.locked) reads the right way. The setting is its family binding.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+        };
       };
       tab: {
         version: 1;

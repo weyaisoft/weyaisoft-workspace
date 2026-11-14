@@ -31,7 +31,7 @@ function setUp(address?: { store: string; db: string; profile: string }) {
   const takers = new Set<(effect: HandedEffect) => void>()
   const raise = vi.fn((..._given: unknown[]) => true)
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } }, raise } as unknown as BarRuntime
-  function Host() { return <div>{useEffectHandlers(runtime, image, 'en-GB', [], () => {}, new Map(), undefined, undefined, address)}</div> }
+  function Host() { return <div>{useEffectHandlers(runtime, image, 'en-GB', [], () => {}, new Map(), undefined, undefined, address).all}</div> }
   render(<Host />)
   const hand = (given: Partial<HandedEffect> & Pick<HandedEffect, 'action' | 'ports'>) => act(() => {
     for (const take of [...takers]) take({ step: 's', handler: 'files', moves_money: false, needs_approval: given.action === 'save_file',

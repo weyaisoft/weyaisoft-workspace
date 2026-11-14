@@ -517,6 +517,17 @@ impl World {
     fn table(&self, kind: &str) -> &Table {
         &self.tables[kind]
     }
+    /// Issue #659: appearance.icon names a glyph the app draws, one the core catalogue lists. The app draws no other, so
+    /// a name outside the list is refused here rather than shown as the capsule's error once it is drawn.
+    fn icon(&self, v: &Value, id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let Some(icons) = self.tables.get("icon") else { return };
+        let Some(name) = v.as_str() else { return };
+        if icons.is_empty() || icons.contains_key(name) { return; }
+        let mut d = Diagnostic::new(Phase::Resolve, "R_UNKNOWN_ICON", id, path, format!("unknown icon {name}"));
+        d.fix = "Name one of the icons the core catalogue lists: they are the glyphs the app draws.".into();
+        d.nearest = nearest(name, icons.keys().map(|k| k.as_str()));
+        errors.push(d);
+    }
     /// FAIL-0015: the base a theme names in based_on, when it is a held theme other than itself that names no base of
     /// its own; None for a theme with no based_on or an unusable one, which themes_revised and the emit refuse.
     fn theme_base(&self, theme: &Value) -> Option<&Value> {
@@ -709,6 +720,13 @@ impl World {
         }
         // The reference deliberately lets later renderer/theme declarations replace earlier ones.
         if tag == "capsuleer/core@1" {
+            // Issue #659: the glyphs the app draws, which appearance.icon names. A core from before version 20 lists none,
+            // and nothing is checked against it.
+            let icons = self.tables.entry("icon").or_insert_with(Table::new);
+            icons.clear();
+            for (i, icon) in list(&doc["icons"]).iter().enumerate() {
+                icons.insert(s(icon).into(), Entry { value: json!({"id": icon}), path: format!("{path}.icons[{i}]") });
+            }
             let levels = self.tables.get_mut("log level").unwrap();
             levels.clear();
             for (i, level) in list(&doc["log_levels"]).iter().enumerate() {
@@ -793,6 +811,33 @@ impl World {
             tops.insert(id, top);
         }
         let app = |top: &str| capsules.get(top).is_some_and(|e| e.value["type"]["id"] == "app");
+        // Issue #659: the shell's capsules are drawn in every app, so they hold no logic or data and name nothing outside
+        // the shell, and no capsule outside it names one of them (R_SHELL_LOGIC, R_SHELL_REACH). Only a capsule's home
+        // joins it to the shell; a tab bound to an app or page, or a setting_field bound to a setting, is navigation and
+        // an edit, not a reference, and placement.target only says where a capsule is drawn.
+        let shell = |top: &str| capsules.get(top).is_some_and(|e| e.value["type"]["id"] == "shell");
+        for (id, e) in capsules.iter() {
+            if held_of(id).is_some() { continue; }
+            let Some(Some(own)) = tops.get(id.as_str()).copied() else { continue };
+            if shell(own) {
+                let logic = self.get("type", s(&e.value["type"]["id"]))
+                    .is_some_and(|t| ["logic_graph", "logic_node"].contains(&s(&t["renderer"])));
+                if logic {
+                    issue(errors, "R_SHELL_LOGIC", id, &format!("{}.type", e.path),
+                        format!("{id} is logic in shell {own}, which every app draws"),
+                        "Put scripts, programs, variables and machines in the app that uses them: the shell holds what every app draws, never logic or data.");
+                }
+            }
+            for (path, target) in self.capsule_refs(&e.value) {
+                if path == "home.capsule" { continue; }
+                let Some(Some(other)) = tops.get(target.as_str()).copied() else { continue };
+                if own == other || !(shell(own) || shell(other)) { continue; }
+                let message = if shell(own) { format!("{id} is in shell {own} and names {target}, outside it") }
+                    else { format!("{id} names {target}, a capsule of shell {other}") };
+                issue(errors, "R_SHELL_REACH", id, &format!("{}.{path}", e.path), message,
+                    "Keep the shell to itself: it is drawn in every app, so a reference into or out of it would tie every app together.");
+            }
+        }
         // Each group of tied chains, by its first top, with the app it holds, if any.
         let mut group: BTreeMap<&str, &str> = BTreeMap::new();
         fn find<'a>(group: &BTreeMap<&'a str, &'a str>, mut at: &'a str) -> &'a str {
@@ -815,6 +860,7 @@ impl World {
             for (path, target) in self.capsule_refs(&e.value).into_iter().chain(outputs) {
                 if path == "home.capsule" { continue; }
                 let Some((&target, Some(other))) = tops.get_key_value(target.as_str()).map(|(k, v)| (k, *v)) else { continue };
+                if shell(own) || shell(other) { continue; } // R_SHELL_REACH, above
                 if path == "logic.op.component" && !app(other) { continue; }
                 let (a, b) = (find(&group, own), find(&group, other));
                 if a == b { continue; }
@@ -1107,6 +1153,10 @@ impl World {
                         "Remove the app's home.",
                     );
                 }
+                if s(&t["id"]) == "shell" {
+                    issue(errors, "R_HOME_ROOT", id, &format!("{path}.home"),
+                        "a shell is drawn in every app and has no home", "Remove the shell's home.");
+                }
                 if let Some(parent) = self.get("capsule", s(&home["capsule"])) {
                     if let Some(pt) = self.get("type", s(&parent["type"]["id"])) {
                         let hosts = list(&pt["hosts"]);
@@ -1143,7 +1193,7 @@ impl World {
                                 holder = up;
                             }
                             if let Some(h) = host {
-                                if s(&t["id"]) == "app"
+                                if s(&t["id"]) == "app" || s(&t["id"]) == "shell"
                                     || !list(&h["accepts"])
                                         .iter()
                                         .any(|v| s(v) == "*" || v == &t["id"])
@@ -1184,6 +1234,7 @@ impl World {
             for (k, v) in entries(&c["values"]) {
                 self.need(errors, "setting", k, id, &format!("{path}.values.{k}"));
                 if let Some(d) = self.get("setting", k) {
+                    if k == "appearance.icon" { self.icon(v, id, &format!("{path}.values.{k}"), errors); }
                     if machine_contract(k).is_some() {
                         self.machine_setting(k, v, id, &format!("{path}.values.{k}"), errors);
                     } else { self.value_refs(
@@ -2053,6 +2104,7 @@ pub fn check(
         "capsule",
         "renderer",
         "log level",
+        "icon",
     ] {
         w.tables.insert(kind, Table::new());
     }
