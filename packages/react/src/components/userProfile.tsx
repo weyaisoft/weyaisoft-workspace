@@ -442,6 +442,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
         setAction(null);
         setLinkedReturn(false);
         userResult.reload();
+        // The unlink signed the user's other devices out (review 14 section 16.2).
+        sessions.reload();
         return;
       }
     }
@@ -631,6 +633,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
           }}
           getToken={getToken}
           basePath={basePath}
+          onRemoved={sessions.reload}
         />
       ) : null}
 

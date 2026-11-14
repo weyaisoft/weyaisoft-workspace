@@ -446,9 +446,12 @@ describe("UserProfile's Passkeys section", () => {
     expect(text(box.querySelector("h2"))).toBe("Remove “Work laptop”?");
     api.current.on("POST", "/passkeys/remove", ok({ done: true }));
     api.current.on("GET", "/passkeys", ok({ passkeys: [PASSKEYS[1]] }));
+    // The removal signs the other devices out (review 14 section 16.2), so the session list is loaded again.
+    api.current.on("GET", "/sessions", sessionsReply([]));
     await click(buttonIn(box, "Remove passkey"));
     expect(posts()).toEqual([{ path: "/passkeys/remove", body: { id: "pk_1" } }]);
     expect(dialog()).toBeNull();
+    expect(api.current.count("GET", "/sessions")).toBe(2);
     expect(text(section(root)?.querySelector('[role="status"]'))).toBe("Passkey removed.");
   });
 
@@ -457,6 +460,7 @@ describe("UserProfile's Passkeys section", () => {
     const root = await profile();
     await click(buttonIn(root, "Remove Work laptop"));
     api.current.on("POST", "/passkeys/remove", REVERIFY, ok({ done: true }));
+    api.current.on("GET", "/sessions", sessionsReply([]));
     await click(buttonIn(dialog() as HTMLElement, "Remove passkey"));
     expect(text(dialog()?.querySelector("[data-evo-choices] p"))).toBe("Confirm it's you to continue.");
     expect(assign).not.toHaveBeenCalled();

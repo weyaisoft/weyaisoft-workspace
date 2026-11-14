@@ -110,6 +110,8 @@ const CASES: readonly Case[] = [
     post: "/account/unlink",
     done: () => {
       api.current.on("GET", "/me", meReply([GITHUB]));
+      // The unlink signs the other devices out, so the session list is loaded again.
+      api.current.on("GET", "/sessions", sessionsReply(THREE_SESSIONS.slice(0, 1)));
       return { reply: ok({ done: true }), after: () => expect(assign).not.toHaveBeenCalled() };
     },
   },

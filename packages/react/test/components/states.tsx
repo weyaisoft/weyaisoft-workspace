@@ -199,7 +199,11 @@ async function remove(data: StateData, reply: Parameters<typeof api.current.on>[
   const tab = await removing(data);
   if (reply === "hold") api.current.hold("POST", "/passkeys/remove");
   else api.current.on("POST", "/passkeys/remove", reply);
-  if (reply !== "hold" && "status" in reply && reply.status === 200) api.current.on("GET", "/passkeys", passkeyList(data, 1));
+  if (reply !== "hold" && "status" in reply && reply.status === 200) {
+    api.current.on("GET", "/passkeys", passkeyList(data, 1));
+    // The removal signs the other devices out, so the session list is loaded again.
+    api.current.on("GET", "/sessions", sessionsReply(sessions(data)));
+  }
   await click(q(tab.container, ".evo-dialog button.evo-confirm-button"));
   return tab;
 }

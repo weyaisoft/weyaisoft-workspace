@@ -219,10 +219,13 @@ describe("Disconnect", () => {
     expect(unlinks()).toBe(0);
     api.current.on("POST", "/account/unlink", ok({ done: true }));
     api.current.on("GET", "/me", meReply([{ provider: "github", login: "ada-lovelace", providerUserId: "gh-1" }]));
+    // The unlink signs the other devices out (review 14 section 16.2), so the session list is loaded again.
+    api.current.on("GET", "/sessions", sessionsReply(THREE_SESSIONS.slice(0, 1)));
     await confirm(root);
     expect(unlinks()).toBe(1);
     expect(dialogOf(root)).toBeNull();
     expect(api.current.count("GET", "/me")).toBe(2);
+    expect(api.current.count("GET", "/sessions")).toBe(2);
     expect(maybeByText(root, ".evo-row-text", "ada-gl")).toBeUndefined();
     expect(root.querySelector('button[aria-label^="Disconnect"]')).toBeNull();
     expect(assign).not.toHaveBeenCalled();
