@@ -520,6 +520,34 @@ Confidence: 75%. This is partly taste, which is why the option exists.
 
 Sources: [GitHub brand toolkit](https://brand.github.com/foundations/logo), [Google sign-in branding guidelines](https://developers.google.com/identity/branding-guidelines), [GitHub account picker changelog](https://github.blog/changelog/2024-06-07-account-picker-updates-for-oauth-and-github-app-sign-in/), [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
 
+### 15.5 Addendum to 15.1: Google's mark, equal weight, and the image policy (2026-11-14)
+
+Asked by the lead after 15.1 was built on a branch, because the build met two things the ruling did not cover. The author's rulings follow as given.
+
+**1. Google's mark: the icon-only button PNGs stand.**
+
+The author checked the archive. It has 133 entries and no G on its own. Its icon-only SVGs are 10.6 to 10.8 KB and use `foreignObject`. The Light square at @2x is 80×80 px and 2,947 bytes. So the implementor's choice is the only official, unmodified file that fits the rule.
+
+The rules for using it:
+- **Never crop or trim the file.** Google says "Stick with the Google 'G' with fixed padding and size". Its square, border and corner radius stay as Google drew them, and the slight corner difference from our tiles is accepted.
+- **The G inside a button boundary is the form Google allows on its own.** Its guidelines say to use the G alone only as an action button, never without the button boundary. That form fits the identification uses too: the profile and the admin chips.
+- **Equal weight (added).** Every provider shows the same 20 px square. Google's is its own button square. GitHub's mark is drawn at the size of a letter-tile glyph, centred on a plain tile, not filling the whole 20 px. Otherwise GitHub's mark would be about twice the size of the G, which breaks Google's rule that its option has "similar visual weight". GitHub's mark stays unmodified, only placed smaller.
+- **Light and dark** use the Light and Dark @2x files, drawn at 20 CSS px.
+
+**The check:** light and dark screenshots of the sign-in card, the profile, the confirm-identity dialog, the admin chips and the hub chooser. The GitHub and Google marks read at the same size, and both match the letter tiles.
+
+Confidence: 85%.
+
+**2. `img-src 'self' https: data:` stands as the recipe.**
+
+A `data:` image can't run script or send anything anywhere. The existing `https:` was already the wider of the two, because it lets an image load from any site. The only narrower choice would be serving icons from new same-origin routes, which adds surface to protect nothing. Two notes for the recipe:
+- The docs should say `data:` is needed only when a provider has an icon. An app using only the letter tiles may leave it out.
+- The hub page's own policy stays `img-src data:`.
+
+Confidence: 85%.
+
+Source: [Google sign-in branding guidelines](https://developers.google.com/identity/branding-guidelines).
+
 ## 16. Rulings on the security comparison's findings (2026-11-14)
 
 The owner asked for Evo Auth's security to be compared with other open-source auth systems. A researcher read Better Auth, Auth.js, Convex Auth, Lucia, SuperTokens, Ory, Keycloak, Supabase Auth and Logto and their 162 published advisories against this code on 14 Nov 2026 and reported four findings, S1 to S4. The author's rulings follow as given, numbered 16 by the author. S1, S2 and S3 are real holes and get fixed. S4 isn't a hole, and the documented limit stays. The comparison's one open question, whether anyone outside can call the Convex component's public functions, was settled by a test the same day: neither a stranger nor a signed-in user can (`packages/convex/test/local-backend/component-direct-call.check.ts`).
