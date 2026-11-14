@@ -587,6 +587,17 @@ test("a session for another app hears neither Tea's button nor Tea's timer", () 
   } finally { two.close() }
 })
 
+// A script with no home is the app's its references reach, as capc's R_APP_REACH has it: Door's script is loose but sets
+// Door's count, so it is CAS's and a session for Shopping doesn't hear its button.
+test("a loose script tied to one app by what it names isn't heard in another app's session", () => {
+  const { lasting, host } = page(deviceStorage())
+  const count = () => lasting.kept().find(entry => entry.variable === 'cas.pages.tally.tonight.count')?.value
+  const shop = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, { ...host, app: 'shop.app' })
+  try { shop.pressed('cas.pages.tally.check_in'); expect(count()).toBeUndefined() } finally { shop.close() }
+  const door = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, { ...host, app: 'cas.app' })
+  try { door.pressed('cas.pages.tally.check_in'); expect(count()).toBe('1') } finally { door.close() }
+})
+
 test('the countdown reads the clock each second while drawn, and the breathing count steps 1 to 4 and back', () => {
   const { host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
   try {

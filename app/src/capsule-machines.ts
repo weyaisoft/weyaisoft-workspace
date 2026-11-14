@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 REQ-0045 REQ-0046 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
-import { appOf, givenImage, object, setting, type AppImage, type Fields } from './image'
+import { appsByReach, givenImage, object, setting, type AppImage, type Fields } from './image'
 import { bindingOf, outputRef } from './content'
 import { refusal, type Refusal } from './entries'
 import { isState, type Effect, type Kept, type KeptAddress, type Lasting, type MachineRun, type Runtime, type RunChain, type RuntimeSession, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
@@ -93,8 +93,9 @@ export type Again = (kept: Kept[]) => Lasting[] | undefined
 // effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
 // woke: a script's timer woke it, and what the page shows may have changed.
 // app: the app the page draws (goal 28f). A script in another app never starts in this session: no button, event or
-// timer of its is heard, so one app's scripts and timers never run, or write, while another is open. A loose script (in
-// no app) is heard as before; capc keeps one from tying two apps together (R_APP_REACH).
+// timer of its is heard, so one app's scripts and timers never run, or write, while another is open. A loose script is
+// the app's its references reach (capc keeps one from tying two apps together, R_APP_REACH); one that reaches none is
+// heard as before.
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
   effects?: (effects: Effect[], capsule: string) => void
@@ -469,7 +470,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // The chain each script's last raised run for a capsule gave back, by capsule and script.
   const chains = new Map<string, Map<string, RunChain>>()
   const scripts = (image as unknown as { scripts?: Record<string, { steps?: { capsule?: unknown }[] }> }).scripts ?? {}
-  const elsewhere = (script: string) => { const at = app === undefined ? undefined : appOf(image, script); return at !== undefined && at !== app }
+  // A script is its app's: the one it sits in, or for a loose one, the one its references reach (appsByReach).
+  const appFor = app === undefined ? undefined : appsByReach(image)
+  const elsewhere = (script: string) => { const at = appFor?.(script); return at !== undefined && at !== app }
   for (const [script, body] of Object.entries(scripts)) for (const step of elsewhere(script) ? [] : body?.steps ?? []) {
     const trigger = typeof step?.capsule === 'string' ? step.capsule : undefined
     const op = trigger === undefined ? undefined : image.capsules[trigger]?.declaration.logic?.op
