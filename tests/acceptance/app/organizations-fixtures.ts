@@ -41,7 +41,7 @@ export async function openOrganisationPage(page: Page, organisation: Organisatio
   await clickWhenHydrated(switcher(page));
   await page.getByRole("menuitem", { name: `Manage ${organisation.name}` }).click();
   await page.waitForURL((url) => url.pathname === "/organization", { timeout: 60_000 });
-  await expect(page.getByRole("heading", { name: organisation.name })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("region", { name: organisation.name })).toBeVisible({ timeout: 30_000 });
   await settle(page);
   await clickWhenHydrated(page.getByRole("tab", { name: tab }));
 }
