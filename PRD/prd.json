@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 4,
+  "revision": 5,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -517,6 +517,93 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back of all 10 core kinds."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0012",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Content: blocks and controls share the button's shape",
+      "description": "Everything shown inside a dock, other than buttons and marks, is a content element whose kind is structurally identical to the button kind (REQ-0005): label, icon, tooltip, tone (plain, hint, warning, success, accent), value, states, an optional behaviour (REQ-0007), and a plain line saying what it does. Kinds to start with, each a kind record (REQ-0003): heading (text); text (text, tone); list (items, numbered or not); code (text); status (text, progress); toggle (label, on or off); choice (label, options each with an id and label, the chosen one); text input (label, value, placeholder, maximum length, one line or several); number input (label, value, minimum, maximum, step, whole numbers only or not). A control's value can feed a sibling button's behaviour as an input, can be a setting it changes, and reports each change to the element's owner as an event. Checks a schema alone cannot make are made on every change: IDs unique in the dock, a choice among its options, a number within its limits. Parity: the old overlay's blocks (heading, text, list, code, status) and controls (toggle, choice, text_input, number_input), with their fields, the {\"$control\": id} input binding, events to the owner and the same extra checks.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Content elements share the button's structure."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Each content element type is a kind."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "A content element's action is a behaviour."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/overlay-item.v1.schema.json and its 14 item types) so no capability is lost."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0013",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Marks: see-through shapes over other apps",
+      "description": "A mark is a content element drawn see-through over other apps, in a dock set to click-through and placed over a monitor or pinned to another app's window (REQ-0004). Mark kinds to start with: box (x, y, width, height, label), arrow (from x and y to x and y, label), label (x, y, text) and spot (x, y, radius), each with a tone. Positions are relative to the dock, so a mark pinned to an app's window follows it. Marks share the content element shape (REQ-0012). Parity: the old overlay's marks container and its mark_box, mark_arrow, mark_label and mark_spot items, drawn see-through over other apps and able to follow a pinned window.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Marks are content elements."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Drawn in a click-through dock, over a monitor or pinned to a window."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the owner's read-back, checked against Synapse_Overlay at b84ae6e (schemas/overlay-item.v1.schema.json and its 14 item types) so no capability is lost."
         }
       ],
       "evidence": []
