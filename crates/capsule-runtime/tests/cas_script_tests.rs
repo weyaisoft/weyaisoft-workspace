@@ -51,3 +51,34 @@ fn every_cas_script_has_a_passing_test_capsule() {
     assert!(untested.is_empty(), "CAS scripts with no test capsule: {untested:?}");
     assert!(failing.is_empty(), "CAS test capsules that don't pass:\n{}", failing.join("\n"));
 }
+
+/// Issue 598: a script test's expected writes are checked, not just its path. The CAS image's own tests, changed: a
+/// wrong count fails, a variable the run never sets fails as not set, and the Tea timer's wake without its later time
+/// is refused, since the timer the steep started isn't due yet.
+#[test]
+fn script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs() {
+    let report = |test: &str, change: &dyn Fn(&mut Json)| {
+        let mut json: Json = serde_json::from_slice(IMAGE).unwrap();
+        change(&mut json["capsules"][test]["declaration"]["test"]);
+        let bytes = serde_json::to_vec(&json).unwrap();
+        Session::new(&Image::load(&bytes).expect("the changed CAS image loads"), "en-GB").run_test(test)
+    };
+    let writes = |writes: Json| move |t: &mut Json| t["expect"]["writes"] = writes.clone();
+    let wrong = report("cas.tests.tally.check_in", &writes(serde_json::json!({"cas.pages.tally.tonight.count": "49"})));
+    assert_eq!(wrong["status"], "fail", "{wrong}");
+    assert_eq!(wrong["mismatches"], serde_json::json!([{"kind":"write","subject":"cas.pages.tally.tonight.count","expected":"49","actual":"48"}]), "{wrong}");
+    let unset = report("cas.tests.tally.check_in", &writes(serde_json::json!({"cas.pages.tally.tonight.last_guest": "Ada"})));
+    assert_eq!(unset["mismatches"], serde_json::json!([{"kind":"write","subject":"cas.pages.tally.tonight.last_guest","expected":"Ada","actual":"not_set"}]), "{unset}");
+    let early = report("cas.tests.tea.ready", &|t: &mut Json| { t["triggers"][1].as_object_mut().unwrap().remove("at"); });
+    assert_eq!(early["status"], "refused", "{early}");
+    assert!(early["refusal"]["reason"].as_str().unwrap().contains("isn't due until"), "{early}");
+    // The triggers run in order in one session: a check-in a minute in, then one at the start, would turn the clock back.
+    let back = report("cas.tests.tally.check_in", &|t: &mut Json| {
+        t["recording"] = serde_json::json!({"at": 1794668400000_i64, "events": []});
+        let press = t["triggers"][0].clone();
+        t["triggers"][0]["at"] = serde_json::json!(1794668460000_i64);
+        t["triggers"].as_array_mut().unwrap().push(press);
+    });
+    assert_eq!(back["status"], "refused", "{back}");
+    assert!(back["refusal"]["reason"].as_str().unwrap().contains("before the trigger before it"), "{back}");
+}

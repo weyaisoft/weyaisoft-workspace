@@ -132,6 +132,10 @@
               "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
             },
             "additionalProperties": {}
+          },
+          "at": {
+            "description": "This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start; no trigger's run, with or without its own time, starts before the trigger before it.",
+            "$ref": "#/$defs/Timestamp"
           }
         }
       }
@@ -145,6 +149,14 @@
           "type": "object",
           "propertyNames": {
             "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          },
+          "additionalProperties": {}
+        },
+        "writes": {
+          "description": "A script test's expected variable values: for each variable named, the value the last set step to run in any of the test's runs gave it. A variable no run sets fails as not set. Only a variable a set step in the target sets can be named.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
           },
           "additionalProperties": {}
         },

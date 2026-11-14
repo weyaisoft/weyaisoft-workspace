@@ -2042,6 +2042,21 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             errors,
             &mut values,
         );
+        for (variable, expected) in entries(&t["expect"]["writes"]) {
+            let Some(var) = w.get("capsule", variable).filter(|c| w.op(c)["name"] == "variable") else {
+                continue;
+            };
+            value(
+                w,
+                schemas,
+                &w.op(var)["value_type"],
+                expected,
+                id,
+                &format!("{path}.expect.writes.{variable}"),
+                errors,
+                &mut values,
+            );
+        }
         for (i, b) in list(&t["bindings"]).iter().enumerate() {
             if !nodes.contains(s(&b["capsule"]))
                 || !w.get("capsule", s(&b["capsule"])).is_some_and(|c| {
