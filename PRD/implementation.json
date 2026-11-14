@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 89,
+  "revision": 90,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30850,7 +30850,7 @@
     },
     {
       "id": "IMP-0092",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 14 step 12: organisations in React and on the admin page, and the three-browser cases",
       "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
@@ -31031,6 +31031,10 @@
         {
           "revision": 4,
           "summary": "After the task was marked, the organisation actions that only had unit tests were tried in a real browser. A test delegate ran a throwaway spec (temp/vm-run-orgs-extra/extra.spec.ts, not part of the suite) in a VM on the Ubuntu server on master 830fc86, in Chromium, against the real local backend: revoking an invitation, renaming, a role change and a removal with the other person's page left open, leaving, and deleting. Revoking, leaving and the removal behaved as intended (the removal reached the open page at the person's next token refresh, 268.7 seconds after it). Two bugs were found and fixed in packages/react (branch head b04aa66, merged as 1e6f3b3 on 2026-11-14; normal review, reviewer A answered Clean; one regression test each in packages/react/test/organizations/components.test.tsx): (1) a role change by someone else never reached the member's open page, because the organisation's detail was loaded once per active organisation; useOrganization and OrganizationProfile now load it again when a refreshed token names another role for the same organisation, and make no request on a refresh where the role is the same; (2) coming back from the identity check for a delete, the person landed on the Members tab with no dialog and the marker still in the address, because the return was read only once the Settings tab was on screen; the profile now reads it where it mounts and opens Settings with the confirmation. The same change makes the page say the organisation was deleted or left when that leaves none active, which closes the earlier triage line about organizationProfile.tsx:62 for the delete (the left case was not seen in a browser after the change). On the merged result the lead ran pnpm test:react, 38 files and 1696 tests passed. The delegate then ran both steps again in a VM on 1e6f3b3 in Chromium (temp/vm-run-orgs-extra/rerun.log): with no reload the member's open settings page showed the settings 267.1 seconds after being made admin and lost them 267.8 seconds after being made a member again, inside the 300-second token lifetime; back from the fake provider the page was on Settings with the confirmation open and no marker in the address, and after the second confirm it said the organisation was deleted. The lead looked at the rerun's screenshots of those three states (temp/vm-run-orgs-extra/screens/rerun). Neither the whole browser suite nor the full suite was run (DEC-0011). Triage, logged and not fixed: deleting from OrganizationSwitcher's Manage dialog closes the dialog with no message; that dialog was not tried in a browser, because the example's switcher is given organizationProfileUrl and so opens the page instead; after a rename the header's switcher shows the old name until a reload (already logged); on revoking, the list still shows the invitation for about a quarter of a second after the toast. The earlier triage line about a person changing their own role now follows at their next token refresh by the same mechanism, not checked in a browser."
+        },
+        {
+          "revision": 5,
+          "summary": "Four on-screen findings of the owner's real-account session on 14 Nov 2026 (findings 2, 3, 4 and 9 on TST-0095) were fixed in packages/react and the two examples' sign-in pages: branch head 3da0380, merged as 0f76bcd on 2026-11-14; normal review. (1) The header's switcher kept listing an organisation that was deleted or renamed elsewhere on the page until a reload: each AuthProvider now holds one change signal (packages/react/src/provider/organizationChanges.ts) that a create, rename, delete or leave fires, and every organisation list and the active organisation's detail load again once when it fires, with no polling. This closes the earlier triage line about the switcher showing the old name after a rename. One regression test in packages/react/test/organizations/components.test.tsx puts a switcher beside the organisation page, renames, then deletes. (2) The admin page's events tables cut off the By column: a long name now shortens with an ellipsis inside its column and the Admin badge stays whole. (3) A refused sign-in was announced as loose text above the sign-in card: SignIn now reads the error marker from the address itself and shows the message in the card's own error box, with one new text entry, signInFailed; both examples' sign-in pages lost their own line. (4) A login that is an email address was shown with an @ in front: loginText adds the @ only when the login holds none. Reviewer A fixed two findings the lead gave it (3da0380): in an en-US browser every time in the events tables wrapped onto two lines, so the time column is 72 px and the time does not wrap; and signInFailed was missing from docs/react.md. Seen on screen in VMs on the Ubuntu server, Chromium, with the suite's fake GitHub: the implementor's twelve screenshots at 1280 and 1920 px (temp/owner-session-ui), and after the review a test delegate's five of the events tables in en-US and en-GB (temp/owner-session-ui/after-review); the lead looked at the events tables, the refused sign-in, the switcher after a delete and the admin user list. On the merged result the lead ran pnpm test:react (38 files, 1703 passed), the Convex example's tests (14 files, 105 passed), the server example's tests (2 files, 6 passed) and pnpm lint. Neither the whole browser suite nor the full suite was run (DEC-0011). Not seen on screen: leaving an organisation, a switcher inside the profile dialog, the server example's sign-in page, and a real refusal from a provider (the screenshot used the address the server adds). Still open from that session and with the spec's author for rulings: real provider logos, admin search as you type, the two pictures in the header, and asking which GitHub account."
         }
       ]
     },
@@ -32665,8 +32669,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0092 r4: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0092 r5: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -32804,8 +32808,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0092 r4: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0092 r5: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -33207,8 +33211,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0092 r4: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0092 r5: a later fix and its proof recorded, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
