@@ -24,7 +24,7 @@ fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step
     Step::Setting { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
 }
 /// The core catalogue's effects a command can request, in its order (goal 25c): those with a request lifetime.
-const EFFECTS: [&str; 2] = ["notify", "open_capsule"];
+const EFFECTS: [&str; 3] = ["notify", "open_capsule", "save_file"];
 fn effect(id: &str, ports: Json) -> Step {
     Step::Effect { effect: id.into(), ports: ports.as_object().unwrap().clone() }
 }
@@ -55,7 +55,7 @@ fn the_tickets_examples_are_the_table() {
             step("cas.floating", "set", "placement.order", Some(json!(2))),
             step("cas.floating", "reset", "placement.order", None),
         ])),
-        ("cas.nothing set setting placement.order value 2", refused(0, "No capsule cas.nothing, and no capsule's id or title contains \"nothing\".", &[])),
+        ("cas.nowhere set setting placement.order value 2", refused(0, "No capsule cas.nowhere, and no capsule's id or title contains \"nowhere\".", &[])),
         ("cas.floating rename value x", refused(1, "cas.floating has no action rename.", &["reset", "set"])),
         ("cas.floating set setting placement.colour value 2", refused(3, "No setting placement.colour on cas.floating.", &on)),
         ("cas.floating set setting appearance.opacity value loud", refused(5, "The value must be a whole number from 0 to 100.", &[])),
