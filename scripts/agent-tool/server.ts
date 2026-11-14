@@ -11,12 +11,18 @@
 // names one data folder instead, whose store must still hold that world. Every reply names the world it changed.
 // The access key is derived from the store's admin key in that folder, as scripts/dev_store.py access_key derives it.
 // It is sent only to the store and never printed, logged or returned. CAS_AGENT_ID names the agent (default claude).
+//
+// Screenshots and positions (sight.ts) open that world's app, the one scripts/cas.py started beside the store (its
+// port in cas.json in the same data folder), as profile CAS_PROFILE (default owner, as cas.py's), with app/shots.mjs
+// in a hidden headless Chrome. The PNGs and box maps go in temp/agent-shots/.
+import { spawn } from 'node:child_process'
 import { createHmac } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { callTool, TOOLS } from './tools.ts'
+import { callTool, Refused, TOOLS } from './tools.ts'
+import type { Camera, SightOptions, Taken } from './sight.ts'
 import { httpStore } from './transport.ts'
 import { chooseStore, opens, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
@@ -46,6 +52,51 @@ async function findStore(): Promise<Chosen> {
   return chooseStore(WORLD, answering)
 }
 
+async function answers(server: string) {
+  try { return (await fetch(`${server}/version`, { signal: AbortSignal.timeout(2000) })).ok } catch { return false }
+}
+// The world's app as scripts/cas.py prints its address, refused when cas.py started none beside this store.
+async function appAddress(running: Chosen) {
+  const record = join(running.dir, 'cas.json')
+  const port = existsSync(record) ? (JSON.parse(readFileSync(record, 'utf8')) as { port?: number }).port : undefined
+  const app = port && `http://127.0.0.1:${port}/`
+  if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${running.world === 'blank' ? ' --blank' : ''}.`)
+  return `${app}?store=${running.server}&db=${running.db}&profile=${process.env.CAS_PROFILE || 'owner'}`
+}
+const SHOTS = join(ROOT, 'temp', 'agent-shots')
+const stamp = () => {
+  const d = new Date(), two = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}-${String(d.getMilliseconds()).padStart(3, '0')}`
+}
+// app/shots.mjs, run hidden, with its exit code and what it wrote to stderr.
+function runShots(args: string[]) {
+  return new Promise<{ code: number | null; stderr: string }>((done, fail) => {
+    const child = spawn(process.execPath, [join(ROOT, 'app', 'shots.mjs'), ...args], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+    let stderr = ''
+    child.stderr.on('data', chunk => { stderr += chunk })
+    child.on('error', fail)
+    child.on('close', code => done({ code, stderr }))
+  })
+}
+// One visit through shots.mjs: the box map (when asked) and the shot, after the page has had a moment to settle its
+// layout passes. The steps file lives only while the tool runs.
+function cameraFor(running: Chosen): Camera {
+  return { async take({ name, width, height, boxes }): Promise<Taken> {
+    const address = await appAddress(running)
+    mkdirSync(SHOTS, { recursive: true })
+    const stem = `${stamp()}-${name}`, steps = join(SHOTS, `${stem}.steps.json`)
+    writeFileSync(steps, JSON.stringify([{ name: stem, size: `${width}x${height}`,
+      steps: [{ wait: 500 }, ...(boxes ? [{ boxes: stem }] : []), { shot: stem }] }]))
+    let result
+    try { result = await runShots(['--url', address, '--steps', steps, '--out', SHOTS]) } finally { rmSync(steps, { force: true }) }
+    const lines = result.stderr.split(/\r?\n/).filter(Boolean)
+    if (result.code !== 0) throw new Refused(`The screenshot tool failed:\n${lines.slice(-5).join('\n')}`)
+    const mapPath = join(SHOTS, `${stem}.boxes.json`)
+    return { png: join(SHOTS, `${stem}.png`), pageErrors: lines.filter(line => / (page|console) error: /.test(line)),
+      ...(boxes ? { boxMap: { path: mapPath, map: JSON.parse(readFileSync(mapPath, 'utf8')) } } : {}) }
+  } }
+}
+
 const agent = process.env.CAS_AGENT_ID || 'claude'
 type Message = { jsonrpc: '2.0'; id?: number | string; method?: string; params?: any }
 
@@ -54,13 +105,14 @@ async function handle(message: Message): Promise<unknown> {
     case 'initialize':
       return { protocolVersion: message.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} },
         serverInfo: { name: 'cas-agent-tool', version: '1.0.0' },
-        instructions: 'Changes the running CAS world: create, rename, move, set_setting, delete and undo capsules, each one checked change made by the agent; list_types says what can be made.' }
+        instructions: 'Changes the running CAS world: create, rename, move, set_setting, delete and undo capsules, each one checked change made by the agent; list_types says what can be made. Sees it: screenshot, positions (CAS\'s box map) and tree (what is inside what).' }
     case 'ping': return {}
     case 'tools/list': return { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) }
     case 'tools/call': {
       let running: Chosen
       try { running = await findStore() } catch (error) { return { content: [{ type: 'text', text: (error as Error).message }], isError: true } }
-      const result = await callTool(httpStore(running.server, running.key), { agent }, message.params?.name, message.params?.arguments)
+      const result = await callTool(httpStore(running.server, running.key), { agent, camera: cameraFor(running) } satisfies SightOptions,
+        message.params?.name, message.params?.arguments)
       result.content.push({ type: 'text', text: `World: ${running.world} (${running.db} at ${running.server})` })
       return result
     }

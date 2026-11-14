@@ -151,7 +151,7 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   // The records scripts/cas.py keeps: CAS's in temp/cas, the blank world's in temp/cas-blank, both answering.
   const cas = { dir: 'temp/cas', key: 'c'.repeat(64), record: { backend: { port: 3210, db: 'capsuleer-dev' }, databases: { 'capsuleer-dev': { world: 'cas' } } } }
   const blank = { dir: 'temp/cas-blank', key: KEY, record: { backend: { port: 3299, db: 'capsuleer-blank' }, databases: { 'capsuleer-blank': { world: 'blank' } } } }
-  expect(chooseStore('blank', [cas, blank])).toEqual({ server: 'http://127.0.0.1:3299', db: 'capsuleer-blank', world: 'blank', key: KEY })
+  expect(chooseStore('blank', [cas, blank])).toEqual({ server: 'http://127.0.0.1:3299', db: 'capsuleer-blank', world: 'blank', key: KEY, dir: 'temp/cas-blank' })
   expect(chooseStore('blank', [blank, cas]).db).toBe('capsuleer-blank')
   expect(() => chooseStore('blank', [cas])).toThrow("The blank world isn't running, so nothing was changed")
   // A store recorded before worlds were named holds CAS's world.

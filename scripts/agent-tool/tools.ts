@@ -5,9 +5,10 @@
 // reasons in plain words and nothing is written. This module holds no Node code, so the server (server.ts) and its
 // test (app/convex/agent-tool.test.ts) run the same operations against a real store.
 //
-// Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots) and logic operations
-// (IMP-0005: presses, wires, opening pages) join TOOLS the same way: a definition with its input schema and a handler.
-
+// Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots, in sight.ts) and logic
+// operations (IMP-0005: presses, wires, opening pages) join TOOLS the same way: a definition with its input schema and
+// a handler.
+import { SIGHT_TOOLS } from './sight.ts'
 import { LOGIC_TOOLS } from './logic.ts'
 
 /** The store's functions, as app/convex/store.ts declares them; the access key is the transport's business. */
@@ -317,6 +318,7 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
   { name: 'list_types', run: listTypes,
     description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes (value type, default, locked).',
     inputSchema: { type: 'object', properties: { type: { type: 'string' } } } },
+  ...SIGHT_TOOLS,
   ...LOGIC_TOOLS,
 ]
 
