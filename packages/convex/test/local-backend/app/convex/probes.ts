@@ -3,7 +3,8 @@
 // a refusal comes back as the runtime's own message, which names no value. They are public only because this
 // throwaway deployment listens on 127.0.0.1 for one run; no product code has functions like these.
 
-import { mutation, query, type MutationCtx } from "./_generated/server.js";
+import { action, mutation, query, type MutationCtx } from "./_generated/server.js";
+import { createFunctionHandle } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api.js";
 import { createAuthApi, getEvoIdentity, hasPermission, requireMembership } from "../../../../dist/client/index.js";
@@ -196,4 +197,22 @@ export const organizationWhoami = query({
     }
     return { organization: identity?.organization ?? null, canRead: hasPermission(identity, "docs:read"), required };
   },
+});
+
+/** The one public action of the fixture: the direct-call case's proof that /api/action reaches an app function. */
+export const echoAction = action({ args: { said: v.string() }, handler: (_ctx, { said }) => said });
+
+/**
+ * Function handles for four of the component's functions, as createFunctionHandle makes them inside the app. The
+ * direct-call case hands them to a stranger's request to show that a handle, even if an app ever leaked one, is not a
+ * way in from outside.
+ */
+export const componentHandles = query({
+  args: {},
+  handler: async () => ({
+    completeSignIn: await createFunctionHandle(components.evoauth.mutations.completeSignIn),
+    revokeSession: await createFunctionHandle(components.evoauth.mutations.revokeSession),
+    getUser: await createFunctionHandle(components.evoauth.queries.getUser),
+    createOrganization: await createFunctionHandle(components.evoauth.mutations.createOrganization),
+  }),
 });
