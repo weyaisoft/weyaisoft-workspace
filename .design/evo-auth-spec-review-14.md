@@ -652,3 +652,50 @@ Asked by the lead after 16.1 was built, because the member issuer check as worde
 - **Admin issuer: nothing more to check.** Still listed in `admins.userIds` and live is enough, because app admins can act on any organisation whatever their organisation role. Confidence: 90%.
 
 The test on the Convex component's public functions confirms 16.4's premise, so 16.4 stands.
+
+## 17. Rulings on the OpenID conformance run (2026-11-14)
+
+A test agent ran the OpenID Foundation's open-source conformance suite (commit `daca6ad2`, plan `oidcc-test-plan`: code flow, public client, static client, discovery) against hub mode built from master `09c53ef`, inside a VM, with the suite patched locally to send S256 PKCE and to start without a user-info endpoint. The lead confirmed the two faults in the code and asked the author for rulings on three points.
+
+### 17.1 `max_age` above 0
+
+**Ruling:** honour it.
+
+- **Where the decision is made.** It moves from `readAuthorize` (`hub/routes.ts:239-240`) to after the hub session has been read, because the decision needs the session.
+- **The rule.** A request is a rerun when `prompt` contains `login`, or when `max_age` is present and the whole seconds since `lastSignInAt(session)` are greater than `max_age`.
+- **Source of the time.** `lastSignInAt(session)` is the later of the session's `createdAt` and `lastVerifiedAt` (`storage/flows/hub.ts:99`), the value issued as `auth_time`, so the client's own check of `auth_time` and the hub's decision always agree.
+- **Skew: none.** Both times come from the hub's own clock. Compare in whole seconds, as `auth_time` is written.
+- **What a rerun does.** Exactly the `prompt=login` path: the provider rerun of the primary account, or the passkey reverification, with the same stamp, the same refusals and the same `startedAt` check.
+- **`max_age=0`** keeps its meaning of always rerun.
+- **The return path** keeps leaving out `prompt` and `max_age`, so a slow round trip cannot loop.
+- **With `prompt=none`.** `prompt` holding `none` with another value, such as `none login`, stays `invalid_request`. `prompt=none` beside a `max_age` the session is too old for, `0` included, answers `login_required` to the client: the request is valid, and the hub cannot satisfy it without showing a page.
+
+**The check:** `max_age=1` with a session older than a second reruns and returns a newer `auth_time`; `max_age=3600` with a recent session returns a code at once; `prompt=none` with `max_age=1` and an old session gets `login_required` with `state`; `prompt=none login` stays `invalid_request`. The conformance plan's max_age tests are run again afterwards.
+
+Confidence: 85%. Security review size, because it changes when the hub will issue a code without a fresh sign-in.
+
+### 17.2 Request objects
+
+**Ruling:** build it in the same change as 17.1.
+
+- After the client and `redirect_uri` checks as today, a request carrying `request` answers `error=request_not_supported`, and one carrying `request_uri` answers `error=request_uri_not_supported`, to `redirect_uri`, with `state` when the query has a valid one.
+- Neither parameter is ever read, parsed or fetched.
+- The discovery document adds `request_parameter_supported: false` and `request_uri_parameter_supported: false`. The second was missing, and missing means true by the Discovery default.
+
+**The check:** each parameter gets its own error code with `state`; discovery shows both fields as false; neither request produces an outbound fetch.
+
+Confidence: 80%.
+
+### 17.3 Deliberate differences
+
+**Ruling:** all stand except one, and `docs/hub.md` gains the list.
+
+- **Changes: token refusals.** A refusal caused by the code answers `invalid_grant`, as RFC 6749 section 5.2 names: a used, expired or unknown code, or a mismatched `redirect_uri` or code verifier. A malformed request stays `invalid_request`. Confidence: 70%.
+- **Stand:** ES256 only; nonce required; no user-info endpoint; no refresh token; scopes `openid profile email` only; `name` and `preferred_username` always in the id_token; no `acr`.
+- **The docs list.** `docs/hub.md`, under "What this version does not do": the hub is a small OpenID provider for your own apps, not a certified one; each departure above with the standard it departs from; and a line saying it was run against the OpenID Foundation's oidcc test plan with these known departures.
+
+**The check:** that docs wording, and a unit test that a reused code answers `invalid_grant`.
+
+Confidence: 85% on the list.
+
+**Order:** 17.1, 17.2 and 17.3 are built together, and the same conformance plan is run again in a VM afterwards.
