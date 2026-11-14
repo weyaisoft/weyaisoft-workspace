@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "format": "json",
+  "runtime": "portable",
+  "python_search": [
+    "FLEET_PYTHON",
+    ".fleet/python",
+    "~/.fleet/python",
+    "temp/fleet-venv",
+    "temp/traceability-venv",
+    "python3",
+    "python"
+  ],
+  "source": "C:\\Users\\owner\\.fleet\\kit",
+  "adoption": "not_needed",
+  "rules": "light",
+  "rules_sha256": {
+    "AGENTS.md": "8430f7a8f5b40d4e00e8c4ff7421639379b9685ab775de893aafa5be71a4a191",
+    "CLAUDE.md": "8430f7a8f5b40d4e00e8c4ff7421639379b9685ab775de893aafa5be71a4a191"
+  },
+  "runtime_sha256": {
+    ".agents/skills/audit/SKILL.md": "13a1520b9f4e761741eff86e2ed6a934c151928761fe57e5e6cdd93ac261cc11",
+    ".agents/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
+    ".agents/skills/testing/SKILL.md": "7c0e68d489d423cdf6b36e727dede377f41e776878574d7931ab0371762e56b3",
+    ".agents/skills/workflow/SKILL.md": "1e5ba3d639155f874e25b5dc2d98fd7313ecd6ba3d80bc6e6224eeaccb0c23c1",
+    ".claude/skills/audit/SKILL.md": "13a1520b9f4e761741eff86e2ed6a934c151928761fe57e5e6cdd93ac261cc11",
+    ".claude/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
+    ".claude/skills/testing/SKILL.md": "7c0e68d489d423cdf6b36e727dede377f41e776878574d7931ab0371762e56b3",
+    ".claude/skills/workflow/SKILL.md": "1e5ba3d639155f874e25b5dc2d98fd7313ecd6ba3d80bc6e6224eeaccb0c23c1",
+    "scripts/fleet_completion.py": "bc998225ce1eb83dd16363495aac94fdbbb2ee1ccb78c553bfb7fec740b7967d",
+    "scripts/fleet_hard_lines.py": "c4045926f872517910ddf52f864bbb66e5d7a5ad14bde2cb158bd523cf30b597",
+    "scripts/fleet_prose.py": "799d36b743f97e76528759bf3124b8ed803501d7a44d756015bb62dc9a9a1022",
+    "scripts/fleet_hook.sh": "52999e505bc3da45079e3b03d58a697aa2e827eb55a42a45d7b74dc39274eb26",
+    "scripts/fleet_hook.ps1": "14df0f35d30fc17fa14ead2caf87fffbe392e4535af9b827ece5040fb61adda0",
+    ".githooks/pre-commit": "6a284848d1adf2e9768de981baaa9d8449b39ebcb86c776c7f6b366b76079b73"
+  }
+}
