@@ -9,6 +9,14 @@
         "scripts/release.mjs",
         "scripts/workspace_sync.py"
       ]
+    },
+    {
+      "date": "2026-11-14",
+      "text": "A first send whose head is a merge commit makes git's subtree split step walk the project's whole history and crash with a segmentation fault on Windows.",
+      "fix": "land passes the recorded mainline's parent as --onto, so split never nests (split_onto in scripts/workspace_sync.py).",
+      "files": [
+        "scripts/workspace_sync.py"
+      ]
     }
   ]
 }

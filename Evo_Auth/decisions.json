@@ -165,6 +165,16 @@
         "The kit's adoption record stays in_progress until its hook checks are run on each seat.",
         "The owner can redirect any of this."
       ]
+    },
+    {
+      "date": "2026-11-14",
+      "text": "On 14 November 2026 Evo_Auth became the Evo_Auth/ folder of the private monorepo weyaisoft/weyaisoft-workspace (main), keeping this checkout's own layout and branch master. Pushes, pull requests, merges and pulls go through scripts/workspace_sync.py. A release tag, a tarball upload and npm stay the owner's call each time. The memory project is pinned to evo-auth in .claude/settings.json and in .env.",
+      "why": "The Synapse_HUD project's thread relayed the arrangement to the lead as the owner's decision for all his projects. The owner himself then put the memory pin and the GitHub token line into this checkout's .env, which the lead had told him it would treat as his go-ahead for the push.",
+      "files": [
+        "scripts/workspace_sync.py",
+        "AGENTS.md",
+        ".claude/settings.json"
+      ]
     }
   ]
 }

@@ -85,6 +85,40 @@ class WorkspaceSync(unittest.TestCase):
         self.assertEqual(sh('git', 'branch', '--format=%(refname:short)', cwd=self.proj).splitlines(),
                          ['agent', 'master'])
 
+    def deep_history_ending_in_a_merge(self, depth):
+        """Branch feat: `depth` commits on master, then a merge of two commits that branch from the last of them.
+        Written with fast-import, so the deep history costs no working-tree commits. Returns feat's head."""
+        stream, marks = [], iter(range(1, depth + 4))
+
+        def commit(ref, name, parent=None, merge=None):
+            mark = next(marks)
+            stream.append(f'commit {ref}\nmark :{mark}\ncommitter t <t@t> {1700000000 + mark} +0000\n'
+                          f'data {len(name)}\n{name}')
+            if parent:
+                stream.append(f'from {parent}')
+            if merge:
+                stream.append(f'merge {merge}')
+            stream.append(f'M 644 inline {name}.txt\ndata {len(name)}\n{name}\n')
+            return f':{mark}'
+
+        commit('refs/heads/feat', 'c1', parent=sh('git', 'rev-parse', 'master', cwd=self.proj))
+        for i in range(2, depth + 1):
+            commit('refs/heads/feat', f'c{i}')
+        side = commit('refs/heads/side', 'side', parent=':' + str(depth))
+        first = commit('refs/heads/feat', 'first', parent=':' + str(depth))
+        commit('refs/heads/feat', 'merge', parent=first, merge=side)
+        subprocess.run(['git', 'fast-import', '--quiet'], cwd=self.proj, check=True, creationflags=HIDDEN,
+                       input=('\n'.join(stream) + '\n').encode(), env=dict(os.environ, **IDENTITY))
+        sh('git', 'update-ref', '-d', 'refs/heads/side', cwd=self.proj)
+        return sh('git', 'rev-parse', 'feat', cwd=self.proj)
+
+    def test_land_survives_a_first_send_that_is_a_merge_on_deep_history(self):
+        # git subtree split used to recurse once per commit here and die with a segmentation fault near 190 commits.
+        head = self.deep_history_ending_in_a_merge(300)
+        self.ws.send('feat', 'T', 'B')
+        self.ws.merge('feat')
+        self.assertEqual(sh('git', 'rev-parse', 'master', cwd=self.proj), head)
+
 
 if __name__ == '__main__':
     unittest.main(failfast=True)
