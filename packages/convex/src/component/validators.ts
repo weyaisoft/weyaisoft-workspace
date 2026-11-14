@@ -159,6 +159,7 @@ export const tableFields = {
     role: v.string(),
     tokenHash: v.string(),
     invitedBy: v.string(),
+    issuer: v.union(v.literal("member"), v.literal("admin"), v.literal("api")),
     createdAt: v.number(),
     expiresAt: v.number(),
   },

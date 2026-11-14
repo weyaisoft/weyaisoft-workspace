@@ -113,6 +113,6 @@ export const listInvitations = query({
 });
 
 export const previewInvitation = query({
-  args: { tokenHash: v.string() },
-  handler: (ctx, { tokenHash }) => flows.previewInvitation(queryTransaction(ctx), tokenHash),
+  args: { tokenHash: v.string(), policy: organizationPolicy },
+  handler: (ctx, { tokenHash, policy }) => flows.previewInvitation(queryTransaction(ctx), tokenHash, policy),
 });

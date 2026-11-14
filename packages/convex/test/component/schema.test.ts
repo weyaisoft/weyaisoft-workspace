@@ -77,7 +77,7 @@ const REQ_0020: Record<string, readonly string[]> = {
   // Organisations, memberships and invitations (ARC-0081): new tables.
   organizations: ["name", "slug", "imageUrl", "createdBy", "createdAt", "updatedAt", "publicMetadata", "privateMetadata", "memberCount"],
   memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
-  invitations: ["organizationId", "role", "tokenHash", "invitedBy", "createdAt", "expiresAt"],
+  invitations: ["organizationId", "role", "tokenHash", "invitedBy", "issuer", "createdAt", "expiresAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */

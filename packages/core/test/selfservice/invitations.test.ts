@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { invitationTokenHash } from "../../src/api/invitation.js";
+import { organizationPolicy } from "../../src/config/organizations.js";
 import { type Person, type World, createWorld, expectRefusal } from "../admin/support.js";
 import {
   addMembership,
@@ -55,7 +56,7 @@ describe("onInvitationCreated (review 14 section 13 ruling 1)", () => {
     const world: World = await createOrganizationWorld({
       onInvitationCreated: async ({ organization, role, url, invitedBy }) => {
         // Read from storage in a transaction of its own: the invitation is already there.
-        const preview = await world.storage.previewInvitation(await invitationTokenHash(tokenOf(url)));
+        const preview = await world.storage.previewInvitation(await invitationTokenHash(tokenOf(url)), organizationPolicy(world.config));
         seen.push([organization._id, organization.name, role, url, invitedBy, preview]);
       },
     });

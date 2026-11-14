@@ -343,7 +343,7 @@ function membershipRow(organizationId: string, userId: string, now: number, role
 }
 
 function invitationRow(organizationId: string, tokenHash: string, now: number) {
-  return { organizationId, role: "member", tokenHash, invitedBy: "users:1", createdAt: now, expiresAt: now + 1 };
+  return { organizationId, role: "member", tokenHash, invitedBy: "users:1", issuer: "api" as const, createdAt: now, expiresAt: now + 1 };
 }
 
 /**
@@ -1863,7 +1863,7 @@ export function runStorageContract(
       const owner = await signIn(adapter);
       const id = await organizationFor(adapter, owner);
       const open = await invited(adapter, memberOf(owner), id, owner.userId, "member");
-      const preview = await adapter.previewInvitation(open.tokenHash);
+      const preview = await adapter.previewInvitation(open.tokenHash, orgPolicy());
       same([Object.keys(preview).sort(), preview.outcome === "found" ? [preview.organizationName, preview.role] : null], [["organizationName", "outcome", "role"], ["Acme", "member"]], "an open link");
 
       const missing = await newLink();
@@ -1881,7 +1881,7 @@ export function runStorageContract(
         ["expired", expiring.tokenHash],
         ["malformed", "not-a-hash"],
       ] as const) {
-        same(await adapter.previewInvitation(tokenHash), { outcome: "not_found" }, `a ${what} link`);
+        same(await adapter.previewInvitation(tokenHash, orgPolicy()), { outcome: "not_found" }, `a ${what} link`);
       }
     });
 
@@ -1921,6 +1921,106 @@ export function runStorageContract(
         adapter.clock.advance(120_000);
         same(await adapter.acceptInvitation(latecomer.userId, late.tokenHash, orgPolicy()), { outcome: "not_found" }, "an expired link");
         same(await adapter.getMembership(id, latecomer.userId, orgPolicy()), null, "no membership from an expired link");
+      },
+    );
+
+    contractCase(
+      "review 14 section 16.1: the row records its issuer, and a link stops working when the member or admin who made it may no longer grant its role or a member issuer may no longer invite; preview answers as accept does, not_found like a revoked link",
+      [...INVITE_FLOWS, "addMember", "removeMember", "setMemberRole", "banUser", "deleteUserStart", "revokeInvitation"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const appAdmin = await signIn(adapter);
+        // inviter may invite and covers member but not admin; steward covers member but may not invite.
+        const roles = { ...orgPolicy().roles, inviter: ["org:memberships:read", "org:invitations:manage"], steward: ["org:memberships:read", "org:memberships:manage"] };
+        const policy = orgPolicy({ adminUserIds: [appAdmin.userId], roles });
+        const id = await organizationFor(adapter, owner, policy);
+        const add = async (role: string): Promise<SignedIn> => {
+          const signed = await signIn(adapter);
+          same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+          return signed;
+        };
+
+        /** Preview and accept both refuse the link as they refuse a revoked one, and the refused accept writes nothing. */
+        const refusedLink = async (tokenHash: string, what: string, p: OrganizationPolicy = policy): Promise<void> => {
+          const joiner = await signIn(adapter);
+          const snapshot = await everything(adapter);
+          same(await adapter.previewInvitation(tokenHash, p), { outcome: "not_found" }, `previewing ${what}`);
+          same(await adapter.acceptInvitation(joiner.userId, tokenHash, p), { outcome: "not_found" }, `accepting ${what}`);
+          same(await everything(adapter), snapshot, `the tables after accepting ${what}`);
+        };
+        /** Preview shows the link and accept joins with its role. */
+        const workingLink = async (tokenHash: string, role: string, what: string, p: OrganizationPolicy = policy): Promise<void> => {
+          const joiner = await signIn(adapter);
+          const preview = await adapter.previewInvitation(tokenHash, p);
+          same(preview.outcome === "found" ? [preview.organizationName, preview.role] : preview.outcome, ["Acme", role], `previewing ${what}`);
+          const accepted = await adapter.acceptInvitation(joiner.userId, tokenHash, p);
+          same(accepted.outcome === "accepted" ? accepted.role : accepted.outcome, role, `accepting ${what}`);
+          same((await adapter.getMembership(id, joiner.userId, p))?.role, role, `the membership from ${what}`);
+        };
+
+        // The answer a revoked link gets, which every refused link below must match.
+        const revoked = await invited(adapter, memberOf(owner), id, owner.userId, "member", policy);
+        same(await adapter.revokeInvitation(memberOf(owner), id, revoked.id, policy), { outcome: "revoked" }, "revoking");
+        await refusedLink(revoked.tokenHash, "a revoked link");
+
+        // Each creation path records its issuer.
+        const removed = await add("admin");
+        const byRemoved = await invited(adapter, memberOf(removed), id, removed.userId, "member", policy);
+        const demoted = await add("admin");
+        const aboveDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "admin", policy);
+        const withinDemoted = await invited(adapter, memberOf(demoted), id, demoted.userId, "member", policy);
+        const unseated = await add("admin");
+        const byUnseated = await invited(adapter, memberOf(unseated), id, unseated.userId, "member", policy);
+        const banned = await add("admin");
+        const byBanned = await invited(adapter, memberOf(banned), id, banned.userId, "member", policy);
+        const deleted = await add("admin");
+        const byDeleted = await invited(adapter, memberOf(deleted), id, deleted.userId, "member", policy);
+        const byAdmin = await invited(adapter, adminOf(appAdmin), id, appAdmin.userId, "admin", policy);
+        const named = await add("admin");
+        const byApi = await invited(adapter, APP, id, named.userId, "admin", policy);
+        const plain = await invited(adapter, memberOf(owner), id, owner.userId, "member", policy);
+        const issuers = new Map((await rows(adapter, "invitations")).map((row) => [row._id, row.issuer]));
+        same(
+          [byRemoved, byAdmin, byApi].map((link) => issuers.get(link.id)),
+          ["member", "admin", "api"],
+          "the issuer of a member's, an app admin's and the server API's invitation",
+        );
+
+        // Creator removed.
+        same(await adapter.removeMember(APP, id, removed.userId, policy), { outcome: "removed" }, "removing the creator");
+        await refusedLink(byRemoved.tokenHash, "a removed member's link");
+
+        // Creator demoted below the invited role; a link for a role still within the new role keeps working.
+        same(await adapter.setMemberRole(APP, id, demoted.userId, "inviter", policy), { outcome: "updated" }, "demoting the creator");
+        await refusedLink(aboveDemoted.tokenHash, "a demoted member's link for a role above their new one");
+        await workingLink(withinDemoted.tokenHash, "member", "a demoted member's link for a role within their new one");
+
+        // Creator moved to a role that still covers the invited role but may no longer invite (the addendum to 16.1).
+        same(await adapter.setMemberRole(APP, id, unseated.userId, "steward", policy), { outcome: "updated" }, "taking the invite permission from the creator");
+        await refusedLink(byUnseated.tokenHash, "the link of a member who may no longer invite");
+
+        // Creator banned: refused, and a banned holder hears not_found too, not that they are banned.
+        await adapter.banUser(banned.userId);
+        await refusedLink(byBanned.tokenHash, "a banned member's link");
+        const bannedHolder = await signIn(adapter);
+        await adapter.banUser(bannedHolder.userId);
+        same(await adapter.acceptInvitation(bannedHolder.userId, byBanned.tokenHash, policy), { outcome: "not_found" }, "a banned holder accepting a banned member's link");
+
+        // Creator deleted.
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "deleting the creator");
+        await refusedLink(byDeleted.tokenHash, "a deleted member's link");
+
+        // App admin taken off admins.userIds: the link stops working under that policy.
+        await refusedLink(byAdmin.tokenHash, "a former app admin's link", orgPolicy({ roles }));
+        await workingLink(byAdmin.tokenHash, "admin", "an app admin's link while they are still one");
+
+        // A server-API link has no issuer check, even when the user it names is gone.
+        await adapter.banUser(named.userId);
+        await workingLink(byApi.tokenHash, "admin", "a server-API link naming a since-banned user");
+
+        // The plain case still joins.
+        await workingLink(plain.tokenHash, "member", "a link from a member who may still grant its role");
       },
     );
 

@@ -3,8 +3,9 @@
 // handles registerRoutes and createAuthApi make from their references. Each validates the event exactly with the
 // package's exported validators, writes a hookLog row in the app's own table, and throws after that write when the
 // running case names it. onInvitationCreated is an internal action, which registerRoutes' HTTP action runs after the
-// invitation's mutation has committed: it reads the invitation back by its token's hash through the component, records
-// what it read with recordInvitationHook, and throws after that when the running case names it.
+// invitation's mutation has committed: it reads the invitation back by its token's hash through the component, with the
+// organisation policy of the case's config, records what it read with recordInvitationHook, and throws after that when
+// the running case names it.
 
 import {
   internalActionGeneric as internalAction,
@@ -13,6 +14,7 @@ import {
   type GenericDataModel,
 } from "convex/server";
 import { v } from "convex/values";
+import type { AuthConfig } from "@evo-auth/core";
 import { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "../../../src/client/index.js";
 import { control } from "../control.js";
 import { components, internal } from "./_generated/api.js";
@@ -55,7 +57,12 @@ export const onInvitationCreated = internalAction({
     const token = new URL(url, "https://app.example.com").searchParams.get("evo_invitation") ?? "";
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
     const tokenHash = btoa(String.fromCharCode(...digest)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const preview = (await ctx.runQuery(components.evoauth.queries.previewInvitation, { tokenHash })) as { outcome: string };
+    const config = control.config as AuthConfig;
+    const roles: Record<string, string[]> = {};
+    for (const [key, role] of Object.entries(config.organizations.roles)) roles[key] = [...role.permissions];
+    const { limit, windowSeconds } = config.rateLimits.organization_create;
+    const policy = { roles, creatorRole: config.organizations.creatorRole, creation: config.organizations.creation, adminUserIds: [...config.admins.userIds], createLimit: { limit, windowSeconds } };
+    const preview = (await ctx.runQuery(components.evoauth.queries.previewInvitation, { tokenHash, policy })) as { outcome: string };
     await ctx.runMutation(internal["hooks"]?.["recordInvitationHook"] as never, { hook: `onInvitationCreated ${organization.name} ${preview.outcome}`, userId: invitedBy });
     if (control.throwIn === "onInvitationCreated") throw new Error("the app's onInvitationCreated hook refused");
   },
