@@ -193,6 +193,83 @@ class PageScale(unittest.TestCase):
             window.keep_scale()
             self.assertEqual(controller.RasterizationScale, 1.25)
 
+    def test_a_display_change_draws_every_dock_again_at_its_windows_new_scale(self):
+        """the owner changed his screen resolution and Windows moved his scaling from 150% to 175%: the HUD went on
+        drawing at 150% ("the page draws at 1.5 device px per page px, the window's scale is 1.75") and its docks
+        looked smaller, as nothing reacted to the change. The host looks at the display every tick, as
+        Synapse_Overlay's service does; on a change each dock's page is pinned to its window's new scale and handed
+        its model again, so it draws and is placed at that scale."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        import clr  # noqa: F401 - pythonnet, loaded by pywebview in the host, for follow_scale's System.Action.
+
+        from synapse_hud.host import host as host_module
+        tmp = Path(tempfile.mkdtemp(prefix="hud-host-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(store.close)
+        store.load_seed()
+        perms = Permissions(store)
+        services = Services(store)
+        self.addCleanup(services.close)
+        hud = Behaviours(store, perms, framework_registry(System(), services))
+        host = host_module.Host(store, perms, hud, Answers(perms))
+        window = host.windows["hud.programs"] = host_module.Window(host, "hud.programs")
+        self.addCleanup(window.close)
+        window.hwnd = 7
+        window.form = SimpleNamespace(BeginInvoke=lambda action: action.Invoke())  # The window's thread, at once.
+        controller = SimpleNamespace(RasterizationScale=1.65, ShouldDetectMonitorScaleChanges=True)
+        scale, monitors, model = [1.5], [MONITORS], {"root": "hud.programs"}
+        with mock.patch.object(host_module, "_controller", return_value=controller), \
+                mock.patch.object(host_module.win32, "scale", side_effect=lambda hwnd: scale[0]), \
+                mock.patch.object(host_module.win32, "monitors", side_effect=lambda: monitors[0]):
+            window.pin_scale(object())
+            self.assertTrue(window.draw(model))
+            self.assertEqual((host.watch_display(), host.watch_display()), (False, False))  # Nothing changed.
+            self.assertFalse(window.draw(model))
+            scale[0] = 1.75  # The scaling changed.
+            self.assertTrue(host.watch_display())
+            self.assertEqual(controller.RasterizationScale, 1.75)
+            self.assertTrue(window.draw(model))  # Handed again, though the model is the same.
+            monitors[0] = [{**MONITORS[1], "rect": [0, 0, 1024, 768], "work": [0, 0, 1024, 728]}]  # The resolution.
+            self.assertTrue(host.watch_display())
+            self.assertTrue(window.draw(model))
+            self.assertFalse(host.watch_display())
+
+    def test_the_page_draws_again_when_its_device_pixel_ratio_changes(self):
+        """When the host sets the page's scale to the window's new one, the page draws again and its drawn message
+        carries the new ratio, so the host places the dock at its new size on whole device pixels. Runs the page
+        under Node with a stand-in DOM."""
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], queries = [];
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener() {}});
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}},
+  matchMedia: (q) => { const m = {q, on: [], addEventListener: (t, f) => m.on.push(f),
+    removeEventListener: (t, f) => { m.on = m.on.filter((g) => g !== f); }}; queries.push(m); return m; }};
+globalThis.SynapseDraw = {draw: () => ({root: el()})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {}, styles: {}, menus: {}}, 1);
+window.devicePixelRatio = 1.75;
+queries[queries.length - 1].on.forEach((f) => f({matches: false}));
+console.log(JSON.stringify({ratios: sent.filter((m) => m.type === "drawn").map((m) => m.ratio),
+  watching: queries.filter((m) => m.on.length).map((m) => m.q)}));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), {"ratios": [1.5, 1.75], "watching": ["(resolution: 1.75dppx)"]})
+
 
 class AsksAndEdit(unittest.TestCase):
     def setUp(self):
