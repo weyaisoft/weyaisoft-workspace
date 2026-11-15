@@ -493,3 +493,13 @@ The principle for the other flows: anything that adds or replaces a way in uses 
 The check: one reverification and two `/email/add` calls, the second is refused and only one change can complete; two password changes sent at once on one reverification, exactly one succeeds; reverify, start an address change, change the password, the password change is refused; after a new `/email/add`, the earlier challenge's code is refused.
 
 Security review size. Confidence: 85%.
+
+**The browser learns the password rules from `publicConfig` (asked on 2026-11-15, before the screens of gap 1 were briefed).**
+
+The ruling that the password rule's bar follows `password.minLength` and that "Checked for data breaches before it's saved" shows only when `breachCheck` is on needs the browser to know both values, and as built `publicConfig` sent neither. Ruled: `publicConfig` carries both. Neither is worth anything to an attacker: one sign-up attempt with a short password, or with a known breached one, shows each; and a person is to be told why a password is refused, so the minimum is meant to be seen.
+
+- *The shape.* A top-level member `password: { minLength, breachCheck }` beside `emailAuth`, mirroring the config, where the password block sits beside `emailAuth`. It is present only while `emailAuth.password` is on, and absent otherwise.
+- *React's read.* Checked like the other known members: `minLength` a whole number within the config's own bounds (8 to 128), `breachCheck` a boolean; a malformed value is refused, as other known members are. When the member is absent the bar uses 15, the default, and the breach line is not shown. An older React ignores the member through the tolerant reader, and an older server does not send it.
+- *The check.* `publicConfig` carries the member with the configured values when passwords are on and leaves it out when they are off; React draws the bar from `minLength` and shows the breach line only when `breachCheck` is true; an older React reader given the member still accepts the config; the screens are run once with `minLength: 10` to see that the bar follows it.
+
+Normal review size. Confidence: 85%.
