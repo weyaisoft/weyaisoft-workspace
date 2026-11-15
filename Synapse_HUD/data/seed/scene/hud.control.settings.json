@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.settings",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Settings",
+  "description": "Opens Settings.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Settings",
+    "icon": "icon.cog",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.settings.press",
+    "does": "Not built yet: opens Settings."
+  },
+  "settings": {},
+  "permissions": []
+}

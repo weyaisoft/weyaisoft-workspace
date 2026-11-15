@@ -1,0 +1,18 @@
+{
+  "id": "icon.trash",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Remove",
+  "description": "Remove icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "icon.lock",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Locked",
+  "description": "Locked icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 21,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.services.press",
+  "parent_id": "hud.control.services",
+  "kind": "behaviour",
+  "label": "Services (not built yet)",
+  "description": "Says that Services is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Services",
+        "message": "Services is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

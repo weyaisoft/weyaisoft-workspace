@@ -67,7 +67,8 @@
       "describe",
       "find"
     ],
-    "capabilities": []
+    "capabilities": [],
+    "render": null
   },
   "settings": {},
   "permissions": []

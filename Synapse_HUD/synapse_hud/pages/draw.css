@@ -1,0 +1,233 @@
+/* The drawing engine's styles (ARC-0010): the approved REQ-0014 look. Every colour, corner, edge, size, font and
+   timing here is a custom property set from records by draw.js: --t-* theme tokens (style.theme from the theme in
+   use and its skin), --d-*, --b-*, --m-*, --c-*, --mk-* from the kinds' style records, and --k-* from the look a node
+   is in. The theme effects (border style, corner, scanlines, grid, gradient header, label style, active style, key
+   style, grain) are switches style.theme sets on the frame as data-t-* attributes. Nothing here names a colour or a size of its own. */
+
+.hud-frame { position: relative; text-align: left; color: var(--t-ink); font: var(--d-text)/var(--d-leading) var(--t-font); -webkit-font-smoothing: antialiased; }
+.hud-frame *, .hud-frame *::before, .hud-frame *::after { box-sizing: border-box; }
+.hud-frame ::selection { background: var(--d-selection); color: var(--t-ink); }
+.hud-frame svg.i { display: block; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: var(--d-icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round; }
+.hud-frame img.i { display: block; width: 1em; height: 1em; object-fit: contain; }
+
+/* The dock kind */
+.dock { position: relative; display: inline-flex; flex-direction: column; width: max-content; color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * var(--t-part-opacity) * var(--d-frame, 1) * 100%), transparent);
+  border: var(--t-edge) solid var(--k-edge, var(--t-line)); border-radius: var(--t-radius);
+  backdrop-filter: blur(var(--t-blur)) saturate(var(--t-saturate)); box-shadow: var(--t-shadow); }
+.dock .row { display: flex; align-items: flex-start; gap: var(--d-gap); padding: var(--d-pad); }
+.dock[data-orientation=column] > .row { flex-direction: column; align-items: stretch; }
+.dock .dock { box-shadow: none; }
+.dock.layer { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.dock.layer > .row { position: relative; display: block; padding: 0; }
+.tbar { display: flex; align-items: center; gap: var(--d-tbar-gap); padding: var(--d-tbar-pad); min-width: 0;
+  border-bottom: var(--d-hair) solid var(--d-tbar-rule); }
+.tbar .ttl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--t-accent-fg); font: var(--t-heading-weight) var(--d-title-size)/var(--d-title-leading) var(--t-font-head); }
+.tbar .grp { display: inline-flex; flex: none; padding: var(--d-hair); border-radius: var(--d-pill);
+  border: var(--d-hair) solid var(--d-group-edge); background: var(--d-group-fill); }
+.ib { display: grid; place-items: center; width: var(--d-control); height: var(--d-control); padding: 0; border: 0;
+  font-size: var(--d-control-icon); border-radius: var(--d-pill); background: none; color: var(--t-muted); cursor: pointer; }
+.ib:hover, .ib:focus-visible { color: var(--t-accent-fg); background: var(--d-control-hover); outline: none; }
+.grip { position: absolute; right: var(--d-hair); bottom: var(--d-hair); font-size: var(--d-grip-size); color: var(--t-muted); opacity: var(--d-grip-opacity); }
+
+/* The button kind: one square size, every look from the button style's looks. A look's values are reset on each
+   node so a dock's look never reaches the keys inside it. */
+.key { --k-fill: var(--t-key-fill); --k-tint: transparent; --k-icon: var(--t-ink); --k-edge: var(--t-key-edge);
+  --k-ring: transparent; --k-pip: transparent; position: relative; display: grid; place-items: center; flex: none; min-width: var(--d-key); height: var(--d-key);
+  padding: 0; border: var(--d-hair) solid var(--k-edge); border-radius: calc(var(--t-radius) * var(--b-radius-scale));
+  background: linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill);
+  color: var(--k-icon); box-shadow: inset 0 0 0 var(--b-ring) var(--k-ring);
+  font: var(--b-letter-weight) var(--d-icon)/1 var(--t-font); cursor: pointer;
+  transition: transform var(--b-motion) var(--b-ease), border-color var(--b-motion), background var(--b-motion); }
+.key[data-show=icons] { width: var(--d-key); }
+.key[data-show=labels], .key[data-show=both] { display: inline-flex; gap: var(--b-label-gap); padding: 0 var(--b-label-pad);
+  font: var(--b-label-weight) var(--b-label-size)/1 var(--t-font); }
+.key .ic { font-size: var(--d-icon); line-height: 1; }
+.key .letter { font-size: calc(var(--d-icon) * var(--b-letter-scale)); line-height: 1; }
+.key .lb { white-space: nowrap; }
+/* The theme's key style (controls.button): ghost, soft and outline are the fill and edge tokens; bevel and neu draw
+   here, before hover and pressed so those still show. */
+[data-t-key=bevel] .key { border-width: var(--t-bevel-key-edge);
+  border-color: var(--t-bevel-light) var(--t-bevel-dark) var(--t-bevel-dark) var(--t-bevel-light); }
+[data-t-key=neu] .key { border-color: transparent; box-shadow: var(--t-neu-offset) var(--t-neu-offset) var(--t-neu-blur) var(--t-neu-dark),
+  calc(-1 * var(--t-neu-offset)) calc(-1 * var(--t-neu-offset)) var(--t-neu-blur) var(--t-neu-light), inset 0 0 0 var(--b-ring) var(--k-ring); }
+[data-t-key=neu] .dock:not(.layer) { overflow: clip; }  /* The keys' shadows stay on the dock's own surface. */
+.key:hover, .key[data-force=hover] { border-color: var(--b-hover-edge);
+  background: linear-gradient(var(--b-hover-tint), var(--b-hover-tint)), linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); }
+.key:active, .key[data-force=pressed] { transform: scale(var(--b-pressed-scale)); border-color: var(--b-pressed-edge);
+  background: linear-gradient(var(--b-pressed-tint), var(--b-pressed-tint)), linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); }
+.key:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-focus); }
+.pip { position: absolute; top: var(--b-pip-inset); right: var(--b-pip-inset); width: var(--b-pip-size); height: var(--b-pip-size);
+  border-radius: 50%; background: var(--k-pip); }
+.look-pulse .pip { animation: hud-pulse var(--b-pulse-time) ease-in-out infinite; }
+@keyframes hud-pulse { 50% { opacity: var(--b-pulse-dim); transform: scale(var(--b-pulse-scale)); } }
+.badge { position: absolute; top: var(--b-badge-inset); right: var(--b-badge-inset); min-width: var(--b-badge-size); height: var(--b-badge-size);
+  padding: 0 var(--b-badge-pad); border-radius: min(var(--b-badge-radius), var(--t-radius)); background: var(--t-alert); color: var(--t-paper);
+  font: var(--b-badge-weight) var(--b-badge-text)/var(--b-badge-size) var(--t-font); font-variant-numeric: tabular-nums; text-align: center; }
+.look-ring-once .ic { transform-origin: 50% 12%; animation: hud-ring var(--b-ring-time) ease-out var(--b-ring-delay) 1; }
+@keyframes hud-ring { 10% { transform: rotate(14deg); } 22% { transform: rotate(-12deg); } 34% { transform: rotate(8deg); }
+  46% { transform: rotate(-5deg); } 58% { transform: rotate(2deg); } 70%, 100% { transform: rotate(0); } }
+
+/* Tooltip and the menu kind */
+.tip { position: absolute; z-index: 30; max-width: var(--b-tip-width); padding: var(--b-tip-pad); color: var(--t-ink);
+  background: var(--b-tip-fill); border: var(--t-edge) solid var(--t-line);
+  border-radius: calc(var(--t-radius) * var(--b-tip-radius)); box-shadow: var(--t-shadow); font-size: var(--b-tip-text);
+  line-height: var(--b-tip-leading); pointer-events: none; }
+.tip .tl { display: flex; align-items: center; gap: var(--b-tip-gap); font-weight: var(--b-tip-weight); }
+.tip .d { margin-top: var(--b-tip-line-gap); color: var(--t-muted); }
+.hud-frame kbd { margin-left: auto; padding: 0 var(--c-kbd-pad); border: var(--d-hair) solid var(--t-line); border-bottom-width: var(--c-kbd-depth);
+  border-radius: calc(var(--t-radius) * var(--c-kbd-radius)); background: var(--t-code); color: var(--t-muted);
+  font: var(--c-kbd-weight) var(--c-kbd-text)/var(--c-kbd-height) var(--t-font); white-space: nowrap; }
+.menu { position: absolute; z-index: 30; width: var(--m-width); padding: var(--m-pad); color: var(--t-ink);
+  background: var(--m-fill); border: var(--t-edge) solid var(--t-line);
+  border-radius: var(--t-radius); backdrop-filter: blur(var(--t-blur)); box-shadow: var(--t-shadow); font-size: var(--m-text); }
+.menu .mt { display: flex; align-items: center; gap: var(--m-gap); padding: var(--m-title-pad); font-weight: var(--m-title-weight); }
+.menu .mt .ic { color: var(--t-accent-fg); font-size: var(--m-icon); }
+.menu .mt small { margin-left: auto; padding: 0 var(--m-chip-pad); border-radius: var(--d-pill);
+  background: var(--m-chip-fill); color: var(--t-accent-fg); font-size: var(--m-chip-text); font-weight: var(--m-title-weight); }
+.menu .sec { border-top: var(--d-hair) solid var(--m-rule); padding: var(--m-sec-pad) 0; }
+.menu .sh { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--m-head-text); }
+.mi { --k-fg: var(--t-ink); display: grid; grid-template-columns: var(--m-icon-col) minmax(0, 1fr) auto; align-items: center; gap: var(--m-entry-gap); width: 100%;
+  min-height: var(--m-entry-height); padding: var(--m-entry-pad); border: 0; border-radius: calc(var(--t-radius) * var(--m-entry-radius)); background: none;
+  color: var(--k-fg, var(--t-ink)); font: inherit; text-align: left; cursor: pointer; }
+.mi:hover, .mi:focus-visible { background: var(--t-soft); outline: none; }
+.mi:focus-visible { box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent); }
+.mi .ic { color: var(--t-muted); font-size: var(--m-icon); }
+.mi[data-look=confirm] .ic { color: var(--k-fg); }
+.mi .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi .val { display: inline-flex; align-items: center; gap: var(--m-val-gap); color: var(--t-muted); font-size: var(--m-val-text); white-space: nowrap; }
+.mi .val .ic { font-size: var(--m-val-icon); }
+
+/* Shared control parts: toggle, options, slider, field */
+.tg { position: relative; display: inline-block; flex: none; width: var(--c-toggle-w); height: var(--c-toggle-h); border-radius: calc(var(--c-toggle-h) / 2);
+  border: var(--d-hair) solid var(--t-line); background: var(--t-soft); }
+.tg::after { content: ""; position: absolute; top: var(--c-knob-inset); left: var(--c-knob-inset); width: var(--c-knob); height: var(--c-knob); border-radius: 50%;
+  background: var(--t-muted); transition: transform var(--c-motion) var(--b-ease); }
+.tg.on { background: var(--t-accent); border-color: var(--t-accent); }
+.tg.on::after { transform: translateX(calc(var(--c-toggle-w) - var(--c-knob) - 2 * var(--c-knob-inset) - 2 * var(--d-hair))); background: var(--t-paper); }
+.opts { display: inline-flex; flex: none; padding: var(--d-hair); border: var(--d-hair) solid var(--t-line); border-radius: calc(var(--t-radius) * var(--c-opts-radius)); }
+.opts span { padding: 0 var(--c-opt-pad); border-radius: calc(var(--t-radius) * var(--c-opt-radius)); color: var(--t-muted); font-size: var(--c-opt-text);
+  line-height: var(--c-opt-height); white-space: nowrap; }
+.opts span.on { background: var(--t-soft); color: var(--t-ink); box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent); }
+.rng { display: inline-flex; align-items: center; gap: var(--c-range-gap); }
+.rng input { width: var(--c-range-w); margin: 0; accent-color: var(--t-accent); }
+.rng output { min-width: var(--c-range-out); text-align: right; color: var(--t-muted); font-size: var(--c-small-text); font-variant-numeric: tabular-nums; }
+.fld { width: var(--c-field-w); padding: var(--c-field-pad); border: var(--t-edge) solid var(--t-line); border-radius: calc(var(--t-radius) * var(--c-field-radius));
+  background: var(--t-code); color: var(--t-ink); font: inherit; font-size: var(--c-small-text); caret-color: var(--t-accent); }
+.fld::placeholder { color: var(--t-muted); }
+.fld:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-hair); }
+
+/* Content elements: one column inside a dock */
+.content { --k-fg: var(--t-ink); width: var(--c-width); padding: 0 calc(var(--c-pad) - var(--d-pad)); color: var(--k-fg, var(--t-ink)); }
+.row > .content:first-child { padding-top: calc(var(--c-pad) - var(--d-pad)); }
+.row > .content:last-child { padding-bottom: calc(var(--c-pad) - var(--d-pad)); }
+.dock[data-orientation=column] > .row:has(> .content) { gap: var(--c-gap); }
+.c-heading { display: flex; align-items: center; gap: var(--c-heading-gap); margin: 0;
+  font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); text-wrap: balance; }
+.c-heading .ic { color: var(--t-accent-fg); font-size: var(--c-heading-icon); }
+.c-text { margin: 0; font-size: var(--c-text); line-height: var(--c-leading); text-wrap: pretty; }
+.c-list { margin: 0; padding-left: var(--c-list-indent); font-size: var(--c-text); line-height: var(--c-leading); }
+.c-list li + li { margin-top: var(--c-list-gap); }
+.c-list li::marker { color: var(--t-muted); font-variant-numeric: tabular-nums; }
+.c-code { margin: 0; padding: var(--c-code-pad); max-height: var(--c-code-max); overflow: auto; border: var(--d-hair) solid var(--c-code-edge);
+  border-radius: calc(var(--t-radius) * var(--c-code-radius)); background: var(--t-code); color: var(--t-ink);
+  font: var(--c-code-text)/var(--c-code-leading) var(--t-font-mono); white-space: pre-wrap; tab-size: var(--c-tab); scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.c-status .st { display: flex; align-items: baseline; justify-content: space-between; gap: var(--c-status-gap); font-size: var(--c-text); }
+.c-status .st b { font-weight: var(--c-strong); }
+.c-status .pc { color: var(--t-muted); font-size: var(--c-small-text); font-variant-numeric: tabular-nums; }
+.c-status .bar { height: var(--c-bar-h); margin-top: var(--c-bar-gap); border-radius: calc(var(--c-bar-h) / 2); background: var(--t-soft); overflow: hidden; }
+.c-status .bar i { display: block; height: 100%; border-radius: calc(var(--c-bar-h) / 2); background: var(--k-fg, var(--t-accent)); }
+.content[data-look=plain] .c-status .bar i { background: var(--t-accent); }
+.c-control { display: flex; align-items: center; justify-content: space-between; gap: var(--c-control-gap); min-height: var(--c-control-h); font-size: var(--c-text); }
+.c-control > .lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-control .fld { width: var(--c-field-wide); }
+.c-control textarea.fld { height: var(--c-area-h); resize: none; line-height: var(--c-area-leading); padding: var(--c-area-pad); }
+.c-control input[type=number].fld { width: var(--c-number-w); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Marks: drawn see-through over other apps, with a halo so they read on any background */
+.mk { --k-stroke: var(--t-accent); --k-fill: transparent; position: absolute; color: var(--k-stroke, var(--t-accent));
+  filter: drop-shadow(0 0 var(--mk-halo-blur) var(--mk-halo)) drop-shadow(0 var(--mk-shade-y) var(--mk-shade-blur) var(--mk-shade)); }
+.mk-box { border: var(--mk-stroke) solid var(--k-stroke); border-radius: calc(var(--t-radius) * var(--mk-radius)); background: var(--k-fill); }
+.mk-spot { border: var(--mk-stroke) solid var(--k-stroke); border-radius: 50%; background: var(--k-fill); }
+.mk-tag, .mk-label { position: absolute; padding: var(--mk-tag-pad); border-radius: calc(var(--t-radius) * var(--mk-tag-radius)); white-space: nowrap;
+  background: var(--k-stroke); color: var(--t-paper); font: var(--mk-tag-weight) var(--mk-tag-text)/var(--mk-tag-height) var(--t-font); }
+.mk-box .mk-tag { left: var(--mk-tag-inset); top: var(--mk-tag-inset); }
+.mk-spot .mk-tag { left: calc(100% + var(--mk-tag-gap)); top: 50%; transform: translateY(-50%); }
+.mk-arrow { overflow: visible; }
+.mk-arrow line { stroke: var(--k-stroke); stroke-width: var(--mk-stroke); stroke-linecap: round; }
+.mk-arrow polygon { fill: var(--k-stroke); }
+.mk-label { transform: translateY(-50%); }
+
+/* Theme effects (REQ-0016), switched on by the theme in use. The frames a theme draws are the docks (out of edit
+   mode for the border styles, so the edit look still shows), the menu and the tooltip. Border styles: none, glow,
+   bevel, bracket and gradient (solid is the plain edge above); a notched corner; scanlines and a grid laid over the
+   frame; a gradient header on the title bar and the menu title; text glow on titles and headings. */
+[data-t-border=none] :is(.dock:not(.layer)[data-look=normal], .menu, .tip) { border-color: transparent; }
+[data-t-border=glow] :is(.dock:not(.layer)[data-look=normal], .menu, .tip) { border-color: var(--t-glow-edge); }
+[data-t-border=bevel] :is(.dock:not(.layer)[data-look=normal], .menu, .tip) { border-color: var(--t-bevel-light) var(--t-bevel-dark) var(--t-bevel-dark) var(--t-bevel-light); }
+[data-t-border=bracket] :is(.dock:not(.layer)[data-look=normal], .menu, .tip) { border-color: var(--t-bracket-edge); }
+[data-t-border=gradient] :is(.dock:not(.layer)[data-look=normal], .menu, .tip) { border-color: transparent; }
+[data-t-border=gradient] :is(.dock:not(.layer)[data-look=normal], .menu, .tip)::before,
+[data-t-border=bracket] :is(.dock:not(.layer)[data-look=normal], .menu, .tip)::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--t-edge)); border-radius: inherit; pointer-events: none; }
+[data-t-border=gradient] :is(.dock:not(.layer)[data-look=normal], .menu, .tip)::before { padding: var(--t-edge);
+  background: linear-gradient(135deg, var(--t-accent), var(--t-gradient-a) 40%, var(--t-gradient-b) 62%, var(--t-accent-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+[data-t-border=bracket] :is(.dock:not(.layer)[data-look=normal], .menu, .tip)::before { --fx-k: var(--t-accent);
+  --fx-cut: calc(var(--t-notch) * .7071); --fx-half: calc(var(--t-bracket-width) / 2);
+  --fx-tick: calc(var(--t-notch) + var(--t-bracket-width));
+  background: linear-gradient(var(--fx-k), var(--fx-k)) right top / var(--t-bracket-arm) var(--t-bracket-width) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) right top / var(--t-bracket-width) var(--t-bracket-arm) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) left bottom / var(--t-bracket-arm) var(--t-bracket-width) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) left bottom / var(--t-bracket-width) var(--t-bracket-arm) no-repeat; }
+[data-t-border=bracket][data-t-corner=notch] :is(.dock:not(.layer)[data-look=normal], .menu, .tip)::before {
+  background: linear-gradient(var(--fx-k), var(--fx-k)) right top / var(--t-bracket-arm) var(--t-bracket-width) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) right top / var(--t-bracket-width) var(--t-bracket-arm) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) left bottom / var(--t-bracket-arm) var(--t-bracket-width) no-repeat,
+    linear-gradient(var(--fx-k), var(--fx-k)) left bottom / var(--t-bracket-width) var(--t-bracket-arm) no-repeat,
+    linear-gradient(135deg, transparent calc(var(--fx-cut) - var(--fx-half)), var(--fx-k) calc(var(--fx-cut) - var(--fx-half)) calc(var(--fx-cut) + var(--fx-half)),
+      transparent calc(var(--fx-cut) + var(--fx-half))) left top / var(--fx-tick) var(--fx-tick) no-repeat,
+    linear-gradient(315deg, transparent calc(var(--fx-cut) - var(--fx-half)), var(--fx-k) calc(var(--fx-cut) - var(--fx-half)) calc(var(--fx-cut) + var(--fx-half)),
+      transparent calc(var(--fx-cut) + var(--fx-half))) right bottom / var(--fx-tick) var(--fx-tick) no-repeat; }
+[data-t-corner=notch] :is(.dock:not(.layer), .menu, .tip) { border-radius: 0;
+  clip-path: polygon(var(--t-notch) 0, 100% 0, 100% calc(100% - var(--t-notch)), calc(100% - var(--t-notch)) 100%, 0 100%, 0 var(--t-notch)); }
+[data-t-scan=true] > :is(.dock:not(.layer), .menu, .tip)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(0deg, var(--t-scan-line) 0 var(--t-scan-width), transparent var(--t-scan-width) var(--t-scan-pitch)); }
+/* Material highlight (an inner top light, and glass's sheen) and depth glow (an inner accent glow) on the frames. */
+.hud-frame { --fx-inner: inset 0 var(--t-highlight-line) 0 color-mix(in srgb, var(--t-sheen) calc(var(--t-highlight) * 100%), transparent),
+    inset 0 0 calc(var(--t-depth-glow-spread) * var(--t-depth-glow))
+    color-mix(in srgb, var(--t-accent) calc(var(--t-depth-glow-mix) * var(--t-depth-glow) * 1%), transparent);
+  --fx-sheen: linear-gradient(165deg, color-mix(in srgb, var(--t-sheen) calc(var(--t-highlight) * var(--t-glass-sheen) * 100%), transparent),
+    transparent var(--t-sheen-stop)); }
+.hud-frame > :is(.dock:not(.layer), .menu, .tip) { box-shadow: var(--t-shadow), var(--fx-inner); }
+.hud-frame > :is(.dock:not(.layer), .menu) { background-image: var(--fx-sheen); }
+[data-t-grid=true] > :is(.dock:not(.layer), .menu) {
+  background-image: var(--fx-sheen), linear-gradient(var(--t-grid-line) var(--d-hair), transparent var(--d-hair)),
+    linear-gradient(90deg, var(--t-grid-line) var(--d-hair), transparent var(--d-hair));
+  background-size: auto, var(--t-grid-pitch) var(--t-grid-pitch), var(--t-grid-pitch) var(--t-grid-pitch); }
+/* Material noise: a grain layer draw.js lays under each frame's content. */
+[data-t-grain=true] > :is(.dock:not(.layer), .menu, .tip) { isolation: isolate; }
+.grain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none;
+  opacity: calc(var(--t-noise) * var(--t-grain-strength)); }
+/* Heading case and tracking on titles and headings; the label style on labels; the active style on a chosen option. */
+:is(.tbar .ttl, .c-heading, .menu .mt) { text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
+[data-t-label=caps] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { text-transform: uppercase;
+  letter-spacing: calc(var(--t-label-tracking) * 1em); }
+[data-t-label=mono] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { font-family: var(--t-font-mono); }
+[data-t-active=underline] .opts span.on { background: none; box-shadow: inset 0 calc(-1 * var(--t-active-bar)) 0 var(--t-accent); }
+[data-t-active=glow] .opts span.on { background: var(--t-active-glow); color: var(--t-accent-fg); text-shadow: 0 0 var(--t-active-glow-blur) var(--t-accent);
+  box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent), inset 0 0 var(--t-active-glow-spread) var(--t-active-glow-edge); }
+[data-t-active=invert] .opts span.on { background: var(--t-ink); color: var(--t-paper); box-shadow: none; }
+[data-t-ghead=true] :is(.tbar, .menu .mt) { background: linear-gradient(90deg, var(--t-accent), var(--t-accent-2)); border-bottom-color: transparent; }
+[data-t-ghead=true] .menu .mt { border-radius: calc(var(--t-radius) * var(--m-entry-radius)); }
+[data-t-ghead=true] :is(.tbar .ttl, .tbar .ib, .menu .mt, .menu .mt .ic, .menu .mt small) { color: var(--t-on-accent); text-shadow: none; }
+[data-t-ghead=true] .menu .mt small { background: var(--t-ghead-chip); }
+:is(.tbar .ttl, .c-heading, .menu .mt) { text-shadow: 0 0 calc(var(--t-glow-blur) * var(--t-text-glow))
+  color-mix(in srgb, var(--t-accent) calc(var(--t-glow-strength) * var(--t-text-glow) * 1%), transparent); }
+
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hud-frame *, .hud-frame *::before, .hud-frame *::after { animation: none !important; transition: none !important; }
+}

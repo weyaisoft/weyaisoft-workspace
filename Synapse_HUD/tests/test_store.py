@@ -10,11 +10,12 @@ from pathlib import Path
 
 from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInvalid, StaleRevision, Store,
                                     seed_errors)
+from synapse_hud.core.tree import Tree
 
-SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service with IMP-0007.
+SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service IMP-0007, style IMP-0009.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
-    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service"}
+    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}
@@ -57,7 +58,9 @@ class StoreAndKinds(unittest.TestCase):
             with self.subTest(name), self.assertRaises(RecordInvalid):
                 self.store.create(record)
         self.assertIsNone(self.store.get("button.t3"))
-        kind = self.store.kind("button")  # Deleting a kind other kinds refer to is refused (no button nodes yet).
+        for node in self.store.nodes("button"):  # The shipped scene's buttons (IMP-0009) go first, so the refusal
+            Tree(self.store).delete(node["id"], node["revision"])  # below is for the reference, not for nodes.
+        kind = self.store.kind("button")  # Deleting a kind other kinds refer to is refused (no button nodes left).
         with self.assertRaises(RecordInvalid):
             self.store.delete("kind.button", kind["revision"])
         self.assertEqual(self.store.check(), [])
@@ -96,21 +99,21 @@ class StoreAndKinds(unittest.TestCase):
     def test_seed_upgrade_keeps_owner_changes(self):
         mine = self.store.get("store.assets")
         self.store.update("store.assets", {"label": "My icons"}, mine["revision"])
-        gone = self.store.get("store.templates")
-        self.store.delete("store.templates", gone["revision"])
+        gone = self.store.get("store.services")  # An empty shipped store (templates holds the scene's since IMP-0009).
+        self.store.delete("store.services", gone["revision"])
         seed = self.tmp / "seed"
         shutil.copytree(SEED, seed)
         for name, label in (("assets", "Asset library"), ("principals", "Who connects"),
-                            ("templates", "Templates v2")):
+                            ("services", "Services v2")):
             path = seed / "stores" / f"{name}.json"
             rec = json.loads(path.read_text(encoding="utf-8"))
             path.write_text(json.dumps({**rec, "label": label}), encoding="utf-8")
         report = self.store.load_seed(seed)
         self.assertEqual(report["updated"], ["store.principals"])
-        self.assertEqual(sorted(report["kept"]), ["store.assets", "store.templates"])
+        self.assertEqual(sorted(report["kept"]), ["store.assets", "store.services"])
         self.assertEqual(self.store.get("store.assets")["label"], "My icons")
         self.assertEqual(self.store.get("store.principals")["label"], "Who connects")
-        self.assertIsNone(self.store.get("store.templates"))
+        self.assertIsNone(self.store.get("store.services"))
 
     def test_new_kind_is_only_a_new_record(self):
         gauge = json.loads(json.dumps(self.store.kind("status")))

@@ -1,0 +1,19 @@
+{
+  "id": "menu.dock.lock",
+  "parent_id": "menu.dock",
+  "kind": "menu_entry",
+  "label": "Lock size and place",
+  "description": "The dock menu's Lock size and place entry.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "toggle",
+    "label": "Lock size and place",
+    "icon": "icon.lock",
+    "setting": "frame.locked"
+  },
+  "settings": {},
+  "permissions": []
+}

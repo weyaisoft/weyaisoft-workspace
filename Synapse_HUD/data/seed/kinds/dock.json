@@ -301,7 +301,7 @@
     "holds": [
       "*"
     ],
-    "default_menu": null,
+    "default_menu": "menu.dock",
     "actions": [
       {
         "name": "show",
@@ -326,7 +326,8 @@
       "move",
       "delete"
     ],
-    "capabilities": []
+    "capabilities": [],
+    "render": "dock"
   },
   "settings": {},
   "permissions": []

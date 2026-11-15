@@ -1,0 +1,19 @@
+{
+  "id": "menu.dock.reset",
+  "parent_id": "menu.dock",
+  "kind": "menu_entry",
+  "label": "Reset size",
+  "description": "The dock menu's Reset size entry.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "size",
+    "entry_type": "action",
+    "label": "Reset size",
+    "icon": "icon.sync",
+    "behaviour": "behaviour.reset_size"
+  },
+  "settings": {},
+  "permissions": []
+}

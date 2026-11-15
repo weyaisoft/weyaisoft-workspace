@@ -1,0 +1,233 @@
+{
+  "id": "style.button",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Button look",
+  "description": "The button kind's looks, one per state, each pointing at theme tokens (REQ-0014); the key's fill and edge follow the theme's button style.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "button"
+    ],
+    "vars": {
+      "b-radius-scale": 0.7,
+      "b-pressed-scale": 0.92,
+      "b-hover-tint": {
+        "mix": [
+          "ink",
+          8
+        ]
+      },
+      "b-hover-edge": {
+        "token": "accent"
+      },
+      "b-pressed-tint": {
+        "mix": [
+          "ink",
+          16
+        ]
+      },
+      "b-pressed-edge": {
+        "token": "accent"
+      },
+      "b-ring": {
+        "px": 2
+      },
+      "b-letter-weight": 600,
+      "b-letter-scale": 0.95,
+      "b-motion": "120ms",
+      "b-ease": "cubic-bezier(.2,.8,.2,1)",
+      "b-label-gap": {
+        "px": 7
+      },
+      "b-label-pad": {
+        "px": 11
+      },
+      "b-label-weight": 500,
+      "b-label-size": {
+        "px": 12.5
+      },
+      "b-pip-inset": {
+        "px": 3
+      },
+      "b-pip-size": {
+        "px": 6
+      },
+      "b-pulse-time": "1.6s",
+      "b-pulse-dim": 0.3,
+      "b-pulse-scale": 0.7,
+      "b-badge-inset": {
+        "px": 1
+      },
+      "b-badge-size": {
+        "px": 15
+      },
+      "b-badge-pad": {
+        "px": 4
+      },
+      "b-badge-radius": {
+        "px": 8
+      },
+      "b-badge-weight": 700,
+      "b-badge-text": {
+        "px": 10
+      },
+      "b-ring-time": "1.4s",
+      "b-ring-delay": "0.5s",
+      "b-tip-width": {
+        "px": 280
+      },
+      "b-tip-pad": "7px 10px 8px",
+      "b-tip-fill": {
+        "mix": [
+          "paper",
+          96
+        ]
+      },
+      "b-tip-radius": 0.6,
+      "b-tip-text": {
+        "px": 12
+      },
+      "b-tip-leading": 1.4,
+      "b-tip-gap": {
+        "px": 8
+      },
+      "b-tip-weight": 600,
+      "b-tip-line-gap": {
+        "px": 2
+      }
+    },
+    "looks": {
+      "normal": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        }
+      },
+      "on": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            22
+          ]
+        },
+        "icon": {
+          "token": "accent_fg"
+        }
+      },
+      "off": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "muted"
+        }
+      },
+      "idle": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        }
+      },
+      "open": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            38
+          ]
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "ring": {
+          "token": "accent"
+        }
+      },
+      "running": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            12
+          ]
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "pip": {
+          "token": "accent"
+        },
+        "pulse": true
+      },
+      "done": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "pip": {
+          "token": "ok"
+        }
+      },
+      "failed": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "alert",
+            12
+          ]
+        },
+        "icon": {
+          "token": "alert_fg"
+        },
+        "edge": {
+          "token": "alert"
+        },
+        "pip": {
+          "token": "alert"
+        }
+      },
+      "waiting": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "badge": true,
+        "ring-once": true
+      }
+    },
+    "options": {
+      "fallback_look": "normal",
+      "tooltip": [
+        "label",
+        "hotkey",
+        "description"
+      ],
+      "badge_max": 99,
+      "tooltip_delay_ms": 450,
+      "tooltip_gap": 8,
+      "letter_fallback": "?"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

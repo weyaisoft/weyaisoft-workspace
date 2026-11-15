@@ -103,7 +103,7 @@ def kind_record(name, order, description, schema, sits_under, declares=None, def
             "order": order, "owner": "synapse", "lifetime": None,
             "fields": {"schema": schema, "declares_settings": declares or {}, "default_settings": default or {},
                        "sits_under": sits_under, "top_level": False, "holds": [], "default_menu": None, "actions": [],
-                       "inputs": [], "outputs": [], "tools": TOOLS, "capabilities": []},
+                       "inputs": [], "outputs": [], "tools": TOOLS, "capabilities": [], "render": None},
             "settings": {}, "permissions": []}
 
 

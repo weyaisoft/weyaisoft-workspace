@@ -1,0 +1,22 @@
+{
+  "id": "behaviour.move_to_dock",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Move to dock (not built yet)",
+  "description": "Says that Move to dock is not built yet.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Move to dock",
+        "message": "Move to dock is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

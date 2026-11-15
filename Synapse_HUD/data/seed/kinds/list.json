@@ -62,7 +62,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "list"
   },
   "settings": {},
   "permissions": []
