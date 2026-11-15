@@ -22,8 +22,16 @@
   ],
   "content-daylight": [],
   "themes-1": [],
-  "themes-2": [
-   "low contrast icon: hud.notifications.voice in theme.rose-pine-dawn (2.74)"
+  "themes-2": [],
+  "effects-1": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "effects-2": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
   ]
  },
  "live": {
@@ -31,28 +39,25 @@
    "drawn": true,
    "size": {
     "w": 120,
-    "h": 44,
-    "csp_blocked": 0
+    "h": 44
    },
-   "after": "[[\"dock\",0,44,\"visible\",\"1\"]]"
+   "after": "[[\"dock\",0,44,\"visible\"]]"
   },
   "hud.control": {
    "drawn": true,
    "size": {
     "w": 386,
-    "h": 44,
-    "csp_blocked": 0
+    "h": 44
    },
-   "after": "[[\"dock\",0,44,\"visible\",\"1\"],[\"tip\",47,72,\"visible\",\"1\"]]"
+   "after": "[[\"dock\",0,44,\"visible\"],[\"tip\",47,72,\"visible\"]]"
   },
   "hud.programs": {
    "drawn": true,
    "size": {
     "w": 44,
-    "h": 44,
-    "csp_blocked": 0
+    "h": 44
    },
-   "after": "[[\"dock\",0,44,\"visible\",\"1\"],[\"menu\",50,291,\"visible\",\"1\"]]"
+   "after": "[[\"dock\",0,44,\"visible\"],[\"menu\",50,291,\"visible\"]]"
   }
  },
  "messages": [

@@ -34,23 +34,37 @@ venv). Nothing was shown on the owner's PC. The VM (`synhud-imp9`) was deleted a
     The theme's button style (`controls.button`) sets the key's fill and edge (ghost and outline keys are see-through).
   - The style kind's schema allows only numbers, plain strings with no url, markup, `;` or braces, theme tokens,
     token mixes and pixels, so a style record cannot carry raw CSS.
+  - Every size, colour, spacing and timing the page draws with is a style record value; `draw.css` names none
+    (a test keeps it so), and `draw.js`/`hud.js` read their offsets, arrow geometry, tooltip delay and words for
+    screen readers from the style records' options.
+  - The theme effects (REQ-0016) draw from `style.theme`: its `options.flags` turn the theme's border style, corner,
+    scanlines, grid and gradient header into `data-t-*` switches on the frame, and its tokens give their colours and
+    sizes (bracket arms, notch, scanline pitch, grid pitch, text glow from `effects.text_glow`).
+  - `t-accent-fg` is the accent moved toward the theme's ink in the fewest steps that give 4.5:1 on its surface
+    (value form `legible`); it is used wherever accent is a foreground (the "on" key's icon, titles, menu title
+    icon and chip). Only Rosé Pine Dawn and Soft Clay change.
 - **The shipped scene** (`data/seed`): the Control dock (Docks, Edit, Layout, Theme, Services, Stack monitor,
   Cameras, Screens, Lights, Settings), the Notifications dock (Hide everything, the voice with the approved speaker
   icon, the bell with its count) and the Programs dock with the T3 Code button, all placed by their placement
   settings; 28 icon records (the mockup's line icons plus a T3 Code icon of our own); the default button and dock
   menus (kind `default_menu`) and the T3 Code button's own program menu; the empty dock, button and menu templates.
+  Move to dock shows the dock the button is in, as the mockup does (menu entry field `shows`, `{dock}`).
   Hide everything runs `show` (toggle the other docks); T3 Code runs `program.start` (start bound to the
   `program.start` setting its menu changes), Bring to front and Close; every feature not built yet runs `event.send`
   with a "not built yet" message.
 
 ## Checks run
 
-`.venv/Scripts/python.exe -m unittest tests.test_drawing -f`: `Ran 5 tests`, `OK`:
+`.venv/Scripts/python.exe -m unittest tests.test_drawing -f`: `Ran 7 tests`, `OK` (after review A):
 
 - the three shipped docks draw from records with their buttons in order, no model problems, the speaker icon on the
   voice's on state, and every one of the 21 themes gives every token the page uses;
 - the T3 Code menu is its own Program section, then the button menu's sections; an omit list drops an inherited
-  entry and its emptied section; entries show their setting's value;
+  entry and its emptied section; entries show their setting's value, and Move to dock shows `Programs`;
+- Jarvis HUD's effects reach the page as switches (bracket border, notched corner, scanlines, grid) and its text
+  glow as a token; Rosé Pine Dawn's `t-accent-fg` reaches 4.5:1 and the "on" look uses it; Midnight's accent is left
+  as it is; a switch whose value is not a plain word is refused;
+- `draw.css` holds no size, colour or timing of its own;
 - a v1 theme (daylight) takes a skin's accent on `info` and its paper on `on_accent`, a v2 theme (nord) does not, and
   emptying `tokens_to_palette_v1` in the record removes the difference;
 - changing `style.dock`, a button's label or the theme in use changes the model;
@@ -58,7 +72,7 @@ venv). Nothing was shown on the owner's PC. The VM (`synhud-imp9`) was deleted a
   out and listed as a problem (the page shows the first letter); style values with a url, `;}` or markup are refused
   when written.
 
-`.venv/Scripts/python.exe -m unittest discover -s tests -f`: `Ran 32 tests`, `OK`. Two tests in `tests/test_store.py`
+`.venv/Scripts/python.exe -m unittest discover -s tests -f`: `Ran 34 tests`, `OK` (after review A). Two tests in `tests/test_store.py`
 were corrected because the seed now ships what they assumed absent: `SHIPPED_KINDS` gains `style`; the kind-delete
 check removes the shipped buttons first so the reference refusal is still what it tests; the seed-upgrade check deletes
 the still-empty `store.services` instead of `store.templates`, which now holds the templates and default menus.
@@ -70,27 +84,34 @@ the still-empty `store.services` instead of `store.templates`, which now holds t
 `tests/visual/build_frames.py` builds the sheets as models (a temp store from `data/seed` plus the test-only records
 in `tests/visual/specimen.json`); `tests/visual/render_vm.py` draws them in the VM through pywebview/WebView2 with the
 HUD's own `draw.js`/`draw.css`, checks each sheet for cut-off text, overlaps, parts leaving the sheet, letter
-fallbacks and icon contrast below 3:1, and captures the screen. Final run (`render-report.json`):
+fallbacks and icon contrast below 3:1, and captures the screen. Final run after review A, in a fresh Cua Windows VM
+on linux-host (`synhud-imp9-reva`, Windows Server 2022, WebView2 157.0.4341.60 from the signed Evergreen bootstrapper,
+signature `Valid`; deleted afterwards) (`render-report.json`):
 
 | Render | What it shows |
 | --- | --- |
 | `drawing-engine/scene-fluent-mica.png`, `scene-midnight.png`, `scene-daylight.png` | The shipped scene in the default theme and the two themes the approved mockup shows: Notifications dock with 3 waiting, Control dock with the Theme tooltip, Programs dock with T3 Code open and its right-click menu open |
 | `drawing-engine/states-*.png` | Every button state (normal, hover, pressed, on, off, program idle and open, running, done, failed, waiting with its badge, the first-letter fallback), out of and in edit mode (title, padlock, menu, close, resize corner), buttons as labels and as icon and label, a dock's menu with slider, toggle, choice and action |
 | `drawing-engine/content-*.png` | A panel dock with every content kind (heading, text in two tones, numbered list, code, status with and without progress, toggle, choice, one-line and several-line text input, number input) and a marks layer with every mark kind (box, arrow, label, spot) over an app window |
-| `drawing-engine/themes-1.png`, `themes-2.png` | The Control and Notifications docks in all 21 themes |
+| `drawing-engine/themes-1.png`, `themes-2.png` | The Control and Notifications docks in all 21 themes, with each theme's border style and corner |
+| `drawing-engine/effects-1.png`, `effects-2.png` | The themes whose effects draw (Jarvis HUD, Synthwave, Gruvbox Retro, Terminal CRT, Acrylic Night) and Rosé Pine Dawn: a dock in edit mode with its title bar, and a key's menu open (bracket and notch, grid, scanlines, gradient, bevel and glow borders, gradient header, text glow) |
 | `drawing-engine/live-hud.*.png` | The live page `hud.html` (under its CSP) handed each shipped dock's model through `window.synapseHud.draw`, as the window host will; it posted `ready` and `drawn` with the size it needs (120x44, 386x119 with the tooltip, 272x342 with the menu). The harness's probe line was reflowed after the final run; its behaviour is unchanged |
 
-Problems found: none, apart from the expected letter fallback on the specimen button whose icon is missing, and one
-icon below 3:1: the voice key's "on" look in Rosé Pine Dawn (2.74:1, the theme's own accent on its own surface).
+Problems found: none, apart from the expected letter fallback on the specimen button whose icon is missing. (The
+first run found the voice key's "on" look in Rosé Pine Dawn at 2.74:1; `t-accent-fg` fixed it. Soft Clay's was 3.39:1
+on its surface but 2.67:1 on the tinted key, which the sheet's check against the surface missed; fixed the same way.)
+Before and after the BRN-0005 move, headless renders of the states and content sheets were pixel-identical.
 
 Compared with `PRD/mockups/REQ-0014.html`: same structure and looks (square keys of one size in a row, the state
 looks, badge, pips, open ring, tooltip with hotkey, menu with its title chip, sections, toggles, choices, picker and
 the confirm entry in the alert colour, the edit-mode title bar). Differences come from the real theme records rather
 than the mockup's two invented themes (for example the real Daylight has rounded corners; the default Fluent Mica has
-see-through ghost keys), and the program dock ships one button (T3 Code), as ARC-0016 says.
+see-through ghost keys), and the program dock ships one button (T3 Code), as ARC-0016 says. One difference is open:
+the mockup's "Start in the background" toggle is drawn as a "Starts: Behind / In front" choice, because the
+`program.start` setting it changes holds `background` or `front`.
 
-Impeccable's detector on `synapse_hud/pages` and the sheet files: exit 0, no findings (regex rules on CSS and JS; the
-parsed-page rules ran on the sheet page). Its contrast and text-size rules need a running page, so the sheet's own
+Impeccable's detector on `synapse_hud/pages` and the built sheet and live pages: exit 0, no anti-patterns; one
+advisory (repeating-gradient stripes), which is the scanline effect Jarvis HUD and Terminal CRT ask for. Its contrast and text-size rules need a running page, so the sheet's own
 contrast check and the inspected renders stand in for them.
 
 ## Not covered here
@@ -99,8 +120,8 @@ contrast check and the inspected renders stand in for them.
   made with the test harness in `tests/visual`, through the same drawing code.
 - TST-0007 (window behaviour) belongs to the window host (IMP-0010); not done here. The live page was opened in
   ordinary pywebview windows without the host's flags.
-- Theme effects with no part in the approved look are carried as tokens but not drawn: scanlines, grid, gradient
-  header, text glow, notched corners, and the bracket, gradient, bevel and glow border styles (drawn as solid).
+- Theme tokens still carried but not drawn: heading case and tracking, label style, the active style
+  (`controls.active`), `depth.glow`, the bevel and neu key styles, and the material highlight and noise.
 - Provider and tool records listed in ARC-0016 belong to IMP-0012 and the provider tickets.
 - The T3 Code path is `C:\Users\owner\AppData\Local\Programs\t3code\T3 Code (Beta).exe`, the old overlay's slot;
   starting it was not exercised (no program runs in this ticket).
