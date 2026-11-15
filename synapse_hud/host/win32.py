@@ -67,6 +67,7 @@ HWND_MESSAGE = H(-3)
 # RAWMOUSE.usButtonFlags for the device's own left and right buttons (with SM_SWAPBUTTON set, Windows makes the right
 # one the primary button).
 LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
+MOUSE_MOVE_ABSOLUTE = 0x1  # RAWMOUSE.usFlags: the report gives a position, not a move.
 KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 
 for _name, _res, _args in [
@@ -277,6 +278,7 @@ class Clicks:
         self.events = []  # (number, "down" | "up", at, x, y, injected), oldest first, not yet used by a page click.
         self.count = 0
         self.pt = None  # The cursor at the last report of any kind.
+        self.real_pt = None  # The cursor at the last real report.
         self.real_moved = (0, 0)  # The cursor's moves that came with real reports, added up (device px).
         self.real_held = False
 
@@ -320,13 +322,19 @@ class Clicks:
         with self.lock:
             return self.real_held
 
-    def record(self, injected, x, y, presses=()):
-        """One raw mouse report: where the cursor was when Windows posted it, and the primary button's presses and
-        releases in it. A real report's move since the last report counts as the owner's; an injected one's never does."""
+    def record(self, injected, x, y, presses=(), absolute=False):
+        """One raw mouse report: where the cursor was when Windows posted it, the primary button's presses and
+        releases in it, and whether the device gives positions rather than moves (a pen tablet, a touch screen, remote
+        desktop, a VM's tablet). A real report's move counts as the owner's, an injected one's never: a mouse moves the
+        cursor on from wherever it is (so from the last report of any kind); a device that gives positions puts it
+        where he points (so from his last real report, whatever moved the cursor in between)."""
         with self.changed:
-            if self.pt is not None and not injected:
-                self.real_moved = (self.real_moved[0] + x - self.pt[0], self.real_moved[1] + y - self.pt[1])
+            since = self.real_pt if absolute else self.pt
+            if since is not None and not injected:
+                self.real_moved = (self.real_moved[0] + x - since[0], self.real_moved[1] + y - since[1])
             self.pt = (x, y)
+            if not injected:
+                self.real_pt = (x, y)
             for kind in presses:
                 self.count += 1
                 self.events.append((self.count, kind, self.clock(), x, y, injected))
@@ -343,7 +351,7 @@ class Clicks:
         if got in (0, 0xFFFFFFFF) or raw.header.dwType != RIM_TYPEMOUSE:
             return
         presses, injected = buttons(raw, bool(user32.GetSystemMetrics(SM_SWAPBUTTON)))
-        self.record(injected, pt.x, pt.y, presses)
+        self.record(injected, pt.x, pt.y, presses, bool(raw.mouse.usFlags & MOUSE_MOVE_ABSOLUTE))
 
     def _run(self, ready):
         self.thread_id = kernel32.GetCurrentThreadId()
