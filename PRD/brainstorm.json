@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 11,
+ "revision": 12,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -827,7 +827,7 @@
   },
   {
    "id": "BRN-0127",
-   "revision": 1,
+   "revision": 2,
    "kind": "research_finding",
    "title": "What the one-capsule experiment found",
    "description": "Archived as BRN-0027 (kind research_finding). Qwen 3.8 27B and GPT-6.1 Sol were each given one capsule, a builder skill and no direction, with the capsule tools checked by validate.mjs (report in PRD/experiments/one-capsule.md). Both independently found that a script can't be saved - a script needs a trigger and a trigger must live in a script, while the tools save one capsule at a time. Qwen guessed logic port names and was refused for it repeatedly, and Sol couldn't find the schemas by name. A title's text had to be saved before its capsule. Both built blind, and after context resets Qwen stopped keeping its changelog and gave two programs the same title. Two harness faults surfaced - text read in the wrong encoding and saves that could leave a truncated file - and Sol locked itself out for about 250 restarts by obeying a stale note in its own memory. Neither model could run or see what it built, and Sol found that a port can carry only a single value, never a range or an uncertainty. validate.mjs itself was wrong once - it compared value types by key order, so identical types written in a different order were refused. owner - adopt the lessons and fix them in the schemas before CAS is built.",
@@ -848,9 +848,29 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0027 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: the experiment's lessons are adopted as planned. A port carries a range as an interval value (REQ-0039, #68; interval ops in PR 783); the experiment report records that uncertainty is not planned, so no value type carries one."
     }
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "path": "archive/planning/PRD/experiments/one-capsule.md",
+     "check": "line 142: the lesson 'A port can't carry a range or an uncertainty' is answered by ranges as interval values (REQ-0039); uncertainty is not planned",
+     "result": "pass"
+    },
+    {
+     "path": "capsuleer-schemas/schemas/value-types.schema.json",
+     "check": "the interval value type (kind interval, of a value type) lets a port carry a range; added in #68",
+     "result": "pass"
+    },
+    {
+     "path": "crates/capsule-runtime/tests/evaluate.rs",
+     "check": "cargo test --offline -p capsule-runtime --test evaluate interval: intervals_keep_their_bounds and intervals_overlap_intersect_measure_and_clamp",
+     "result": "pass"
+    }
+   ],
    "legacy_gaps": [
     "sources"
    ]
@@ -931,8 +951,8 @@
     {
      "id": "BRN-0127",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against the experiment's constraint findings the survey fixes."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence that ranges are built as interval values and uncertainty is not planned; the experiment's constraint findings the survey fixes are unchanged."
     }
    ],
    "history": [
@@ -1431,8 +1451,8 @@
     {
      "id": "BRN-0127",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against the experiment's agents guessing at what exists."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence only; the experiment's agents guessing at what exists is unchanged."
     },
     {
      "id": "BRN-0135",
