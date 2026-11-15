@@ -467,7 +467,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own. A live run reads the world
   // as saved, so what it names resolves there, even when it fires (a script timer's wake, goal 28d) while a command previews.
-  const effectNotices = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals, store?.address, commands.reread)
+  const { notices: effectNotices, save: fileSave } = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals, store?.address, commands.reread)
   // The app map's Locate (goal 23): shows a capsule's page and focuses it; its notice shows with the others.
   const located = useLocate(image, locale, pages, frame.choosePage, elements.current, root)
   const shownNotices = effectNotices || located.notice ? <>{notices}{effectNotices}{located.notice}</> : notices
@@ -509,13 +509,16 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   useReducedMotion(image, root)
   // Goal 24d: while History's redraw shows, its banner (the cas.redraw dialog capsule) is open over the app.
   const redraw = useContext(RedrawContext)
-  const forced: DialogAsk | undefined = redraw?.state?.drawn ? { target: 'redraw', subject: root }
+  // A file save waiting for approval (goal 28e) asks first: the cas.file_save dialog shows it, one at a time.
+  const forced: DialogAsk | undefined = fileSave ? { target: 'file_save', subject: root }
+    : redraw?.state?.drawn ? { target: 'redraw', subject: root }
     : asked !== undefined && !answered ? { target: 'missing', subject: root } : undefined
   const dismiss = useCallback(() => {
+    if (forced?.target === 'file_save') { fileSave?.dismiss(); return }
     if (forced?.target === 'redraw') { redraw?.back(); return }
     setAnswered(true)
     window.history.replaceState(window.history.state, '', appHref(root))
-  }, [forced?.target, redraw, root])
+  }, [forced?.target, redraw, root, fileSave])
   const dialog = useDialog(image, root, elements.current, forced)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
@@ -542,7 +545,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
           every capsule, with its screen (src/dialog.tsx, src/dialog-screens.tsx). */}
       {dialog.open && <OpenDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
         frame={frame} style={theme.style} close={dialog.close} root={root} elements={elements.current}
-        follow={menu.follow} dismiss={forced ? dismiss : undefined} asked={asked} revision={redraw?.state?.revision}>
+        follow={menu.follow} dismiss={forced ? dismiss : undefined} asked={asked} revision={redraw?.state?.revision} save={fileSave?.screen}>
         <Draw id={dialog.open.id} ancestors={[root]} /></OpenDialog>}
     </ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>

@@ -133,17 +133,6 @@ body { margin: 0; }
 .effect-notice-urgent .effect-notice-level { color: var(--theme-loss); }
 .effect-notice-quiet-list { flex: none; margin: 0 0 8px; padding: 0 12px; list-style: none; color: var(--theme-text_2); font-size: 0.875em; }
 .effect-notice-quiet { padding: 2px 0; }
-/* Goal 28e: a file save waiting for approval, with a preview of what it writes. */
-.file-save { display: grid; gap: 6px; }
-.file-save > p { margin: 0; }
-.file-save-size, .file-save-more { color: var(--theme-text_2); }
-.file-save-preview { overflow-x: auto; }
-.file-save-preview table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.file-save-preview th, .file-save-preview td { padding: 2px 12px 2px 0; text-align: left; white-space: nowrap; }
-.file-save-preview th { font-weight: 600; border-bottom: 1px solid var(--theme-line_2); }
-.file-save-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.file-save-actions > span { color: var(--theme-text_2); margin-right: auto; }
-.file-save-problem { color: var(--theme-text_2); }
 .effect-notice-dismiss { margin-left: auto; min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; padding: 2px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
 .effect-notice-dismiss svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 /* Goal 28a: a chart's plot (src/chart.tsx), drawn from theme tokens; a capsule's design.parts restyle its chart, grid,

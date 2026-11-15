@@ -98,8 +98,8 @@ export function dialogInput(image: AppImage, dialog: string, facts: (name: strin
 // capsule's menu raises capsule-dialog with the target and subject. A world with no dialog for the target opens nothing.
 // Closing gives focus back to where it was opened from, or to the capsule the screen names (a hidden capsule's host); a
 // live update whose image no longer has the dialog or its subject closes it quietly.
-// forced is a dialog the app shows whatever else is open, while it lasts: History's redraw banner, or the question an
-// address naming a missing app asks (src/dialog-screens.tsx); its screen closes it.
+// forced is a dialog the app shows whatever else is open, while it lasts: a file save waiting for approval, History's
+// redraw banner, or the question an address naming a missing app asks (src/dialog-screens.tsx); its screen closes it.
 export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, forced?: DialogAsk) {
   const [open, setOpen] = useState<OpenDialog>()
   useEffect(() => {
@@ -149,6 +149,19 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
   const gone = open !== undefined && (!dialogTarget(image.capsules[open.id]) || !Object.hasOwn(image.capsules, open.subject))
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
   const shown = forced && Object.hasOwn(image.capsules, forced.subject) ? dialogFor(image, forced.target) : undefined
+  // Where focus was when a forced dialog came up; once it goes, focus left on nothing (the dialog's control removed with
+  // it) goes back there, else to the subject. A screen that gave focus somewhere itself (the redraw's control) keeps it.
+  const before = useRef<Element | null>()
+  if (forced && shown && before.current === undefined) before.current = document.activeElement
+  const forcedOn = !!(forced && shown)
+  useEffect(() => {
+    if (forcedOn || before.current === undefined) return
+    const was = before.current
+    before.current = undefined
+    if (document.activeElement && document.activeElement !== document.body) return
+    const to = was instanceof HTMLElement && was.isConnected && was !== document.body ? was : elements.get(forced?.subject ?? root)
+    to?.focus()
+  }, [forcedOn])
   if (forced && shown) return { open: { id: shown, subject: forced.subject, back: forced.subject }, close }
   return { open: gone ? undefined : open, close }
 }
@@ -273,7 +286,7 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
     const bound = Object.keys(image.capsules).find(id => dialogOf(image, id) === open.id && contextPort(image, open.id, id, 'value') === focus)
     const element = bound === undefined ? undefined : drawnIn(dialog.current, bound)?.querySelector<HTMLElement>(':is(input, button):not(:disabled)')
     element?.focus()
-  }, [alert, busy])
+  }, [alert, busy, focus])
   // The dialog capsule's own title is the dialog's heading, and the drawn capsules bound to the screen's describe ports
   // are its description, as a screen reader says them on opening. Checked after every draw: a line shows and hides.
   const describe = screen?.describe

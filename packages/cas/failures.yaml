@@ -659,3 +659,11 @@ failures:
     status: closed
     fix: 'PR 787: the table renderer takes checks and checks_off, a check box per row named by its first and key columns that sends the row''s key; in a dialog a table whose rows bind to a dialog port sends it to that port''s control; a dialog can be asked with facts for its screen and the control that opened it; Roll back is the cas.rollback dialog capsule'
     test: {file: app/src/content.test.tsx, name: 'a table with checks draws a named check box per row that sends its key; checks_off turns one off'}
+  - id: FAIL-0082
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could only head its columns from its record type, so a file save''s preview, whose columns are the file''s own, could not be drawn by a capsule, and the approval stayed a hand-written panel with English in its code (BRN-0124, issue 752).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 794: the table renderer takes headings_row, which heads the columns from the first record and leaves out a column with no heading; a file save waiting for approval is the cas.file_save dialog capsule the app shows over itself, one save at a time, with every word from the catalogue'
+    test: {file: app/src/content.test.tsx, name: 'a table with headings_row heads its columns from the first record and leaves out a column with no heading'}

@@ -1,0 +1,81 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save.next",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.next.title",
+    "intent": "Say what happens next.",
+    "description": "Nothing is written until it is approved, and where needed a file chosen."
+  },
+  "home": {
+    "capsule": "cas.file_save",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.dialog.line"
+    }
+  },
+  "ports": [
+    {
+      "name": "line",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "line",
+      "source": {
+        "kind": "context",
+        "ref": "next"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 7,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400,
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}
