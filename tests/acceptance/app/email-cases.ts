@@ -7,7 +7,7 @@
 import type { BrowserContext, BrowserContextOptions, Page, TestType } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { settle } from "./fixtures.js";
-import { accountMenuOf, askForEmail, emailOf, hasSession, openLink, otherCode, postCode, readMailbox, typeCode } from "./email-fixtures.js";
+import { accountMenuOf, askForEmail, emailOf, hasSession, openLink, otherCode, postCode, postLink, readMailbox, typeCode } from "./email-fixtures.js";
 
 interface Fixtures {
   readonly page: Page;
@@ -46,7 +46,7 @@ export function emailSignInCases(test: AnyTest, label: string): void {
       expect(await postCode(page, message.code as string)).toBe(400);
     });
 
-    test(`${label}: the link signs the person in only when its button is pressed, and the used link no longer works`, async ({ page, context, browserName, guards }: Fixtures) => {
+    test(`${label}: the link signs the person in only when its button is pressed, and the used link is refused`, async ({ page, context, browserName, guards }: Fixtures) => {
       const address = emailOf("link", browserName);
       await askForEmail(page, address);
       const message = await readMailbox(context, address);
@@ -58,14 +58,11 @@ export function emailSignInCases(test: AnyTest, label: string): void {
       await expect(accountMenuOf(landing, address)).toBeVisible({ timeout: 30_000 });
       await settle(landing);
       expect(await hasSession(landing)).toBe(true);
-      await landing.close();
-
-      // The same link again: used, so it no longer works.
+      // The same link's token again, as the button would send it: used, so it is refused. (Opened again in this browser,
+      // now signed in, the sign-in page shows no card at all.)
       refusalsExpected(guards);
-      const again = await openLink(context, message.url as string);
-      await again.getByRole("button", { name: "Finish signing in" }).click();
-      await expect(again.getByRole("heading", { name: "This link no longer works" })).toBeVisible();
-      await again.close();
+      expect(await postLink(landing, new URL(message.url as string).searchParams.get("evo_email_link") ?? "")).toBe(400);
+      await landing.close();
     });
 
     test(`${label}: a link opened in another browser says to open it where the address was entered and signs nobody in`, async ({ page, context, newContext, browserName, guards }: Fixtures) => {

@@ -90,6 +90,14 @@ export function postCode(page: Page, code: string): Promise<number> {
   }, code);
 }
 
+/** POSTs a link's token to the link's verify route from the page, as its button would, and gives the answer's status. */
+export function postLink(page: Page, token: string): Promise<number> {
+  return page.evaluate(async (value) => {
+    const response = await fetch("/auth/email/verify-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: value }), credentials: "same-origin" });
+    return response.status;
+  }, token);
+}
+
 /** Whether this context holds a session: the refresh route answers 200 only with one. */
 export function hasSession(page: Page): Promise<boolean> {
   return page.evaluate(async () => (await fetch("/auth/token", { method: "POST", credentials: "same-origin" })).status === 200);
