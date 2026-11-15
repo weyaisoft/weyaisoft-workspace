@@ -20,7 +20,7 @@
 // which adds the same capsules and checks it all as one change set.
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Fields } from './image'
-import { capsuleTitle } from './rename'
+import { capsuleTitle, NAME } from './rename'
 import { capsuleHideRefusal, SHOWN } from './shown'
 import type { FoldStore } from './fold'
 import { rollbackPlan, saveRollback, settingDefinition, settingValuesAsOf, withStoredValues, type ForwardValue, type PlannedCapsule, type RollbackPlan,
@@ -192,10 +192,13 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   const secret = (c: RollbackChange) => secrets.has(c.setting) || !!image.confidential_settings?.includes(c.setting)
   return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, r]) => {
     const definition = definitions.get(id)
+    // A side with no name of its own shows the title the capsule falls back to then, never a blank.
+    const name = (c: RollbackChange, side: 'now' | 'then') => side === 'now' ? titled(id)
+      : (() => { try { return capsuleTitle(rolledBack(image, profile, id, [c], now), locale, id) } catch { return id } })()
+    const value = (c: RollbackChange, side: 'now' | 'then') => c[side] ? shown(c[side]!.value) : c.setting === NAME ? name(c, side)
+      : shown(side === 'now' ? resolvedWith(image, profile, id, c.setting, now) : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c))))
     const values = r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.secret), { setting: label(image, locale, c.setting) })
-      : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
-      now: shown(c.now ? c.now.value : resolvedWith(image, profile, id, c.setting, now)),
-      then: shown(c.then ? c.then.value : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c)))) })).join(', ')
+      : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting), now: value(c, 'now'), then: value(c, 'then') })).join(', ')
     return { capsule: id, title: titled(id), ...r, ...definition ? { definition } : {},
       line: [definition ? said(word, ROLLBACK_WORDS[definition]) : '', values].filter(Boolean).join('; ') }
   })

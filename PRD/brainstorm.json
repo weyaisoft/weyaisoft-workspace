@@ -849,7 +849,73 @@
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0034 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "evidence/BRN-0134/1-history.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: History after four changes saved as four change sets from three places: the note's opacity 100 to 40 and the navigation's thickness 224 to 180 on Settings, the Wholesale tab renamed Trade, the navigation's Map renamed App map; each entry has its revision, UK time, maker, Undo, How it looked… and Roll back to here….",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/2-compare.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Compare two times from revision 1 to revision 4 lists each capsule's changed fields: Trade name not set to \"Trade\", Navigation thickness not set to 180, App map name not set to \"App map\".",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/3-how-it-looked.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: How it looked… on revision 1 redraws the app as it stood then, read-only: the tab is Wholesale, the item Map, the navigation 224 wide, and History lists only revision 1.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/4-selection.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Roll back to before revision 1… lists the four capsules with what each goes back to (Opacity 40 → 100, Name Trade → Wholesale, Thickness 180 → 224, Name App map → Map); Navigation is unchecked, so three capsules from the floating note, the header and the navigation are chosen.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/5-history-after-rollback.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: The rollback is one checked change set at the top of History, revision 5 by owner: Roll back 3 capsules to revision 0, Values reset: 3, with Undo.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/6-home-after-rollback.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Home after the rollback: the tab reads Wholesale, the item Map and the note is fully opaque again, while the navigation keeps its 180 px thickness saved since; nothing overlaps or overflows.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/7-history-after-undo.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Undo on the rollback adds revision 7, Undo revision 5, by owner; the frame refresh at revision 6 sits between them.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/8-home-after-undo.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Home after the undo: Trade, App map and the 40% note are back, the 180 px navigation unchanged.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/9-keep-history-on.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Settings shows the floating note's Keep history switched on, History kept count and 3 records kept, each saved as the person's own value.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/10-where-was-it.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: Where was it? for the floating note at 07:41:35 answers from the store with the record then: Opacity 55, while the note now is at 40; its box shows Not drawn because the note isn't on the History page.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0134/11-retention.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile owner), branch feat/live-history-rollback: With 3 records kept, Where was it? at 07:28:29 says the time is before the note's live history, which covers 07:29:05 to 07:29:11: the store dropped the older records.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/rollback.test.tsx",
+     "check": "npm test -- --bail 1 src/rollback.test.tsx",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/live-history.test.tsx",
+     "check": "npm test -- --bail 1 src/live-history.test.tsx",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0135",

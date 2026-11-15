@@ -462,6 +462,10 @@ export function fakeStore(store: FakeStore) {
       else {
         let id: unknown
         try { id = JSON.parse(body[2] as string).id } catch { return refused('S_PARSE', `rollback.${revision}`, 'the change set is not JSON') }
+        // As undo's: the store applies the change set as a write of its own, so the fake lists it as an apply_change_set call.
+        const args = { name: id, change_set: body[2] }
+        calls.push({ url: `${STORE}/api/mutation`, method: 'POST', body: { path: 'store:apply_change_set', args: [args], format: 'convex_encoded_json' },
+          headers: {}, name: 'apply_change_set', args })
         return handle('apply_change_set', [id, body[2]])
       }
     } else if (name === 'person_state') {

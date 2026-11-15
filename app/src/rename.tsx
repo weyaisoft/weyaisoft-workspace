@@ -9,7 +9,7 @@ import { SettingEditContext } from './setting-field'
 import { resetSetting, saveSettings } from './store'
 import type { FoldStore } from './fold'
 
-const NAME = 'text.name'
+export const NAME = 'text.name'
 const labels = { title: 'Rename', name: 'Name', save: 'Save', reset: 'Reset', cancel: 'Cancel' }
 export function capsuleTitle(image: AppImage, locale: string, id: string): string {
   const capsule = image.capsules[id], name = resolvedSetting(image, capsule, NAME)?.value
