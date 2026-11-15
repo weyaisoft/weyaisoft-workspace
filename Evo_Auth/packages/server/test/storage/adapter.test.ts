@@ -167,7 +167,7 @@ describe("the file", () => {
       expect(new Set(Object.keys(INDEXED_COLUMN_TYPES[table])), table).toEqual(indexed);
     }
     expect(adapter.pragmas()).toEqual({ journalMode: "wal", synchronous: 2, busyTimeout: 5000 });
-    expect(second.get("PRAGMA user_version", [])?.["user_version"]).toBe(3);
+    expect(second.get("PRAGMA user_version", [])?.["user_version"]).toBe(4);
   });
 
   it.skipIf(process.platform === "win32")("creates the file with mode 0600", () => {
@@ -185,11 +185,11 @@ describe("the file", () => {
     expect((await again.transact(context(), (tx) => tx.get("users", id)))?.displayName).toBe("Tester");
 
     const other = freshPath();
-    secondConnection(other).exec("PRAGMA user_version = 4");
-    expect(() => openSqliteStorage({ path: other })).toThrow("the database file is at schema version 4; this version of @evo-auth/server reads version 3");
+    secondConnection(other).exec("PRAGMA user_version = 5");
+    expect(() => openSqliteStorage({ path: other })).toThrow("the database file is at schema version 5; this version of @evo-auth/server reads version 4");
     const foreign = freshPath();
     secondConnection(foreign).exec('CREATE TABLE "notes" ("text" TEXT)');
-    expect(() => openSqliteStorage({ path: foreign })).toThrow("the database file is at schema version 0; this version of @evo-auth/server reads version 3");
+    expect(() => openSqliteStorage({ path: foreign })).toThrow("the database file is at schema version 0; this version of @evo-auth/server reads version 4");
   });
 
   it("refuses options it does not know and a path that is not a file, naming the option", () => {
@@ -435,7 +435,7 @@ describe("a SQLite file that is not ours", () => {
     writer.close();
     const digest = () => createHash("sha256").update(readFileSync(path)).digest("hex");
     const before = digest();
-    expect(() => openSqliteStorage({ path })).toThrow("the database file is at schema version 0; this version of @evo-auth/server reads version 3");
+    expect(() => openSqliteStorage({ path })).toThrow("the database file is at schema version 0; this version of @evo-auth/server reads version 4");
     expect(digest()).toBe(before);
     expect(existsSync(`${path}-wal`)).toBe(false);
   });

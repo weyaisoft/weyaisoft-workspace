@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018
-// publicConfig(config) (ARC-0018): the part of a validated config the browser receives, as plain data. Exactly eight
+// publicConfig(config) (ARC-0018): the part of a validated config the browser receives, as plain data. Exactly ten
 // fields (a provider's icon, a picture already public, rides in its provider entry); each extra one would show the browser something about the deployment it does not need. Core is the only
 // place that can derive the uat cookie name and the loop-guard marker name from a validated config, so the builder
 // lives here and React keeps its own structural type. It reads no environment and no secret.
@@ -35,6 +35,16 @@ export interface PublicConfig {
     readonly enabled: boolean;
     readonly roles: readonly { readonly key: string; readonly label: string }[];
   };
+  /**
+   * The email sign-in settings, the booleans only (review 15 section 2, ARC-0099), so React shows the right steps: a code
+   * field, the link landing, and whether an unknown address may sign up. An older React ignores the field (ARC-0070).
+   */
+  readonly emailAuth: { readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
+  /**
+   * True when email.sender is configured, so React offers what needs email, such as the address field of the invitation
+   * form (review 15 section 5: emailDelivery). The sender itself never reaches the browser.
+   */
+  readonly emailDelivery: boolean;
 }
 
 const CONFIG_REFUSED = "publicConfig: config must be the object validateConfig returned";
@@ -56,5 +66,7 @@ export function publicConfig(config: AuthConfig): PublicConfig {
     providers: Object.freeze(providers),
     passkeys: config.passkeys.enabled,
     organizations: Object.freeze({ enabled, roles: Object.freeze(publicRoles) }),
+    emailAuth: Object.freeze({ code: config.emailAuth.code, link: config.emailAuth.link, signUp: config.emailAuth.signUp }),
+    emailDelivery: config.email.sender !== null,
   });
 }

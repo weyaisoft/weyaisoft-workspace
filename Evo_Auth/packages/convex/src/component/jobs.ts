@@ -44,3 +44,8 @@ export const sweepInvitations = internalMutation({
   args: operationContext,
   handler: (ctx, { settings, hooks }) => flows.sweepInvitations(mutationTransaction(ctx, settings, hooks)),
 });
+
+export const sweepEmailChallenges = internalMutation({
+  args: operationContext,
+  handler: (ctx, { settings, hooks }) => flows.sweepEmailChallenges(mutationTransaction(ctx, settings, hooks)),
+});

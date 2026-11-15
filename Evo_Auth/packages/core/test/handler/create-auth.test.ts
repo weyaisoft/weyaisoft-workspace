@@ -140,12 +140,13 @@ describe("createAuth refuses at the call", () => {
     expect(() => createAuth(config, secrets, { clock: 5 } as never)).toThrow(new TypeError("createAuth: extras.clock must be a function"));
   });
 
-  it("returns a frozen object holding the handler and nothing else", async () => {
+  it("returns a frozen object holding the handler and the email job, and nothing else", async () => {
     const { config, secrets } = await createTestConfig();
     const auth = createAuth(config, secrets);
     expect(Object.isFrozen(auth)).toBe(true);
-    expect(Object.keys(auth)).toEqual(["handler"]);
+    expect(Object.keys(auth)).toEqual(["handler", "sendEmailChallenge"]);
     expect(typeof auth.handler).toBe("function");
+    expect(typeof auth.sendEmailChallenge).toBe("function");
   });
 });
 
@@ -188,7 +189,7 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, hasPermission, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
+  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, hasPermission, the two public-key functions, the error table and class and the listUsers page, the email message types and normalizeEmail bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
       [
@@ -225,6 +226,8 @@ describe("the package root", () => {
         "facebook",
         "spotify",
         "x",
+        "EMAIL_MESSAGE_TYPES",
+        "normalizeEmail",
       ].sort(),
     );
     expect(root.github).toBe(github);

@@ -25,3 +25,29 @@ export const evoSessionIdValidator = v.string();
  * component's hook validator states it. The hook's other arguments, role, url and invitedBy, are strings.
  */
 export const evoOrganizationValidator = organizationDoc;
+
+/**
+ * The arguments of the app's sender action (email.sender on Convex, ARC-0094): the message's members, code, url and
+ * expiresAt only when the message has them, and `deadline`, the time in milliseconds since the epoch at which Evo Auth
+ * stops waiting for the send, from which the action can set its mail request's timeout (an action cannot be given an
+ * AbortSignal). `args: evoEmailMessageValidator.fields` declares them. The code and the url sign someone in: the action
+ * must not log them.
+ */
+export const evoEmailMessageValidator = v.object({
+  type: v.union(
+    v.literal("sign_in"),
+    v.literal("sign_up"),
+    v.literal("verify_address"),
+    v.literal("reset_password"),
+    v.literal("existing_account_notice"),
+    v.literal("invitation"),
+  ),
+  to: v.string(),
+  subject: v.string(),
+  text: v.string(),
+  html: v.string(),
+  code: v.optional(v.string()),
+  url: v.optional(v.string()),
+  expiresAt: v.optional(v.number()),
+  deadline: v.number(),
+});

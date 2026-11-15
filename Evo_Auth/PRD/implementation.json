@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 107,
+  "revision": 108,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -36626,11 +36626,11 @@
     },
     {
       "id": "IMP-0101",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 15 section 4 step 2: email sending, challenges, codes and links in core, storage, the three adapters and the routes",
       "description": "Builds: ARC-0094, ARC-0095, ARC-0096 and ARC-0097 (review 15 section 1), the part of ARC-0098 for emailAuth.code, link and signUp and emailDelivery, and the part of ARC-0099 that sign-in by code needs (REQ-0158 to REQ-0162, REQ-0165, and REQ-0164 for those config rows). The email.sender and email.templates config rows and the message builder with its templates, expiresAt present on every type but existing_account_notice, and a sign-in message that carries only the code or the link that emailAuth.code and emailAuth.link switch on, the sign_up message carrying a code always and a link only when emailAuth.link is on (review 15 section 5); the emailAuth rows code, link and signUp (false until set, refused without email.sender, naming it) with their fields in publicConfig and emailDelivery, true when email.sender is configured, while emailAuth.password and the password block are IMP-0103's (review 15 section 5); sending after commit, with /email/sign-in/code never looking up the account and doing the same work for every address (the limits, voiding earlier challenges, inserting a challenge row with its binding and no hashes, scheduling one job whose only argument is the challenge's id, setting the cookie and answering { sent: true }) and the job looking up the account, deciding whether anything is sent, making the code and the link token, writing their hashes onto the row and calling the sender, as a scheduled action holding only the id on Convex and as a job in the durable jobs runner, woken on commit, on the server (a sixth job kind in ARC-0062), with email.send_failed logged and no retry, a row left without hashes refusing every code and link until the sweep removes it, and the two invitation routes still sending in the request (review 15 section 5, the code route's timing); the job is built so that gap 1's sign-up, reset-request and verify-address routes (IMP-0103) use it unchanged; memorySender in @evo-auth/core/testing; the emailChallenges table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 4 and its migration step, the contract cases and the sweep; the code and link hashing with its own HKDF label, only the hash of what was sent written (a link-only sign-in challenge gets no code hash and a code-only one no link hash, so codeHash and linkHash are optional); the sealed __Host-evo_email cookie; the challenge operations with the attempts rule and the voiding of every earlier unused challenge of the same purpose and address in the operation that creates a new one; /email/sign-in/code, /email/verify and /email/verify-link with the email_send and email_recipient buckets, /email/verify mounted whenever any flow that sends a code is on and /email/verify-link whenever any flow that sends a link is on, each accepting a challenge only if its purpose is one whose code or link was sent; normalizeEmail and the email account that a verified sign-in challenge finds or makes, made only when emailAuth.signUp is true and with no password (with signUp false an unknown address gets the answer a known one gets and no mail), its user's display name the lower-case local part of the address as normalised; and the invitation message to an address, sent after commit by the member's create route and the admin's (/admin/organization/invitations/create) and by no server-side call, which counts against the buckets; the app's own createInvitation takes no address and sends no email. The checks the timing ruling lists are in its tests: with a sender that waits a fixed time the route answers before the sender is called for a known, an unknown and a banned address (asserted as ordering, never timings); the job's arguments hold only the challenge's id on both adapters; an unknown address gets a row, a job and the cookie and its code is refused; a known address gets a working code; no table, log, event or job argument holds a code, token or URL (TST-0156, TST-0157, TST-0158). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0088 (schema version 3 comes first), IMP-0096. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/jobs/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, storage, handler, config, public-config, cookies, testing), pnpm test:convex and pnpm test:server test/storage test/server test/jobs pass, including runStorageContract on all three adapters and a version 3 file migrated to 4; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies and keys. Tests it writes: TST-0156, TST-0157, TST-0158.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36807,7 +36807,23 @@
           "review_note": "Read ARC-0062: the email challenge job is a sixth kind of job in the server's durable jobs runner, holding only the challenge id, woken on commit; IMP-0101 builds it and the Convex scheduled action beside it, and may change packages/server/src/jobs/**."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/codes.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/component/email-job.test.ts",
+          "check": "pnpm test:convex --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/jobs/email-job.test.ts",
+          "check": "pnpm test:server --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -36824,6 +36840,10 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29', for the rework of the branch to the ruling: the route never looks up the account and schedules one job holding only the challenge id (a scheduled action on Convex, a job in the durable jobs runner on the server), and the job decides, makes the code and token, writes their hashes and calls the sender; only the hash of what was sent is written; the verify routes are mounted by the flows that send a code or a link and check the purpose; the sign_up message; the display name keeps lower case; the jobs folder joins the paths and test/jobs the checks; it implements ARC-0062."
+        },
+        {
+          "revision": 5,
+          "summary": "Built on 2026-11-15 and merged (branch head 6d0a7b01, five commits): email sign-in by code and link in core, storage and the three adapters. The config rows email.sender and email.templates and the message builder; emailAuth.code, link and signUp with their fields in publicConfig, and emailDelivery; the emailChallenges table on the in-memory adapter, the Convex component and SQLite (schema version 4, migrated from 3 with a backup); the sealed cookie __Host-evo_email; the routes POST /email/sign-in/code, /email/verify and /email/verify-link; the buckets email_send and email_recipient; invitations to an address. As ruled in review 15 section 5 after the first security review found that the code route's timing told which addresses have accounts: the route never reads the account and does the same work for every address (limits, voiding earlier challenges, a row with its binding and no hashes, one job holding only the challenge id, the cookie, the answer), and the job (auth.sendEmailChallenge) makes the code and link, re-checks the row, reads the account, decides and writes the hashes in one atomic storage operation (claimEmailChallenge), then sends outside any transaction, bounded at 30 seconds, with a failed send logged as email.send_failed and never retried. The code's hash is keyed on the challenge id; a challenge is found only by the id in the cookie, and a binding mismatch is refused before any try is counted. On Convex the job is the app's own scheduled action (createEmailJob, the registerRoutes option emailJob, refused with a message naming it when a flag that sends is on without it) and the sender action is given a plain deadline number; on the Node server it runs in the durable jobs runner and the sender is given an AbortSignal and the deadline. Only the hash of what was sent is written, and each verify route accepts only a purpose whose code or link was sent. Review, security size: reviewer A found the timing leak; the rework built the job; reviewer B made the claim atomic and added the send bound; reviewer A's second pass built the Convex deadline, the at-most-once sentence in the docs and a contract case for the binding rule; reviewer B's last pass was clean. The lead read the routes, the job and the send code, merged against main keeping both sides in four files (cookies, the route table, the export test and the export list), and ran on the merged code, all exit 0 (temp/merge-email-sending.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm test:convex --bail 1, pnpm test:server --bail 1, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs. Not exercised: the email routes and job on the real local Convex backend (its 43 tests do not cover them), any browser (the React screens are IMP-0102), and a real mail provider. Triage, not fixed: packages/core/src/storage/flows/email.ts the address's earlier challenges are read with no limit; packages/server/src/jobs/runner.ts email jobs run one at a time; packages/core/src/email/job.ts a crash between the hash write and the send loses that one message; packages/convex/src/client/http-actions.ts a failure setting up the Convex job leaves only the log line register_routes.setup_failed; a Convex scheduled action runs at most once, so a storage failure in the Convex job loses that message (accepted by the spec's author and documented)."
         }
       ]
     },
@@ -36941,8 +36961,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0087",
@@ -37145,8 +37165,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0177",
@@ -37927,8 +37947,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0103",
@@ -38092,11 +38112,11 @@
     },
     {
       "id": "TST-0156",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Email sender: sending after commit, a failing sender, the content rules and memorySender",
       "description": "Layer: core's handler on the in-memory adapter, the Convex component, and the server's handler with its jobs runner on SQLite. Proves: REQ-0158 and REQ-0159 (ARC-0094, and ARC-0062 for the job). How: run each flow that sends (sign-in code, an invitation to an address) with memorySender and with a sender that throws, and run the sign-in code route with a sender that waits a fixed time for a known, an unknown and a banned address and read the scheduled job's arguments; read each built-in message; override one template field. Passes when: the sender is called only after the operation has committed (a failure in the operation sends nothing); the sign-in code route returns before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing), and the two invitation routes send in the request after the commit; the scheduled job's arguments hold only the challenge's id, on Convex's scheduler and on the server's jobs runner; a throwing sender logs email.send_failed without a code, token or URL, is not called again, and the route answers as it does on success; every type has a text part and an html part, and expiresAt is present on all of them but existing_account_notice, where it is absent; no subject holds the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no image or pixel is in any message; templates[type] replaces only the field it names; memorySender returns the captured messages and the configuration without email.sender is refused where emailAuth needs it; a sign-in message holds only the code with only emailAuth.code on, only the link with only emailAuth.link on, and both with both on; publicConfig's emailDelivery is true exactly when email.sender is configured, and its emailAuth carries the code, link and signUp booleans. Written by IMP-0101.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38191,11 +38211,27 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/messages.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/component/email-job.test.ts",
+          "check": "pnpm test:convex --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/jobs/email-job.test.ts",
+          "check": "pnpm test:server --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38212,16 +38248,20 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': the check lines of the ruling for the sender: the route returns before the sender is called for a known, an unknown and a banned address, the job's arguments hold only the challenge id on both adapters, and a failed send is not retried; the layer gains the server's jobs runner."
+        },
+        {
+          "revision": 5,
+          "summary": "Written by IMP-0101 and merged: packages/core/test/email/messages.test.ts and codes.test.ts on the in-memory adapter, packages/convex/test/component/email-job.test.ts and client/email-codes.test.ts on the Convex component, and packages/server/test/jobs/email-job.test.ts on the server's jobs runner cover the sender being called only after the operation commits, a failing and a slow sender, the job's arguments holding only the challenge id, and the built-in messages with a template override. The lead ran pnpm test:core, pnpm test:convex and pnpm test:server with --bail 1 on the merged code, exit 0 (temp/merge-email-sending.log)."
         }
       ]
     },
     {
       "id": "TST-0157",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Email challenges: the table on three adapters, SQLite version 3 to 4, and hashes only",
       "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0160 at the storage layer (ARC-0096). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 3 SQLite file holding users, sessions and organisations; make challenges and read every row and index. Passes when: the unique refusal on a repeated linkHash and the reads through by_linkHash, by_emailLower and by_expiresAt hold on all three, and any number of rows without a linkHash coexist; the attempts counter, the voiding of earlier unused rows of one purpose and address by a new row, the writing of hashes onto a row made without them, a row without hashes that no code or link matches and that the sweep removes, and the sweep behave the same on all three; the version 3 file is backed up and migrated to 4 with its rows intact and the table present; no row holds a code, a link token or a URL, only the hashes of what was sent: a row made for a link-only sign-in has no codeHash and one for a code-only sign-in has no linkHash. Written by IMP-0101.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38310,11 +38350,22 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "the storage contract on three adapters, on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "pnpm test:server --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38327,16 +38378,20 @@
         {
           "revision": 3,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': rows made without hashes, writing hashes onto a row, only the hash of what was sent, and rows without a linkHash not colliding."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0101 and merged: the storage contract's email cases (packages/core/src/testing/contract.ts) run on the in-memory adapter, the Convex component and the SQLite adapter, and packages/server/test/storage/migration.test.ts opens a version 3 file and migrates it to 4. The lead ran pnpm test:core, pnpm test:convex and pnpm test:server with --bail 1 on the merged code, exit 0 (temp/merge-email-sending.log)."
         }
       ]
     },
     {
       "id": "TST-0158",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Email codes and links: sign-in, the binding, reuse, expiry, five wrong codes, the limits and invitations to an address",
       "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0160, REQ-0161 and REQ-0162 (ARC-0095, ARC-0097), and REQ-0165 for a new email user's name. How: drive the routes with memorySender: ask for a code, sign in with the code, with the link's token through /email/verify-link with and without the __Host-evo_email cookie, with a cookie of another challenge; reuse a code and a link; move the clock past 10 minutes; send five wrong codes then the right one; ask 11 times from one client address and 6 times for one normalised address; ask for a known, an unknown and a banned address with a sender that waits a fixed time, with signUp false and with signUp true; ask twice for one address and purpose, once from each of two browser contexts; create an invitation with an address through the member's create route and the admin's, and through the server-side createInvitation; switch on only emailAuth.code and then only emailAuth.link and call both verify routes; read every table row, log line, auth event and job argument. Passes when: the code and the link each sign in once and create a session as a provider sign-in does (new session id, the replaced session revoked, sign_in recorded); a link without the matching cookie signs nobody in and answers the other-browser result; reuse and expiry are refused; the fifth wrong code voids the challenge and the right code then fails; the eleventh send from one address and the sixth to one recipient are refused; the route returns before the sender is called for a known, an unknown and a banned address; an unknown address gets a challenge row without hashes, a scheduled job and the cookie, any code typed against it is refused and the sweep removes the row; a known address gets a working code; the known and the unknown address get the same answer, and with signUp false no message is sent for the unknown one; with signUp true verifying a code for an unknown address creates the user, the email account and a session and no password row; a second request for one address and purpose voids the first code and link, which then get the generic refusal whichever browser asked, and the cookie names the newest; the invitation message reaches memorySender with the link, from the member's create route and from the admin's, and the address plays no part in acceptance; the server-side createInvitation sends no message and runs no hook; with only emailAuth.code on /email/verify-link is not mounted, and with only emailAuth.link on and no gap 1 flow /email/verify is not, each answering the generic 404; with emailAuth.code off a sign-in challenge is refused at /email/verify; a link-only challenge has no code hash and a code-only one no link hash, so a code or link nobody was sent completes nothing on any route; the user that a verified sign-in code creates is named by the lower-case local part of the address as normalised (ada for Ada@Example.com); nothing stored, logged, recorded or queued holds a code, a token or a URL, and the job's arguments hold only the challenge's id. Written by IMP-0101.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38437,8 +38492,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0101 r4: the task now builds the route and the job of the timing ruling (a scheduled action on Convex, a job in the durable jobs runner on the server), the optional hashes, the verify routes' mounting and purpose check, the lower-case display name, and may change packages/server/src/jobs/**. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0165",
@@ -38447,7 +38502,18 @@
           "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/codes.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/email-codes.test.ts",
+          "check": "pnpm test:convex --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38464,6 +38530,10 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': the check lines of the ruling for the routes: the route answers before the sender is called for a known, an unknown and a banned address, an unknown address gets a row, a job and the cookie and its code is refused, a known address gets a working code, the job's arguments hold only the challenge id; the verify routes' mounting and purpose check; only the hash of what was sent; the lower-case display name."
+        },
+        {
+          "revision": 5,
+          "summary": "Written by IMP-0101 and merged: packages/core/test/email/codes.test.ts drives the routes on the in-memory adapter and packages/convex/test/client/email-codes.test.ts on the Convex component: sign-in by code and by link, the binding, reuse, expiry, five wrong codes, the two limits, a known, an unknown and a banned address, and invitations to an address. The storage contract adds the case that wrong codes and the right code sent without the binding use up no tries. The lead ran pnpm test:core and pnpm test:convex with --bail 1 on the merged code, exit 0 (temp/merge-email-sending.log)."
         }
       ]
     },
@@ -38701,8 +38771,8 @@
         {
           "id": "TST-0158",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read TST-0158 r4: the test now covers the route answering before the sender is called, the row, job and cookie for an unknown address, the verify routes' mounting and purpose check, only the hash of what was sent, and the lower-case display name. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read TST-0158 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

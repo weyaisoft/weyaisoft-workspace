@@ -112,7 +112,7 @@ describe("registerRoutes and the request-time setup", () => {
     const copy = { ...makeConfig(fake, "proxy") };
     expect(() => registerRoutes(router, components.evoauth, { config: copy })).toThrow(CONFIG_REFUSED);
     expect(() => registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy"), extra: true } as never)).toThrow(
-      "registerRoutes: options may hold only config and hooks; extra is not one of them",
+      "registerRoutes: options may hold only config, hooks and emailJob; extra is not one of them",
     );
     expect(() => registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy"), hooks: { onSignIn: "handle" } } as never)).toThrow(
       "registerRoutes: options.hooks.onSignIn must be a reference to one of the app's mutations, such as internal.auth.onSignIn",

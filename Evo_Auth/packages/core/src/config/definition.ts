@@ -7,7 +7,7 @@
 // providerCredentialNames(id) makes each provider's names.
 
 /** How the validator checks a setting. `type` is what the reference shows. */
-export type SettingType = "string" | "boolean" | "integer" | "string[]" | "Provider[]" | "Record<string, Role>";
+export type SettingType = "string" | "boolean" | "integer" | "string[]" | "Provider[]" | "Record<string, Role>" | "EmailSender" | "EmailTemplates";
 
 export type SettingFormat =
   | "publicUrl"
@@ -75,7 +75,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The thirteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082). Each name is the setting
+ * The fifteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -163,6 +163,18 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 10,
     windowSeconds: 600,
     doc: "Organisations a signed-in user creates, per user, counted once a creation succeeds. The server API's creations are not counted.",
+  }),
+  Object.freeze({
+    bucket: "email_send",
+    limit: 10,
+    windowSeconds: 3_600,
+    doc: "Emails asked for per client address: each `POST {basePath}/email/sign-in/code` and each invitation sent to an address, counted before anything is written or sent; only while an email setting is on.",
+  }),
+  Object.freeze({
+    bucket: "email_recipient",
+    limit: 5,
+    windowSeconds: 3_600,
+    doc: "Emails asked for per recipient (the normalised address, kept only as a hash), whichever client asks, counted with `email_send`, so no one can flood an inbox through the app.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
@@ -529,6 +541,57 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     limitsText: REDIRECT_TARGET_LIMITS,
     doc: "The page of the app where a person opens an invitation link to join an organisation: an invitation's link is this address with the invitation token added. Required while `organizations.enabled` is true.",
     sources: ["ARC-0082", "REQ-0143"],
+  },
+  {
+    name: "email.sender",
+    type: "EmailSender",
+    required: false,
+    derivedDefault: "none",
+    defaultText: "none (no email is sent)",
+    limitsText: "a function (message, { signal, deadline }) => Promise<void>, or on Convex a reference to one of the app's actions, such as internal.email.send; required while any emailAuth setting is true",
+    doc: "Sends the email Evo Auth writes: sign-in codes and links, and invitations sent to an address. Core never sends mail itself and holds no mail account or key: the sender keeps those in its own closure. On Convex give a reference to one of the app's actions, which is run with `ctx.runAction` and passed the message as its arguments. A sign-in code or link is sent by the email job after `POST {basePath}/email/sign-in/code` has answered, never during the request, so how long the answer takes cannot tell which addresses have accounts: the job decides whether the address gets a message, saves the hashes of what it sends, then calls the sender. On the Node server the job runs in the server's job runner; on Convex it is the app's own action, set up with two lines: `export const emailJob = createEmailJob(components.evoauth, { config })` in a file such as `convex/auth.ts`, and `registerRoutes(http, components.evoauth, { config, emailJob: internal.auth.emailJob })`. An invitation sent to an address is sent in the request, after the invitation is saved. An error the sender throws is logged as `email.send_failed` and is not retried, and the answer to the request does not change. A send is waited for at most 30 seconds: then the `signal` the sender was given is aborted and the send is logged as `email.send_failed`, with no retry, so a mail service that hangs holds up nothing behind it. A sender function is given `signal`, as on the Node server, and may pass it to its `fetch`. On Convex the app's sender action cannot be given a signal or be cancelled, so this is a limit of the Convex adapter: the action is passed `deadline` instead, the time in milliseconds since the epoch at which Evo Auth stops waiting, from which it can set its own request timeout. On Convex the email job runs at most once, so a storage failure inside it is not retried and that one message is lost; the person asks for a new code. The message holds `type`, `to`, `subject`, `text`, `html`, and `code`, `url` and `expiresAt` when it has them: the code and the link sign someone in, so the sender must not log them.",
+    sources: ["ARC-0094", "REQ-0158"],
+  },
+  {
+    name: "email.templates",
+    type: "EmailTemplates",
+    required: false,
+    derivedDefault: "none",
+    defaultText: "none (the built-in templates)",
+    limitsText:
+      "an object whose keys are message types (sign_in, sign_up, verify_address, reset_password, existing_account_notice, invitation), each an object of up to three functions subject, text and html, each taking the message's details and returning text",
+    doc: "Replaces parts of the built-in messages: each function given replaces the part of the same name for that type and leaves the others. Every message keeps a plain-text part (empty text falls back to the built-in text) and the code never goes in the subject (a subject holding it falls back to the built-in subject). An html function must escape what it puts in the HTML.",
+    sources: ["ARC-0094", "REQ-0159"],
+  },
+  {
+    name: "emailAuth.code",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs email.sender",
+    doc: "Sign-in by a 6-digit code sent by email, typed in the browser that asked for it. The code lasts 10 minutes, works once, and 5 wrong tries void it. Signing in by an emailed code is not NIST-grade (NIST SP 800-63B-4 does not allow email for out-of-band authentication); it is offered because most sign-in products offer it and anyone with the mailbox can already reset a password. Adds `POST {basePath}/email/sign-in/code` and `POST {basePath}/email/verify`.",
+    sources: ["ARC-0095", "ARC-0097", "REQ-0160"],
+  },
+  {
+    name: "emailAuth.link",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs email.sender",
+    doc: "Sign-in by a link sent by email, to the app's `signInUrl` with `?evo_email_link=` and a token. It completes only in the browser that asked for it, and only when the page's button is pressed, so a mail scanner that opens links cannot use it up. It lasts 10 minutes and works once; with `emailAuth.code` on, the same message carries both. Adds `POST {basePath}/email/sign-in/code` and `POST {basePath}/email/verify-link`.",
+    sources: ["ARC-0095", "ARC-0097", "REQ-0160"],
+  },
+  {
+    name: "emailAuth.signUp",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs email.sender",
+    doc: "Whether an email code or link may make a new account. Off: only an address that already has an email account gets a message, and an unknown address gets the same answer and no email. On: the code or link for an unknown address makes the user and the email account when it is used. Either way no account exists until the address is proven, and an email account is never joined to another account because the address matches.",
+    sources: ["ARC-0099", "REQ-0165"],
   },
   {
     name: "providers",

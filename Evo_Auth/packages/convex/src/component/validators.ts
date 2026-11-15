@@ -11,6 +11,7 @@
 import { v, type Infer, type VLiteral, type VUnion } from "convex/values";
 import {
   AUTH_EVENT_TYPES,
+  EMAIL_CHALLENGE_PURPOSES,
   REVOKE_REASONS,
   type Hooks,
   type OrganizationActor,
@@ -166,6 +167,20 @@ export const tableFields = {
     createdAt: v.number(),
     expiresAt: v.number(),
   },
+  // Email challenges (ARC-0096): a new table, so a deployment written before it needs no backfill. The row holds the
+  // keyed hash of what its message carried, never the code, the link token or the link; the route writes it without
+  // either, and the email job sets them when it sends (review 15 section 5, the code route's timing).
+  emailChallenges: {
+    purpose: oneOf(EMAIL_CHALLENGE_PURPOSES),
+    emailLower: v.string(),
+    userId: v.optional(v.string()),
+    codeHash: v.optional(v.string()),
+    linkHash: v.optional(v.string()),
+    attempts: v.number(),
+    binding: v.string(),
+    pendingPasswordHash: v.optional(v.string()),
+    expiresAt: v.number(),
+  },
 } as const;
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
@@ -303,6 +318,26 @@ export const organizationChanges = v.object({
 /** The session named in uat, with its verified candidates, for sign-in to replace. */
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
+/**
+ * startEmailChallenge's input (ARC-0095): the normalised address and the binding. No hash: the email job sets them. The
+ * code, the token and the link are never arguments of a component function.
+ */
+export const emailChallengeInput = v.object({
+  purpose: v.literal("sign_in"),
+  emailLower: v.string(),
+  binding: v.string(),
+});
+
+/**
+ * What completes a challenge: the cookie's challenge id and binding with the code's keyed hash, or the link's keyed hash,
+ * and the purposes the route takes (review 15 section 5, records pass 29).
+ */
+const emailPurposes = v.array(oneOf(EMAIL_CHALLENGE_PURPOSES));
+export const emailProof = v.union(
+  v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string(), purposes: emailPurposes }),
+  v.object({ kind: v.literal("link"), linkHash: v.string(), binding: v.union(v.string(), v.null()), purposes: emailPurposes }),
+);
+
 // ---- compile-time agreement with core ----
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -331,7 +366,9 @@ export type TablesAgreeWithCore = Assert<
                   ? Agrees<FieldsOf<"organizations">, TableFields["organizations"]> extends true
                     ? Agrees<FieldsOf<"memberships">, TableFields["memberships"]> extends true
                       ? Agrees<FieldsOf<"invitations">, TableFields["invitations"]> extends true
-                        ? Equal<keyof typeof tableFields, TableName>
+                        ? Agrees<FieldsOf<"emailChallenges">, TableFields["emailChallenges"]> extends true
+                          ? Equal<keyof typeof tableFields, TableName>
+                          : false
                         : false
                       : false
                     : false

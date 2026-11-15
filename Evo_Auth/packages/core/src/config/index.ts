@@ -34,5 +34,6 @@ export {
   type ConfigCheck,
   type ConfigIssue,
   type ConfigProvider,
+  type EmailSenderSetting,
   type RateLimitInput,
 } from "./validate.js";

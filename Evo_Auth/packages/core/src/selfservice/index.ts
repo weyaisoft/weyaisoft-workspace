@@ -37,6 +37,7 @@
 // the organisation routes (ARC-0085), in ./organizations.ts.
 
 import type { InvitationHook } from "../api/invitation.js";
+import type { EmailSender } from "../email/message.js";
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
@@ -78,6 +79,8 @@ export interface SelfServiceContext {
   readonly logger: Logger;
   /** The app's onInvitationCreated for this request, run after an invitation's operation has committed; optional. */
   readonly onInvitationCreated?: InvitationHook | undefined;
+  /** The sender for this request (ARC-0094): an invitation to an address is sent through it; undefined with no sender. */
+  readonly sendEmail?: EmailSender | undefined;
 }
 
 /** The most bytes POST /sessions/revoke reads from its body; POST /account/unlink and the link start read as many. */
@@ -138,6 +141,7 @@ export interface Context {
   readonly clock: () => number;
   readonly logger: Logger;
   readonly onInvitationCreated: InvitationHook | undefined;
+  readonly sendEmail: EmailSender | undefined;
 }
 
 /** The caller once checkSession has confirmed the token's session: ids and the session row, all from storage. */
@@ -186,6 +190,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
   const clock: unknown = ctx.clock;
   const logger: unknown = ctx.logger;
   const onInvitationCreated: unknown = ctx.onInvitationCreated;
+  const sendEmail: unknown = ctx.sendEmail;
 
   if (!isValidatedConfig(config)) throw fault(route, "ctx.config", "the object validateConfig returned");
   if (verifier === null || typeof verifier !== "object") throw fault(route, "ctx.verifier", "the verifier createAccessTokenVerifier returned");
@@ -198,6 +203,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
   requireFunction(clock, route, "ctx.clock");
   requireFunction(logger, route, "ctx.logger");
   if (onInvitationCreated !== undefined) requireFunction(onInvitationCreated, route, "ctx.onInvitationCreated");
+  if (sendEmail !== undefined) requireFunction(sendEmail, route, "ctx.sendEmail");
 
   return Object.freeze({
     config,
@@ -208,6 +214,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
     clock: clock as () => number,
     logger: logger as Logger,
     onInvitationCreated: onInvitationCreated as InvitationHook | undefined,
+    sendEmail: sendEmail as EmailSender | undefined,
   });
 }
 

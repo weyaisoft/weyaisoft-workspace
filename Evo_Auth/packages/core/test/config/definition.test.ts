@@ -46,6 +46,10 @@ const EXPECTED_SETTINGS = [
   "rateLimits.passkey_signin.windowSeconds",
   "rateLimits.organization_create.limit",
   "rateLimits.organization_create.windowSeconds",
+  "rateLimits.email_send.limit",
+  "rateLimits.email_send.windowSeconds",
+  "rateLimits.email_recipient.limit",
+  "rateLimits.email_recipient.windowSeconds",
   "authEvents.retentionSeconds",
   "admins.userIds",
   "hub.enabled",
@@ -57,10 +61,15 @@ const EXPECTED_SETTINGS = [
   "organizations.creatorRole",
   "organizations.creation",
   "organizations.invitationUrl",
+  "email.sender",
+  "email.templates",
+  "emailAuth.code",
+  "emailAuth.link",
+  "emailAuth.signUp",
   "providers",
 ];
 
-/** The thirteen rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
+/** The fifteen rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],
@@ -75,6 +84,8 @@ const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["token", 20, 600],
   ["passkey_signin", 20, 600],
   ["organization_create", 10, 600],
+  ["email_send", 10, 3_600],
+  ["email_recipient", 5, 3_600],
 ];
 
 const EXPECTED_ENV = [
@@ -94,7 +105,7 @@ describe("configuration definition", () => {
 
   it("gives each setting a type, a default or required flag, limits and doc text", () => {
     for (const s of SETTINGS) {
-      expect(s.type, s.name).toMatch(/^(string|boolean|integer|string\[\]|Provider\[\]|Record<string, Role>)$/);
+      expect(s.type, s.name).toMatch(/^(string|boolean|integer|string\[\]|Provider\[\]|Record<string, Role>|EmailSender|EmailTemplates)$/);
       expect(s.doc.length, s.name).toBeGreaterThan(10);
       expect(s.defaultText.length, s.name).toBeGreaterThan(0);
       expect(s.limitsText.length, s.name).toBeGreaterThan(0);
@@ -124,7 +135,7 @@ describe("configuration definition", () => {
     expect(by.get("authEvents.retentionSeconds")).toMatchObject({ default: 7_776_000, min: 86_400, max: 34_560_000 });
   });
 
-  it("names the thirteen rate-limit buckets with their defaults and limits", () => {
+  it("names the fifteen rate-limit buckets with their defaults and limits", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
     for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
@@ -140,7 +151,7 @@ describe("configuration definition", () => {
 
   it("makes every seconds setting a whole number with a range", () => {
     const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
-    expect(seconds.length).toBe(19);
+    expect(seconds.length).toBe(21);
     for (const s of seconds) {
       expect(s.type, s.name).toBe("integer");
       expect(s.min, s.name).toBeTypeOf("number");
