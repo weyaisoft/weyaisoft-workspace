@@ -186,6 +186,12 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .table-grid tbody tr:hover { background: var(--theme-surface); }
 .table-grid tbody tr:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }
 .table-grid tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); box-shadow: inset 3px 0 var(--theme-accent); }
+.table-grid[data-plain] th { padding: 8px 12px; }
+.table-grid[data-plain] :is(th, td):first-child { padding-left: 0; }
+.table-grid[data-plain] :is(th, td):last-child { padding-right: 0; }
+.table-grid[data-plain] tbody tr:last-child td { border-bottom: 0; padding-bottom: 0; }
+.table-grid[data-plain] tbody tr { cursor: auto; }
+.table-grid[data-plain] tbody tr:hover { background: none; }
 .table-grid tr[data-pinned] td:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--theme-warning, var(--theme-accent)); vertical-align: middle; }
 .table-chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--theme-line_2); border-radius: 999px; color: var(--theme-text); line-height: 1.45; font-size: 12.5px; }
 .table-chip:not([data-tone="neutral"]) { --tone: var(--theme-accent); border-color: color-mix(in srgb, var(--tone) 45%, transparent); background: color-mix(in srgb, var(--tone) 14%, transparent); }
@@ -205,6 +211,7 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .text-body p { margin: 0 0 0.6em; text-wrap: balance; text-wrap: pretty; }
 .text-body p:last-child { margin-bottom: 0; }
 .text-value { font-weight: 650; font-variant-numeric: tabular-nums; }
+.text-value-whole { font-weight: inherit; font-variant-numeric: inherit; }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
    on a narrow screen, and a refusal on its own line below. */
 .setting-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

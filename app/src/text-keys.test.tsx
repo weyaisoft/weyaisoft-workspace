@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
-// Ticket 2497 spec: the words a setting field and the Help panel draw come from the image's text table. Expected red: the
+// Ticket 2497 spec: the words a setting field draws come from the image's text table (the Help dialog's are its capsules'
+// text keys since BRN-0124: help.test.tsx). Expected red: the
 // field's Reset, Reset all and Make default and the panel's labels, title and close fallbacks and error lines are literals,
 // and CAS has no cas.setting.reset*, cas.setting.make_default or cas.help.* keys yet.
 // A key the table lacks is the capsule's own "Missing text in <locale>." error (as the menu draws it), never a blank and
@@ -8,7 +9,6 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
-import { HelpPanel } from './help'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import { PROFILE } from './fixtures/store'
@@ -111,117 +111,4 @@ test.each(SETTING_KEYS)('D3 a table without %s makes the field show its error, n
   expect(within(field).getByRole('alert')).toHaveTextContent(/Missing text in en-GB/)
   expect(within(field).queryByRole('button', { name: /^(Reset|Make default)/ }), 'no English stand-in').toBeNull()
   expect(field.textContent).not.toContain(key)
-})
-
-// ---------- The Help panel ----------
-
-const OLD_ENGLISH = ['Help', 'Intent', 'Close', 'Its title is missing from the text table.', 'Its help text is missing from the text table.',
-  'It has no help text or intent.', 'The close control\'s name is missing from the text table.']
-function helpImage() {
-  const image = structuredClone(cas) as unknown as AppImage
-  const table = image.text['en-GB']
-  const add = (id: string, text: Record<string, string>) => { image.capsules[id] = { text } as unknown as AppImage['capsules'][string] }
-  add('spec.helped', { title_key: 'spec.helped.title', help_key: 'spec.helped.help' })
-  add('spec.intent', { title_key: 'spec.intent.title', intent: 'Spec intent body' })
-  add('spec.bare', { title_key: 'spec.bare.title' })
-  add('spec.untitled', { title_key: 'spec.untitled.title', help_key: 'spec.untitled.help' })
-  for (const [key, text] of [['spec.helped.title', 'Spec Notes'], ['spec.helped.help', 'Spec help body'], ['spec.intent.title', 'Spec Activity'],
-    ['spec.bare.title', 'Spec Bare']]) table[key] = { text }
-  table['keys.close'] = { text: 'Dismiss it' }
-  return image
-}
-function showHelp(image: AppImage, capsule: string) {
-  const view = render(<HelpPanel image={image} locale="en-GB" capsule={capsule} close={() => {}} />)
-  const dialog = view.container.querySelector('dialog')!
-  return { dialog, alerts: [...dialog.querySelectorAll('[role="alert"]')].map(element => element.textContent ?? ''),
-    heading: dialog.querySelector('h2')?.textContent, label: dialog.querySelector('h3')?.textContent,
-    close: dialog.querySelector('button.help-close')?.getAttribute('aria-label') }
-}
-const mark = (key: string) => `«${key}»`
-
-test('D3 the Help panel draws its labels, title fallback and error lines from the text table', () => {
-  const image = helpImage()
-  const table = image.text['en-GB']
-  for (const key of helpKeys(table)) table[key] = { text: mark(key) }
-  table['cas.about.close'] = { text: mark('cas.about.close') }
-  const helped = showHelp(image, 'spec.helped'); cleanup()
-  expect(helped.heading).toBe('Spec Notes')
-  expect(helped.label).toBe(mark('cas.help.label'))
-  expect(helped.close).toBe('Dismiss it')
-  expect(helped.alerts).toEqual([])
-  const intent = showHelp(image, 'spec.intent'); cleanup()
-  expect(intent.label).toBe(mark('cas.help.intent_label'))
-  // A capsule with neither help nor intent, a capsule whose title and help text the table lacks and whose close name the
-  // table lacks too: every line of the panel is a table word, and the four lines are four different words.
-  const bare = showHelp(image, 'spec.bare'); cleanup()
-  delete table['keys.close']
-  const untitled = showHelp(image, 'spec.untitled')
-  expect(untitled.heading, 'the title fallback').toBe(mark('cas.help.title'))
-  expect(untitled.close, 'the close-name fallback is a table word, not "Close"').toMatch(/^«cas\.(help|about)\./)
-  const lines = [...bare.alerts, ...untitled.alerts]
-  expect(bare.alerts).toHaveLength(1)
-  expect(untitled.alerts).toHaveLength(3)
-  for (const line of lines) expect(line).toMatch(/^«cas\.help\./)
-  expect(new Set(lines).size, 'each error line has its own key').toBe(4)
-})
-
-test('D3 the Help panel follows a table whose words are changed', () => {
-  const image = helpImage()
-  const table = image.text['en-GB']
-  table['cas.help.label'] = { text: 'Aide' }; table['cas.help.intent_label'] = { text: 'Intention' }; table['cas.help.title'] = { text: 'Aide ici' }
-  expect(showHelp(image, 'spec.helped').label).toBe('Aide'); cleanup()
-  expect(showHelp(image, 'spec.intent').label).toBe('Intention'); cleanup()
-  expect(showHelp(image, 'spec.untitled').heading).toBe('Aide ici')
-})
-
-test('D3 the real CAS table gives the Help panel the words it has always drawn', () => {
-  const image = helpImage()
-  const helped = showHelp(image, 'spec.helped'); cleanup()
-  expect([helped.label, helped.close, helped.alerts]).toEqual(['Help', 'Dismiss it', []])
-  expect(showHelp(image, 'spec.intent').label).toBe('Intent'); cleanup()
-  const bare = showHelp(image, 'spec.bare'); cleanup()
-  expect(bare.alerts).toEqual(['It has no help text or intent.'])
-  delete image.text['en-GB']['keys.close']
-  const untitled = showHelp(image, 'spec.untitled')
-  expect(untitled.heading).toBe('Help')
-  expect(untitled.close).toBe('Close')
-  expect(untitled.alerts).toEqual(['Its title is missing from the text table.', 'The close control\'s name is missing from the text table.',
-    'Its help text is missing from the text table.'])
-})
-
-test.each(['spec.helped', 'spec.intent', 'spec.untitled', 'spec.bare'])('D3 with every cas.help key gone, the Help panel for %s says text is missing and draws none of the old English', capsule => {
-  const image = helpImage()
-  const table = image.text['en-GB']
-  for (const key of helpKeys(table)) delete table[key]
-  delete table['cas.about.close']; delete table['keys.close']
-  const shown = showHelp(image, capsule)
-  expect(shown.alerts.some(line => /Missing text in en-GB/.test(line)), `an error says text is missing: ${shown.alerts}`).toBe(true)
-  for (const element of document.querySelectorAll('dialog *'))
-    if (element.children.length === 0) expect(OLD_ENGLISH, 'a literal English word').not.toContain(element.textContent?.trim())
-  expect(OLD_ENGLISH).not.toContain(shown.close)
-  expect(document.querySelector('dialog')!.textContent).not.toMatch(/cas\.help\./)
-})
-
-test('D3 one missing label key is that panel\'s error, and the other words still follow the table', () => {
-  const image = helpImage()
-  delete image.text['en-GB']['cas.help.intent_label']
-  const intent = showHelp(image, 'spec.intent'); cleanup()
-  expect(intent.alerts.join(' ')).toMatch(/Missing text in en-GB/)
-  expect(intent.label).not.toBe('Intent')
-  const helped = showHelp(image, 'spec.helped')
-  expect(helped.label).toBe('Help')
-  expect(helped.alerts).toEqual([])
-})
-
-// Ticket 2539: with every close word gone, the close button still has a name (the missing-name line, else an error line).
-test.each([
-  ['the close names only', ['keys.close', 'cas.about.close']],
-  ['the close names and the line that says they are missing', ['keys.close', 'cas.about.close', 'cas.help.close_missing']],
-])('2539 with %s removed, the Help panel\'s close button keeps an accessible name', (_, keys) => {
-  const image = helpImage()
-  for (const key of keys) delete image.text['en-GB'][key]
-  render(<HelpPanel image={image} locale="en-GB" capsule="spec.helped" close={() => {}} />)
-  const button = document.querySelector<HTMLButtonElement>('dialog button.help-close')!
-  expect(button).toHaveAccessibleName(/\S/)
-  expect(button.getAttribute('aria-label')).not.toMatch(/cas\.|keys\./)
 })

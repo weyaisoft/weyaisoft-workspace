@@ -440,8 +440,22 @@ test('Fold folds the capsule whose menu it is, by click, Enter or Space, and giv
   }
 })
 
+// BRN-0124: the Help dialog is a capsule (placement.target help) whose port takes the capsule's title (src/dialog.tsx).
+function withHelp(): AppImage {
+  const image = fixture(), line = { kind: 'text', max_bytes: 200, format: 'plain' }
+  const dialog = own(capsule('help', 'frame'), 'placement.target', 'help')
+  dialog.ports = [{ name: 'title', direction: 'in', value_type: line }]
+  const subject = capsule('help.subject', 'text', 'help', 'children')
+  subject.ports = [{ name: 'title', direction: 'in', value_type: line }]
+  Object.assign(subject.declaration, { bindings: [{ port: 'title', source: { kind: 'context', ref: 'title' } }],
+    content: { props: { body_key: 'help.subject.body' } } })
+  Object.assign(image.capsules, { help: dialog, 'help.subject': subject })
+  Object.assign(image.text['en-GB'], { 'capsule.help.title': { text: 'Help' }, 'capsule.help.subject.title': { text: 'Capsule' },
+    'help.subject.body': { text: '{title}' } })
+  return image
+}
 test('Help opens the Help panel for the capsule whose menu it is, and closing it gives focus back', () => {
-  const { at } = draw()
+  const { at } = draw(withHelp())
   for (const [id, title] of [['plain', 'Title plain'], ['inner', 'Title inner']]) {
     rightClick(at(id))
     const help = item(only(), 'Help')
@@ -449,7 +463,7 @@ test('Help opens the Help panel for the capsule whose menu it is, and closing it
     press('Enter')
     expect(menus()).toEqual([])
     const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toBe(title)
+    expect(dialog.querySelector('[data-capsule-id="help.subject"] .text-body')?.textContent).toBe(title)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(at(id))

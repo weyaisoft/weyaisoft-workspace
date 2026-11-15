@@ -1,12 +1,18 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
-// trace: REQ-0047 ARC-0022 TST-0032
+// trace: REQ-0047 ARC-0022 TST-0032 BRN-0124
+// BRN-0124: the Help dialog is the cas.help capsule (capsuleer-schemas/platform/help*.json), drawn by the frame, text and table
+// renderers; the frame gives its ports what it knows of the capsule the help action was raised on (src/dialog.tsx
+// subjectFacts). First what the frame knows, then the dialog as a person meets it through ImageView and the emitted CAS
+// image. help-browser.test.mjs checks F1, the real modal, its fit and focus.
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
-import { helpActions, helpText, HelpPanel } from './help'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { ImageView } from './App'
+import { subjectFacts } from './dialog'
 import type { AppImage } from './image'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import cas from '../cas-image.json'
+import demo from '../demo-image.json'
 
 const image = {
   capsules: {
@@ -18,139 +24,157 @@ const image = {
   },
   text: { 'en-GB': {
     'a.helped.title': { text: 'Notes' }, 'a.helped.help': { text: 'Notes keeps workspace notes within reach.' },
-    'a.intent.title': { text: 'Activity' }, 'a.missing.title': { text: 'Reference' }, 'keys.close': { text: 'Close' },
-    // Ticket 2497: the panel's own words are text keys, as the platform's capsuleer-schemas/catalogue/text.en-GB.json gives them.
-    'cas.help.label': { text: 'Help' }, 'cas.help.intent_label': { text: 'Intent' }, 'cas.help.title': { text: 'Help' },
-    'cas.help.title_missing': { text: 'Its title is missing from the text table.' },
-    'cas.help.close_missing': { text: 'The close control\'s name is missing from the text table.' },
-    'cas.help.text_missing': { text: 'Its help text is missing from the text table.' },
-    'cas.help.none': { text: 'It has no help text or intent.' },
+    'a.intent.title': { text: 'Activity' }, 'a.missing.title': { text: 'Reference' },
+    'action.set.label': { text: 'Set' }, 'action.set.help': { text: 'Give one of its settings a value of its own.' },
+    'action.reset.label': { text: 'Reset' }, 'action.reset.help': { text: 'Clear its own value for a setting.' },
   } },
 } as unknown as AppImage
+const NAMES = ['title', 'has_title', 'title_missing', 'help', 'has_help', 'help_missing', 'intent', 'has_intent', 'has_nothing']
+const facts = (shown: AppImage, id: string, locale = 'en-GB') => {
+  const fact = subjectFacts(shown, locale, id)
+  return Object.fromEntries(NAMES.map(name => [name, fact(name)]))
+}
 
-test('help shows the title and help text from the text table, not the intent', () => {
-  expect(helpText(image, 'en-GB', 'a.helped')).toEqual({ title: 'Notes', close: 'Close', label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: [] })
+test('the frame gives the dialog the capsule\'s title and help text, its intent only without help, and flags what is missing', () => {
+  expect(facts(image, 'a.helped')).toEqual({ title: 'Notes', has_title: true, title_missing: false, help: 'Notes keeps workspace notes within reach.',
+    has_help: true, help_missing: false, intent: undefined, has_intent: false, has_nothing: false })
+  expect(facts(image, 'a.intent')).toMatchObject({ title: 'Activity', help: undefined, has_help: false, intent: 'Keep notes within reach.', has_intent: true })
+  expect(facts(image, 'a.missing')).toMatchObject({ help: undefined, has_help: false, help_missing: true, has_intent: false, has_nothing: false })
+  expect(facts(image, 'a.untitled')).toMatchObject({ title: undefined, has_title: false, title_missing: true, has_help: true })
+  expect(facts(image, 'a.bare')).toMatchObject({ has_help: false, has_intent: false, has_nothing: true })
+  expect(subjectFacts(image, 'en-GB', 'a.helped')('a.helped.title'), 'a name it doesn\'t know gives nothing').toBeUndefined()
 })
-
-test('a capsule with no help key shows its intent, labelled as the intent', () => {
-  expect(helpText(image, 'en-GB', 'a.intent')).toEqual({ title: 'Activity', close: 'Close', label: 'Intent', text: 'Keep notes within reach.', errors: [] })
-})
-
-test('a key the text table lacks is the capsule\'s own error, and no key or id is shown', () => {
-  const missing = helpText(image, 'en-GB', 'a.missing')
-  expect(missing).toEqual({ title: 'Reference', close: 'Close', label: 'Help', errors: ['Its help text is missing from the text table.'] })
-  const untitled = helpText(image, 'en-GB', 'a.untitled')
-  expect(untitled).toEqual({ title: undefined, close: 'Close', label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: ['Its title is missing from the text table.'] })
-  // Another locale has no entries at all.
-  expect(helpText(image, 'fr-FR', 'a.helped').errors).toEqual(['Its title is missing from the text table.',
-    'The close control\'s name is missing from the text table.', 'Its help text is missing from the text table.'])
-  for (const shown of [missing, untitled].flatMap(h => [h.title, h.text, ...h.errors]))
-    expect(String(shown)).not.toMatch(/a\.(missing|untitled|helped)/)
-})
-
-test('the close control is named by keys.close, and a table without it is an error, never the key', () => {
-  const unnamed = structuredClone(image)
-  delete unnamed.text['en-GB']['keys.close']
-  const shown = helpText(unnamed, 'en-GB', 'a.helped')
-  expect(shown).toEqual({ title: 'Notes', close: undefined, label: 'Help', text: 'Notes keeps workspace notes within reach.',
-    errors: ['The close control\'s name is missing from the text table.'] })
-  expect(JSON.stringify(shown)).not.toContain('keys.close')
-  unnamed.text['en-GB']['keys.close'] = { text: '  ' }
-  expect(helpText(unnamed, 'en-GB', 'a.helped').close).toBeUndefined()
-  expect(helpText(unnamed, 'en-GB', 'a.helped').errors).toContain("The close control's name is missing from the text table.")
-})
-
-test('a missing or blank locale close name falls back to the base text table', () => {
-  const localized = structuredClone(image)
-  localized.text['en-GB']['keys.close'] = { text: 'Dismiss' }
-  localized.text['fr-FR'] = { ...localized.text['en-GB'] }
-  delete localized.text['fr-FR']['keys.close']
-  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Dismiss')
-  localized.text['fr-FR']['keys.close'] = { text: '  ' }
-  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Dismiss')
-  localized.text['fr-FR']['keys.close'] = { text: 'Fermer' }
-  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Fermer')
-  delete localized.text['en-GB']['keys.close']
-  expect(helpText(localized, 'de-DE', 'a.helped').close).toBe('Fermer')
-})
-
-test('a capsule with neither help nor intent says so', () => {
-  expect(helpText(image, 'en-GB', 'a.bare')).toEqual({ title: 'Notes', close: 'Close', label: 'Help', errors: ['It has no help text or intent.'] })
-})
-
-// ---------- Ticket 2748: What you can do ----------
 
 const all = catalogue.settings.map(s => s.id)
 const off = (ids: string[]) => Object.fromEntries(ids.map(id => [id, { policy: 'off' }]))
 function acting(settings: Record<string, unknown>, capabilities: unknown = ['reset', 'set'], packaged?: Record<string, unknown>) {
-  const acted = structuredClone(image) as unknown as { capsules: Record<string, unknown>; settings?: unknown; text: Record<string, Record<string, unknown>> }
+  const acted = structuredClone(image) as unknown as { capsules: Record<string, unknown>; settings?: unknown }
   acted.capsules['a.acting'] = { text: { title_key: 'a.helped.title', help_key: 'a.helped.help' }, settings, capabilities }
   if (packaged) acted.settings = packaged
-  Object.assign(acted.text['en-GB'], {
-    'cas.help.can_do': { text: 'What you can do' }, 'cas.help.setting_count': { text: '{count} settings' },
-    'cas.help.setting_count_one': { text: '1 setting' }, 'action.set.label': { text: 'Set' },
-    'action.set.help': { text: 'Give one of its settings a value of its own.' }, 'action.reset.label': { text: 'Reset' },
-    'action.reset.help': { text: 'Clear its own value for a setting, so the setting takes the value it inherits.' },
-  })
   return acted as unknown as AppImage
 }
-
 test('each action in the capabilities is listed by its words, with how many settings at policy on it can change', () => {
-  const shown = helpActions(acting({ ...off(all.slice(0, 3)), [all[3]]: { policy: 'locked' } }), 'en-GB', 'a.acting')
-  const settings = `${all.length - 4} settings`
-  expect(shown).toEqual({ heading: 'What you can do', actions: [
-    { id: 'reset', label: 'Reset', help: 'Clear its own value for a setting, so the setting takes the value it inherits.', settings },
-    { id: 'set', label: 'Set', help: 'Give one of its settings a value of its own.', settings },
-  ] })
+  const actions = (shown: AppImage) => subjectFacts(shown, 'en-GB', 'a.acting')('actions') as { label: string; help: string; settings: string }[]
+  const settings = String(all.length - 4)
+  expect(actions(acting({ ...off(all.slice(0, 3)), [all[3]]: { policy: 'locked' } }))).toEqual([
+    { label: 'Reset', help: 'Clear its own value for a setting.', settings }, { label: 'Set', help: 'Give one of its settings a value of its own.', settings }])
   // A setting left out of the capsule's entry is on, and a package's settings in the image count as the catalogue's do.
-  expect(helpActions(acting({}), 'en-GB', 'a.acting')?.actions[0].settings).toBe(`${all.length} settings`)
   const packaged = { 'content.acme.zoom': { definition: { value_type: { kind: 'int' }, default: 5 }, layers: {} } }
-  expect(helpActions(acting({}, ['set'], packaged), 'en-GB', 'a.acting')?.actions[0].settings).toBe(`${all.length + 1} settings`)
-  expect(helpActions(acting(off(all.slice(1))), 'en-GB', 'a.acting')?.actions[1].settings).toBe('1 setting')
+  expect(actions(acting({}, ['set'], packaged))[0].settings).toBe(String(all.length + 1))
+  expect(subjectFacts(acting({}, []), 'en-GB', 'a.acting')('has_actions'), 'an empty list shows no table').toBe(false)
+  expect(subjectFacts(image, 'en-GB', 'a.helped')('has_actions')).toBe(false)
+  // A missing action word throws, so the table capsule shows its missing-text error; no key is ever a value.
+  expect(() => subjectFacts(acting({}), 'fr-FR', 'a.acting')('actions')).toThrow('Missing text in fr-FR.')
 })
 
-test('an empty or missing capability list shows no section', () => {
-  expect(helpActions(acting({}, []), 'en-GB', 'a.acting')).toBeUndefined()
-  const unlisted = acting({})
-  delete (unlisted.capsules['a.acting'] as { capabilities?: unknown }).capabilities
-  expect(helpActions(unlisted, 'en-GB', 'a.acting')).toBeUndefined()
-  expect(helpActions(image, 'en-GB', 'a.helped')).toBeUndefined()
-  expect(helpActions(image, 'en-GB', 'a.gone')).toBeUndefined()
+// ---------- the dialog, as a person meets it ----------
+const help = (container: HTMLElement, capsule: string) => act(() => {
+  container.querySelector('[data-capsule-id="cas.app"]')!.dispatchEvent(new CustomEvent('capsule-dispatch',
+    { bubbles: true, detail: { capsule, target: { kind: 'action', action: 'help' } } }))
 })
-
-test('a missing action word is the missing-text line, never the key or the id', () => {
-  const unworded = acting({})
-  delete unworded.text['en-GB']['action.set.help']; delete unworded.text['en-GB']['cas.help.can_do']
-  const shown = helpActions(unworded, 'fr-FR', 'a.acting')!
-  expect(shown.heading).toBe('Missing text in fr-FR.')
-  expect(shown.actions[1]).toEqual({ id: 'set', label: 'Set', help: 'Missing text in fr-FR.', settings: `${all.length} settings` })
-  expect(JSON.stringify(shown)).not.toMatch(/action\.|cas\.help/)
+const dialog = () => screen.queryByRole('dialog')
+const shown = (id: string) => dialog()?.querySelector(`[data-capsule-id="${id}"]`) ?? null
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
 })
-
 afterEach(() => {
   cleanup()
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
 })
 
-test('the floating note\'s Help panel shows What you can do with Set and Reset; a capsule with none shows no section', () => {
-  HTMLDialogElement.prototype.showModal = function () { this.open = true }
-  HTMLDialogElement.prototype.close = function () { this.open = false }
+test('the floating note\'s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set', () => {
   const built = cas as unknown as AppImage
-  const note = built.capsules['cas.floating'] as unknown as { capabilities: string[] }
-  expect(note.capabilities).toEqual(['reset', 'set'])
-  const { unmount } = render(<HelpPanel image={built} locale="en-GB" capsule="cas.floating" close={() => {}} />)
-  const section = within(document.querySelector('dialog')!).getByRole('region', { name: 'What you can do' })
-  const rows = within(section).getAllByRole('listitem')
-  expect(rows.map(row => row.querySelector('.help-action-name')?.textContent)).toEqual(['Reset', 'Set'])
-  // The count is the catalogue's and the image's settings less those the note's type turns off or locks.
+  const { container } = render(<ImageView image={built} />)
+  expect(container.querySelector('[data-capsule-id="cas.help"]'), 'closed, it is drawn nowhere').toBeNull()
+  help(container, 'cas.floating')
+  const panel = dialog()!
+  expect(panel).toHaveAccessibleName('Help')
+  expect(panel.closest('[data-capsule-id]'), 'beside the app root, outside every capsule').toBeNull()
+  expect(shown('cas.help.subject')).toHaveTextContent('Floating note')
+  expect(shown('cas.help.text')).toHaveTextContent(built.text['en-GB']['cas.floating.help'].text)
+  for (const id of ['cas.help.intent', 'cas.help.none', 'cas.help.title_missing', 'cas.help.text_missing']) expect(shown(id), id).toBeNull()
+  const table = shown('cas.help.actions')!
+  expect(within(table as HTMLElement).getByText('What you can do')).toBeInTheDocument()
   const entries = built.capsules['cas.floating'].settings
   const on = [...all, ...Object.keys(built.settings ?? {})].filter(id => (entries[id]?.policy ?? 'on') === 'on').length
-  expect(on).toBeGreaterThan(1)
-  for (const row of rows) expect(row).toHaveTextContent(`${on} settings`)
-  unmount()
-  const none = structuredClone(built)
-  ;(none.capsules['cas.floating'] as unknown as { capabilities: string[] }).capabilities = []
-  render(<HelpPanel image={none} locale="en-GB" capsule="cas.floating" close={() => {}} />)
-  expect(document.querySelector('.help-actions')).toBeNull()
-  expect(within(document.querySelector('dialog')!).queryByText('What you can do')).toBeNull()
+  const rows = [...table.querySelectorAll('tbody tr')].map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent))
+  expect(rows).toEqual([['Reset', String(on), built.text['en-GB']['action.reset.help'].text],
+    ['Set', String(on), built.text['en-GB']['action.set.help'].text]])
+})
+
+test('a capsule with no help key shows its intent, labelled Intent; one with neither says so; none shows actions it hasn\'t', () => {
+  const copy = structuredClone(cas) as unknown as AppImage
+  const note = copy.capsules['cas.floating'] as unknown as { text: Record<string, unknown>; capabilities: string[] }
+  delete note.text.help_key
+  note.capabilities = []
+  const { container } = render(<ImageView image={copy} />)
+  help(container, 'cas.floating')
+  expect(shown('cas.help.intent')).toHaveTextContent(`Intent${note.text.intent as string}`)
+  expect(shown('cas.help.text')).toBeNull()
+  expect(shown('cas.help.actions'), 'no capabilities, no table').toBeNull()
+  fireEvent(dialog()!, new Event('cancel', { cancelable: true }))
+  delete note.text.intent
+  cleanup()
+  const bare = render(<ImageView image={copy} />)
+  help(bare.container, 'cas.floating')
+  expect(shown('cas.help.none')).toHaveTextContent(copy.text['en-GB']['cas.help.none'].text)
+})
+
+test('a title or help text the table lacks shows its missing line, and no key or id is drawn', () => {
+  const copy = structuredClone(cas) as unknown as AppImage
+  delete copy.text['en-GB']['cas.floating.title']; delete copy.text['en-GB']['cas.floating.help']
+  const { container } = render(<ImageView image={copy} />)
+  help(container, 'cas.floating')
+  expect(shown('cas.help.title_missing')).toHaveTextContent(copy.text['en-GB']['cas.help.title_missing'].text)
+  expect(shown('cas.help.text_missing')).toHaveTextContent(copy.text['en-GB']['cas.help.text_missing'].text)
+  expect(shown('cas.help.subject')).toBeNull()
+  expect(dialog()!.textContent).not.toMatch(/cas\.floating/)
+})
+
+test('the close button is named by keys.close, from the base table when the locale lacks it, and is left out when neither has it', () => {
+  const copy = structuredClone(cas) as unknown as AppImage
+  copy.text['en-GB']['keys.close'] = { text: 'Dismiss' }
+  copy.text['fr-FR'] = structuredClone(copy.text['en-GB'])
+  delete copy.text['fr-FR']['keys.close']
+  const french = render(<ImageView image={copy} locale="fr-FR" />)
+  help(french.container, 'cas.floating')
+  expect(within(dialog()!).getByRole('button', { name: 'Dismiss' })).toHaveFocus()
+  cleanup()
+  delete copy.text['en-GB']['keys.close']
+  const unnamed = render(<ImageView image={copy} />)
+  help(unnamed.container, 'cas.floating')
+  expect(dialog()!.querySelector('.capsule-dialog-close'), 'no close button rather than a made-up name').toBeNull()
+  fireEvent(dialog()!, new Event('cancel', { cancelable: true }))
+  expect(dialog(), 'Escape still closes it').toBeNull()
+})
+
+test.each(['Escape', 'Close'] as const)('%s closes Help and gives focus back to the capsule it was about', how => {
+  const { container } = render(<ImageView image={cas as unknown as AppImage} />)
+  help(container, 'cas.floating')
+  const panel = dialog()!
+  if (how === 'Escape') fireEvent(panel, new Event('cancel', { cancelable: true }))
+  else fireEvent.click(within(panel).getByRole('button', { name: 'Close' }))
+  expect(dialog()).toBeNull()
+  expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="cas.floating"]'))
+})
+
+test('Help is in every world: a world without CAS\'s frame (the climate demo) opens it on the help action', () => {
+  // Issue 754: the dialogs are platform capsules in the store's baseline (capsuleer-schemas/platform), not CAS's frame.
+  const { container } = render(<ImageView image={demo as unknown as AppImage} appId="climate.app" />)
+  expect(container.querySelector('[data-capsule-id^="cas."]'), 'the demo draws nothing of CAS').toBeNull()
+  act(() => {
+    container.querySelector('[data-capsule-id="climate.app"]')!.dispatchEvent(new CustomEvent('capsule-dispatch',
+      { bubbles: true, detail: { capsule: 'climate.guard', target: { kind: 'action', action: 'help' } } }))
+  })
+  expect(dialog()).toHaveAccessibleName('Help')
+  expect(shown('cas.help.subject')).toHaveTextContent('Climate Guard')
+})
+
+test('a world without a help dialog capsule opens nothing on the help action', () => {
+  const copy = structuredClone(cas) as unknown as AppImage
+  for (const id of Object.keys(copy.capsules)) if (id === 'cas.help' || id.startsWith('cas.help.')) delete copy.capsules[id]
+  const { container } = render(<ImageView image={copy} />)
+  help(container, 'cas.floating')
+  expect(dialog()).toBeNull()
 })

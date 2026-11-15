@@ -53,6 +53,27 @@ test('a table on one page draws its row count as one item of the footer', () => 
   expect(footer.textContent).toBe('18 rows')
 })
 
+// PR 755: a plain table is one to read (a capsule's Help actions): headings that don't sort, no row count, rows that are
+// neither focus stops nor selected by a press; more rows than a page still page.
+test('a plain table draws headings without sorting, no row count and rows that aren\'t pressed', () => {
+  const select = vi.fn()
+  const id = 'cas.pages.wholesale.table'
+  const base = view(id, { rows: variable('cas.pages.wholesale.orders') }, { 'content.table.page_size': 50 })
+  const v = { ...base, select, inputs: resolveProps(id, rendererContracts.table, { ...image.capsules[id].declaration.content?.props, plain: true }) }
+  const { container } = render(<renderers.table {...v} />)
+  expect(container.querySelectorAll('th')[0].textContent).toBe('Order')
+  expect(container.querySelectorAll('th button, .table-sort-mark, th[aria-sort]')).toHaveLength(0)
+  expect(container.querySelector('.table-pager')).toBeNull()
+  const row = container.querySelectorAll('tbody tr')[2]
+  expect(row).not.toHaveAttribute('tabindex')
+  expect(row).not.toHaveAttribute('data-focus-stop')
+  fireEvent.click(row)
+  expect(select).not.toHaveBeenCalled()
+  cleanup()
+  const paged = render(<renderers.table {...{ ...v, readSetting: (name: string) => name === 'content.table.page_size' ? 10 : base.readSetting(name) }} />)
+  expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
+})
+
 test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
   const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
   expect(container.querySelector('table')).toBeNull()

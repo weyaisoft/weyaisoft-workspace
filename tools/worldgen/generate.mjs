@@ -5,10 +5,11 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-// capc's baseline, in the order it reads it: the catalogue files and themes, then every valid example.
+// capc's baseline, in the order it reads it: the catalogue files, themes and platform capsules, then every valid example.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../capsuleer-schemas')
 const jsonFiles = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f))
-export const BASE = [...['settings', 'setting-ledger', 'text.en-GB', 'core'].map(n => join(ROOT, `catalogue/${n}.json`)), ...jsonFiles(join(ROOT, 'themes'))]
+export const BASE = [...['settings', 'setting-ledger', 'text.en-GB', 'core'].map(n => join(ROOT, `catalogue/${n}.json`)), ...jsonFiles(join(ROOT, 'themes')),
+  ...jsonFiles(join(ROOT, 'platform'))]
 export const VALID = jsonFiles(join(ROOT, 'examples/valid'))
 // Canonical JSON: keys sorted at every level, arrays in order (the encoding capc and its images use).
 export function canonical(value) {
