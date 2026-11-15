@@ -14,7 +14,7 @@ These rules apply to both hosts. Talk: plain English, short, answer first. UK ti
 
 ## Workflow
 
-Load the `workflow` skill before briefing, building, reviewing or merging, `testing` before writing or running tests, `debugging` when a cause is unknown, `unslop` for prose, and `prd-spec` to turn an idea into a spec.
+Load the `workflow` skill before briefing, starting a sub-agent or merging, `implementation` before building, `reviewing` before a review, `testing-evaluating` before writing or running tests or saying how work turned out, `debugging` when a cause is unknown, `unslop` for prose, and `prd-spec` to turn an idea into a spec.
 
 - The orchestrator (the main session) briefs; an implementor builds on a branch and hands over proof; review is sized to risk.
 - Trivial: the orchestrator's own review. Normal: reviewer A; B checks A's fixes only if they change behaviour.

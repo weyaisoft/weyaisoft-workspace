@@ -812,6 +812,15 @@ html[data-evo-theme="dark"] .ticks > span:not(.on) { background: var(--evo-color
 /* The footer's two links stay on one line each; the wide card's lede breaks evenly. */
 .card-foot .link { white-space: nowrap; }
 .evo-card .lede, .hint span, .wait-note span { text-wrap: pretty; }
+
+/* Which account the step is for (review 16, 14.4): a quiet chip under the title, from the answer's account label. A
+   masked address with the envelope, or, for a person with no email address, the display name with their avatar. */
+.acct { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; height: 26px; margin-bottom: var(--evo-space-3); padding: 0 10px 0 3px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg-subtle); font-size: var(--evo-font-size-sm); line-height: 1; color: var(--evo-color-text); }
+.acct .who { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct .ico { width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-full); display: grid; place-items: center; background: var(--evo-color-bg); box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle); color: var(--evo-color-text-subtle); }
+.acct .ico .i { width: 12px; height: 12px; }
+.landing > .acct { margin: var(--evo-space-2) 0 0; color: var(--evo-color-text); }
+.landing > .acct + p { margin-top: var(--evo-space-3); }
 </style>
 </head>
 <body data-requirement="REQ-0189">
@@ -893,6 +902,9 @@ const TYPED_GROUPS = ['JBSW', 'Y3DP', 'EHPK', '3PXP', '4KQ7', 'MZ2R', 'TL6V', 'A
 // Ten backup codes in Crockford base32 (no I, L, O or U), shown as xxxxx-xxxxx. Made up for the mock.
 const CODES = ['7KQ2M-9XWTR', '3HF8Z-P2NDA', 'M4VB7-QC9KE', 'R8T2W-6YJHN', 'ZQ5DK-H3M7P', '9NC4E-T8XRB', 'B6WJ2-5KZQF', 'X2HP9-DM4VT', 'E7RY3-NB6CQ', '4TKM8-WZ2JD'];
 const LOST = `Lost your authenticator and backup codes? Contact whoever runs ${APP} to remove two-step sign-in from your account.`;
+const PK_LOST = `Can’t use your passkey? Contact whoever runs ${APP}.`;
+// The account label the step's answer carries: the first character, then •••, then the @ and the domain.
+const masked = a => { const [l, d] = a.split('@'); return `${[...l][0]}•••@${d}`; };
 
 /* A QR code drawn as the start route's SVG would be: version 6 (41 modules, which an otpauth URI of this length needs at
    level M), its three finder patterns, timing lines and alignment pattern, and seeded data. It does not decode; the
@@ -922,22 +934,24 @@ function qrSvg(seed) {
 
 /* ===================================================================================================================
    The states. Each group is one screen; the strip shows them by group and number. Maren signed in with her password;
-   the step reads only { methods, expiresAt } from GET /signin/second-factor, so it shows no address or name.
+   the step reads { step, methods, expiresAt, account } from GET /signin/second-factor and shows the account label.
    =================================================================================================================== */
 const step = { v: 'step', pk: true, digits: '', at: 0 };
 const setup = { v: 'setup', digits: '', at: 0 };
 const STATES = [
   ['A1', 'Second step: the code, with a passkey as the other way', { ...step }],
   ['A1b', 'Second step: no passkey, so the code and backup codes only', { ...step, pk: false }],
+  ['A1c', 'Second step: a person with no email address, so the account shows their display name', { ...step, acct: 'name' }],
   ['A2', 'Second step: checking', { ...step, digits: '480613', at: -1, checking: true }],
   ['A3', 'Second step: a wrong code', { ...step, wrong: true }],
   ['A4', 'Backup code: the field', { ...step, mode: 'backup', code: '7KQ2M-9XW' }],
   ['A5', 'Backup code: a wrong one', { ...step, mode: 'backup', code: '7KQ2M-9XWTP', wrong: true }],
-  ['A6', 'Too many attempts', { ...step, at: -1, limited: true }],
-  ['A7', 'The step ended (10 minutes, or the fifth wrong code)', { v: 'ended' }],
+  ['A6', 'Too many attempts: the wait in whole minutes, and the passkey refused too', { ...step, at: -1, limited: true }],
+  ['A7', 'The step ended: the 10 minutes ran out', { v: 'ended', why: 'expired' }],
+  ['A7b', 'The step ended: the fifth wrong code', { v: 'ended', why: 'attempts' }],
   ['A8', 'Passkey: waiting for the browser’s own prompt', { ...step, at: -1, pkWait: true }],
   ['A8b', 'Passkey: the prompt was cancelled, back to the choices, no error', { ...step, at: -1, pkFocus: true }],
-  ['A9', 'Required: a passkey and no authenticator, so the passkey only', { v: 'pkonly' }],
+  ['A9', 'Required: a passkey and no authenticator, so the passkey only, with its own lost-access line', { v: 'pkonly' }],
   ['A10', 'After a password reset: the new password is saved, and the step follows', { ...step, afterReset: true }],
   ['B1', 'Set-up: the code to scan, and the code to confirm', { ...setup }],
   ['B2', 'Set-up: Can’t scan? The key as text', { ...setup, key: true }],
@@ -1002,9 +1016,9 @@ function view() {
   const wrap = (h, tall) => `<div class="signin-wrap${tall ? ' tall' : ''}">${h}</div>`;
   switch (S.v) {
     case 'card': return wrap(firstCard());
-    case 'step': return wrap(stepCard());
-    case 'ended': return wrap(endedCard());
-    case 'pkonly': return wrap(passkeyOnly());
+    case 'step': return wrap(stepCard(), true);
+    case 'ended': return wrap(endedCard(), true);
+    case 'pkonly': return wrap(passkeyOnly(), true);
     case 'setup': return wrap(setupCard(), true);
     case 'codes': return wrap(codesCard(), true);
     default: return homeView();
@@ -1044,11 +1058,18 @@ function cells(o = S) {
   return out.join('');
 }
 
+function acctChip() {
+  const byName = S.acct === 'name';
+  return `<p class="acct" title="${esc(byName ? NAME : masked(ADDR))}"><span class="sr">Signing in as </span>${byName
+    ? `${avatar(NAME, 20)}<span class="who">${esc(NAME)}</span>`
+    : `<span class="ico" aria-hidden="true">${ic('mail')}</span><span class="who">${esc(masked(ADDR))}</span>`}</p>`;
+}
+
 function stepCard() {
   const backup = S.mode === 'backup';
   const busy = S.checking;
   const held = busy || S.limited || S.pkWait;
-  const refusal = S.limited ? `<p class="refusal" role="alert">${ic('clock')}<span>Too many attempts. Wait a few minutes, then try again.</span></p>` : '';
+  const refusal = S.limited ? `<p class="refusal" role="alert">${ic('clock')}<span>Too many tries. Wait 4 minutes, then try again.</span></p>` : '';
   const err = !S.wrong ? '' : backup
     ? `<p class="field-err" id="sf-err" role="alert">${ic('alert-circle')}<span>That backup code isn’t right, or it has been used. Check it and try again.</span></p>`
     : `<p class="field-err" id="sf-err" role="alert">${ic('alert-circle')}<span>That code isn’t right. Check it and try again.</span></p>`;
@@ -1073,6 +1094,7 @@ function stepCard() {
   return `<section class="evo-card" role="group" aria-labelledby="h-sf">
       ${S.afterReset ? `<p class="done-note" role="status">${ic('check-circle')}<span>Password saved. One more step to sign in.</span></p>` : ''}
       <h2 class="evo-title tight" id="h-sf">Two-step sign-in</h2>
+      ${acctChip()}
       <p class="lede">${lede}</p>
       ${refusal}
       <form class="code-form" novalidate onsubmit="return false">
@@ -1090,12 +1112,15 @@ function stepCard() {
     </section>`;
 }
 
-/* The step ran out: the link landing's ended card (halo, title, one line, one action). */
+/* The step ended: the link landing's ended card (halo, title, one line, one action). The answer's reason tells the two
+   causes apart, and the line says which one it was. */
 function endedCard() {
+  const expired = S.why === 'expired';
   return `<section class="evo-card landing" role="group" aria-labelledby="h-end">
-      <span class="halo" aria-hidden="true">${ic('clock', 'i-lg')}</span>
+      <span class="halo" aria-hidden="true">${ic(expired ? 'clock' : 'alert-circle', 'i-lg')}</span>
       <h2 class="evo-title" id="h-end">This sign-in has ended</h2>
-      <p>The second step lasts 10 minutes and ends after five wrong codes.</p>
+      ${acctChip()}
+      <p>${expired ? 'The 10 minutes for the second step ran out.' : 'A wrong code was entered five times, so the second step ended.'}</p>
       <button type="button" class="btn btn-primary btn-block" data-act="start-again">Start again</button>
     </section>`;
 }
@@ -1104,9 +1129,10 @@ function endedCard() {
 function passkeyOnly() {
   return `<section class="evo-card" role="group" aria-labelledby="h-pko">
       <h2 class="evo-title tight" id="h-pko">Two-step sign-in</h2>
+      ${acctChip()}
       <p class="lede">${APP} asks everyone for a second step. Use your passkey to finish signing in.</p>
       <button type="button" class="btn btn-primary btn-block" data-act="pk-only">${ic('passkey')}Use a passkey</button>
-      <p class="hint lost">${ic('help')}<span>${esc(LOST)}</span></p>
+      <p class="hint lost">${ic('help')}<span>${esc(PK_LOST)}</span></p>
       <div class="card-foot"><a class="link back" ${nop} data-act="cancel">${ic('chevron-left')}Back to sign in</a></div>
     </section>`;
 }

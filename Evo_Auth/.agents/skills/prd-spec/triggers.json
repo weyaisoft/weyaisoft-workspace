@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "work": "planning or interpreting what to build",
+  "files": ["PRD/", "*.prd.md", "brainstorm.yaml", "mockups/"],
+  "commands": ["spec.py", "validate_planning.py"],
+  "tools": [],
+  "brief": [
+    "spec", "prd", "brainstorm", "plan it", "planning only", "design doc", "mockup", "mockups", "read back",
+    "read it back", "requirements"
+  ],
+  "prompt": [
+    "spec", "prd", "brainstorm", "plan it", "planning only", "design it", "mockup", "mockups", "read back",
+    "read it back", "make them the same", "did you ask me", "i didnt ask for",
+    "i never asked for"
+  ]
+}
