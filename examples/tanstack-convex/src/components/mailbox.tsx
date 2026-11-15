@@ -68,7 +68,7 @@ function TypeBadge({ type }: { readonly type: string }): ReactNode {
  * not navigate itself) and the colour schemes the page has, so the browser draws it in the page's theme.
  */
 function framed(html: string): string {
-  const head = '<base target="_blank"><meta name="color-scheme" content="light dark"><style>body{margin:24px 28px;font:15px/1.55 system-ui,sans-serif}</style>';
+  const head = '<base target="_blank"><meta name="color-scheme" content="light dark"><style>body{margin:24px 28px;font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}</style>';
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (open) => `${open}${head}`) : `${head}${html}`;
 }
 

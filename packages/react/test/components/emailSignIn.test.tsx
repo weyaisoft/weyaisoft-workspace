@@ -124,7 +124,12 @@ describe("the code step", () => {
       await typeCode(tab.container, "000000");
       api.current.on("POST", "/email/verify", REFUSED);
       await click(buttonByText(tab.container, en.emailSignIn));
-      if (attempt < 5) expect(alerts(tab.container)).toEqual([en.emailCodeWrong]);
+      if (attempt < 5) {
+        expect(alerts(tab.container)).toEqual([en.emailCodeWrong]);
+        // The cursor is back in the code, ready for the next try (B3).
+        expect(document.activeElement).toBe(tab.container.querySelector("input[autocomplete=one-time-code]"));
+        expect(tab.container.querySelector("[data-evo-otp-cell][data-evo-at]")).not.toBeNull();
+      }
     }
     expect(alerts(tab.container)).toEqual([en.emailCodeVoid]);
     expect(tab.container.querySelector("[data-evo-hint]")).toBeNull();
