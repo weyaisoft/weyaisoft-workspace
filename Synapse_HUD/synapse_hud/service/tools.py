@@ -87,7 +87,8 @@ class Tools:
                              "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
                              "matrix.read": self.matrix, "ask.answer": self.ask_answer,
                              "render.make": self.render_make, "render.save": self.render_save,
-                             "render.label": self.render_label, "render.comment": self.render_comment}
+                             "render.label": self.render_label, "render.comment": self.render_comment,
+                             "view.hide": self.hide}
 
     # Records.
 
@@ -376,6 +377,26 @@ class Tools:
         if asked:
             return asked
         run = self.behaviours.run(call.caller, node["id"], grant=call.grant)
+        if run["state"] == "waiting":
+            return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
+                    "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+        if run["state"] == "failed":
+            raise Refused(400, "run_failed", run.get("error", "the run failed"))
+        return {"answer": "allow", "run": run}
+
+    def hide(self, call):
+        """Hide everything set to hidden rather than flipped (Synapse_Overlay's overlay_hide): the Hide everything key's
+        own behaviour runs with its mode set, checked as a press of that key; while an agent hid them, docks kept above
+        and the ask surface stay shown."""
+        keys = [n["id"] for n in self.store.nodes("button") if (b := self.store.get(n["fields"].get("behaviour") or ""))
+                and b["kind"] == "behaviour" and b["fields"].get("capability") == "hide_everything"]
+        if not keys:
+            raise Refused(404, "not_found", "there is no Hide everything key")
+        asked = self.permit(call, keys[:1], [call.permission])
+        if asked:
+            return asked
+        run = self.behaviours.run(call.caller, keys[0], grant=call.grant,
+                                  given={"mode": "hide" if call.args["hidden"] else "show"})
         if run["state"] == "waiting":
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}

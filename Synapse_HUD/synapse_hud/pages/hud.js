@@ -157,8 +157,13 @@
     }
   });
   document.addEventListener("keydown", function (e) {
+    // A text field's keys, as Synapse_Overlay's panel.html hookField: Escape puts back the value it had when it took
+    // focus, and Tab, or Enter outside a multi-line box, mean done; each blurs it, so the host gives focus back.
+    if (e.target.matches && e.target.matches(FIELD)) {
+      if (e.key === "Escape") { e.target.value = before; e.preventDefault(); e.target.blur(); return; }
+      if (e.key === "Tab" || (e.key === "Enter" && e.target.tagName !== "TEXTAREA")) { e.preventDefault(); e.target.blur(); return; }
+    }
     if (e.key === "Escape" && local.menu) { if (local.pick) local.pick = null; else local.menu = null; redraw(); }
-    if (e.key === "Enter" && e.target.matches("input")) e.target.blur();  // Done typing: the host gives focus back.
   });
 
   // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode.
@@ -171,7 +176,7 @@
   }, true);
   // Text fields: the host makes the window able to take focus only while the pointer is over one, and decides
   // whether a page focus is real (its window must be the foreground).
-  var FIELD = "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea", hovered = null;
+  var FIELD = "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea", hovered = null, before = "";
   document.addEventListener("pointerover", function (e) {
     var f = e.target.closest(FIELD);
     if (f && f !== hovered) { hovered = f; post({type: "field", on: true}); }
@@ -179,7 +184,9 @@
   document.addEventListener("pointerout", function (e) {
     if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
   });
-  document.addEventListener("focusin", function (e) { if (e.target.matches(FIELD)) post({type: "focus"}); });
+  document.addEventListener("focusin", function (e) {
+    if (e.target.matches(FIELD)) { before = e.target.value; post({type: "focus"}); }  // What Escape puts back.
+  });
   document.addEventListener("focusout", function (e) { if (e.target.matches(FIELD)) post({type: "blur"}); });
 
   window.synapseHud = {
