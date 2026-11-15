@@ -491,16 +491,17 @@
 }
 
 /*
- * A provider's icon, at the same weight as a letter (review 14 section 15.5). A PNG ("icon") is a whole tile, such as
- * Google's button square, and fills the box on no colour of ours. An SVG ("mark"), such as GitHub's, is drawn at the
- * size of a letter (1em, the tile's glyph size at every tile size), centred on a plain tile drawn like the passkey's.
+ * A provider's icon, at the same weight as a letter (review 14 section 15.5), drawn from its shape. "full" is the whole
+ * tile, such as Google's button square, and fills the box exactly as it is, on no colour of ours. "mark", the default,
+ * such as GitHub's, is drawn at the size of a letter (1em, the tile's glyph size at every tile size), centred on a plain
+ * tile drawn like the passkey's.
  * With a dark picture as well, the theme picks one: prefers-color-scheme, and data-evo-theme over it, as for the tokens.
  */
-:where(.evo-root [data-evo-tile="icon"], .evo-root [data-evo-tile="mark"])::before {
+:where(.evo-root [data-evo-tile="full"], .evo-root [data-evo-tile="mark"])::before {
   content: none;
 }
 
-:where(.evo-root [data-evo-tile="icon"] > img, .evo-root [data-evo-tile="mark"] > img) {
+:where(.evo-root [data-evo-tile="full"] > img, .evo-root [data-evo-tile="mark"] > img) {
   grid-area: 1 / 1;
   display: block;
   width: 100%;
@@ -524,10 +525,11 @@
 }
 
 /*
- * An icon whose shape is "square" (review 15 section 5), Apple's: its SVG draws a 44 by 44 square, white with the black
- * logo, inside a 56 by 56 canvas. The tile masks the canvas to its own corner radius and draws the square at the tile's size, so the logo keeps
- * the size and the built-in padding Apple gave it (the canvas is never cropped inside the square), and the tile's outline
- * is drawn over the picture.
+ * An icon whose shape is "square" (review 15 section 5), such as Apple's: the picture holds its own square inside a margin
+ * of 6/56 of its width on each side (Apple's SVG: a 44 by 44 square, white with the black logo, in a 56 by 56 canvas).
+ * It is drawn at 56/44 of the tile's size, offset by -6/44 on each axis, so the square fills the tile and the margin falls
+ * outside it. The tile masks it to its corner radius, so the logo keeps the size and the built-in padding Apple gave it
+ * (nothing inside the square is cropped), and the tile's outline is drawn over the picture.
  */
 :where(.evo-root [data-evo-tile="square"]) {
   position: relative;

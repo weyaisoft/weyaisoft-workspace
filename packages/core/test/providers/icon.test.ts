@@ -83,14 +83,21 @@ describe("validateConfig and a provider's icon", () => {
     ]);
   });
 
-  it("keeps shape mark or square and refuses any other value", () => {
-    const checked = config([acme({ icon: { light: SVG, shape: "square" } }), acme({ id: "beta", icon: { light: SVG, dark: PNG, shape: "mark" } })]);
+  it("keeps shape mark, square or full and refuses any fourth value", () => {
+    const checked = config([
+      acme({ icon: { light: SVG, shape: "square" } }),
+      acme({ id: "beta", icon: { light: SVG, dark: PNG, shape: "mark" } }),
+      acme({ id: "gamma", icon: { light: PNG, shape: "full" } }),
+    ]);
     expect(checked.providers.map((provider) => provider.icon)).toEqual([
       { light: SVG, shape: "square" },
       { light: SVG, dark: PNG, shape: "mark" },
+      { light: PNG, shape: "full" },
     ]);
-    for (const shape of ["round", "Square", "", 1, null]) {
-      expect(issuesOf([acme({ icon: { light: SVG, shape } })])).toEqual([{ setting: "providers[0].icon.shape", problem: 'must be "mark" or "square" (provider acme)' }]);
+    for (const shape of ["tile", "round", "Full", "", 1, null]) {
+      expect(issuesOf([acme({ icon: { light: SVG, shape } })])).toEqual([
+        { setting: "providers[0].icon.shape", problem: 'must be "mark", "square" or "full" (provider acme)' },
+      ]);
     }
   });
 
@@ -115,6 +122,7 @@ describe("which providers carry an icon", () => {
     expect(checked.providers.map((provider) => provider.icon)).toEqual([GITHUB_ICON, GOOGLE_ICON]);
     expect(GITHUB_ICON.light.startsWith("data:image/svg+xml;base64,")).toBe(true);
     expect(GOOGLE_ICON.light.startsWith("data:image/png;base64,")).toBe(true);
+    expect(google().icon?.shape).toBe("full");
   });
 
   it("oidc(), oauth2() and evoHub() carry none, so they keep the letter tile unless the app adds one", () => {
@@ -154,14 +162,19 @@ describe("publicConfig and the hub page carry the icon", () => {
         { label: "Apple", href: "/auth/apple/start", icon: APPLE_ICON },
         { label: "Own mark", href: "/auth/apple/start", icon: { light: APPLE_ICON.light, shape: "mark" } },
         { label: "Own square", href: "/auth/tile/start", icon: { light: SVG, shape: "square" } },
+        { label: "Own full", href: "/auth/full/start", icon: { light: SVG, shape: "full" } },
+        { label: "Own PNG", href: "/auth/png/start", icon: { light: PNG } },
       ],
       cancelHref: "https://notes.example.com/auth/evo/callback?error=access_denied",
     });
     const { document } = new JSDOM(html).window;
     const tiles = [...document.querySelectorAll(".pbtn .ptile")];
-    // Equal weight (review 14 section 15.5): GitHub's SVG is a mark on a plain tile, Google's PNG fills its tile.
+    // Equal weight (review 14 section 15.5), drawn from the shape alone (review 15 section 5): GitHub's mark on a plain
+    // tile; Google's full square, edge to edge; an app's own "full" SVG the same; an app's PNG with no shape is a mark.
     expect(tiles[0]?.className).toBe("ptile plogo pmark");
     expect(tiles[3]?.className).toBe("ptile plogo");
+    expect(tiles[7]?.className).toBe("ptile plogo");
+    expect(tiles[8]?.className).toBe("ptile plogo pmark");
     // The icon's shape alone draws a square (review 15 section 5): Apple's, and another provider's square; Apple's own
     // artwork given as a mark is a mark.
     expect(tiles[4]?.className).toBe("ptile plogo psquare");

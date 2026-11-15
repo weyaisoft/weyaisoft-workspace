@@ -51,8 +51,12 @@ export interface PublicProvider {
 export interface PublicProviderIcon {
   readonly light: string;
   readonly dark?: string;
-  /** "square" when the artwork brings its own square and fills the tile; absent, or "mark", for a mark on a plain tile. */
-  readonly shape?: "mark" | "square";
+  /**
+   * How the tile draws the picture, as core's ProviderIcon.shape: "full" when the picture is the whole tile, drawn as it
+   * is; "square" when the artwork brings its own square inside a margin, drawn filling the tile, masked and outlined;
+   * absent, or "mark", for a mark on a plain tile.
+   */
+  readonly shape?: "mark" | "square" | "full";
 }
 
 /** The part of the config the browser receives (ARC-0018): nothing secret and nothing the provider does not use. */

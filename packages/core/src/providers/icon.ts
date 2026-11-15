@@ -33,7 +33,7 @@ export type IconCheck =
 
 /**
  * Checks a provider's icon member: a plain object whose own data members are light and, optionally, dark, each passing
- * the value rule, and shape, "mark" or "square". Returns a new frozen copy, or the first fault with the member it is on
+ * the value rule, and shape, "mark", "square" or "full". Returns a new frozen copy, or the first fault with the member it is on
  * (".icon", ".icon.light", ".icon.dark" or ".icon.shape"). A member given as undefined counts as absent.
  */
 export function checkIcon(value: unknown): IconCheck {
@@ -49,15 +49,16 @@ export function checkIcon(value: unknown): IconCheck {
   }
   const lightProblem = iconValueProblem(read["light"]);
   if (lightProblem !== undefined) return { ok: false, member: ".icon.light", problem: lightProblem };
-  const icon: { light: string; dark?: string; shape?: "mark" | "square" } = { light: read["light"] as string };
+  const icon: { light: string; dark?: string; shape?: "mark" | "square" | "full" } = { light: read["light"] as string };
   if (read["dark"] !== undefined) {
     const darkProblem = iconValueProblem(read["dark"]);
     if (darkProblem !== undefined) return { ok: false, member: ".icon.dark", problem: darkProblem };
     icon.dark = read["dark"] as string;
   }
-  if (read["shape"] !== undefined) {
-    if (read["shape"] !== "mark" && read["shape"] !== "square") return { ok: false, member: ".icon.shape", problem: 'must be "mark" or "square"' };
-    icon.shape = read["shape"];
+  const shape = read["shape"];
+  if (shape !== undefined) {
+    if (shape !== "mark" && shape !== "square" && shape !== "full") return { ok: false, member: ".icon.shape", problem: 'must be "mark", "square" or "full"' };
+    icon.shape = shape;
   }
   return { ok: true, icon: Object.freeze(icon) };
 }

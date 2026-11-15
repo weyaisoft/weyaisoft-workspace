@@ -326,9 +326,13 @@ export const config = validateConfig({ publicUrl: "https://app.example.com/auth"
 
 `light` is drawn on a light page and `dark`, when you give it, on a dark one; without `dark`, `light` is drawn on both. Each value must be a `data:image/svg+xml` or `data:image/png` URI of at most 8192 characters, the whole URI counted, written with no space, control or non-ASCII character: percent-encode SVG markup with `encodeURIComponent`, or use base64. `validateConfig` refuses anything else, an `https:` address included, naming the provider and what is wrong. A data URI keeps the picture inside the page: the shared sign-in server's page allows images only from `data:` addresses, and no sign-in page asks the network for a picture. Setting `icon: undefined` on a spread of `github()` or `google()` drops its mark.
 
-The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, so its type decides how it is drawn (the `light` picture's type, when the two differ): a PNG is a whole tile, as Google's sign-in square is, and fills the tile's square, so draw it square with its own margin and corner; an SVG is a mark, as GitHub's is, drawn at the size of a tile's letter, centred on a plain tile with an outline, so draw it square with little or no margin.
+The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, and the icon's `shape` says how it is drawn, whatever the picture's format. It takes one of three values:
 
-An icon may also say `shape: "square"` when its artwork brings its own square, as Apple's does: the tile then draws it to fill the tile, masked to the tile's rounded corners and outlined. Leave it out, or write `shape: "mark"`, for the drawing above; `validateConfig` refuses any other value.
+- `"mark"`, the default when you leave `shape` out: a small mark, as GitHub's is, drawn at the size of a tile's letter and centred on a plain tile with an outline. Draw it square with little or no margin.
+- `"square"`: artwork that brings its own square inside a margin of 6/56 of its width on each side, as Apple's logo-only files do. The tile draws the picture so that the square fills the tile and the margin falls outside it, with the tile's rounded corners and outline.
+- `"full"`: the picture is the whole tile, as Google's sign-in square is, drawn edge to edge exactly as it is, with no rounding, inset or outline added. Draw it square with its own margin, corners and border.
+
+`validateConfig` refuses any other value. A picture that is a whole tile needs `shape: "full"`, a PNG included: without it, it is drawn as a mark, shrunk to the size of a letter on a plain outlined tile.
 
 ## discord(), facebook(), x() and spotify()
 

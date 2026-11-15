@@ -397,10 +397,10 @@ function providerTile(provider: HubPageProvider, index: number): string {
     return `<span class="ptile t${(index % 3) + 1}" aria-hidden="true">${escapeHtml(tileGlyph(provider.label))}</span>`;
   }
   const dark = icon.dark === undefined ? "" : `<img class="pdark" src="${escapeHtml(icon.dark)}" alt="">`;
-  // Equal weight (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size
-  // on a plain tile. The light picture's type decides, except for an icon whose shape is "square", such as Apple's, which
-  // draws its own square: the tile masks it to its corner radius and outlines it (review 15 section 5).
-  const kind = icon.shape === "square" ? "plogo psquare" : icon.light.startsWith("data:image/png") ? "plogo" : "plogo pmark";
+  // Equal weight (review 14 section 15.5), drawn from the icon's shape alone (review 15 section 5): "full" is the whole
+  // tile, edge to edge as it is; "square" brings its own square inside a margin, which the tile masks to its corner radius
+  // and outlines; "mark", the default, is drawn at a letter's size on a plain tile.
+  const kind = icon.shape === "full" ? "plogo" : icon.shape === "square" ? "plogo psquare" : "plogo pmark";
   return `<span class="ptile ${kind}" aria-hidden="true"><img class="plight" src="${escapeHtml(icon.light)}" alt="">${dark}</span>`;
 }
 

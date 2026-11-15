@@ -48,9 +48,9 @@ describe("ProviderTile", () => {
     const images = (tile: HTMLElement) => [...tile.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img.getAttribute("alt"), img.dataset["evoTileImage"]]);
 
     const [githubIcon, googleIcon] = [github().icon, google().icon];
-    // Equal weight (review 14 section 15.5): an SVG is a mark drawn at a letter's size, a PNG a whole tile.
-    // Apple's icon has shape "square": its SVG draws its own square, masked to the tile and outlined (review 15 section 5).
-    expect(tiles.map((tile) => tile?.dataset["evoTile"])).toEqual(["mark", "icon", "3", "mark", "square"]);
+    // Equal weight (review 14 section 15.5), drawn from the icon's shape (review 15 section 5): GitHub's is a mark drawn at
+    // a letter's size, Google's has shape "full", the whole tile, and Apple's has shape "square", masked and outlined.
+    expect(tiles.map((tile) => tile?.dataset["evoTile"])).toEqual(["mark", "full", "3", "mark", "square"]);
     expect(images(tiles[0] as HTMLElement)).toEqual([[githubIcon?.light, "", "light"], [githubIcon?.dark, "", "dark"]]);
     expect(images(tiles[1] as HTMLElement)).toEqual([[googleIcon?.light, "", "light"], [googleIcon?.dark, "", "dark"]]);
     expect(tiles[2]?.dataset["evoTile"]).toBe("3");
@@ -63,13 +63,17 @@ describe("ProviderTile", () => {
     expect(tab.container.querySelectorAll("svg image, svg use, [style*='url(']")).toHaveLength(0);
   });
 
-  it("draws from the icon's shape alone: an own provider named apple with a mark is a mark, another id's square a square", async () => {
+  it("draws from the icon's shape alone, never the provider id or the image format", async () => {
+    // An own provider named apple with a mark is a mark; another id's square a square; an app's own "full" picture is
+    // drawn edge to edge; a PNG with no shape is a mark like any other icon.
     const ownApple = { ...custom("apple", "Apple"), icon: { light: ACME_ICON, shape: "mark" as const } };
     const square = { ...custom("tile", "Tile"), icon: { light: ACME_ICON, shape: "square" as const } };
-    const core = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [ownApple, square] }));
+    const full = { ...custom("full", "Full"), icon: { light: ACME_ICON, shape: "full" as const } };
+    const png = { ...custom("png", "Png"), icon: { light: google().icon?.light as string } };
+    const core = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [ownApple, square, full, png] }));
     const tab = await mount(SignIn, makeContext({ isSignedIn: false, publicConfig: { ...CONFIG, providers: checkPublicConfig(core).providers } }).value);
     const tiles = [...tab.container.querySelectorAll("button.evo-provider-button [data-evo-tile]")] as HTMLElement[];
-    expect(tiles.map((tile) => tile.dataset["evoTile"])).toEqual(["mark", "square"]);
+    expect(tiles.map((tile) => tile.dataset["evoTile"])).toEqual(["mark", "square", "full", "mark"]);
   });
 
   it("keeps the letter tile for every provider when the config carries no icon, as from an older server", async () => {
@@ -92,8 +96,9 @@ describe("the config check and a provider's icon", () => {
     });
   });
 
-  it("keeps shape when it is mark or square, drops any other value, and ignores unknown members", () => {
+  it("keeps shape when it is mark, square or full, drops any other value, and ignores unknown members", () => {
     expect(checkPublicConfig(withIcon({ light: ACME_ICON, shape: "square", border: "thin" })).providers[0]?.icon).toEqual({ light: ACME_ICON, shape: "square" });
+    expect(checkPublicConfig(withIcon({ light: ACME_ICON, shape: "full" })).providers[0]?.icon).toEqual({ light: ACME_ICON, shape: "full" });
     expect(checkPublicConfig(withIcon({ light: ACME_ICON, shape: "mark" })).providers[0]?.icon).toEqual({ light: ACME_ICON, shape: "mark" });
     expect(checkPublicConfig(withIcon({ light: ACME_ICON, shape: "round" })).providers[0]?.icon).toEqual({ light: ACME_ICON });
   });
