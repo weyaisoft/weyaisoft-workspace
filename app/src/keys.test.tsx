@@ -372,6 +372,17 @@ test('held keys with a click raise only with exactly those keys, and record the 
   expect(input().raised[1].target).toEqual({ kind: 'menu', menu: 'menus.t' })
 })
 
+test('focus a click gives keeps the focus ring off until a key is pressed or focus moves on', () => {
+  const { at } = draw(image(capsule('t'), capsule('u')))
+  fireEvent.pointerDown(at('t'), { button: 0, pointerId: 1 })
+  expect([document.activeElement, at('t').hasAttribute('data-pointer-focus')]).toEqual([at('t'), true])
+  fireEvent.keyDown(at('t'), { key: 'Shift' })
+  expect(at('t').hasAttribute('data-pointer-focus')).toBe(false)
+  fireEvent.pointerDown(at('t'), { button: 0, pointerId: 1 })
+  act(() => { at('u').focus() })
+  expect([at('t').hasAttribute('data-pointer-focus'), at('u').hasAttribute('data-pointer-focus')]).toEqual([false, false])
+})
+
 test('a long press raises after its time unless released or moved off the capsule first', () => {
   vi.useFakeTimers()
   const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'), capsule('u'),
