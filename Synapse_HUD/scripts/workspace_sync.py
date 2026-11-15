@@ -145,6 +145,167 @@ def merge(branch: str) -> None:
     land()
 
 
+class _Unmirrored(Exception):
+    """A case the Python split does not copy from git-subtree; subtree_split falls back to git subtree itself."""
+
+
+class _Split:
+    """git subtree split --prefix=PREFIX REV, step for step, in one Python pass.
+
+    git-subtree is a shell script that starts several git processes for every commit in the monorepo's whole history
+    (minutes on Windows). This follows its split (cmd_split, find_existing_splits, process_split_commit,
+    check_parents, copy_or_skip and copy_commit, git 2.54) with one cat-file process for object lookups, so it writes
+    the same commits and returns the same SHA. Anything outside what it copies raises _Unmirrored.
+    """
+
+    def __init__(self, cwd: Path):
+        self.cwd = cwd
+        self.cache: dict[str, str] = {}
+        self.notree: set[str] = set()
+        self.latest_new = ''
+        self.cat = subprocess.Popen(['git', 'cat-file', '--batch-check=%(objectname) %(objecttype)'], cwd=cwd,
+                                    env=ENV, stdin=subprocess.PIPE, stdout=subprocess.PIPE, creationflags=HIDDEN)
+
+    def close(self) -> None:
+        self.cat.stdin.close()
+        self.cat.wait()
+        self.cat.stdout.close()
+
+    def lookup(self, name: str) -> tuple[str, str]:
+        """(sha, type) of an object name; type is 'missing' (or another cat-file word) when there is none."""
+        self.cat.stdin.write(name.encode() + b'\n')
+        self.cat.stdin.flush()
+        line = self.cat.stdout.readline().decode().strip()
+        if not line:
+            raise _Unmirrored('git cat-file stopped')
+        sha, _, kind = line.rpartition(' ')
+        return (sha, kind) if kind in ('commit', 'tree', 'blob', 'tag') else ('', kind or 'missing')
+
+    def git(self, *args: str, check: bool = True) -> str:
+        return git(*args, cwd=self.cwd, check=check)
+
+    def cache_set(self, old: str, new: str) -> None:
+        if old in self.cache:
+            raise _Unmirrored(f'cache for {old} already exists')
+        self.cache[old] = new
+
+    def existing_splits(self, rev: str) -> list[str]:
+        out = self.git('log', f'--grep=^git-subtree-dir: {PREFIX}/*$', '--no-show-signature',
+                       '--pretty=format:START %H%n%s%n%n%b%nEND%n', rev)
+        if '\\' in out:
+            raise _Unmirrored('backslash in a subtree commit message')  # the shell's read would rewrite it
+        unrevs, sq, main, sub = [], '', '', ''
+        for line in out.splitlines():
+            a, b = (line.split() + ['', ''])[:2]
+            if a == 'START':
+                sq = b
+            elif a == 'git-subtree-mainline:':
+                main = b
+            elif a == 'git-subtree-split:':
+                sub, kind = self.lookup(f'{b}^{{commit}}')
+                if kind != 'commit':
+                    raise _Unmirrored(f'could not rev-parse split hash {b} from commit {sq}')
+            elif a == 'END':
+                if not main and sub:
+                    self.cache_set(sq, sub)
+                if main and sub:
+                    self.cache_set(main, sub)
+                    self.cache_set(sub, sub)
+                    unrevs += [f'^{r}^' for r in (main, sub) if self.lookup(f'{r}^')[1] == 'commit']
+                main = sub = ''
+        return unrevs
+
+    def process(self, rev: str, parents: list[str], nested: bool) -> None:
+        if nested:  # reached from check_parents: git-subtree reads the parents itself
+            parents = self.git('rev-parse', f'{rev}^@').split()
+        if rev in self.cache:
+            return
+        for parent in parents:  # check_parents
+            if parent not in self.cache and parent not in self.notree:
+                self.process(parent, [], True)
+        newparents = [self.cache[p] for p in parents if p in self.cache]
+        tree, kind = self.lookup(f'{rev}:{PREFIX}')
+        if kind not in ('tree', 'missing'):
+            raise _Unmirrored(f'{PREFIX} is a {kind} in {rev}')
+        if kind == 'missing':  # absent, or a submodule
+            self.notree.add(rev)
+            if newparents:
+                self.cache_set(rev, rev)
+            return
+        new = self.copy_or_skip(rev, tree, newparents)
+        self.cache_set(rev, new)
+        self.latest_new = new
+
+    def copy_or_skip(self, rev: str, tree: str, newparents: list[str]) -> str:
+        identical = nonidentical = ''
+        copy = False
+        unique: list[str] = []
+        for parent in newparents:
+            if self.lookup(f'{parent}^{{tree}}')[0] == tree:
+                if identical:
+                    base = self.git('merge-base', identical, parent, check=False)
+                    if identical == base:
+                        identical = parent
+                    elif parent != base:
+                        copy = True
+                else:
+                    identical = parent
+            else:
+                nonidentical = parent
+            if parent not in unique:
+                unique.append(parent)
+        if identical and nonidentical and self.git('rev-list', '--count', f'{identical}..{nonidentical}') != '0':
+            copy = True
+        if identical and not copy:
+            return identical
+        return self.copy_commit(rev, tree, unique)
+
+    def copy_commit(self, rev: str, tree: str, parents: list[str]) -> str:
+        raw = subprocess.run(['git', 'log', '-1', '--no-show-signature',
+                              '--pretty=format:%an%n%ae%n%aD%n%cn%n%ce%n%cD%n%B', rev], cwd=self.cwd, env=ENV,
+                             capture_output=True, check=True, creationflags=HIDDEN).stdout
+        parts = raw.split(b'\n', 6)
+        if len(parts) < 7 or any(b'\\' in p for p in parts[:6]):
+            raise _Unmirrored(f'unusual author or committer on {rev}')  # the shell's read would rewrite it
+        env = dict(ENV)
+        for name, value in zip(('GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_AUTHOR_DATE', 'GIT_COMMITTER_NAME',
+                                'GIT_COMMITTER_EMAIL', 'GIT_COMMITTER_DATE'), parts[:6]):
+            env[name] = value.decode('utf-8').strip(' \t')
+        args = ['git', 'commit-tree', tree] + [a for p in parents for a in ('-p', p)]
+        result = subprocess.run(args, cwd=self.cwd, env=env, input=parts[6], capture_output=True,
+                                creationflags=HIDDEN)
+        if result.returncode != 0:
+            raise _Unmirrored(f"can't copy commit {rev}")
+        return result.stdout.decode().strip()
+
+    def run(self, rev: str) -> str:
+        rev, kind = self.lookup(f'{rev}^{{commit}}')
+        if kind != 'commit' or self.lookup(f'{rev}:{PREFIX}')[1] == 'missing':
+            raise _Unmirrored(f'no commit with {PREFIX}/')
+        unrevs = self.existing_splits(rev)
+        for line in self.git('rev-list', '--topo-order', '--reverse', '--parents', rev, *unrevs).splitlines():
+            commit, *parents = line.split()
+            self.process(commit, parents, False)
+        if not self.latest_new:
+            raise _Unmirrored('no new revisions were found')
+        return self.latest_new
+
+
+def subtree_split(rev: str, cwd: Path = ROOT) -> str:
+    """The commit `git subtree split --prefix=PREFIX REV` gives (same SHA), without its per-commit shell cost.
+
+    Anything the Python split does not mirror runs git subtree split itself, so the answer (or error) is always git's.
+    """
+    split = _Split(cwd)
+    try:
+        return split.run(rev)
+    except (_Unmirrored, RecursionError, UnicodeDecodeError, OSError, subprocess.CalledProcessError) as error:
+        print(f'running git subtree split itself ({error})', file=sys.stderr)
+        return git('subtree', 'split', f'--prefix={PREFIX}', rev, cwd=cwd)
+    finally:
+        split.close()
+
+
 def land() -> None:
     if git('branch', '--show-current') != LOCAL_MAIN:
         raise SyncError(f'switch to {LOCAL_MAIN} first')
@@ -152,7 +313,7 @@ def land() -> None:
         raise SyncError('commit or stash the changes here first')
     ensure_clone()
     git('fetch', '--quiet', '--prune', 'origin')
-    split = git('subtree', 'split', f'--prefix={PREFIX}', f'origin/{MAIN}')
+    split = subtree_split(f'origin/{MAIN}')
     if not split:
         raise SyncError(f'origin/{MAIN} has no {PREFIX}/ yet')
     ancestor = subprocess.run(['git', 'merge-base', '--is-ancestor', LOCAL_MAIN, split], cwd=ROOT, env=ENV,
