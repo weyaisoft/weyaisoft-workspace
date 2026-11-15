@@ -13,6 +13,7 @@ export type SettingFormat =
   | "publicUrl"
   | "basePath"
   | "appId"
+  | "appName"
   | "cookiePrefix"
   | "redirectTarget"
   | "origin"
@@ -194,6 +195,8 @@ export const MAX_ROLE_PERMISSIONS = 32;
 export const MAX_APP_PERMISSION_LENGTH = 48;
 /** The longest role label, in characters (code points). */
 export const MAX_ROLE_LABEL_LENGTH = 64;
+/** The longest appName, in characters (code points). */
+export const MAX_APP_NAME_LENGTH = 64;
 
 /**
  * The default organizations.roles (ARC-0082): admin holds the five system permissions, member may read the
@@ -281,6 +284,17 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     limitsText: "a non-empty string of at most 256 characters with no control characters",
     doc: "The audience (`aud`) written into and checked on every access token.",
     sources: ["ARC-0004", "REQ-0055", "REQ-0010"],
+  },
+  {
+    name: "appName",
+    type: "string",
+    format: "appName",
+    required: false,
+    derivedDefault: "none",
+    defaultText: "none (the host name of publicUrl is shown)",
+    limitsText: "text of 1 to 64 characters with no control character",
+    doc: "The app's name as people see it: in the header, heading, subject and button of every email Evo Auth sends, and in the title of the page a sign-in link opens (\"Sign in to {appName}\"). The browser receives it in `publicConfig`. While it is unset the host name of `publicUrl` is shown instead, such as `app.example.com`.",
+    sources: ["REQ-0159", "REQ-0163"],
   },
   {
     name: "cookies.prefix",

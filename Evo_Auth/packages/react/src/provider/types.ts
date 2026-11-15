@@ -87,6 +87,11 @@ export interface PublicConfig {
    * the link to. False when the server says otherwise or, being older, says nothing.
    */
   readonly emailDelivery: boolean;
+  /**
+   * The app's name, the server's appName setting, for the title of the page a sign-in link opens. Null when the server
+   * has none or, being older, says nothing; the page then shows its host name.
+   */
+  readonly appName: string | null;
 }
 
 /** The email sign-in settings the browser receives: the booleans only. */

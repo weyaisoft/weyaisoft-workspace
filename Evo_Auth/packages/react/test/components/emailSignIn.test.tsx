@@ -182,6 +182,16 @@ describe("the link's page", () => {
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(TOKEN);
   });
 
+  it("is titled with the app's name, and with the page's host name while publicConfig has none", async () => {
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const named = await signedOut({ ...BOTH, appName: "Fernhill" });
+    expect(q(named.container, "[data-evo-landing] h2").textContent).toBe("Sign in to Fernhill");
+    await named.unmount();
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const unnamed = await signedOut(BOTH);
+    expect(q(unnamed.container, "[data-evo-landing] h2").textContent).toBe(`Sign in to ${window.location.hostname}`);
+  });
+
   it("names the address typed in this browser when it is still live", async () => {
     const tab = await sentTo(BOTH);
     await tab.unmount();

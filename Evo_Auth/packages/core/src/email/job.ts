@@ -98,7 +98,7 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
           {
             type: "sign_in",
             to: found.emailLower,
-            siteName: siteNameOf(config.publicUrl),
+            siteName: siteNameOf(config.publicUrl, config.appName),
             ...(code === null ? {} : { code }),
             ...(token === null ? {} : { url: absoluteLink(config.publicUrl, config.signInUrl, EMAIL_LINK_PARAMETER, token) }),
             expiresAt: found.expiresAt,
