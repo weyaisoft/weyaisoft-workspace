@@ -4,7 +4,8 @@
 // public-key functions (publicSetOf reads only the public set), the error table and class, the listUsers page
 // bound, publicConfig(), which gives the browser its six config fields, github(), which takes no options, oauth2() and
 // oidc(), which make a provider from configuration, evoHub(), the preset for the shared sign-in server (ARC-0054),
-// google(), the preset for Google (ARC-0072), and
+// google(), the preset for Google (ARC-0072), the six OpenID Connect presets microsoft(), apple(), gitlab(), slack(),
+// twitch() and linkedin() (ARC-0107), and
 // the public Provider type with the input and result types it names,
 // so an app can write a provider of its own (ARC-0040), and verifyWebhook with WebhookError, which a receiver of
 // signed webhooks checks a delivery with (ARC-0064).
@@ -16,7 +17,13 @@ export type { AuthHandler, AuthHandlerContext } from "./handler/index.js";
 export type { ConnectionAddress } from "./address/index.js";
 
 export { github } from "./providers/github.js";
+export { apple } from "./providers/apple.js";
+export { gitlab } from "./providers/gitlab.js";
 export { google } from "./providers/google.js";
+export { linkedin } from "./providers/linkedin.js";
+export { microsoft } from "./providers/microsoft.js";
+export { slack } from "./providers/slack.js";
+export { twitch } from "./providers/twitch.js";
 export { oauth2 } from "./providers/oauth2.js";
 export { evoHub, oidc } from "./providers/oidc.js";
 export type {

@@ -34,7 +34,10 @@
 // (Microsoft's per-tenant issuer); a clientSecret function that computes the secret for each exchange from the
 // credentials and core's clock (Apple's signed secret); response_mode=form_post, whose provider core gives a POST
 // callback that only hands over to the GET one (usesFormPost below); and postedUserName, which reads a display name from
-// the form_post callback's unsigned user field when neither the user-info answer nor the id_token gave one.
+// the form_post callback's unsigned user field when neither the user-info answer nor the id_token gave one. The six
+// presets of IMP-0106 add three more preset-only rules: acceptClaims, a check on the verified claims that can only
+// refuse (Microsoft's tenant rule); emailNeverVerified (Microsoft's unverified email claim); and secretVariable, which
+// names the variable a computed secret is made from (Apple's EVO_AUTH_APPLE_PRIVATE_KEY, secretVariableOf below).
 
 import type { ProviderCredentials } from "../secrets/index.js";
 import { type IssuerTemplate, verifyIdToken } from "./id-token.js";
@@ -126,6 +129,12 @@ export interface OidcSettings {
   readonly userinfoEndpoint: string | null;
   /** How the provider authenticates at the token endpoint: "none" only for a provider evoHub() made. */
   readonly tokenAuth: OidcTokenAuth;
+  /**
+   * A named provider's issuer template, such as https://login.microsoftonline.com/{tid}/v2.0; absent for any other
+   * provider. evo-auth check accepts a discovery document whose issuer is this template with a placeholder or a value in
+   * place of the claim.
+   */
+  readonly issuerTemplate?: string;
 }
 
 const OPTIONS = [
@@ -233,6 +242,18 @@ export interface OidcPresetRules {
    * only when neither the user-info answer nor the id_token gave a name (apple(), which sends the name once).
    */
   readonly postedUserName?: ((user: Readonly<Record<string, unknown>>) => string | undefined) | null;
+  /**
+   * When set, a check on the id_token's claims after every other check passed; false refuses the sign-in with the one
+   * oauth_failed (microsoft(): the tenant rule on tid).
+   */
+  readonly acceptClaims?: ((claims: Readonly<Record<string, unknown>>) => boolean) | null;
+  /** When true, the email is always stored as not verified, whatever the service says (microsoft()). */
+  readonly emailNeverVerified?: boolean;
+  /**
+   * The last part of the variable that holds the provider's secret, in place of CLIENT_SECRET: PRIVATE_KEY makes
+   * EVO_AUTH_{ID}_PRIVATE_KEY (apple(), whose secret is computed from that key). Only with clientSecret.
+   */
+  readonly secretVariable?: "PRIVATE_KEY" | null;
 }
 
 /** The rules every oidc() and evoHub() provider has. */
@@ -285,6 +306,23 @@ export function usesFormPost(provider: unknown): boolean {
   if (!isRecord(provider) || provider["kind"] !== "oidc") return false;
   const authorizationUrl = provider["authorizationUrl"];
   return typeof authorizationUrl === "function" && FORM_POST.has(authorizationUrl);
+}
+
+/**
+ * The last part of the secret variable of each provider a preset made with a computed secret read from a variable of
+ * its own (apple(): PRIVATE_KEY), keyed by its exchangeCode, the function that reads it. validateConfig keeps that
+ * function by reference, so the secrets loader and evo-auth check find it for a validated provider; nothing an app
+ * sets on a provider object reaches it.
+ */
+const SECRET_VARIABLES = new WeakMap<object, string>();
+
+/**
+ * The last part of the variable that holds the provider's secret: PRIVATE_KEY for a provider apple() made, and
+ * CLIENT_SECRET, the naming rule's, for every other provider.
+ */
+export function secretVariableOf(provider: unknown): string {
+  const exchangeCode: unknown = isRecord(provider) ? provider["exchangeCode"] : undefined;
+  return (typeof exchangeCode === "function" ? SECRET_VARIABLES.get(exchangeCode) : undefined) ?? "CLIENT_SECRET";
 }
 
 /** A claim name an issuer template may name: an identifier. */
@@ -344,10 +382,14 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
   const computeSecret = rules.clientSecret ?? null;
   const formPost = rules.responseMode === "form_post";
   const readPostedName = rules.postedUserName ?? null;
-  // Rules a preset can only get wrong in code, never through a request: a public client has no secret to compute, and a
-  // posted user field exists only with form_post.
+  const acceptClaims = rules.acceptClaims ?? null;
+  const emailNeverVerified = rules.emailNeverVerified === true;
+  const secretVariable = rules.secretVariable ?? null;
+  // Rules a preset can only get wrong in code, never through a request: a public client has no secret to compute, a
+  // posted user field exists only with form_post, and a secret variable of its own only feeds a computed secret.
   if (computeSecret !== null && tokenAuth === "none") throw new TypeError("oidcPreset: a computed client secret needs tokenAuth basic or post");
   if (readPostedName !== null && !formPost) throw new TypeError("oidcPreset: postedUserName needs responseMode form_post");
+  if (secretVariable !== null && computeSecret === null) throw new TypeError("oidcPreset: secretVariable needs clientSecret");
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -452,6 +494,8 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     // The hosted domain is the signed hd claim, exactly; an absent claim is refused, and the email's domain is never
     // read for it (ARC-0072).
     if (hostedDomain !== null && readClaim(claims, ["hd"]) !== hostedDomain) return oauthFailed();
+    // A preset's own rule on the signed claims, such as microsoft()'s tenant rule; it only ever refuses more.
+    if (acceptClaims !== null && acceptClaims(claims) !== true) return oauthFailed();
     const providerUserId = claims["sub"] as string;
 
     let userinfo: Record<string, unknown> | undefined;
@@ -484,13 +528,25 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
     const email = optionalText(readClaim(emailSource, paths.email));
     if (email !== undefined) {
       profile.email = email;
-      profile.emailVerified = readClaim(emailSource, paths.emailVerified) === true;
+      profile.emailVerified = !emailNeverVerified && readClaim(emailSource, paths.emailVerified) === true;
     }
     return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
   };
 
   if (formPost) FORM_POST.add(authorizationUrl);
-  SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint, tokenAuth }));
+  if (secretVariable !== null) SECRET_VARIABLES.set(exchangeCode, secretVariable);
+  SETTINGS.set(
+    fetchProfile,
+    Object.freeze({
+      issuer,
+      authorizationEndpoint,
+      tokenEndpoint,
+      jwksUri,
+      userinfoEndpoint,
+      tokenAuth,
+      ...(issuerTemplate === undefined ? {} : { issuerTemplate: issuerTemplate.template }),
+    }),
+  );
   Object.defineProperty(fetchProfile, OIDC_MARK, { value: true });
 
   return Object.freeze({

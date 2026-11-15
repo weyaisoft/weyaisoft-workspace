@@ -13,7 +13,15 @@ import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/ind
 import { jwksBody, publicSetOf } from "./keys/index.js";
 import { type Logger, createLogger } from "./log/index.js";
 import { isEvoHubProvider } from "./providers/oidc.js";
-import { type AuthSecrets, SecretsError, type SecretsIssue, isAuthSecrets, unsetCredentialIssues } from "./secrets/index.js";
+import {
+  type AuthSecrets,
+  SecretsError,
+  type SecretsIssue,
+  bindHubClients,
+  isAuthSecrets,
+  providerCredentialNamesOf,
+  unsetCredentialIssues,
+} from "./secrets/index.js";
 import { createAccessTokenVerifier } from "./tokens/index.js";
 
 /** The optional third argument of createAuth. Neither member is a setting. */
@@ -53,14 +61,17 @@ function readExtras(extras: unknown): { logger: Logger; clock: () => number } {
  * refuses in one SecretsError every provider whose two variables are both unset (naming both) or only half usable
  * (naming the missing or empty one), never a value. fromEnv has no config, so this is where the pair is required. A
  * provider the evoHub() preset made is asked nothing: it has no variables, and the handler gives it the app's origin
- * as its client id (ARC-0054). isEvoHubProvider decides that by function identity, never by the id.
+ * as its client id (ARC-0054). isEvoHubProvider decides that by function identity, never by the id. The credentials
+ * are read through the object the handler reads them through, so a provider apple() made is asked for its own
+ * variables (EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY).
  */
 function requireProviderCredentials(config: AuthConfig, secrets: AuthSecrets): void {
   const issues: SecretsIssue[] = [];
+  const bound = bindHubClients(secrets, config.providers, config.publicUrl);
   for (const provider of config.providers) {
     if (isEvoHubProvider(provider)) continue;
     try {
-      if (secrets.providerCredentials(provider.id) === null) issues.push(...unsetCredentialIssues(provider.id));
+      if (bound.providerCredentials(provider.id) === null) issues.push(...unsetCredentialIssues(provider.id, providerCredentialNamesOf(provider)));
     } catch (error) {
       if (!(error instanceof SecretsError)) throw error;
       issues.push(...error.issues);

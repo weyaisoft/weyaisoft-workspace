@@ -569,15 +569,19 @@ export interface ProviderCredentialNames {
 
 /**
  * The credential variables of the provider `id` (ARC-0043): EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET,
- * with the id upper-cased. The one place these names are made. Throws a TypeError, naming no value, for an id outside
- * PROVIDER_ID_PATTERN.
+ * with the id upper-cased. The one place these names are made. A provider that computes its secret from a key of its
+ * own names the secret's last part instead (apple(): PRIVATE_KEY, so EVO_AUTH_APPLE_PRIVATE_KEY). Throws a TypeError,
+ * naming no value, for an id outside PROVIDER_ID_PATTERN or a secret part other than CLIENT_SECRET or PRIVATE_KEY.
  */
-export function providerCredentialNames(id: string): ProviderCredentialNames {
+export function providerCredentialNames(id: string, secretPart: string = "CLIENT_SECRET"): ProviderCredentialNames {
   if (typeof id !== "string" || !PROVIDER_ID_PATTERN.test(id)) {
     throw new TypeError("providerCredentialNames: id must be a lower-case letter followed by 1 to 31 lower-case letters or digits");
   }
+  if (secretPart !== "CLIENT_SECRET" && secretPart !== "PRIVATE_KEY") {
+    throw new TypeError("providerCredentialNames: the secret part must be CLIENT_SECRET or PRIVATE_KEY");
+  }
   const upper = id.toUpperCase();
-  return Object.freeze({ clientId: `EVO_AUTH_${upper}_CLIENT_ID`, clientSecret: `EVO_AUTH_${upper}_CLIENT_SECRET` });
+  return Object.freeze({ clientId: `EVO_AUTH_${upper}_CLIENT_ID`, clientSecret: `EVO_AUTH_${upper}_${secretPart}` });
 }
 
 /** The roles fromEnv reads for (ARC-0031). */
