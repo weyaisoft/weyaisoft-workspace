@@ -305,6 +305,34 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `organization_create` bucket; `rateLimits.organization_create.limit` says what the bucket counts.
 
+#### `rateLimits.email_send.limit`
+
+- Type: `integer`
+- Default: `10`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `email_send` bucket. Emails asked for per client address: each `POST {basePath}/email/sign-in/code` and each invitation sent to an address, counted before anything is written or sent; only while an email setting is on.
+
+#### `rateLimits.email_send.windowSeconds`
+
+- Type: `integer`
+- Default: `3600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `email_send` bucket; `rateLimits.email_send.limit` says what the bucket counts.
+
+#### `rateLimits.email_recipient.limit`
+
+- Type: `integer`
+- Default: `5`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `email_recipient` bucket. Emails asked for per recipient (the normalised address, kept only as a hash), whichever client asks, counted with `email_send`, so no one can flood an inbox through the app.
+
+#### `rateLimits.email_recipient.windowSeconds`
+
+- Type: `integer`
+- Default: `3600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `email_recipient` bucket; `rateLimits.email_recipient.limit` says what the bucket counts.
+
 ### `authEvents`
 
 #### `authEvents.retentionSeconds`
@@ -391,6 +419,45 @@ Every setting appears once, in the order the definition lists it.
 - Default: none (required while organizations.enabled is true)
 - Limits: a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
 - Description: The page of the app where a person opens an invitation link to join an organisation: an invitation's link is this address with the invitation token added. Required while `organizations.enabled` is true.
+
+### `email`
+
+#### `email.sender`
+
+- Type: `EmailSender`
+- Default: none (no email is sent)
+- Limits: a function (message) =\> Promise\<void\>, or on Convex a reference to one of the app's actions, such as internal.email.send; required while any emailAuth setting is true
+- Description: Sends the email Evo Auth writes: sign-in codes and links, and invitations sent to an address. Core never sends mail itself and holds no mail account or key: the sender keeps those in its own closure. On Convex give a reference to one of the app's actions, which the HTTP action runs with `ctx.runAction` and passes the message as its arguments. It is called only after the change that asked for the message is saved; an error it throws is logged as `email.send_failed` and the answer to the request does not change, so a failure cannot tell which addresses have accounts. The message holds `type`, `to`, `subject`, `text`, `html`, and `code`, `url` and `expiresAt` when it has them: the code and the link sign someone in, so the sender must not log them.
+
+#### `email.templates`
+
+- Type: `EmailTemplates`
+- Default: none (the built-in templates)
+- Limits: an object whose keys are message types (sign_in, sign_up, verify_address, reset_password, existing_account_notice, invitation), each an object of up to three functions subject, text and html, each taking the message's details and returning text
+- Description: Replaces parts of the built-in messages: each function given replaces the part of the same name for that type and leaves the others. Every message keeps a plain-text part (empty text falls back to the built-in text) and the code never goes in the subject (a subject holding it falls back to the built-in subject). An html function must escape what it puts in the HTML.
+
+### `emailAuth`
+
+#### `emailAuth.code`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs email.sender
+- Description: Sign-in by a 6-digit code sent by email, typed in the browser that asked for it. The code lasts 10 minutes, works once, and 5 wrong tries void it. Signing in by an emailed code is not NIST-grade (NIST SP 800-63B-4 does not allow email for out-of-band authentication); it is offered because most sign-in products offer it and anyone with the mailbox can already reset a password. Adds `POST {basePath}/email/sign-in/code` and `POST {basePath}/email/verify`.
+
+#### `emailAuth.link`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs email.sender
+- Description: Sign-in by a link sent by email, to the app's `signInUrl` with `?evo_email_link=` and a token. It completes only in the browser that asked for it, and only when the page's button is pressed, so a mail scanner that opens links cannot use it up. It lasts 10 minutes and works once; with `emailAuth.code` on, the same message carries both. Adds `POST {basePath}/email/sign-in/code` and `POST {basePath}/email/verify-link`.
+
+#### `emailAuth.signUp`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs email.sender
+- Description: Whether an email code or link may make a new account. Off: only an address that already has an email account gets a message, and an unknown address gets the same answer and no email. On: the code or link for an unknown address makes the user and the email account when it is used. Either way no account exists until the address is proven, and an email account is never joined to another account because the address matches.
 
 ### `providers`
 

@@ -2648,10 +2648,15 @@ export function runStorageContract(
       same((await emailSignIn(adapter, { kind: "link", linkHash: input.linkHash, binding: "x".repeat(22) })).outcome, "other_browser", "the link with another challenge's cookie");
       same((await emailSignIn(adapter, { kind: "link", linkHash: randomHash(), binding: input.binding })).outcome, "refused", "an unknown link");
       same((await rows(adapter, "users")).length, 0, "users after the refusals");
-      adapter.clock.set(start + 600_000);
-      same((await emailSignIn(adapter, { kind: "link", linkHash: input.linkHash, binding: input.binding })).outcome, "refused", "the link at its expiry");
+      // Time only moves forward on every adapter: the first link signs in a moment before its expiry, the second is
+      // refused at its own.
+      const later = challengeInput("bob@example.com");
+      await adapter.startEmailChallenge(later, true);
       adapter.clock.set(start + 599_999);
       same((await emailSignIn(adapter, { kind: "link", linkHash: input.linkHash, binding: input.binding })).outcome, "signed_in", "the link a moment before its expiry");
+      const laterExpiry = (await rows(adapter, "emailChallenges")).find((row) => row.linkHash === later.linkHash)?.expiresAt as number;
+      adapter.clock.set(laterExpiry);
+      same((await emailSignIn(adapter, { kind: "link", linkHash: later.linkHash, binding: later.binding })).outcome, "refused", "the link at its expiry");
     });
 
     contractCase("TST-0157: startEmailChallenge starts one sweep, which deletes expired challenges and clears its guard", ["startEmailChallenge", "sweepEmailChallenges"], async () => {

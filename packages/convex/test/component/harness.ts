@@ -401,6 +401,18 @@ class Harness {
       previewInvitation: (tokenHash, policy) => q("previewInvitation")({ tokenHash, policy: plain(policy) }),
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
+      startEmailChallenge: (input, signUp) => m("mutations.startEmailChallenge")({ input: plain(input), signUp }),
+      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completeEmailSignIn")({
+          proof: plain(proof),
+          signUp,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
     };
     return adapter;
   }
