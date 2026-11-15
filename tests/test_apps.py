@@ -166,6 +166,15 @@ class FillTests(unittest.TestCase):
                                               "App 8"])
         self.assertEqual(self.store.check(), [])
 
+    def test_an_agents_at_start_behaviour_never_runs_as_owner(self):
+        shipped = self.store.get("hud.programs.fill")
+        self.store.create({**{k: v for k, v in shipped.items() if k != "revision"},
+                           "id": "hud.programs.agent_fill", "owner": "agent:x"})
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertNotIn("hud.programs.agent_fill", runs)
+        self.assertIsNotNone(self.store.get("hud.programs.agent_fill"))
+        self.assertEqual(self.windows.asked, [10])  # Only the shipped fill asked Windows.
+
     def test_no_record_leaves_the_fill_for_the_next_start(self):
         self.windows.ranked = []
         runs = self.behaviours.run_at_start(OWNER)

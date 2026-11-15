@@ -49,6 +49,7 @@ BINDINGS = ("$control", "$setting", "$subject", "$choice")
 PICKED = {"$subject": "subject", "$choice": "choice"}  # Bindings read from the menu pick, not the tree.
 UNREAD = {"$subject": "names the node a menu was opened for, and this run is from no menu",
           "$choice": "names the node picked from a menu's list, and this run picked none"}
+SHIPPED = "synapse"  # The owner of the records Synapse ships (the seed).
 EVENTS_NODE = "store.principals"  # Events belong to owners, who are principals: their settings resolve here.
 
 
@@ -406,10 +407,11 @@ class Behaviours:
     def run_at_start(self, caller, wait_s=None):
         """Run each behaviour marked at_start "once" (on an element) for caller, in order; once its run is done the
         record is removed, so it never runs again (a shipped one is not brought back). One that failed, or did not
-        finish, stays for the next start. Returns {behaviour id: final run}."""
+        finish, stays for the next start. Only a shipped one or one caller owns runs: an agent's would otherwise run
+        with caller's permissions, unasked. Returns {behaviour id: final run}."""
         out = {}
         for beh in sorted(self.store.nodes("behaviour"), key=lambda b: (b["order"], b["id"])):
-            if beh["fields"].get("at_start") != "once":
+            if beh["fields"].get("at_start") != "once" or beh["owner"] not in (SHIPPED, caller):
                 continue
             try:
                 run = self.run(caller, beh["id"])
