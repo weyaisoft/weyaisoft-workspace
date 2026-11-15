@@ -6,8 +6,8 @@
 // for each secret the server needs whether it is present, by variable name and never by value. It never migrates,
 // writes or takes the lease, and the database file is opened only when it exists. It exits 1 when anything is missing
 // or wrong and 0 otherwise. The URL is shown without any user name, password, query or fragment, which could hold a
-// credential. A provider's client credentials are reported only when they are faulty: core has no way to say, from the
-// outside, which providers need none.
+// credential. A provider's client credentials are checked by core's createAuth, which the server starts with: each
+// variable its SecretsError names is a problem, under the provider's own names (apple()'s private key included).
 //
 // Organisations (ARC-0082): it prints a fingerprint of organizations.roles, the SHA-256 of their canonical JSON (object
 // keys sorted at every level, lists in their order) in base64url, so the configs of the auth server and of each app that
@@ -16,7 +16,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
+import { createAuth, fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
 import { LEASE_TABLE, quoted } from "../storage/schema.js";
 import { openConnection } from "../storage/driver.js";
 import { SCHEMA_PLAN, readVersion } from "../storage/migrations.js";
@@ -194,11 +194,15 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
     else problem(`${proxy} is not set, and neither trustedProxies nor cookies.devMode is, so the server cannot know each request's client address.`);
   }
   if (secrets !== undefined && config !== undefined) {
-    for (const provider of config.providers) {
-      try {
-        secrets.providerCredentials(provider.id);
-      } catch (error) {
-        for (const { variable, problem: what } of issuesOf(error)) problem(`${variable} ${what}`);
+    // createAuth checks every provider's credentials as the server's start does, and touches no storage. A variable
+    // already reported above is not reported again.
+    try {
+      createAuth(config, secrets);
+    } catch (error) {
+      for (const { variable, problem: what } of issuesOf(error)) {
+        if (faulty.has(variable)) continue;
+        faulty.add(variable);
+        problem(`${variable} ${what}`);
       }
     }
   }

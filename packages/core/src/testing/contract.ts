@@ -2228,6 +2228,20 @@ export function runStorageContract(
       );
     });
 
+    contractCase("a sign-in with no name keeps the stored name, and a new user with none takes the login", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const named = await signIn(adapter, who);
+      const later = await adapter.completeSignIn({ ...who, displayName: "" }, await subjectOf(who), "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+      check(later.outcome === "signed_in", `completeSignIn: expected signed_in, got ${later.outcome}`);
+      same([later.userId, later.displayName], [named.userId, who.displayName], "the later sign-in's user and name");
+      same((await rows(adapter, "users"))[0]?.displayName, who.displayName, "the stored name after a sign-in with none");
+      const nameless = { ...profile(), login: "nameless-user", displayName: "" };
+      const fresh = await signIn(adapter, nameless);
+      const stored = (await rows(adapter, "users")).find((user) => user._id === fresh.userId);
+      same(stored?.displayName, "nameless-user", "a new user's name when the profile has none");
+    });
+
     contractCase("an error thrown by a hook discards the operation's writes", SIGN_IN_FLOWS, async () => {
       const boom = new Error("contract: the hook fails");
       const adapter = createAdapter({

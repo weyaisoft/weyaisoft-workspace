@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The official sign-in marks github() and google() carry as their icon (review 14 section 15.1), each the bytes of one
+// The official sign-in marks the named presets carry as their icon (review 14 section 15.1), each the bytes of one
 // file from the owner's own download, unmodified, base64-encoded into a data: URI. The marks are their owners'
 // trademarks and are not covered by the MIT licence: see TRADEMARKS.md beside LICENSE, shipped in this package's dist.
 // They identify the sign-in provider only, and must not be changed: not recoloured, redrawn, cropped or combined.
@@ -53,3 +53,63 @@ export const GOOGLE_ICON: ProviderIcon = Object.freeze({
 //   Spotify   developer.spotify.com/documentation/design. The full logo (icon and wordmark) is for Spotify metadata and
 //             playback, "The logo should not be misinterpreted, modified, or added to", it must not be "paired with other
 //             brands", and the page has no rule or file for a sign-in button.
+
+// The six OpenID Connect presets of IMP-0106 (review 15 section 3, REQ-0175). Each brand's mark was downloaded from the
+// brand's own page on 2026-11-14 and its usage rules read; where they allow it on a sign-in button and an official file
+// fits, the file's bytes are below unchanged, and otherwise the preset sets no icon and its button shows the letter tile.
+// TRADEMARKS.md records the same, owner by owner.
+
+/**
+ * Microsoft's four-square logo. Source: ms-symbollockup_mssymbol_19.svg, the "Microsoft logo" SVG of
+ * https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps (downloaded 2026-11-14).
+ * Rule: that page gives the logo for "Sign in with Microsoft" buttons in apps, light or dark, and says not to alter
+ * it. One file, drawn on both light and dark pages.
+ */
+export const MICROSOFT_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMSIgaGVpZ2h0PSIyMSIgdmlld0JveD0iMCAwIDIxIDIxIj48dGl0bGU+TVMtU3ltYm9sTG9ja3VwPC90aXRsZT48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iOSIgaGVpZ2h0PSI5IiBmaWxsPSIjZjI1MDIyIi8+PHJlY3QgeD0iMSIgeT0iMTEiIHdpZHRoPSI5IiBoZWlnaHQ9IjkiIGZpbGw9IiMwMGE0ZWYiLz48cmVjdCB4PSIxMSIgeT0iMSIgd2lkdGg9IjkiIGhlaWdodD0iOSIgZmlsbD0iIzdmYmEwMCIvPjxyZWN0IHg9IjExIiB5PSIxMSIgd2lkdGg9IjkiIGhlaWdodD0iOSIgZmlsbD0iI2ZmYjkwMCIvPjwvc3ZnPg==",
+});
+
+/**
+ * Apple's logo-only Sign in with Apple artwork: the black logo on its white square in light, the white logo on its
+ * black square in dark. Source: Logo-Sign-in-with-Apple.dmg from https://developer.apple.com/design/resources/
+ * (downloaded 2026-11-14), Sign in with Apple - Logo Only/PNG/2x/Logo - SIWA - Logo-only - Black@2x.png and
+ * Logo - SIWA - Logo-only - White@2x.png. Rule: Apple's Human Interface Guidelines, Sign in with Apple, "Creating a
+ * custom Sign in with Apple button" (https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple):
+ * a custom logo-only button uses only this artwork, matched to the button's height, never cropped or recoloured; a
+ * PNG fills the tile, as the guidelines ask of a logo-only button.
+ */
+export const APPLE_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAIAAAD+96djAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFGmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDggNzkuMTY0MDM2LCAyMDE5LzA4LzEzLTAxOjA2OjU3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoTWFjaW50b3NoKSIgeG1wOkNyZWF0ZURhdGU9IjIwMTktMTItMTVUMjM6MTM6MTYtMDg6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDIwLTAxLTEzVDE3OjM2OjQ5LTA4OjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDIwLTAxLTEzVDE3OjM2OjQ5LTA4OjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgcGhvdG9zaG9wOklDQ1Byb2ZpbGU9InNSR0IgSUVDNjE5NjYtMi4xIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjYwMzkxMzQwLTJmZWItNDc1ZC05ZTFlLWY3NDVmM2JlMWZkMiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo2MDM5MTM0MC0yZmViLTQ3NWQtOWUxZS1mNzQ1ZjNiZTFmZDIiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo2MDM5MTM0MC0yZmViLTQ3NWQtOWUxZS1mNzQ1ZjNiZTFmZDIiPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjYwMzkxMzQwLTJmZWItNDc1ZC05ZTFlLWY3NDVmM2JlMWZkMiIgc3RFdnQ6d2hlbj0iMjAxOS0xMi0xNVQyMzoxMzoxNi0wODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjAgKE1hY2ludG9zaCkiLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+tGcJIAAAA51JREFUeJzt2jFIMnEYx/HLklKQQtDabigLh4iGKEMM0WivloZoMCoIGp0qCIcgAqdoCIqGqKhBbHKpoC1KXEocLIwwosICSdDkGt4Hsd66IZ/n7w3Pd5b//fgUanfVKIoicZKkq/YArcQQEENADAExBMQQEENADAExBMQQEENADAExBMQQEENADAExBMQQEENAmoOIx+Ozs7M2m21vb0/kdetEXky9j4+PxcXFlZWVYrEoSZLRaBR6eUUbFQqFkZGR8mGJRELkAK1A+P3+coWOjg7BAzQBEY/Hdbov71aHh4eCN2gCYmpqqlzB5XKJ36AJiObm5pKCLMu3t7fiN1Qf4u3traQwNDR0f39flRnV//gsFosej6etrW1sbGxgYKBaM2oUUQ+BLy8vw+FwMpnM5XKtra1ut3twcLCu7stPIpVKHRwcRKPRm5sbRVHsdrvT6RweHjabzeT7BPzWnZ+f9/X1/X9pq9Xq9/vPzs4SicTm5qbL5fpxocFgWFpayufzpCPJIba2tr792P+W1+vNZrN0O2khdnd3KycoNTo6SjeVECKZTJpMJiwFvV6/s7NDt5YQYnx8HEuhtrY2FArRTVXoIO7u7lDeGv41NzdHtLMUFcT6+jqWgsViyWQyRDtLUd2YOT4+xjrK5/M1NTVhnfZbVBBXV1dYR3m9XqyjVKKCeH5+xjpKlmWso1SigshkMlhH1dfXYx2lEhVEY2Mj1lHpdBrrKJWoIMpvMVRYLBbDOkolKgir1Yp11P7+PtZRKlFB2O12rKNOTk5OT0+xTvstKgjcWyw+nw/xY+jniL6oPTw84O7s7u5Op9NEaxXSP7o6OztxLSwWy/b2NtFaQohgMIgLIUlST08P0VpCiJeXF/TvQmtra0Rrae9QTUxMICqYzWa6u3W0EKlUymAwYEEEAgG6qeQ3b+fn51EUZFl+f3+n20kOkc1m29vbK4c4Ojoi3SniucbFxYVer69EYXp6mnqkoGefGxsbf1bo7+/P5XLUCwU9+5ycnHx8fFxYWFC+PmHs6upyOByyLL++vl5fX0cikXw+X/6C3t7ecDjc0NBAPpFaurxIJOJ2u00mk81mm5mZiUaj317w9PS0urrqdDpbWlocDsfy8nKhUBCzTdxDYI2nuX8vrFYMATEExBAQQ0AMATEExBAQQ0AMATEExBAQQ0AMATEExBAQQ0AMATEExBAQQ0AMATEExBAQQ0AMATEExBAQQ0CfL7m0lffc64kAAAAASUVORK5CYII=",
+  dark:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAIAAAD+96djAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFGmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDggNzkuMTY0MDM2LCAyMDE5LzA4LzEzLTAxOjA2OjU3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoTWFjaW50b3NoKSIgeG1wOkNyZWF0ZURhdGU9IjIwMTktMTItMTVUMjM6MTM6MTYtMDg6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDIwLTAxLTEzVDE3OjM2OjUxLTA4OjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDIwLTAxLTEzVDE3OjM2OjUxLTA4OjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgcGhvdG9zaG9wOklDQ1Byb2ZpbGU9InNSR0IgSUVDNjE5NjYtMi4xIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjYxY2UxMzg1LTY0YzktNGJhOS05ODI0LWQxYTBiM2ExMzU1OSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo2MWNlMTM4NS02NGM5LTRiYTktOTgyNC1kMWEwYjNhMTM1NTkiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo2MWNlMTM4NS02NGM5LTRiYTktOTgyNC1kMWEwYjNhMTM1NTkiPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjYxY2UxMzg1LTY0YzktNGJhOS05ODI0LWQxYTBiM2ExMzU1OSIgc3RFdnQ6d2hlbj0iMjAxOS0xMi0xNVQyMzoxMzoxNi0wODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjAgKE1hY2ludG9zaCkiLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+UXTIZAAAAyFJREFUeJzt2T1IanEYBvC8nSARIsOhD/pSkKKllLagbGgqG6KSBiloiKagpSFagsCxIbIhiNY+aAyUQvqiIKEWtRBsKg/0ZSBlJ/53CMJuN6Fz3uPLvTy/+fD4vM+gogUFAAAAAAAAAAAAAPCtxsbGhYWFy8tLj8fD3YWJJElzc3OKogghhBBut5u7EQdJktbX10UWu93OXYqDz+fLXiEajXI34tDQ0PD29pY9RF9fH3cpDktLS9krhEIh7kZMbm5uPlZIJBJ1dXXcjTiUlJR8rLC9vV1VVcXdiInZbA4Gg36/v729nbGGIW+v5HQ63W63zWYzGo3xeHx3dzcQCCiKkv1MbW1tf3+/w+GwWq0GgyESiezv729ubt7d3eWtp45aW1uPjo7EF8lk0ufztbW12e32kZGRUCj09RkhRDqdnpmZKSoq4r5Dm+Hh4dfX179e+COBQMBkMnFfo5bH49E+wYe1tTXug1SxWq2pVIpqhUwmMzQ0xH2TKqurq1QrKIrS29vLfZAq1dXVJG8N7+bn57kPUmtsbIxqBVmWS0tL9S78S6fczs5Oqqjl5eWHhweqtO/oNURTUxNVVDAYpIrKQa8hLBYLVdTV1RVVVA56DWE2m6miXl5eqKJy0GuIx8dHqqjKykqqqBz0GiKZTFJFNTc3U0XloNcQsixTRQ0ODlJF5aDXEJFIhCrK5XJ1dHRQpeXbwMAA1RcqIUQ8Hif8GMqr8vJywiGEEOFwuKKigvssVc7Pz2m3kGXZ6/Vyn/VzExMTtEMIIU5OTrjP+rmysrLn52faIcbHx7nPUmVlZYVwhdvb23/117qampp0Ok01xPT0NPdBGszOzpKskEgkjEYj9zUamEymWCymfYju7m7uUzRzOp2ZTEbLCn6/n/sIIqOjo6pXODg4KC4u1rthod4v8C4cDiuK4nK5DIZPfzKenZ1tbW1tbGycnp7e39/X19cXFn6qdHx83NPT8/T0lJ+eedLV1bWzs5NKpS4uLhYXF1taWv54wGKxTE5O7u3tXV9fHx4eTk1NSZLEUhUAAAAAAAAAAAAAAAAAAOA/8Bsz/BT0EQGCAgAAAABJRU5ErkJggg==",
+});
+
+/**
+ * Twitch's Glitch in Twitch Purple. Source: Twitch-Brand.zip from https://brand.twitch.com/ (downloaded 2026-11-14),
+ * Twitch Brand/Twitch Logos/02. Glitch/01. Twitch Purple/glitch_flat_purple.svg. Rule: the zip's Logo Usage Guidelines
+ * (Speedrun Edition, v3.0, 12.14.23) set no limit on naming Twitch on a sign-in button and forbid stretching, effects,
+ * imagery inside it, low resolution and colours outside the core palette or with too little contrast; Twitch Purple
+ * is a core colour and is shown there on light and black backgrounds. One file, drawn on both light and dark pages.
+ */
+export const TWITCH_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDIzLjAuNiwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCAyNDAwIDI4MDAiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI0MDAgMjgwMDsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOiNGRkZGRkY7fQoJLnN0MXtmaWxsOiM5MTQ2RkY7fQo8L3N0eWxlPgo8dGl0bGU+QXNzZXQgMjwvdGl0bGU+CjxnPgoJPHBvbHlnb24gY2xhc3M9InN0MCIgcG9pbnRzPSIyMjAwLDEzMDAgMTgwMCwxNzAwIDE0MDAsMTcwMCAxMDUwLDIwNTAgMTA1MCwxNzAwIDYwMCwxNzAwIDYwMCwyMDAgMjIwMCwyMDAgCSIvPgoJPGc+CgkJPGcgaWQ9IkxheWVyXzEtMiI+CgkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MDAsMEwwLDUwMHYxODAwaDYwMHY1MDBsNTAwLTUwMGg0MDBsOTAwLTkwMFYwSDUwMHogTTIyMDAsMTMwMGwtNDAwLDQwMGgtNDAwbC0zNTAsMzUwdi0zNTBINjAwVjIwMGgxNjAwCgkJCQlWMTMwMHoiLz4KCQkJPHJlY3QgeD0iMTcwMCIgeT0iNTUwIiBjbGFzcz0ic3QxIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjYwMCIvPgoJCQk8cmVjdCB4PSIxMTUwIiB5PSI1NTAiIGNsYXNzPSJzdDEiIHdpZHRoPSIyMDAiIGhlaWdodD0iNjAwIi8+CgkJPC9nPgoJPC9nPgo8L2c+Cjwvc3ZnPgo=",
+});
+
+// gitlab(): no icon, the letter tile. Source: https://about.gitlab.com/press/press-kit/ (2026-11-14) offers the tanuki,
+// but GitLab's Trademark Guidelines (https://handbook.gitlab.com/handbook/marketing/brand-experience/trademark-guidelines/)
+// permit no use of the Logos beyond distributing unmodified GitLab software and say requests to use them on
+// "website/application sign-in buttons" will generally be refused.
+//
+// slack(): no icon, the letter tile. Slack's button guidelines (https://docs.slack.dev/authentication/sign-in-with-slack/,
+// 2026-11-14) allow an icon button of the Slack logo alone, and its brand terms
+// (https://slack.com/terms-of-service/slack-brand) allow only the files of the Slack Brand folder, but that folder
+// (https://salesforce.widencollective.com/c/yn6bxnam, linked from https://slack.com/media-kit) hands out files only
+// after a download licence is accepted, which this task did not do; Slack's own sign-in assets are text buttons that do
+// not fit a tile. The mark can be added from that folder once its licence is accepted.
+//
+// linkedin(): no icon, the letter tile. LinkedIn's brand guidelines (https://brand.linkedin.com/policies and
+// https://brand.linkedin.com/in-logo, 2026-11-14) allow developers the [in] logo only as a Share button or a
+// follow-company widget, and any other use only with LinkedIn's written permission.

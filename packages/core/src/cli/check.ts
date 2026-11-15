@@ -12,7 +12,10 @@
 // that cannot be read are each a problem. A provider made by another copy's oidc() (it carries oidc()'s mark, but
 // this copy cannot read its settings) is a problem too, named under the same heading, so no oidc() provider is skipped
 // without a word. A provider without the mark, which the app wrote itself whatever its kind, is not compared and not
-// reported. Nothing the document says is printed.
+// reported. Nothing the document says is printed. For a named provider with an issuer template (microsoft()), the
+// document's issuer may be that template with its own placeholder or one tenant's value in place of the claim, as
+// Microsoft's common, organizations and consumers documents give it. A provider apple() made is asked for
+// EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY, and the key's value is redacted like any secret.
 //
 // A provider the evoHub() preset made (ARC-0054) is compared the same way, expecting none in place of
 // client_secret_basic among token_endpoint_auth_methods_supported, since it exchanges a code without a secret; a
@@ -52,7 +55,7 @@ import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
 import { type OidcSettings, isEvoHubProvider, oidcMarked, oidcSettingsOf } from "../providers/oidc.js";
 import { USER_AGENT, requestJsonObject } from "../providers/request.js";
-import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues } from "../secrets/index.js";
+import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues, providerCredentialNamesOf } from "../secrets/index.js";
 
 const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
 const [PROXY_MODE, CONNECTION_MODE, CONVEX_DEV_MODE] = CLIENT_ADDRESS_MODES;
@@ -128,12 +131,16 @@ export function readEnvFile(cwd: string, envFile: string): EnvFile {
   return { file, text, values: readAssignments(text, file) };
 }
 
-const PROVIDER_SECRET_NAME = /^EVO_AUTH_([A-Z][A-Z0-9]{1,31})_CLIENT_SECRET$/;
+const PROVIDER_SECRET_NAME = /^EVO_AUTH_([A-Z][A-Z0-9]{1,31})_(CLIENT_SECRET|PRIVATE_KEY)$/;
 
-/** True for a name the naming rule gives as some provider's client secret (ARC-0043). */
+/**
+ * True for a name the naming rule gives as some provider's client secret (ARC-0043), or as the private key a provider
+ * computes its secret from (EVO_AUTH_APPLE_PRIVATE_KEY).
+ */
 function isProviderSecretName(name: string): boolean {
-  const id = PROVIDER_SECRET_NAME.exec(name)?.[1]?.toLowerCase();
-  return id !== undefined && PROVIDER_ID_PATTERN.test(id) && providerCredentialNames(id).clientSecret === name;
+  const match = PROVIDER_SECRET_NAME.exec(name);
+  const id = match?.[1]?.toLowerCase();
+  return id !== undefined && PROVIDER_ID_PATTERN.test(id) && providerCredentialNames(id, match?.[2]).clientSecret === name;
 }
 
 /**
@@ -406,6 +413,25 @@ const DISCOVERY_MEMBERS = [
   ["userinfo_endpoint", "userinfoEndpoint"],
 ] as const satisfies readonly (readonly [string, keyof OidcSettings])[];
 
+/** A placeholder in an issuer: an identifier in braces. */
+const ISSUER_PLACEHOLDER = /\{[A-Za-z_][A-Za-z0-9_]*\}/;
+
+/**
+ * Whether a discovery document's issuer is the provider's issuer template with, in place of its placeholder, a
+ * placeholder of the document's own naming (Microsoft writes {tenantid} where the preset's claim is tid) or one value
+ * an issuer template accepts (1 to 128 letters, digits, _ or -). False when the provider has no template.
+ */
+export function matchesIssuerTemplate(listed: unknown, template: string | null): boolean {
+  if (template === null || typeof listed !== "string") return false;
+  const placeholder = ISSUER_PLACEHOLDER.exec(template);
+  if (placeholder === null) return false;
+  const before = template.slice(0, placeholder.index);
+  const after = template.slice(placeholder.index + placeholder[0].length);
+  if (listed.length <= before.length + after.length || !listed.startsWith(before) || !listed.endsWith(after)) return false;
+  const middle = listed.slice(before.length, listed.length - after.length);
+  return new RegExp(`^${ISSUER_PLACEHOLDER.source}$`).test(middle) || /^[A-Za-z0-9_-]{1,128}$/.test(middle);
+}
+
 /** The address of an issuer's discovery document (OpenID Connect Discovery section 4.1). */
 export function discoveryUrl(issuer: string): string {
   return `${issuer.replace(/\/+$/, "")}/.well-known/openid-configuration`;
@@ -417,11 +443,13 @@ export function discoveryUrl(issuer: string): string {
  * from the configured value is a problem naming both; userinfo_endpoint only when the config sets one. A
  * token_endpoint_auth_methods_supported list that is present without client_secret_basic is a problem; an absent one
  * means client_secret_basic, the specification's default. For tokenAuth post the list must be present and list
- * client_secret_post. For a provider that exchanges without a secret
+ * client_secret_post, except for a named provider whose tokenAuth was settled from the provider's own documentation
+ * (tokenAuthDocumentedAt, linkedin()): an absent list is accepted for it, and `note` is given a line saying so and
+ * why. For a provider that exchanges without a secret
  * (tokenAuth none, the evoHub() preset, ARC-0054) the list must be present and list none. Returns the problems,
  * empty when the document matches.
  */
-export async function compareDiscovery(providerId: string, settings: OidcSettings): Promise<Problem[]> {
+export async function compareDiscovery(providerId: string, settings: OidcSettings, note: (line: string) => void = () => {}): Promise<Problem[]> {
   const url = discoveryUrl(settings.issuer);
   const subject = `the discovery document of provider ${providerId} (${url})`;
   const document = await requestJsonObject(url, { method: "GET", headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
@@ -433,6 +461,9 @@ export async function compareDiscovery(providerId: string, settings: OidcSetting
     const configured = settings[option];
     if (configured === null) continue;
     const listed = Object.hasOwn(document, member) ? document[member] : undefined;
+    // A named provider with a per-tenant issuer (microsoft()): the document gives the issuer as the template itself,
+    // as https://login.microsoftonline.com/{tenantid}/v2.0, or with one tenant's value in it.
+    if (member === "issuer" && matchesIssuerTemplate(listed, settings.issuerTemplate ?? null)) continue;
     if (listed !== configured) {
       problems.push({ subject, problem: `${member} ${listed === undefined ? "is missing" : "differs from the config"}; the config's ${option} is ${configured}` });
     }
@@ -447,8 +478,13 @@ export async function compareDiscovery(providerId: string, settings: OidcSetting
       });
     }
   } else if (settings.tokenAuth === "post") {
-    // An absent list means client_secret_basic alone, so a provider that posts its secret needs the list to name it.
-    if (!(Array.isArray(methods) && methods.includes("client_secret_post"))) {
+    // An absent list means client_secret_basic alone, so a provider that posts its secret needs the list to name it,
+    // unless a preset inside the package settled the method from the provider's own documentation.
+    if (methods === undefined && settings.tokenAuthDocumentedAt !== undefined) {
+      note(
+        `The discovery document of provider ${providerId} lists no token_endpoint_auth_methods_supported. Accepted: this provider's client_secret_post was settled from the provider's own documentation (${settings.tokenAuthDocumentedAt}).`,
+      );
+    } else if (!(Array.isArray(methods) && methods.includes("client_secret_post"))) {
       problems.push({
         subject,
         problem: "token_endpoint_auth_methods_supported does not list client_secret_post, the method this provider uses, so sign-in through it cannot work",
@@ -546,16 +582,17 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   } catch (error) {
     for (const problem of problemsOf(error)) report.problem(problem);
   }
-  // Each configured provider's two variables, by the naming rule (ARC-0043): both missing, or one missing or empty.
+  // Each configured provider's two variables, by the naming rule (ARC-0043), or apple()'s own (its private key in place
+  // of the secret): both missing, or one missing or empty.
   for (const provider of config?.providers ?? []) {
     // The evoHub() preset has no credential variables (ARC-0054): its client id is this app's origin.
     if (isEvoHubProvider(provider)) continue;
-    const names = providerCredentialNames(provider.id);
+    const names = providerCredentialNamesOf(provider);
     if (!values.has(names.clientId) && !values.has(names.clientSecret)) {
       report.problem({ subject: `${names.clientId} and ${names.clientSecret}`, problem: `are not set, and the config enables ${provider.id}` });
       continue;
     }
-    for (const issue of providerCredentialIssues(variables, provider.id)) report.problem({ subject: issue.variable, problem: issue.problem });
+    for (const issue of providerCredentialIssues(variables, provider.id, names)) report.problem({ subject: issue.variable, problem: issue.problem });
   }
   const devMode = config?.cookies.devMode ?? false;
   const proxySecretSet = values.has(PROXY_SECRET_VARIABLE);
@@ -653,7 +690,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
         });
         continue;
       }
-      const problems = await compareDiscovery(id, settings);
+      const problems = await compareDiscovery(id, settings, (line) => report.note(line));
       for (const problem of problems) report.problem(problem);
       if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);
       // These two hold whether or not the hub answered: they come from the config alone (ARC-0054).
