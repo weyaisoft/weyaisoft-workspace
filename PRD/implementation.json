@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 106,
+  "revision": 107,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -40176,11 +40176,11 @@
     },
     {
       "id": "TST-0173",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "evo-auth check agrees with the live discovery documents of the six OpenID Connect presets",
       "description": "Review 15 section 3, The check: evo-auth check run against the real discovery documents of microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(). It needs the network, so it is run by an agent and is not part of the automated suite; the discovery documents are observations of a moment, so the result is kept as it was seen. linkedin()'s document names no token auth list, which the check accepts for that preset with one printed line (review 15 section 5); an app's own oidc() set to post, against the same document, is still reported.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -40274,7 +40274,13 @@
           "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/cli/check.ts",
+          "check": "evo-auth check against the six live discovery documents, in a virtual machine on the Ubuntu server, 15 November 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -40283,6 +40289,10 @@
         {
           "revision": 2,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": the check accepts linkedin()'s document with no token auth list with a printed line, and an app's own oidc() keeps the strict reading; a step is added."
+        },
+        {
+          "revision": 3,
+          "summary": "Run on 15 November 2026 by a test agent in a virtual machine on the Ubuntu server made with the fleet-vm tool, on main f37cd9e, with the built CLI, made-up credentials and a throwaway P-256 key for Apple: evo-auth check against the real, public discovery documents of microsoft() (tenant common), apple(), gitlab(), slack(), twitch() and linkedin(). Each printed that the discovery document matches the config; linkedin() first printed that the document lists no token_endpoint_auth_methods_supported and that this was accepted because the provider's client_secret_post was settled from its own documentation. Each run exited 1 for one reason outside this check: the JWKS of the placeholder auth server at localhost could not be reached, since no auth server ran in the machine. The requests went only to the six public discovery addresses. The lead read the agent's report and did not rerun it; the six logs are kept in the lead's scratch (temp/review15-presets-render/check-<provider>.log). The discovery documents are observations of that day."
         }
       ],
       "steps": [
