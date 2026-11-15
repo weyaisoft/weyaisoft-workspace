@@ -160,13 +160,16 @@ body { margin: 0; }
 /* A table's rows (src/table.tsx): a heading row that sorts, rows that select, a pager. */
 .table-view { margin-top: 8px; line-height: 1.45; }
 .table-scroll { overflow-x: auto; }
-.table-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.45; font-size: 14px; }
+.table-grid { width: 100%; border-collapse: collapse; line-height: 1.45; font-size: 14px; }
 .table-grid th { padding: 0; border-bottom: 1px solid var(--theme-line_2); color: var(--theme-text_2); font-weight: 600; line-height: 1.45; font-size: 12.5px; text-align: left; white-space: nowrap; }
+/* Numbers line up in their column; text keeps its own spacing (tabular figures widen a hyphen in Inter). */
 .table-grid th[data-numeric], .table-grid td[data-numeric] { text-align: right; }
+.table-grid td[data-numeric] { font-variant-numeric: tabular-nums; }
 .table-sort { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
-th[data-numeric] .table-sort { flex-direction: row-reverse; }
+/* The sort mark follows the label on every column; a number column's pair sits at its right edge. */
+th[data-numeric] .table-sort { justify-content: flex-end; }
 .table-sort:hover { color: var(--theme-text); }
-.table-sort-mark { width: 9px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: 0.35; }
+.table-sort-mark { width: 11px; height: 11px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0.6; }
 .table-sort-mark:not([data-sort="none"]) { opacity: 1; color: var(--theme-accent); }
 .table-sort-mark[data-sort="ascending"] path:last-child, .table-sort-mark[data-sort="descending"] path:first-child { opacity: 0; }
 .table-grid td { padding: 9px 12px; border-bottom: 1px solid var(--theme-line_2); white-space: nowrap; }

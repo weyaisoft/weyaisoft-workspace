@@ -483,3 +483,11 @@ failures:
     status: closed
     fix: 'PR 730: the input contract takes submit_key, a button after the field that sends as Enter does, and a filled input takes its capsule''s width'
     test: {file: app/input-submit-browser.test.mjs, name: 'a submit_key button sends what is typed as Enter does, and a filled input is as wide as its capsule'}
+  - id: FAIL-0060
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table''s sort mark sat before the label on number columns and after it on the rest, small and faint, and every cell took tabular figures, so Fiddle-leaf fig showed a gap round its hyphen.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
+    test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
