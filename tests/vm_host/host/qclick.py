@@ -2,16 +2,14 @@
 """A real (hardware) left click or drag in a cua QEMU VM: moved and pressed through QMP on the VM's USB tablet, so
 Windows in the guest sees device input, not injected input (unlike SendInput or mouse_event inside the guest). Runs on
 linux-host.
-Usage: qclick.py VMNAME X Y [--to X2 Y2]   (guest screen pixels on its 1280x800 screen, or QCLICK_SCREEN=WxH;
---to drags there)"""
+Usage: qclick.py VMNAME X Y [--to X2 Y2]   (guest screen pixels on its 1280x800 screen; --to drags there)"""
 import json
-import os
 import socket
 import subprocess
 import sys
 import time
 
-WIDTH, HEIGHT = map(int, os.environ.get("QCLICK_SCREEN", "1280x800").split("x"))
+WIDTH, HEIGHT = 1280, 800
 args = sys.argv[1:]
 to = None
 if "--to" in args:

@@ -135,7 +135,13 @@ switch ($Step) {
     $ok = [K]::SystemParametersInfoW(0x9F, [int](([int]$A - 100) / 25), [IntPtr]::Zero, 1)
     Start-Sleep -Seconds 3; "scale $A% set $ok"
   }
-  'res' { Set-DisplayResolution -Width ([int]$A) -Height ([int]$B) -Force; Start-Sleep -Seconds 3; "screen $((Get-CimInstance Win32_VideoController).CurrentHorizontalResolution)x$((Get-CimInstance Win32_VideoController).CurrentVerticalResolution)" }
+  'dpi150' {
+    # The 1280x800 screen offers at most 125%: 150% as the system DPI, in force after the reboot that follows.
+    [K]::SystemParametersInfoW(0x9F, 0, [IntPtr]::Zero, 1) | Out-Null
+    Set-ItemProperty 'HKCU:/Control Panel/Desktop' -Name LogPixels -Value 144 -Type DWord
+    Set-ItemProperty 'HKCU:/Control Panel/Desktop' -Name Win8DpiScaling -Value 1 -Type DWord
+    'system DPI 144 set; reboot to apply'
+  }
   'dpi' {
     [K]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
     $x = [uint32]0; $y = [uint32]0; [K]::GetDpiForMonitor([K]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null

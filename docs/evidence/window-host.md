@@ -79,6 +79,31 @@ Run with `tests/vm_host/host/dockclick.sh` steps and `realclick.sh` on build da8
   racing a real click (unit-tested), a redrawn or moved ask (unit-tested), monitors above 100% scaling or more than one
   monitor (the VM has one 1280x800 screen at 100%).
 
+## Review A loop 2: Raw Input instead of a mouse hook (fresh Windows VM)
+
+The always-on low-level mouse hook is gone: `win32.Clicks` reads mouse buttons from Raw Input on a hidden
+message-only window, which Windows never waits for. A report with no device handle counts as injected. Microsoft's
+documentation does not say that injected input has no device handle; the RAWINPUTHEADER page says only that `hDevice`
+is the device generating the input and can be zero for a precision touchpad
+(https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rawinputheader), and the SendInput and Raw
+Input overview pages say nothing on it. So it rests on this VM run: SendInput and `mouse_event` clicks were never taken
+as real, device clicks always were. A precision touchpad's clicks would not count either (fails closed).
+
+Run with `tests/vm_host/host/rawclick.sh` on build 6a264e0; output in `window-host/a2-raw-input-run.txt`, screenshots
+are QEMU screendumps.
+
+- At 100%, 125% and 150% display scaling, a `mouse_event` click and a SendInput click on Edit and on the ask's
+  Approve are ignored (`press ignored`, the ask stays `waiting`); a hardware click turns edit mode on and approves the
+  ask (`a2-125-after-hardware-approve-qemu.png`, `a2-150-edit-hardware-qemu.png`). 150% is the system DPI set
+  before a reboot, since the guest's 1280x800 screen offers at most 125% in Settings.
+- No click delay: the gap from a click's raw input to the window's WM_LBUTTONDOWN (`lagprobe.py`, 30 hardware clicks
+  each) was 0.075 ms median with the HUD off and 0.085 ms median (0.155 ms max) with it on.
+- Typing lands in Notepad with the HUD on (`a2-raw-input-typing-qemu.png`).
+- Found and fixed on the way: pointing at Approve opens its tooltip, which grows the ask window, and review B's
+  "moved" check restarted the wait, refusing a hover-then-click; and a pointer resting on a button redrew the page
+  about every half second (62 draws logged), losing real clicks that straddled a draw.
+- Not exercised: two monitors (cua's QEMU machine has one display and no PCIe port to add one), a precision touchpad.
+
 ## What was not checked here
 
 - TST-0014 and TST-0011 are the owner's checks on his PC (IMP-0014). Only their automated equivalents ran here.

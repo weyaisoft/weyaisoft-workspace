@@ -4,7 +4,7 @@
 # scaling: an in-guest mouse_event click and an in-guest SendInput click on the Edit button and on the ask's Approve
 # are ignored; a hardware click through QEMU's USB tablet (qclick.py) turns edit mode on and approves. Then the click
 # delay with the HUD off and on (lagprobe.py), and typing into Notepad with the HUD on.
-# Usage: bash rawclick.sh VMNAME
+# Usage: [ROUNDS='100 125'] [LAG=0] bash rawclick.sh VMNAME
 VM=${1:?vm name}
 G=./g.sh
 step() { echo; echo "== $*"; }
@@ -22,13 +22,13 @@ fresh() {
 logical() { python3 -c "l,t,r,b=map(int,'$1'.split(',')); print(l+$2, t+$3)"; }
 screen() { python3 -c "print(round($1*$3), round($2*$3))"; }
 EDIT_OX=60; EDIT_OY=22; ASK_OX=54; ASK_OY=81  # Edit in hud.control and Approve in hud.ask, page px (seed layout).
-for ROUND in 1280x800:100 1280x800:125 1920x1080:150; do
-  RES=${ROUND%:*}; PCT=${ROUND#*:}; S=$(python3 -c "print($PCT/100)")
-  export QCLICK_SCREEN=$RES
-  step "screen $RES at $PCT% display scaling"
+# ROUNDS: the scalings to check (default 100 125). The guest's 1280x800 screen offers at most 125%, so 150% is set
+# as the system DPI (LogPixels 144) and a reboot (README), then checked with ROUNDS=150 LAG=0.
+for PCT in ${ROUNDS:-100 125}; do
+  S=$(python3 -c "print($PCT/100)")
+  step "display scaling $PCT%"
   $G run svc stop >/dev/null
-  $G run res ${RES%x*} ${RES#*x}
-  $G run scale $PCT
+  $G run dpi | grep -q "($PCT%)" || $G run scale $PCT
   $G run dpi
   fresh
   CTRL=$(rect hud.control)
@@ -58,10 +58,9 @@ for ROUND in 1280x800:100 1280x800:125 1920x1080:150; do
   $G run agent alpha answer "ask_id=$ASK"
   $G run applog host.log | grep -E "ask" | tail -5
 done
-unset QCLICK_SCREEN
-step "back to 1280x800 at 100%"
+[ "${LAG:-1}" = 0 ] && { $G run svc stop; exit 0; }
+step "back to 100%"
 $G run svc stop >/dev/null
-$G run res 1280 800
 $G run scale 100
 $G run dpi
 step "click delay: 30 hardware clicks on the probe with the HUD off, then on"
