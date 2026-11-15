@@ -300,7 +300,7 @@ A user who signs in through the server for the first time is a new user in the a
 
 Each provider's button, and its tile wherever a provider is named (the profile's linked accounts, the confirm-identity dialog, the admin panel and the shared sign-in server's page), shows the provider's icon when it has one, and the first letter of its label on a coloured square when it has none.
 
-`github()` and `google()` carry their official marks: the GitHub mark, black on a light page and white on a dark one, and Google's full-colour G on its sign-in square, the light square on a light page and the dark one on a dark page. `microsoft()` carries Microsoft's four-square logo, `apple()` Apple's logo-only Sign in with Apple square (the black logo on white, in light and dark, drawn with the tile's rounded corners and outline) and `twitch()` Twitch's purple Glitch. `gitlab()` carries GitLab's tanuki, `slack()` Slack's hash mark, `discord()` Discord's mark and `spotify()` Spotify's icon. All are the owners' files unchanged. They are trademarks, not covered by the MIT licence: see `TRADEMARKS.md`, which ships in `@evo-auth/core`. `linkedin()`, `facebook()` and `x()` carry none, because their owners' official files do not fit the size and colour an icon needs here, and neither do `oauth2()`, `oidc()` and `evoHub()`, so their buttons show the letter.
+`github()` and `google()` carry their official marks: the GitHub mark, black on a light page and white on a dark one, and Google's full-colour G on its sign-in square, the light square on a light page and the dark one on a dark page. `microsoft()` carries Microsoft's four-square logo, `apple()` Apple's logo-only Sign in with Apple square (the black logo on white, in light and dark, drawn with the tile's rounded corners and outline) and `twitch()` Twitch's purple Glitch. `gitlab()` carries GitLab's tanuki, `slack()` Slack's hash mark, `discord()` Discord's mark and `spotify()` Spotify's icon, all the owners' files unchanged. `linkedin()` carries LinkedIn's [in] logo, `facebook()` Facebook's "f" and `x()` X's logo (black on a light page, white on a dark one): the owners' official PNGs, resampled to 64 px on the longest side with nothing else changed, except X's white SVG, which is X's own file unmodified. They are trademarks, not covered by the MIT licence: see `TRADEMARKS.md`, which ships in `@evo-auth/core` and records each source file and how the resampled ones were made. `oauth2()`, `oidc()` and `evoHub()` carry none, so their buttons show the letter.
 
 To give any provider an icon, add the member:
 
@@ -347,7 +347,7 @@ export default validateConfig({
 });
 ```
 
-For each, register an app with the service, add `https://app.example.com/auth/{id}/callback` (your `publicUrl` followed by `/{id}/callback`) as its redirect address, and set the two variables where the auth endpoints run (see [The client id and secret](#the-client-id-and-secret)). `discord()` and `spotify()` show their brand's mark; `facebook()` and `x()` show the first letter of the name, because the official files their owners give do not fit an icon (see `TRADEMARKS.md`).
+For each, register an app with the service, add `https://app.example.com/auth/{id}/callback` (your `publicUrl` followed by `/{id}/callback`) as its redirect address, and set the two variables where the auth endpoints run (see [The client id and secret](#the-client-id-and-secret)). Each shows its brand's official mark (see `TRADEMARKS.md`).
 
 ### discord()
 

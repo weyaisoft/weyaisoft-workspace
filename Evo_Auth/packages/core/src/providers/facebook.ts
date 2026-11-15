@@ -29,9 +29,9 @@
 //     url field of the profile-picture-source page.
 // The account is found by the app-scoped id alone. The email is display data, and Facebook has no verified flag, so it is
 // stored as not verified. There is no login: Facebook has no handle. Credentials are EVO_AUTH_FACEBOOK_CLIENT_ID and
-// EVO_AUTH_FACEBOOK_CLIENT_SECRET. Meta's official logo files are PNGs over the icon size limit, so
-// the button shows the letter tile: see logos.ts.
+// EVO_AUTH_FACEBOOK_CLIENT_SECRET. It carries Meta's official "f" logo, the PNG resampled to 64 px (FACEBOOK_ICON in logos.ts).
 
+import { FACEBOOK_ICON } from "./logos.js";
 import { type OAuth2PresetEndpoints, noPresetOptions, oauth2Preset } from "./oauth2.js";
 import type { OAuth2Provider } from "./types.js";
 
@@ -62,7 +62,7 @@ export function facebookAt(endpoints: OAuth2PresetEndpoints): OAuth2Provider {
       tokenAuth: "client_secret_post",
       profile: { providerUserId: "id", name: "name", avatarUrl: "picture.data.url", email: "email" },
     },
-    { userinfoQuery: [["fields", FIELDS]], icon: null },
+    { userinfoQuery: [["fields", FIELDS]], icon: FACEBOOK_ICON },
   );
 }
 
