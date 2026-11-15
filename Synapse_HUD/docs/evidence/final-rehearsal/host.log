@@ -1,0 +1,93 @@
+05:31:48 hud.ask: window 0x402f8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:31:48 hud.notifications: window 0xa02f6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:31:48 hud.control: window 0x2027c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:31:48 hud.programs: window 0x1700c4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:31:48 hud.programs: shown at [618, 692, 44, 44]; foreground 0x5022a
+05:31:48 hud.notifications: shown at [750, 16, 120, 44]; foreground 0x5022a
+05:31:48 raw mouse input on
+05:31:48 hud.control: shown at [878, 16, 386, 44]; foreground 0x5022a
+05:32:59 ask ask-b0229ec5e0e7a5fd on the surface: agent:claude tool:move on hud.programs.t3code
+05:32:59 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:33:04 ask ask-b0229ec5e0e7a5fd: approved by the owner's click
+05:33:14 hud.control: pressed hud.control.docks: done
+05:33:23 hud.control: pressed hud.control.docks: done
+05:33:46 hud.control: pressed hud.programs.t3code: running
+05:33:54 hud.control: pressed hud.programs.t3code: done
+05:34:05 hud.control: shown again at [840, 16, 424, 44]
+05:37:17 hud.control: pressed hud.control.theme: done
+05:41:08 hud.ask: window 0x502fa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:41:08 hud.notifications: window 0x602f2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:41:08 hud.control: window 0x302ca blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:41:09 hud.notifications: shown at [712, 16, 120, 44]; foreground 0x5022a
+05:41:09 raw mouse input on
+05:41:09 hud.control: shown at [840, 16, 424, 44]; foreground 0x5022a
+05:41:46 hud.control: pressed hud.control.theme: done
+05:44:16 hud.control: pressed hud.control.theme: done
+05:44:20 hud.control: chose hud.control.theme.menu.acrylic-night: done
+05:44:30 hud.control: pressed hud.control.theme: done
+05:44:34 hud.control: chose hud.control.theme.menu.aurora: done
+05:44:44 hud.control: pressed hud.control.theme: done
+05:44:48 hud.control: chose hud.control.theme.menu.catppuccin: done
+05:44:57 hud.control: pressed hud.control.theme: done
+05:45:02 hud.control: chose hud.control.theme.menu.contrast: done
+05:45:11 hud.control: pressed hud.control.theme: done
+05:45:15 hud.control: chose hud.control.theme.menu.daylight: done
+05:45:25 hud.control: pressed hud.control.theme: done
+05:45:29 hud.control: chose hud.control.theme.menu.ember: done
+05:45:38 hud.control: pressed hud.control.theme: done
+05:45:43 hud.control: chose hud.control.theme.menu.fluent-mica: done
+05:45:52 hud.control: pressed hud.control.theme: done
+05:45:56 hud.control: chose hud.control.theme.menu.frost: done
+05:46:06 hud.control: pressed hud.control.theme: done
+05:46:10 hud.control: chose hud.control.theme.menu.graphite: done
+05:46:19 hud.control: pressed hud.control.theme: done
+05:46:23 hud.control: chose hud.control.theme.menu.gruvbox: done
+05:46:33 hud.control: pressed hud.control.theme: done
+05:46:37 hud.control: chose hud.control.theme.menu.high-contrast: done
+05:46:46 hud.control: pressed hud.control.theme: done
+05:46:51 hud.control: chose hud.control.theme.menu.jarvis-hud: done
+05:47:00 hud.control: pressed hud.control.theme: done
+05:47:04 hud.control: chose hud.control.theme.menu.midnight: done
+05:47:14 hud.control: pressed hud.control.theme: done
+05:47:19 hud.control: chose hud.control.theme.menu.nord: done
+05:47:29 hud.control: pressed hud.control.theme: done
+05:47:33 hud.control: chose hud.control.theme.menu.paper: done
+05:47:43 hud.control: pressed hud.control.theme: done
+05:47:47 hud.control: chose hud.control.theme.menu.rose-pine-dawn: done
+05:47:57 hud.control: pressed hud.control.theme: done
+05:48:01 hud.control: chose hud.control.theme.menu.soft-clay: done
+05:48:11 hud.control: pressed hud.control.theme: done
+05:48:15 hud.control: chose hud.control.theme.menu.synthwave: done
+05:48:25 hud.control: pressed hud.control.theme: done
+05:48:30 hud.control: chose hud.control.theme.menu.terminal-crt: done
+05:48:39 hud.control: pressed hud.control.theme: done
+05:48:44 hud.control: chose hud.control.theme.menu.terminal: done
+05:48:54 hud.control: pressed hud.control.theme: done
+05:49:01 hud.control: chose hud.control.theme.menu.tokyo-night: done
+05:50:40 hud.control: shown again at [840, 16, 424, 44]
+05:51:02 ask ask-b7d312ffe3d78ca0 on the surface: agent:claude tool:move on hud.notifications.voice
+05:51:02 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:51:08 ask: a press that was not the owner's mouse click on the ask was ignored
+05:51:12 ask ask-b7d312ffe3d78ca0: approved by the owner's click
+05:51:12 ask ask-71fec47c30d09359 on the surface: agent:claude tool:move on hud.notifications.voice
+05:51:12 hud.ask: shown again at [491, 307, 298, 145]
+05:51:12 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:51:21 ask ask-71fec47c30d09359: refused by the owner's click
+05:51:56 ask ask-d9a64b608b4075af on the surface: agent:claude capability:event.send on hud.notifications.voice
+05:51:56 hud.ask: shown again at [491, 307, 298, 145]
+05:51:56 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:52:00 ask ask-d9a64b608b4075af: approved by the owner's click
+05:52:12 ask ask-bfeb4a8771fe881d on the surface: agent:claude tool:create on hud.programs
+05:52:12 hud.ask: shown again at [491, 307, 298, 145]
+05:52:12 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:52:16 ask ask-bfeb4a8771fe881d: approved by the owner's click
+05:52:17 hud.programs: window 0x90062 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+05:52:17 hud.programs: shown at [618, 692, 44, 44]; foreground 0x5022a
+05:52:27 ask ask-f77cdb02703748ee on the surface: agent:claude tool:move on hud.programs.rehearsal
+05:52:27 hud.ask: shown again at [491, 307, 298, 145]
+05:52:27 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:52:31 ask ask-f77cdb02703748ee: approved by the owner's click
+05:52:42 ask ask-b0188de9d1c69ba9 on the surface: agent:claude tool:delete on hud.programs.rehearsal
+05:52:42 hud.ask: shown again at [491, 307, 298, 145]
+05:52:42 hud.ask: shown at [491, 307, 298, 145]; foreground 0x5022a
+05:52:47 ask ask-b0188de9d1c69ba9: approved by the owner's click

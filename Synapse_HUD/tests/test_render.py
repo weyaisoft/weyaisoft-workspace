@@ -90,7 +90,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(set(hover["frames"][0]["model"]["view"]["force"]),
                          {b["id"] for b in buttons if b["kind"] == "button"})
         self.assertEqual(normal["sources"]["hud.control"]["own"][0].split(".")[0], "placement")
-        self.assertTrue(any(w["from"] == "hud.control.theme" and w["capability"] == "event.send"
+        self.assertTrue(any(w["from"] == "hud.control.theme" and w["capability"] == "open"
                             for w in normal["wiring"]))
         self.assertEqual(subject["themes"][0], first["id"])
         # One element: only its branch of its dock is drawn; a button state from the button's own states.

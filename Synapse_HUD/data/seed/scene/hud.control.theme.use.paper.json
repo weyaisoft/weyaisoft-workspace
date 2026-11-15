@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.paper",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Paper",
+  "description": "Puts Paper in use: the themes store's theme setting.",
+  "order": 24,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.paper"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

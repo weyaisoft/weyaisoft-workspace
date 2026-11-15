@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": "Ctrl+Alt+T",
     "behaviour": "hud.control.theme.press",
-    "does": "Not built yet: opens the theme picker. The theme you pick redraws every dock and window."
+    "does": "Opens the theme picker. The theme you pick redraws every dock and window."
   },
   "settings": {},
   "permissions": []

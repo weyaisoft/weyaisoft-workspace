@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.nord",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Nord",
+  "description": "The theme picker's Nord entry.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Nord",
+    "behaviour": "hud.control.theme.use.nord"
+  },
+  "settings": {},
+  "permissions": []
+}

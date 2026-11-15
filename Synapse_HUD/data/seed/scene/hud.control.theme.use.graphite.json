@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.graphite",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Graphite",
+  "description": "Puts Graphite in use: the themes store's theme setting.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.graphite"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

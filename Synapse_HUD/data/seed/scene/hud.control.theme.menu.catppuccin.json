@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.catppuccin",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Catppuccin Mocha",
+  "description": "The theme picker's Catppuccin Mocha entry.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Catppuccin Mocha",
+    "behaviour": "hud.control.theme.use.catppuccin"
+  },
+  "settings": {},
+  "permissions": []
+}

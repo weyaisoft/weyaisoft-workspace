@@ -1,0 +1,7 @@
+      4 fg=0x1013a [Progman] 'Program Manager'
+      1 fg=0x202d6 [Windows.UI.Core.CoreWindow] 'Screen Snipping'
+      1 fg=0x3027a [Windows.UI.Core.CoreWindow] 'Screen Snipping'
+      2 fg=0x402c2 [WindowsForms10.Window.8.app.0.34f5582_r6_ad1] 'T3 Code (stand-in)'
+     59 fg=0x5022a [Notepad] '*Untitled - Notepad'
+      1 fg=0x5022a [Notepad] 'Untitled - Notepad'
+      2 fg=0x602d8 [WindowsForms10.Window.8.app.0.34f5582_r6_ad1] 'T3 Code (stand-in)'

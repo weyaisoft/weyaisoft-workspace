@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.daylight",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Daylight",
+  "description": "The theme picker's Daylight entry.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Daylight",
+    "behaviour": "hud.control.theme.use.daylight"
+  },
+  "settings": {},
+  "permissions": []
+}

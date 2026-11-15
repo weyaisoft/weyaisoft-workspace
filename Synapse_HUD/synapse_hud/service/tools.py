@@ -412,6 +412,9 @@ class Tools:
         errors = self.store.kinds.errors(record, quote=False)
         if errors:
             raise RecordInvalid(errors)
+        if record.get("parent_id") is not None:
+            self.node(call, record["parent_id"])
+        self.store.check_write(record, adding=True)  # Placement too, before any ask reaches the owner.
         self.behaviour_problems(record)
         asked = self.permit(call, [record["parent_id"] or BASE], [call.permission, "tool:create"])
         if asked:
@@ -427,6 +430,7 @@ class Tools:
         self.guard(call.caller, node, after)
         if a["parent_id"] is not None:
             self.node(call, a["parent_id"])
+        self.store.check_write(after)  # A loop or a place its kind may not go: refused before any ask.
         self.behaviour_problems(after)
         asked = self.permit(call, [node["id"], a["parent_id"] or BASE], [call.permission, "tool:move"])
         if asked:

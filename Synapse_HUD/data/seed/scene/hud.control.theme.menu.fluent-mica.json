@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.fluent-mica",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Fluent Mica",
+  "description": "The theme picker's Fluent Mica entry.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Fluent Mica",
+    "behaviour": "hud.control.theme.use.fluent-mica"
+  },
+  "settings": {},
+  "permissions": []
+}

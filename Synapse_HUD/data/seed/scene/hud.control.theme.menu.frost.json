@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.frost",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Frost",
+  "description": "The theme picker's Frost entry.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Frost",
+    "behaviour": "hud.control.theme.use.frost"
+  },
+  "settings": {},
+  "permissions": []
+}
