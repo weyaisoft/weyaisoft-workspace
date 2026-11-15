@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 2,
+ "revision": 3,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -179,7 +179,7 @@
   },
   {
    "id": "BRN-0108",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Shared named variables as capsules",
    "description": "Archived as BRN-0008 (kind product_idea). A named, typed value (with its unit) defined once and read by many rules, screens and strategies, so a constant like max slippage changes in one place. A variable is a capsule; reading it is a binding or a wire, and only one script may write it.",
@@ -192,9 +192,19 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0008 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: capc refuses a world or change set in which two scripts set the same variable, naming the variable and the scripts. Only a set step writes a variable (it has a value output and no input, and a rule is a pure op), so no wire or rule counts as a writer."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "crates/capsule-compiler/tests/variable_writers.rs",
+     "check": "cargo test --offline -p capsule-compiler --test variable_writers",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0109",

@@ -97,7 +97,7 @@ run before any example is checked.
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
-| `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
+| `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB. The catalogue's text also holds the words the platform itself draws in every world (the `cas.*` keys the app's code names: a capsule's menu, Rename, Help, History, the Map and the rest), so a world gets them from the store's baseline, not from a package; a world's own capsules' words stay in its package |
 | `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-<version>.json`) and loads with it, and each earlier version's exact catalogue is kept in `catalogue/releases/` (Adding a setting catalogue release) |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
@@ -311,7 +311,9 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
 | [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
 | [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
+| [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts

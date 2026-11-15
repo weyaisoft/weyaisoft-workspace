@@ -191,11 +191,17 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
     .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
   const at = siblings.indexOf(id)
   if (!host || at < 0) return []
+  // The host's pages are drawn one at a time in one place (frame.tsx arrange), so the page on screen stands for all of
+  // them, hidden ones too: they move together and keep their own order, or the host would open on another page (#688).
+  const pages = Object.entries(image.capsules).filter(([at, c]) => c.renderer === 'page' && setting(c, 'placement.shown') !== false
+    && !afloat(at, c) && parentOf(c) === host)
+    .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
   const step = (by: -1 | 1, key: string, fallback: string): Step[] => {
     const next = at + by
     if (next < 0 || next >= siblings.length) return []
-    const sequence = [...siblings]
-    ;[sequence[at], sequence[next]] = [sequence[next], sequence[at]]
+    const swapped = [...siblings]
+    ;[swapped[at], swapped[next]] = [swapped[next], swapped[at]]
+    const sequence = [...new Set(swapped.flatMap(capsule => pages.includes(capsule) ? pages : [capsule]))]
     const writes = sequence.map((capsule, value) => ({ capsule, value })).filter(w => order(loaded(w.capsule)!) !== w.value)
     if (writes.some(w => moveReason(image, loaded(w.capsule)!, locale, 'placement.order'))) return []
     return [{ label: wordIn(image, locale, key, fallback), writes }]

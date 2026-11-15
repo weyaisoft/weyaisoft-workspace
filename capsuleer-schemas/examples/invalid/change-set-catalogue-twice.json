@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 10,
-      "version": 11,
+      "replaces_version": 12,
+      "version": 13,
       "add": [
         {
           "id": "appearance.badge",
@@ -26,7 +26,7 @@
             "personal"
           ],
           "label_key": "setting.appearance.badge.label",
-          "since": 11,
+          "since": 13,
           "help_key": "setting.appearance.badge.help"
         }
       ],
@@ -34,8 +34,8 @@
     },
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 10,
-      "version": 11,
+      "replaces_version": 12,
+      "version": 13,
       "add": [],
       "revise": []
     }

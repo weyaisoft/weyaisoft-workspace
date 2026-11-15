@@ -23,7 +23,7 @@ vi.mock('./bar-runtime', async () => {
 
 const NAV = 'cas.navigation', FIELD = 'spec.setting', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
 const layers = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'] as const
-// Ticket 2064: the tag's words, as packages/cas/frame/text.en-GB.json's cas.setting.layer.* keys carry them. The layer
+// Ticket 2064: the tag's words, as capsuleer-schemas/catalogue/text.en-GB.json's cas.setting.layer.* keys carry them. The layer
 // ids no longer match these words, so each maps to its expected word. Only the words changed here, as the lead authorised.
 const layerWords: Record<string, string> = { catalogue_default: 'Default', type_default: 'Type default',
   own: 'Set by this capsule', shared: 'Shared', personal: 'Yours', global_override: 'Set for everyone' }

@@ -12,7 +12,7 @@ import { appOf, setting, text, type AppImage } from './image'
 
 export { appOf }
 import type { RendererView } from './renderers'
-import { activeTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, fonts, themeStyle, type Theme } from './theme'
 
 export interface AppTile {
   id: string; name: string; purpose: string; icon: string; current: boolean; href: string
@@ -52,8 +52,6 @@ const colour = (theme: Theme, token: string, fallback: string) => {
   const value = theme.tokens[token]?.value
   return typeof value === 'string' ? value : fallback
 }
-const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', system: 'system-ui, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }
 
 // The launcher's tiles. An app whose theme or icon can't be read still gets a tile, in the image's default theme and the
 // capsule mark, so one broken app never hides the others.
@@ -71,7 +69,7 @@ export function appTiles(image: AppImage, locale: string, here: string | undefin
   }).sort((a, b) => Number(b.current) - Number(a.current) || collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
-// The words it says (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The words it says (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = { here: ['cas.launcher.here', 'Open now'], none: ['cas.launcher.none', 'No apps say what they are for yet.'],
   missing: ['cas.launcher.missing.title', "This app isn't in this store"],
   asked: ['cas.launcher.missing.asked', 'The address asks for {app}.'],

@@ -46,6 +46,8 @@ export interface Contract {
 export const rendererContracts: Record<string, Contract> = contracts.const.renderers
 export const catalogueRenderers = core.renderers
 const defaults = new Map(catalogue.settings.map(s => [s.id, s.default]))
+/** A catalogue setting's default value, or undefined when the catalogue has no such setting. */
+export const catalogueDefault = (id: string): unknown => defaults.get(id)
 
 export function object(value: unknown): value is Fields {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

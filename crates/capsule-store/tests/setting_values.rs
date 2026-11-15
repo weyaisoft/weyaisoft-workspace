@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 /// opacity override and a secret shared value. A test-only catalogue is no shipped version, so the ledger records no
 /// hash for it (ticket 2697).
 fn sources() -> Vec<(String, String)> {
-    embedded::BASELINE.iter().map(|(name, text)| {
+    embedded::WITH_EXAMPLES.iter().map(|(name, text)| {
         if name.replace('\\', "/").ends_with("catalogue/setting-ledger.json") {
             let mut doc: Value = serde_json::from_str(text).unwrap();
             doc.as_object_mut().unwrap().remove("versions");
@@ -31,7 +31,7 @@ fn loaded() -> MemoryStore {
     store
 }
 fn baseline(file: &str) -> Value {
-    serde_json::from_str(embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(file)).unwrap().1).unwrap()
+    serde_json::from_str(embedded::WITH_EXAMPLES.iter().find(|(name, _)| name.replace('\\', "/").ends_with(file)).unwrap().1).unwrap()
 }
 fn value(capsule: &str, setting: &str, scope: &str, subject: Value, value: Value, revision: u64) -> Value {
     let mut v = json!({"schema":"capsuleer/setting-value@1","capsule":capsule,"setting":setting,"scope":scope,

@@ -2,7 +2,10 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 """Start CAS's local store and Vite server hidden, or stop the processes recorded in temp/cas.
 
-Run with the validation venv's Python: python -B scripts/cas.py [--stop].
+Run with the validation venv's Python: python -B scripts/cas.py [--blank | --world NAME] [--stop | --export FOLDER].
+With --blank it opens a blank world (packages/blank/: one capsule) in a store of its own, data in temp/cas-blank;
+--world demo opens Fernhouse (packages/demo/), the demo app an agent built, data in temp/cas-demo. --export writes what
+was built in the running world into a folder as a seed (dev_store.world_package) and starts nothing.
 The store is a self-hosted Convex backend that scripts/dev_store.py fetches, starts, deploys and loads with CAS on its
 first run. The store and saved values survive a stop. Logs, keys and process identities live in --data-dir.
 No browser is opened. The app's dependencies must be installed (npm ci) before starting.
@@ -28,8 +31,10 @@ HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 def parse_args(argv):
     # Let dev_store validate its own options and keep its defaults and naming rules in one place.
     parser = dev_store.argument_parser(description=__doc__.split("\n\n")[0], data_dir=ROOT / "temp/cas", reset=False)
-    parser.add_argument("--app-port", type=dev_store._port, default=5173)
-    args = parser.parse_args(argv)
+    parser.add_argument("--app-port", type=dev_store._port, help="the app's port (default 5173, or 5373 for the demo world)")
+    args = dev_store.settle(parser.parse_args(argv), ROOT / "temp/cas")
+    if args.app_port is None:
+        args.app_port = dev_store.WORLD_PORTS[args.world][1]
     args.data_dir = args.data_dir.resolve()
     if args.app_port in (args.port, args.port + 1):
         parser.error("the app port must differ from the store's port and the next one (its HTTP actions)")
@@ -125,7 +130,7 @@ def build_runtime(data):
 
 def store_args(args):
     return ["--port", str(args.port), "--db", args.db, "--profile", args.profile,
-            "--data-dir", str(args.data_dir), "--backend", str(args.backend)]
+            "--data-dir", str(args.data_dir), "--backend", str(args.backend), "--world", args.world]
 
 
 def stop(args, record):
@@ -193,6 +198,8 @@ def run(args):
     record = read_app(args.data_dir)
     if args.stop:
         return stop(args, record)
+    if args.export:
+        return dev_store.main(store_args(args) + ["--export", str(args.export)])
     app_owned, store_up = preflight(args, record)
     args.data_dir.mkdir(parents=True, exist_ok=True)
     build_runtime(args.data_dir)

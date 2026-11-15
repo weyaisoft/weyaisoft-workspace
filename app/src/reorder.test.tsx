@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { BarRuntime } from './bar-runtime'
 import { settingEntry, type AppImage, type Capsule } from './image'
+import { stepsFor } from './place-in'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
@@ -335,6 +336,17 @@ test('D2 a machine-floated capsule offers no Earlier or Later and keeps its plac
   const list = places(container, 'beta')
   expect(directions(list)).toHaveLength(0)
   expect(entries(list).some(item => label(item) === 'Float'), 'ordinary destinations remain').toBe(true)
+})
+
+// Review of PR 695 (#688): pages that share a host are drawn one at a time in one place (frame.tsx arrange), so the page
+// on screen stands for all of them. Later on the banner beside page gamma must not lift gamma above the hidden page beta,
+// or the host opens on gamma from then on.
+test('PR 695 Later beside a page keeps the hidden pages of its host in their order', () => {
+  const image = fixture()
+  for (const id of ['beta', 'gamma']) Object.assign(image.capsules[id], { renderer: 'page' })
+  const drawn = new Set(['app', 'shelf', 'alpha', 'gamma'])
+  const later = stepsFor(image, 'alpha', 'en-GB', drawn).find(step => step.label === 'Later')
+  expect(later?.writes).toEqual([{ capsule: 'beta', value: 0 }, { capsule: 'gamma', value: 1 }, { capsule: 'alpha', value: 2 }])
 })
 
 test('D2 the saved sequence leaves a machine-floated capsule out', async () => {

@@ -12,9 +12,10 @@ the port goes through it too. The fake answers Convex's HTTP API as the real bac
 "errorData"}` when the function threw.
 
 The interface the tests fix:
-- `main(argv) -> int`, options `--port`, `--db` (default capsuleer-dev), `--profile` (default owner), `--data-dir`
-  (default `DATA_DIR`, temp/dev-store/ at the root), `--backend`, `--reset` and `--stop`;
-- `world_documents(root)`, the [name, text] pairs it loads, named by their path from the root;
+- `main(argv) -> int`, options `--blank`, `--port`, `--db` (default capsuleer-dev, or capsuleer-blank with --blank),
+  `--profile` (default owner), `--data-dir` (default `DATA_DIR`, temp/dev-store/ at the root, or temp/dev-store-blank/
+  with --blank), `--backend`, `--reset` and `--stop`;
+- `world_documents(root, world="cas")`, the [name, text] pairs a world loads, named by their path from the root;
 - `load_plan(documents, max_bytes=LOAD_BYTES)`, the {batch, finish} load_world_batch arguments;
 - `app_address(port, db, profile)`;
 - `HIDDEN`, `BACKEND`, `KNOBS`, `CONVEX_CLI`, `APP_DIR` and `WASM`.
@@ -81,7 +82,7 @@ def floats(value):
 
 
 def embedded_baseline(root):
-    """The store's embedded baseline, in the order crates/capsule-store/build.rs embeds it."""
+    """The store's embedded baseline (what every world holds), in the order crates/capsule-store/build.rs embeds it."""
     build = (STORE / "build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
@@ -94,9 +95,14 @@ def embedded_baseline(root):
     return paths
 
 
+def json_in(folder):
+    return sorted(folder.glob("*.json"), key=lambda p: p.name)
+
+
 def expected_documents(root=ROOT):
-    frame = sorted((root / "packages/cas/frame").glob("*.json"), key=lambda p: p.name)
-    return [(p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")) for p in embedded_baseline(root) + frame]
+    """CAS's world: the baseline, then the schema examples, then the CAS frame, each folder sorted by name."""
+    paths = embedded_baseline(root) + json_in(root / "capsuleer-schemas/examples/valid") + json_in(root / "packages/cas/frame")
+    return [(p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")) for p in paths]
 
 
 class FakeProcess:
@@ -359,9 +365,79 @@ class DevStoreTests(unittest.TestCase):
         for (name, text), (_, wanted) in zip(documents, expected):
             self.assertEqual(json.loads(text), json.loads(wanted), name)
 
+    def test_blank_world_loads_the_baseline_then_puts_its_seed_in_one_logged_change_set(self):
+        """Issue 687: the seed comes in as a change set, so the log holds what an undo of its first change puts back."""
+        names = [name for name, _ in dev_store.world_documents(ROOT, "blank")]
+        baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
+        self.assertEqual(names, baseline)
+        self.assertIn("capsuleer-schemas/catalogue/core.json", names)
+        change = dev_store.seed_change(dev_store.WORLDS["blank"][2])
+        docs = [json.loads(p.read_text(encoding="utf-8")) for p in json_in(ROOT / "packages/blank")]
+        self.assertEqual(change["put"], [{"capsule": d, "replaces_revision": None} for d in docs if d["schema"] == "capsuleer/capsule@1"])
+        self.assertEqual([e["capsule"]["id"] for e in change["put"]], ["blank.app", "blank.first"])
+        text = json.loads((ROOT / "packages/blank/text.en-GB.json").read_text(encoding="utf-8"))["entries"]
+        self.assertEqual(change["text"], {"en-GB": text})
+        self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "agent", "id": "dev-store"}))
+
+    def test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back(self):
+        """What an agent built in a running world (its capsules, text and themes, not what the world loads) is written as
+        a seed folder, and seeding a new world from that folder puts the same capsules, text and themes in again. Text
+        no exported capsule or theme names (a deleted capsule's) stays out, and so does a theme CAS ships, which a refresh
+        brings in and a seed can't put once CAS ships a newer version of it."""
+        capsule = lambda id, revision, **more: {"schema": "capsuleer/capsule@1", "id": id, "type": {"id": "text", "version": 1},
+                                                "revision": revision, **more}
+        theme = lambda version, accent: {"schema": "capsuleer/theme@1", "id": "fern", "version": version, "label_key": "theme.fern",
+                                         "tokens": {"accent": {"kind": "colour", "value": accent}}}
+        shipped = json.loads((ROOT / "capsuleer-schemas/themes/light.json").read_text(encoding="utf-8"))
+        rows = {
+            "document": [
+                {"ordinal": 1, "name": "capsuleer-schemas/catalogue/core.json", "template": "{}", "active": True},
+                {"ordinal": 2, "name": "capsuleer-schemas/themes/light.json", "template": json.dumps(shipped), "active": True},
+                {"ordinal": 3, "name": "packages/blank/seed@1.put[0].capsule", "template": "{}", "active": True},
+                {"ordinal": 4, "name": "agent.create@2.put[0].capsule", "template": "{}", "active": True},
+                {"ordinal": 5, "name": "agent.add_theme@3.themes[0].theme", "template": json.dumps(theme(1, "#111111")), "active": True},
+                {"ordinal": 6, "name": "agent.add_theme@4.themes[0].theme", "template": json.dumps(theme(2, "#2c6a4c")), "active": True},
+                {"ordinal": 7, "name": "agent.add_theme@4.text.en-GB", "template": "{}", "active": True},
+                # A shipped theme a catalogue refresh brought in after the world was made: it ships with CAS, so it stays out.
+                {"ordinal": 8, "name": "capsuleer-schemas/catalogue/refresh@5.themes[0].theme", "template": json.dumps(shipped), "active": True}],
+            "capsule": [
+                {"id": "base.thing", "document": 1, "body": json.dumps(capsule("base.thing", 1))},
+                {"id": "blank.first", "document": 3, "body": json.dumps(capsule("blank.first", 4, text={"title_key": "blank.first.title"}))},
+                {"id": "blank.app", "document": 4, "body": json.dumps(capsule("blank.app", 2))}],
+            "text_entry": [
+                {"locale": "en-GB", "key": "cas.word", "value": "Word", "document": 1},
+                {"locale": "en-GB", "key": "blank.first.title", "value": "Good morning", "document": 3},
+                {"locale": "en-GB", "key": "theme.fern", "value": "Fern", "document": 7},
+                {"locale": "en-GB", "key": "blank.gone.title", "value": "A deleted capsule's title", "document": 4}],
+            "world": [{"revision": 4}], "setting_value": []}
+        files = dev_store.world_package(rows, ["capsuleer-schemas/catalogue/core.json", "capsuleer-schemas/themes/light.json"])
+        self.assertEqual(sorted(files), ["blank.app.json", "blank.first.json", "text.en-GB.json", "theme.fern.json"])
+        self.assertEqual(files["blank.first.json"], capsule("blank.first", 1, text={"title_key": "blank.first.title"}))
+        self.assertEqual(files["text.en-GB.json"]["entries"], {"blank.first.title": "Good morning", "theme.fern": "Fern"})
+        self.assertEqual(files["theme.fern.json"], theme(2, "#2c6a4c"))
+        seed = self.tmp / "packages/fern"
+        seed.mkdir(parents=True)
+        for name, doc in files.items():
+            (seed / name).write_text(json.dumps(doc), encoding="utf-8")
+        change = dev_store.seed_change("packages/fern/", root=self.tmp)
+        self.assertEqual([entry["capsule"] for entry in change["put"]], [files["blank.app.json"], files["blank.first.json"]])
+        self.assertEqual((change["text"], change["themes"]), ({"en-GB": files["text.en-GB.json"]["entries"]}, [theme(2, "#2c6a4c")]))
+
+    def test_a_world_other_than_cas_gets_a_store_and_data_folder_of_its_own_and_the_demo_its_own_ports(self):
+        for argv, world, db, folder, port in ((["--world", "demo"], "demo", "capsuleer-demo", "dev-store-demo", 3499),
+                                              (["--blank"], "blank", "capsuleer-blank", "dev-store-blank", 3299),
+                                              ([], "cas", "capsuleer-dev", "dev-store", 3299)):
+            args = dev_store.parse_args(argv)
+            self.assertEqual((args.world, args.db, args.data_dir.name, args.blank, args.port), (world, db, folder, world == "blank", port), argv)
+        self.assertEqual(dev_store.parse_args(["--world", "demo", "--port", "4000"]).port, 4000)
+        self.assertEqual(dev_store.world_app_address(dev_store.parse_args(["--world", "demo"])),
+                         "http://127.0.0.1:5373/?store=http://127.0.0.1:3499&db=capsuleer-demo&profile=owner")
+        with self.assertRaises(SystemExit):
+            dev_store.parse_args(["--blank", "--world", "demo"])
+
     def test_documents_take_only_json_from_the_frame_folder_sorted_by_name(self):
         root = self.tmp / "checkout"
-        for path in embedded_baseline(ROOT):
+        for path in embedded_baseline(ROOT) + json_in(ROOT / "capsuleer-schemas/examples/valid"):
             copy = root / path.relative_to(ROOT)
             copy.parent.mkdir(parents=True, exist_ok=True)
             copy.write_bytes(path.read_bytes())
@@ -373,7 +449,8 @@ class DevStoreTests(unittest.TestCase):
             (frame / name).write_text(json.dumps({"name": name}), encoding="utf-8")
         names = [name for name, _ in dev_store.world_documents(root)]
         baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
-        self.assertEqual(names, baseline + ["packages/cas/frame/a.json", "packages/cas/frame/b.json"])
+        examples = [p.relative_to(ROOT).as_posix() for p in json_in(ROOT / "capsuleer-schemas/examples/valid")]
+        self.assertEqual(names, baseline + examples + ["packages/cas/frame/a.json", "packages/cas/frame/b.json"])
 
     def check_plan(self, plan, limit, documents):
         text, offset = "", 0

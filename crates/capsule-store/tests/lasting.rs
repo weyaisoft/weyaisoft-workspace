@@ -6,7 +6,7 @@ use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
 fn loaded() -> MemoryStore {
-    let baseline: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
+    let baseline: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
     store
@@ -89,6 +89,6 @@ fn a_refused_value_writes_nothing() {
 #[test]
 fn undo_refuses_a_change_set_with_lasting_values() {
     let mut store = holding();
-    let undone = undo_change_set(&mut store, 1, "ann", &mut NoMeter);
+    let undone = undo_change_set(&mut store, 1, &Maker::person("ann"), &mut NoMeter);
     assert!(undone.as_ref().is_err_and(|e| e.contains("lasting values")), "{undone:?}");
 }

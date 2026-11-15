@@ -46,10 +46,12 @@ import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
 import { AppMissing, appTiles, openingApp } from './launcher'
+import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
+import { sizeStyle } from './sizes'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -411,13 +413,24 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }), [])
   const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)) }),
     [given, root, mark, drawn])
-  const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
-    .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
-  // A ?page= naming a page whose own entry is broken (left out, or with no drawable home) shows the first page; that
-  // page's error shows on the root, so the rest of the app is still drawn (goal 6).
-  const shownPage = useMemo(() => pageId !== undefined && !pages.includes(pageId) &&
-    (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
-  [pageId, pages, compiled, saved, layout])
+  // Every page placed in the app, at any depth (IMP-0005: a page inside Viewport), in drawing order.
+  const pages = useMemo(() => {
+    const found: string[] = [], seen = new Set<string>()
+    const walk = (id: string) => {
+      if (seen.has(id)) return
+      seen.add(id)
+      for (const ids of layout.children.get(id)?.values() ?? []) for (const child of ids) {
+        if (image.capsules[child].renderer === 'page') found.push(child)
+        walk(child)
+      }
+    }
+    walk(root)
+    return found
+  }, [image, layout, root])
+  // A ?page= naming no page this app places shows the first page, as Back to such an entry does (frame.tsx): one whose
+  // own entry is broken (left out, or with no drawable home), whose error shows on the root so the rest of the app is
+  // still drawn (goal 6), and an address CAS wrote for a page since removed (issue 703).
+  const shownPage = pageId !== undefined && pages.includes(pageId) ? pageId : undefined
   const frame = useFrameState(root, pages, shownPage, frameRuntime, barSizes)
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
@@ -554,8 +567,28 @@ export function distributeWeight(available: number | undefined,
 // always the sequence's first ones. Each measurement takes one step from the children's own widths, never the shares
 // the weight gives them: another gives way while the row is wider than the host, and the last one comes back when its
 // full width, remembered from before it gave way, fits again. So one width always settles on the same row.
-function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
-  sequence: readonly string[]; framed?: boolean;
+// REQ-0004 (setting catalogue 12): a host's grid tracks from its capsule's layout.columns and layout.place_contents.
+// Columns share the width equally, or sit at their own width when the capsule centres what it holds. A capsule whose
+// contents fill it shares its height between its rows by each child's layout.weight (a row takes its heaviest child's);
+// a weight of 0 keeps a row at its content's height.
+const placeContents = (place: unknown) => place === 'centre' || place === 'fill' ? place : undefined
+export function hostTracks(owner: Capsule, children: Capsule[]): CSSProperties {
+  const columns = Math.max(1, Math.min(12, Math.floor(numberSetting(owner, 'layout.columns', 1))))
+  const place = setting(owner, 'layout.place_contents'), style: CSSProperties = {}
+  if (columns > 1) style.gridTemplateColumns = `repeat(${columns}, ${place === 'centre' ? 'max-content' : 'minmax(0, 1fr)'})`
+  if (place === 'fill' && children.length) {
+    const rows: number[] = []
+    children.forEach((child, index) => {
+      const row = Math.floor(index / columns)
+      rows[row] = Math.max(rows[row] ?? 0, numberSetting(child, 'layout.weight', 1))
+    })
+    style.gridTemplateRows = rows.map(weight => weight > 0 ? `minmax(max-content, ${weight}fr)` : 'max-content').join(' ')
+  }
+  return style
+}
+
+function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, tracks, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
+  sequence: readonly string[]; framed?: boolean; tracks?: CSSProperties;
   children: (rows: HostRows, flows: Map<string, CSSProperties>, gave: ReadonlySet<string>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
@@ -732,7 +765,7 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     }
   }, [owner, host, gap, structure, image, framed, children, sequence, count])
   return framed ? children(layout, flows, gave) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows, gave)}</div>
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ ...tracks, gap }}>{children(layout, flows, gave)}</div>
 }
 
 // What the drawing components draw from: the image, its scene and locale, and what is worked out once per image. They
@@ -886,7 +919,9 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       // The placed children that can give way in a one-row host, in the order they do (ticket 2427).
       const sequence = collapseSequence(image.capsules, placed.filter(child => child.form === 'full' &&
         image.capsules[child.id].renderer !== 'bar').map(child => child.id))
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}>
+      const tracks = hostTracks(capsule, placed.map(child => image.capsules[child.id]))
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}
+        tracks={tracks}>
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
@@ -986,12 +1021,16 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // context that would trap children beneath the frame's floating bars.
     const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
+    // Issue 679: its layout.width and layout.height and their bounds, for any capsule drawn in full in its host. A
+    // floating capsule sizes itself (stacking.tsx), and an alert takes the height it needs.
+    const sized = floats || shape !== 'full' ? undefined : sizeStyle(capsule, alerted)
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
+      data-place-contents={placeContents(setting(capsule, 'layout.place_contents'))}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule),
+      style={{ ...style, ...sized, ...extra.style, ...framelessStyle(capsule),
         ...(numberSetting(capsule, 'layout.padding', -1) >= 0 ? { padding: numberSetting(capsule, 'layout.padding', -1) } : {}),
         ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
         '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`, '--capsule-opacity': opacity } as CSSProperties}

@@ -1,0 +1,22 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 11,
+ "to_version": 12,
+ "steps": [
+  {
+   "op": "map_value",
+   "setting": "layout.place_contents",
+   "map": [
+    {
+     "from": "start",
+     "to": "start"
+    },
+    {
+     "from": "centre",
+     "to": "centre"
+    }
+   ]
+  }
+ ]
+}

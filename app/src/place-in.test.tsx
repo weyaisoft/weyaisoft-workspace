@@ -223,9 +223,9 @@ test('D2 each host entry names its capsule\'s title and its host\'s label', () =
 
 test('D2 CAS\'s text and the committed image carry the Home and Float words', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
   for (const key of [HOME, FLOAT]) {
-    expect(source.entries[key], `${key} in packages/cas/frame/text.en-GB.json`).toMatch(/\S/)
+    expect(source.entries[key], `${key} in capsuleer-schemas/catalogue/text.en-GB.json`).toMatch(/\S/)
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text, `${key} in cas-image.json`).toBe(source.entries[key])
   }
 })

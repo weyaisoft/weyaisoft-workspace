@@ -1,0 +1,81 @@
+// trace: REQ-0005 ARC-0003 IMP-0004
+// IMP-0004: the agent tool's sight operations (scripts/agent-tool/sight.ts) through callTool, as the MCP server calls
+// them. positions reads a box map shots.mjs saved from the walkthrough on the blank world (fixtures/walkthrough-boxes.json:
+// Viewport filling the screen, banner holding tabs/nav, main centring app 1 at 300x200 and app 2 side by side); the
+// camera, a browser, is the boundary handed in. tree reads the bundled CAS image as the store's app_image gives it.
+import { expect, test } from 'vitest'
+// tools.ts first: it imports sight.ts for TOOLS, and the two import each other.
+import { callTool, type Store } from '../../scripts/agent-tool/tools.ts'
+import { positions, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
+import walkthrough from './fixtures/walkthrough-boxes.json'
+import cas from '../cas-image.json'
+
+const storeOf = (image: unknown): Store => ({
+  query: async name => { if (name !== 'app_image') throw Error(`unexpected query ${name}`); return { revision: 1, image: JSON.stringify(image) } },
+  mutation: async name => { throw Error(`sight operations write nothing, but called ${name}`) },
+})
+const store = storeOf(cas)
+// The walkthrough's capsules and their homes, as the blank world's image holds them.
+const homes: Record<string, string> = { 'blank.first': 'blank.app', 'blank.banner': 'blank.first', 'blank.tabs-nav': 'blank.banner',
+  'blank.main': 'blank.first', 'blank.app-1': 'blank.main', 'blank.app-2': 'blank.main' }
+const blank: Image = { text: {}, capsules: Object.fromEntries(['blank.app', ...Object.keys(homes)].map(id =>
+  [id, { declaration: { id }, ...(homes[id] ? { home: { capsule: homes[id], host: 'children' } } : {}) }])) }
+const reply = (result: { content: { text: string }[]; isError?: boolean }) => ({ error: result.isError === true, text: result.content[0].text })
+
+test('positions gives each capsule its box, the capsule it is inside and how it sits beside the others, from the box map', async () => {
+  const asked: unknown[] = []
+  const camera: Camera = { take: async request => { asked.push(request)
+    return { png: 'shot.png', boxMap: { path: 'shot.boxes.json', map: walkthrough as BoxMap }, pageErrors: [] } } }
+  const result = reply(await callTool(storeOf(blank), { agent: 'claude', camera } as never, 'positions',
+    { capsules: ['blank.main', 'blank.app-1', 'blank.app-2', 'blank.gone'] }))
+  expect(result.error).toBe(false)
+  expect(asked).toEqual([{ name: 'positions', width: 1440, height: 900, boxes: true }])
+  const out = JSON.parse(result.text)
+  const at = Object.fromEntries(out.capsules.map((c: { id: string }) => [c.id, c]))
+  expect(Object.keys(at)).toEqual(['blank.main', 'blank.app-1', 'blank.app-2'])
+  expect(out.not_drawn).toEqual(['blank.gone'])
+  expect(at['blank.app-1']).toMatchObject({ box: { x: 517.81, y: 446.25, width: 300, height: 200 }, centre: { x: 667.81, y: 546.25 },
+    corners: { bottomRight: { x: 817.81, y: 646.25 } }, inside: 'blank.main', left_of: ['blank.app-2'], above: [], overlapping: [] })
+  expect(at['blank.app-2']).toMatchObject({ inside: 'blank.main', left_of: [], above: [], overlapping: [] })
+  expect(at['blank.main']).toMatchObject({ inside: 'blank.first', left_of: [], above: [] })
+  // The two apps, side by side, are centred across main.
+  const across = (at['blank.app-1'].box.x + at['blank.app-2'].box.x + at['blank.app-2'].box.width) / 2
+  expect(Math.abs(across - at['blank.main'].centre.x)).toBeLessThan(0.5)
+
+  // Every capsule: the banner is above main, and tabs/nav is inside the banner; the app root is inside nothing.
+  const all = Object.fromEntries(positions(walkthrough as BoxMap, blank).capsules.map(c => [c.id, c]))
+  expect(all['blank.banner']).toMatchObject({ inside: 'blank.first', above: ['blank.main'] })
+  expect(all['blank.tabs-nav'].inside).toBe('blank.banner')
+  expect(all['blank.app'].inside).toBeNull()
+
+  // A capsule scrolled or spilling out of its host's box is still inside its host, and beside only its host's others.
+  const spilt = structuredClone(walkthrough) as BoxMap
+  const app2 = spilt.boxes.find(b => b.id === 'blank.app-2')!
+  app2.box = { ...app2.box, y: 870 }
+  expect(positions(spilt, blank, ['blank.app-2']).capsules[0]).toMatchObject({ inside: 'blank.main', above: [], overlapping: [] })
+  // One drawn in another capsule than its home (its placement.target) is inside the capsule it is drawn in, not its home.
+  app2.parent = 'blank.banner'
+  expect(positions(spilt, blank, ['blank.app-2']).capsules[0]).toMatchObject({ inside: 'blank.banner' })
+  expect(positions(spilt, blank, ['blank.app-1']).capsules[0].left_of).toEqual([])
+
+  expect(reply(await callTool(store, { agent: 'claude', camera } as never, 'positions', { size: '10x10' })))
+    .toEqual({ error: true, text: expect.stringContaining('size must be WIDTHxHEIGHT') })
+  expect(reply(await callTool(store, { agent: 'claude' }, 'screenshot', {})))
+    .toEqual({ error: true, text: expect.stringContaining('need a running CAS app') })
+})
+
+test('tree gives what is inside what from the store\'s image, with each capsule\'s type, name, host and own settings', async () => {
+  const result = reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'cas.bar.bottom' }))
+  expect(result.error).toBe(false)
+  const bar = JSON.parse(result.text)
+  expect(bar).toMatchObject({ id: 'cas.bar.bottom', type: 'bar', renderer: 'bar', host: cas.capsules['cas.bar.bottom'].home!.host,
+    settings: { 'layout.edge': 'bottom', 'layout.thickness': 40 } })
+  expect(bar.inside.map((c: { id: string }) => c.id)).toEqual(['cas.bar.bottom.command'])
+  expect(bar.inside[0]).toMatchObject({ type: 'command', host: 'body' })
+  expect(typeof bar.name).toBe('string')
+
+  const roots = JSON.parse(reply(await callTool(store, { agent: 'claude' }, 'tree', {})).text) as { id: string }[]
+  expect(roots.every(r => !(cas.capsules as Record<string, { home?: unknown }>)[r.id].home)).toBe(true)
+  expect(reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'no.such' })))
+    .toEqual({ error: true, text: 'There is no capsule "no.such" in this world.' })
+})

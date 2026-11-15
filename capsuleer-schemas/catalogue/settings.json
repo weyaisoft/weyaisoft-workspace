@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 10,
+ "version": 12,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -944,6 +944,26 @@
    "label_key": "setting.layout.align.label",
    "since": 1,
    "help_key": "setting.layout.align.help"
+  },
+  {
+   "id": "layout.place_contents",
+   "group": "layout",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "start",
+     "centre",
+     "fill"
+    ]
+   },
+   "default": "start",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.place_contents.label",
+   "since": 11,
+   "help_key": "setting.layout.place_contents.help"
   },
   {
    "id": "layout.layer",

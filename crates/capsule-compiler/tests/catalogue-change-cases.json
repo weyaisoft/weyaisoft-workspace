@@ -13,7 +13,7 @@
         "personal"
       ],
       "label_key": "setting.appearance.badge.label",
-      "since": 11,
+      "since": 13,
       "help_key": "setting.appearance.badge.help"
     },
     "opacity-50": {
@@ -48,15 +48,15 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [
             "badge"
           ],
           "revise": []
         }
       ],
-      "reason": "the setting catalogue's step from 10 to 11 needs a migration, and the world holds none"
+      "reason": "the setting catalogue's step from 12 to 13 needs a migration, and the world holds none"
     },
     {
       "name": "carried-migration",
@@ -64,8 +64,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [
             "badge"
           ],
@@ -73,8 +73,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "map_value",
@@ -98,8 +98,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [],
           "revise": [
             "opacity-50"
@@ -107,8 +107,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "map_value",
@@ -132,8 +132,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [],
           "revise": [
             "opacity-50"
@@ -141,8 +141,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "retire_values",
@@ -161,8 +161,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [],
           "revise": [
             "opacity-50"
@@ -170,8 +170,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "map_value",
@@ -195,8 +195,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [
             "badge"
           ],
@@ -204,8 +204,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "map_value",
@@ -237,8 +237,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [
             "badge"
           ],
@@ -246,8 +246,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "map_value",
@@ -283,8 +283,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 10,
-          "version": 11,
+          "replaces_version": 12,
+          "version": 13,
           "add": [],
           "revise": [
             "opacity-50"
@@ -292,8 +292,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 10,
-            "to_version": 11,
+            "from_version": 12,
+            "to_version": 13,
             "steps": [
               {
                 "op": "retire_values",

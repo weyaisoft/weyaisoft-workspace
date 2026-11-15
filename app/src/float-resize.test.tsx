@@ -108,7 +108,7 @@ function saved(fake: ReturnType<typeof fakeStore>, expected: Record<string, numb
 
 test('Done 2: en-GB source and emitted CAS have the new Resize word', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8'))
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8'))
   expect(source.entries[KEY]).toBe('Resize')
   expect((cas as unknown as AppImage).text['en-GB'][KEY]?.text).toBe('Resize')
 })

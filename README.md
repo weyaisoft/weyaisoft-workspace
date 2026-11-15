@@ -6,18 +6,36 @@ the first app.
 Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
 `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` on Windows or `temp/traceability-venv/bin/python -B
 scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](app/README.md#start-against-a-local-store)).
+Add `--blank` to start a new, blank world instead: one capsule in the middle of the screen, in a store of its own
+(`temp/cas-blank/`), so CAS's store is untouched. Use `--blank --stop` to stop it, and `--port` and `--app-port` to
+run it beside CAS. The blank world's first capsule is a seed: what you or your agent build from it is kept when CAS
+starts again. An agent changes the running world through the [agent tool](#agent-tool). To keep what was built so anyone
+can open it, `scripts/cas.py --blank --export packages/<name>` writes it from the running store into that folder as a
+seed (every capsule, text entry and theme made in the world, not what the world loads), replacing the JSON files there;
+a world in `WORLDS` (`scripts/dev_store.py`) whose seed is that folder then starts from it with `--world <name>`.
 CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built for.
 
 ## Setup
 
-You need Git, Python 3 with venv, Rust (rustup) with the `wasm32-unknown-unknown` target and Node.js 22.12 or later
-(Vite's minimum). Cargo and npm work offline from `vendor/` once these are installed. On Ubuntu 24.04:
+You need Git, Python 3 with venv, Rust (rustup) with the `wasm32-unknown-unknown` target and Node.js 22.18 or later
+from an official build (nodejs.org), which has npm and runs the [agent tool](#agent-tool)'s TypeScript as it is.
+Ubuntu's own `nodejs` package has neither npm nor that TypeScript support, whatever its version. Cargo works offline
+from `vendor/` and npm from `app/vendor/npm` (both tracked) once these are installed. On Ubuntu 24.04:
 
 ```sh
 sudo apt-get update && sudo apt-get install -y git curl build-essential python3-venv
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"
 rustup target add wasm32-unknown-unknown
-# Node.js 22.12 or later, for example from https://nodejs.org/en/download (Ubuntu's own package is too old)
+```
+
+With no such Node on the machine (on Linux x64), put the pinned official build in the checkout's `temp/node`, no
+install needed, and put it first on the `PATH` of each shell that runs CAS or the agent tool:
+
+```sh
+mkdir -p temp/node && curl -fsSL https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.xz -o temp/node.tar.xz
+echo "d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997  temp/node.tar.xz" | sha256sum -c
+tar -xJf temp/node.tar.xz -C temp/node --strip-components=1 && rm temp/node.tar.xz
+export PATH="$PWD/temp/node/bin:$PATH"
 ```
 
 Then, from the repository root (on Windows use `temp/traceability-venv/Scripts/python.exe` for the venv's Python):
@@ -28,6 +46,17 @@ temp/traceability-venv/bin/python -m pip install -r scripts/requirements.lock
 (cd app && npm ci --offline --cache vendor/npm)
 temp/traceability-venv/bin/python -B scripts/cas.py
 ```
+
+The [agent tool](#agent-tool)'s `screenshot` and `positions` drive a headless browser through `app/shots.mjs`, and
+`playwright-core` brings none. On Windows they use the installed Google Chrome. On Linux, once `npm ci` has run, fetch
+the Chromium headless shell that `playwright-core` pins (the system libraries it needs come through `sudo apt-get`):
+
+```sh
+(cd app && npx playwright-core install --with-deps --only-shell chromium)
+```
+
+The venv is for the checks; `scripts/cas.py` and `scripts/dev_store.py` use only Python's standard library, so on a
+machine without `python3-venv` (such as a shared server) `python3 -B scripts/cas.py` starts CAS just the same.
 
 The first start builds the store and runtime modules and fetches the backend, then prints the address to open in a
 browser. Run it again to reuse what is running; `--stop` stops it, and the store's values stay for the next start.
@@ -40,12 +69,71 @@ browser. Run it again to reuse what is running; `--stop` stops it, and the store
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
-  (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests.
+  (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
+  server agents change the running world through ([Agent tool](#agent-tool)).
 - `tools/worldgen/`: generates deterministic test worlds for load and scaling measurements.
 - [`docs/manual/`](docs/manual/README.md): the manual, with screenshots.
 - `archive/`: the old working process (rules, records, planning, hooks, skills and helper scripts), kept for
   reference and not used.
 - `temp/`: ignored scratch space.
+
+## Agent tool
+
+An agent in Claude Code changes the running CAS world through `scripts/agent-tool/`, a local MCP server
+(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`; no install step, but it needs an
+official Node.js 22.18 or later, [setup](#setup): Ubuntu's own `nodejs` refuses it with `ERR_NO_TYPESCRIPT`). `.mcp.json`
+registers it for this project as `cas`, so a Claude Code session started in the repository offers its tools once you
+approve the server. Start a world first, for example `scripts/cas.py --blank`.
+
+- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
+  `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
+  catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
+  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
+  agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes,
+  each with its label and help from the catalogue. Siblings are drawn in `placement.order`, then by id, and an app shows
+  one page at a time (the first, until a script opens another), with the capsules beside its pages kept on screen.
+  The blank world shows only what is built in it, History too: ask the agent for a capsule of type `history` to see
+  every change.
+- Logic (`logic.ts`): `add_script` makes a script in the logic of the app holding a capsule, with steps that run in
+  order and, with `when`, a trigger: a press on a capsule (`gesture.press`, the default) or another catalogued event it
+  raises. A step opens a capsule (`open`: a page is shown, anything else focused), sets a value (`set`: a variable, the
+  variable bound to a capsule's value port, or with part `shown` whether a capsule is shown) or shows or hides one.
+  `add_trigger`, `add_step` and `set_value` add to a script; `change_logic` changes a step or trigger and `remove_logic`
+  removes a step, a trigger, a rule or the whole script. Every script, step, trigger, constant and variable is a capsule.
+  Changing a capsule's `type` moves its children into the new type's host (a panel's children to a page's `main`).
+- Data and rules (`logic.ts`): `add_variable` makes a named, typed variable with a starting value in the app's logic
+  (lifetime `person`, the default, keeps what is set in the store for the person across reloads); `bind` binds a
+  capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
+  `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
+  `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
+  ports declared when the op takes a type variable; `wire` joins two ports there. A set step takes `from`, the output it
+  sets, in place of a fixed value; a script may start with no steps, so its rules come first. Only one script sets a
+  variable, so two buttons that change the same values start the same script.
+- Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
+  contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
+  navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for
+  what its content names by key (a table's `label_keys`, a text's `body_key`); `set_setting` also takes `text.intent`
+  and `text.description`.
+- Each change is one change set made by the agent (`made_by` kind `agent`, id `claude`, or `CAS_AGENT_ID`) sent through
+  the store's `apply_change_set`, and undo goes through `undo_change_set`; the compiler in the store decides. A refused
+  change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History.
+- The tool changes the blank world and nothing else unless told otherwise: `CAS_WORLD` (in `.mcp.json`'s `env`) names
+  the world, `blank` by default or `cas` for CAS's own. It finds that world's store, started by `scripts/cas.py` or
+  `scripts/dev_store.py` from this checkout, by the world its record says it holds; `CAS_DATA_DIR` names one data folder,
+  whose store must still hold that world. When that world isn't running (or runs from two folders) the tool refuses
+  and changes nothing, even with another world running, so an agent never changes CAS's world by accident.
+- The server derives the store's access key from its admin key in the data folder. The key is never printed, logged or
+  returned, and is cut out of any reason the store gives. Every reply names the world it changed.
+- The agent sees what it built: `screenshot` takes the running world at a window size (`1440x900` by default) and
+  returns the PNG's path; `positions` reads CAS's own box map at that size: each drawn capsule's box, centre and
+  corners in px, the capsule it is drawn inside, and which capsules inside the same one it is left of, above and
+  overlapping; `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host and
+  own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
+  `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
+
+`app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools against the real
+store module on the blank world; `app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the
+walkthrough and on the CAS image.
 
 ## Checks
 

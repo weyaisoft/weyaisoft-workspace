@@ -419,7 +419,7 @@ test('with the shipped themes no capsule takes a shape of its own, so nothing ch
 
 test('a clipped shape cuts only its corners and keeps the focus ring inside its edge', async () => {
   const css = (await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs')).readFileSync('src/style.css', 'utf8')
-  expect(css).toContain('[data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }')
+  expect(css).toContain('[data-capsule-id]:focus-visible:not([data-pointer-focus]) { outline: 3px solid var(--theme-accent); outline-offset: -3px; }')
   for (const shape of ['bevel', 'notch', 'scoop']) {
     const rule = css.match(new RegExp(`\\[data-shape="${shape}"\\] \\{[^}]*\\}`))?.[0]
     expect(rule, shape).toMatch(/clip-path|mask/)

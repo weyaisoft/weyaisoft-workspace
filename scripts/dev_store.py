@@ -5,8 +5,9 @@
 
 Usage (from the repository root, with the validation venv's Python):
 
-    python -B scripts/dev_store.py [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
-    python -B scripts/dev_store.py --stop
+    python -B scripts/dev_store.py [--blank | --world NAME] [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
+    python -B scripts/dev_store.py [--blank | --world NAME] --stop
+    python -B scripts/dev_store.py [--blank | --world NAME] --export FOLDER
 
 In order, it:
 1. fetches this platform's pinned self-hosted Convex backend (BACKENDS: Windows or Linux x64) into
@@ -16,9 +17,19 @@ In order, it:
    recorded by PID and creation time in <data-dir>/dev-store.json);
 3. builds crates/capsule-store for wasm32 (release, offline) and deploys app/convex/ with the Convex CLI, pointed at
    that backend by its self-hosted URL and admin key;
-4. loads the store's embedded baseline (the files crates/capsule-store/build.rs embeds, in its order) and every JSON
-   file in packages/cas/frame/, sorted, through load_world_batch;
+4. loads the world (WORLDS) through load_world_batch: the store's embedded baseline (the catalogues, migrations, text
+   and themes crates/capsule-store/build.rs embeds as BASELINE, in its order), then every JSON file in each of the
+   world's folders, sorted. CAS's world adds capsuleer-schemas/examples/valid/ and packages/cas/frame/. A world's seed
+   folder then comes in as one checked change set (seed_change), so the log holds it and an undo knows what the seed
+   held: with --blank, a blank world loads only the baseline and seeds packages/blank/ (its app root and first
+   capsule), in its own store (--db capsuleer-blank, data in <data-dir>-blank), so CAS's store is never touched;
+   --world demo seeds packages/demo/ (an app an agent built, exported with --export) the same way, in capsuleer-demo;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
+
+With --export FOLDER it starts nothing: it reads the running store of the world named and writes what was built in it
+(world_package: every capsule, text entry and theme that didn't come from the files the world loads) into FOLDER as a
+seed, one JSON file each, replacing the JSON files there. A world in WORLDS whose seed is that folder then starts from
+it, so what an agent built in a running world can be opened by anyone from the checkout.
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
 <data-dir>/<db>/ (temp/ is ignored) and never printed: the key goes to the CLI in its environment and to the backend's
@@ -27,8 +38,8 @@ allows every origin), so the store's other functions take an access key derived 
 this script sets on the backend as CAS_STORE_KEY each time it starts the store and sends with its own calls, and
 scripts/cas.py gives the app; it is never printed either.
 
-A store it loaded is refreshed on the next run through one checked change set containing only CAS package
-differences, after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
+A store it loaded is refreshed on the next run through one checked change set containing only the differences in
+the world's package (packages/cas/frame/; the blank world's packages/blank/ is a seed, put in once and never refreshed), after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
 the old functions and every row stay). Before that, when the checkout ships a newer setting catalogue than the store
 holds, it steps the catalogue through one checked change set per released version, in order, each with `catalogues`
 holding that version's released catalogue (capsuleer-schemas/catalogue/releases/, checked against the ledger) and the
@@ -184,15 +195,29 @@ def call(server, kind, name, args=None, *, key=None):
 
 FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
+BLANK = "packages/blank/"
+# What each world loads after the store's embedded baseline: folders loaded once, then its package, the folder a refresh
+# keeps in step with the checkout, then its seed. Each folder's JSON files load sorted by name. A seed comes in once, as
+# a logged change set after the load (seed_change), and is never refreshed (REQ-0004): the blank world's first capsule is
+# the owner's to build on, through their agent, so a restart must not put it back as the checkout ships it, and its
+# first change must be undoable, which needs the seed's own values in the log (issue 687).
+# demo: Fernhouse, a plant-care app an agent built through the agent tool from the blank world, exported with --export.
+DEMO = "packages/demo/"
+WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK), "demo": ((), None, DEMO)}
+# Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
+# world, which README Setup starts, with no options.
+WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
+BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
 THEMES = "capsuleer-schemas/themes/"
 
 
-def package_source(name):
-    """Original direct frame files, or sources created by our own normal change sets."""
-    return bool(re.fullmatch(r"packages/cas/frame/[^/]+\.json", name)
-                or re.fullmatch(r"packages/cas/frame/refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
+def package_source(name, package=FRAME):
+    """Original direct package files, or sources created by our own normal change sets."""
+    folder = re.escape(package)
+    return bool(re.fullmatch(folder + r"[^/]+\.json", name)
+                or re.fullmatch(folder + r"refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
 
 
 def catalogue_source(name):
@@ -200,17 +225,18 @@ def catalogue_source(name):
     return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
                 or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
 
-def refresh_cas(server, key):
+def refresh_cas(server, key, package=FRAME, seed=None):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
-    holds older or with other content, then diff actual owner tables against CAS's package; apply_change_set decides each
+    holds older or with other content and the shipped catalogue text it lacks or holds otherwise, then diff actual owner tables against the world's package; apply_change_set decides each
     set atomically. The deploy before it gave the store this checkout's functions and module.
     Never write saved rows."""
     rows = owner_tables(server, key)
     # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
     core = core_step(rows)
-    revision, change, summary, notes = package_change(rows)
+    revision, change, summary, notes = package_change(rows, package, seed)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
+    words = catalogue_words(rows, step)
     taken, replaced, restored = theme_repair(rows)
     stepped = None
     if core or taken:
@@ -230,36 +256,41 @@ def refresh_cas(server, key):
         else:
             print(f"CAS refresh brought back the shipped themes; {restored}.")
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows)
+        revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
+        words = catalogue_words(rows, step)
         stepped = revision
     first = step and step[0]["catalogues"][0]["replaces_version"]
     # A store behind the checkout steps through every released version in turn, one checked set each (Q3: the build's
     # refresh steps, never a person); a refused step stops there, and the store keeps the version it had reached.
-    while step or themes:
+    while step or themes or words:
         # The shipped themes the store lacks come in the first catalogue step's set, before the catalogues that may offer
-        # them, so the revision it saves emits; with no step they are a set of their own.
+        # them, so the revision it saves emits; with no step they and the catalogue text the store lacks are a set of
+        # their own (a step's set carries that text itself).
         catalogue, proposed = step or (dict(
             schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
-            intent="Bring in the shipped themes without resetting saved values or person state",
-            base_world_revision=revision, check_only=False, put=[], delete=[], text={}), None)
+            intent="Bring in the shipped themes and catalogue text without resetting saved values or person state",
+            base_world_revision=revision, check_only=False, put=[], delete=[], text=words), None)
+        if words and not step:
+            proposed = f"catalogue text: put {sum(len(entries) for entries in words.values())}"
         if themes:
             catalogue["themes"] = themes
             proposed = f"{proposed}; {brought}" if proposed else brought
-        what = "catalogue step" if step else "theme step"
+        what = "catalogue step" if step else "theme step" if themes else "catalogue text step"
         try:
             apply(server, key, CATALOGUE_NAME, catalogue)
         except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
             raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
-        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes'}; {proposed}.")
+        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes' if themes else 'brought in the shipped catalogue text'}; {proposed}.")
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
-        revision, change, summary, notes = package_change(rows)
+        revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
+        words = catalogue_words(rows, step)
         if reached and not step and reached - first > 1:
             print(f"CAS refresh stepped the setting catalogue from {first} to {reached}, one released version at a time.")
     for note in notes:
@@ -268,7 +299,7 @@ def refresh_cas(server, key):
         print(f"CAS refresh unchanged; {summary}.")
         return stepped
     try:
-        apply(server, key, REFRESH_NAME, change)
+        apply(server, key, package + "refresh", change)
     except StoreError as error:
         raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
     print(f"CAS refresh applied; {summary}.")
@@ -295,20 +326,31 @@ def owner_tables(server, key):
     return rows
 
 
-def package_change(rows):
-    """CAS's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
+def package_change(rows, package=FRAME, seed=None):
+    """A world's package against the owner tables: (world revision, the change set or None, its summary, lines to print).
+    A world with no package (a seed world, WORLDS) is never changed here; one whose seed came in with the bulk load,
+    before seeds were logged, gets a note saying how to load it again (issue 687)."""
     notes = []
+    if package is None:
+        if seed and any(re.fullmatch(re.escape(seed) + r"[^/]+\.json", row["name"]) for row in rows["document"]):
+            notes.append(f"CAS refresh: this store took {seed} in before seeds were logged, so an undo of a change to "
+                         "what the seed put in is refused (issue 687). To load it again from the seed, which clears "
+                         "everything built in it: scripts/cas.py --blank --stop, then scripts/dev_store.py --blank --reset "
+                         "--data-dir temp/cas-blank (the same --data-dir and --db it was started with), then "
+                         "scripts/cas.py --blank.")
+        return rows["world"][0]["revision"], None, "the world's first contents were a seed, kept as built since", notes
     try:
         revision = rows["world"][0]["revision"]
         if type(revision) is not int or not 0 <= revision < 2 ** 64:
             raise ValueError("invalid world revision")
         documents = {row["ordinal"]: row for row in rows["document"]}
         stored = {row["id"]: json.loads(row["body"]) for row in rows["capsule"]}
-        owned = {row["id"] for row in rows["capsule"] if package_source(documents[row["document"]]["name"])}
+        owned = {row["id"] for row in rows["capsule"] if package_source(documents[row["document"]]["name"], package)}
         stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
-        owned_text = {key for key, row in stored_text.items() if package_source(documents[row["document"]]["name"])}
+        owned_text = {key for key, row in stored_text.items()
+                      if package_source(documents[row["document"]]["name"], package)}
         desired, text = {}, {}
-        folder = ROOT / FRAME
+        folder = ROOT / package
         # Missing/unreadable packages must not look like a request to delete the installed world.
         for path in sorted(folder.iterdir()):
             if not path.is_file() or path.suffix != ".json":
@@ -373,7 +415,7 @@ def package_change(rows):
     if not (put or delete or changed_text):
         return revision, None, summary, notes
     change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by={"kind": "agent", "id": "dev-store"},
-                  intent="Refresh packages/cas/frame without resetting saved values or person state",
+                  intent=f"Refresh {package.rstrip('/')} without resetting saved values or person state",
                   base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
     return revision, change, summary, notes
 
@@ -444,18 +486,7 @@ def catalogue_step(rows, revision):
                                        for path in sorted(folder.glob("*.json"))) if step_migration(doc)]
             if carried:
                 entry["migration"] = carried[0]
-        stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
-        text = {}
-        for path in sorted(folder.glob("text.*.json")):
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            for key, value in doc["entries"].items():
-                stored = stored_text.get((doc["locale"], key))
-                if stored is not None and stored["value"] == value:
-                    continue
-                if stored is not None and not catalogue_source(documents[stored["document"]]["name"]):
-                    raise Refused(f"CAS refresh catalogue text {(doc['locale'], key)} belongs to another source; "
-                                  "no store writes attempted")
-                text.setdefault(doc["locale"], {})[key] = value
+        text = catalogue_text(rows)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
         raise Refused("CAS refresh could not read the setting catalogue or the owner tables; no store writes attempted") from None
     summary = (f"setting catalogue {held_version} to {version}: added {len(add)}, revised {len(revise)}, migration "
@@ -465,6 +496,39 @@ def catalogue_step(rows, revision):
                          "or person state",
                   base_world_revision=revision, check_only=False, catalogues=[entry], put=[], delete=[], text=text)
     return change, summary
+
+
+def catalogue_text(rows):
+    """The shipped catalogue text (capsuleer-schemas/catalogue/text.*.json) the store lacks or holds with another value, by
+    locale. It holds the words the platform itself draws in every world, such as a capsule's menu (issue 696), so a refresh
+    brings in what a newer checkout adds even when the setting catalogue needs no step. An entry held from the catalogue or
+    CAS's frame package (which held the platform's words before they moved) is replaced; one held from any other source
+    is refused."""
+    documents = {row["ordinal"]: row for row in rows["document"]}
+    stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
+    text = {}
+    for path in sorted((ROOT / CATALOGUE).glob("text.*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in doc["entries"].items():
+            stored = stored_text.get((doc["locale"], key))
+            if stored is not None and stored["value"] == value:
+                continue
+            source = stored is not None and documents[stored["document"]]["name"]
+            if stored is not None and not (catalogue_source(source) or package_source(source)):
+                raise Refused(f"CAS refresh catalogue text {(doc['locale'], key)} belongs to another source; "
+                              "no store writes attempted")
+            text.setdefault(doc["locale"], {})[key] = value
+    return text
+
+
+def catalogue_words(rows, step):
+    """The catalogue text a refresh brings in by a set of its own: none when a catalogue step is due, whose set carries it."""
+    if step:
+        return {}
+    try:
+        return catalogue_text(rows)
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the catalogue text or the owner tables; no store writes attempted") from None
 
 
 def canonical_json(value):
@@ -573,9 +637,9 @@ def setting_migrations(folder):
     return [path for _, path in sorted(found)]
 
 
-def world_documents(root=ROOT):
-    """The [name, text] pairs to load, named by their path from root: the store's embedded baseline in the order
-    build.rs embeds it, then every JSON file in packages/cas/frame/, sorted by name."""
+def world_documents(root=ROOT, world="cas"):
+    """The [name, text] pairs a world (WORLDS) loads, named by their path from root: the store's embedded baseline in the
+    order build.rs embeds it, then every JSON file in each of the world's folders, sorted by name."""
     root = Path(root)
     build = (root / "crates/capsule-store/build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
@@ -591,8 +655,104 @@ def world_documents(root=ROOT):
     paths = [schemas / name for name in catalogue] + setting_migrations(schemas / "catalogue")
     for folder in folders:
         paths += json_files(schemas / folder)
-    paths += json_files(root / "packages/cas/frame")
+    once, package, _ = WORLDS[world]
+    for folder in (*once, *([package] if package else [])):
+        paths += json_files(root / folder)
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
+
+
+def seed_change(folder, root=ROOT):
+    """The change set that puts a world's seed folder (WORLDS) into the world just loaded, on revision 0: each capsule
+    put new, each text entry added and each theme of its own added, made by dev-store like a refresh. The store logs it
+    like any change set, so an undo of a later change to a seed capsule or its text finds the value before it (issue
+    687)."""
+    put, text, themes = [], {}, []
+    for path in sorted((p for p in (Path(root) / folder).iterdir() if p.is_file() and p.suffix == ".json"), key=lambda p: p.name):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") == "capsuleer/capsule@1":
+            put.append({"capsule": doc, "replaces_revision": None})
+        elif doc.get("schema") == "capsuleer/text@1":
+            text.setdefault(doc["locale"], {}).update(doc["entries"])
+        elif doc.get("schema") == "capsuleer/theme@1":
+            themes.append(doc)
+        else:
+            raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule, a text nor a theme document")
+    change = dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
+                  intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=0, check_only=False, put=put,
+                  delete=[], text=text)
+    if themes:
+        change["themes"] = themes
+    return change
+
+
+def world_package(rows, loaded):
+    """What was built in a world, from its owner tables, as a seed's files {name: document}: every capsule, text entry
+    and theme whose source document isn't one of `loaded` (the names world_documents gives: the store's baseline and
+    the world's folders), so the seed and every change set made since. Each capsule is written at revision 1, as a
+    seed puts it new; text is one document per locale, holding the entries those capsules and themes name (a change set
+    can't remove text, so a deleted capsule's text stays in the store); a theme is held at its newest version. Values
+    people saved in Settings and the values variables hold for a person stay out: a world seeded from it starts as it
+    was built."""
+    loaded = set(loaded)
+    documents = {row["ordinal"]: row for row in rows["document"]}
+    own = lambda row: documents[row["document"]]["name"] not in loaded
+    files = {}
+    for row in sorted(rows["capsule"], key=lambda row: row["id"]):
+        if own(row):
+            files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
+    shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
+    themes = {}
+    for row in rows["document"]:
+        if row["name"] in loaded or not row["active"]:
+            continue
+        doc = json.loads(row["template"])
+        if (isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1" and doc["id"] not in shipped
+                and doc["version"] > themes.get(doc["id"], {}).get("version", 0)):
+            themes[doc["id"]] = doc
+    for theme_id, doc in themes.items():
+        files[f"theme.{theme_id}.json"] = doc
+    named = set()
+
+    def strings(value):
+        if isinstance(value, str):
+            named.add(value)
+        elif isinstance(value, (dict, list)):
+            for item in value.values() if isinstance(value, dict) else value:
+                strings(item)
+    strings(list(files.values()))
+    text = {}
+    for row in sorted(rows["text_entry"], key=lambda row: (row["locale"], row["key"])):
+        if own(row) and row["key"] in named:
+            text.setdefault(row["locale"], {})[row["key"]] = row["value"]
+    for locale, entries in text.items():
+        files[f"text.{locale}.json"] = {"schema": "capsuleer/text@1", "locale": locale, "entries": entries}
+    return files
+
+
+def export(args, data):
+    """--export: the running store of the world named, written into args.export as a seed (world_package)."""
+    folder = Path(args.export).resolve()
+    state = read_state(data) if data.exists() else {"databases": {}}
+    held = state["databases"].get(args.db, {}).get("world")
+    backend = state.get("backend") or {}
+    if held != args.world or backend.get("port") != args.port or not answers(f"http://127.0.0.1:{args.port}"):
+        raise Refused(f"no running store of the {args.world} world ({args.db} in {data}) answers on port {args.port}; "
+                      "start it with scripts/cas.py first. Nothing was written.")
+    key = (data / args.db / "admin_key").read_text(encoding="utf-8").strip()
+    files = world_package(owner_tables(f"http://127.0.0.1:{args.port}", key), [name for name, _ in world_documents(ROOT, args.world)])
+    if not files:
+        raise Refused(f"the {args.world} world holds nothing beyond what it loads; nothing was written.")
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.json"):
+        old.unlink()
+    for name, doc in files.items():
+        (folder / name).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    capsules = sum(1 for doc in files.values() if doc.get("schema") == "capsuleer/capsule@1")
+    themes = sum(1 for doc in files.values() if doc.get("schema") == "capsuleer/theme@1")
+    print(f"Exported the {args.world} world from {args.db} to {folder}: {capsules} capsules, "
+          f"{sum(len(doc['entries']) for doc in files.values() if doc.get('schema') == 'capsuleer/text@1')} text entries, {themes} themes.")
+    return 0
 
 
 def load_plan(documents, max_bytes=LOAD_BYTES):
@@ -659,17 +819,28 @@ def _port(text):
 def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
     """The shared store options, also used by the CAS launcher without its own copy of their validation."""
     parser = argparse.ArgumentParser(description=description or __doc__.split("\n\n")[0])
-    parser.add_argument("--port", type=_port_below_top, default=3299,
-                        help="the backend's port on 127.0.0.1 (default 3299); its HTTP actions take the next one")
-    parser.add_argument("--db", type=_pattern(DATABASE, "store name"), default="capsuleer-dev",
-                        help="the store's name: each has its own data in <data-dir>/<name>/")
+    parser.add_argument("--port", type=_port_below_top,
+                        help="the backend's port on 127.0.0.1 (default 3299, or 3499 for the demo world); its HTTP actions "
+                             "take the next one")
+    parser.add_argument("--blank", action="store_true",
+                        help=f"a blank world (packages/blank/: one capsule) in a store of its own, {BLANK_DB} in "
+                             "<data-dir>-blank unless --db or --data-dir say otherwise; the same as --world blank")
+    parser.add_argument("--world", choices=sorted(WORLDS),
+                        help="the world to start (default cas): blank, or demo (packages/demo/, an app an agent built); "
+                             "any but cas has a store of its own, capsuleer-<world> in <data-dir>-<world>")
+    parser.add_argument("--db", type=_pattern(DATABASE, "store name"),
+                        help=f"the store's name (default capsuleer-dev, or capsuleer-<world> for another world, such as "
+                             f"{BLANK_DB}): each has its own data in <data-dir>/<name>/")
     parser.add_argument("--profile", type=_pattern(PROFILE, "profile (a Token)"), default="owner")
-    parser.add_argument("--data-dir", type=Path, default=data_dir, help=f"stores, logs and keys (default {data_dir})")
+    parser.add_argument("--data-dir", type=Path,
+                        help=f"stores, logs and keys (default {data_dir}, or {data_dir}-<world> for another world)")
     parser.add_argument("--backend", type=Path, default=BACKEND,
                         help="the Convex backend executable (default: the pinned one, fetched when missing)")
     if reset:
         parser.add_argument("--reset", action="store_true", help="clear and reload this script's own store")
     parser.add_argument("--stop", action="store_true", help="stop the backend this script started")
+    parser.add_argument("--export", type=Path, metavar="FOLDER",
+                        help="write what was built in the running world into FOLDER as a seed, and start nothing")
     return parser
 
 
@@ -680,8 +851,34 @@ def _port_below_top(text):
     return value
 
 
+def settle(args, data_dir):
+    """The world the options name, and its own store name and data folder unless they are given, so no other world
+    shares CAS's store."""
+    if args.blank and args.world not in (None, "blank"):
+        raise SystemExit(f"--blank and --world {args.world} name two worlds; give one")
+    args.world = "blank" if args.blank else args.world or "cas"
+    args.blank = args.world == "blank"
+    if args.port is None:
+        args.port = WORLD_PORTS[args.world][0]
+    if args.db is None:
+        args.db = "capsuleer-dev" if args.world == "cas" else f"capsuleer-{args.world}"
+    if args.data_dir is None:
+        args.data_dir = data_dir if args.world == "cas" else data_dir.with_name(f"{data_dir.name}-{args.world}")
+    return args
+
+
+def world_app_address(args):
+    """The address scripts/cas.py opens the app at for the world `args` settled on: that world's own app port."""
+    return app_address(args.port, args.db, args.profile, app=f"http://127.0.0.1:{WORLD_PORTS[args.world][1]}/")
+
+
+def world_flag(world):
+    """The option that starts `world` with scripts/cas.py: none for CAS's, --blank for the blank one."""
+    return "" if world == "cas" else " --blank" if world == "blank" else f" --world {world}"
+
+
 def parse_args(argv):
-    return argument_parser().parse_args(argv)
+    return settle(argument_parser().parse_args(argv), DATA_DIR)
 
 
 class Refused(Exception):
@@ -982,7 +1179,7 @@ def deploy(data, server, key):
 
 
 def load(args, data, server, state, key):
-    documents = world_documents(ROOT)
+    documents = world_documents(ROOT, args.world)
     plan = list(load_plan(documents))
     print(f"Loading {len(documents)} documents in {len(plan)} requests.")
     for batch in plan:
@@ -990,8 +1187,17 @@ def load(args, data, server, state, key):
             call(server, "mutation", "load_world_batch", batch, key=key)
         except StoreError as error:
             raise Refused(f"loading {args.db} failed: {error.reason}") from None
-    state["databases"][args.db] = {"loaded": True}
+    seed = WORLDS[args.world][2]
+    if seed:
+        try:
+            apply(server, key, seed + "seed", seed_change(seed))
+        except StoreError as error:
+            raise Refused(f"seeding {args.db} with {seed} failed: {error.reason}") from None
+        print(f"Seeded {args.db} with {seed} at revision 1.")
+    # Marked loaded only now, so a store left without its seed is loaded again from empty on the next run.
+    state["databases"][args.db] = {"loaded": True, "world": args.world}
     write_state(data, state)
+    return 1 if seed else 0
 
 
 def wait_for_image(server, db, key, *, min_revision=0):
@@ -1019,12 +1225,19 @@ def run(args):
     data = Path(args.data_dir).resolve()
     if args.stop:
         return stop(args, data)
+    if args.export:
+        return export(args, data)
     data.mkdir(parents=True, exist_ok=True)
     server = f"http://127.0.0.1:{args.port}"
     state = read_state(data)
     # A name marked loaded whose store has no data (the Fork's record, or data removed by hand) is loaded again too.
     fresh = (args.reset or not state["databases"].get(args.db, {}).get("loaded")
              or not (data / args.db / "db.sqlite3").exists())
+    # A store recorded before worlds were named holds CAS's. Refreshing it from another world's package would rewrite it.
+    held = state["databases"].get(args.db, {}).get("world", "cas")
+    if not fresh and held != args.world:
+        raise Refused(f"{args.db} holds the {held} world, not the {args.world} one; nothing was started. Choose another "
+                      "--db, or add --reset to load it again.")
     if fresh and (data / args.db / "db.sqlite3").exists():
         # A reset, or a store left half loaded, starts again from empty.
         clear(args, data, server, state)
@@ -1035,11 +1248,12 @@ def run(args):
     image_revision = 0
     if fresh:
         deploy(data, server, key)
-        load(args, data, server, state, key)
+        image_revision = load(args, data, server, state, key)
     else:
         try:
             deploy(data, server, key)
-            image_revision = refresh_cas(server, key) or 0
+            _, package, seed = WORLDS[args.world]
+            image_revision = refresh_cas(server, key, package, seed) or 0
         except (Refused, StoreError, URLError, OSError) as error:
             print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
     # A job whose run failed leaves the queue stopped; this runs it again (store.ts kick_jobs).
@@ -1050,9 +1264,9 @@ def run(args):
     print("Waiting for the store's app image.")
     wait_for_image(server, args.db, key, min_revision=image_revision)
     # The app gets the store's access key from scripts/cas.py only; one started with `npm run dev` is refused.
-    print(f"Open CAS against the store with scripts/cas.py --data-dir {args.data_dir}, which starts the app with the "
-          "store's access key; it then answers at:")
-    print(app_address(args.port, args.db, args.profile))
+    print(f"Open CAS against the store with scripts/cas.py{world_flag(args.world)} --data-dir {args.data_dir}, "
+          "which starts the app with the store's access key; it then answers at:")
+    print(world_app_address(args))
     return 0
 
 

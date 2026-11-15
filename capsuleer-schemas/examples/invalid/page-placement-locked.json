@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "po",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "po.moved",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "po"
+   },
+   "text": {
+    "title_key": "capsule.po.page.title",
+    "intent": "Example: a page that tries to move itself out of its home.",
+    "description": "Part of the po example set in capsuleer-schemas: a page may take placement.order, but the rest of placement stays locked for its type."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "values": {
+    "placement.target": "float"
+   }
+  }
+ ]
+}

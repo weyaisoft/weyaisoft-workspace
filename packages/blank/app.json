@@ -1,0 +1,31 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "blank.app",
+  "type": {
+    "id": "app",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "blank.app.title",
+    "help_key": "blank.app.help",
+    "purpose_key": "blank.app.purpose",
+    "intent": "The root of a blank world, holding its first capsule.",
+    "description": "A new world starts with this app root and one capsule in it; the owner's agent builds the rest."
+  },
+  "values": {
+    "appearance.show_title": false,
+    "layout.place_contents": "centre"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1794614400000
+  }
+}

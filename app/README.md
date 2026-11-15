@@ -90,7 +90,18 @@ before stopping it. No browser opens. Logs and process records live in `temp/cas
 Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
 An occupied port without a matching process record is refused before either server starts.
 
-Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`. Each start builds the runtime the app
+`--blank` starts a blank world instead of CAS's: the store's baseline (the catalogues, text and themes
+`crates/capsule-store/build.rs` embeds as `BASELINE`) and `packages/blank/`, an app root holding one text capsule, with
+no schema examples and no CAS frame. It has a store of its own, `capsuleer-blank` in `temp/cas-blank/` (`--db` and
+`--data-dir` change them), so CAS's store and saved values are untouched. `packages/blank/` is a seed: a new store
+takes it in as one change set made by `dev-store` (revision 1 in History), so an agent's first change to it can be
+undone, and a restart never puts it back, so what an agent built survives. A blank store made before the seed was
+logged says so on start, with the steps to load it again (`scripts/dev_store.py --blank --reset --data-dir
+temp/cas-blank`, which clears what was built). Stop it with `--blank --stop`. It takes the same ports by
+default; give it others (`--port 3399 --app-port 5273`) to run it beside CAS. A store loaded with one world is refused
+when started as the other.
+
+Before the first start, run `npm ci --offline --cache vendor/npm` in `app/` (the cache is `app/vendor/npm`, tracked), with an official Node.js 22.18 or later on the `PATH` ([setup](../README.md#setup)). Each start builds the runtime the app
 loads (`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`, which does nothing
 when it is current), so the app never runs a runtime older than the store's image. The launcher reports missing
 dependencies or a failed runtime build without starting either server.
@@ -401,6 +412,9 @@ children as they change.
 at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
 including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
 Floating capsules do not reserve gaps in their former host, and bar slots keep their existing edge spacing.
+`layout.place_contents` (setting catalogue 11) places what a capsule holds: `start`, the default, as above, or
+`centre`, which draws its hosts' children at their own width in the middle of the capsule, both ways. The blank
+world's app root uses it to put its first capsule in the middle of the window.
 
 In toolbar and filters rows and bar bodies, `layout.weight` shares any unused main-axis space after content
 and gaps. The whole-number weight is 0–100, default 1; zero keeps the content size. Each share stays within
@@ -851,8 +865,11 @@ For clicks, keys and waits before a shot, list the visits in a JSON file and pas
 
 Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
 default; `null` to skip). Steps are `click`, `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
-`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds) and `shot` (a name). A visit writes `<name>.png`
-at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names must be unique.
+`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds), `shot` (a name) and `boxes` (a name), which
+saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
+document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
+writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
+must be unique, and so must box map names.
 
 Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
 (`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the
@@ -860,7 +877,7 @@ next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the fol
 
 ## Install, build and test (offline)
 
-Installs run offline, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
+Installs run offline, so `vendor/npm` (here, `app/vendor/npm`) holds every package tarball `package-lock.json` pins, including the
 esbuild and Rollup binaries for both Windows x64 and Linux x64 (glibc). From this folder:
 
 ```text

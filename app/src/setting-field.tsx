@@ -52,7 +52,7 @@ const layerNames: Record<Layer, [string, string]> = {
   own: ['cas.setting.layer.own', 'Set by this capsule'], shared: ['cas.setting.layer.shared', 'Shared'],
   personal: ['cas.setting.layer.personal', 'Yours'], global_override: ['cas.setting.layer.global_override', 'Set for everyone'] }
 const units: Record<string, string> = { px: 'px', percent: '%' }
-// The text keys of why a field can't be edited (packages/cas/frame/text.en-GB.json), and the English an image without
+// The text keys of why a field can't be edited (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without
 // them shows instead (as the move grip's name does).
 const READ_ONLY: Record<Exclude<Personal, 'personal'> | 'no_store', [string, string]> = {
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
