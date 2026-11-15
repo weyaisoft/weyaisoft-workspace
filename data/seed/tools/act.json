@@ -81,11 +81,111 @@
         },
         "ask_id": {
           "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/json"
+          }
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "done": {
+          "type": "string"
+        },
+        "run": {
+          "type": "object",
+          "properties": {
+            "run_id": {
+              "type": "string"
+            },
+            "caller": {
+              "type": "string"
+            },
+            "element": {
+              "type": "string"
+            },
+            "behaviour": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "capability": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "started": {
+              "type": "number"
+            },
+            "updated": {
+              "type": "number"
+            },
+            "ask_id": {
+              "type": "string"
+            },
+            "error": {
+              "type": "string"
+            },
+            "result": {
+              "$ref": "#/$defs/json"
+            },
+            "exit_code": {
+              "type": "integer"
+            },
+            "pid": {
+              "type": "integer"
+            },
+            "start": {
+              "type": "string"
+            },
+            "via": {
+              "$ref": "#/$defs/json"
+            }
+          }
         }
       },
       "required": [
         "answer"
-      ]
+      ],
+      "$defs": {
+        "json": {
+          "anyOf": [
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/json"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/json"
+              }
+            }
+          ]
+        }
+      }
     },
     "works_on": [
       "*"

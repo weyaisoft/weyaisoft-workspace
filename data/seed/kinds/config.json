@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "config",
-  "description": "The service's config: the tool server's port, the web pages allowed to call it and the UTCP manual's version (ARC-0007, REQ-0051, REQ-0052).",
+  "description": "The service's config: the tool server's port, the web pages allowed to call it, the UTCP manual's version and the request limits (ARC-0007, REQ-0051, REQ-0052).",
   "order": 30,
   "owner": "synapse",
   "lifetime": null,
@@ -14,7 +14,11 @@
       "required": [
         "port",
         "allowed_origins",
-        "manual_version"
+        "manual_version",
+        "max_body",
+        "max_depth",
+        "request_timeout_s",
+        "request_deadline_s"
       ],
       "properties": {
         "port": {
@@ -38,6 +42,30 @@
           "type": "string",
           "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
           "description": "The UTCP manual's version (semantic versioning: a change a current client would break on raises the major)."
+        },
+        "max_body": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000,
+          "description": "The largest request body, in bytes."
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "How deeply a request body's JSON may nest."
+        },
+        "request_timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "description": "The longest the server waits for any one read of a request, and for the client to take its reply, in seconds."
+        },
+        "request_deadline_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "description": "The whole request (line, headers and body) must arrive within this many seconds of the connection, so a client that sends a byte at a time cannot hold a thread."
         }
       }
     },

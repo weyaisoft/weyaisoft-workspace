@@ -3,14 +3,18 @@
   "parent_id": "store.config",
   "kind": "config",
   "label": "Service",
-  "description": "The tool server's port, allowed web pages and manual version.",
+  "description": "The tool server's port, allowed web pages, manual version and request limits.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "port": 8850,
     "allowed_origins": [],
-    "manual_version": "1.0.0"
+    "manual_version": "1.0.0",
+    "max_body": 1000000,
+    "max_depth": 64,
+    "request_timeout_s": 10,
+    "request_deadline_s": 30
   },
   "settings": {},
   "permissions": []

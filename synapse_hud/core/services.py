@@ -325,8 +325,8 @@ _JSON_TYPES = {str: "string", bool: "boolean", int: "integer", float: "number", 
 
 
 def declared(value, schema):
-    """value cut down to what schema (a tool's output schema) declares: an object's declared properties, an array's
-    items, a scalar of a declared type or one of its enum/const values; anyOf/oneOf take the first branch that keeps
+    """value cut down to what schema (a tool's output schema) declares: an object's declared properties (and, when
+    additionalProperties is a schema, its other keys as that schema keeps them), an array's items, a scalar of a declared type or one of its enum/const values; anyOf/oneOf take the first branch that keeps
     it. Anything undeclared is dropped (None at the top or in an array), so an echo the tool does not declare is never
     kept. A schema declaring nothing keeps nothing. Each (value, schema) pair is worked out once, so a schema whose
     branches refer back to themselves costs no more than its size."""
@@ -350,11 +350,15 @@ def declared(value, schema):
         node, kept = resolve(node), _DROPPED
         if isinstance(node, dict) and depth < 64:
             properties, items, types = node.get("properties"), node.get("items"), node.get("type")
+            extra = node.get("additionalProperties")
+            properties = properties if isinstance(properties, dict) else None
+            extra = extra if isinstance(extra, dict) else None
             types = [types] if isinstance(types, str) else types if isinstance(types, list) else []
-            if isinstance(value, dict) and isinstance(properties, dict):
+            if isinstance(value, dict) and (properties is not None or extra is not None):
                 kept = {}
-                for name, sub in properties.items():
-                    if name in value and (v := walk(value[name], sub, depth + 1)) is not _DROPPED:
+                for name, item in value.items():
+                    sub = properties[name] if properties is not None and name in properties else extra
+                    if sub is not None and (v := walk(item, sub, depth + 1)) is not _DROPPED:
                         kept[name] = v
             elif isinstance(value, list) and isinstance(items, dict):
                 kept = [None if v is _DROPPED else v for v in (walk(x, items, depth + 1) for x in value)]

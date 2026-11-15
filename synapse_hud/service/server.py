@@ -7,17 +7,26 @@
                        shape as Synapse_Overlay's manual, so the stock utcp-http client and @utcp/mcp-bridge read it.
   POST /tools/<name>   one tool (tools.py); the JSON body is its args, the reply JSON.
 
-A request carrying an Origin header (a web page) is refused with 403 before anything else, unless the config record's
+A request whose Host header is not this server's own loopback address (127.0.0.1:<port> or localhost:<port>) is refused
+with 403 first, so a web page that rebinds a name of its own to 127.0.0.1 reaches nothing. A request carrying an Origin
+header (a web page) is refused with 403 before anything else, unless the config record's
 allowed_origins names that page: such a page gets its preflight answered and the headers that let it read replies, and
 still needs a token for every call. Every other request needs a valid bearer token (tokens.py); the caller it maps to
 is who the call is for. Replies: 200 done, 202 waiting for the owner's Approve (ask_id), errors {error, detail} with error
 "code: reason" (a stock utcp-http client shows only the first of error, message and detail) and never a token, a stack
 trace or the request's body. emit() gets one line per request: the path, the caller, the status and an error's code.
+
+The limits are the config record's: max_body (bytes), max_depth (JSON nesting), request_timeout_s (the longest wait for
+any one read) and request_deadline_s (the whole request, line, headers and body, must arrive within it from the
+connection, so a client that sends a byte at a time cannot hold a thread).
 """
 from __future__ import annotations
 
+import io
 import json
+import socket
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from synapse_hud.core.store import StoreError
@@ -29,9 +38,6 @@ HOST = "127.0.0.1"
 CONFIG = "config.service"
 UTCP_VERSION = "1.0.1"
 TOKEN_VARIABLE = "SYNAPSE_HUD_TOKEN"
-MAX_BODY = 1_000_000
-MAX_DEPTH = 64
-REQUEST_TIMEOUT_S = 10
 PREFLIGHT_HEADERS = {"Access-Control-Allow-Methods": "GET, POST",
                      "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600"}
 
@@ -41,7 +47,8 @@ class ConfigError(StoreError):
 
 
 def config(store):
-    """The config record's fields (port, allowed_origins, manual_version); ConfigError when it is missing."""
+    """The config record's fields (port, allowed_origins, manual_version and the limits); ConfigError when it is
+    missing."""
     record = store.get(CONFIG)
     if record is None or record["kind"] != "config":
         raise ConfigError(f"there is no config record {CONFIG}")
@@ -50,6 +57,27 @@ def config(store):
 
 def _error(code, detail):
     return {"error": f"{code}: {detail}", "detail": detail}
+
+
+class _Deadline:
+    """The connection as the request reader sees it: each read waits at most the time left before the deadline (and
+    never longer than the timeout), so the whole request must arrive in time however slowly it drips."""
+
+    def __init__(self, sock, timeout, deadline):
+        self.sock, self.timeout, self.deadline = sock, timeout, deadline
+
+    def recv_into(self, buffer, *args):
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the request did not arrive in time")
+        self.sock.settimeout(min(self.timeout, left))
+        return self.sock.recv_into(buffer, *args)
+
+    def _decref_socketios(self):
+        pass  # The server closes the real socket.
+
+    def __getattr__(self, name):
+        return getattr(self.sock, name)
 
 
 def _depth(value):
@@ -102,6 +130,10 @@ class ToolServer:
 
     def handle(self, method, path, headers, read_body):
         """(HTTP status, reply or None, caller or None) for one request."""
+        settings = config(self.store)
+        host = (headers.get("Host") or "").lower()
+        if host not in (f"{HOST}:{self.port}", f"localhost:{self.port}"):
+            return 403, _error("host_refused", "the Host header must be this server's own loopback address"), None
         path = path.split("?", 1)[0]
         if path != "/utcp" and not path.startswith("/tools/"):
             return 404, _error("not_found", "the paths are GET /utcp and POST /tools/<name>"), None
@@ -124,16 +156,20 @@ class ToolServer:
             length = int(headers.get("Content-Length") or "0")
         except ValueError:
             return 400, _error("bad_length", "Content-Length must be a whole number"), caller
-        if not 0 <= length <= MAX_BODY:
-            return 413, _error("too_large", f"the body is at most {MAX_BODY} bytes"), caller
+        if not 0 <= length <= settings["max_body"]:
+            return 413, _error("too_large", f"the body is at most {settings['max_body']} bytes"), caller
         try:
-            args = json.loads(read_body(length).decode("utf-8")) if length else {}
+            raw = read_body(length)
+        except (TimeoutError, OSError):
+            return 408, _error("timeout", "the request did not arrive in time"), caller
+        try:
+            args = json.loads(raw.decode("utf-8")) if length else {}
         except (UnicodeDecodeError, ValueError, RecursionError):
             return 400, _error("malformed_json", "the body must be a JSON object in UTF-8"), caller
         if not isinstance(args, dict):
             return 400, _error("malformed_json", "the body must be a JSON object"), caller
-        if _depth(args) > MAX_DEPTH:
-            return 400, _error("malformed_json", f"the body nests deeper than {MAX_DEPTH} levels"), caller
+        if _depth(args) > settings["max_depth"]:
+            return 400, _error("malformed_json", f"the body nests deeper than {settings['max_depth']} levels"), caller
         try:
             reply = self.tools.call(caller, name, args)
         except Refused as e:
@@ -146,7 +182,16 @@ class ToolServer:
 class _Handler(BaseHTTPRequestHandler):
     server_version = "SynapseHUD"
     sys_version = ""
-    timeout = REQUEST_TIMEOUT_S  # A client that stops sending is dropped instead of holding its thread for good.
+
+    def setup(self):
+        """Every read of the request waits at most request_timeout_s and all of it must arrive within
+        request_deadline_s of the connection (the config record's)."""
+        settings = config(self.server.service.store)
+        self.timeout = settings["request_timeout_s"]
+        super().setup()
+        self.rfile.close()
+        deadline = time.monotonic() + settings["request_deadline_s"]
+        self.rfile = io.BufferedReader(socket.SocketIO(_Deadline(self.connection, self.timeout, deadline), "rb"))
 
     def log_message(self, *_):
         pass  # emit() gets its own lines, with no headers or inputs.
@@ -154,6 +199,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _serve(self):
         service = self.server.service
         status, reply, caller = service.handle(self.command, self.path, self.headers, self.rfile.read)
+        self.connection.settimeout(self.timeout)  # The reply gets the whole timeout, whatever the deadline left.
         service.emit({"path": self.path.split("?", 1)[0][:80], "caller": caller, "status": status,
                       **({"error": reply["error"].split(":", 1)[0]} if reply and status >= 400 else {})})
         body = b"" if reply is None else json.dumps(reply, ensure_ascii=False, default=str).encode("utf-8")
