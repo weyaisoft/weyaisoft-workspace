@@ -193,6 +193,24 @@ stored.
 | menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
 | launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it |
+| script_text | script_text | any script in the image as text, edited and saved as its capsules (core 22) |
+
+### Scripts as text (BRN-0111, core 22)
+
+A `script_text` capsule (CAS's is `cas.pages.map.scripts`, on the Map page) shows any script in the image as text and
+saves an edit as the script's own capsules; the capsules stay the source and the text is drawn from them each time they
+change. `app/src/script-text.ts` writes and reads the text: the script's line (`script`, its op's settings, its intent
+after `#`) with its ports and `finally` indented under it; one line per capsule in its `steps` host (its type, name,
+op and settings as `name=value`, a bare word or JSON, and its intent after `#`) with its bindings (`port <- kind ref`)
+and ports (`in|out name {value type}`) indented under it; then `flow from [exit] -> to` and `wire from.port -> to.port`
+in the script's order. A capsule is named by its id less the script's and a dot, or by `@` and its whole id.
+
+Saving reads the text back and sends one change set: a put at the next revision for each capsule whose logic, ports,
+bindings or intent changed, a delete for each line taken away, and a new capsule (owned by the person, with a title
+text entry from its name) for each line added, which needs its intent after `#`. Text read back unchanged makes no
+change; `app/src/script-text.test.ts` checks that for every script in the CAS and demo images. A line that can't be
+read is refused before anything is sent, and a compiler or store refusal names the line of the capsule, flow entry,
+wire, port or binding it is about.
 
 ### Several apps in one store (goal 28f, core 19)
 

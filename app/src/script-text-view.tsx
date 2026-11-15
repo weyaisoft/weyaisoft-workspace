@@ -4,12 +4,12 @@
 // the compiler checks before it is sent and the store checks again. A refusal names its line, marks it beside the text and
 // can take the caret there. The text is drawn from the capsules each time they change, so it is only ever a view of them;
 // an unsaved edit is kept while the person works on it, and Discard edits goes back to the capsules as they are.
-import { useContext, useId, useMemo, useRef, useState } from 'react'
+import { useContext, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { capsuleTitle } from './rename'
 import { isEmpty, readScriptText, refusalLine, scriptsOf, scriptText, TextProblem, type Problem } from './script-text'
-import { refusalsOf, saveScript } from './store'
+import { ATTEMPTS, loadWorldRevision, refusalsOf, saveScript } from './store'
 
 type Word = (key: string) => string
 const fill = (words: string, values: Record<string, string | number> = {}) =>
@@ -83,7 +83,17 @@ export function ScriptTextView({ view }: { view: RendererView }) {
     if (isEmpty(change)) { setOutcome({ unchanged: true }); return }
     setOutcome({ saving: true })
     try {
-      await saveScript(store.address, store.revision, change, say(view.word, 'cas.script_text.intent', { script: title }))
+      // The set names the world revision read just before it is sent, not the one the page last drew (issue 746): a fold
+      // or any other save a moment earlier moves the world on. Refused because only the world moved, it is sent again at
+      // the new revision; a capsule of the script that moved since it was drawn refuses it, so no one's change is lost.
+      for (let attempt = 1; ; attempt++) {
+        const base = (await loadWorldRevision(store.address)).world
+        try { await saveScript(store.address, base, change, say(view.word, 'cas.script_text.intent', { script: title })); break }
+        catch (error) {
+          const why = (error as Error).message
+          if (attempt === ATTEMPTS || !/\bR_WORLD_REVISION\b/.test(why) || /\bR_REPLACES_REVISION\b/.test(why)) throw error
+        }
+      }
     } catch (error) {
       const refusals = refusalsOf(error)
       setOutcome({ refused: refusals.length
@@ -104,12 +114,13 @@ export function ScriptTextView({ view }: { view: RendererView }) {
     : edited ? say(view.word, 'cas.script_text.edited') : ''
   return <div className="script-text">
     {chooser}
-    <div className="script-text-editor" data-refused={refused.length ? '' : undefined}>
+    <div className="script-text-editor" data-refused={refused.length ? '' : undefined}
+      style={{ '--script-digits': String(lines).length } as CSSProperties}>
       <div ref={gutter} className="script-text-gutter" aria-hidden="true">
         {Array.from({ length: lines }, (_, n) => <span key={n} data-marked={marked.has(n + 1) ? '' : undefined}>{n + 1}</span>)}
       </div>
       <textarea ref={area} className="script-text-area" value={text} readOnly={readOnly} spellCheck={false} wrap="off"
-        autoCapitalize="off" autoComplete="off" rows={Math.min(Math.max(lines + 1, 8), 26)} data-focus-stop=""
+        autoCapitalize="off" autoComplete="off" rows={Math.min(Math.max(lines + 1, 8), 18)} data-focus-stop=""
         aria-label={say(view.word, 'cas.script_text.editor', { title })} aria-invalid={refused.length ? true : undefined}
         aria-describedby={refused.length ? `${id}-refusals` : undefined}
         onScroll={event => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop }}

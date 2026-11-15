@@ -466,17 +466,21 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .script-text-choose select { min-height: 26px; min-width: 0; max-width: 100%; font: inherit; font-size: 1.1em; color: var(--theme-text);
   background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 6px; }
 .script-text-choose select:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
-.script-text-editor { --script-line: 1.6; display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0;
+/* The line numbers sit over the editor's left edge and follow the text's scroll; the text sets the editor's height. */
+.script-text-editor { --script-line: 1.6; --script-gutter: calc(max(var(--script-digits, 2), 2) * 1ch + 24px); position: relative; min-width: 0;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; line-height: var(--script-line);
   background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); overflow: hidden; }
 .script-text-editor:focus-within { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .script-text-editor[data-refused] { border-color: var(--theme-loss); }
-.script-text-gutter { display: flex; flex-direction: column; padding: 8px 10px 8px 12px; overflow: hidden; text-align: end;
-  color: var(--theme-text_2); font-variant-numeric: tabular-nums; border-inline-end: 1px solid var(--theme-line_2); user-select: none; }
-.script-text-gutter span { min-width: 2ch; }
+.script-text-gutter { position: absolute; inset-block: 0; inset-inline-start: 0; box-sizing: border-box; width: var(--script-gutter);
+  /* The bottom padding lets the numbers scroll as far as the text, whose horizontal scrollbar takes room from it. */
+  display: flex; flex-direction: column; padding: 8px 10px 40px 12px; overflow: hidden; text-align: end; z-index: 1;
+  color: var(--theme-text_2); background: var(--theme-surface_2); font-variant-numeric: tabular-nums;
+  border-inline-end: 1px solid var(--theme-line_2); user-select: none; pointer-events: none; }
+.script-text-gutter span { flex: none; white-space: nowrap; }
 .script-text-gutter span[data-marked] { color: var(--theme-loss); font-weight: 700;
-  background: color-mix(in srgb, var(--theme-loss) 16%, transparent); margin-inline: -10px -12px; padding-inline: 10px 12px; }
-.script-text-area { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 8px 12px; border: 0; outline: 0;
+  background: color-mix(in srgb, var(--theme-loss) 16%, transparent); margin-inline: -12px -10px; padding-inline: 12px 10px; }
+.script-text-area { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 8px 12px 8px calc(var(--script-gutter) + 12px); border: 0; outline: 0;
   resize: vertical; font: inherit; line-height: inherit; tab-size: 2; white-space: pre; overflow: auto; color: var(--theme-text);
   background: transparent; caret-color: var(--theme-accent); }
 .script-text-area::selection { background: color-mix(in srgb, var(--theme-accent) 35%, transparent); }

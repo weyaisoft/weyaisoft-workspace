@@ -571,6 +571,10 @@ and [375 by 812](screenshots/cas-frame-375x812.png). To refresh them, run
 `CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
 on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
 
+The Map page's Scripts as text (`cas.pages.map.scripts`, folded) shows any script in the store as text and saves an
+edit as the script's capsules (`src/script-text-view.tsx`, `src/script-text.ts`; capsuleer-schemas/README.md "Scripts
+as text"). A refusal names its line, marked beside the text; Ctrl+S saves.
+
 ## Focus and keys
 
 `src/keys.ts` attaches one controller to the drawn app. Every drawn capsule's outer element can take focus and

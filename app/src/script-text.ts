@@ -373,5 +373,6 @@ export function refusalLine(change: ScriptChange, refusal: { capsule?: string; p
   const sub = change.subLines.get(capsule)
   if (sub && port !== undefined && sub.ports[port] !== undefined) return sub.ports[port]
   if (sub && binding !== undefined && sub.bindings[binding] !== undefined) return sub.bindings[binding]
-  return change.lines.get(capsule) ?? change.header
+  // A refusal about no capsule of the script (the world's revision, say) is about no line: 0.
+  return change.lines.get(capsule) ?? 0
 }
