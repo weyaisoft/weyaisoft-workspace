@@ -497,25 +497,15 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .history-undo:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .history-undo:disabled { opacity: .6; cursor: not-allowed; }
 .history-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
-/* Goal 7: a row's Roll back to here… link, and the rollback panel under its row (src/rollback.tsx): its title, one row per
-   capsule (checkbox, title and id, what changes, and why it can't go back when it can't), a refusal and its two buttons.
-   Everything wraps on a narrow screen rather than overflowing it. */
+/* Goal 7: a row's Roll back to here… link (src/history.tsx), which opens the Roll back dialog capsule (src/rollback.tsx). */
+.history-rollback:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .history-rollback { min-height: 24px; }
-.history-rollback:focus-visible, .rollback-panel:focus-visible, .rollback-row input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
-.rollback-panel { flex-basis: 100%; min-width: 0; margin-block: 4px; padding: 8px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); }
+/* Compare two times and Where was it (src/history-diff.tsx, src/live-history.tsx) still use the rollback panel's title, note
+   and list rules. */
 .rollback-title { margin: 0 0 6px; font-size: 1em; }
-.rollback-note, .rollback-refusal { margin: 0 0 6px; }
-.rollback-status:empty { margin: 0; }
-.rollback-refusal { color: var(--theme-loss); }
+.rollback-note { margin: 0 0 6px; }
 .rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
-.rollback-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
-.rollback-row input { margin: 0; width: 18px; height: 18px; }
-.rollback-row label, .rollback-line, .rollback-why { grid-column: 2; min-width: 0; }
-.rollback-id, .rollback-line { color: var(--theme-text_2); font-size: 0.85em; }
-.rollback-why, .rollback-new { margin: 0; font-size: 0.85em; grid-column: 2; }
-.rollback-added { display: block; overflow-wrap: anywhere; }
 .history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
-.rollback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Goal 24b: Compare two times above the History list (src/history-diff.tsx): its title, the two times and Compare on one
    line that wraps on a narrow screen, a refusal, and the result's heading with a row per capsule and a line per field. */
 .history-compare { margin-block-end: 8px; padding: 8px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); overflow-wrap: anywhere; }

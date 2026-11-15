@@ -963,8 +963,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // Goal 28a: a version 2 table, chart or text reads its bound input ports, and a table's row selection is raised into
     // the scripts that start on table.row_selected (src/content.ts).
     const values = readsPorts(renderer) ? contentValues(capsule, port => portInput(frame, id, port)) : undefined
-    const select = renderer === 'table' && frame.machines?.raise
-      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined
+    const select = renderer !== 'table' ? undefined : frame.select?.(id) ?? (frame.machines?.raise
+      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined)
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}

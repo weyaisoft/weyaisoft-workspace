@@ -7,8 +7,9 @@
 // view's own and last while it is drawn. Headings, rows and pager buttons are the capsule's focus stops (src/keys.ts), so
 // pressing one keeps focus on it rather than moving it to the capsule; a disabled pager button is none, as Tab can't stop there.
 // The plain prop draws a table to read: headings as labels that don't sort, no row count, and rows that are neither focus
-// stops nor selected by a press (a capsule's Help actions). More rows than a page still page.
-import { useMemo, useState, type KeyboardEvent } from 'react'
+// stops nor selected by a press (a capsule's Help actions). More rows than a page still page. The checks prop draws a check
+// box at the start of each row (issue 752, Roll back's capsules): pressing it sends the row's key as selecting the row does.
+import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
@@ -33,6 +34,10 @@ export function Table({ view }: { view: RendererView }) {
   const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
   const tones = (view.inputs.tones ?? {}) as Record<string, string>
   const plain = view.inputs.plain === true
+  // A check box per row (issue 752): its record field, and the field that turns a row's box off.
+  const checks = typeof view.inputs.checks === 'string' ? view.inputs.checks : undefined
+  const off = typeof view.inputs.checks_off === 'string' ? view.inputs.checks_off : undefined
+  const cells = useId()
   const size = typeof view.readSetting('content.table.page_size') === 'number' ? view.readSetting('content.table.page_size') as number : 25
   const ordered = useMemo(() => (all ?? []).map((record, at) => ({ record, at })).sort((a, b) => {
     if (pinFirst) {
@@ -76,7 +81,8 @@ export function Table({ view }: { view: RendererView }) {
   return <div className="table-view">
     <div className="table-scroll">
       <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1} data-plain={plain || undefined}>
-        <thead><tr>{columns.map(column => {
+        <thead><tr>{checks !== undefined && <th scope="col" className="table-check" {...view.part('header_cell')}>
+          <span className="table-check-heading">{say('cas.table.chosen')}</span></th>}{columns.map(column => {
           const by = sort[0]?.column === column ? sort[0].desc ? 'descending' : 'ascending' : 'none'
           const type = fields.get(column)
           return <th key={column} scope="col" aria-sort={plain ? undefined : by} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('header_cell')}>
@@ -90,10 +96,22 @@ export function Table({ view }: { view: RendererView }) {
         })}</tr></thead>
         <tbody>{shownRows.map(({ record, at: place }) => {
           const isPinned = pinFirst && record[pinned!] === true
-          const pressable = plain ? {} : { tabIndex: 0, 'data-focus-stop': '', 'aria-selected': selected === place,
+          const pressable = plain || checks !== undefined ? {} : { tabIndex: 0, 'data-focus-stop': '', 'aria-selected': selected === place,
             onClick: () => choose(record, place), onKeyDown: (event: KeyboardEvent) => keyed(event, record, place) }
-          return <tr key={place} {...pressable} data-pinned={isPinned || undefined} {...view.part(isPinned ? 'pinned_row' : 'row')}>
-            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say} />)}
+          const named = key !== undefined && record[key] !== undefined && record[key] !== null ? String(record[key]) : undefined
+          // A check box is named by the row's first column and its key column, and described by the others.
+          const keyAt = key === undefined ? -1 : columns.indexOf(key)
+          const label = [0, ...keyAt > 0 ? [keyAt] : []].map(n => `${cells}-${place}-${n}`).join(' ')
+          const about = columns.map((_, n) => n).filter(n => n > 0 && n !== keyAt && record[columns[n]] !== '' && record[columns[n]] != null)
+            .map(n => `${cells}-${place}-${n}`).join(' ') || undefined
+          return <tr key={place} {...pressable} data-key={named} data-pinned={isPinned || undefined} {...view.part(isPinned ? 'pinned_row' : 'row')}>
+            {checks !== undefined && <td className="table-check" {...view.part('cell')}>
+              <input type="checkbox" checked={record[checks] === true} disabled={off !== undefined && record[off] === true}
+                aria-labelledby={label} aria-describedby={about}
+                {...(off !== undefined && record[off] === true ? {} : { 'data-focus-stop': '' })}
+                onChange={() => view.select?.(place, named ?? '')} /></td>}
+            {columns.map((column, n) => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say}
+              id={checks !== undefined ? `${cells}-${place}-${n}` : undefined} />)}
           </tr>
         })}</tbody>
       </table>
@@ -114,9 +132,9 @@ export function Table({ view }: { view: RendererView }) {
 // One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value.
 // Issue 596: a cell's text is its row's value, marked data-filled as a filled value is, any word of the table in it
 // (a month, Yes or No) marked data-word.
-function Cell({ view, value, type, tones, say }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; say: Say }) {
+function Cell({ view, value, type, tones, say, id }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; say: Say; id?: string }) {
   const text = drawn(shownParts(value, type, say))
   if (type?.kind === 'choice' && typeof value === 'string')
-    return <td {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
-  return <td data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} data-filled="" {...view.part('cell')}>{text}</td>
+    return <td id={id} {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
+  return <td id={id} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} data-filled="" {...view.part('cell')}>{text}</td>
 }

@@ -9,6 +9,7 @@ import { useRenameScreen } from './rename'
 import { drawnHost, useHideScreen } from './hide-confirm'
 import { useSaveLayoutScreen } from './layouts'
 import { useSettingsScreen } from './settings-dialog'
+import { useRollbackScreen } from './rollback'
 
 type Props = Omit<ComponentProps<typeof CapsuleDialog>, 'screen' | 'close'> & {
   close: (to?: string) => void; root: string; elements: ReadonlyMap<string, HTMLElement>
@@ -55,7 +56,11 @@ function Redraw({ root: _, elements: __, follow: ___, dismiss, asked: ____, revi
   return <CapsuleDialog {...props} close={done} screen={screen} />
 }
 
-const SCREENS = { rename: Rename, hide: Hide, save_layout: SaveLayout, settings: Settings, missing: Missing, redraw: Redraw }
+// Roll back (goal 24): the revision the asker gave; Cancel, Escape or a save close it.
+const Rollback = ({ root: _, elements: __, follow: ___, dismiss: _d, asked: _a, revision: _r, ...props }: Props) =>
+  <CapsuleDialog {...props} screen={useRollbackScreen(props.image, props.locale, Number(props.open.facts?.revision), props.close)} />
+
+const SCREENS = { rollback: Rollback, rename: Rename, hide: Hide, save_layout: SaveLayout, settings: Settings, missing: Missing, redraw: Redraw }
 
 export function OpenDialog(props: Props) {
   const target = dialogTarget(props.image.capsules[props.open.id])
