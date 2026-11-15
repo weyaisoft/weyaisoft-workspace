@@ -78,7 +78,11 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
   and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
-  agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes.
+  agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes,
+  each with its label and help from the catalogue. Siblings are drawn in `placement.order`, then by id, and an app shows
+  one page at a time (the first, until a script opens another), with the capsules beside its pages kept on screen.
+  The blank world shows only what is built in it, History too: ask the agent for a capsule of type `history` to see
+  every change.
 - Logic (`logic.ts`): `add_script` makes a script in the logic of the app holding a capsule, with steps that run in
   order and, with `when`, a trigger: a press on a capsule (`gesture.press`, the default) or another catalogued event it
   raises. A step opens a capsule (`open`: a page is shown, anything else focused), sets a value (`set`: a variable, the
