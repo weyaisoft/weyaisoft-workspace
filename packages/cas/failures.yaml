@@ -627,3 +627,43 @@ failures:
     status: closed
     fix: 'PR 772: while a step is refused, the command line previews the steps before its colon and says Enter waits for this one to finish'
     test: {file: app/src/command-line.test.tsx, name: 'a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts'}
+  - id: FAIL-0085
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A state machine could not wait: no transition fired after a time in a state, so a timed step such as a lamp dimming or a notice timing out had to live in a script timer outside the machine (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds after_ms transitions; a wake takes those due by the run''s recorded time, leaving the state cancels them, and each run reports when the next falls due so the app wakes the machine then'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'a_wait_fires_on_a_wake_once_its_state_has_been_active_that_long_and_leaving_the_state_cancels_it'}
+  - id: FAIL-0086
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'States could not nest: a machine with a task inside a mode had to repeat every transition for every combination of states (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds a state''s parent and a compound state''s initial child; entering enters ancestors and defaults outermost first, leaving goes deepest first, and capc refuses an unknown or looping parent, nesting deeper than 8 and a compound state without an initial child'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'entering_a_nested_parallel_state_enters_each_region_outermost_first_and_names_every_active_simple_state'}
+  - id: FAIL-0087
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine could be in only one state at a time, so two independent parts of one behaviour (a task and a lamp) needed two machines kept in step by hand (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds parallel states whose regions are active at once; an event takes at most one transition per region, and capc refuses a region without an initial state and more than 8 regions'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'one_event_takes_a_transition_in_each_region_that_has_one'}
+  - id: FAIL-0088
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine could not return to where it was: leaving a compound state and coming back always started it again from its first child (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds shallow and deep history states; a transition to one restores the child or every descendant its parent had when last left, and capc refuses history outside a compound state'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'shallow_history_returns_to_the_child_and_deep_history_to_every_descendant'}
+  - id: FAIL-0089
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine''s current state could not be wired: no other logic or renderer could read which state it was in (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds a machine''s state_variable, a plain text variable it owns that every successful run sets to its current state; the Gallery''s State machine panel shows it, and capc refuses one that isn''t the machine''s own long enough plain text variable'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'the_state_variable_holds_the_current_state_and_other_logic_reads_it'}
