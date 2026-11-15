@@ -1,0 +1,214 @@
+// TST-0159, SignIn's email screens: the address field and the steps only as publicConfig's emailAuth says, the code
+// step, the link-only and code-only steps, and the link's page, whose token leaves the address bar on load and is sent
+// only in the body of the button's POST.
+
+import { act, createElement } from "react";
+import { describe, expect, it } from "vitest";
+
+import { SignIn } from "../../src/components/index.js";
+import { defaultLocalization as en, formatMessage } from "../../src/localization/index.js";
+import { checkPublicConfig } from "../../src/provider/config.js";
+import type { PublicConfig } from "../../src/provider/index.js";
+import { type ApiReply, CONFIG, api, assign, click, currentPath, installComponents, locate, makeContext, mountWith, ok, settle } from "./setup.js";
+
+installComponents();
+
+const BOTH: PublicConfig = { ...CONFIG, emailAuth: { code: true, link: true, signUp: true }, emailDelivery: true };
+const LINK_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: false, link: true, signUp: true } };
+const CODE_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: true, link: false, signUp: true } };
+const ADDRESS = "maren.holloway@example.test";
+// A made-up link token in the shape core writes: 43 base64url characters.
+const TOKEN = `${"Vq7n".repeat(10)}R2x`;
+const SIGNED_IN = ok({ accessToken: "a.b.c", expiresAt: 1 });
+const REFUSED: ApiReply = { status: 400, body: { error: "invalid_request" } };
+const OTHER_BROWSER: ApiReply = { status: 400, body: { error: "invalid_request", reason: "email_other_browser" } };
+
+const q = <T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T => {
+  const found = root.querySelector<T>(selector);
+  if (found === null) throw new Error(`no ${selector}`);
+  return found;
+};
+const bodies = (path: string): unknown[] => api.current.calls.filter((call) => call.method === "POST" && call.path === path).map((call) => JSON.parse(call.body ?? "null"));
+const alerts = (root: ParentNode): string[] => [...root.querySelectorAll('[role="alert"]')].map((element) => element.textContent ?? "");
+const buttonByText = (root: ParentNode, label: string): HTMLButtonElement => {
+  const found = [...root.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === label);
+  if (found === undefined) throw new Error(`no button ${label}`);
+  return found;
+};
+
+async function type(element: HTMLInputElement, value: string): Promise<void> {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(element, value);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+}
+
+async function signedOut(config: PublicConfig) {
+  return mountWith(makeContext({ isSignedIn: false, publicConfig: config }).value, () => createElement(SignIn));
+}
+
+/** The card with the address typed and sent, now on the step after it. */
+async function sentTo(config: PublicConfig) {
+  const tab = await signedOut(config);
+  await type(q<HTMLInputElement>(tab.container, "input[type=email]"), ADDRESS);
+  api.current.on("POST", "/email/sign-in/code", ok({ sent: true }));
+  await click(q(tab.container, "[data-evo-email-form] button[type=submit]"));
+  return tab;
+}
+
+async function typeCode(root: ParentNode, code: string): Promise<void> {
+  await type(q<HTMLInputElement>(root, "input[autocomplete=one-time-code]"), code);
+}
+
+describe("SignIn's email field", () => {
+  it("is not there while emailAuth is off, and an older publicConfig without emailAuth reads as off", async () => {
+    const { emailAuth: _emailAuth, emailDelivery: _emailDelivery, ...older } = BOTH;
+    const read = checkPublicConfig(older);
+    expect(read.emailAuth).toEqual({ code: false, link: false, signUp: false });
+    expect(read.emailDelivery).toBe(false);
+    const tab = await signedOut(read);
+    expect(tab.container.querySelector("input")).toBeNull();
+    expect(tab.container.querySelector("[data-evo-divider]")).toBeNull();
+    expect([...tab.container.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Sign in with GitHub"]);
+  });
+
+  it("follows the provider buttons after an 'or' and asks for nothing until Continue", async () => {
+    const tab = await signedOut(BOTH);
+    expect(q(tab.container, "[data-evo-divider]").textContent).toBe(en.emailOr);
+    const field = q<HTMLInputElement>(tab.container, "input[type=email]");
+    expect(q(tab.container, `label[for="${field.id}"]`).textContent).toBe(en.emailLabel);
+    expect(field.autocomplete).toBe("email");
+    expect(api.current.calls).toEqual([]);
+  });
+
+  it("refuses a half-typed address in its own line and sends nothing", async () => {
+    const tab = await signedOut(BOTH);
+    const field = q<HTMLInputElement>(tab.container, "input[type=email]");
+    await type(field, "maren.holloway@");
+    await click(q(tab.container, "[data-evo-email-form] button[type=submit]"));
+    expect(api.current.calls).toEqual([]);
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(q(tab.container, `#${CSS.escape(field.getAttribute("aria-describedby") ?? "")}`).textContent).toBe(en.emailInvalid);
+  });
+
+  it("says too many were asked for, on the card, when the server answers 429", async () => {
+    const tab = await signedOut(BOTH);
+    await type(q<HTMLInputElement>(tab.container, "input[type=email]"), ADDRESS);
+    api.current.on("POST", "/email/sign-in/code", { status: 429, body: { error: "rate_limited" } });
+    await click(q(tab.container, "[data-evo-email-form] button[type=submit]"));
+    expect(alerts(tab.container)).toEqual([en.emailRateLimited]);
+    expect(tab.container.querySelector("input[type=email]")).not.toBeNull();
+  });
+});
+
+describe("the code step", () => {
+  it("sends the address, then the six digits, and goes on once signed in", async () => {
+    const tab = await sentTo(BOTH);
+    expect(bodies("/email/sign-in/code")).toEqual([{ email: ADDRESS }]);
+    expect(q(tab.container, "h2").textContent).toBe(en.emailCheckTitle);
+    expect(q(tab.container, "[data-evo-lede]").textContent).toBe(formatMessage(en.emailCodeSent, { address: ADDRESS }));
+    expect(q(tab.container, "[data-evo-hint]").textContent).toBe(en.emailCodeLinkHint);
+    await typeCode(tab.container, "48 29a13");
+    expect([...tab.container.querySelectorAll("[data-evo-otp-cell]")].map((cell) => cell.textContent).join("")).toBe("482913");
+    api.current.on("POST", "/email/verify", SIGNED_IN);
+    await click(buttonByText(tab.container, en.emailSignIn));
+    expect(bodies("/email/verify")).toEqual([{ code: "482913" }]);
+    expect(assign).toHaveBeenCalledWith("/");
+  });
+
+  it("says a wrong code is wrong, and after the fifth refusal that the code no longer works", async () => {
+    const tab = await sentTo(BOTH);
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await typeCode(tab.container, "000000");
+      api.current.on("POST", "/email/verify", REFUSED);
+      await click(buttonByText(tab.container, en.emailSignIn));
+      if (attempt < 5) expect(alerts(tab.container)).toEqual([en.emailCodeWrong]);
+    }
+    expect(alerts(tab.container)).toEqual([en.emailCodeVoid]);
+    expect(tab.container.querySelector("[data-evo-hint]")).toBeNull();
+    expect(buttonByText(tab.container, en.emailResendCode).type).toBe("button");
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("with only the code on, says nothing about a link", async () => {
+    const tab = await sentTo(CODE_ONLY);
+    expect(tab.container.querySelector("input[autocomplete=one-time-code]")).not.toBeNull();
+    expect(tab.container.querySelector("[data-evo-hint]")).toBeNull();
+    expect(tab.container.textContent).not.toContain("link");
+  });
+
+  it("sends a new code for the same address, and Use a different address goes back to the field with it", async () => {
+    const tab = await sentTo(BOTH);
+    api.current.on("POST", "/email/sign-in/code", ok({ sent: true }));
+    await click(buttonByText(tab.container, en.emailResendCode));
+    expect(bodies("/email/sign-in/code")).toEqual([{ email: ADDRESS }, { email: ADDRESS }]);
+    expect(q(tab.container, "[data-evo-sent-note]").textContent).toBe(en.emailCodeResent);
+    await click(buttonByText(tab.container, en.emailDifferentAddress));
+    expect(q<HTMLInputElement>(tab.container, "input[type=email]").value).toBe(ADDRESS);
+  });
+});
+
+describe("the link-only step", () => {
+  it("has no code input, says a link was sent, and has the resend and different-address controls", async () => {
+    const tab = await sentTo(LINK_ONLY);
+    expect(tab.container.querySelector("input")).toBeNull();
+    expect(q(tab.container, "[data-evo-landing] > p").textContent).toBe(formatMessage(en.emailLinkSent, { address: ADDRESS }));
+    expect(buttonByText(tab.container, en.emailResendLink)).toBeDefined();
+    expect(buttonByText(tab.container, en.emailDifferentAddress)).toBeDefined();
+  });
+});
+
+describe("the link's page", () => {
+  it("removes the token from the address on load, sends nothing until the button, then sends it in the POST body only", async () => {
+    locate(`/sign-in?evo_email_link=${TOKEN}&from=mail#top`);
+    const tab = await signedOut(BOTH);
+    expect(currentPath()).toBe("/sign-in?from=mail#top");
+    expect(api.current.calls).toEqual([]);
+    expect(tab.container.innerHTML).not.toContain(TOKEN);
+    api.current.on("POST", "/email/verify-link", SIGNED_IN);
+    await click(buttonByText(tab.container, en.emailLinkFinish));
+    expect(api.current.calls.map((call) => call.path)).toEqual(["/email/verify-link"]);
+    expect(bodies("/email/verify-link")).toEqual([{ token: TOKEN }]);
+    expect(assign).toHaveBeenCalledWith("/sign-in?from=mail");
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(TOKEN);
+  });
+
+  it("names the address typed in this browser when it is still live", async () => {
+    const tab = await sentTo(BOTH);
+    await tab.unmount();
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const page = await signedOut(BOTH);
+    expect(q(page.container, "[data-evo-who] b").textContent).toBe(ADDRESS);
+  });
+
+  it("opened in another browser, says to open it where the address was entered, and signs nobody in", async () => {
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const tab = await signedOut(BOTH);
+    api.current.on("POST", "/email/verify-link", OTHER_BROWSER);
+    await click(buttonByText(tab.container, en.emailLinkFinish));
+    expect(q(tab.container, "h2").textContent).toBe(en.emailLinkOtherTitle);
+    expect(tab.container.textContent).toContain(en.emailLinkOtherBody);
+    expect(assign).not.toHaveBeenCalled();
+    await click(buttonByText(tab.container, en.emailLinkOtherBack));
+    expect(tab.container.querySelector("input[type=email]")).not.toBeNull();
+  });
+
+  it("a used or expired link says it no longer works", async () => {
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const tab = await signedOut(BOTH);
+    api.current.on("POST", "/email/verify-link", REFUSED);
+    await click(buttonByText(tab.container, en.emailLinkFinish));
+    expect(q(tab.container, "h2").textContent).toBe(en.emailLinkDeadTitle);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("with links off, the token still leaves the address and the card shows as usual", async () => {
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const tab = await signedOut(CODE_ONLY);
+    expect(currentPath()).toBe("/sign-in");
+    expect(tab.container.querySelector("input[type=email]")).not.toBeNull();
+    expect(api.current.calls).toEqual([]);
+  });
+});

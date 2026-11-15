@@ -12,6 +12,7 @@ export type {
   InitialState,
   Localization,
   PublicConfig,
+  PublicEmailAuth,
   PublicOrganizations,
   PublicProvider,
   PublicProviderIcon,

@@ -298,8 +298,11 @@ export async function createInvitation(
   organizationId: string,
   role: string,
   expiresInSeconds: number,
+  email?: string,
 ): Promise<OrganizationResult<CreatedInvitation>> {
-  const answer = await call(getToken, `${basePath}/organizations/invitations/create`, "POST", { organizationId, role, expiresInSeconds });
+  // The address is for delivery only and is sent only when one was given (REQ-0162).
+  const body = email === undefined ? { organizationId, role, expiresInSeconds } : { organizationId, role, expiresInSeconds, email };
+  const answer = await call(getToken, `${basePath}/organizations/invitations/create`, "POST", body);
   if (answer === null || answer.status !== 200) return fail(failureOf(answer));
   const created = parseCreatedInvitation(answer.body);
   return created === null ? fail("refused") : { ok: true, value: created };

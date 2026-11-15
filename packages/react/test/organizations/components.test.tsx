@@ -318,9 +318,9 @@ describe("OrganizationProfile", () => {
 });
 
 describe("the Invitations tab", () => {
-  async function invitations() {
+  async function invitations(over: Partial<AuthContextValue> = {}) {
     queueProfile(MANAGE);
-    const tab = await mountWith(context(), () => createElement(OrganizationProfile));
+    const tab = await mountWith(context(over), () => createElement(OrganizationProfile));
     await click(all(tab.container, '[role="tab"]')[1] as HTMLElement);
     await click(q(tab.container, "[data-evo-invitations] button.evo-button"));
     return tab;
@@ -339,6 +339,39 @@ describe("the Invitations tab", () => {
     expect(tab.container.innerHTML).not.toContain(INVITATION);
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain(INVITATION);
     expect(all(tab.container, ".evo-invitation-row")).toHaveLength(1);
+  });
+
+  it("offers no address field while the server sends no email", async () => {
+    const tab = await invitations();
+    expect(tab.container.querySelector("dialog input[type=email]")).toBeNull();
+  });
+
+  it("with emailDelivery, an optional address goes with the create request when filled, none when empty, and the link is shown either way", async () => {
+    const url = `https://app.example.com/invite?evo_invitation=${INVITATION}`;
+    const made = { id: "inv_1", role: "member", invitedBy: "user_a", createdAt: NOW, expiresAt: NOW + 7 * 86_400_000 };
+    const tab = await invitations({ publicConfig: { ...ORGS, emailDelivery: true } });
+    const field = q(tab.container, "dialog input[type=email]");
+    expect(q(tab.container, `label[for="${field.id}"]`).textContent).toBe(`${en.orgInviteTo}${en.orgInviteToOptional}`);
+    await type(field, "jun.park@");
+    await click(q(tab.container, "dialog button[type=submit]"));
+    expect(api.current.count("POST", "/organizations/invitations/create")).toBe(0);
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    await type(field, "jun.park@example.test");
+    api.current.on("POST", "/organizations/invitations/create", ok({ invitation: made, url }));
+    api.current.on("GET", at("/organizations/invitations"), ok({ invitations: [made], truncated: false }));
+    await click(q(tab.container, "dialog button[type=submit]"));
+    expect(bodyOf("/organizations/invitations/create")).toEqual({ organizationId: "org_1", role: "member", expiresInSeconds: 7 * 86_400, email: "jun.park@example.test" });
+    expect(q(tab.container, ".evo-link-box output").textContent).toBe(url);
+    expect(q(tab.container, "dialog .evo-banner b").textContent).toBe(formatMessage(en.orgLinkSentTitle, { address: "jun.park@example.test" }));
+    await click(all(tab.container, "dialog .evo-button").find((button) => button.textContent === en.orgDone) as HTMLElement);
+
+    await click(q(tab.container, "[data-evo-invitations] [data-evo-intro] button.evo-button"));
+    api.current.on("POST", "/organizations/invitations/create", ok({ invitation: made, url }));
+    api.current.on("GET", at("/organizations/invitations"), ok({ invitations: [made], truncated: false }));
+    await click(q(tab.container, "dialog button[type=submit]"));
+    expect(bodyOf("/organizations/invitations/create", 1)).toEqual({ organizationId: "org_1", role: "member", expiresInSeconds: 7 * 86_400 });
+    expect(q(tab.container, ".evo-link-box output").textContent).toBe(url);
+    expect(q(tab.container, "dialog .evo-banner b").textContent).toBe(en.orgLinkWarnTitle);
   });
 
   it("role_above_own is said in its own sentence", async () => {
