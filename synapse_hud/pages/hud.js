@@ -52,7 +52,7 @@
     var x = Math.floor(l - c.left), y = Math.floor(t - c.top);
     if (f) hud.style.setProperty("transform", "translate(" + (-x) + "px, " + (-y) + "px)");
     post({type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
-          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height)});
+          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f});
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
 

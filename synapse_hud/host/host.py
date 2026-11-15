@@ -422,6 +422,8 @@ class Host:
             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
             self.present(window, self.model_for(window))
             return
+        if drawn.get("frame") != frame:
+            return  # Drawn for an older frame: the draw for this one is on its way.
         rect = place.from_page(drawn, work, scale)
         if not window.want:
             return
