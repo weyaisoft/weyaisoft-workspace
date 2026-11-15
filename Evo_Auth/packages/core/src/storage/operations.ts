@@ -5,7 +5,7 @@
 // must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
 // transaction first; `Storage` is what an adapter exposes, the same operations without it.
 
-import type { AccountFields, AuthEventType, EmailChallengePurpose, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { AccountFields, AuthEventType, EmailChallengePurpose, FirstFactor, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
 import type { RateLimitSetting, Transaction } from "./transaction.js";
 import type { VerifiedCandidate } from "./verified-candidate.js";
 
@@ -90,7 +90,9 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUse
  * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
  * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
  * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
- * has none or the user is no longer a member of it.
+ * has none or the user is no longer a member of it. `verifiedAt` is the session row's lastVerifiedAt as the same
+ * operation read it (ARC-0121), which the token carries as vat; null or absent for a session never verified, which every
+ * sign-in's new session is.
  */
 export interface IssuedSession<Generation extends number = number> {
   readonly sessionId: string;
@@ -101,10 +103,51 @@ export interface IssuedSession<Generation extends number = number> {
   readonly expiresAt: number;
   readonly createdAt: number;
   readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
+  readonly verifiedAt?: number | null;
+}
+
+/**
+ * What a first factor's sign-in gives for the pending challenge it may make instead of a session (ARC-0116): the
+ * challenge id, 16 random bytes as 22 base64url characters, and the base64url SHA-256 of the cookie's 32-byte binding,
+ * both made by the caller before the operation because a flow never makes a random value or hashes; and the redirect the
+ * first factor was heading to, checked by checkRedirectTarget, or null for a JSON first factor. The operation uses it
+ * only when a second step applies, and refuses to run without it when one does.
+ */
+export interface PendingSlot {
+  readonly challengeId: string;
+  readonly bindingHash: string;
+  readonly redirect: string | null;
+}
+
+/** The second step a pending challenge asks for: a way to pass it, or setting up an authenticator (ARC-0117). */
+export type SecondStep = "verify" | "set_up";
+
+/** The ways to pass a second step (ARC-0117). */
+export type SecondFactorMethod = "authenticator" | "backup_code" | "passkey";
+
+/**
+ * A pending challenge as the first factor's answer and GET /signin/second-factor show it, built by one function for both
+ * (review 16 section 15 point 3). `methods` lists the ways open to the user now: authenticator and backup_code with a
+ * confirmed authenticator, passkey while passkeys are on and the user has one; for set_up it is ["authenticator"].
+ * `email` is the address of the user's email account, or null; `login` the login of the user's first provider account
+ * that has one, or null; with `displayName` they make the account label and the otpauth label. Nothing here is a secret,
+ * a binding or a hash.
+ */
+export interface PendingSignIn {
+  readonly challengeId: string;
+  readonly userId: string;
+  readonly firstFactor: FirstFactor;
+  readonly step: SecondStep;
+  readonly methods: readonly SecondFactorMethod[];
+  readonly expiresAt: number;
+  readonly email: string | null;
+  readonly displayName: string;
+  readonly login: string | null;
 }
 
 export type CompleteSignInOutcome =
   | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
+  | { readonly outcome: "second_factor"; readonly pending: PendingSignIn }
   | { readonly outcome: "user_refused" }
   | { readonly outcome: "session_exists" }
   | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
@@ -774,9 +817,22 @@ export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outco
 /**
  * startReverifyCode's answer: the reverify challenge started as startEmailChallenge starts one; `not_live` for a session
  * that is not live or a banned or deleted user; `no_email_account` when the user's email account is not the address
- * given (none, or changed since the route read it). Only `started` writes.
+ * given (none, or changed since the route read it), or the user has a second factor, whom an emailed code does not
+ * confirm (ARC-0120). Only `started` writes.
  */
 export type StartReverifyCodeOutcome = StartEmailChallengeOutcome | { readonly outcome: "not_live" } | { readonly outcome: "no_email_account" };
+
+/**
+ * What POST /second-factor/reverify proves (ARC-0120), as the route handler, which alone holds the keys, made it: the
+ * authenticator's step that matched a code against `secretSealed`, the secret it opened, or the keyed hash of a backup
+ * code. No code, secret or key crosses into storage.
+ */
+export type SecondFactorProof =
+  | { readonly method: "authenticator"; readonly secretSealed: string; readonly step: number }
+  | { readonly method: "backup_code"; readonly hash: string };
+
+/** reverifyWithSecondFactor's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
+export type ReverifyWithSecondFactorOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
 
 /** reverifyWithPassword's and reverifyWithCode's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
 export type ReverifyByEmailOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
@@ -992,6 +1048,61 @@ export type RemoveSecondFactorOutcome =
   | { readonly outcome: "not_live" }
   | { readonly outcome: "reverification_required" };
 
+// ---- The second step at sign-in (ARC-0116 to ARC-0118, review 16 sections 2, 5, 6 and 13 to 15) ----
+
+/**
+ * readSignInChallenge's answer: `found` with the pending challenge as it is shown; `expired` for no row by that id, one
+ * past its expiry or one whose user is banned, deleted or gone; `mismatch` for a row whose binding is not the cookie's
+ * (another browser). Nothing is written and no attempt counted.
+ */
+export type ReadSignInChallengeOutcome =
+  | { readonly outcome: "found"; readonly pending: PendingSignIn }
+  | { readonly outcome: "expired" }
+  | { readonly outcome: "mismatch" };
+
+/**
+ * What passes the second step, as the route handler checked it outside storage (ARC-0117): an authenticator code's
+ * matched step against the confirmed secret it opened, or null for a code that matched none; a backup code's keyed hash,
+ * or null for text that is not a backup code at all; a passkey assertion verified against the stored key, or null for a
+ * response the route refused (a wrong ceremony, a failed signature). `set_up` is set-up under secondFactor.required: the
+ * secret waiting to be confirmed, the step the code matched and the ten backup codes' hashes. `notify` is true while
+ * email.sender is set.
+ */
+export type SecondStepProof =
+  | { readonly method: "authenticator"; readonly secretSealed: string; readonly step: number | null }
+  | { readonly method: "backup_code"; readonly hash: string | null; readonly notify: boolean }
+  | { readonly method: "passkey"; readonly assertion: PasskeyAssertion | null }
+  | {
+      readonly method: "set_up";
+      readonly secretSealed: string;
+      readonly step: number;
+      readonly backupCodeHashes: readonly string[];
+      readonly notify: boolean;
+    };
+
+/**
+ * completeSignInChallenge's answer. `signed_in`: the row is deleted and the session made as completeSignIn makes one,
+ * with the redirect the row kept. `wrong_code`: the attempt counted on the row and in the buckets (retryAfterSeconds is
+ * the wait of the first bucket that was already full, or null). `too_many_attempts`: the fifth wrong attempt, which
+ * deleted the row. `expired`: no live row by that id; `mismatch`: another browser's binding; `wrong_step`: a proof of
+ * the other kind of step (a set-up for a row that asks to verify, or the reverse); `setup_refused`: the secret waiting
+ * was replaced or is more than an hour old; `user_refused`: a banned or deleted user; `session_exists`: the new session
+ * id is taken. Only `signed_in`, `wrong_code` and `too_many_attempts` write.
+ */
+export type CompleteSignInChallengeOutcome =
+  | ({ readonly outcome: "signed_in"; readonly redirect: string | null } & IssuedSession<0>)
+  | { readonly outcome: "wrong_code"; readonly retryAfterSeconds: number | null }
+  | { readonly outcome: "too_many_attempts" }
+  | { readonly outcome: "expired" }
+  | { readonly outcome: "mismatch" }
+  | { readonly outcome: "wrong_step" }
+  | { readonly outcome: "setup_refused" }
+  | { readonly outcome: "user_refused" }
+  | { readonly outcome: "session_exists" };
+
+/** cancelSignInChallenge's answer: `cancelled` with the row deleted, or `not_found` for no row or another browser's. */
+export type CancelSignInChallengeOutcome = { readonly outcome: "cancelled" } | { readonly outcome: "not_found" };
+
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
@@ -1014,6 +1125,7 @@ export interface Operations {
     replaced: ReplacedSession | null,
     newSessionId: string,
     newNonceHash: string,
+    pending?: PendingSlot | null,
   ): Promise<CompleteSignInOutcome>;
   exchangeRefresh(
     tx: Transaction,
@@ -1244,6 +1356,7 @@ export interface Operations {
     replaced: ReplacedSession | null,
     newSessionId: string,
     newNonceHash: string,
+    pending?: PendingSlot | null,
   ): Promise<CompleteEmailSignInOutcome>;
   /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
   sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;
@@ -1288,6 +1401,7 @@ export interface Operations {
     replaced: ReplacedSession | null,
     newSessionId: string,
     newNonceHash: string,
+    pending?: PendingSlot | null,
   ): Promise<PasswordSignInOutcome>;
   /**
    * POST /email/reset/complete's change (ARC-0101, ARC-0103): checks the code against the reset challenge, signs in, sets
@@ -1303,6 +1417,7 @@ export interface Operations {
     replaced: ReplacedSession | null,
     newSessionId: string,
     newNonceHash: string,
+    pending?: PendingSlot | null,
   ): Promise<CompletePasswordResetOutcome>;
   /**
    * POST /email/password/change's change (ARC-0103): checks that the live session `sessionId` was reverified within
@@ -1336,6 +1451,12 @@ export interface Operations {
    * reverify family's one write.
    */
   reverifyWithCode(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<ReverifyByEmailOutcome>;
+  /**
+   * POST /second-factor/reverify's change (ARC-0120): for the live session's user, accepts the authenticator's step
+   * (acceptTotpStep) or uses up the backup code (consumeBackupCode, with its event and, when `notify`, its notice), then
+   * stamps the session through the reverify family's one write, all in one operation.
+   */
+  reverifyWithSecondFactor(tx: Transaction, sessionId: string, proof: SecondFactorProof, notify: boolean): Promise<ReverifyWithSecondFactorOutcome>;
   /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
   setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
   /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
@@ -1373,6 +1494,31 @@ export interface Operations {
   removeSecondFactor(tx: Transaction, remover: SecondFactorRemover, notify: boolean): Promise<RemoveSecondFactorOutcome>;
   /** One run of the sweep of unconfirmed authenticators an hour old (ARC-0115). */
   sweepSecondFactors(tx: Transaction): Promise<SweepOutcome>;
+  /**
+   * The pending challenge the __Host-evo_signin cookie names, read only (ARC-0116, ARC-0117): the row by `challengeId`,
+   * whose bindingHash must equal `bindingHash`, compared in constant time. No attempt is counted.
+   */
+  readSignInChallenge(tx: Transaction, challengeId: string, bindingHash: string): Promise<ReadSignInChallengeOutcome>;
+  /**
+   * The second step (ARC-0117, ARC-0118), as one operation: checks the proof against the challenge's user and either
+   * deletes the row and makes the session as completeSignIn makes one, or counts a wrong attempt on the row and one hit on
+   * each of `failureBuckets` (second_factor_user and second_factor_address), the fifth wrong attempt deleting the row.
+   */
+  completeSignInChallenge(
+    tx: Transaction,
+    challengeId: string,
+    bindingHash: string,
+    proof: SecondStepProof,
+    failureBuckets: readonly PasswordFailureBucket[],
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompleteSignInChallengeOutcome>;
+  /** Deletes the pending challenge the cookie names, for that browser's binding only (ARC-0117). */
+  cancelSignInChallenge(tx: Transaction, challengeId: string, bindingHash: string): Promise<CancelSignInChallengeOutcome>;
+  /** One run of the sweep of expired pending challenges (ARC-0116). */
+  sweepSignInChallenges(tx: Transaction): Promise<SweepOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -1456,6 +1602,7 @@ export const OPERATION_NAMES = Object.freeze([
   "startReverifyCode",
   "reverifyWithPassword",
   "reverifyWithCode",
+  "reverifyWithSecondFactor",
   "setDisplayName",
   "readSecondFactor",
   "startSecondFactor",
@@ -1465,6 +1612,10 @@ export const OPERATION_NAMES = Object.freeze([
   "regenerateBackupCodes",
   "removeSecondFactor",
   "sweepSecondFactors",
+  "readSignInChallenge",
+  "completeSignInChallenge",
+  "cancelSignInChallenge",
+  "sweepSignInChallenges",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

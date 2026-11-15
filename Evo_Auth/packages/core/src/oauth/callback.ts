@@ -16,6 +16,7 @@
 import { cutName, isWellFormedText, keptPicture } from "../tokens/claims.js";
 import { AuthError } from "../errors/index.js";
 import { issueSession } from "../pipeline/index.js";
+import { SECOND_STEP_MARKER } from "../second-factor/pending.js";
 import type { FetchProfileContext, Provider, ProviderProfile, ProviderTokens } from "../providers/index.js";
 import type { ProviderCredentials } from "../secrets/index.js";
 import { checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
@@ -260,6 +261,17 @@ async function refuseBroken(route: RouteContext): Promise<Response> {
   return refusal(route, new AuthError("oauth_failed"), [route.cookies.clearOAuth()]);
 }
 
+/**
+ * Where a first factor that ends in a redirect sends the browser when a second step applies (review 16 section 13 point
+ * 4): signInUrl, resolved against publicUrl's origin as a refusal's is, with ?evo_step=second_factor and nothing else
+ * added: no method name, so a crafted link cannot fake a step and the page asks GET /signin/second-factor.
+ */
+export function secondStepUrl(config: { readonly signInUrl: string; readonly publicUrl: string }): string {
+  const location = new URL(config.signInUrl, new URL(config.publicUrl).origin);
+  location.searchParams.set(SECOND_STEP_MARKER.name, SECOND_STEP_MARKER.value);
+  return location.href;
+}
+
 async function afterOpen(route: RouteContext, request: Request, params: URLSearchParams, attempt: FlowAttempt): Promise<Response> {
   const { cookies, provider } = route;
 
@@ -323,10 +335,20 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
     profile: boundedProfile(provider.id, profile),
     userAgent: boundUserAgent(request.headers.get("user-agent")),
     replaced,
+    redirect: attempt.redirect,
   });
   switch (result.kind) {
     case "issued":
       return redirect(303, attempt.redirect, [...result.setCookie, cookies.clearOAuth()]);
+    case "pending":
+      // A second step applies (ARC-0117): no session cookie, only the pending one, and signInUrl with the one marker,
+      // never a method name; the challenge keeps the sealed redirect for after the step.
+      route.logger("oauth.second_factor");
+      return redirect(303, secondStepUrl(route.config), [...result.setCookie, cookies.clearOAuth()]);
+    case "step_refused":
+      // Only the second step gives this result; a sign-in never does.
+      route.logger("oauth.callback_failed", "unavailable");
+      return refusal(route, new AuthError("unavailable"), [cookies.clearOAuth()]);
     case "refused":
       // A banned or deleted user, or a session id that exists: the same oauth_failed, and whoever is signed in on
       // this browser stays signed in.

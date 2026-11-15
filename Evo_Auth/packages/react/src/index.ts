@@ -20,7 +20,7 @@ export type {
 
 export { AuthLoading, RedirectToSignIn, SignedIn, SignedOut, SignInButton, SignOutButton } from "./controls/index.js";
 export type { GateProps, SignInButtonProps, SignOutButtonProps } from "./controls/index.js";
-export { RevokeError, useAuth, useOrganization, useOrganizationList, usePasskeys, useSessions, useUser } from "./hooks/index.js";
+export { RevokeError, useAuth, useOrganization, useOrganizationList, usePasskeys, useReverification, useSessions, useUser } from "./hooks/index.js";
 export type {
   UseOrganizationListResult,
   UseOrganizationResult,
@@ -31,6 +31,7 @@ export type {
   UserAccount,
   UserPasskey,
   UserResource,
+  UseReverificationOptions,
   UseSessionsResult,
   UseUserResult,
 } from "./hooks/index.js";

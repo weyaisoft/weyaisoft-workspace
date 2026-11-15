@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 126,
+  "revision": 128,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38747,11 +38747,11 @@
     },
     {
       "id": "IMP-0112",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 16 section 12 step 4: sign-in integration: the pending challenge after every first factor, the reset change, set-up under required, and the limits",
       "description": "Builds ARC-0116, ARC-0117 and ARC-0118 (review 16 sections 2, 5, 6, 13 and 14; REQ-0180, REQ-0183, REQ-0184, and REQ-0179 for required). The signInChallenges table on all three adapters with SCHEMA_VERSION 7 and its migration step and sweep; the __Host-evo_signin cookie; the decision after each first factor, in the provider callback, the email code and link completion, password sign-in and the end of a password reset, with a passkey sign-in left as it is; the answers that carry the pending state (a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account }, built by the one function that also builds the GET's answer, section 15 point 3; the redirect's marker is fixed, ?evo_step=second_factor, and never carries method names); GET {basePath}/signin/second-factor with its answer { step: \"verify\" | \"set_up\", methods, expiresAt, account }, the masked email address or the display name as account, and the generic 404 without the pending cookie, with an expired row or from another browser (section 13 point 4, section 14 points 4 and 5); what POST verify answers: 400 invalid_request with the reason wrong_code, challenge_expired or too_many_attempts, and 429 rate_limited with Retry-After (section 14 point 6), where the 5th wrong attempt itself answers too_many_attempts, a cookie that opens but whose row is gone or expired answers challenge_expired, a missing, unopenable or other-browser cookie answers the generic 404, and a refused passkey response answers wrong_code and counts as an attempt (section 15 point 2); POST /signin/second-factor/verify and /signin/second-factor/cancel; the second-step purpose of the passkey options and verify (ARC-0078) for the challenge's user only, with the options refused with 429 while the user's bucket is full (section 14 point 8); completing in one operation with the session made as completeSignIn makes it; set-up under required through the two set-up routes accepting the pending cookie, with the answer that carries the ten codes and the session; the buckets second_factor_user and second_factor_address counted on failures; and no turn-off. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0111, then this task, then IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/oauth test/email test/passwords test/passkeys test/ratelimit test/config test/cookies; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/client/routes.test.ts test/client/passwords.test.ts test/client/email-codes.test.ts; pnpm test:server test/storage test/server test/jobs. These include runStorageContract on all three adapters and a version 6 file migrated to 7, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies, a pending state that stands between a password and a session, and rate limits; a security finding is never dismissed as an edge case. Tests it writes: TST-0186, TST-0187, TST-0188, TST-0189.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -38880,7 +38880,28 @@
           "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/signin-challenge.ts",
+          "check": "the item's done-when commands on 91bc7905 (the implementor's hand-over; not rerun at the merge, since main moved under the branch only in .design and AGENTS.md); reviewer A read the whole diff and found nothing to fix",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/revoke.ts",
+          "check": "reviewer B on 34c87f1b: pnpm test:core test/storage/contract.test.ts --bail 1, 181 passed; pnpm test:convex test/component/contract.test.ts --bail 1, 181 passed; pnpm test:server test/storage --bail 1, 5 files, 226 passed, 1 skipped; the new contract case failed with the fix taken out and passed with it back (reviewer B's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/selfservice/second-factor.ts",
+          "check": "pnpm test:core test/handler/second-step.test.ts --bail 1 on the merged tree, 15 November 2026, run by the lead: 1 file, 16 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/migrations.ts",
+          "check": "a version 6 file migrated to 7, in pnpm test:server test/storage on 91bc7905 and again on 34c87f1b (the hand-overs)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38893,16 +38914,20 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): it builds the JSON answer's secondFactor member from the GET's function (section 15 point 3) and verify's answers at the edge as ruled (point 2)."
+        },
+        {
+          "revision": 4,
+          "summary": "Built on branch t3/second-factor-signin (91bc7905, then 34c87f1b) and merged into main on 15 November 2026 (merge commit bd55635a), reviewed at security size in three rounds: reviewer A read the whole diff from the base and fixed nothing; the spec's author then ruled on A's four points (review 16 section 17 points 1 to 4); reviewer B built points 1 and 2 as 34c87f1b; reviewer A read that commit and answered Clean. Built on the three adapters: the signInChallenges table (SQLite schema version 7 with its migration, the Convex schema), the one decision point every first factor but a passkey goes through, the sealed pending cookie bound to the browser, the pending read, verify and cancel, the passkey as a second step, set-up during sign-in under required, the two second-step rate-limit buckets, the sweep, and review 16 section 16 points 1 (the otpauth label's fallback, the URI built before the storage call) and 3 (notice rows last 7 days). Section 17 point 1 as built: password reset and change, an address change, unlinking an account, removing a passkey, removing the second factor (by the person, an admin or the command line), replacing the authenticator, revoke-all, a ban and user deletion each delete the user's signInChallenges rows in the same operation; a reset that completes under a pending step keeps the challenge it has just made; a step on a deleted challenge answers expired. Section 17 point 2 as built: start and confirm of set-up during sign-in each count one self_service hit keyed on the challenge's user, after the cookie has opened and matched; a wrong code at confirm counts nothing more. Choices the build made where the records left it open, read by reviewer A and not changed: a banned or deleted user at verify gets challenge_expired; a passkey at the second step accepts a missing user handle, as reverify does; at set-up start under a pending cookie a user who has since gained a confirmed authenticator gets 404; the pending cookie does not check its own expiry, the stored row decides; the email link route is a JSON POST, so it answers with the secondFactor member; existing_account_notice is sent from a sign_up row and keeps its lifetime; completeSignIn and three other operations gained an optional last parameter, pending; an expired row answers the generic 404 at the GET and challenge_expired at verify. Review triage (the reviewers' ledger): L1, a password reset left the user's pending sign-ins alive: ruled in section 17 point 1 and fixed in 34c87f1b. L2, set-up during sign-in checked no rate limit: ruled in section 17 point 2 and fixed in 34c87f1b. L3, an ordinary passkey sign-in fails while a pending cookie that offers a passkey is present: by section 17 point 3 the server stays as built and the sign-in screen cancels the pending step before another first factor (IMP-0115). L4, the user's hooks and the user-updated event run at the first factor while a record says the user event moves to the second step: by section 17 point 4 as built, and the record is to be corrected in the next records pass. Not checked: any browser run or rendered screen (IMP-0115); a full sign-in through the Convex example, the Convex handler path being covered by the contract and the client test files only; docs/server.md, which still names an older schema version (IMP-0116)."
         }
       ]
     },
     {
       "id": "IMP-0113",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 16 section 12 step 5: confirming identity for a user with a second factor, the vat claim, requireRecentVerification on both stacks, and useReverification",
       "description": "Builds ARC-0120 apart from the dialog's screen, and ARC-0121 (review 16 sections 8, 9, 13 and 14; REQ-0186, REQ-0187). For a user with a confirmed authenticator, the password, email-code and provider reverify routes refuse and stamp nothing; POST {basePath}/second-factor/reverify takes an authenticator or backup code (method is authenticator or backup_code, review 16 section 13 point 2; ARC-0120) and stamps through reverify.ts alone, counting failures in the second-step buckets; the JSON reverify routes answer with a new access token at once; the vat claim in the signer, the verifier and the signing pipeline, measured first (the author's 1,141 of 1,200 bytes and how Convex's getUserIdentity hands over a number claim, recorded in this item's evidence notes and docs/spikes/convex.md); requireRecentVerification in core's root and in @evo-auth/convex with their bounds; and useReverification(fn, { title?, description? }) in @evo-auth/react, which opens the existing confirm-identity dialog, shows the app's title and description as plain text and otherwise the defaults \"Confirm it's you to continue\" and \"{app} needs a recent confirmation that it's you before this.\", and refreshes the token (section 14 point 21). The JSON reverify routes answer with a new token and the page refreshes its own after the provider's redirect; a reverification changes vat, so subscribed Convex queries re-run once, which the local-backend check confirms (section 13 points 16 and 17). The dialog's own screen for a user with a second factor follows a mockup and is built in IMP-0115 with the other screens; the records place it there and not here because the mockup (IMP-0114) comes first and this task has no screens. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0112, then this task, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111, IMP-0112. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/hooks/**, packages/react/src/index.ts, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, docs/spikes/convex.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/tokens test/pipeline test/second-factor test/reverify test/storage test/handler test/server test/passkeys test/ratelimit test/email; pnpm test:convex test/component/contract.test.ts test/client/identity.test.ts test/client/routes.test.ts; pnpm test:react test/hooks; pnpm test:server test/storage test/server; and the local-backend spec that reads vat through getUserIdentity (pnpm test:local-backend), run on this PC as a short-lived hidden process on 127.0.0.1: the owner's rule of 13 November 2026 puts browser runs in a VM and leaves unit tests and the local-backend suite on the PC. These include runStorageContract on all three adapters, which run because the reverify flow adds a storage operation. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes the token's claims, the confirmation that guards changes to ways into an account, and a retry that opens a dialog; a security finding is never dismissed as an edge case. Tests it writes: TST-0190, TST-0191, TST-0192.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -39016,11 +39041,32 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/second-factor-reverify.ts",
+          "check": "the item's done-when commands on the branch before the join (the implementor's hand-over; not rerun by the lead): pnpm test:core on 13 folders, 73 files and 1,580 tests passed; pnpm test:convex on three files, 201 passed; pnpm test:react test/hooks, 8 files and 228 passed; pnpm test:server test/storage test/server, 7 files, 231 passed and 1 skipped; pnpm test:local-backend, 5 files and 44 passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/reverify.ts",
+          "check": "reviewer B on the joined tree 480891bb: the storage contract, core 183 passed, Convex 183 passed, server test/storage 5 files, 228 passed and 1 skipped; pnpm test:core test/handler/second-step.test.ts test/handler/second-factor-reverify.test.ts, 24 passed; pnpm test:core test/email, 4 files and 65 passed; check-exports.mjs exit 0; pnpm lint exit 0 (reviewer B's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/hub/routes.ts",
+          "check": "pnpm test:core test/hub/second-step-rerun.test.ts test/handler/second-factor-reverify.test.ts --bail 1 on the merged tree, 15 November 2026, run by the lead: 2 files, 9 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/src/client/identity.ts",
+          "check": "reviewer A on bf07f0ec: pnpm test:convex test/client/identity.test.ts --bail 1, 1 file and 17 tests passed (reviewer A's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39033,6 +39079,10 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): a correction outside section 15: the done-when's local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server through the fleet-server skill (the owner's rule of 13 November 2026 puts browser runs in a VM and leaves unit tests and the local-backend suite on the PC)."
+        },
+        {
+          "revision": 4,
+          "summary": "Built on branch t3/second-factor-reverify (ac2ba0b7, then bf07f0ec, the join 8096b504 and 480891bb) and merged into main on 15 November 2026 (merge commit 6051a747), reviewed at security size in two rounds: reviewer A read the whole diff from the base, found no bug or hole and built review 16 section 17 point 6; reviewer B merged main in after IMP-0112, resolved four conflicts by keeping both sides' entries, reviewed A's fix and the places where the two tasks meet, found nothing to fix, and added section 17 point 12's hub comment and test. Built: the vat claim in the signer, the verifier and the signing pipeline, written from the session's lastVerifiedAt, never later than iat, left out for a session never verified, read from the session row at a rotation; requireRecentVerification(holder, { maxAgeSeconds }) in core's root and requireRecentVerification(ctx, config, { maxAgeSeconds }) in @evo-auth/convex, a window outside 60 to 3600 a TypeError, neither writing anything; the password, emailed-code and provider ways of confirming identity refused inside the storage operation for a user with a confirmed authenticator, nothing written; POST {basePath}/second-factor/reverify with { method, code } over the new storage operation reverifyWithSecondFactor on the three adapters, both second-step buckets checked before the work and a wrong code counted in both; the passkey, password, emailed-code and second-factor reverify routes answering { done, accessToken, expiresAt } through a token refresh; useReverification(fn, { title?, description? }) in @evo-auth/react; docs/spikes/convex.md with the local-backend measurement. Measured: 1,142 bytes of custom claims with o and vat and a 2,092-byte session cookie (budgets 1,200 and 4,096); on the local backend vat arrives through getUserIdentity as a number and a subscribed query runs again 0 times after a refresh, once after a reverification and 0 times after the next refresh. Choices, each ruled in review 16 section 17: verifiedAt (milliseconds, null when never confirmed) on getAuth's signed-in state and getEvoIdentity's identity, ages compared in whole seconds (point 5); the Convex helper with no Evo identity throws unauthenticated (point 6, built as bf07f0ec); every JSON reverify route needs the caller's own refresh cookie and answers 401 invalid_refresh without it (point 7); the new route answers 404 not_found for a person with no confirmed authenticator and uses only the two second-step buckets (point 8); a new emailed reverify code for a person with an authenticator answers no_email_account and sends nothing (point 9); the size figure is 1,142, and the records that say 1,141 are to be corrected in the next records pass (point 10). Also changed: the lastVerifiedAt guard test's list now names second-factor.ts and session.ts, which only read the field (it was failing on the base since IMP-0111); the Convex component's generated type entry was written by hand in the generator's format. Left for IMP-0115 by section 17 point 11: nothing provides ReverificationHostContext yet, so with no host mounted useReverification returns the first refusal unchanged; EvoAuthProvider is to provide the host and render the confirm-identity dialog once, with the authenticator-code and backup-code forms in the dialog and the token refresh after a provider reverification's redirect. Review triage (the reviewers' ledger): L1, the Convex helper's code for a caller with no identity: ruled in point 6 and fixed in bf07f0ec. L2, a prompt=login or too-old max_age request at the shared sign-in server for a two-step user goes to a fresh sign-in rather than a provider rerun or a passkey reverification: by point 12 as built. L3, point 12's comment in the hub route and its test: built as 480891bb. Not checked: the browser suite and any rendered dialog; /second-factor/reverify end to end through the Convex HTTP routes (covered on Node and by the storage contract on the three adapters); the provider reverify refusal through the HTTP route (checked at the storage operation and in the contract); the local-backend suite on the joined tree, the vat claim's path through Convex being unchanged by the join."
         }
       ]
     },
@@ -39277,14 +39327,14 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0113 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0114",
@@ -39465,8 +39515,8 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0113 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0115",
@@ -43634,11 +43684,11 @@
     },
     {
       "id": "TST-0186",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Sign-in: every first factor except a passkey leads to a second step, and nothing but the pending cookie exists before it",
       "description": "Layer: core handler tests over the in-memory adapter, with the contract on the other two. Proves: REQ-0180 and REQ-0183 (ARC-0117). How: with enabled on and a user who has a confirmed authenticator, sign in by a correct password, a correct email code, a followed email link, a provider callback (the fake provider) and the end of a password reset; then by a passkey; read the cookies, the sessions table, the events and the answers. Passes when: each of the first five gives the __Host-evo_signin cookie and the pending state (for a JSON first factor the answer's secondFactor member, for a redirect the marker) and gives no session cookie, no refresh cookie, no access token, no session row and no sign_in event; a wrong first factor gives the usual refusal and no list; a passkey sign-in gives a session at once; a reset sets the password and ends the other sessions as before and signs nobody in; with enabled off every first factor signs in as before; the methods list the authenticator and the backup code, and the passkey only when the user has one and passkeys are on; the redirect-based first factors redirect to signInUrl with ?evo_step=second_factor and no method name, and keep the intended redirect for after the step; GET /signin/second-factor with the cookie answers { step, methods, expiresAt, account } with step verify, the methods listed as above and the masked address (first character, â€¢â€¢â€¢, the @ and the domain) or the display name for a user with no email address, and answers the generic 404 without the cookie, with an expired row and from another browser, counting no attempt; the marker with no cookie leaves the GET answering 404; the secondFactor member in the answer of a JSON first factor (password sign-in, /email/verify, /email/reset/complete) equals, field for field, what the GET answers with the same cookie. Run by pnpm test:core test/handler test/oauth test/email test/passwords test/passkeys. Written by IMP-0112.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43733,11 +43783,17 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/signin-challenge.ts",
+          "check": "the item's core handler folders on 91bc7905 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43750,16 +43806,20 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): the JSON first-factor answer's secondFactor member is checked against the GET's answer (section 15 point 3)."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0112: every first factor except a passkey leads to the second step, and before it nothing exists but the pending cookie. Passed on the branch commit 91bc7905 in the implementor's runs; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0187",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The pending challenge: its table on three adapters, binding, expiry, attempts, cancel, completing and SQLite version 6 to 7",
       "description": "Layer: the storage contract, the server's migrations and core handler tests. Proves: REQ-0180 (ARC-0116, ARC-0117). How: run runStorageContract with the new cases on all three adapters; open a version 6 SQLite file; drive the verify and cancel routes with the right cookie, the cookie of another browser, an expired challenge and a challenge for another user, and complete one with each method. Passes when: a row is made, read and deleted on all three; the 5th wrong attempt deletes it and a 6th request finds none; an expired row is refused and swept; a binding mismatch is refused and leaves the attempts where they were; the cookie opens only under its own name; a wrong code answers 400 invalid_request with the reason wrong_code, the 5th wrong attempt itself 400 with too_many_attempts, a cookie that opens but whose row is gone or past 10 minutes 400 with challenge_expired, a missing, unopenable or other-browser cookie the generic 404, a refused passkey response 400 with wrong_code that counts as an attempt, and a full bucket 429 rate_limited with Retry-After; a right code completes in one operation: the row is deleted, the session is made as completeSignIn makes it with the replaced session revoked, and sign_in is written once; a banned user is refused at completion; a backup code that completes the step queues the backup_code_used notice whose row carries n, the number of codes left at that use; cancel deletes the row and clears the cookie; the pending cookie is refused at /me, /sessions and every admin route; the response sets the session cookies and carries the access token and the redirect; a version 6 file is backed up and migrated to 7 with its rows intact; no view, event, webhook payload or log line holds a binding or the cookie value. Run by pnpm test:core test/storage test/handler, pnpm test:convex and pnpm test:server test/storage test/server. Written by IMP-0112.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43848,11 +43908,17 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/revoke.ts",
+          "check": "the storage contract on 34c87f1b: core 181 passed, Convex 181 passed, server test/storage 226 passed and 1 skipped (reviewer B's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43865,16 +43931,20 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): verify's answers at the edge are checked as ruled (section 15 point 2)."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0112: the pending challenge's table on the three adapters, its binding, expiry, attempts, cancel and completion, and SQLite version 6 to 7; reviewer B added the case that every credential or access change cancels the user's pending sign-ins and that a reset under a pending step keeps the one it made (review 16 section 17 point 1). Passed on 34c87f1b in reviewer B's runs on all three adapters; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0188",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Second-step limits: 10 per user and 30 per address in 15 minutes, backup codes counted alike, no turn-off",
       "description": "Layer: core handler tests with a controlled clock. Proves: REQ-0184 (ARC-0118). How: send wrong authenticator codes and wrong backup codes for one user across several challenges, and wrong codes from one address for several users; then a correct code; then move the clock past the window; read the user, the factor, the password row and the password's failure count. Passes when: the 11th failure for one user inside 900 s gets 429 with Retry-After and a correct code then also gets 429 until the window ends; the 31st from one address gets 429; wrong backup codes and wrong authenticator codes count in the same two buckets; a correct code hits none; no number of failures changes the factor, the password or its failure count, and none turns anything off; a request refused by the Origin check, one without the cookie and one the cookie cannot open touch no bucket; the two settings are accepted within their bounds and refused outside; while the user's bucket is full the passkey options request for the step answers 429 with Retry-After, and the wait it carries is the one the card shows rounded up to whole minutes. Run by pnpm test:core test/ratelimit test/handler test/config. Written by IMP-0112.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43963,11 +44033,17 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/signin-challenge.ts",
+          "check": "the item's core handler folders on 91bc7905 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43976,16 +44052,20 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the passkey options request is refused while the user's bucket is full (section 14 point 8)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0112: the second step's two limits, by user and by address, with backup codes counted alike. Passed on the branch commit 91bc7905 in the implementor's runs; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0189",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Which users are asked: enabled only, required, a passkey as the second step, and set-up under required",
       "description": "Layer: core handler tests with the virtual passkey of the existing passkey cases. Proves: REQ-0179 and REQ-0183 (ARC-0117). How: with enabled only, sign in as a user with a passkey and no authenticator, and as a user with an authenticator and a passkey; with required, sign in as a user with a passkey only, a user with an authenticator, and a user with neither; at the step, submit a passkey assertion for the challenge's user, one for another user's passkey, one without user verification, one for another purpose and a replay. Passes when: with enabled only, the first user gets a session at once and the second is asked and offered the passkey; under required, a user with a passkey only is asked for the passkey and is not taken through set-up; a user with neither gets a challenge whose GET answer is step set_up with methods [\"authenticator\"], no session, and only the two set-up routes work with the pending cookie; a right code at set-up makes the factor, completes the sign-in and answers with the ten codes and the session; the right passkey assertion completes; each of the wrong ones is refused and counts as a wrong attempt; the passkey options made at the step list only the challenge's user's passkeys and require user verification. Run by pnpm test:core test/handler test/passkeys test/second-factor. Written by IMP-0112.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44080,11 +44160,17 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0112 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/second-factor.ts",
+          "check": "pnpm test:core test/handler/second-step.test.ts --bail 1 on the merged tree, 15 November 2026, run by the lead: 16 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44093,16 +44179,20 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): for a user with neither, the check is the GET's answer, step set_up with methods [\"authenticator\"], in place of a setupOnly challenge (section 14 point 5)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0112: which users are asked under enabled and under required, a passkey as the second step, and set-up during sign-in; reviewer B added the case that set-up's start and confirm count the self_service limit (review 16 section 17 point 2). The handler file passed on the merged tree in the lead's run."
         }
       ]
     },
     {
       "id": "TST-0190",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Confirming identity for a user with a second factor: only a passkey, an authenticator code or a backup code, and what is used up",
       "description": "Layer: core handler tests with a controlled clock. Proves: REQ-0186 (ARC-0120). How: for a user with a confirmed authenticator, try to confirm identity by the password route, the emailed-code routes and a provider reverify start, then by a passkey, an authenticator code and a backup code; repeat for a user with only a passkey and for one with neither; then enrol, regenerate and remove with and without a fresh verification. Passes when: for the first user the password, email-code and provider routes refuse and stamp nothing, and the passkey, authenticator and backup routes stamp lastVerifiedAt when right and count a wrong code in the second-step buckets; a backup code used here is used up and queues the backup_code_used notice; a method other than authenticator or backup_code is refused; the stamp is written by reverify.ts alone; the JSON routes answer with a token whose vat is current; for the other two users every method of ARC-0037 still works; start and regenerate use the verification up and remove keeps it; GET /me's secondFactor.authenticator says which methods the dialog offers. Run by pnpm test:core test/reverify test/handler test/second-factor. Written by IMP-0113.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44192,11 +44282,22 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0113 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/second-factor-reverify.ts",
+          "check": "pnpm test:core test/handler/second-factor-reverify.test.ts --bail 1 on the merged tree, 15 November 2026, run by the lead, in the 2-file run of 9 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/reverify.ts",
+          "check": "the storage contract on 480891bb: core 183, Convex 183, server test/storage 228 passed and 1 skipped (reviewer B's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44205,16 +44306,20 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the route's method values (section 13 point 2) and the notice for a backup code used here (point 21)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0113: for a user with a second factor only a passkey, an authenticator code or a backup code confirms identity, the weaker ways are refused and stamp nothing, and each code confirms once. The route's handler file passed on the merged tree in the lead's run; the contract cases passed on the three adapters in reviewer B's runs on the joined tree."
         }
       ]
     },
     {
       "id": "TST-0191",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The vat claim: its size, an older verifier ignoring it, and a fresh value after a reverification",
       "description": "Layer: core token tests and the Convex local-backend check. Proves: REQ-0187 (ARC-0121). How: issue tokens for a verified and a never-verified session; issue the worst-case token with the longest name, picture and o claim and measure the custom claims and the cookie; verify a token with vat using the version 1 verifier as it was before this change; reverify and read the next token; on the local Convex backend read the claim through getUserIdentity. Passes when: vat is the session's last verification in whole seconds and is absent for a never-verified session; the worst case measures 1,141 bytes of custom claims or less within the 1,200-byte budget and the cookie bound of REQ-0010 holds; the earlier verifier accepts the token and ignores vat; a malformed vat is refused as malformed; the token after a reverification carries a current vat; Convex hands the claim over as a number, a subscribed query re-runs once after a reverification, and what was found is recorded in docs/spikes/convex.md. Run by pnpm test:core test/tokens test/pipeline and pnpm test:convex. Written by IMP-0113.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44304,11 +44409,17 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0113 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/convex.md",
+          "check": "pnpm test:core test/tokens test/pipeline and pnpm test:local-backend (5 files, 44 passed) on the branch before the join (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44317,16 +44428,20 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): a subscribed Convex query re-runs once after a reverification (section 13 point 17)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0113: the vat claim's size (1,142 bytes of custom claims, under the 1,200 budget; the record's 1,141 is corrected by review 16 section 17 point 10), a copy of the verifier as it was before the claim accepting a token that carries it, and a fresh value after a reverification, measured on the local backend. Passed on the branch before the join in the implementor's runs; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0192",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "requireRecentVerification on Node and Convex, its bounds, and useReverification's single retry",
       "description": "Layer: core server tests, the Convex package's tests and React hook tests. Proves: REQ-0187 (ARC-0121). How: call requireRecentVerification with a state whose vat is current, at maxAgeSeconds exactly, one second past it and absent; call the Convex form with a context carrying the same claims; pass maxAgeSeconds of 59, 60, 3600, 3601 and 1.5; run an app action guarded by it and then an Evo Auth change that needs the verification; wrap a function with useReverification that passes, one that fails once with reverification_required, and one that fails twice, each with and without { title, description }, the title being one that holds markup. Passes when: the Node form returns { ok: true } inside the window and { ok: false, error: \"reverification_required\", maxAgeSeconds } outside it or without vat; the Convex form throws a ConvexError carrying { code: \"reverification_required\", maxAgeSeconds } on the same test; 59, 3601 and 1.5 are a TypeError naming maxAgeSeconds and 60 and 3600 are accepted; the helpers write nothing and the Evo Auth change that follows still finds the verification; the hook calls the function once when it passes, opens the existing confirm-identity dialog on the refusal, refreshes the token and calls it once more, and returns the second refusal as it is; the dialog shows the title and description as plain text, the markup as text, and the neutral defaults when none is passed. Run by pnpm test:core test/server, pnpm test:convex and pnpm test:react test/hooks. Written by IMP-0113.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44416,11 +44531,22 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0113 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/convex/src/client/identity.ts",
+          "check": "pnpm test:convex test/client/identity.test.ts --bail 1 on bf07f0ec: 17 passed (reviewer A's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/hooks/useReverification.ts",
+          "check": "pnpm test:react test/hooks --bail 1 on the branch before the join: 8 files, 228 passed (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44429,6 +44555,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): useReverification's { title?, description? } and the defaults (section 14 point 21)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0113: requireRecentVerification on Node and on Convex with its bounds, and useReverification's single retry; reviewer A changed the Convex case for a caller with no identity to expect unauthenticated (review 16 section 17 point 6). Passed in the implementor's and reviewer A's runs; not rerun by the lead."
         }
       ]
     },

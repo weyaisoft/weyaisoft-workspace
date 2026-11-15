@@ -139,6 +139,21 @@ export async function addPerson(adapter: MemoryAdapter, label: string, fields: P
   return { userId, sessionId, login, nonce };
 }
 
+/**
+ * The Cookie pairs of a person's uat and generation-0 refresh token, as the browser sends them to {basePath}: the uat
+ * names the session whose refresh candidates are read (ARC-0121's reverify answers rotate them).
+ */
+export async function refreshCookie(world: Pick<World, "config" | "secrets">, person: Person): Promise<string> {
+  const names = createCookies(world.config).names;
+  const value = await refreshToken(await deriveRefreshMacKey(world.secrets.masterSecret()), person.sessionId, 0, person.nonce);
+  return `${names.uat}=1700000000.${person.sessionId}; ${names.refresh}=${value}`;
+}
+
+/** The claims of a compact token, decoded without a check: for reading what a route answered. */
+export function claimsOf(token: string): Record<string, unknown> {
+  return JSON.parse(atob((token.split(".")[1] as string).replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+}
+
 /** Another live session for an existing user; returns its id. */
 export async function addSession(adapter: MemoryAdapter, userId: string, userAgent = "Second Browser/2.0"): Promise<string> {
   const sessionId = newSessionId();

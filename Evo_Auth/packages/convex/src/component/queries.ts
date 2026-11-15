@@ -10,7 +10,7 @@ import { v } from "convex/values";
 import { flows } from "@evo-auth/core/storage";
 import { query } from "./_generated/server.js";
 import { queryTransaction } from "./transaction.js";
-import { organizationActor, organizationPolicy } from "./validators.js";
+import { organizationActor, organizationPolicy, settings } from "./validators.js";
 
 export const getUser = query({
   args: { userId: v.string() },
@@ -130,4 +130,11 @@ export const readPassword = query({
 export const readSecondFactor = query({
   args: { userId: v.string() },
   handler: (ctx, { userId }) => flows.readSecondFactor(queryTransaction(ctx), userId),
+});
+
+// The pending sign-in challenge a cookie names (ARC-0116), read only. It needs the storage settings: the methods it shows
+// depend on passkeys.enabled, and the decision's settings are refused when they are missing.
+export const readSignInChallenge = query({
+  args: { settings, challengeId: v.string(), bindingHash: v.string() },
+  handler: (ctx, { settings, challengeId, bindingHash }) => flows.readSignInChallenge(queryTransaction(ctx, settings), challengeId, bindingHash),
 });

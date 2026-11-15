@@ -3,12 +3,13 @@
 // case's config; apiWrite writes an appLog row and then calls one server API method from a mutation's ctx, so a hook
 // that throws can be seen to discard the app's own write; apiRead calls one from a query's ctx; apiWriteKey sets publicMetadata to one key the
 // case names, built inside the function, because a key Convex refuses could not be sent in from the test; requireMember
-// runs requireMembership with the case's config and answers the membership or the refusal's code.
+// runs requireMembership with the case's config and answers the membership or the refusal's code; requireRecent runs
+// requireRecentVerification with the case's config and window and answers ok or the refusal's data (ARC-0121).
 
 import { internalMutationGeneric, internalQueryGeneric, queryGeneric } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import type { AuthConfig } from "@evo-auth/core";
-import { getEvoIdentity, requireMembership, type AuthApiCtx } from "../../../src/client/index.js";
+import { getEvoIdentity, requireMembership, requireRecentVerification, type AuthApiCtx } from "../../../src/client/index.js";
 import { components } from "./_generated/api.js";
 import { control } from "../control.js";
 
@@ -52,6 +53,20 @@ export const requireMember = queryGeneric({
       return { membership: await requireMembership(ctx, components.evoauth, organizationId, permission, control.config as AuthConfig) };
     } catch (error) {
       if (error instanceof ConvexError) return { refused: (error.data as { code: string }).code };
+      throw error;
+    }
+  },
+});
+
+export const requireRecent = queryGeneric({
+  args: { maxAgeSeconds: v.number() },
+  handler: async (ctx, { maxAgeSeconds }) => {
+    try {
+      await requireRecentVerification(ctx, control.config as AuthConfig, { maxAgeSeconds });
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof ConvexError) return { refused: error.data as unknown };
+      if (error instanceof TypeError) return { typeError: error.message };
       throw error;
     }
   },

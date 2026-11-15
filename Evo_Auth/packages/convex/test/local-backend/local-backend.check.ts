@@ -22,7 +22,7 @@ import { afterAll, describe, expect, inject, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
-import { ConvexHttpClient } from "convex/browser";
+import { ConvexClient, ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import {
   base64urlDecode,
@@ -139,7 +139,7 @@ async function tokenSignedBy(pair: KeyPair): Promise<string> {
 }
 
 /** What getEvoIdentity returns for IDENTITY, its keys in sorted order as presented() writes them. */
-const EXPECTED_IDENTITY = { name: IDENTITY.displayName, organization: null, picture: IDENTITY.avatarUrl, sessionId: IDENTITY.sessionId, userId: IDENTITY.userId };
+const EXPECTED_IDENTITY = { name: IDENTITY.displayName, organization: null, picture: IDENTITY.avatarUrl, sessionId: IDENTITY.sessionId, userId: IDENTITY.userId, verifiedAt: null };
 
 /** What ctx.auth made of a token: the identity getEvoIdentity returned, or the refusal's first line. */
 async function presented(token: string): Promise<string> {
@@ -321,6 +321,59 @@ describe("the real package on a local Convex backend", () => {
     expect(after.required).toEqual({ refused: "forbidden" });
   });
 
+  it("TST-0191 and TST-0192: hands vat over as a number, requireRecentVerification reads it, and a subscribed query re-runs once when vat changes and not when only iat and jti change", async () => {
+    const mint = async (lastVerifiedAt?: number): Promise<string> => {
+      const response = await fetch(site("/probe/token"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...IDENTITY, ...(lastVerifiedAt === undefined ? {} : { lastVerifiedAt }) }),
+      });
+      expect(response.status).toBe(200);
+      return ((await response.json()) as { accessToken: string }).accessToken;
+    };
+    const plain = await mint();
+    const verifiedAt = Date.now() - 5_000;
+    const verified = await mint(verifiedAt);
+
+    // How getUserIdentity hands a number claim over (ARC-0121): as a number, under its own name.
+    const raw = (await client(verified).query(api.probes.rawIdentity, {})) as Record<string, unknown>;
+    expect([typeof raw.vat, raw.vat]).toEqual(["number", Math.floor(verifiedAt / 1000)]);
+    expect("vat" in ((await client(plain).query(api.probes.rawIdentity, {})) as Record<string, unknown>)).toBe(false);
+    expect(await presented(verified)).toBe(JSON.stringify({ ...EXPECTED_IDENTITY, verifiedAt: Math.floor(verifiedAt / 1000) * 1000 }));
+    expect(await client(verified).query(api.probes.recentVerification, { maxAgeSeconds: 60 })).toEqual({ ok: true });
+    expect(await client(plain).query(api.probes.recentVerification, { maxAgeSeconds: 60 })).toEqual({ refused: { code: "reverification_required", maxAgeSeconds: 60 } });
+
+    // A subscribed query under each token in turn: a refresh (only iat, nbf, exp and jti differ), a reverification
+    // (vat appears), and a refresh after it. Each step waits long enough for any re-run to arrive.
+    const live = new ConvexClient(run.cloudUrl, { logger: false });
+    const runs: { vat: number | null; at: number }[] = [];
+    let current = plain;
+    const useToken = async (token: string): Promise<number> => {
+      current = token;
+      live.setAuth(async () => current);
+      await pause(3_000);
+      return runs.length;
+    };
+    try {
+      live.setAuth(async () => current);
+      const unsubscribe = live.onUpdate(api.probes.verificationRun, {}, (value: { vat: number | null; at: number }) => runs.push(value));
+      const deadline = Date.now() + 15_000;
+      while (runs.length === 0 && Date.now() < deadline) await pause(100);
+      const first = runs.length;
+      const afterRefresh = await useToken(await mint());
+      const afterReverify = await useToken(await mint(verifiedAt));
+      const afterNextRefresh = await useToken(await mint(verifiedAt));
+      unsubscribe();
+      const measured = { first, afterRefresh, afterReverify, afterNextRefresh, vats: runs.map((each) => each.vat) };
+      console.info(`TST-0191 subscription runs: ${JSON.stringify(measured)}`);
+      expect(first).toBe(1);
+      expect([afterRefresh - first, afterReverify - afterRefresh, afterNextRefresh - afterReverify]).toEqual([0, 1, 0]);
+      expect(runs.at(-1)?.vat).toBe(Math.floor(verifiedAt / 1000));
+    } finally {
+      await live.close();
+    }
+  });
+
   it("TST-0107: the hub's own deployment refuses an id_token signed with its key as a Bearer token, and accepts its live session's access token", async () => {
     const response = await fetch(site("/probe/hub-tokens"), { method: "POST" });
     expect(response.status).toBe(200);
@@ -348,7 +401,7 @@ describe("the real package on a local Convex backend", () => {
     const access = await seenWith(tokens.accessToken);
     expect(access, "the live session's access token").toEqual({
       identity: { issuer: hubConfig.publicUrl, subject: tokens.userId, sid: tokens.sessionId },
-      evo: { userId: tokens.userId, sessionId: tokens.sessionId, name: "Hub User", picture: null, organization: null },
+      evo: { userId: tokens.userId, sessionId: tokens.sessionId, name: "Hub User", picture: null, organization: null, verifiedAt: null },
     });
 
     // The id_token: aud is a client's origin, never the hub's appId, so no provider of the deployment accepts it.

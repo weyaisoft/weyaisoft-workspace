@@ -24,8 +24,12 @@ export const PASSKEY_CHALLENGE_LIFETIME_SECONDS = 120;
 /** The bytes of a challenge. */
 export const PASSKEY_CHALLENGE_BYTES = 32;
 
-/** The three ceremonies a challenge is bound to. */
-export const PASSKEY_PURPOSES = Object.freeze(["register", "signin", "reverify"] as const);
+/**
+ * The ceremonies a challenge is bound to. second_factor is a passkey as the second step at sign-in (ARC-0117): its
+ * challenge is bound to the pending challenge's id where register and reverify bind the session's, so a response made
+ * for any other ceremony or another person's pending sign-in never opens as it.
+ */
+export const PASSKEY_PURPOSES = Object.freeze(["register", "signin", "reverify", "second_factor"] as const);
 
 export type PasskeyPurpose = (typeof PASSKEY_PURPOSES)[number];
 
@@ -53,7 +57,7 @@ function isPurpose(value: unknown): value is PasskeyPurpose {
   return (PASSKEY_PURPOSES as readonly unknown[]).includes(value);
 }
 
-/** True for the purposes that bind the signed-in session. */
+/** True for the purposes that bind an id: the signed-in session's, or for second_factor the pending challenge's. */
 function bindsSession(purpose: PasskeyPurpose): boolean {
   return purpose !== "signin";
 }
@@ -72,7 +76,7 @@ function requireContext(ctx: ChallengeContext, what: string): void {
 function requireBinding(purpose: unknown, sessionId: unknown, what: string): void {
   if (!isPurpose(purpose)) throw new TypeError(`${what}: purpose must be one of ${PASSKEY_PURPOSES.join(", ")}`);
   if (bindsSession(purpose) ? typeof sessionId !== "string" || sessionId.length === 0 : sessionId !== null) {
-    throw new TypeError(`${what}: sessionId must be the session id for register and reverify and null for signin`);
+    throw new TypeError(`${what}: sessionId must be the session id for register and reverify, the challenge id for second_factor and null for signin`);
   }
 }
 

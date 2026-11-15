@@ -26,6 +26,7 @@ describe("index", () => {
         "defaultLocalization",
         "useAuth",
         "usePasskeys",
+        "useReverification",
         "useSessions",
         "useUser",
         ...ORGANIZATION_EXPORTS,

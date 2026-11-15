@@ -9,14 +9,15 @@
 // the caller, because a flow never hashes (ARC-0011). Every time is tx.now(). Nothing logs, and no error or event
 // carries a profile field, a nonce hash or a candidate.
 
-import type { CompleteSignInOutcome, ReplacedSession, SignInProfile } from "../operations.js";
-import { emailVerifiedOf, searchForm, type SessionDoc, type UserDoc } from "../records.js";
+import type { CompleteSignInOutcome, IssuedSession, PendingSlot, ReplacedSession, SignInProfile } from "../operations.js";
+import { emailVerifiedOf, searchForm, type FirstFactor, type SessionDoc, type UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { matchRefresh } from "./match.js";
 import { writeRevocation, writeSessionEvents } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { createSession, revokeLiveSession } from "./session.js";
+import { openSignInChallenge, readPendingSlot } from "./signin-challenge.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The rate-limit bucket counted for each admitted sign-in of one provider account (ARC-0011). */
@@ -167,11 +168,13 @@ async function readUser(tx: Transaction, userId: string): Promise<UserDoc> {
  *    profile's is empty) and avatarUrl, the account's login, email, emailVerified and their lowercase
  *    forms, and, when this account is the user's primary account, the user's email, where they differ; then
  *    onUserUpdated when any of them changed other than a lowercase form or an absent emailVerified filled in.
- * 6. `replaced` given: matchRefresh once on its session; reuse revokes it as refresh_reuse, a current or grace match
+ * 6. The second step's decision (openSignInChallenge, ARC-0117): when one applies, the pending challenge is made from
+ *    `pending` and the answer is `second_factor`, with no session, no revocation, no onSignIn and no sign_in event.
+ * 7. `replaced` given: matchRefresh once on its session; reuse revokes it as refresh_reuse, a current or grace match
  *    revokes it as replaced, anything else revokes nothing.
- * 7. createSession with `newSessionId`, `userAgent` and `newNonceHash`; lastVerifiedAt stays unset.
- * 8. onSignIn with the user and the new session id, which can read the new session row.
- * 9. The sign_in event, with ids only.
+ * 8. createSession with `newSessionId`, `userAgent` and `newNonceHash`; lastVerifiedAt stays unset.
+ * 9. onSignIn with the user and the new session id, which can read the new session row.
+ * 10. The sign_in event, with ids only.
  * Returns the session id, generation 0 and the claim inputs from the stored user and session rows.
  */
 export async function completeSignIn(
@@ -182,6 +185,25 @@ export async function completeSignIn(
   replaced: ReplacedSession | null,
   newSessionId: string,
   newNonceHash: string,
+  pending?: PendingSlot | null,
+): Promise<CompleteSignInOutcome> {
+  return signInWithProfile(tx, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending, "provider");
+}
+
+/**
+ * completeSignIn for a first factor of any kind: the email and password flows sign in through it with their own
+ * `firstFactor`, so every first factor meets the one decision of step 6.
+ */
+export async function signInWithProfile(
+  tx: Transaction,
+  profile: SignInProfile,
+  accountSubject: string,
+  userAgent: string,
+  replaced: ReplacedSession | null,
+  newSessionId: string,
+  newNonceHash: string,
+  pending: PendingSlot | null | undefined,
+  firstFactor: FirstFactor,
 ): Promise<CompleteSignInOutcome> {
   const given = readProfile(profile);
   const subject = requireNonEmptyString(accountSubject, "accountSubject");
@@ -189,6 +211,7 @@ export async function completeSignIn(
   const toReplace = readReplaced(replaced, "completeSignIn");
   const sessionId = requireNonEmptyString(newSessionId, "newSessionId");
   const nonceHash = requireNonEmptyString(newNonceHash, "newNonceHash");
+  const slot = readPendingSlot(pending, "completeSignIn");
 
   // Checked first, so a refusal leaves no account, user, bucket count or revocation behind.
   const [existingSession] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
@@ -266,12 +289,35 @@ export async function completeSignIn(
     }
   }
 
+  // The one decision every first factor's sign-in goes through (ARC-0117): a second step that applies makes the pending
+  // challenge instead of the session, and nothing below runs until the step is passed.
+  const challenge = await openSignInChallenge(tx, user, firstFactor, given, slot, "completeSignIn");
+  if (challenge !== null) return { outcome: "second_factor", pending: challenge };
+
+  return startSignedInSession(tx, user, toReplace, sessionId, agent, nonceHash, "completeSignIn");
+}
+
+/**
+ * The end of every sign-in, from completeSignIn's step 6 on (ARC-0009): the session named in uat, when given, is ended by
+ * matchRefresh; the session is created with lastVerifiedAt unset; onSignIn runs with the user and the new session id;
+ * the sign_in event is written with ids only. Shared by completeSignIn and the completed second step, so the session a
+ * second step makes is made exactly as the first factor would have made it.
+ */
+export async function startSignedInSession(
+  tx: Transaction,
+  user: UserDoc,
+  toReplace: ReplacedSession | null,
+  sessionId: string,
+  agent: string,
+  nonceHash: string,
+  caller: string,
+): Promise<{ readonly outcome: "signed_in" } & IssuedSession<0>> {
   await endReplacedSession(tx, toReplace);
 
   const created = await createSession(tx, { sessionId, userId: user._id, userAgent: agent, nonceHash });
   // The id was free at the start of this operation, which runs alone, so this means the adapter is broken. Throwing
   // discards every write above rather than committing a sign-in without its session.
-  if (created.outcome !== "created") throw new Error("completeSignIn: the new session id was taken during the operation");
+  if (created.outcome !== "created") throw new Error(`${caller}: the new session id was taken during the operation`);
   const session = created.session;
 
   await tx.hooks.onSignIn?.({ user, sessionId: session.sessionId });

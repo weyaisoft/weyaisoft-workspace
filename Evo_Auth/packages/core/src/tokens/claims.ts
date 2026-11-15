@@ -19,15 +19,20 @@
 // role key, present only while organisations are on and the session has an active organisation the user is still a
 // member of. Each member is a string JSON writes as its own characters (readOrganizationClaim), so o adds at most 168
 // bytes and the worst case with it is 1,125 bytes.
+//
+// The verification claim vat (ARC-0121, REQ-0187) is the session's last verification in whole seconds since the epoch,
+// present only when the session has one. It is a non-negative whole number; until the year 2286 it has at most 10
+// digits, so with its comma and quoted name it adds at most 17 bytes, and the worst case with o and vat is 1,142 bytes
+// (measured by TST-0191), within the 1,200-byte budget.
 
 import type { AuthConfig } from "../config/validate.js";
 import { ROLE_KEY_PATTERN, isOrganizationSlug } from "../storage/records.js";
 
 /**
- * The claim names, in the order the signer writes them. picture is left out when the rules drop it. The organisation
- * claim o, when present, follows them (ARC-0083).
+ * The claim names, in the order the signer writes them. picture is left out when the rules drop it, and vat when the
+ * session was never verified (ARC-0121). The organisation claim o, when present, follows them (ARC-0083).
  */
-export const CLAIM_NAMES = Object.freeze(["iss", "aud", "sub", "sid", "iat", "nbf", "exp", "jti", "v", "name", "picture"] as const);
+export const CLAIM_NAMES = Object.freeze(["iss", "aud", "sub", "sid", "iat", "nbf", "exp", "jti", "v", "name", "picture", "vat"] as const);
 
 /** The one claim format version. */
 export const TOKEN_VERSION = 1;
@@ -55,7 +60,7 @@ export interface OrganizationClaim {
   readonly rol: string;
 }
 
-/** The verified claims. picture and o are absent when they were left out. */
+/** The verified claims. picture, vat and o are absent when they were left out. */
 export interface AccessTokenClaims {
   readonly iss: string;
   readonly aud: string;
@@ -68,6 +73,8 @@ export interface AccessTokenClaims {
   readonly v: 1;
   readonly name: string;
   readonly picture?: string;
+  /** The session's last verification, in whole seconds since the epoch; absent for a session never verified. */
+  readonly vat?: number;
   readonly o?: OrganizationClaim;
 }
 

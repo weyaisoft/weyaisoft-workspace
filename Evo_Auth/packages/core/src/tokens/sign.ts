@@ -49,6 +49,11 @@ export interface AccessTokenInput {
    * the o claim { id, slg, rol } (ARC-0083). The pipeline passes it only while organisations are on.
    */
   readonly organization?: { readonly id: string; readonly slug: string; readonly role: string } | null;
+  /**
+   * The session's lastVerifiedAt in milliseconds since the epoch as storage read it in the same operation, or null or
+   * absent for a session never verified: written as vat in whole seconds (ARC-0121), left out when there is none.
+   */
+  readonly lastVerifiedAt?: number | null;
 }
 
 /** A signed token and the claims it carries. */
@@ -116,6 +121,8 @@ export function createAccessTokenSigner(config: AuthConfig): AccessTokenSigner {
     if (avatarUrl !== null && typeof avatarUrl !== "string") throw new TypeError(`${WHAT}: input.avatarUrl must be a string or null`);
     if (!isId22(jti)) throw new TypeError(`${WHAT}: input.jti must be 22 base64url characters`);
     const organization = readOrganization(input.organization);
+    const lastVerifiedAt: unknown = input.lastVerifiedAt;
+    if (lastVerifiedAt !== undefined && lastVerifiedAt !== null) requireMs(lastVerifiedAt, "lastVerifiedAt");
 
     const iat = Math.floor(issuedAtMs / 1000);
     const exp = Math.min(iat + settings.lifetimeSeconds, Math.floor(expiresAt / 1000));
@@ -135,6 +142,9 @@ export function createAccessTokenSigner(config: AuthConfig): AccessTokenSigner {
       name: cutName(displayName),
     };
     if (picture !== undefined) claims.picture = picture;
+    // vat is never later than iat: a verification stamped by a storage clock a little ahead of this one is carried as
+    // the issue second, which can only make it look older, never fresher (ARC-0121).
+    if (typeof lastVerifiedAt === "number") claims.vat = Math.min(Math.floor(lastVerifiedAt / 1000), iat);
     if (organization !== null) claims.o = organization;
 
     const signingInput = `${encodeJson({ alg: "ES256", typ: "JWT", kid })}.${encodeJson(claims)}`;

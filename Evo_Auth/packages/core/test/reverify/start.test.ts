@@ -90,6 +90,34 @@ function expectRevokedForReuse(world: World, browser: Browser, added: { type: st
   for (const event of added) expect(event).toMatchObject({ userId: browser.userId, sessionId: browser.sessionId });
 }
 
+describe("TST-0190: reverifyStart refuses a user with a second factor", () => {
+  it("refuses the current token, with nothing written, once the user has a confirmed authenticator, and not for an unconfirmed one", async () => {
+    const { world, browser } = await signedIn();
+    const factor = (confirmedAt?: number) =>
+      world.adapter.transact(async (tx) => {
+        for (const row of await tx.query("secondFactors", "by_userId_kind", { eq: [browser.userId, "totp"] })) await tx.delete("secondFactors", row._id);
+        await tx.insert("secondFactors", {
+          userId: browser.userId,
+          kind: "totp",
+          secretSealed: "sealed-secret-stand-in",
+          lastUsedStep: null,
+          backupCodeHashes: [],
+          createdAt: tx.now(),
+          ...(confirmedAt === undefined ? {} : { confirmedAt }),
+        });
+      });
+    await factor();
+    expect((await start(world, browser.uat, [browser.refresh])).outcome).toStrictEqual({ outcome: "accepted" });
+    await factor(Date.now());
+    const before = snapshot(world);
+    const result = await start(world, browser.uat, [browser.refresh]);
+    expect(result.outcome).toStrictEqual({ outcome: "refused" });
+    expect(result.writes).toEqual([]);
+    expect(snapshot(world)).toBe(before);
+    expectNoLimiter(world);
+  });
+});
+
 describe("reverifyStart: accepted with nothing written", () => {
   it("accepts the current token", async () => {
     const { world, browser } = await signedIn();
@@ -97,7 +125,7 @@ describe("reverifyStart: accepted with nothing written", () => {
     const result = await start(world, browser.uat, [browser.refresh]);
     expect(result.outcome).toStrictEqual({ outcome: "accepted" });
     expect(result.writes).toEqual([]);
-    expect(result.reads).toEqual(["query sessions by_sessionId", "get users"]);
+    expect(result.reads).toEqual(["query sessions by_sessionId", "get users", "query secondFactors by_userId_kind"]);
     expect(result.events).toEqual([]);
     expect(snapshot(world)).toBe(before);
     expectNoLimiter(world);
@@ -112,7 +140,7 @@ describe("reverifyStart: accepted with nothing written", () => {
       expect(result.candidates).toHaveLength(1);
       expect(result.outcome).toStrictEqual({ outcome: "accepted" });
       expect(result.writes).toEqual([]);
-      expect(result.reads).toEqual(["query sessions by_sessionId", "get users"]);
+      expect(result.reads).toEqual(["query sessions by_sessionId", "get users", "query secondFactors by_userId_kind"]);
     }
     expect(snapshot(world)).toBe(before);
     expectNoLimiter(world);

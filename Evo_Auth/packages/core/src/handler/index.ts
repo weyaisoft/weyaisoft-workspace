@@ -65,6 +65,8 @@ import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } f
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import { SECOND_FACTOR_STORAGE_OPERATIONS, type SecondFactorRouteName, handleSecondFactor } from "../selfservice/second-factor.js";
+import { SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS, handleSecondFactorReverify } from "../selfservice/second-factor-reverify.js";
+import { SECOND_STEP_STORAGE_OPERATIONS, type SecondStepRouteName, handleSecondStep } from "../selfservice/second-step.js";
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
@@ -114,6 +116,8 @@ export interface DerivedKeys {
   readonly secondFactorSecretKey?: CryptoKey;
   /** deriveBackupCodeKey: hashes backup codes (ARC-0114); made only while secondFactor.enabled is on. */
   readonly backupCodeKey?: CryptoKey;
+  /** deriveSignInChallengeKey: seals the pending sign-in cookie (ARC-0116); made only while secondFactor.enabled is on. */
+  readonly signInKey?: CryptoKey;
 }
 
 /** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
@@ -239,6 +243,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(anyEmailRoute ? [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS] : []),
       ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
       ...(secondFactorRoutes ? SECOND_FACTOR_STORAGE_OPERATIONS : []),
+      ...(secondFactorRoutes ? SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS : []),
+      ...(secondFactorRoutes ? SECOND_STEP_STORAGE_OPERATIONS : []),
       ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
     ]),
   ];
@@ -313,13 +319,14 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     const { macKey, flowKey } = keys;
     // One pipeline context per request; every route context below holds these same objects, so the handshake's
     // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
-    const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock };
+    const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock, ...(keys.signInKey === undefined ? {} : { signInKey: keys.signInKey }) };
     const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger, onInvitationCreated, sendEmail });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
     const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger, onInvitationCreated, sendEmail, addressHash });
     const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
 
-    const passkeys = (name: PasskeyRouteName): Promise<Response> => handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline });
+    const passkeys = (name: PasskeyRouteName): Promise<Response> =>
+      handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline, ...(keys.signInKey === undefined ? {} : { signInKey: keys.signInKey }) });
 
     switch (route.name) {
       case "start":
@@ -426,6 +433,38 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleSecondFactor(route.name satisfies SecondFactorRouteName, request, {
           ...selfService(),
           storage: storage as Parameters<typeof handleSecondFactor>[2]["storage"],
+          secretKey: secondFactorSecretKey,
+          backupCodeKey,
+          // Set-up during sign-in under secondFactor.required takes the pending cookie in place of a session (ARC-0117).
+          ...(keys.signInKey === undefined ? {} : { pending: { signInKey: keys.signInKey, cookies, pipeline, storage } }),
+        });
+      }
+      case "secondStepRead":
+      case "secondStepVerify":
+      case "secondStepCancel": {
+        const { secondFactorSecretKey, backupCodeKey, signInKey } = keys;
+        if (secondFactorSecretKey === undefined || backupCodeKey === undefined || signInKey === undefined) {
+          throw new Error("auth.handler: the second-factor keys were not derived");
+        }
+        return handleSecondStep(route.name satisfies SecondStepRouteName, request, {
+          ...selfService(),
+          storage: storage as Parameters<typeof handleSecondStep>[2]["storage"],
+          cookies,
+          signInKey,
+          secretKey: secondFactorSecretKey,
+          backupCodeKey,
+          flowKey,
+          pipeline,
+        });
+      }
+      case "secondFactorReverify": {
+        const { secondFactorSecretKey, backupCodeKey } = keys;
+        if (secondFactorSecretKey === undefined || backupCodeKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
+        return handleSecondFactorReverify(request, {
+          ...selfService(),
+          storage: storage as Parameters<typeof handleSecondFactorReverify>[1]["storage"],
+          cookies,
+          pipeline,
           secretKey: secondFactorSecretKey,
           backupCodeKey,
         });
