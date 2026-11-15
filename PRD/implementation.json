@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 121,
+  "revision": 122,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38370,11 +38370,11 @@
     },
     {
       "id": "IMP-0110",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 16 section 12 step 2: core primitives: TOTP, backup codes, sealing and the QR encoder",
       "description": "Builds ARC-0112, ARC-0113 and ARC-0114 (review 16 sections 3 and 4; REQ-0181, REQ-0182). In packages/core/src/second-factor/: generateSecret, computeTotp, stepAt, matchTotp, toBase32, otpauthUri and the sealing of the secret with seal() under the label evo-auth/v1/second-factor-secret; hkdf given its input key material as an argument (ARC-0003); encodeQr and its SVG; generateBackupCodes, formatBackupCode, normaliseBackupCode and hashBackupCode under evo-auth/v1/backup-code; and the test-only decoder the spike chose. No storage, no route, no config and no public export: the helpers are used by IMP-0111 and later tasks. Build order (review 16 section 12, REQ-0192): the spike IMP-0109, then IMP-0110, IMP-0111 (storage, flows and routes), IMP-0112 (sign-in), IMP-0113 (confirming identity and step-up), with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0109. Paths it may change: packages/core/src/second-factor/** (new), packages/core/src/crypto/**, packages/core/test/second-factor/** (new), packages/core/test/crypto/**, and packages/core/package.json and pnpm-lock.yaml only if the spike chose a development dependency for the test decoder. Done when: pnpm test:core test/second-factor and pnpm test:core test/crypto pass, with --bail 1; core's package.json gains no runtime dependency. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes the second factor's secret, its sealing and the codes that guard a way into an account; a security finding is never dismissed as an edge case. Tests it writes: TST-0179, TST-0180, TST-0181.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -38484,11 +38484,36 @@
           "review_note": "Read IMP-0109 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/second-factor/totp.ts",
+          "check": "pnpm test:core test/second-factor --bail 1 on the merged tree, 15 November 2026: 3 files, 41 tests passed (run by the lead after pnpm install --frozen-lockfile on the main checkout)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/second-factor/qr.ts",
+          "check": "the jsqr round trip across versions 1 to 40 and all eight masks, in that same run",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/crypto/keys.ts",
+          "check": "pnpm test:core test/crypto --bail 1 on d687b238: 4 files, 87 tests passed (the implementor's hand-over; not rerun at the merge, since main had not moved under the branch)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/second-factor/backup-codes.ts",
+          "check": "pnpm build, pnpm lint and node tests/acceptance/exports/check-exports.mjs on d687b238 (the implementor's hand-over; not rerun)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 2 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built on branch t3/second-factor-core (d687b238) and merged into main on 15 November 2026, reviewed at security size: reviewer A read the whole diff against review 16 sections 3, 4 and 13 and answered Clean with no change, so no second reviewer was needed; the lead read the code maths, the backup codes and the key derivation. packages/core/src/second-factor/ holds totp.ts (generateSecret, stepAt, computeTotp, matchTotp, toBase32, otpauthUri, sealSecret, openSecret), backup-codes.ts (generateBackupCodes, formatBackupCode, normaliseBackupCode, hashBackupCode) and qr.ts (encodeQr); crypto/keys.ts gains deriveSecondFactorSecretKey and deriveBackupCodeKey beside hkdf, which is unchanged. Nothing is exported from the package's entry points. Where this item's text is behind the code: the test decoder jsqr 1.4.0 is in the repository's root package.json devDependencies, not core's (review 16 section 13 point 19 and the spike); normaliseBackupCode is Crockford decoding (section 13 point 9) and gives null for anything that is not printable ASCII; the characters are byte & 31 with no rejection step, since 32 divides 256; matchTotp returns the later step when two steps in the window share a code; computeTotp and matchTotp take a secret of at least 16 bytes and sealSecret exactly 20. Open for the spec's author before IMP-0111: an otpauth URI made from long non-ASCII names is larger than version 40 holds at level M (2,331 bytes), so encodeQr refuses it; the longest all-ASCII URI is 1,244 characters. Not checked: a real authenticator app scanning a code; anything inside Convex beyond the spike; a module-by-module comparison with an independent encoder (reviewer A compared the code with a reference encoder by reading)."
         }
       ]
     },
@@ -38641,8 +38666,8 @@
         {
           "id": "IMP-0110",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0110 r1: the primitives the routes and flows call."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0110 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -42635,11 +42660,11 @@
     },
     {
       "id": "TST-0179",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "TOTP: the RFC 6238 vectors, the window, the replay rule's input and the otpauth URI",
       "description": "Layer: core unit tests with a clock the test controls (ARC-0124). Proves: REQ-0181 at the primitive layer (ARC-0112). How: run computeTotp and matchTotp on the RFC 6238 Appendix B vectors for the SHA-1 secret; run matchTotp at steps t-2 to t+2; give it codes of 5 and 7 digits and with non-digits; build the otpauth URI for an issuer and label with spaces, an at sign and non-ASCII letters. Passes when: every vector gives its 6-digit code; the current step and one either side match and two away do not, and the matched step is returned; a code that is not exactly 6 ASCII digits matches nothing; the URI has the shape otpauth://totp/{issuer}:{label}?secret=...&issuer={issuer}&algorithm=SHA1&digits=6&period=30 with the issuer and label percent-encoded; the secret is 20 bytes and its base32 text has no padding. Run by pnpm test:core test/second-factor. Written by IMP-0110.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -42721,25 +42746,35 @@
         {
           "id": "IMP-0110",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0110 r1: the TOTP functions."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0110 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/second-factor/suite.ts",
+          "check": "pnpm test:core test/second-factor --bail 1 on the merged tree, 15 November 2026: 41 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 3 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0110 in packages/core/test/second-factor/suite.ts, run in Node and the edge runtime: the RFC 6238 Appendix B vectors including the time past 2^32 seconds, the window from t-2 to t+2 with the matched step returned, codes of 5 and 7 digits and with non-digits, two steps sharing a code, and the otpauth URI. Passed on the merged tree on 15 November 2026."
         }
       ]
     },
     {
       "id": "TST-0180",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Backup codes: ten codes of 10 Crockford characters, keyed hashes and normalising",
       "description": "Layer: core unit tests. Proves: REQ-0182 at the primitive layer (ARC-0114). How: make many sets of codes; check the alphabet, the length, the display form, the distribution of characters over a large sample and that no two codes in a set are equal; hash one code under two keys; type one in lower case and without the hyphen. Passes when: each set holds ten codes of exactly 10 characters from 0123456789ABCDEFGHJKMNPQRSTVWXYZ, shown as xxxxx-xxxxx; the characters are uniform within a stated tolerance; one key gives one hash and another gives a different one; the normalised spellings hash alike; no hash equals a plain SHA-256 of the code. Run by pnpm test:core test/second-factor. Written by IMP-0110.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -42821,25 +42856,35 @@
         {
           "id": "IMP-0110",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0110 r1: the backup-code functions."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0110 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/second-factor/suite.ts",
+          "check": "pnpm test:core test/second-factor --bail 1 on the merged tree, 15 November 2026: 41 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 4 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0110 in packages/core/test/second-factor/suite.ts: ten distinct codes of 10 Crockford characters, the display form, the distribution over a large sample, a redraw on a duplicate, hashes under two keys, and normalising (case, hyphen, spaces, O as 0, I and L as 1, anything else refused). Passed on the merged tree on 15 November 2026."
         }
       ]
     },
     {
       "id": "TST-0181",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The sealed secret and the QR encoder: the label, the name, and codes that decode back to the URI",
       "description": "Layer: core unit tests. Proves: REQ-0181 at the primitive layer (ARC-0112, ARC-0113). How: seal a secret under the key derived from a test second-factor key and open it with the same key and name, another key and another name; encode a set of texts (the shortest, 100 bytes, the longest otpauth URI the allowed appName, label and secret make, and one that needs a larger version) and decode each SVG with the test-only decoder; read the SVG's text. Passes when: the secret opens only with its own key and name, and a flipped bit is refused; the label is the one named and is not the label of any other key; each SVG decodes to exactly its text; an SVG holds no script, no text element and no reference outside itself; text over version 40's capacity is refused; core's package.json gains no runtime dependency. Run by pnpm test:core test/second-factor and test/crypto. Written by IMP-0110.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -42921,15 +42966,30 @@
         {
           "id": "IMP-0110",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0110 r1: the sealing and the encoder."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0110 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/second-factor/qr.test.ts",
+          "check": "pnpm test:core test/second-factor --bail 1 on the merged tree, 15 November 2026: 41 passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/crypto/suite.ts",
+          "check": "pnpm test:core test/crypto --bail 1 on d687b238: 87 passed (the implementor's hand-over; not rerun)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 3 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0110 in packages/core/test/second-factor/suite.ts and qr.test.ts: the sealed secret opens only with its own key and name; each SVG decodes back to its text through jsqr across versions 1 to 40 and the eight masks; an SVG holds no script, text element or outside reference; text over version 40's capacity is refused; core's package.json has no dependency fields. Where this item's text is behind the code: the longest otpauth URI is tested for ASCII names (1,244 characters); the non-ASCII worst case is larger than a QR code holds and the test asserts it is refused, which is with the spec's author. Passed on the merged tree on 15 November 2026."
         }
       ]
     },
