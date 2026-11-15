@@ -42,7 +42,7 @@ export type {
 export { publicConfig } from "./public-config/index.js";
 export type { PublicConfig } from "./public-config/index.js";
 
-export { fromEnv } from "./secrets/index.js";
+export { bindHubClients, fromEnv } from "./secrets/index.js";
 export type {
   AuthSecrets,
   ProviderCredentials,

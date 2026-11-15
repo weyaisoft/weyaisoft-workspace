@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
+import { apple } from "@evo-auth/core";
 import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { secondConnection } from "../storage/support.js";
 import { liveProject, runWith, start } from "./support.js";
@@ -67,6 +68,17 @@ describe("evo-auth-server check", () => {
     expect(readFileSync(live.database).equals(bytes)).toBe(true);
     expect(readdirSync(live.dir).sort()).toEqual(files);
     expect(Number(secondConnection(live.database).get(`SELECT count(*) AS "n" FROM "runner_lease"`, [])?.["n"])).toBe(0);
+  });
+
+  it("reads a provider apple() made from its client id and private key, and names no client secret", async () => {
+    const live = await liveProject({
+      providers: [apple({ teamId: "TEAM123456", keyId: "KEY1234567" })],
+      providerEnv: { EVO_AUTH_APPLE_CLIENT_ID: "com.example.web", EVO_AUTH_APPLE_PRIVATE_KEY: "made-up-placeholder" },
+    });
+    const result = await runWith(live.dir, { env: live.env }, "check");
+    expect(result.out).not.toContain("EVO_AUTH_APPLE_CLIENT_SECRET");
+    expect(result.code).toBe(0);
+    for (const value of Object.values(live.env)) expect(result.out).not.toContain(value);
   });
 
   it("shows each endpoint's events list, and names a bad list as a problem", async () => {

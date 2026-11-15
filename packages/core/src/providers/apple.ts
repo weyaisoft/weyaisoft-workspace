@@ -18,9 +18,8 @@
 //      https://developer.apple.com/documentation/signinwithapple/incorporating-sign-in-with-apple-into-other-platforms,
 //      read 2026-11-14), and Apple answers with a POST to the callback, which core hands over to the GET one.
 //   3. Apple sends the user's name only on the first sign-in, as {"name":{"firstName","lastName"},"email"} in the posted
-//      user field, and never in the id_token. The display name is read from that field when it is there; on a later
-//      sign-in without it, core's sign-in stores the login (the email) as the display name, as for any provider that
-//      gives no name.
+//      user field, and never in the id_token. The display name is read from that field when it is there; a later
+//      sign-in without it keeps the stored name, as for any provider that gives no name (review 15 section 5).
 //   4. Apple has no username claim, so login is the email (a private relay address when the user hides theirs).
 //   5. It carries Apple's logo-only artwork (logos.ts).
 // The private key is a secret: it is never logged and never put in an error message.

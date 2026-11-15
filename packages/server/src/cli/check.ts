@@ -16,7 +16,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
+import { bindHubClients, fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
 import { LEASE_TABLE, quoted } from "../storage/schema.js";
 import { openConnection } from "../storage/driver.js";
 import { SCHEMA_PLAN, readVersion } from "../storage/migrations.js";
@@ -194,9 +194,11 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
     else problem(`${proxy} is not set, and neither trustedProxies nor cookies.devMode is, so the server cannot know each request's client address.`);
   }
   if (secrets !== undefined && config !== undefined) {
+    // Read through the object the handler reads through, so a provider apple() made is asked for its private key.
+    const bound = bindHubClients(secrets, config.providers, config.publicUrl);
     for (const provider of config.providers) {
       try {
-        secrets.providerCredentials(provider.id);
+        bound.providerCredentials(provider.id);
       } catch (error) {
         for (const { variable, problem: what } of issuesOf(error)) problem(`${variable} ${what}`);
       }
