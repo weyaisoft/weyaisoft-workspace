@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop the HUD, put the new app in, start it hidden while typing into Notepad.
-cd ~/synhud-imp10 || exit 1
+cd "$(dirname "$0")" || exit 1; export VM=${VM:-synhud-imp10}
 G=./g.sh
 $G run svc stop
 $G push app.zip C:/hud/app.zip >/dev/null
