@@ -261,6 +261,14 @@ export async function historyAsOf(address: StoreAddress, revision: number, fetch
   return entries.filter(entry => entry.revision <= revision).slice(0, HISTORY_LIMIT)
 }
 
+// How many times one save is sent while the store refuses it because a value moved since it was made (decision
+// save-conflicts); before each next time the saver reads the store again and makes the save again over it (src/lasting.ts,
+// src/command.tsx runCommand). The cap stops a livelock: another page or device that saves between every read and send
+// would otherwise keep this save going for ever. At the cap the save shows as not kept.
+export const ATTEMPTS = 3
+// Whether a refusal says the world, or a stored row the save replaces, moved since the save was made.
+export const moved = (error: unknown) => /\bR_(REPLACES|WORLD)_REVISION\b/.test(error instanceof Error ? error.message : String(error))
+
 // The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
 // live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
 export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):

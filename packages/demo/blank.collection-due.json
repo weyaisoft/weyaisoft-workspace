@@ -1,0 +1,210 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.collection-due",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794724232062
+ },
+ "text": {
+  "title_key": "blank.collection-due.title",
+  "intent": "Hold the plants as they stand before a watering round.",
+  "description": "The eight plants with the calathea and the maidenhair fern thirsty and the fig due today; Start a new round puts the collection back to this."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   },
+   "value": [
+    {
+     "plant": "Monstera deliciosa",
+     "room": "Living room",
+     "light": "Bright, indirect",
+     "every": 7,
+     "watered": "2026-11-10",
+     "state": "healthy"
+    },
+    {
+     "plant": "Calathea orbifolia",
+     "room": "Living room",
+     "light": "Medium",
+     "every": 5,
+     "watered": "2026-11-09",
+     "state": "thirsty"
+    },
+    {
+     "plant": "Maidenhair fern",
+     "room": "Bathroom",
+     "light": "Medium, humid",
+     "every": 3,
+     "watered": "2026-11-11",
+     "state": "thirsty"
+    },
+    {
+     "plant": "Fiddle-leaf fig",
+     "room": "Hallway",
+     "light": "Bright, indirect",
+     "every": 7,
+     "watered": "2026-11-08",
+     "state": "due_today"
+    },
+    {
+     "plant": "Snake plant",
+     "room": "Bedroom",
+     "light": "Low to bright",
+     "every": 21,
+     "watered": "2026-11-01",
+     "state": "healthy"
+    },
+    {
+     "plant": "Pothos 'Marble Queen'",
+     "room": "Kitchen",
+     "light": "Medium",
+     "every": 7,
+     "watered": "2026-11-12",
+     "state": "healthy"
+    },
+    {
+     "plant": "ZZ plant",
+     "room": "Bedroom",
+     "light": "Low",
+     "every": 21,
+     "watered": "2026-10-30",
+     "state": "healthy"
+    },
+    {
+     "plant": "String of pearls",
+     "room": "Kitchen",
+     "light": "Bright, some sun",
+     "every": 14,
+     "watered": "2026-11-06",
+     "state": "healthy"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-15",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   }
+  }
+ ]
+}

@@ -8,7 +8,7 @@
 // Goal 25c: a command naming effects saves them with its change set as requests awaiting approval, which settle once.
 import { afterEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
-import { loadEffectRequests, loadStoredValues, saveCommand, settleRequest, withStoredValues, type StoredValue } from './store'
+import { loadEffectRequests, loadStoredValues, saveCommand, saveLasting, settleRequest, withStoredValues, type StoredValue } from './store'
 import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, usesOf, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
 import { readImage } from './image'
@@ -191,6 +191,32 @@ test('Enter on a world that moved since the preview saves only when the command 
   if (!now || !('steps' in now)) throw Error(`refused ${JSON.stringify(now)}`)
   expect(await runCommand(text, latest, 'en-GB', runtime, undefined, now.steps)).toEqual({ saved: true })
   expect(own(await loadStoredValues(address, fake.fetch))).toContainEqual(['cas.header.home', 'appearance.opacity', 60, 1])
+})
+
+// Issue 746: opening the bottom bar keeps its counts as one change set, and the store emits its image later, so the image
+// row lags the world. A command saved at the image's revision was refused with R_WORLD_REVISION.
+test('a command straight after the bar keeps a value saves, though the image lags and though the value lands mid-command', async () => {
+  const fake = fakeStore({ image: cas, revision: 7, imageRevision: 7, values: [] }), ann = { ...address, profile: 'ann' }
+  const opened = (base: number, value: number) => saveLasting(ann, base, [{ variable: 'cas.machines.bar_count.opened_world',
+    lifetime: 'world', value, replaces_revision: value === 1 ? null : value - 1 }], 'Keep cas.machines.bar_count.opened_world', fake.fetch)
+  await opened(7, 1)
+  // The bar's change set lands between the command's read and its save the first time it is sent.
+  let landing = true
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const { name, args } = fake.named({ body: JSON.parse(String(init?.body)) })
+    if (landing && name === 'apply_change_set' && String(args?.change_set).includes('"Command: ')) {
+      landing = false
+      await opened(fake.world.revision, 2)
+    }
+    return fake.fetch(input, init)
+  })
+  const store = { address: ann, revision: 8, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  expect(await runCommand('cas.floating set setting appearance.opacity value 60', store, 'en-GB', runtime)).toEqual({ saved: true })
+  // Refused once at the revision it read, then made again over the bar's value and saved.
+  expect(fake.changeSets().filter(change => String(change.intent).startsWith('Command: '))).toHaveLength(2)
+  expect(await runCommand('cas.floating set setting appearance.opacity value 50', { ...store, revision: 10 }, 'en-GB', runtime)).toEqual({ saved: true })
+  expect(fake.world.lasting.map(r => [r.variable, r.value])).toEqual([['cas.machines.bar_count.opened_world', 2]])
+  expect(own(await loadStoredValues(ann, fake.fetch))).toEqual([['cas.floating', 'appearance.opacity', 50, 2]])
 })
 
 test('a refused command saves nothing and gives the reason and the choices', async () => {

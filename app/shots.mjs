@@ -55,6 +55,8 @@ export async function options(argv, cwd = process.cwd()) {
     if (/^[A-Za-z]:[\\/]/.test(visit.page)) throw Error(`${visit.name}: page ${visit.page} is a Windows path, not a page; `
       + 'Git Bash rewrote it from /..., so drop the leading / (pages are relative to the address) or use a steps file')
     visit.size = visit.size ? size(visit.size) : base
+    if (visit.clock !== undefined && Number.isNaN(Date.parse(visit.clock)))
+      throw Error(`${visit.name}: clock is a date and time such as 2026-12-03T10:00:00Z: ${JSON.stringify(visit.clock)}`)
     visit.steps ??= []
     for (const step of visit.steps) {
       const kind = STEPS.filter(key => key in (step ?? {}))
@@ -152,6 +154,8 @@ export async function shots({ out, url, image, timeout, visits }, run) {
   for (const visit of visits) {
     const context = await browser.newContext({ viewport: visit.size })
     try {
+      // A visit's clock fixes the time the page reads (Date.now and new Date), so it shows as on that day; timers still run.
+      if (visit.clock !== undefined) await context.clock.setFixedTime(new Date(visit.clock))
       const page = await context.newPage()
       page.setDefaultTimeout(timeout)
       page.on('pageerror', error => console.error(`${visit.name}: page error: ${error.message}`))
