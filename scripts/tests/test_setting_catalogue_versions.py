@@ -156,7 +156,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  23: "7a24f87e29845ac4c78bfc07fec378dc747b1bffa3cc0e21dde5da8913ef9832",
                  24: "274118a03529722f6d54dff8010ed5fe8df220e22d19a0af7b7d06499cf8a1e6",
                  25: "87e7504a64407c8cfa94697f340ee6347876720bd0921cc8abccdc709685c3f4",
-                 26: "f9531be4aa7eb4c39c2ef29b63b6649f79d49e8fe8f1644beef0752a504e0eb2"}
+                 26: "f9531be4aa7eb4c39c2ef29b63b6649f79d49e8fe8f1644beef0752a504e0eb2",
+                 27: "df4f170713ffeb771429b80e24afd35ed94117d6c6aec0a4b27ad03228764abe"}
 
 
 class ShippedCoreTests(unittest.TestCase):

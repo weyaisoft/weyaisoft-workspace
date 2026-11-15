@@ -1,0 +1,201 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "casmachines.bad_nesting",
+  "made_by": {
+    "kind": "package",
+    "id": "casmachines"
+  },
+  "intent": "Refuse a state nested inside itself.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "casmachines.work",
+        "type": {
+          "id": "state_machine",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "casmachines"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.casmachines.work.title",
+          "intent": "Runs a task beside a lamp that dims on its own, and resumes the task where it was left.",
+          "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+        },
+        "logic": {
+          "op": {
+            "name": "state_machine"
+          }
+        },
+        "machine": {
+          "states": [
+            {
+              "name": "idle",
+              "entry": [],
+              "exit": []
+            },
+            {
+              "name": "working",
+              "entry": [
+                "casmachines.work.in_working"
+              ],
+              "exit": [
+                "casmachines.work.out_working"
+              ],
+              "parallel": true
+            },
+            {
+              "name": "task",
+              "entry": [
+                "casmachines.work.in_task"
+              ],
+              "exit": [],
+              "parent": "working",
+              "initial": "draft"
+            },
+            {
+              "name": "draft",
+              "entry": [],
+              "exit": [],
+              "parent": "task"
+            },
+            {
+              "name": "review",
+              "entry": [],
+              "exit": [
+                "casmachines.work.out_review"
+              ],
+              "parent": "task",
+              "initial": "reading"
+            },
+            {
+              "name": "reading",
+              "entry": [],
+              "exit": [],
+              "parent": "review"
+            },
+            {
+              "name": "noting",
+              "entry": [],
+              "exit": [],
+              "parent": "review"
+            },
+            {
+              "name": "done",
+              "entry": [],
+              "exit": [],
+              "parent": "task"
+            },
+            {
+              "name": "resume",
+              "entry": [],
+              "exit": [],
+              "parent": "task",
+              "history": "shallow"
+            },
+            {
+              "name": "resume_all",
+              "entry": [],
+              "exit": [],
+              "parent": "task",
+              "history": "deep"
+            },
+            {
+              "name": "lamp",
+              "entry": [],
+              "exit": [],
+              "parent": "working",
+              "initial": "lit"
+            },
+            {
+              "name": "lit",
+              "entry": [],
+              "exit": [],
+              "parent": "lamp"
+            },
+            {
+              "name": "dim",
+              "entry": [],
+              "exit": [],
+              "parent": "dim"
+            }
+          ],
+          "initial": "idle",
+          "transitions": [
+            {
+              "from": "idle",
+              "to": "resume",
+              "event": "gesture.press",
+              "priority": 10
+            },
+            {
+              "from": "idle",
+              "to": "resume_all",
+              "event": "gesture.long_press",
+              "priority": 10
+            },
+            {
+              "from": "working",
+              "to": "idle",
+              "event": "gesture.cancel",
+              "priority": 10
+            },
+            {
+              "from": "draft",
+              "to": "review",
+              "event": "gesture.press",
+              "priority": 10
+            },
+            {
+              "from": "reading",
+              "to": "noting",
+              "event": "gesture.press",
+              "priority": 10
+            },
+            {
+              "from": "noting",
+              "to": "done",
+              "event": "gesture.press",
+              "priority": 10
+            },
+            {
+              "from": "lit",
+              "to": "dim",
+              "after_ms": 2000,
+              "priority": 10
+            },
+            {
+              "from": "dim",
+              "to": "lit",
+              "after_ms": 3000,
+              "priority": 10
+            },
+            {
+              "from": "dim",
+              "to": "lit",
+              "event": "gesture.press",
+              "priority": 10
+            }
+          ],
+          "max_steps_per_event": 1,
+          "state_variable": "casmachines.work.state"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

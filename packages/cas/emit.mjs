@@ -5,11 +5,13 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const files = readdirSync(new URL('./frame/', import.meta.url)).filter(name => name.endsWith('.json')).sort()
-  .map(name => `packages/cas/frame/${name}`)
-const args = ['run', '--offline', '-p', 'capsule-compiler', '--bin', 'capc', '--', 'emit', '--output', 'app/cas-image.json', ...files]
-console.log(`cargo ${args.join(' ')}`)
-const result = spawnSync('cargo', args, { cwd: root, windowsHide: true, stdio: 'inherit' })
+// capc runs in the frame folder and is given bare file names: with every frame file's path from the root the command
+// line passes Windows' 32,767-character limit.
+const frame = fileURLToPath(new URL('./frame/', import.meta.url))
+const files = readdirSync(frame).filter(name => name.endsWith('.json')).sort()
+const args = ['run', '--offline', '-q', '-p', 'capsule-compiler', '--bin', 'capc', '--', 'emit', '--output', '../../../app/cas-image.json', ...files]
+console.log(`cargo run capc emit --output app/cas-image.json (${files.length} files in packages/cas/frame)`)
+const result = spawnSync('cargo', args, { cwd: frame, windowsHide: true, stdio: 'inherit' })
 if (result.error) throw result.error
 process.exitCode = result.status ?? 1
 // BRN-0130 O3: every build runs CAS's test capsules on the image it has just emitted, with stubbed effects; a test

@@ -6,6 +6,9 @@ export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
   actions: string[]; effects: Effect[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
+  // BRN-0130: the recorded time the machine's next after_ms transition falls due, for the host to wake it then; null
+  // when nothing waits.
+  due?: number | null
   // Every value the session holds for a variable that outlasts a run, after this run (decision variable_lifetimes).
   lasting?: Lasting[]
   // A traced run's trace (capsuleer/trace@1), or why the runtime could not write it; the run happened either way.
@@ -119,9 +122,12 @@ export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
   // trace names the run (a dotted id) when the reply should carry its trace. at is the run's recorded time, in ms since
-  // 1970, as a script run's is: an action with a rate_limit is counted by it, and a run without one is refused it.
+  // 1970, as a script run's is: an action with a rate_limit is counted by it, and a run without one is refused it; a
+  // machine with after_ms transitions needs it on every run.
   start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
   event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
+  // BRN-0130: wakes the machine at the recorded time at, taking each after_ms transition due by then.
+  wake?(machine: string, at: number, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
   // Runs the script from its trigger step, whose payload ports inputs gives under the trigger's id (goal 14, layout.box).
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
   // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
@@ -216,6 +222,8 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
       event: (machine, event, inputs, instance, trace, at) => request<MachineRun>('machine_event', { machine, event, instance,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      wake: (machine, at, inputs, instance, trace) => request<MachineRun>('machine_wake', { machine, instance,
+        inputs: { ...recorded(inputs), at }, ...trace !== undefined && { trace } }),
       run: (script, trigger, inputs, chain, failedBefore, at, files, made, trace) =>
         request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files },
           ...made && { events: made.events, completions: made.completions, until: made.until } }, ...chain && { chain },

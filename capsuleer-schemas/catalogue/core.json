@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 26,
+ "version": 27,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -383,7 +383,7 @@
    "id": "state_machine",
    "version": 1,
    "label_key": "type.state_machine",
-   "purpose": "An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.",
+   "purpose": "An event-driven machine with declared states, nested and parallel states, shallow and deep history, guarded priority transitions, waits on the recorded time, bounded ordered actions and a current state other logic can read.",
    "renderer": "logic_graph",
    "forms": [
     "full",
@@ -3551,7 +3551,7 @@
  "ops": [
   {
    "name": "state_machine",
-   "purpose": "Run the capsule machine declaration: highest priority eligible transition, exit actions then entry actions, bounded by max_steps_per_event and the existing run budgets. Exceeding a bound fails with step_budget.",
+   "purpose": "Run the machine declaration: per active region the highest priority eligible transition, exits deepest first, entries outermost first, history, after_ms waits on the recorded time, then the state variable. Bounded by max_steps_per_event, depth 8, 8 regions and the run budgets; exceeding one fails with step_budget.",
    "params": {},
    "ports": [],
    "ports_from": {

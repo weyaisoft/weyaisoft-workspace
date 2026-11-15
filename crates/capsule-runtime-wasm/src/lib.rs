@@ -179,7 +179,7 @@ fn emits(emits: &[Emit]) -> Vec<Json> {
 fn machine(run: MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":values(&run.variables)})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":values(&run.variables),"due":run.due})
 }
 fn script(run: ScriptRun) -> Json {
     let ports: serde_json::Map<String,Json> = run.values.iter().map(|((c,p),v)| (format!("{c}#{p}"),v.to_json())).collect();
@@ -287,6 +287,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
+        "machine_wake" => &["op","session","machine","instance","inputs","trace"],
         "run" => &["op","session","script","trigger","inputs","chain","failed_before","trace"],
         "live_run" => &["op","session","script","trigger","inputs","chain","failed_before","tag","trace"],
         "live_event" => &["op","session","event","at","payload"],
@@ -325,7 +326,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         .ok_or_else(|| bad("session must be a positive safe integer"))?;
     // Validate required operation fields before accessing or changing the session.
     let name = match op {
-        "start_machine" | "machine_event" => text(&v,"machine")?,
+        "start_machine" | "machine_event" | "machine_wake" => text(&v,"machine")?,
         "run" | "live_run" => text(&v,"script")?,
         "live_event" => text(&v,"event")?,
         "evaluate" => text(&v,"program")?,
@@ -378,9 +379,14 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             // trace that can't be written (a malformed run id, an image without access sets) is reported beside it. A
             // traced run also says whether a secret decided it: the failure beside the trace is in clear, and the host
             // must not show what the trace withheld.
-            "start_machine" | "machine_event" => {
-                let run = if op == "start_machine" { session.start_machine_instance(name,instance,&inputs) }
-                    else { session.machine_event_instance(name,instance,argument,&inputs) }.map_err(refused)?;
+            // BRN-0130: a wake takes the after_ms transitions due by the run's recorded time; each reply's due says when
+            // the next one falls due.
+            "start_machine" | "machine_event" | "machine_wake" => {
+                let run = match op {
+                    "start_machine" => session.start_machine_instance(name,instance,&inputs),
+                    "machine_wake" => session.machine_wake_instance(name,instance,&inputs),
+                    _ => session.machine_event_instance(name,instance,argument,&inputs),
+                }.map_err(refused)?;
                 let document = trace.map(|id| run.trace(image,id));
                 let (asked, secret) = (document.is_some(), run.reached_secret());
                 let mut r = machine(run);
@@ -464,13 +470,14 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 let mut machines = serde_json::Map::new();
                 for (id,instance,state,locals) in session.machine_instances() {
                     let machine = machines.entry(id.to_string()).or_insert_with(|| json!({}));
-                    let snapshot = json!({"state":state,"variables":values(locals)});
+                    let snapshot = json!({"state":state,"variables":values(locals),"due":session.machine_due(id,instance)});
                     if let Some(instance) = instance {
                         let instances = machine.as_object_mut().unwrap().entry("instances").or_insert_with(|| json!({}));
                         instances[instance] = snapshot;
                     } else {
                         machine["state"] = snapshot["state"].clone();
                         machine["variables"] = snapshot["variables"].clone();
+                        machine["due"] = snapshot["due"].clone();
                     }
                 }
                 Ok(json!({"shared":values(session.shared_values()),"machines":machines,"lasting":lasting(session)}))

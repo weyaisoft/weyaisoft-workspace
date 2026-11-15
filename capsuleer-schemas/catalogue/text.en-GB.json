@@ -1187,6 +1187,7 @@
   "cas.machine.states": "The {kind} machine must have exactly {states} states.",
   "cas.machine.no_capsule": "No capsule {capsule} for its {kind} machine.",
   "cas.machine.unbound": "No {kind} machine is bound to {capsule}.",
+  "cas.machine.not_run": "The machine {machine} could not run: {reason}",
   "cas.script.not_run": "The script {script} could not run on {event}: {reason}",
   "cas.script.failed": "The script {script} failed on {event}: {reason}{code}",
   "cas.script.effects_failed": "The app could not take the effects the script {script} asked for on {event}: {reason}",

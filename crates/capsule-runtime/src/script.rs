@@ -996,7 +996,7 @@ impl<'a> Session<'a> {
 
     /// A set step: its variable takes the value, for the rest of the run (a local one) or once the run ends without
     /// an error (a shared one).
-    fn set(&mut self, path: &str, id: &str, variable: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
+    pub(crate) fn set(&mut self, path: &str, id: &str, variable: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
         let Some(var) = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable") else {
             return Err(fail(REFUSED, format!("{id} sets {variable}, which is not a variable in the image")));
         };
