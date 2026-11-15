@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0059
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every text''s body was held to 72ch, framed or not, so a notice in a full-width bar broke at about 620 px; and a paragraph or a wrapped heading could end on one word.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
+    test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
