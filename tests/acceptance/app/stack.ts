@@ -53,7 +53,8 @@ export const SECOND_FACTOR_ON = "secondFactor: { enabled: true },";
  * module as listAdmins and requireSecondFactor leave it. Refuses when the example no longer holds the text it rewrites.
  */
 export function rewrittenConfig(example: string, admins: readonly string[], required: boolean): string {
-  for (const text of [EMPTY_ADMINS, SECOND_FACTOR_ON]) if (!example.includes(text)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${text}`);
+  const needed = admins.length > 0 ? [EMPTY_ADMINS, SECOND_FACTOR_ON] : [SECOND_FACTOR_ON];
+  for (const text of needed) if (!example.includes(text)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${text}`);
   let config = example;
   if (admins.length > 0) config = config.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(admins)} },`);
   if (required) config = config.replace(SECOND_FACTOR_ON, "secondFactor: { enabled: true, required: true },");
