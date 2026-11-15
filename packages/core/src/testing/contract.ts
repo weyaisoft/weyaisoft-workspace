@@ -3749,6 +3749,41 @@ export function runStorageContract(
       same(await adapter.claimEmailChallenge(removal._id, false, randomHash(), null, randomHash()), { outcome: "none" }, "a second run of the job");
     });
 
+    contractCase(
+      "TST-0190: a user with a second factor is refused by the password, emailed-code and provider reverify operations with nothing written; an unconfirmed set-up is no second factor",
+      [...SECOND_FACTOR_FLOWS, ...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "startReverifyCode", "reverifyWithCode", "reverifyWithPassword", "reverify", "reverifyStart"],
+      async () => {
+        const adapter = createAdapter({});
+        const refusedOutcome = { outcome: "refused" };
+        const ada = await passwordUser(adapter, "ada@example.com");
+        // An emailed code started and sent before the factor was turned on.
+        const binding = base64urlEncode(randomBytes(16));
+        const started = await adapter.startReverifyCode(ada.sessionId, "ada@example.com", binding);
+        check(started.outcome === "started", "the code starts before the factor is on");
+        const sent = await sendPasswordChallenge(adapter, started, binding);
+        await enrolled(adapter, ada);
+        const before = await everything(adapter);
+        same(await adapter.reverifyWithPassword(ada.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), refusedOutcome, "the right password");
+        const proof = { kind: "code", challengeId: sent.challengeId, binding, codeHash: sent.codeHash, purposes: ["reverify"] } as const;
+        same(await adapter.reverifyWithCode(proof, ada.sessionId), refusedOutcome, "the right emailed code");
+        same((await adapter.startReverifyCode(ada.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)))).outcome, "no_email_account", "a new emailed code");
+        same(await everything(adapter), before, "nothing written: no stamp, no try counted, no code started");
+
+        const who = profile();
+        const octo = await signIn(adapter, who);
+        await enrolled(adapter, octo);
+        const beforeProvider = await everything(adapter);
+        same(await adapter.reverifyStart(octo.sessionId, [await candidate(octo.sessionId, 0, octo.nonce)]), refusedOutcome, "a provider's start");
+        same(await adapter.reverify(octo.sessionId, { provider: who.provider, providerUserId: who.providerUserId }), refusedOutcome, "a provider's callback");
+        same(await everything(adapter), beforeProvider, "nothing written by the provider's way");
+
+        const bob = await passwordUser(adapter, "bob@example.com");
+        await reverified(adapter, bob.sessionId);
+        same((await adapter.startSecondFactor({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, sealedSecret())).outcome, "started", "bob's unconfirmed set-up");
+        same(await adapter.reverifyWithPassword(bob.sessionId, bob.accountId, CONTRACT_PASSWORD_HASH), { outcome: "reverified" }, "an unconfirmed set-up refuses nothing");
+      },
+    );
+
     contractCase("TST-0164: setDisplayName sets the name, records no auth event, and refuses a name a person may not set", ["setDisplayName", ...SIGN_IN_FLOWS], async () => {
       const adapter = createAdapter({});
       const ada = await signIn(adapter);

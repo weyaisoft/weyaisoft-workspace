@@ -140,7 +140,7 @@ async function issued(tx: Transaction, session: SessionDoc, user: UserDoc, gener
     expiresAt: session.expiresAt,
     createdAt: session.createdAt,
     organization: await sessionOrganization(tx, session, user),
-    lastVerifiedAt: session.lastVerifiedAt ?? null,
+    verifiedAt: session.lastVerifiedAt ?? null,
   };
 }
 

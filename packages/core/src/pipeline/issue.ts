@@ -631,7 +631,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       // The active organisation the commit read from storage (ARC-0083); none while organisations are off.
       organization: config.organizations.enabled ? (issued.organization ?? null) : null,
       // The session's last verification the commit read from storage (ARC-0121); none for a session never verified.
-      lastVerifiedAt: issued.lastVerifiedAt ?? null,
+      lastVerifiedAt: issued.verifiedAt ?? null,
     });
     // The signer's result is checked before any cookie is built: a non-empty token, and an exp in whole seconds after
     // the issue second and no later than the session's expiry. Anything else is a failed sign.

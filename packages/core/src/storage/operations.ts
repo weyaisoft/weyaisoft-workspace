@@ -90,7 +90,7 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUse
  * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
  * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
  * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
- * has none or the user is no longer a member of it. `lastVerifiedAt` is the session row's lastVerifiedAt as the same
+ * has none or the user is no longer a member of it. `verifiedAt` is the session row's lastVerifiedAt as the same
  * operation read it (ARC-0121), which the token carries as vat; null or absent for a session never verified, which every
  * sign-in's new session is.
  */
@@ -103,7 +103,7 @@ export interface IssuedSession<Generation extends number = number> {
   readonly expiresAt: number;
   readonly createdAt: number;
   readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
-  readonly lastVerifiedAt?: number | null;
+  readonly verifiedAt?: number | null;
 }
 
 export type CompleteSignInOutcome =
@@ -777,7 +777,8 @@ export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outco
 /**
  * startReverifyCode's answer: the reverify challenge started as startEmailChallenge starts one; `not_live` for a session
  * that is not live or a banned or deleted user; `no_email_account` when the user's email account is not the address
- * given (none, or changed since the route read it). Only `started` writes.
+ * given (none, or changed since the route read it), or the user has a second factor, whom an emailed code does not
+ * confirm (ARC-0120). Only `started` writes.
  */
 export type StartReverifyCodeOutcome = StartEmailChallengeOutcome | { readonly outcome: "not_live" } | { readonly outcome: "no_email_account" };
 
