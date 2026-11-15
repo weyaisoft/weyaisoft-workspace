@@ -147,3 +147,60 @@ test('an agent wires a press to open a page, then adds, changes and removes logi
   held = (await world(t)).capsules
   expect([held.get('blank.main').type.id, held.get('blank.app-1').home]).toEqual(['page', { capsule: 'blank.main', host: 'main' }])
 })
+
+test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const ID = { kind: 'int', min: 1, max: 1000, unit: 'count' }
+  const NOTE = { kind: 'object', fields: { id: ID, when: { kind: 'timestamp' }, note: { kind: 'text', max_bytes: 1024, format: 'plain' } }, required: ['id', 'when', 'note'] }
+  const NOTES = { kind: 'list', item: NOTE, max_items: 100 }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  const notes = (await ok('add_variable', { attach_to: 'blank.first', name: 'Notes', value_type: NOTES, value: [], intent: 'Keep the journal notes.',
+    description: 'Every saved note, kept for the person.' })).variable
+  const count = (await ok('add_variable', { attach_to: 'blank.first', name: 'Notes written', value_type: ID, value: 1, intent: 'Number the next note.',
+    description: 'How many notes have been saved, plus one.' })).variable
+  expect([notes, count]).toEqual(['blank.notes', 'blank.notes-written'])
+  await ok('create', { type: 'table', parent: 'blank.first', name: 'Notes', id: 'blank.list', intent: 'Show the saved notes.',
+    description: 'A table of the journal.', settings: { 'content.table.columns': ['when', 'note'] } })
+  await ok('set_setting', { capsule: 'blank.list', setting: 'content.props.key', value: 'id' })
+  await ok('bind', { capsule: 'blank.list', port: 'rows', variable: notes })
+  await ok('create', { type: 'input', parent: 'blank.first', name: 'Add a note', id: 'blank.field', intent: 'Type a note to save.',
+    description: 'Enter saves what is typed.' })
+  // The script starts on Enter in the field with no steps yet; its rules come next, then the steps that set from them.
+  const script = (await ok('add_script', { name: 'Save note', intent: 'Save what is typed as a note.', description: 'Enter in the field saves a numbered, timed note.',
+    when: { from: 'blank.field', event: 'input.text' }, steps: [] })).script
+  const trigger = `${script}.on-blank-field`
+  const port = (name: string) => ({ capsule: `${script}.${name}`, port: 'out' })
+  const rule = (name: string, op: object, more: object = {}) => ok('add_rule', { script, name, op, intent: `Work out the ${name} of the note.`,
+    description: `The ${name} rule of the save script.`, ...more })
+  await rule('now', { name: 'clock' })
+  await rule('one', { name: 'const', value_type: ID, value: 1 })
+  await rule('number', { name: 'math', fn: 'add' }, { bind: { a: count }, inputs: { b: port('one') },
+    ports: ['a', 'b', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: ID })) })
+  await rule('record', { name: 'record_make', value_type: NOTE }, { inputs: { id: { capsule: `${script}.number`, port: 'out' }, when: port('now'),
+    note: { capsule: trigger, port: 'value' } } })
+  await rule('list', { name: 'records_put', value_type: NOTES, key: 'id' }, { bind: { items: notes }, inputs: { record: port('record') } })
+  const keep = (await ok('set_value', { script, capsule: notes, from: port('list') })).step
+  const next = (await ok('set_value', { script, capsule: count, from: port('number') })).step
+  let held = (await world(t)).capsules
+  expect(held.get('blank.list').bindings).toEqual([{ port: 'rows', source: { kind: 'variable', ref: notes } }])
+  expect(held.get(notes).logic.op).toMatchObject({ name: 'variable', value_type: NOTES, lifetime: 'person', audience: 'shared' })
+  expect(held.get(script).flow).toEqual([{ from: trigger, exit: 'next', to: keep }, { from: keep, exit: 'next', to: next }])
+  expect(held.get(script).wires).toEqual(expect.arrayContaining([{ from: { capsule: trigger, port: 'value' }, to: { capsule: `${script}.record`, port: 'note' } },
+    { from: port('list'), to: { capsule: keep, port: 'value' } }, { from: port('number'), to: { capsule: next, port: 'value' } }]))
+  expect(held.get(keep).logic.op).toEqual({ name: 'set', variable: notes })
+  // A set step that reads a rule owns no constant: removing it leaves the rule, and its wire goes with it.
+  await ok('remove_logic', { capsule: next })
+  held = (await world(t)).capsules
+  expect([held.has(`${script}.number`), held.get(script).wires.some((w: { to: { capsule: string } }) => w.to.capsule === next)]).toEqual([true, false])
+  // A wire into a port replaces the one there.
+  await ok('wire', { script, from: port('one'), to: { capsule: `${script}.record`, port: 'id' } })
+  expect((await world(t)).capsules.get(script).wires.filter((w: { to: { capsule: string; port: string } }) => w.to.capsule === `${script}.record` && w.to.port === 'id'))
+    .toEqual([{ from: port('one'), to: { capsule: `${script}.record`, port: 'id' } }])
+})

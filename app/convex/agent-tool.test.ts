@@ -7,7 +7,7 @@
 import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { callTool, readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
 import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
@@ -208,4 +208,45 @@ test("a blank world's record left behind doesn't count when CAS's store answers 
   expect(await opens(server, 'capsuleer-blank', { ...storeOf(t), query: (name, args) => t.query((api.store as Record<string, any>)[name], { ...args, key: 'b'.repeat(64) }) }, named('capsuleer-blank'))).toBe(false)
   const page: typeof fetch = async () => new Response('<html>not a store</html>')
   expect(await opens(server, 'capsuleer-blank', httpStore(server, KEY, page), page)).toBe(false)
+})
+
+test('an agent gives an app its own theme, a navigation of pages, text its content names and words of its own', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  // A theme of its own, with every token the light theme has; the app takes it. Saving it again steps its version.
+  const light = (await readWorld(store)).themes.get('light')!
+  const tokens = { ...light.tokens, accent: { kind: 'colour', value: '#2c6a4c' } }
+  expect(await ok('add_theme', { id: 'fern', label: 'Fern', colour_scheme: 'light', tokens })).toMatchObject({ theme: 'fern', version: 1 })
+  await ok('set_setting', { capsule: 'blank.app', setting: 'appearance.theme', value: 'fern' })
+  expect(await ok('add_theme', { id: 'fern', label: 'Fern', colour_scheme: 'light', tokens: { ...tokens, radius: { kind: 'px', value: 14 } } }))
+    .toMatchObject({ version: 2 })
+  let held = await readWorld(store)
+  expect([held.themes.get('fern')!.tokens.radius, held.text.get('theme.fern'), held.capsules.get('blank.app').values['appearance.theme']])
+    .toEqual([{ kind: 'px', value: 14 }, 'Fern', 'fern'])
+  // A theme CAS ships is every person's, so the store refuses to replace it.
+  expect((await call('add_theme', { id: 'light', label: 'Mine', tokens })).content[0].text).toMatch(/R_THEME_SHIPPED|ships with CAS/)
+
+  // A bar of tabs, each standing for a page: the tab is a member of the bar's family bound to that page.
+  await ok('create', { type: 'bar', parent: 'blank.app', name: 'Pages', id: 'blank.nav', intent: 'Move between the pages from one place.',
+    description: 'The left bar with one tab for each page.', settings: { 'layout.edge': 'left' } })
+  await ok('create', { type: 'page', parent: 'blank.app', name: 'Home', id: 'blank.home', intent: 'The first page of the app.', description: 'Shown first; the Home tab stands for it.' })
+  await ok('create', { type: 'tab', parent: 'blank.nav', name: 'Home', id: 'blank.nav.home', stands_for: 'blank.home',
+    intent: 'Open the Home page from the bar.', description: 'The navigation entry for Home.' })
+  expect((await call('create', { type: 'tab', parent: 'blank.nav', name: 'Bad', stands_for: 'blank.nav', intent: 'Stand for something.',
+    description: 'A tab that names a bar, not a page.' })).content[0].text).toBe("blank.nav isn't a page, so nothing can stand for it as a navigation entry.")
+
+  // Text of the capsule's own for what its content names by key, and its intent and description in new words.
+  expect((await ok('set_text', { capsule: 'blank.home', name: 'label.note', value: 'Note' })).key).toBe('blank.home.label.note')
+  await ok('set_setting', { capsule: 'blank.home', setting: 'text.intent', value: 'The page the app opens on.' })
+  await ok('set_setting', { capsule: 'blank.home', setting: 'text.description', value: 'Opened by the Home tab in the left bar.' })
+  held = await readWorld(store)
+  expect(held.capsules.get('blank.nav.home').family).toEqual({ of: 'blank.nav', binding: { kind: 'record', key: 'blank.home' } })
+  expect([held.text.get('blank.home.label.note'), held.capsules.get('blank.home').text.intent, held.capsules.get('blank.home').text.description])
+    .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
 })
