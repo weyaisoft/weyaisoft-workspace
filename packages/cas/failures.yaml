@@ -539,3 +539,11 @@ failures:
     status: closed
     fix: 'PR 744: each suggestion a saved command used counts once more in the command line''s person-lifetime state field suggestion_uses, saved with the command; suggestions come most used first, ties in the parser''s order'
     test: {file: app/src/command-line.test.tsx, name: 'a suggestion used in saved commands ranks first once the app opens again on the store'}
+  - id: FAIL-0067
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A command entered just after opening the bottom bar was refused with R_WORLD_REVISION: the command line saved at the revision the app image was emitted at, which lags the change set the bar keeps on opening (issue 746).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 749: a command saves at the world revision read before its values, and one refused because the world or a row moved is made again from a fresh read and sent again (decision save-conflicts)'
+    test: {file: app/src/command.test.ts, name: 'a command straight after the bar keeps a value saves, though the image lags and though the value lands mid-command'}
