@@ -462,6 +462,14 @@ failures:
   - id: FAIL-0057
     date: '2026-11-15'
     kind: platform_code
+    what_failed: 'A status line could not start a new line, so a capsule giving two facts (where it is, and where the capsule it names is) had one long line that wrapped wherever it ran out of room, leaving a lone "16 px away" at 1440 px.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 732: the status line keeps a line break written in its text (white-space: pre-line), so the where-it-is relation has a line of its own'
+    test: {file: app/gallery-browser.test.mjs, name: 'each Gallery capsule draws the parts its form has'}
+  - id: FAIL-0058
+    date: '2026-11-15'
+    kind: platform_code
     what_failed: 'The agent tool could add rules and wires only to a script, so words that follow the state (a greeting by the hour, a count, the next round''s date) could not be worked out by a program and shown in a text, table or chart.'
     concerns: {code: scripts/agent-tool/logic.ts}
     status: closed

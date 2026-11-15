@@ -13,8 +13,8 @@
   "text": {
     "title_key": "cas.tests.showcase.where.title",
     "help_key": "cas.tests.showcase.where.help",
-    "intent": "Check the where-it-is program puts the box in its status line.",
-    "description": "A fixed box (12.5, 40, 300 by 48 px) gives a status line naming each value in its place."
+    "intent": "Check the where-it-is program puts the box, its share of the screen and where Kept between visits is in its status line.",
+    "description": "A fixed box (12.5, 40, 300 by 48 px), its fraction of a 1440 by 900 window and Kept between visits 16 px above give a status line naming each value in its place, the fractions rounded to two places."
   },
   "test": {
     "target": {
@@ -25,7 +25,7 @@
     "inputs": {},
     "bindings": [
       {
-        "capsule": "cas.pages.showcase.where.status",
+        "capsule": "cas.pages.showcase.where.at",
         "port": "args",
         "value": {
           "x": "12.5",
@@ -33,12 +33,70 @@
           "width": "300",
           "height": "48"
         }
+      },
+      {
+        "capsule": "cas.pages.showcase.where.across",
+        "port": "record",
+        "value": {
+          "x": "0.008680556",
+          "y": "0.044444444",
+          "width": "0.208333333",
+          "height": "0.053333333"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.where.down",
+        "port": "record",
+        "value": {
+          "x": "0.008680556",
+          "y": "0.044444444",
+          "width": "0.208333333",
+          "height": "0.053333333"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.where.wide",
+        "port": "record",
+        "value": {
+          "x": "0.008680556",
+          "y": "0.044444444",
+          "width": "0.208333333",
+          "height": "0.053333333"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.where.high",
+        "port": "record",
+        "value": {
+          "x": "0.008680556",
+          "y": "0.044444444",
+          "width": "0.208333333",
+          "height": "0.053333333"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.where.beside_line",
+        "port": "args",
+        "value": {
+          "capsule": "cas.pages.showcase.kept",
+          "box": {
+            "x": "12.5",
+            "y": "-24",
+            "width": "300",
+            "height": "48"
+          },
+          "left_of": false,
+          "above": true,
+          "inside": false,
+          "overlapping": false,
+          "distance": "16"
+        }
       }
     ],
     "triggers": [],
     "expect": {
       "outputs": {
-        "status": "At 12.5, 40 px, 300 × 48 px"
+        "status": "At 12.5, 40 px, 300 × 48 px; 0.01, 0.04, 0.21 × 0.05 of the screen\nKept between visits: above true, left of false, inside false, overlapping false, 16 px away"
       }
     },
     "effects": {
