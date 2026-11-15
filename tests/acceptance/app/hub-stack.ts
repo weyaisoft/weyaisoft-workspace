@@ -54,6 +54,7 @@ import {
   deployCopy,
   differingFiles,
   newPepper,
+  newSecondFactorKey,
   refuses,
   startWhenPortFree,
 } from "./stack.js";
@@ -389,8 +390,9 @@ async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders
       recordStarted(`${label} convex backend`, [{ pid: backend.pid, ppid: 0, name: "convex-local-backend.exe", created: backend.created, image: backend.image, commandLine: "" }]);
     });
     await part(`${label} deployment`, async () => {
-      // The example signs in with passwords, which need a pepper of the deployment's own.
-      const withPepper = { ...variables, EVO_AUTH_PASSWORD_PEPPER: newPepper() };
+      // The example signs in with passwords, which need a pepper of the deployment's own, and has two-step sign-in on,
+      // whose authenticator secrets need a key of their own.
+      const withPepper = { ...variables, EVO_AUTH_PASSWORD_PEPPER: newPepper(), EVO_AUTH_SECOND_FACTOR_KEY: newSecondFactorKey() };
       for (const value of Object.values(withPepper)) run.keepSecret(value);
       for (const [name, value] of Object.entries(withPepper)) await run.setEnv(name, value);
       site.copy = makeCopy(`${site.name.replace(" ", "-")}-`, files);

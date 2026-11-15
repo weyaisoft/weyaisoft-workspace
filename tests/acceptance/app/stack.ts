@@ -58,6 +58,14 @@ export function newPepper(): string {
 }
 
 /**
+ * A throwaway key for the second factor's sealed authenticator secrets (EVO_AUTH_SECOND_FACTOR_KEY), which the example
+ * needs because it has two-step sign-in on: 32 random bytes, made apart from the pepper.
+ */
+export function newSecondFactorKey(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+/**
  * What the example's shared/providers.ts becomes in the copy: the fake GitHub, and a second provider added by
  * configuration alone, oidc() pointed at the fake OIDC provider on loopback http (the example runs with cookies.devMode).
  */
@@ -521,6 +529,7 @@ async function startStackOnce(): Promise<Stack> {
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_ID`]: oidcFake.clientId,
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: oidcFake.clientSecret,
       EVO_AUTH_PASSWORD_PEPPER: newPepper(),
+      EVO_AUTH_SECOND_FACTOR_KEY: newSecondFactorKey(),
     };
     for (const value of [...secretValues(environment), ...Object.values(variables)]) run.keepSecret(value);
     for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
