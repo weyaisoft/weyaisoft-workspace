@@ -11,7 +11,7 @@ import { ConfigError, validateConfig } from "../../src/config/index.js";
 import { AuthError } from "../../src/errors/index.js";
 import { chooserPage, hubPagePolicy } from "../../src/hub/page.js";
 import { evoHub, github, google, oauth2, oidc, type Provider } from "../../src/providers/index.js";
-import { GITHUB_ICON, GOOGLE_ICON } from "../../src/providers/logos.js";
+import { APPLE_ICON, GITHUB_ICON, GOOGLE_ICON } from "../../src/providers/logos.js";
 import { publicConfig } from "../../src/public-config/index.js";
 
 const failed = { ok: false as const, error: new AuthError("oauth_failed") };
@@ -138,6 +138,7 @@ describe("publicConfig and the hub page carry the icon", () => {
         { label: "Acme", href: "/auth/acme/start" },
         { label: "Light only", href: "/auth/light/start", icon: { light: `data:image/svg+xml,"${quoted}` } },
         { label: "Google", href: "/auth/google/start", icon: GOOGLE_ICON },
+        { id: "apple", label: "Apple", href: "/auth/apple/start", icon: APPLE_ICON },
       ],
       cancelHref: "https://notes.example.com/auth/evo/callback?error=access_denied",
     });
@@ -146,6 +147,9 @@ describe("publicConfig and the hub page carry the icon", () => {
     // Equal weight (review 14 section 15.5): GitHub's SVG is a mark on a plain tile, Google's PNG fills its tile.
     expect(tiles[0]?.className).toBe("ptile plogo pmark");
     expect(tiles[3]?.className).toBe("ptile plogo");
+    // Apple's SVG draws its own square, so its tile masks and outlines it (review 15 section 5).
+    expect(tiles[4]?.className).toBe("ptile plogo pbadge");
+    expect(tiles[4]?.querySelector("img")?.getAttribute("src")).toBe(APPLE_ICON.light);
     expect([...(tiles[0]?.querySelectorAll("img") ?? [])].map((img) => [img.className, img.getAttribute("src"), img.getAttribute("alt")])).toEqual([
       ["plight", GITHUB_ICON.light, ""],
       ["pdark", GITHUB_ICON.dark, ""],

@@ -5,7 +5,7 @@
 // app's provider its own picture, each only as an <img> source with an empty alt. The config check refuses an icon
 // that is not a PNG or SVG data URI.
 
-import { github, google, oidc, publicConfig, validateConfig } from "@evo-auth/core";
+import { apple, github, google, oidc, publicConfig, validateConfig } from "@evo-auth/core";
 import { describe, expect, it } from "vitest";
 
 import { SignIn } from "../../src/components/index.js";
@@ -16,6 +16,8 @@ import { CONFIG, installComponents, makeContext, mount } from "./setup.js";
 installComponents();
 
 const ACME_ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4"/></svg>')}`;
+
+const APPLE_OPTIONS = { teamId: "TEAMID1234", keyId: "KEYID56789" };
 
 /** A custom oidc() provider at its own made-up issuer. */
 const custom = (id: string, label: string) =>
@@ -32,7 +34,7 @@ function browserConfig(): PublicConfig {
   const acme = custom("acme", "Acme");
   // An app adds its own icon to a provider by giving it the member.
   const corp = { ...custom("corp", "Corp"), icon: { light: ACME_ICON } };
-  const core = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github(), google(), acme, corp] }));
+  const core = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github(), google(), acme, corp, apple(APPLE_OPTIONS)] }));
   return { ...CONFIG, providers: checkPublicConfig(core).providers };
 }
 
@@ -41,19 +43,21 @@ describe("ProviderTile", () => {
     const config = browserConfig();
     const tab = await mount(SignIn, makeContext({ isSignedIn: false, publicConfig: config }).value);
     const buttons = [...tab.container.querySelectorAll("button.evo-provider-button")];
-    expect(buttons.map((button) => button.textContent)).toEqual(["Sign in with GitHub", "Sign in with Google", "Sign in with Acme", "Sign in with Corp"]);
+    expect(buttons.map((button) => button.textContent)).toEqual(["Sign in with GitHub", "Sign in with Google", "Sign in with Acme", "Sign in with Corp", "Sign in with Apple"]);
     const tiles = buttons.map((button) => button.querySelector("[data-evo-tile]") as HTMLElement);
     const images = (tile: HTMLElement) => [...tile.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img.getAttribute("alt"), img.dataset["evoTileImage"]]);
 
     const [githubIcon, googleIcon] = [github().icon, google().icon];
     // Equal weight (review 14 section 15.5): an SVG is a mark drawn at a letter's size, a PNG a whole tile.
-    expect(tiles.map((tile) => tile?.dataset["evoTile"])).toEqual(["mark", "icon", "3", "mark"]);
+    // Apple's SVG draws its own square, so it is masked to the tile and outlined: a badge (review 15 section 5).
+    expect(tiles.map((tile) => tile?.dataset["evoTile"])).toEqual(["mark", "icon", "3", "mark", "badge"]);
     expect(images(tiles[0] as HTMLElement)).toEqual([[githubIcon?.light, "", "light"], [githubIcon?.dark, "", "dark"]]);
     expect(images(tiles[1] as HTMLElement)).toEqual([[googleIcon?.light, "", "light"], [googleIcon?.dark, "", "dark"]]);
     expect(tiles[2]?.dataset["evoTile"]).toBe("3");
     expect(tiles[2]?.dataset["evoGlyph"]).toBe("A");
     expect(tiles[2]?.querySelector("img")).toBeNull();
     expect(images(tiles[3] as HTMLElement)).toEqual([[ACME_ICON, "", "any"]]);
+    expect(images(tiles[4] as HTMLElement)).toEqual([[apple(APPLE_OPTIONS).icon?.light, "", "any"]]);
     for (const tile of tiles) expect(tile.getAttribute("aria-hidden")).toBe("true");
     // The picture is only an image source: nothing of it becomes markup, a style or a CSS address.
     expect(tab.container.querySelectorAll("svg image, svg use, [style*='url(']")).toHaveLength(0);

@@ -523,6 +523,40 @@
   box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
 }
 
+/*
+ * Apple's artwork ("badge", review 15 section 5): its SVG draws a 44 by 44 square, white with the black logo, inside a 56 by
+ * 56 canvas. The tile masks the canvas to its own corner radius and draws the square at the tile's size, so the logo keeps
+ * the size and the built-in padding Apple gave it (the canvas is never cropped inside the square), and the tile's outline
+ * is drawn over the picture.
+ */
+:where(.evo-root [data-evo-tile="badge"]) {
+  position: relative;
+  overflow: hidden;
+}
+
+:where(.evo-root [data-evo-tile="badge"] > img) {
+  position: absolute;
+  top: -13.6364%;
+  left: -13.6364%;
+  display: block;
+  width: 127.2727%;
+  height: 127.2727%;
+  max-width: none;
+}
+
+:where(.evo-root [data-evo-tile="badge"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong);
+}
+
+:where(.evo-account-row > [data-evo-tile="badge"], .evo-admin-account > [data-evo-tile="badge"])::before {
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
+}
+
 :where(.evo-root [data-evo-tile-image="dark"]) {
   display: none;
 }
