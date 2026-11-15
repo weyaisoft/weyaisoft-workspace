@@ -72,6 +72,7 @@
     var s = n.settings, d = el("section", "dock"), st = style(ctx, "dock"), o = st.options;
     var frame = s.frame || {}, edit = !!ctx.view.edit;
     d.dataset.orientation = s.orientation || "row";
+    if (frame.locked) d.classList.add("locked");
     d.setAttribute("aria-label", String(o.aria_label || "{label}").split("{label}").join(n.fields.title || n.label));
     if (typeof frame.opacity === "number") d.style.setProperty("--d-frame", String(frame.opacity));
     look(ctx, d, "dock", edit ? "edit" : "normal");
@@ -281,6 +282,21 @@
     mt.appendChild(el("span", null, m.title));
     if (face.state && (o.open_states || []).indexOf(face.state) >= 0) mt.appendChild(el("small", null, o.open_label));
     box.appendChild(mt);
+    var picked = pickerOf(m, ctx.view.pick);
+    if (picked) {
+      // An open picker (Move to dock): its list in place of the sections, one row per node it offers.
+      var ps = el("div", "sec");
+      ps.appendChild(el("div", "sh", picked.label));
+      picked.options.forEach(function (x) {
+        var mi = el("button", "mi"); mi.type = "button"; mi.setAttribute("role", "menuitem");
+        mi.dataset.entry = picked.id; mi.dataset.option = x.id;
+        look(ctx, mi, "menu", "normal");
+        mi.appendChild(icSpan(ctx, picked.icon)); mi.appendChild(el("span", "lb", x.label)); mi.appendChild(el("span"));
+        ps.appendChild(mi);
+      });
+      box.appendChild(ps);
+      return box;
+    }
     m.sections.forEach(function (sec) {
       var s = el("div", "sec");
       if (sec.label) s.appendChild(el("div", "sh", sec.label));
@@ -288,6 +304,13 @@
       box.appendChild(s);
     });
     return box;
+  }
+  // The picker entry of menu m named id that carries a list (options), or null.
+  function pickerOf(m, id) {
+    var found = null;
+    if (!m || !id) return null;
+    m.sections.forEach(function (s) { s.entries.forEach(function (e) { if (e.id === id && e.options) found = e; }); });
+    return found;
   }
   function entry(ctx, e, o) {
     var mi = el("button", "mi"); mi.type = "button"; mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id;

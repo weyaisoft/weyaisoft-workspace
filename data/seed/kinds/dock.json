@@ -228,6 +228,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20000
+          },
+          "bar_min_width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000,
+            "description": "While its title bar shows, the dock is never narrower than this (page px): the title, padlock, menu and close need it. Synapse_Overlay's WINDOW_MIN_W."
           }
         }
       },
@@ -333,7 +339,10 @@
         "opacity": 1,
         "locked": false,
         "click_through": false,
-        "auto_hide_s": 0
+        "auto_hide_s": 0,
+        "min_width": 80,
+        "min_height": 40,
+        "bar_min_width": 200
       },
       "show": {
         "when": "always",
@@ -381,7 +390,9 @@
       "delete",
       "render"
     ],
-    "capabilities": [],
+    "capabilities": [
+      "dock.fill_most_used"
+    ],
     "render": "dock"
   },
   "settings": {},

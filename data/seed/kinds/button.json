@@ -143,14 +143,17 @@
       "render"
     ],
     "capabilities": [
+      "edit",
       "event.send",
+      "node.remove",
+      "node.reorder",
       "open",
       "program.close",
+      "program.restart",
       "program.start",
       "setting.change",
       "show",
-      "tool.run",
-      "edit"
+      "tool.run"
     ],
     "render": "button"
   },

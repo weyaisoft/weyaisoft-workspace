@@ -1,0 +1,21 @@
+{
+  "id": "template.program_button.restart",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Restart {name}",
+  "description": "Closes {name} and, once it has gone, starts it again.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.restart",
+    "inputs": {
+      "program": "{program}",
+      "start": {
+        "$setting": "program.start"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

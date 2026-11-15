@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.right",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Move {name} right",
+  "description": "Moves the button one place towards the dock's end.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "node.reorder",
+    "inputs": {
+      "target": "template.program_button",
+      "step": 1
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

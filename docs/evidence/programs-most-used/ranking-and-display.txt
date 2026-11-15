@@ -1,0 +1,15 @@
+1 Snipping Tool | C:\Windows\system32\SnippingTool.exe
+2 Notepad | C:\Windows\system32\notepad.exe
+3 Paint | C:\Windows\system32\mspaint.exe
+4 ODBC Data Sources (64-bit) | C:\Windows\system32\odbcad32.exe
+5 WordPad | C:\Program Files\Windows NT\Accessories\wordpad.exe
+6 Character Map | C:\Windows\system32\charmap.exe
+7 Remote Desktop Connection | C:\Windows\system32\mstsc.exe
+8 Steps Recorder | C:\Windows\system32\psr.exe
+9 System Information | C:\Windows\system32\msinfo32.exe
+10 Windows PowerShell ISE | C:\Windows\system32\WindowsPowerShell\v1.0\PowerShell_ISE.exe
+11 Windows Media Player | C:\Program Files (x86)\Windows Media Player\wmplayer.exe
+12 On-Screen Keyboard | C:\Windows\system32\osk.exe
+13 Calculator | C:\Windows\system32\win32calc.exe
+monitor dpi 144 (150%)
+110

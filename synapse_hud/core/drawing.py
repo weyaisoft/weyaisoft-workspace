@@ -126,7 +126,8 @@ def menu(store, tree, node_id):
     """A node's menu (REQ-0006): its kind's default menu, then the menus held by each ancestor of the same kind (so a
     dock's additions reach the docks inside it), then its own; each layer adds sections and entries and its omit list
     leaves out inherited entries. Entries show the current value of the setting they change; {label} and {dock} in
-    titles and labels are the node's label and its parent's. None when the node has no menu."""
+    titles and labels are the node's label and its parent's; a picker that picks nodes carries its list as options
+    (picks()). None when the node has no menu."""
     node = store.get(node_id)
     kind = store.kinds.by_name.get(node["kind"])
     layers = []
@@ -174,9 +175,26 @@ def menu(store, tree, node_id):
                 item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
+        if "picks" in f:
+            item["options"] = picks(store, tree, node, item.pop("picks")["kind"])
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
     return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
+
+
+def picks(store, tree, node, kind):
+    """A picker's list ({"id", "label"}): every node of `kind` in the owner's docks (each top-level dock and what it
+    holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that `node` may move under by
+    its kinds' placement rules, leaving out its own parent and anything inside it, in the order the docks draw."""
+    out = []
+    for n in store.nodes(kind):
+        if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n):
+            continue
+        path = tree.path(n["id"])
+        top = path[0]
+        if top["parent_id"] is None and top["kind"] == "dock" and node["id"] not in [p["id"] for p in path]:
+            out.append(([(p["order"], p["id"]) for p in path], {"id": n["id"], "label": n["label"] or n["id"]}))
+    return [item for _, item in sorted(out, key=lambda pair: pair[0])]
 
 
 def _at(values, dotted):
