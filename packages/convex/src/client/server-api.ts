@@ -3,12 +3,15 @@
 // createAuthApi for Convex (ARC-0013, ARC-0015): the server API from core over a storage bound to one app function's
 // ctx. The storage it builds the API from holds exactly the operations AuthApiStorage names, so none of the four
 // operations that take refresh candidates is reachable through it, by type or at run time (ARC-0015 condition 2). The
-// validated config goes to core's createAuthApi too, for the organisation methods' roles (ARC-0086).
+// validated config goes to core's createAuthApi too, for the organisation methods' roles (ARC-0086). The optional
+// `emailJob`, the app's email job action (createEmailJob), lets removeSecondFactor queue its notice while email.sender
+// is set (ARC-0119); without it, that one call is refused while a sender is set.
 //
 // The ctx: getUser and listUsers run with ctx.runQuery, so any function's ctx serves them; every other method writes
 // through ctx.runMutation and needs a mutation's, an action's or an HTTP action's ctx. From a mutation the component's
 // mutation joins the app's transaction, so a hook that throws discards the app's own earlier writes too (ARC-0013).
 
+import { createFunctionHandle, getFunctionName, type FunctionReference } from "convex/server";
 import { createAuthApi as createCoreAuthApi, type AuthApi } from "@evo-auth/core";
 import type { Metadata } from "@evo-auth/core/storage";
 import {
@@ -22,8 +25,11 @@ import {
   type EvoAuthOptions,
 } from "./component.js";
 
-/** createAuthApi's second argument: the validated config and the hooks. */
-export type CreateAuthApiOptions = EvoAuthOptions;
+/** createAuthApi's second argument: the validated config, the hooks and, optionally, the app's email job. */
+export interface CreateAuthApiOptions extends EvoAuthOptions {
+  /** A reference to the app's action that createEmailJob() made, such as internal.auth.emailJob; for removeSecondFactor's notice. */
+  readonly emailJob?: FunctionReference<"action", "internal">;
+}
 
 /** The ctx of the app function calling the server API. */
 export type AuthApiCtx = ComponentCtx;
@@ -39,7 +45,20 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
   options: CreateAuthApiOptions,
 ): (ctx: AuthApiCtx) => AuthApi<PublicMeta, PrivateMeta> {
   requireComponent(component, CALLER, "first");
-  const { config, hooks } = readOptions(options, CALLER);
+  const { config, hooks } = readOptions(options, CALLER, ["emailJob"]);
+  const emailJob = readEmailJob((options as CreateAuthApiOptions).emailJob);
   const settings = storageSettings(config);
-  return (ctx) => createCoreAuthApi<PublicMeta, PrivateMeta>(serverOperations(component, bindComponent(ctx, settings, hooks, CALLER)), config);
+  const handle = emailJob === undefined ? undefined : () => createFunctionHandle(emailJob);
+  return (ctx) => createCoreAuthApi<PublicMeta, PrivateMeta>(serverOperations(component, bindComponent(ctx, settings, hooks, CALLER), handle), config);
+}
+
+/** The emailJob option: absent, or a function reference. */
+function readEmailJob(emailJob: unknown): FunctionReference<"action", "internal"> | undefined {
+  if (emailJob === undefined) return undefined;
+  try {
+    if (typeof getFunctionName(emailJob as FunctionReference<"action">) === "string") return emailJob as FunctionReference<"action", "internal">;
+  } catch {
+    // Not a function reference: refused below.
+  }
+  throw new TypeError(`${CALLER}: options.emailJob must be a reference to the app's action that createEmailJob() made, such as internal.auth.emailJob`);
 }

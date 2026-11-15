@@ -100,6 +100,9 @@ const SECOND_FACTOR: ReadonlyMap<string, RouteEntry> = new Map([
   ["/second-factor/remove", entry("secondFactorRemove", POST, false)],
 ]);
 
+/** The admin's removal of a second factor, relative to basePath: listed only when the admin paths and the second factor's are. */
+const ADMIN_SECOND_FACTOR: ReadonlyMap<string, RouteEntry> = new Map([["/admin/user/second-factor/remove", entry("adminRemoveSecondFactor", POST, false)]]);
+
 /** The admin's passkey removal, relative to basePath: listed only when the admin paths and the passkey paths both are. */
 const ADMIN_PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([["/admin/user/passkeys/remove", entry("adminRemovePasskey", POST, false)]]);
 
@@ -270,7 +273,8 @@ export function matchPath(
     (emailRoutes.password === true ? EMAIL_PASSWORD.get(rest) : undefined) ??
     (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_ADD.get(rest) : undefined) ??
     (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined) ??
-    (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined);
+    (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined) ??
+    (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

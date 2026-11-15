@@ -34,6 +34,7 @@ import { type ConnectionAddress, resolveClientAddress } from "../address/index.j
 import {
   ADMIN_ORGANIZATION_STORAGE_OPERATIONS,
   ADMIN_PASSKEY_STORAGE_OPERATIONS,
+  ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS,
   ADMIN_STORAGE_OPERATIONS,
   type AdminContext,
   type AdminRouteName,
@@ -238,6 +239,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(anyEmailRoute ? [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS] : []),
       ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
       ...(secondFactorRoutes ? SECOND_FACTOR_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.

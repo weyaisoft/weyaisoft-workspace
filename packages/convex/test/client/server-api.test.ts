@@ -10,7 +10,7 @@ import { CONFIG_REFUSED } from "../../src/client/validated.js";
 import { bindComponent, serverOperations, storageSettings } from "../../src/client/component.js";
 import { components, internal } from "./app/_generated/api.js";
 import { control } from "./control.js";
-import { HOOKS, appRows, createWorld, sessionIdOf, signIn, type Any, type World } from "./support.js";
+import { HOOKS, appRows, componentRows, createWorld, sessionIdOf, signIn, type Any, type World } from "./support.js";
 
 const FOUR = ["exchangeRefresh", "signOut", "reverifyStart", "completeSignIn"];
 const API_METHODS = [
@@ -26,6 +26,7 @@ const API_METHODS = [
   "listOrganizations",
   "listUsers",
   "removeMember",
+  "removeSecondFactor",
   "revokeAllSessions",
   "revokeInvitation",
   "revokeSession",
@@ -50,6 +51,7 @@ const STORAGE_OPERATIONS = [
   "listOrganizations",
   "listUsers",
   "removeMember",
+  "removeSecondFactor",
   "revokeAllSessions",
   "revokeInvitation",
   "revokeSession",
@@ -119,6 +121,40 @@ describe("createAuthApi", () => {
     expect(await write(world, "e", "revokeInvitation", [organizationId, invited.invitation.id])).toEqual({ outcome: "not_found" });
   });
 
+  it("TST-0184: removeSecondFactor removes the factor, ends every session and records no actor; with no sender it queues no notice", async () => {
+    const { world, userId, sessionId } = await setUp();
+    expect(await write(world, "a", "removeSecondFactor", [userId])).toEqual({ outcome: "not_found" });
+    await world.t.runInComponent("evoauth", async (ctx: Any) => {
+      const now = Date.now();
+      await ctx.db.insert("secondFactors", {
+        userId,
+        kind: "totp",
+        secretSealed: "s".repeat(74),
+        lastUsedStep: 1,
+        confirmedAt: now,
+        backupCodeHashes: [],
+        createdAt: now,
+      });
+    });
+    expect(await write(world, "b", "removeSecondFactor", [userId])).toEqual({ outcome: "removed" });
+    expect(await componentRows(world, "secondFactors")).toEqual([]);
+    const sessions = await componentRows(world, "sessions");
+    const users = await componentRows(world, "users");
+    expect(users.find((row) => row._id === userId)?.revokedAllAt).toBeTypeOf("number");
+    expect(sessions.find((row) => row.sessionId === sessionId)?.sparedAt).toBeUndefined();
+    const events = (await componentRows(world, "authEvents")).filter((row) => row.userId === userId);
+    expect(events.find((row) => row.type === "second_factor_removed")?.actorUserId).toBeUndefined();
+    expect(events.find((row) => row.type === "session_revoked" && row.reason === "credential_removed")).toBeDefined();
+    expect(await componentRows(world, "emailChallenges")).toEqual([]);
+  });
+
+  it("refuses createAuthApi an emailJob that is not a function reference", async () => {
+    const { world } = await setUp();
+    expect(() => createAuthApi(components.evoauth, { config: world.config, emailJob: 42 as never })).toThrow(
+      "createAuthApi: options.emailJob must be a reference to the app's action that createEmailJob() made, such as internal.auth.emailJob",
+    );
+  });
+
   it("holds none of exchangeRefresh, signOut, reverifyStart or completeSignIn, and builds from only the AuthApiStorage operations", async () => {
     const { world } = await setUp();
     const ctx = { runQuery: () => Promise.reject(new Error("not called")), runMutation: () => Promise.reject(new Error("not called")) };
@@ -178,7 +214,7 @@ describe("createAuthApi", () => {
   it("refuses options it does not know, naming them", async () => {
     const { world } = await setUp();
     expect(() => createAuthApi(components.evoauth, { config: world.config, logger: () => undefined } as never)).toThrow(
-      "createAuthApi: options may hold only config and hooks; logger is not one of them",
+      "createAuthApi: options may hold only config, hooks and emailJob; logger is not one of them",
     );
     expect(() => createAuthApi(components.evoauth, { config: { ...world.config } })).toThrow(CONFIG_REFUSED);
   });

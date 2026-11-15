@@ -4,7 +4,12 @@
 // GET /admin/users, GET /admin/user, GET /admin/user/sessions and GET /admin/events, and POST /admin/user/ban,
 // /admin/user/unban, /admin/user/delete, /admin/sessions/revoke and /admin/sessions/revoke-all. With passkeys on
 // (ARC-0078), GET /admin/user's answer also lists the user's passkeys and POST /admin/user/passkeys/remove removes one,
-// a write like the session revokes: no reverification, the admin recorded as actor.
+// a write like the session revokes: no reverification, the admin recorded as actor. With secondFactor.enabled on
+// (ARC-0119), POST /admin/user/second-factor/remove takes { userId } and removes the user's second factor after the
+// admin's own recent verification, which it keeps; every session of the user ends with credential_removed, the admin is
+// the actor of second_factor_removed, and the notice is the administrator's wording. A target with no second factor is
+// 404 not_found. GET /admin/user's answer carries the user's secondFactor: { authenticator, backupCodesRemaining } and,
+// with an authenticator, enabledAt.
 //
 // With organisations on (ARC-0086), the admin acts on any organisation whatever their own role in it, as the actor
 // "admin", so each event records the admin as actorUserId: GET /admin/organizations (a page of organisations), GET
@@ -32,7 +37,7 @@
 //                storage call, then by the stored id; a user id that storage holds under another spelling is 400
 //                invalid_request; a target user that does not exist or is deleted, or a session that is not the target
 //                user's, is 404 not_found;
-//   reverification  ban, unban and delete only: the session row's lastVerifiedAt within
+//   reverification  ban, unban, delete and the second factor's removal only: the session row's lastVerifiedAt within
 //                reverification.maxAgeSeconds (ARC-0037), otherwise 403 reverification_required.
 //
 // A failure at the token, the admins list or the live session is the handler's own 404 for a path that does not exist:
@@ -96,6 +101,7 @@ export const ADMIN_ROUTES = Object.freeze([
   "adminRevoke",
   "adminRevokeAll",
   "adminRemovePasskey",
+  "adminRemoveSecondFactor",
   "adminOrganizations",
   "adminOrganization",
   "adminOrganizationUpdate",
@@ -127,6 +133,9 @@ export const ADMIN_STORAGE_OPERATIONS = Object.freeze([
 /** The storage operations the admin routes call besides those while passkeys are on. */
 export const ADMIN_PASSKEY_STORAGE_OPERATIONS = Object.freeze(["listPasskeys", "removePasskey"] as const satisfies readonly (keyof Storage)[]);
 
+/** The storage operations the admin routes call besides those while secondFactor.enabled is on. */
+export const ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS = Object.freeze(["removeSecondFactor"] as const satisfies readonly (keyof Storage)[]);
+
 /** The storage operations the admin routes call besides those while organisations are on. */
 export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
   "adminListOrganizations",
@@ -145,6 +154,7 @@ export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
 
 export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]> &
   Partial<Pick<Storage, (typeof ADMIN_PASSKEY_STORAGE_OPERATIONS)[number]>> &
+  Partial<Pick<Storage, (typeof ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS)[number]>> &
   Partial<Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>>;
 
 type OrganizationStorage = Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>;
@@ -183,6 +193,7 @@ const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set([
   "adminRevoke",
   "adminRevokeAll",
   "adminRemovePasskey",
+  "adminRemoveSecondFactor",
   "adminOrganizationUpdate",
   "adminOrganizationDelete",
   "adminOrganizationAddMember",
@@ -257,6 +268,11 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   for (const name of ADMIN_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   if (config.passkeys.enabled) {
     for (const name of ADMIN_PASSKEY_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  }
+  if (config.secondFactor.enabled) {
+    for (const name of ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  } else if (route === "adminRemoveSecondFactor") {
+    throw fault("ctx.config", "a config with secondFactor.enabled set to true for the second factor's removal");
   }
   if (config.organizations.enabled) {
     for (const name of ADMIN_ORGANIZATION_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
@@ -551,7 +567,7 @@ async function user(c: Context, url: URL): Promise<Response> {
   if (userId === null) return refuse(c, "invalid_request");
   const view = await resolveUser(c, userId);
   if (view instanceof Response) return view;
-  const { user: found, accounts } = view;
+  const { user: found, accounts, secondFactor } = view;
   // With passkeys on, the user's passkeys as the user sees them, the same five fields, never a key or a counter.
   let passkeys: { readonly passkeys: ReturnType<typeof passkeyView>[] } | null = null;
   if (c.config.passkeys.enabled) {
@@ -597,6 +613,13 @@ async function user(c: Context, url: URL): Promise<Response> {
         : {}),
     })),
     isAdmin: c.admins.has(found.id),
+    // Whether an authenticator is confirmed, the backup codes left and, with one, when it was first confirmed (ARC-0122);
+    // never a secret, a code or a hash.
+    secondFactor: {
+      authenticator: secondFactor.authenticator === true,
+      backupCodesRemaining: secondFactor.backupCodesRemaining,
+      ...(typeof secondFactor.enabledAt === "number" ? { enabledAt: secondFactor.enabledAt } : {}),
+    },
     ...passkeys,
     ...memberships,
   });
@@ -705,6 +728,15 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
 
   if (!recentlyVerified(c, caller)) return refuse(c, "reverification_required");
   switch (route) {
+    case "adminRemoveSecondFactor": {
+      // The admin's verification is kept; every session of the user ends, the admin is the actor, and the notice is
+      // asked for only while email.sender is set (ARC-0119).
+      const remover = { userId: target, actorUserId: actor };
+      const removed = await (c.storage.removeSecondFactor as Storage["removeSecondFactor"])(remover, c.config.email.sender !== null);
+      if (removed?.outcome === "removed") return success(DONE);
+      if (removed?.outcome === "not_found") return refuse(c, "not_found");
+      throw new Error("removeSecondFactor gave an outcome the storage interface does not name");
+    }
     case "adminBan":
       return (await c.storage.banUser(target, actor))?.outcome === "banned" ? success(DONE) : refuse(c, "not_found");
     case "adminUnban":

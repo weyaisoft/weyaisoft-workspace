@@ -105,6 +105,52 @@ describe("evo-auth-server check", () => {
     expect(unused.out).not.toContain(pepper);
   });
 
+  it("TST-0185: names EVO_AUTH_SECOND_FACTOR_KEY while secondFactor.enabled is on and it is missing, and shows it present, never its value", async () => {
+    const live = await liveProject({ config: { secondFactor: { enabled: true } } });
+    const missing = await runWith(live.dir, { env: live.env }, "check");
+    expect(missing.code).toBe(1);
+    expect(missing.out.match(/PROBLEM: EVO_AUTH_SECOND_FACTOR_KEY /g)).toHaveLength(1);
+    // Obviously fake fixed bytes.
+    const key = Buffer.alloc(32, 0x5f).toString("base64url");
+    const present = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: key } }, "check");
+    expect(present.code).toBe(0);
+    expect(present.out.split("\n")).toContain("  EVO_AUTH_SECOND_FACTOR_KEY: present");
+    expect(present.out).not.toContain(key);
+    const off = await liveProject();
+    const unused = await runWith(off.dir, { env: { ...off.env, EVO_AUTH_SECOND_FACTOR_KEY: key } }, "check");
+    expect(unused.code).toBe(0);
+    expect(unused.out.split("\n")).toContain("  EVO_AUTH_SECOND_FACTOR_KEY: present; unused while secondFactor.enabled is off");
+  });
+
+  it("TST-0185: warns, and still exits 0, when secondFactor.enabled is off and users still have a second factor; says nothing when none is left", async () => {
+    const live = await liveProject();
+    const quiet = await runWith(live.dir, { env: live.env }, "check");
+    expect(quiet.code).toBe(0);
+    expect(quiet.out).not.toContain("WARNING");
+    const database = new DatabaseSync(live.database);
+    try {
+      const insert = database.prepare(
+        `INSERT INTO "secondFactors" ("_id", "_creationTime", "doc", "userId", "kind", "confirmedAt", "createdAt") VALUES (?, 1, '{}', ?, 'totp', ?, 1)`,
+      );
+      insert.run("factor-1", "user-1", 1);
+      insert.run("factor-2", "user-2", 1);
+      // An unconfirmed set-up is no second factor yet.
+      insert.run("factor-3", "user-3", null);
+    } finally {
+      database.close();
+    }
+    const warned = await runWith(live.dir, { env: live.env }, "check");
+    expect(warned.code).toBe(0);
+    expect(warned.out.split("\n")).toContain("  WARNING: 2 users have a second factor, which is not being enforced while secondFactor.enabled is off.");
+    expect(warned.out).toContain("Everything the server needs is in place.");
+    // While the setting is on, the factors are enforced: no warning.
+    const on = await liveProject({ database: live.database, config: { secondFactor: { enabled: true } } });
+    const key = Buffer.alloc(32, 0x5f).toString("base64url");
+    const enforced = await runWith(on.dir, { env: { ...on.env, EVO_AUTH_SECOND_FACTOR_KEY: key } }, "check");
+    expect(enforced.code).toBe(0);
+    expect(enforced.out).not.toContain("WARNING");
+  });
+
   it("names a GitHub client secret that is missing, once, and exits 1", async () => {
     const live = await liveProject();
     const { EVO_AUTH_GITHUB_CLIENT_SECRET: _secret, ...env } = live.env;
