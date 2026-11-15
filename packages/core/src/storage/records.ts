@@ -55,6 +55,11 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "password_changed",
   "password_reset",
   "password_disabled",
+  "second_factor_enabled",
+  "second_factor_replaced",
+  "second_factor_removed",
+  "backup_codes_regenerated",
+  "backup_code_used",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -391,9 +396,28 @@ export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
  * What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset, the
  * notice that a password was turned off after 100 failures in a row (review 15 section 5, the twelve readings, point 9),
  * a row that carries no code and no link and only takes that notice through the email job, and confirming the identity of
- * a signed-in user by a code sent to their own address (reverify; the five points of the screens, point 1).
+ * a signed-in user by a code sent to their own address (reverify; the five points of the screens, point 1). The six
+ * second-factor purposes are notices too (review 16 sections 13 to 15, ARC-0094): each row carries no code and no link,
+ * goes to the address of the user's email account and names its message and wording: second_factor_enabled; the
+ * person's own removal (second_factor_removed) and an administrator's or the command line's
+ * (second_factor_removed_by_admin); backup_code_used, with the count of codes left fixed when the code was used; and
+ * second_factor_changed's two lines, a replaced authenticator (authenticator_replaced) and new backup codes
+ * (backup_codes_regenerated).
  */
-export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "password_disabled", "reverify"] as const);
+export const EMAIL_CHALLENGE_PURPOSES = Object.freeze([
+  "sign_in",
+  "sign_up",
+  "verify_address",
+  "reset_password",
+  "password_disabled",
+  "reverify",
+  "second_factor_enabled",
+  "second_factor_removed",
+  "second_factor_removed_by_admin",
+  "backup_code_used",
+  "authenticator_replaced",
+  "backup_codes_regenerated",
+] as const);
 export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
 
 /**
@@ -417,6 +441,11 @@ export interface EmailChallengeFields {
   attempts: number;
   binding: string;
   pendingPasswordHash?: string | undefined;
+  /**
+   * The backup codes left when a backup code was used, on a backup_code_used notice only: fixed when the code was used,
+   * so the notice says it even if the factor has gone by the time the job sends it (review 16 section 15 point 5).
+   */
+  codesLeft?: number | undefined;
   expiresAt: number;
 }
 
@@ -438,6 +467,31 @@ export interface PasswordFields {
   updatedAt: number;
 }
 
+/** The kinds of second factor a secondFactors row holds: an authenticator app's codes (TOTP) only. */
+export type SecondFactorKind = "totp";
+
+/**
+ * secondFactors: one user's authenticator and backup codes (ARC-0115, review 16 sections 3, 4 and 15). One row per
+ * (userId, kind). `secretSealed` is the authenticator secret sealed with AES-GCM under the key derived from
+ * EVO_AUTH_SECOND_FACTOR_KEY, never the secret; `lastUsedStep` is the last 30-second step a code was accepted for, null
+ * until one is; `confirmedAt` is when the authenticator was first confirmed, the "enabledAt" the reads show, absent
+ * while the row is unconfirmed; `backupCodeHashes` the keyed hashes of the backup codes left, never a code.
+ * `pendingSecretSealed` and `pendingCreatedAt` hold a replacement authenticator that waits for its confirmation while the
+ * confirmed one keeps working (review 16 section 15 point 1). No view, event, payload or log line carries a secret, a
+ * sealed secret, a code or a hash.
+ */
+export interface SecondFactorFields {
+  userId: string;
+  kind: SecondFactorKind;
+  secretSealed: string;
+  lastUsedStep: number | null;
+  confirmedAt?: number | undefined;
+  backupCodeHashes: readonly string[];
+  createdAt: number;
+  pendingSecretSealed?: string | undefined;
+  pendingCreatedAt?: number | undefined;
+}
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -453,6 +507,7 @@ export interface TableFields {
   invitations: InvitationFields;
   emailChallenges: EmailChallengeFields;
   passwords: PasswordFields;
+  secondFactors: SecondFactorFields;
 }
 export type TableName = keyof TableFields;
 
@@ -470,6 +525,7 @@ export const TABLE_NAMES = Object.freeze([
   "invitations",
   "emailChallenges",
   "passwords",
+  "secondFactors",
 ] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
@@ -491,6 +547,7 @@ export type MembershipDoc = Doc<"memberships">;
 export type InvitationDoc = Doc<"invitations">;
 export type EmailChallengeDoc = Doc<"emailChallenges">;
 export type PasswordDoc = Doc<"passwords">;
+export type SecondFactorDoc = Doc<"secondFactors">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -545,6 +602,13 @@ export const INDEXES = Object.freeze({
     by_creationTime: ["_creationTime"],
   }),
   passwords: Object.freeze({ by_accountId: ["accountId"], by_creationTime: ["_creationTime"] }),
+  // by_confirmedAt_createdAt is the sweep's: an absent confirmedAt sorts first, so equality on it reads only the
+  // unconfirmed rows, oldest first, whatever the number of confirmed ones.
+  secondFactors: Object.freeze({
+    by_userId_kind: ["userId", "kind"],
+    by_confirmedAt_createdAt: ["confirmedAt", "createdAt"],
+    by_creationTime: ["_creationTime"],
+  }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -560,4 +624,5 @@ export const UNIQUE_INDEXES = Object.freeze({
   invitations: Object.freeze(["by_tokenHash"] as const),
   emailChallenges: Object.freeze(["by_linkHash"] as const),
   passwords: Object.freeze(["by_accountId"] as const),
+  secondFactors: Object.freeze(["by_userId_kind"] as const),
 } as const);

@@ -14,6 +14,7 @@ export {
   type EmailTemplate,
   type EmailTemplateContext,
   type EmailTemplates,
+  type SecondFactorNoticeWording,
 } from "./message.js";
 export { EMAIL_SEND_FAILED, EMAIL_SEND_TIMEOUT_MS, deliverEmail } from "./send.js";
 export { EMAIL_JOB_STORAGE_OPERATIONS, createEmailJob, type EmailJob, type EmailJobContext, type EmailJobPieces } from "./job.js";

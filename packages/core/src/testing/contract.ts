@@ -442,6 +442,14 @@ export function runStorageContract(
         invitations: await tx.insert("invitations", invitationRow("organizations:1", "t".repeat(43), now)),
         emailChallenges: await tx.insert("emailChallenges", challengeRow("l".repeat(43), "id-rule@example.com", now + 1)),
         passwords: await tx.insert("passwords", { userId: "users:1", accountId: "accounts:1", hash: CONTRACT_PASSWORD_HASH, failedCount: 0, updatedAt: now }),
+        secondFactors: await tx.insert("secondFactors", {
+          userId: "users:1",
+          kind: "totp",
+          secretSealed: base64urlEncode(randomBytes(55)),
+          lastUsedStep: null,
+          backupCodeHashes: [],
+          createdAt: now,
+        }),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -3397,6 +3405,348 @@ export function runStorageContract(
         same(listed.outcome === "page" ? listed.users.find((user) => user.id === bob.userId)?.login : "no page", "bob@example.com", "the address as the login");
       },
     );
+
+    // ---- the second factor (TST-0182, ARC-0115; review 16 sections 3, 4, 7 and 13 to 15) ----
+
+    const SECOND_FACTOR_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "readSecondFactor", "startSecondFactor", "confirmSecondFactor", "checkSession"];
+    /** A sealed secret as sealSecret writes one: 55 bytes in base64url. Storage never opens it. */
+    const sealedSecret = (): string => base64urlEncode(randomBytes(55));
+    /** Ten distinct keyed hashes, as the route makes them for a set of backup codes. */
+    const backupHashes = (): string[] => Array.from({ length: 10 }, () => randomHash());
+    /** The user's secondFactors rows. */
+    const factorRows = async (adapter: StorageContractAdapter, userId: string) => (await rows(adapter, "secondFactors")).filter((row) => row.userId === userId);
+    /** The user's notice rows: purpose, address, whether a code or a link hash is on it, and the count it carries. */
+    const noticesOf = async (adapter: StorageContractAdapter, userId: string) =>
+      (await rows(adapter, "emailChallenges"))
+        .filter((row) => row.userId === userId)
+        .map((row) => [row.purpose, row.emailLower, row.codeHash === undefined && row.linkHash === undefined, row.codesLeft ?? null]);
+    /** A signed-in person with a confirmed authenticator and backup codes: the sealed secret, the hashes and the step. */
+    const enrolled = async (adapter: StorageContractAdapter, signed: SignedIn, notify = true) => {
+      await reverified(adapter, signed.sessionId);
+      const secretSealed = sealedSecret();
+      const started = await adapter.startSecondFactor({ sessionId: signed.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, secretSealed);
+      same(started, { outcome: "started", replacing: false }, "the first start");
+      const hashes = backupHashes();
+      same(await adapter.confirmSecondFactor(signed.userId, secretSealed, 1000, hashes, notify), { outcome: "enabled" }, "the first confirm");
+      return { secretSealed, hashes, step: 1000 };
+    };
+    /** Every value a second factor must never show, for the scans of views, events and the notice rows. */
+    const scanFor = (text: string, secrets: readonly string[], what: string) => {
+      for (const secret of secrets) check(!text.includes(secret), `${what} holds a secret, a sealed secret or a hash`);
+    };
+
+    always("TST-0182: keeps one secondFactors row per user and kind, and reads the unconfirmed rows through the sweep's index", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const row = (userId: string, confirmedAt?: number) => ({
+        userId,
+        kind: "totp" as const,
+        secretSealed: sealedSecret(),
+        lastUsedStep: null,
+        backupCodeHashes: [],
+        createdAt: now,
+        ...(confirmedAt === undefined ? {} : { confirmedAt }),
+      });
+      await adapter.transact(async (tx) => {
+        await tx.insert("secondFactors", row("users:1"));
+        await tx.insert("secondFactors", row("users:2", now));
+      });
+      await refused(adapter.transact((tx) => tx.insert("secondFactors", row("users:1", now))), "a second row for one user and kind");
+      same((await rows(adapter, "secondFactors")).length, 2, "rows after the refused insert");
+      const read = await adapter.transact(async (tx) => ({
+        byUser: (await tx.query("secondFactors", "by_userId_kind", { eq: ["users:2", "totp"] })).map((each) => each.userId),
+        unconfirmed: (await tx.query("secondFactors", "by_confirmedAt_createdAt", { eq: [undefined], lte: now })).map((each) => each.userId),
+      }));
+      same(read, { byUser: ["users:2"], unconfirmed: ["users:1"] }, "the reads through the two indexes");
+    });
+
+    contractCase(
+      "TST-0182: a start needs a recent verification and uses it up; a second start replaces an unconfirmed secret; confirm takes only the waiting secret, once, and starts the notice",
+      SECOND_FACTOR_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com", null);
+        const starter = { sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS };
+        const first = sealedSecret();
+        same(await adapter.startSecondFactor(starter, first), { outcome: "reverification_required" }, "a session never reverified");
+        same((await factorRows(adapter, ada.userId)).length, 0, "nothing written");
+        same(await adapter.startSecondFactor({ sessionId: newSessionId(), maxAgeSeconds: CHANGE_WINDOW_SECONDS }, first), { outcome: "not_live" }, "an unknown session");
+        await reverified(adapter, ada.sessionId);
+        same(await adapter.startSecondFactor(starter, first), { outcome: "started", replacing: false }, "a start with a recent verification");
+        same(await verifiedAt(adapter, ada.sessionId), undefined, "the start used the verification up");
+        same(await adapter.startSecondFactor(starter, sealedSecret()), { outcome: "reverification_required" }, "a second start on the same verification");
+        await reverified(adapter, ada.sessionId);
+        const second = sealedSecret();
+        same(await adapter.startSecondFactor(starter, second), { outcome: "started", replacing: false }, "a second start");
+        const stored = await factorRows(adapter, ada.userId);
+        same([stored.length, stored[0]?.secretSealed === second, stored[0]?.confirmedAt, stored[0]?.lastUsedStep, stored[0]?.backupCodeHashes], [1, true, undefined, null, []], "one unconfirmed row, the second secret");
+        same(sortedKeys(await adapter.readSecondFactor(ada.userId)), sortedKeys({ secretSealed: second, confirmed: false, lastUsedStep: null, backupCodesRemaining: 0, createdAt: stored[0]?.createdAt }), "the row the handler reads");
+
+        const hashes = backupHashes();
+        same(await adapter.confirmSecondFactor(ada.userId, first, 7, hashes, true), { outcome: "refused" }, "confirm with the secret a later start replaced");
+        same(await adapter.confirmSecondFactor(ada.userId, second, 7, null, true), { outcome: "refused" }, "a first confirm without backup codes");
+        same((await eventsOf(adapter, ada.userId)).includes("second_factor_enabled"), false, "no event for a refused confirm");
+        const before = adapter.clock.now();
+        same(await adapter.confirmSecondFactor(ada.userId, second, 7, hashes, true), { outcome: "enabled" }, "confirm with the waiting secret");
+        const confirmed = (await factorRows(adapter, ada.userId))[0];
+        same([confirmed?.lastUsedStep, confirmed?.backupCodeHashes], [7, hashes], "the step and the hashes stored");
+        check(typeof confirmed?.confirmedAt === "number" && confirmed.confirmedAt >= before, "confirmedAt is set");
+        same(await adapter.confirmSecondFactor(ada.userId, second, 8, backupHashes(), true), { outcome: "refused" }, "a second confirm of one secret");
+        same((await eventsOf(adapter, ada.userId)).filter((type) => type === "second_factor_enabled").length, 1, "second_factor_enabled once");
+        same(await noticesOf(adapter, ada.userId), [["second_factor_enabled", "ada@example.com", true, null]], "the notice, with no code and no link");
+        const notice = (await rows(adapter, "emailChallenges")).find((row) => row.purpose === "second_factor_enabled");
+        same(
+          sortedKeys(await adapter.claimEmailChallenge(notice?._id as string, false, randomHash(), null, randomHash())),
+          sortedKeys({ outcome: "notice", type: "second_factor_enabled", emailLower: "ada@example.com" }),
+          "the job's claim of the notice",
+        );
+        same((await rows(adapter, "emailChallenges")).length, 0, "the notice's row is gone once claimed");
+
+        // A user with no email account gets no notice, and a confirm with notify false starts none: the change still happens.
+        const github = await signIn(adapter);
+        await enrolled(adapter, github);
+        const quiet = await passwordUser(adapter, "quiet@example.com", null);
+        await enrolled(adapter, quiet, false);
+        same([await noticesOf(adapter, github.userId), await noticesOf(adapter, quiet.userId)], [[], []], "no notice without an email account or a sender");
+        same((await factorRows(adapter, quiet.userId))[0]?.confirmedAt !== undefined, true, "the factor is on all the same");
+      },
+    );
+
+    contractCase("TST-0182: an unconfirmed secret more than an hour old is refused at confirm, and the sweep removes it while keeping a confirmed one", [...SECOND_FACTOR_FLOWS, "sweepSecondFactors"], async () => {
+      const adapter = createAdapter({});
+      const ada = await signIn(adapter);
+      const bob = await signIn(adapter);
+      await enrolled(adapter, bob);
+      await reverified(adapter, ada.sessionId);
+      const late = sealedSecret();
+      await adapter.startSecondFactor({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, late);
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "second_factors_sweep");
+      same((await guard()).length, 1, "the start started one sweep");
+      same(swept(await adapter.sweepSecondFactors()), ["swept", 0, false], "a sweep before the hour");
+      adapter.clock.advance(3_600_001);
+      same(await adapter.confirmSecondFactor(ada.userId, late, 3, backupHashes(), true), { outcome: "refused" }, "confirm after an hour");
+      same(swept(await adapter.sweepSecondFactors()), ["swept", 1, false], "the sweep after the hour");
+      same([(await factorRows(adapter, ada.userId)).length, (await factorRows(adapter, bob.userId)).length], [0, 1], "the unconfirmed row went, the confirmed one stays");
+      same((await guard()).length, 0, "the guard once no unconfirmed row is left");
+    });
+
+    contractCase("TST-0182: acceptTotpStep takes a step once and never an earlier one, and of two calls with one step exactly one is accepted", [...SECOND_FACTOR_FLOWS, "acceptTotpStep"], async () => {
+      const adapter = createAdapter({});
+      const ada = await signIn(adapter);
+      await reverified(adapter, ada.sessionId);
+      const unconfirmed = sealedSecret();
+      await adapter.startSecondFactor({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, unconfirmed);
+      same(await adapter.acceptTotpStep(ada.userId, unconfirmed, 5), { outcome: "refused" }, "an unconfirmed authenticator");
+      const bob = await signIn(adapter);
+      const { secretSealed, step } = await enrolled(adapter, bob);
+      same(await adapter.acceptTotpStep(bob.userId, secretSealed, step), { outcome: "refused" }, "the step the confirm used");
+      same(await adapter.acceptTotpStep(bob.userId, secretSealed, step + 1), { outcome: "accepted" }, "a later step");
+      same(await adapter.acceptTotpStep(bob.userId, secretSealed, step + 1), { outcome: "refused" }, "the same step again");
+      same(await adapter.acceptTotpStep(bob.userId, secretSealed, step), { outcome: "refused" }, "an earlier step");
+      same(await adapter.acceptTotpStep(bob.userId, sealedSecret(), step + 5), { outcome: "refused" }, "a step matched against another secret");
+      const both = await Promise.all([adapter.acceptTotpStep(bob.userId, secretSealed, step + 2), adapter.acceptTotpStep(bob.userId, secretSealed, step + 2)]);
+      same(both.map((each) => each.outcome).sort(), ["accepted", "refused"], "two calls with one step");
+      same((await factorRows(adapter, bob.userId))[0]?.lastUsedStep, step + 2, "the last step accepted");
+      same(await adapter.acceptTotpStep("users:missing", secretSealed, step + 9), { outcome: "refused" }, "an unknown user");
+    });
+
+    contractCase("TST-0182: a backup code works once, of two calls with one code exactly one passes, and each use records its event and a notice with the count left", [...SECOND_FACTOR_FLOWS, "consumeBackupCode"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com", null);
+      const { hashes } = await enrolled(adapter, ada);
+      const firstNotice = (await rows(adapter, "emailChallenges")).map((row) => row._id);
+      same(await adapter.consumeBackupCode(ada.userId, hashes[0] as string, true), { outcome: "used", remaining: 9 }, "a backup code");
+      same(await adapter.consumeBackupCode(ada.userId, hashes[0] as string, true), { outcome: "refused" }, "the same code again");
+      same(await adapter.consumeBackupCode(ada.userId, randomHash(), true), { outcome: "refused" }, "a code that was never issued");
+      const both = await Promise.all([adapter.consumeBackupCode(ada.userId, hashes[1] as string, true), adapter.consumeBackupCode(ada.userId, hashes[1] as string, true)]);
+      same(both.map((each) => each.outcome).sort(), ["refused", "used"], "two calls with one code");
+      same((await factorRows(adapter, ada.userId))[0]?.backupCodeHashes.length, 8, "the codes left");
+      same((await eventsOf(adapter, ada.userId)).filter((type) => type === "backup_code_used").length, 2, "backup_code_used per use");
+      const used = (await rows(adapter, "emailChallenges")).filter((row) => !firstNotice.includes(row._id));
+      same(used.map((row) => [row.purpose, row.codesLeft]), [["backup_code_used", 9], ["backup_code_used", 8]], "a notice per use, each with its count");
+      for (const hash of hashes.slice(2)) await adapter.consumeBackupCode(ada.userId, hash, false);
+      same((await factorRows(adapter, ada.userId))[0]?.backupCodeHashes, [], "every code used");
+      // The count is fixed when the code was used: the notice is claimed with it after the factor has gone.
+      const ninth = used[0] as { readonly _id: string };
+      await adapter.transact(async (tx) => {
+        for (const row of await tx.query("secondFactors", "by_userId_kind", { eq: [ada.userId, "totp"] })) await tx.delete("secondFactors", row._id);
+      });
+      same(
+        sortedKeys(await adapter.claimEmailChallenge(ninth._id, false, randomHash(), null, randomHash())),
+        sortedKeys({ outcome: "notice", type: "backup_code_used", emailLower: "ada@example.com", codesLeft: 9 }),
+        "the notice of a code used before the factor was removed",
+      );
+    });
+
+    contractCase(
+      "TST-0182: a start while an authenticator exists waits as a pending replacement, the old secret working until confirm swaps it in, keeping confirmedAt and the backup codes",
+      [...SECOND_FACTOR_FLOWS, "acceptTotpStep", "consumeBackupCode"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com", null);
+        const old = await enrolled(adapter, ada);
+        const enabledAt = (await factorRows(adapter, ada.userId))[0]?.confirmedAt;
+        const starter = { sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS };
+        same(await adapter.startSecondFactor(starter, sealedSecret()), { outcome: "reverification_required" }, "a replacement without a recent verification");
+        same(await adapter.startSecondFactor({ userId: ada.userId }, sealedSecret()), { outcome: "reverification_required" }, "a replacement from a sign-in's set-up");
+        await reverified(adapter, ada.sessionId);
+        const replaced = sealedSecret();
+        same(await adapter.startSecondFactor(starter, replaced), { outcome: "started", replacing: true }, "a start while an authenticator exists");
+        same(await verifiedAt(adapter, ada.sessionId), undefined, "the replacement used the verification up");
+        await reverified(adapter, ada.sessionId);
+        const pending = sealedSecret();
+        same(await adapter.startSecondFactor(starter, pending), { outcome: "started", replacing: true }, "a second start overwrites the pending secret");
+        let row = (await factorRows(adapter, ada.userId))[0];
+        same(
+          [row?.secretSealed === old.secretSealed, row?.pendingSecretSealed === pending, row?.backupCodeHashes, row?.confirmedAt],
+          [true, true, old.hashes, enabledAt],
+          "the working secret, the hashes and confirmedAt stay; one pending secret",
+        );
+        same(await adapter.acceptTotpStep(ada.userId, old.secretSealed, old.step + 1), { outcome: "accepted" }, "the old secret works while one is pending");
+        same(await adapter.confirmSecondFactor(ada.userId, replaced, old.step + 3, null, true), { outcome: "refused" }, "confirm of a pending secret a later start replaced");
+        same(await adapter.confirmSecondFactor(ada.userId, pending, old.step + 3, backupHashes(), true), { outcome: "refused" }, "a replacement's confirm with backup codes");
+        same(await adapter.confirmSecondFactor(ada.userId, pending, old.step + 3, null, true), { outcome: "replaced" }, "confirm of the pending secret");
+        row = (await factorRows(adapter, ada.userId))[0];
+        same(
+          [row?.secretSealed === pending, row?.pendingSecretSealed, row?.pendingCreatedAt, row?.lastUsedStep, row?.backupCodeHashes, row?.confirmedAt],
+          [true, undefined, undefined, old.step + 3, old.hashes, enabledAt],
+          "the new secret works, enabledAt and the backup codes kept",
+        );
+        same(await adapter.acceptTotpStep(ada.userId, old.secretSealed, old.step + 9), { outcome: "refused" }, "the replaced secret fails after the swap");
+        same(await adapter.acceptTotpStep(ada.userId, pending, old.step + 4), { outcome: "accepted" }, "the new secret");
+        same(await adapter.confirmSecondFactor(ada.userId, pending, old.step + 5, null, true), { outcome: "refused" }, "a second confirm of the same secret");
+        same((await adapter.consumeBackupCode(ada.userId, old.hashes[0] as string, false)).outcome, "used", "a backup code from before the replacement");
+        const events = await eventsOf(adapter, ada.userId);
+        same([events.filter((type) => type === "second_factor_enabled").length, events.filter((type) => type === "second_factor_replaced").length], [1, 1], "the events");
+        same((await noticesOf(adapter, ada.userId)).map((notice) => notice[0]), ["second_factor_enabled", "authenticator_replaced"], "a replacement sends no second_factor_enabled");
+
+        await reverified(adapter, ada.sessionId);
+        const stale = sealedSecret();
+        await adapter.startSecondFactor(starter, stale);
+        adapter.clock.advance(3_600_001);
+        same(await adapter.confirmSecondFactor(ada.userId, stale, old.step + 200, null, true), { outcome: "refused" }, "a pending secret more than an hour old");
+        same((await factorRows(adapter, ada.userId))[0]?.secretSealed === pending, true, "the working secret stays");
+      },
+    );
+
+    contractCase("TST-0182: new backup codes need a recent verification and use it up, and the old codes stop working", [...SECOND_FACTOR_FLOWS, "regenerateBackupCodes", "consumeBackupCode"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com", null);
+      same(await adapter.regenerateBackupCodes(ada.sessionId, backupHashes(), CHANGE_WINDOW_SECONDS, true), { outcome: "not_found" }, "a user with no factor");
+      const { hashes } = await enrolled(adapter, ada);
+      const fresh = backupHashes();
+      same(await adapter.regenerateBackupCodes(ada.sessionId, fresh, CHANGE_WINDOW_SECONDS, true), { outcome: "reverification_required" }, "without a recent verification");
+      same((await factorRows(adapter, ada.userId))[0]?.backupCodeHashes, hashes, "nothing changed");
+      await reverified(adapter, ada.sessionId);
+      same(await adapter.regenerateBackupCodes(ada.sessionId, fresh, CHANGE_WINDOW_SECONDS, true), { outcome: "regenerated" }, "with one");
+      same([(await factorRows(adapter, ada.userId))[0]?.backupCodeHashes, await verifiedAt(adapter, ada.sessionId)], [fresh, undefined], "the new hashes, the verification used up");
+      same(await adapter.regenerateBackupCodes(ada.sessionId, backupHashes(), CHANGE_WINDOW_SECONDS, true), { outcome: "reverification_required" }, "a second regeneration on one verification");
+      same(await adapter.consumeBackupCode(ada.userId, hashes[0] as string, true), { outcome: "refused" }, "an old code");
+      same((await adapter.consumeBackupCode(ada.userId, fresh[0] as string, true)).outcome, "used", "a new code");
+      same((await eventsOf(adapter, ada.userId)).includes("backup_codes_regenerated"), true, "backup_codes_regenerated");
+      same((await noticesOf(adapter, ada.userId)).map((notice) => notice[0]), ["second_factor_enabled", "backup_codes_regenerated", "backup_code_used"], "the notices in order");
+      await refused(adapter.regenerateBackupCodes(ada.sessionId, backupHashes().slice(1), CHANGE_WINDOW_SECONDS, true), "nine hashes");
+      await adapter.revokeSession(ada.sessionId, "self");
+      same(await adapter.regenerateBackupCodes(ada.sessionId, backupHashes(), CHANGE_WINDOW_SECONDS, true), { outcome: "not_live" }, "an ended session");
+    });
+
+    contractCase(
+      "TST-0182: the person's own removal keeps the verification and spares their session; an admin's or the command line's ends every session; each records second_factor_removed and its notice",
+      [...SECOND_FACTOR_FLOWS, "removeSecondFactor"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com", null);
+        const adaOther = await signIn(adapter, emailWho("ada@example.com"));
+        const own = { sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS };
+        same(await adapter.removeSecondFactor(own, true), { outcome: "reverification_required" }, "without a recent verification");
+        await reverified(adapter, ada.sessionId);
+        same(await adapter.removeSecondFactor(own, true), { outcome: "not_found" }, "a user with no factor");
+        await enrolled(adapter, ada);
+        await reverified(adapter, ada.sessionId);
+        await adapter.startSecondFactor(own, sealedSecret());
+        await reverified(adapter, ada.sessionId);
+        const stamp = await verifiedAt(adapter, ada.sessionId);
+        adapter.clock.advance(1);
+        same(await adapter.removeSecondFactor(own, true), { outcome: "removed" }, "the person's own removal");
+        same([(await factorRows(adapter, ada.userId)).length, await verifiedAt(adapter, ada.sessionId)], [0, stamp], "the row and its pending secret gone; the verification kept");
+        same([await live(adapter, ada.sessionId), await live(adapter, adaOther.sessionId)], [true, false], "the caller's session stays, the other ends");
+        const adaEvents = await eventsOf(adapter, ada.userId);
+        same([adaEvents.includes("second_factor_removed"), adaEvents.includes("session_revoked:credential_removed")], [true, true], "the events");
+        same((await noticesOf(adapter, ada.userId)).at(-1), ["second_factor_removed", "ada@example.com", true, null], "the person's own wording");
+
+        const bob = await passwordUser(adapter, "bob@example.com", null);
+        const bobOther = await signIn(adapter, emailWho("bob@example.com"));
+        const admin = await signIn(adapter);
+        await enrolled(adapter, bob);
+        same(await adapter.removeSecondFactor({ userId: bob.userId, actorUserId: admin.userId }, true), { outcome: "removed" }, "an admin's removal");
+        same([await live(adapter, bob.sessionId), await live(adapter, bobOther.sessionId)], [false, false], "every session of the user ends");
+        const removed = (await rows(adapter, "authEvents")).find((event) => event.type === "second_factor_removed" && event.userId === bob.userId);
+        same(removed?.actorUserId, admin.userId, "the admin as actor");
+        same((await noticesOf(adapter, bob.userId)).at(-1), ["second_factor_removed_by_admin", "bob@example.com", true, null], "the administrator's wording");
+        same(await adapter.removeSecondFactor({ userId: bob.userId, actorUserId: admin.userId }, true), { outcome: "not_found" }, "a user whose factor is gone");
+        same(await adapter.removeSecondFactor({ userId: "users:missing", actorUserId: null }, true), { outcome: "not_found" }, "an unknown user");
+
+        const carol = await signIn(adapter);
+        await enrolled(adapter, carol);
+        same(await adapter.removeSecondFactor({ userId: carol.userId, actorUserId: null }, true), { outcome: "removed" }, "the command line's removal");
+        const carolRemoved = (await rows(adapter, "authEvents")).find((event) => event.type === "second_factor_removed" && event.userId === carol.userId);
+        same([carolRemoved?.actorUserId, await live(adapter, carol.sessionId), await noticesOf(adapter, carol.userId)], [undefined, false, []], "no actor; every session ends; no email account, no notice");
+      },
+    );
+
+    contractCase(
+      "TST-0182: the reads show whether a factor is on, the codes left and enabledAt, deleting the user removes the row, and no view, event or notice row holds a secret or a hash",
+      [...SECOND_FACTOR_FLOWS, "getSelf", "adminGetUser", "consumeBackupCode", "deleteUserStart", "cleanupBatch"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com", null);
+        const before = await adapter.getSelf(ada.sessionId);
+        same(before.outcome === "found" ? before.secondFactor : null, { authenticator: false, backupCodesRemaining: 0 }, "GET /me's member with no factor");
+        same((await adapter.adminGetUser(ada.userId))?.secondFactor, { authenticator: false, backupCodesRemaining: 0 }, "the admin read with no factor");
+        const { secretSealed, hashes } = await enrolled(adapter, ada);
+        await adapter.consumeBackupCode(ada.userId, hashes[0] as string, true);
+        const enabledAt = (await factorRows(adapter, ada.userId))[0]?.confirmedAt;
+        const after = await adapter.getSelf(ada.sessionId);
+        same(after.outcome === "found" ? sortedKeys(after.secondFactor) : null, sortedKeys({ authenticator: true, backupCodesRemaining: 9, enabledAt }), "GET /me's member");
+        same(sortedKeys((await adapter.adminGetUser(ada.userId))?.secondFactor), sortedKeys({ authenticator: true, backupCodesRemaining: 9, enabledAt }), "the admin read's member");
+        const secrets = [secretSealed, ...hashes];
+        scanFor(JSON.stringify([after, await adapter.adminGetUser(ada.userId)]), secrets, "a view");
+        scanFor(JSON.stringify(await rows(adapter, "authEvents")), secrets, "an event");
+        scanFor(JSON.stringify(await rows(adapter, "emailChallenges")), secrets, "a notice row");
+        same((await adapter.deleteUserStart(ada.userId)).outcome, "started", "deleting the user");
+        while ((await adapter.cleanupBatch(ada.userId)).outcome === "more") {
+          // Run until the cleanup is done.
+        }
+        same(await factorRows(adapter, ada.userId), [], "the row is gone with the user");
+        same(await adapter.readSecondFactor(ada.userId), null, "and the handler's read finds none");
+      },
+    );
+
+    contractCase("TST-0182: a second-factor notice goes only to the email account its user still has, and is claimed once", [...SECOND_FACTOR_FLOWS, "removeSecondFactor"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com", null);
+      await enrolled(adapter, ada);
+      const [notice] = await rows(adapter, "emailChallenges");
+      // The address left the user before the job ran: nothing is sent.
+      await adapter.transact(async (tx) => {
+        const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: ["email", "ada@example.com"], limit: 1 });
+        if (account !== undefined) await tx.patch("accounts", account._id, { userId: "users:someone-else" });
+      });
+      same(await adapter.claimEmailChallenge(notice?._id as string, false, randomHash(), null, randomHash()), { outcome: "none" }, "an address no longer the user's");
+      const bob = await passwordUser(adapter, "bob@example.com", null);
+      await enrolled(adapter, bob);
+      await reverified(adapter, bob.sessionId);
+      await adapter.removeSecondFactor({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, true);
+      const bobNotices = (await rows(adapter, "emailChallenges")).filter((row) => row.userId === bob.userId);
+      same(bobNotices.map((row) => row.purpose), ["second_factor_enabled", "second_factor_removed"], "a later notice voids no earlier one");
+      const removal = bobNotices[1] as { readonly _id: string };
+      same(
+        sortedKeys(await adapter.claimEmailChallenge(removal._id, false, randomHash(), null, randomHash())),
+        sortedKeys({ outcome: "notice", type: "second_factor_removed", emailLower: "bob@example.com", wording: "self" }),
+        "the removal's notice",
+      );
+      same(await adapter.claimEmailChallenge(removal._id, false, randomHash(), null, randomHash()), { outcome: "none" }, "a second run of the job");
+    });
 
     contractCase("TST-0164: setDisplayName sets the name, records no auth event, and refuses a name a person may not set", ["setDisplayName", ...SIGN_IN_FLOWS], async () => {
       const adapter = createAdapter({});

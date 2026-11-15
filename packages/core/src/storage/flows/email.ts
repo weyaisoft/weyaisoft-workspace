@@ -117,11 +117,11 @@ function readInput(input: unknown): EmailChallengeInput {
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "input.emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
-  if (purpose === "verify_address" || purpose === "password_disabled" || purpose === "reverify") {
+  if (purpose !== "sign_in" && purpose !== "sign_up" && purpose !== "reset_password") {
     throw fault(
       caller,
       "input.purpose",
-      "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled, startReverifyCode reverify)",
+      "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled, startReverifyCode reverify, and the second-factor operations their notices)",
     );
   }
   const checkedBinding = requireBinding(binding, caller, "input.binding");
@@ -384,6 +384,19 @@ export async function claimEmailChallenge(
       if (account === undefined || !usable(owner)) return NONE;
       await tx.delete("emailChallenges", row._id);
       return { outcome: "notice", type: "password_disabled", emailLower: row.emailLower };
+    case "second_factor_enabled":
+    case "second_factor_removed":
+    case "second_factor_removed_by_admin":
+    case "backup_code_used":
+    case "authenticator_replaced":
+    case "backup_codes_regenerated": {
+      // A second-factor notice (ARC-0119): only to the address that is still the email account of the row's user, while
+      // that user may sign in. The row is deleted as the notice is claimed, so a second run sends nothing. The factor
+      // itself is not read: a used code's notice goes out even if the factor has gone since (review 16 section 15 point 5).
+      if (account === undefined || account.userId !== row.userId || !usable(owner)) return NONE;
+      await tx.delete("emailChallenges", row._id);
+      return secondFactorNotice(row);
+    }
   }
   if (carries === null || (carries.code === null && carries.link === null)) return NONE;
   await tx.patch("emailChallenges", row._id, {
@@ -391,6 +404,27 @@ export async function claimEmailChallenge(
     ...(carries.link === null ? {} : { linkHash: carries.link }),
   });
   return { outcome: "send", purpose: row.purpose, emailLower: row.emailLower, expiresAt: row.expiresAt };
+}
+
+/** The claim's answer for a second-factor notice row: the message type, its wording, and the count a used code fixed. */
+function secondFactorNotice(row: EmailChallengeDoc): ClaimEmailChallengeOutcome {
+  const emailLower = row.emailLower;
+  switch (row.purpose) {
+    case "second_factor_enabled":
+      return { outcome: "notice", type: "second_factor_enabled", emailLower };
+    case "second_factor_removed":
+      return { outcome: "notice", type: "second_factor_removed", emailLower, wording: "self" };
+    case "second_factor_removed_by_admin":
+      return { outcome: "notice", type: "second_factor_removed", emailLower, wording: "admin" };
+    case "authenticator_replaced":
+      return { outcome: "notice", type: "second_factor_changed", emailLower, wording: "authenticator" };
+    case "backup_codes_regenerated":
+      return { outcome: "notice", type: "second_factor_changed", emailLower, wording: "backup_codes" };
+    case "backup_code_used":
+      return { outcome: "notice", type: "backup_code_used", emailLower, codesLeft: typeof row.codesLeft === "number" ? row.codesLeft : 0 };
+    default:
+      return NONE;
+  }
 }
 
 /**
