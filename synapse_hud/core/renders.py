@@ -381,7 +381,7 @@ class Renders:
             old_id, old_files = kept.pop(0)
             self.made.pop(old_id, None)
             used = {f for k in self.kept.values() for _, fs in k for f in fs}
-            used |= {(a["fields"].get("source") or {}).get("file") for a in self.store.nodes("asset")}
+            used |= self.store.files_in_use()
             for sha in old_files:
                 if sha not in used:
                     try:

@@ -18,7 +18,7 @@ from synapse_hud.core.programs import System
 from synapse_hud.core.renders import Renders
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
-from synapse_hud.service import tokens
+from synapse_hud.service import build, tokens
 from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Tools
 
@@ -195,6 +195,20 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(len(self.capture.jobs), jobs)
         status, body = self.tool("render", {"nodes": ["hud.notifications"]}, self.beta)  # No menu open: drawn.
         self.assertEqual(status, 200, body)
+
+    def test_a_service_start_deletes_the_images_of_renders_never_saved(self):
+        # Review B (IMP-0011): unsaved renders are kept in memory only, so their images stayed on disk after a restart.
+        made = []
+        for states in (["normal"], ["hover"]):
+            status, body = self.tool("render", {"nodes": ["hud.control"], "states": states}, self.alpha)
+            self.assertEqual(status, 200, body)
+            made.append(body)
+        status, body = self.tool("render_save", {"render": made[0]["render"]}, self.alpha)
+        self.assertEqual(status, 200, body)
+        store, services, server = build(self.store.path.parent, port=0)  # The service starting on this runtime.
+        server.close(), services.close(), store.close()
+        self.assertTrue(Path(made[0]["image"]["path"]).is_file())
+        self.assertFalse(Path(made[1]["image"]["path"]).exists())
 
     def test_render_limits_are_data_and_unsaved_images_do_not_pile_up(self):
         # Review A (IMP-0011): any agent could ask for unbounded tiles or monitor pixels, and every unsaved image
