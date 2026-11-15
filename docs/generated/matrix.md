@@ -8,7 +8,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- | --- |
 | asset | - | - | - | describe, find, act, create, move, delete, render | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |

@@ -524,8 +524,10 @@ class Host:
     def wanted(self):
         out = []
         for dock in drawing.shown_docks(self.store):
-            show = self.tree.settings(dock["id"])["values"].get("show") or {}
+            values = self.tree.settings(dock["id"])["values"]
+            show = values.get("show") or {}
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
+                    and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above"))) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
@@ -560,7 +562,8 @@ class Host:
         if window.ask:
             pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
             return self.ask_model(self.ask_shown, pending, window) if pending else window.model
-        states = {b: ("on" if self.view.edit else "off") for b in self._edit_buttons()}
+        on = {"edit": self.view.edit, "hide_everything": self.view.everything is not None}
+        states = {b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()}
         view = {"edit": self.view.edit, "states": states}
         if window.frame:
             view["frame"] = window.frame
@@ -604,13 +607,16 @@ class Host:
                 if dock in self.windows:
                     self.windows[dock].menu_open = True
 
-    def _edit_buttons(self):
-        out = []
+    def _state_buttons(self, capabilities):
+        """{button id: capability} for each button whose behaviour runs one of capabilities (the view flags that set
+        a button's on or off state: Edit, Hide everything); the state's label, icon and look are the button's own
+        records (fields.states)."""
+        out = {}
         for n in self.store.nodes("button"):
             ref = n["fields"].get("behaviour")
             b = self.store.get(ref) if ref else None
-            if b and b["kind"] == "behaviour" and b["fields"].get("capability") == "edit":
-                out.append(n["id"])
+            if b and b["kind"] == "behaviour" and b["fields"].get("capability") in capabilities:
+                out[n["id"]] = b["fields"]["capability"]
         return out
 
     def sync(self):

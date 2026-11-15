@@ -1030,6 +1030,71 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual((self.hud.view.edit, heard), (False, [True, False]))
         self.assertEqual(self.hud.run("agent:alpha", "hud.control.edit")["state"], "waiting")  # Agents ask.
 
+    def test_hide_everything_leaves_notifications_reading_show_everything_and_stores_nothing(self):
+        """fix/hide-and-fields item 1: Hide toggled only Control and Programs and its label never changed. As
+        Synapse_Overlay's host._hide (toggle_all with bell_stays, from the bell dock's key): every dock hides but
+        Notifications, a dock the owner adds later too, and the key reads Show everything with the show icon (its own
+        records); pressed again everything shows. Nothing is stored, so a restart shows everything (STATE is live)."""
+        from types import SimpleNamespace
+
+        from synapse_hud.core.behaviours import Behaviours
+        from synapse_hud.core.tree import Tree
+        from synapse_hud.host.host import Host
+        tree = Tree(self.store)
+        tree.create_from_template("template.new_dock", "dock.mine", None, OWNER)
+        tree.create_from_template("template.new_button", "dock.mine.key", "dock.mine", OWNER)
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        everything = ["hud.notifications", "hud.control", "hud.programs", "dock.mine"]
+        self.assertEqual(sorted(host.wanted()), sorted(everything))
+        notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
+        hide = "hud.notifications.hide"
+
+        def press(at):
+            notifications.model = host.model_for(notifications)
+            self._click(host, now, at, notifications)
+            host.on_message(notifications, {"type": "press", "node": hide, "pointer": True, "x": 100, "y": 50})
+            return host.model_for(notifications)
+
+        writes = []
+        self.store.listeners.append(lambda: writes.append(1))
+        model = press(105.0)
+        self.assertEqual(host.wanted(), ["hud.notifications"], logged)
+        state = model["view"]["states"][hide]
+        self.assertEqual((state, model["nodes"][hide]["fields"]["states"][state]),
+                         ("on", {"label": "Show everything", "icon": "icon.show", "look": "normal"}))
+        self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
+        self.assertEqual(model["problems"], [])
+        self.assertEqual(sorted(Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry),
+                                     self.answers).wanted()), sorted(everything))  # A restart shows everything.
+        model = press(110.0)
+        self.assertEqual(sorted(host.wanted()), sorted(everything), logged)
+        self.assertEqual(model["view"]["states"][hide], "off")
+        self.assertEqual(writes, [])  # Nothing stored either way.
+
+        # An agent's hide (the overlay's set_hidden): Notifications stays, and so does a dock kept above; the trusted
+        # ask surface is never one of the docks it hides, so the ask stays up.
+        self.store.update("dock.mine", {"settings": {**self.store.get("dock.mine")["settings"], "keep_above": True}},
+                          self.store.get("dock.mine")["revision"])
+        asked = self.tools.call("agent:alpha", "act", {"node": hide, "action": "press"})
+        self.assertEqual(asked["answer"], "ask")
+        host.ask_window = SimpleNamespace(ask=True, want=False, visible=False, hwnd=0, drawn=None, frame=None, seq=0,
+                                          draw=lambda model: True)
+        grant = self.perms.approve(asked["ask_id"], by=OWNER)
+        other = self.tools.call("agent:beta", "act", {"node": "hud.control.edit", "action": "press"})
+        self.assertEqual(other["answer"], "ask")  # An ask up while everything is hidden.
+        done = self.tools.call("agent:alpha", "act", {"node": hide, "action": "press", "grant": grant})
+        self.assertEqual(done["run"]["result"], {"hidden": True})
+        self.assertEqual(sorted(host.wanted()), ["dock.mine", "hud.notifications"])
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+        self.assertEqual(host.ask_shown, other["ask_id"])
+        self.hud.view.hide_everything("hide", ["hud.notifications"])  # the owner's own hide: kept above goes too.
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        self.assertEqual(self.hud.run(OWNER, hide)["result"], {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), sorted(everything))
+
     def test_ask_surface_records_are_hidden_from_agents_and_closed_to_them(self):
         changes = []
         self.store.listeners.append(lambda: changes.append(1))

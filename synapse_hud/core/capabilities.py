@@ -24,6 +24,7 @@ from typing import Callable
 from jsonschema import Draft202012Validator
 
 from .kinds import rule
+from .permissions import OWNER
 from .store import StaleRevision
 
 NODE_ID = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"}
@@ -143,6 +144,16 @@ def _show(ctx):
             raise CapabilityError(f"no node {node_id!r}")
     shown = ctx.view.show(ctx.inputs["targets"], ctx.inputs["mode"])
     ctx.report("done", result={"shown": shown})
+
+
+def _hide_everything(ctx):
+    """Synapse_Overlay's Hide everything (host.py _hide): from the owner's key (toggle_all with bell_stays) the docks in
+    keep stay; from an agent (set_hidden) they stay too, and so do docks kept above."""
+    for dock_id in ctx.inputs.get("keep", []):
+        if ctx.store.get(dock_id) is None:
+            raise CapabilityError(f"no node {dock_id!r}")
+    hidden = ctx.view.hide_everything(ctx.inputs["mode"], ctx.inputs.get("keep", []), by_agent=ctx.caller != OWNER)
+    ctx.report("done", result={"hidden": hidden})
 
 
 def _edit(ctx):
@@ -293,7 +304,8 @@ def set_shown(store, view, dock_id, mode):
             except StaleRevision:
                 continue
         if not close:
-            view.show([dock_id], "show")  # Opened: shown now, even one hidden by Hide everything.
+            view.show([dock_id], "show")  # Opened: shown now, unless Hide everything hides it (as the overlay's
+            # hidden_why puts the hide before a dock's own show rules).
         return not close
     raise CapabilityError(f"{dock_id} kept changing; it was not opened or closed")
 
@@ -338,6 +350,14 @@ SHOW = Capability(
                                 "items": NODE_ID},
                     "mode": {"enum": ["show", "hide", "toggle"]}}},
     _show, targets=lambda inputs, element: list(inputs["targets"]))
+
+HIDE_EVERYTHING = Capability(
+    "hide_everything", "Hides every dock but those in keep, or shows them again (hide, show or toggle). While an agent "
+    "hid them, docks kept above stay too. Nothing is stored: a restart shows everything.",
+    {"type": "object", "additionalProperties": False, "required": ["mode"],
+     "properties": {"mode": {"enum": ["hide", "show", "toggle"]},
+                    "keep": {"type": "array", "maxItems": 200, "uniqueItems": True, "items": NODE_ID}}},
+    _hide_everything)
 
 EDIT = Capability(
     "edit", "Turns edit mode on, off or over: every dock shows its title bar and can be moved and resized.",
@@ -385,7 +405,7 @@ NOT_BUILT = Capability(
                     "message": {"type": "string", "minLength": 1, "maxLength": 500}}},
     _not_built)
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER, MOVE, RESET, SET_SHOWN, NOT_BUILT)
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT,REMOVE, REORDER, MOVE, RESET, SET_SHOWN, NOT_BUILT)
 
 
 def framework_registry(programs=None, services=None, apps=None):
