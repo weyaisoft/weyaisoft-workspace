@@ -766,7 +766,7 @@
   },
   {
    "id": "BRN-0130",
-   "revision": 1,
+   "revision": 2,
    "kind": "research_finding",
    "title": "What capsule scripting needs, worked out before agents bump into it",
    "description": "Archived as BRN-0030 (kind research_finding). owner asked to look at what scripting languages actually need instead of finding gaps one at a time. The survey (PRD/research/scripting-needs.md - Lua, JavaScript, Python, Starlark, CEL, JSON Logic, Blueprints, Scratch, Node-RED, XState, SCXML, Step Functions, Temporal and Excel LAMBDA) found the foundations sound - exact decimals with units, three-state values, one writer, bounded loops, acyclic flow, pinned reuse, permissioned effects - and these gaps. Ops, events and effects have no signatures, so ports are guessed and a compare's inputs are never checked against each other, and emit can name an outside action unchecked. There is no atomic edit. There is no error handling - fail, error codes, catch, rollback, timeouts. How a run behaves is unwritten - when values are read, a trigger during a run, waits, debounce, and step, time and memory budgets, with the catalogue's logic limits unenforced. There is little to compute with - records, lists and maps, text formatting, dates and zones, ranges and uncertainty. There are no state machines, and variables have no lifetime or audience. Nothing traces, logs or tests logic. It also lists what not to add - eval, unbounded loops, recursion, closures, threads and locks, invisible exceptions, regular expressions, floats, mini-languages in strings, wall-clock or network reads from logic, logic spawned at run time and user-written effect handlers. Its four open choices were decided by the lead with WWUD (decision scripting_choices).",
@@ -795,9 +795,29 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0030 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence for things to compute with (audit table in PR 769): records gain record_with; lists gain length, at, contains, slice, append, concat, distinct, sum, min, max (the list op), sort by a field, count and find_first; maps gain map_get, map_put and map_keys; text gains join and a compile-time check of format placeholders; ranges gain overlaps, intersect, width and clamp; values gain is_known, ne, abs, neg and mod; and mul and div follow the units rule (one side unitless or a ratio, the result in the other side's unit) in capc and the runtime (core 28). PR 783."
     }
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "path": "crates/capsule-runtime/tests/evaluate.rs",
+     "check": "cargo test --offline -p capsule-runtime --test evaluate (record_with_replaces_only_the_named_fields; list_functions_stay_inside_their_bounds; sort_by_count_and_find_first; maps_get_put_and_list_their_keys; join_puts_tokens_together; intervals_overlap_intersect_measure_and_clamp; is_known_ne_abs_neg_and_mod; mul_and_div_follow_the_scale_rule)",
+     "result": "pass"
+    },
+    {
+     "path": "capsuleer-schemas/examples/valid/compute-ops.json",
+     "check": "cargo test --offline -p capsule-compiler --test corpus (compute-ops.json valid; 30 compute-*.json refused examples, each with its pinned refusal in expect-capc.json)",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0130/compute-showcase.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host, branch t3/compute-ops: Gallery's Lists, Records and maps, Ranges and Numbers panels showing each new op's result live.",
+     "result": "pass"
+    }
+   ],
    "legacy_gaps": [
     "sources"
    ]
@@ -1242,8 +1262,8 @@
     {
      "id": "BRN-0130",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against what scripting needs, including effects and approvals."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence for what was built; what scripting needs, including effects and approvals, is unchanged."
     },
     {
      "id": "BRN-0112",
