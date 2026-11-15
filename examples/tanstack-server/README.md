@@ -34,11 +34,12 @@ You need Node 26.3 or later and pnpm 10.
 
 3. **Write the server's variables** into `.env.server.local`. In this folder, `examples/tanstack-server`, run these two
    commands. The first writes the signing key and the public key set; the second adds the master secret, the proxy
-   secret and the webhook secret, each made from random bytes:
+   secret, the webhook secret and the password pepper (the example signs in with passwords too), each made from random
+   bytes:
 
    ```
    pnpm exec evo-auth keys generate --file .env.server.local
-   node -e "const r = (n) => require('node:crypto').randomBytes(n); require('node:fs').appendFileSync('.env.server.local', 'EVO_AUTH_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_PROXY_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_WEBHOOK_APP_SECRET=whsec_' + r(32).toString('base64') + '\n')"
+   node -e "const r = (n) => require('node:crypto').randomBytes(n); require('node:fs').appendFileSync('.env.server.local', 'EVO_AUTH_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_PROXY_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_WEBHOOK_APP_SECRET=whsec_' + r(32).toString('base64') + '\nEVO_AUTH_PASSWORD_PEPPER=' + r(32).toString('base64url') + '\n')"
    ```
 
    Then open `.env.server.local` and add the GitHub app's two values:
@@ -77,8 +78,10 @@ You need Node 26.3 or later and pnpm 10.
    name GitHub gives you; the line at the top says the last webhook was `user.created`. The page reads the app's own
    table when it loads and when you press Refresh.
 
-To sign in by email instead, type an address on the sign-in card and choose Continue. The example sends no email: its
-sender is a development mailbox, which keeps each message in the app's memory. Open `http://localhost:3010/mailbox`
+To sign in by email instead, type an address on the sign-in card and choose Continue, then enter your password or
+choose "Email me a code". "Create an account" on the card opens `/sign-up`, where an address and a password make an
+account once the emailed code is entered; "Forgot password?" resets the password by email. The example sends no email:
+its sender is a development mailbox, which keeps each message in the app's memory. Open `http://localhost:3010/mailbox`
 (Mailbox in the header) to read the six-digit code or open the link. Each email is shown as it would arrive, named for
 the app by `appName: "Example app"` in `shared/auth-config.ts`; Refresh, under the list, reads the mailbox again.
 
