@@ -507,3 +507,11 @@ failures:
     status: closed
     fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
     test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
+  - id: FAIL-0063
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An input had no way to draw a send button, so a journal note could be saved only with Enter, and a text input kept a fixed width in a full-width card.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 730: the input contract takes submit_key, a button after the field that sends as Enter does, and a filled input takes its capsule''s width'
+    test: {file: app/input-submit-browser.test.mjs, name: 'a submit_key button sends what is typed as Enter does, and a filled input is as wide as its capsule'}
