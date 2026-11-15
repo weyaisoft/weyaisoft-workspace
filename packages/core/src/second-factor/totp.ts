@@ -111,10 +111,32 @@ export function toBase32(bytes: Uint8Array): string {
   return out;
 }
 
+/** The most UTF-8 bytes of the label and of the issuer the URI carries (review 16 section 14 point 1). */
+export const OTPAUTH_PART_MAX_BYTES = 64;
+
+const utf8 = new TextEncoder();
+
+/**
+ * The longest leading part of `value` whose UTF-8 form is at most OTPAUTH_PART_MAX_BYTES, cut between code points, so
+ * no character is split. A lone surrogate is left in place for encodeURIComponent to refuse.
+ */
+function cutToBytes(value: string): string {
+  if (utf8.encode(value).length <= OTPAUTH_PART_MAX_BYTES) return value;
+  let out = "";
+  let bytes = 0;
+  for (const character of value) {
+    const size = utf8.encode(character).length;
+    if (bytes + size > OTPAUTH_PART_MAX_BYTES) break;
+    out += character;
+    bytes += size;
+  }
+  return out;
+}
+
 function uriPart(value: unknown, what: string): string {
   if (typeof value !== "string" || value.length === 0) throw new TypeError(`otpauthUri: the ${what} must be a non-empty string`);
   try {
-    return encodeURIComponent(value);
+    return encodeURIComponent(cutToBytes(value));
   } catch {
     throw new TypeError(`otpauthUri: the ${what} must be well-formed text`);
   }
@@ -132,7 +154,9 @@ export interface OtpauthFields {
 
 /**
  * otpauth://totp/{issuer}:{label}?secret=…&issuer={issuer}&algorithm=SHA1&digits=6&period=30, with the issuer and the
- * label percent-encoded by encodeURIComponent and the colon between them literal.
+ * label each cut to OTPAUTH_PART_MAX_BYTES of UTF-8 on a code-point boundary, then percent-encoded by
+ * encodeURIComponent, and the colon between them literal; the issuer prefix of the label is kept, since several
+ * authenticator apps show it. Even fully percent-encoded, the URI stays under 700 characters.
  */
 export function otpauthUri(fields: OtpauthFields): string {
   const issuer = uriPart(fields?.issuer, "issuer");

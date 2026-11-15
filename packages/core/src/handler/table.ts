@@ -18,6 +18,7 @@ import type { PasswordRouteName } from "../email/password-routes.js";
 import type { EmailRouteName } from "../email/routes.js";
 import type { OrganizationRouteName } from "../selfservice/organizations.js";
 import type { PasskeyRouteName } from "../selfservice/passkeys.js";
+import type { SecondFactorRouteName } from "../selfservice/second-factor.js";
 
 /** The routes, by the function each one runs. */
 export type RouteName =
@@ -43,7 +44,8 @@ export type RouteName =
   | PasskeyRouteName
   | OrganizationRouteName
   | EmailRouteName
-  | PasswordRouteName;
+  | PasswordRouteName
+  | SecondFactorRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -85,6 +87,17 @@ const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
   ["/admin/user/delete", entry("adminDelete", POST, false)],
   ["/admin/sessions/revoke", entry("adminRevoke", POST, false)],
   ["/admin/sessions/revoke-all", entry("adminRevokeAll", POST, false)],
+]);
+
+/**
+ * The second factor's self-service paths (ARC-0119), relative to basePath: listed only while secondFactor.enabled is
+ * on. All POST, the confirm with a JSON body, none with a query.
+ */
+const SECOND_FACTOR: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/second-factor/totp/start", entry("secondFactorStart", POST, false)],
+  ["/second-factor/totp/confirm", entry("secondFactorConfirm", POST, false)],
+  ["/second-factor/backup-codes/regenerate", entry("secondFactorRegenerate", POST, false)],
+  ["/second-factor/remove", entry("secondFactorRemove", POST, false)],
 ]);
 
 /** The admin's passkey removal, relative to basePath: listed only when the admin paths and the passkey paths both are. */
@@ -225,7 +238,8 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * handler passes when admins.userIds is not empty, the hub's only when `hubRoutes` is true, which it passes when
  * hub.enabled is true, the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
  * is true, and the organisation paths only when `organizationRoutes` is true, which it passes when
- * organizations.enabled is true.
+ * organizations.enabled is true, and the second factor's paths only when `secondFactorRoutes` is true, which it passes
+ * when secondFactor.enabled is true.
  */
 export function matchPath(
   url: URL,
@@ -236,6 +250,7 @@ export function matchPath(
   passkeyRoutes = false,
   organizationRoutes = false,
   emailRoutes: EmailRoutes = NO_EMAIL_ROUTES,
+  secondFactorRoutes = false,
 ): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
@@ -254,7 +269,8 @@ export function matchPath(
     (emailRoutes.link ? EMAIL_LINK.get(rest) : undefined) ??
     (emailRoutes.password === true ? EMAIL_PASSWORD.get(rest) : undefined) ??
     (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_ADD.get(rest) : undefined) ??
-    (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined);
+    (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined) ??
+    (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

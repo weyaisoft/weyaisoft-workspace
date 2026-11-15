@@ -8,6 +8,7 @@ export {
   SECRET_SEAL_NAME,
   TOTP_DIGITS,
   TOTP_PERIOD_SECONDS,
+  OTPAUTH_PART_MAX_BYTES,
   type OtpauthFields,
   computeTotp,
   generateSecret,
