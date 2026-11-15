@@ -41,6 +41,7 @@ import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { moveUp } from './store'
+import { failure, said } from './words'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
 import { decimal } from './spatial'
 import { MoveContext } from './stacking'
@@ -429,7 +430,7 @@ export function AppMap({ view }: { view: RendererView }) {
     } catch (error) {
       refocus.current = undefined
       if (latest.current.find(row => row.id === id)?.hidden)
-        setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
+        setFailures(previous => new Map(previous).set(id, said('cas.map.restore.failed', { reason: (error as Error).message })))
     } finally { restoring.current = false }
   }
   // One Move up at a time, as Restore; the new image drops the row's offer, and focus in the Map stays on its row.
@@ -442,10 +443,10 @@ export function AppMap({ view }: { view: RendererView }) {
     setActive(id)
     try {
       await moveUp(store.address, store.revision, declaration as Fields, revision)
-      if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
+      if (store.refresh && !await store.refresh()) throw failure('cas.store.unread_after')
     } catch (error) {
       refocus.current = undefined
-      setRefusals(previous => new Map(previous).set(id, `The use was not moved up. ${(error as Error).message}`))
+      setRefusals(previous => new Map(previous).set(id, said('cas.map.move_up.failed', { reason: (error as Error).message })))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -504,8 +505,7 @@ function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { vi
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
-  // An image built before the self-wire's word existed keeps the English one.
-  let selfWord = 'Through: {from} to {to}'
+  let selfWord = said('cas.map.self_wire')
   try { const words = view.word('cas.map.self_wire'); if (words.trim()) selfWord = words } catch { /* The image predates the key. */ }
   const passes = (wire: MapSelf, index: number) => <p key={index} className="app-map-ports" data-map-self="">
     {selfWord.replaceAll('{from}', () => wire.from).replaceAll('{to}', () => wire.to)}</p>
@@ -997,7 +997,7 @@ export function mapSay(word: RendererView['word']): Say {
 // The map's words for a box, from its text table; an image built before the word existed keeps the English.
 export function boxTemplate(word: RendererView['word']) {
   try { const found = word('cas.map.box'); if (found.trim()) return found } catch { /* The image predates the key. */ }
-  return 'At {x}, {y} px, {width} × {height} px'
+  return said('cas.map.box')
 }
 
 // A box in those words, each value as layout.box gives it.

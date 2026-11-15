@@ -3,6 +3,7 @@
 // variable or a program's output (capsule.schema.json bindings); the engine reads each bound value through the runtime
 // session (src/capsule-machines.ts input) and hands the renderer the values with their declared value types.
 import { rendererContracts, type Capsule, type Fields } from './image'
+import { known, said } from './words'
 
 export type ValueType = Fields & { kind?: string; unit?: string }
 export interface Binding { port: string; source: { kind: string; ref: string } }
@@ -58,10 +59,11 @@ const moments = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short
 const monthOfDates = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'UTC' })
 const monthOfMoments = new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Europe/London' })
 export const dateOf = (text: string) => new Date(`${text}T00:00:00Z`)
-// Issue 596: a word of the text table by its key, else the English given (an image whose table lacks the key).
-export type Say = (key: string, english: string) => string
-export const sayFrom = (word: (key: string) => string): Say => (key, english) => { try { return word(key) } catch { return english } }
-const english: Say = (_, text) => text
+// Issue 596: a word of the text table by its key, else the shipped catalogue's, else what the browser gave (a month's
+// name from Intl), else the catalogue's missing-text words (BRN-0124: no English in code).
+export type Say = (key: string, given?: string) => string
+const english: Say = (key, given) => known(key) || given === undefined ? said(key) : given
+export const sayFrom = (word: (key: string) => string): Say => (key, given) => { try { return word(key) } catch { return english(key, given) } }
 // A value as parts: word marks a word the renderer adds to the value from the text table (a bool's cas.content.yes or
 // cas.content.no, a date's cas.content.month.<1-12>), which the renderer marks data-word so the screen check reads it
 // as a word even inside the value's [data-filled] element.
@@ -86,7 +88,7 @@ export function shownParts(value: unknown, type: ValueType | undefined, say: Say
   switch (type?.kind) {
     case 'date': return typeof value === 'string' ? dated(dates, monthOfDates, dateOf(value), say) : [{ text: String(value) }]
     case 'timestamp': return typeof value === 'number' ? dated(moments, monthOfMoments, new Date(value), say) : [{ text: String(value) }]
-    case 'bool': return typeof value === 'boolean' ? [{ text: value ? say('cas.content.yes', 'Yes') : say('cas.content.no', 'No'), word: true }] : [{ text: String(value) }]
+    case 'bool': return typeof value === 'boolean' ? [{ text: value ? say('cas.content.yes') : say('cas.content.no'), word: true }] : [{ text: String(value) }]
     case 'optional': return shownParts(value, type.of as ValueType, say)
   }
   return [{ text: plain(value, type) }]

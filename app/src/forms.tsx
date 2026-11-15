@@ -3,6 +3,7 @@
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import type { ReactNode } from 'react'
 import { setting, type Capsule } from './image'
+import { failure } from './words'
 
 // The display forms placement.display chooses from (capsule-type.schema.json describes each one).
 export const displays = ['full', 'compact', 'icon', 'plain', 'inline', 'control', 'line', 'toolbar'] as const
@@ -28,9 +29,9 @@ const formsOf = (capsule: Capsule): string[] => core.types.find(t => t.id === ca
 export function displayForm(capsule: Capsule): Display {
   const value = setting(capsule, 'placement.display')
   if (value === undefined) return 'full'
-  if (!displays.includes(value as Display)) throw Error(`placement.display must be one of ${displays.join(', ')}.`)
+  if (!displays.includes(value as Display)) throw failure('cas.render.display', { values: displays.join(', ') })
   const type = capsule.declaration.type.id
-  if (chosen(capsule) && !formsOf(capsule).includes(value as string)) throw Error(`A ${type} capsule can't be drawn ${value as string}.`)
+  if (chosen(capsule) && !formsOf(capsule).includes(value as string)) throw failure('cas.render.form', { type, form: value as string })
   return value as Display
 }
 
@@ -81,7 +82,7 @@ export const glyphFor = (name: string): ReactNode => Object.hasOwn(glyphs, name)
 export function Icon({ name, title, part }: { name: unknown; title: string; part: Record<string, string> }) {
   const icon = name ?? 'capsule'
   if (typeof icon !== 'string' || !Object.hasOwn(glyphs, icon))
-    throw Error(`appearance.icon must be one of ${iconNames.join(', ')}.`)
+    throw failure('cas.render.icon', { values: iconNames.join(', ') })
   return <span className="capsule-icon" role="img" aria-label={title} data-icon={icon} {...part}>
     <svg viewBox="0 0 16 16" aria-hidden="true">{glyphs[icon]}</svg></span>
 }

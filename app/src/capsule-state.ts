@@ -18,8 +18,6 @@ export interface StoreState { stale: boolean; reading?: number }
 export const StoreStateContext = createContext<StoreState & { changed?: () => void }>({ stale: false })
 
 const DATA_RENDERERS = new Set(['table', 'chart', 'menu', 'logic_graph'])
-// The English a frame's text table without the state keys falls back to (an image built before them).
-export const STATE_WORDS = { loading: 'Loading', stale: 'Stale', empty: 'Nothing here yet' } as const
 
 export function capsuleState(of: { error: boolean; stale: boolean; loading: boolean; empty: boolean }): CapsuleState {
   return of.error ? 'error' : of.stale ? 'stale' : of.loading ? 'loading' : of.empty ? 'empty' : 'ready'

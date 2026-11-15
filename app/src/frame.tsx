@@ -12,6 +12,7 @@ import { MoveContext } from './stacking'
 import type { BarSizes } from './bar-size'
 import { controls, focusStop } from './keys'
 import { openApp } from './launcher'
+import { failure } from './words'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -52,7 +53,7 @@ export const portInput = (frame: Frame, capsule: string, port: string) =>
 export const FrameContext = createContext<Frame | undefined>(undefined)
 export function useFrame(): Frame {
   const frame = useContext(FrameContext)
-  if (!frame) throw Error('The frame state is missing.')
+  if (!frame) throw failure('cas.frame.missing')
   return frame
 }
 
@@ -141,13 +142,13 @@ const hushed = (frame: Frame, id: string) => {
 function choice<T extends string>(capsule: Capsule, id: string, values: readonly T[], off: T): T {
   const value = setting(capsule, id)
   if (value === undefined) return off
-  if (!values.includes(value as T)) throw Error(`${id} must be one of ${values.join(', ')}.`)
+  if (!values.includes(value as T)) throw failure('cas.frame.choice', { setting: id, values: values.join(', ') })
   return value as T
 }
 function whole(capsule: Capsule, id: string, off: number): number {
   const value = setting(capsule, id)
   if (value === undefined) return off
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw Error(`${id} must be a whole number.`)
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw failure('cas.frame.whole', { setting: id })
   return value
 }
 
@@ -158,7 +159,7 @@ export function barSettings(capsule: Capsule, phone: boolean): Bar {
   const edge = phone && (rule === 'top' || rule === 'bottom') ? rule : declared
   const fitted = edge !== declared && (declared === 'left' || declared === 'right')
   const resizable = setting(capsule, 'layout.resizable')
-  if (resizable !== undefined && typeof resizable !== 'boolean') throw Error('layout.resizable must be on or off.')
+  if (resizable !== undefined && typeof resizable !== 'boolean') throw failure('cas.frame.resizable')
   // A bar the phone rule moves to the top or bottom takes its own space there: floating across the phone's width, it
   // would cover the page (ticket 2785). A bar the rule keeps on its edge floats as it is set to.
   const push = choice(capsule, 'behaviour.push', ['push', 'float'] as const, 'push')
@@ -199,7 +200,7 @@ export function arrange(image: AppImage, parent: string, form: Form, ids: string
   // step shows or hides it.
   // A dialog is drawn only over the frame, while it is open (src/dialog.tsx).
   let shown = ids.filter(child => portInput(frame, child, 'shown') !== false && !dialogTarget(image.capsules[child]))
-  if (parent === frame.root && frame.page && !frame.pages.includes(frame.page)) throw Error('The selected page is not placed in this app.')
+  if (parent === frame.root && frame.page && !frame.pages.includes(frame.page)) throw failure('cas.frame.page')
   const pages = shown.filter(child => image.capsules[child].renderer === 'page')
   if (pages.length) {
     const page = pages.find(each => holds(image, each, frame.page)) ?? pages[0]

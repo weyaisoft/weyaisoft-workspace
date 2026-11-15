@@ -58,6 +58,7 @@ import { ROLLBACK_WORDS, RollbackPanel, type RollbackState } from './rollback'
 import type { FoldStore } from './fold'
 import { givenImage, object, text as imageText, type AppImage, type Fields } from './image'
 import { hideRefusal } from './shown'
+import { said as catalogue } from './words'
 import { OrderRefused, resolveOrders, type AfterSave, type ParsedStep, type Resolved } from './orders'
 import { capsuleLabel } from './rename'
 
@@ -69,33 +70,33 @@ const runtime = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime
 
 // The text keys of the field's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
-  running: ['cas.command.running', 'Running the command…'], saved: ['cas.command.saved', 'Saved'],
-  refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],
-  preview: ['cas.command.preview', 'Preview: Enter saves, Escape clears'], suggestions: ['cas.command.suggestions', 'Suggestions'],
-  on: ['cas.command.on', 'On {capsule}'],
-  changed: ['cas.command.changed', 'Not saved: the app changed since the preview, which now shows the command on it. Press Enter again to save it.'],
-  no_store: ['cas.setting.no_store', 'Read-only without a store'],
-  then: ['cas.command.then', 'Preview: Enter saves, then {orders}. Escape clears'],
-  only: ['cas.command.only', 'Enter {orders}. Escape clears'],
-  focus: ['cas.command.focus', 'moves focus to {capsule}'], press: ['cas.command.press', 'presses {capsule}'],
-  and: ['cas.command.and', '{first}, then {next}'],
-  blocked: ['cas.command.blocked', 'Enter can\'t save this: {reason}'], done: ['cas.command.done', 'Done'],
-  sofar: ['cas.command.sofar', 'Preview of the steps so far. Finish this one, then Enter saves'],
-  pending: ['cas.command.pending', 'Enter saves and asks for your approval to run: {effects}'],
-  asked: ['cas.command.asked', 'Saved. It waits for your approval below.'],
-  requests: ['cas.command.requests', 'Effects you asked for'],
-  approve: ['cas.command.request.approve', 'Approve'], deny: ['cas.command.request.deny', 'Deny'],
-  cannot_run: ['cas.command.request.cannot_run', 'This app can\'t run effects here.'],
-  unread: ['cas.command.request.unread', 'Your effect requests could not be read or settled: {reason}'],
-} satisfies Record<string, [string, string]>
+  running: 'cas.command.running', saved: 'cas.command.saved',
+  refused: 'cas.command.refused', choices: 'cas.command.choices',
+  preview: 'cas.command.preview', suggestions: 'cas.command.suggestions',
+  on: 'cas.command.on',
+  changed: 'cas.command.changed',
+  no_store: 'cas.setting.no_store',
+  then: 'cas.command.then',
+  only: 'cas.command.only',
+  focus: 'cas.command.focus', press: 'cas.command.press',
+  and: 'cas.command.and',
+  blocked: 'cas.command.blocked', done: 'cas.command.done',
+  sofar: 'cas.command.sofar',
+  pending: 'cas.command.pending',
+  asked: 'cas.command.asked',
+  requests: 'cas.command.requests',
+  approve: 'cas.command.request.approve', deny: 'cas.command.request.deny',
+  cannot_run: 'cas.command.request.cannot_run',
+  unread: 'cas.command.request.unread',
+} satisfies Record<string, string>
 // What each state of an effect request says (goal 25c).
 const STATE_WORDS = {
-  awaiting: ['cas.command.request.awaiting', 'Waiting for your approval'], done: ['cas.command.request.done', 'Approved and run'],
-  failed: ['cas.command.request.failed', 'Approved, but it couldn\'t run: {reason}'], refused: ['cas.command.request.refused', 'Denied'],
-  expired: ['cas.command.request.expired', 'Expired before it was approved'],
-} satisfies Record<EffectRequest['state'], [string, string]>
+  awaiting: 'cas.command.request.awaiting', done: 'cas.command.request.done',
+  failed: 'cas.command.request.failed', refused: 'cas.command.request.refused',
+  expired: 'cas.command.request.expired',
+} satisfies Record<EffectRequest['state'], string>
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? values[name] : all)
 

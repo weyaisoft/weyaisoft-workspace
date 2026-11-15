@@ -2,6 +2,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
 import { hostsFor, numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
+import { failure, said } from './words'
 
 export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation' | 'wallpaper' | 'density' | 'shape'
 export interface Theme {
@@ -54,17 +55,17 @@ const optionalKinds: Readonly<Record<string, TokenKind>> = { wallpaper: 'wallpap
 export function readTheme(value: unknown): Theme {
   if (!object(value) || value.schema !== 'capsuleer/theme@1' || typeof value.id !== 'string' ||
       !whole(value.version, 1, Number.MAX_SAFE_INTEGER) || typeof value.label_key !== 'string')
-    throw Error('The image has no valid theme. Recompile the image.')
-  if (value.colour_scheme !== 'dark' && value.colour_scheme !== 'light') throw Error('The image theme has no colour scheme.')
-  if (value.based_on !== undefined && typeof value.based_on !== 'string') throw Error("The image theme's base is not a theme id.")
-  if (!object(value.tokens) || !Object.keys(value.tokens).length) throw Error('The image theme has no tokens.')
+    throw failure('cas.theme.invalid')
+  if (value.colour_scheme !== 'dark' && value.colour_scheme !== 'light') throw failure('cas.theme.scheme')
+  if (value.based_on !== undefined && typeof value.based_on !== 'string') throw failure('cas.theme.base')
+  if (!object(value.tokens) || !Object.keys(value.tokens).length) throw failure('cas.theme.no_tokens')
   for (const [name, token] of Object.entries(value.tokens)) {
-    if (!/^[a-z][a-z0-9_-]{0,63}$/.test(name) || !object(token)) throw Error(`The image theme's token ${name} is invalid.`)
+    if (!/^[a-z][a-z0-9_-]{0,63}$/.test(name) || !object(token)) throw failure('cas.theme.token.invalid', { name })
     if (typeof token.kind !== 'string' || !Object.hasOwn(kinds, token.kind))
-      throw Error(`The image theme's token ${name} has an unknown kind.`)
-    if (kinds[token.kind as TokenKind](token.value) === undefined) throw Error(`The image theme's token ${name} has an invalid value.`)
+      throw failure('cas.theme.token.kind', { name })
+    if (kinds[token.kind as TokenKind](token.value) === undefined) throw failure('cas.theme.token.value', { name })
     if (Object.values(optionalKinds).includes(token.kind as TokenKind) && name !== token.kind)
-      throw Error(`The image theme's ${token.kind} token must be named ${token.kind}, not ${name}.`)
+      throw failure('cas.theme.token.name', { kind: token.kind, name })
   }
   return value as unknown as Theme
 }
@@ -79,7 +80,7 @@ export const frameTokens: Readonly<Record<string, TokenKind>> = {
 // The app root's style: color-scheme and one custom property per token.
 export function themeStyle(theme: Theme): CSSProperties {
   for (const [name, kind] of Object.entries(frameTokens))
-    if (!Object.hasOwn(theme.tokens, name) || theme.tokens[name].kind !== kind) throw Error(`The theme ${theme.id} has no ${kind} token ${name}.`)
+    if (!Object.hasOwn(theme.tokens, name) || theme.tokens[name].kind !== kind) throw failure('cas.theme.token.missing', { theme: theme.id, kind, name })
   const style: Record<string, string> = { colorScheme: theme.colour_scheme }
   for (const [name, token] of Object.entries(theme.tokens)) style[tokenProperty(name)] = kinds[token.kind](token.value)!
   // Set even when the theme leaves it out, so a switch from a theme with a wallpaper clears it.
@@ -90,7 +91,7 @@ export function themeStyle(theme: Theme): CSSProperties {
 }
 function optionalToken(theme: Theme, name: string): string | undefined {
   if (!Object.hasOwn(theme.tokens, name)) return undefined
-  if (theme.tokens[name].kind !== optionalKinds[name]) throw Error(`The theme ${theme.id}'s token ${name} must be a ${optionalKinds[name]}.`)
+  if (theme.tokens[name].kind !== optionalKinds[name]) throw failure('cas.theme.token.must', { theme: theme.id, name, kind: optionalKinds[name] })
   return theme.tokens[name].value as string
 }
 // The frame's shape for every capsule that sets none of its own (goal 22): the theme's shape token, else rounded.
@@ -106,7 +107,7 @@ export function capsuleShape(image: AppImage, id: string, theme: string, drawn: 
   const capsule = image.capsules[id]
   const own = resolvedSetting(image, capsule, 'appearance.shape')
   const shape = own && own.layer !== 'catalogue_default' ? own.value : theme
-  if (typeof shape !== 'string' || !(SHAPES as readonly string[]).includes(shape)) throw Error(`${id}'s shape ${String(shape)} is not one the frame draws. Recompile the image.`)
+  if (typeof shape !== 'string' || !(SHAPES as readonly string[]).includes(shape)) throw failure('cas.theme.shape', { capsule: id, shape: String(shape) })
   if (shape === 'rounded' || capsule.renderer === 'app' || capsule.renderer === 'page') return undefined
   if (CLIPPED.includes(shape) && (hostsFor(capsule).length > 0 || drawn.form !== 'full' || drawn.floats)) return undefined
   return shape
@@ -141,13 +142,13 @@ const properties: Record<string, [string, Read]> = {
 function resolve(theme: Theme, kind: TokenKind, value: unknown, where: string): string {
   if (object(value)) {
     const name = value.token
-    if (Object.keys(value).length !== 1 || typeof name !== 'string') throw Error(`${where} must be a literal or a token.`)
-    if (!Object.hasOwn(theme.tokens, name)) throw Error(`${where} names token ${name}, which the theme ${theme.id} lacks.`)
-    if (theme.tokens[name].kind !== kind) throw Error(`${where} names token ${name}, a ${theme.tokens[name].kind}, not a ${kind}.`)
+    if (Object.keys(value).length !== 1 || typeof name !== 'string') throw failure('cas.design.literal', { where })
+    if (!Object.hasOwn(theme.tokens, name)) throw failure('cas.design.token.missing', { where, name, theme: theme.id })
+    if (theme.tokens[name].kind !== kind) throw failure('cas.design.token.kind', { where, name, has: theme.tokens[name].kind, kind })
     return `var(${tokenProperty(name)})`
   }
   const css = kinds[kind](value)
-  if (css === undefined) throw Error(`${where} is not a valid ${kind}.`)
+  if (css === undefined) throw failure('cas.design.kind', { where, kind })
   return css
 }
 
@@ -179,12 +180,12 @@ const timeOfDay = (value: unknown): value is number => whole(value, 0, DAY - 1)
 export function themeRules(capsule: Capsule): ThemeRule[] {
   const value = setting(capsule, 'appearance.theme_rules')
   if (value === undefined) return []
-  if (!Array.isArray(value)) throw Error('The app\'s theme rules are not a list. Recompile the image.')
+  if (!Array.isArray(value)) throw failure('cas.theme.rules')
   return value.map((rule, i) => {
     if (!object(rule) || typeof rule.theme !== 'string' || (rule.page !== undefined && typeof rule.page !== 'string') ||
         (rule.from !== undefined && !timeOfDay(rule.from)) || (rule.to !== undefined && !timeOfDay(rule.to)) ||
         Object.keys(rule).some(key => !['theme', 'page', 'from', 'to'].includes(key)))
-      throw Error(`The app's theme rule ${i + 1} is invalid. Recompile the image.`)
+      throw failure('cas.theme.rule', { n: i + 1 })
     return rule as unknown as ThemeRule
   })
 }
@@ -213,11 +214,11 @@ export function activeTheme(image: AppImage, root: string, context: ThemeContext
   const themes = { ...image.themes, [image.theme.id]: image.theme }
   const named = (id: unknown) => {
     if (id === undefined) return image.theme
-    if (typeof id !== 'string' || !Object.hasOwn(themes, id)) throw Error(`The image has no theme ${String(id)}. Recompile the image.`)
+    if (typeof id !== 'string' || !Object.hasOwn(themes, id)) throw failure('cas.theme.missing', { theme: String(id) })
     return themes[id]
   }
   const picked = resolvedSetting(image, capsule, 'appearance.theme'), follow = resolvedSetting(image, capsule, 'appearance.theme_follow_device')
-  if (follow !== undefined && typeof follow.value !== 'boolean') throw Error(`Follow device on ${root} is ${JSON.stringify(follow.value)}, not on or off. Recompile the image.`)
+  if (follow !== undefined && typeof follow.value !== 'boolean') throw failure('cas.theme.follow', { capsule: root, value: JSON.stringify(follow.value) })
   const device = () => {
     const base = named(picked?.value)
     if (!context.device || base.colour_scheme === context.device) return base
@@ -322,25 +323,25 @@ export function opacitySheet(id: string, opacity: number, part?: string): string
 // checked here, so a bad one is the capsule's own error even when its renderer doesn't draw that part yet.
 export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { part: string; opacity: number; overlay?: boolean }): string {
   if (parts === undefined) return ''
-  if (!object(parts)) throw Error('design.parts must map parts to styles.')
+  if (!object(parts)) throw failure('cas.design.parts')
   const rules: string[] = []
   for (const [part, style] of Object.entries(parts)) {
-    if (!object(style)) throw Error(`Design part ${part} must map states to properties.`)
+    if (!object(style)) throw failure('cas.design.states', { part })
     for (const [state, values] of Object.entries(style)) {
-      if (!Object.hasOwn(states, state)) throw Error(`Design part ${part} has an unknown state ${state}.`)
-      if (!object(values)) throw Error(`Design ${part}.${state} must map properties to values.`)
+      if (!Object.hasOwn(states, state)) throw failure('cas.design.state', { part, state })
+      if (!object(values)) throw failure('cas.design.properties', { part, state })
       for (const property of Object.keys(values))
-        if (!Object.hasOwn(properties, property)) throw Error(`Design ${part}.${state}.${property} is not a Design property.`)
+        if (!Object.hasOwn(properties, property)) throw failure('cas.design.property', { part, state, property })
       const declarations = Object.keys(properties).filter(property => Object.hasOwn(values, property)).map(property => {
-        const where = `Design ${part}.${state}.${property}`, value = values[property]
+        const where = said('cas.design.where', { part, state, property }), value = values[property]
         const [css, read] = properties[property]
         if ('literal' in read) {
           const literal = read.literal(value)
-          if (literal === undefined) throw Error(`${where} is not a valid value.`)
+          if (literal === undefined) throw failure('cas.design.value', { where })
           return `${css}: ${property === 'opacity' && part === outer?.part ? Number(literal) * outer.opacity : literal};`
         }
         const sides = read.box && Array.isArray(value) ? value : [value]
-        if (sides.length !== 1 && sides.length !== 4) throw Error(`${where} takes one value or four.`)
+        if (sides.length !== 1 && sides.length !== 4) throw failure('cas.design.sides', { where })
         return `${css}: ${sides.map(side => resolve(theme, read.kind, side, where)).join(' ')};`
       })
       const element = `[data-part-of=${quote(id)}][data-part=${quote(part)}]`, [suffix, holder] = states[state]

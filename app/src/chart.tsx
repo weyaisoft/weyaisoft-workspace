@@ -7,19 +7,16 @@
 // Series take the theme's colours in order, so a theme switch recolours them.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { RendererView } from './renderers'
-import { STATE_WORDS } from './capsule-state'
 import { dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
+import { said } from './words'
 
 const COLOURS = ['accent', 'gain', 'warning', 'loss', 'text_2']
 const colour = (n: number) => `var(--theme-${COLOURS[n % COLOURS.length]}, var(--theme-accent))`
 const HOURS: Record<string, number> = { h1: 1, h6: 6, h24: 24 }
 const PAD = { top: 12, right: 12, bottom: 28, left: 56 }
 // Issue 596: month names are the text table's cas.content.month.<1-12> (short, as a date's) and
-// cas.chart.month_year.<1-12> (long, with its {year}); these are the words when an image's table lacks them.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
-const MONTH_YEARS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-  .map(month => `${month} {year}`)
+// cas.chart.month_year.<1-12> (long, with its {year}), else the shipped catalogue's.
 const hours = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 
 // Round steps for an axis from lo to hi, about count of them.
@@ -31,8 +28,8 @@ function ticks(lo: number, hi: number, count = 4): number[] {
   return out
 }
 // An axis number, thousands and millions shortened with the text table's cas.chart.thousands and cas.chart.millions.
-const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions', 'm'), word: true }]
-  : Math.abs(n) >= 1e4 ? [{ text: `${+(n / 1e3).toFixed(1)}` }, { text: say('cas.chart.thousands', 'k'), word: true }]
+const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions'), word: true }]
+  : Math.abs(n) >= 1e4 ? [{ text: `${+(n / 1e3).toFixed(1)}` }, { text: say('cas.chart.thousands'), word: true }]
   : [{ text: n.toLocaleString('en-GB') }]
 
 export function Chart({ view, height: set }: { view: RendererView; height: number | undefined }) {
@@ -68,8 +65,8 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   // A date's month in words, the year (long only) a filled value.
   const month = (date: Date, short: boolean) => {
     const m = date.getUTCMonth()
-    if (short) return say(`cas.content.month.${m + 1}`, MONTHS[m])
-    return fill(say(`cas.chart.month_year.${m + 1}`, MONTH_YEARS[m]), { year: date.getUTCFullYear() }, {})
+    if (short) return say(`cas.content.month.${m + 1}`)
+    return fill(say(`cas.chart.month_year.${m + 1}`), { year: date.getUTCFullYear() }, {})
       .map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
   }
   const name = (field: string) => { try { return labels[field] ? view.word(labels[field]) : words(field) } catch { return words(field) } }
@@ -81,7 +78,7 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   if (!records(view.values?.rows)?.length) return <div className="chart-space" {...view.part('chart')} style={{ minHeight: set }} />
   if (!x || !series.length || !points.length) {
     let empty: string
-    try { empty = view.word('cas.state.empty') } catch { empty = STATE_WORDS.empty }
+    try { empty = view.word('cas.state.empty') } catch { empty = said('cas.state.empty') }
     return <div className="chart-space" ref={box} {...view.part('chart')} style={{ minHeight: height }}>
       <p className="chart-empty" {...view.part('empty_state')}>{empty}</p></div>
   }
@@ -134,7 +131,7 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   return <div className="chart-view">
     {legend}
     <div className="chart-space" ref={box} {...view.part('chart')} style={{ height }}>
-      {width > 0 && <svg width={width} height={height} role="img" aria-label={fill(say('cas.chart.label', '{title}: {series} by {x}'), { title: view.title, series: series.map(name).join(', '), x: name(x) }, {}).map(part => part.text).join('')}
+      {width > 0 && <svg width={width} height={height} role="img" aria-label={fill(say('cas.chart.label'), { title: view.title, series: series.map(name).join(', '), x: name(x) }, {}).map(part => part.text).join('')}
         onPointerMove={view.readSetting('content.chart.crosshair') !== false ? move : undefined} onPointerLeave={() => setHover(undefined)}>
         <g className="chart-grid" {...view.part('grid')}>
           {steps.map(step => <line key={step} x1={PAD.left} x2={PAD.left + plotW} y1={yAt(step)} y2={yAt(step)} />)}

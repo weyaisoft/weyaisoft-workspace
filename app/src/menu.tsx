@@ -19,6 +19,7 @@ import { useFrame } from './frame'
 import type { Raised } from './keys'
 import { LayoutContext, layoutWord, ownLayouts, SaveLayoutPanel } from './layouts'
 import './menu.css'
+import { failure as fault, said, word as wordOf } from './words'
 
 // A capsule's right-click menu (capsuleer-schemas/README.md, "Right-click menus"): the menu capsule its
 // interaction.menu resolves to, drawn from that capsule's content.menu.items and placed as its content.menu.opens says.
@@ -137,7 +138,7 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
         if (action === 'move') {
           if (act.layoutReason) return { label, reason: act.layoutReason }
           // Earlier and Later (ticket 2058) come first, then the places, then Swap with (ticket 2083) when a partner exists.
-          const swapLabel = (() => { try { return word('cas.place.swap') } catch { return 'Swap with' } })()
+          const swapLabel = (() => { try { return word('cas.place.swap') } catch { return said('cas.place.swap') } })()
           const entries: Entry[] = [...act.steps.map(s => ({ label: s.label, run: () => act.reorder(s) })),
             ...(act.places ?? []).map(p => ({ label: p.label, run: () => act.place(p.target) })),
             ...(act.swaps.length ? [{ label: swapLabel, submenu: { owner, title: swapLabel,
@@ -155,14 +156,14 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       }
       case 'menu': {
         const id = String(item.menu), linked = image.capsules[id]
-        if (!linked || linked.renderer !== 'menu') throw Error(`The menu links ${id}, which isn't a menu capsule.`)
+        if (!linked || linked.renderer !== 'menu') throw fault('cas.menu.link', { menu: id })
         const label = own ? word(own) : capsuleLabel(image, locale, id)
         // A link back into a menu already open, or past the depth the schema allows, isn't followed.
         if (path.includes(id) || path.length >= DEPTH) return { label, reason }
         return { label, submenu: level(image, locale, id, capsuleLabel(image, locale, id),
           items(setting(linked, 'content.menu.items')), act, [...path, id]) }
       }
-      default: throw Error(`Unknown menu item kind ${String(item.kind)}.`)
+      default: throw fault('cas.menu.kind', { kind: String(item.kind) })
     }
   })
   return { owner, title, entries }
@@ -213,7 +214,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     if (action === 'settings') { setSettings(true); return }
     if (action === 'hide') {
       if (asksBeforeHide(image, image.capsules[open.capsule])) setAsking(true)
-      else hide().catch(error => setFailure(`The capsule was not hidden. ${(error as Error).message}`))
+      else hide().catch(error => setFailure(said('cas.hide.failed', { reason: (error as Error).message })))
       return
     }
     const element = elements.get(open.capsule)
@@ -262,7 +263,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       // "nowhere" retains the original unavailable reason even when the target is also locked.
       const blocked = setting(capsule, 'placement.moves') === 'nowhere' ? undefined : moveReason(image, capsule, locale)
       const menu = typeof id === 'string' ? image.capsules[id] : undefined
-      if (!menu || menu.renderer !== 'menu') throw Error('The capsule\'s menu isn\'t a menu capsule.')
+      if (!menu || menu.renderer !== 'menu') throw fault('cas.menu.not_menu')
       owner = id as string
       const opens = setting(menu, 'content.menu.opens')
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
@@ -272,8 +273,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       // Ticket 2580: Save layout, then the person's layouts by name, for each layouts item (goal 2).
       const layoutsEntry = (submenuOwner: string): Entry => {
         const title = layoutWord(image, locale, 'title'), save = layoutWord(image, locale, 'save'), profile = store?.address.profile
-        let noStore = 'Read-only without a store'
-        try { noStore = text(image, locale, 'cas.setting.no_store') } catch { /* The image predates the key. */ }
+        const noStore = wordOf(image, locale, 'cas.setting.no_store')
         const locked = moves.locked ? layoutLockReason(image, locale) : undefined
         const listed = profile ? ownLayouts(image, profile) : []
         return { label: title, submenu: { owner: submenuOwner, title, entries: [
@@ -426,8 +426,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     refused={model.error ?? model.hideReason} hide={hide} close={close} />
   // Ticket 2287: every submenu's first entry is Back, so a keyboard-only person can leave it without remembering
   // ArrowLeft. The word comes from the image's text table; an image built before the key existed keeps the fallback.
-  let backWord = 'Back'
-  try { backWord = text(image, locale, 'cas.menu.back') } catch { /* The image predates the key. */ }
+  const backWord = wordOf(image, locale, 'cas.menu.back')
   return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
     {sheets && <style>{sheets}</style>}
     {failure !== undefined || model.error !== undefined
