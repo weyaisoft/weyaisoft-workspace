@@ -45,8 +45,11 @@ export function useHideScreen(image: AppImage, locale: string, capsule: string, 
   const refused = hideRefusal(image, locale, capsule, store, moves.locked)
   const kept = moveReason(image, image.capsules[capsule], locale, ASK)
   const final = isFinal(image, image.capsules[capsule])
-  const now = useRef({ dontAsk, kept, refused }); now.current = { dontAsk, kept, refused }
+  // What Hide reads when pressed: the screen keeps its controls across a live update, so the store (and the world
+  // revision the save is based on) is the one drawn now, not the one the question opened with.
+  const now = useRef({ dontAsk, kept, refused, store }); now.current = { dontAsk, kept, refused, store }
   const hide = async () => {
+    const { store } = now.current
     if (writing.current || now.current.refused || !store) return
     writing.current = true; setPending(true); setError(undefined)
     try {
