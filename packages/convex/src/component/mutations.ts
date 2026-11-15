@@ -342,15 +342,27 @@ export const completeEmailSignIn = mutation({
 // receives the self-describing hash, never the password, and the keyed hash of a code, never the code. startAddEmail
 // schedules the email job as startEmailChallenge does, so it takes the same `emailJob` handle.
 export const startAddEmail = mutation({
-  args: { ...operationContext, userId: v.string(), emailLower: v.string(), binding: v.string(), emailJob: v.string() },
-  handler: (ctx, { settings, hooks, userId, emailLower, binding, emailJob }) =>
-    flows.startAddEmail(mutationTransaction(ctx, settings, hooks, { emailJob }), userId, emailLower, binding),
+  args: { ...operationContext, sessionId: v.string(), emailLower: v.string(), binding: v.string(), emailJob: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, emailLower, binding, emailJob }) =>
+    flows.startAddEmail(mutationTransaction(ctx, settings, hooks, { emailJob }), sessionId, emailLower, binding),
 });
 
+// Every refused password sign-in's one mutation (review 15 section 5, the first security review, point 1); it schedules
+// the email job when the failure turns the password off, so it takes the same `emailJob` handle.
 export const recordPasswordFailure = mutation({
-  args: { ...operationContext, accountId: v.string(), verifiedHash: v.string() },
-  handler: (ctx, { settings, hooks, accountId, verifiedHash }) =>
-    flows.recordPasswordFailure(mutationTransaction(ctx, settings, hooks), accountId, verifiedHash),
+  args: {
+    ...operationContext,
+    buckets: v.array(v.object({ key: v.string(), limit: v.number(), windowSeconds: v.number() })),
+    password: v.union(v.object({ accountId: v.string(), verifiedHash: v.string() }), v.null()),
+    emailJob: v.string(),
+  },
+  handler: (ctx, { settings, hooks, buckets, password, emailJob }) =>
+    flows.recordPasswordFailure(mutationTransaction(ctx, settings, hooks, { emailJob }), buckets, password),
+});
+
+export const checkResetCode = mutation({
+  args: { ...operationContext, proof: emailCodeProof, spend: v.boolean() },
+  handler: (ctx, { settings, hooks, proof, spend }) => flows.checkResetCode(mutationTransaction(ctx, settings, hooks), proof, spend),
 });
 
 export const passwordSignIn = mutation({

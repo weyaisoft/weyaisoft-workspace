@@ -4,16 +4,21 @@
 // or the server's handler, and a password a person typed never reaches storage.
 //
 // - readPassword reads the stored hash of an address's email account for the route to verify outside storage.
-// - recordPasswordFailure counts a wrong password on the row whose stored value is still the one verified, and turns
-//   the password off at the hundredth failure in a row (password_disabled), until a reset by email.
+// - recordPasswordFailure is the one operation of every refused password sign-in, the same whatever the address (review
+//   15 section 5, the first security review, point 1): it counts the failure in the sign-in buckets and, for a wrong
+//   password, on the row whose stored value is still the one verified, turning the password off at the hundredth failure
+//   in a row (password_disabled) until a reset by email, and starting the email that says so.
+// - checkResetCode checks a reset code before the route runs the password rules or the hash (point 2 of that review).
 // - passwordSignIn signs in with a right password through completeSignIn, so a session is made exactly as for any other
 //   way in, sets the failure count back to 0 and stores the new hash a rehash gives.
 // - completePasswordReset checks the reset code, signs in the browser that completed it, sets the password (clearing the
-//   count and any disable), ends every other session of the user (credential_changed) and records password_reset.
+//   count and any disable), ends every other session of the user (credential_changed) and records password_reset, or
+//   password_set when the account had no password.
 // - changePassword sets or replaces the password of a signed-in user's email account, ends the user's other sessions
 //   (credential_changed) and records password_set or password_changed. A password change sends no webhook.
-// - completeAddEmail checks a verify_address code and adds the email account to the signed-in user, or answers that the
-//   address belongs to someone else, only once the code has proved the mailbox (account_linked, provider email).
+// - completeAddEmail checks a verify_address code, in the session that started it, and adds the email account to the
+//   signed-in user, or changes the address of the one they have, or answers that the address belongs to someone else,
+//   only once the code has proved the mailbox (account_linked, provider email).
 // - setDisplayName sets a user's own display name (REQ-0177): user.updated through the webhook slot, no auth event.
 //
 // Every time is tx.now(). Nothing logs, and no error or event carries a hash, an address or a name.
@@ -21,8 +26,11 @@
 import type {
   ChangePasswordOutcome,
   CompleteAddEmailOutcome,
+  CheckResetCodeOutcome,
   CompletePasswordResetOutcome,
   EmailCodeProof,
+  PasswordFailureBucket,
+  PasswordFailureTarget,
   PasswordSignInOutcome,
   ReadPasswordOutcome,
   RecordPasswordFailureOutcome,
@@ -32,8 +40,9 @@ import type {
 import type { AccountDoc, SessionDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
-import { EMAIL_PROVIDER, emailProfile, provenChallenge, readProof, requirePasswordHash } from "./email.js";
+import { EMAIL_CODE_ATTEMPTS, EMAIL_PROVIDER, emailProfile, provenChallenge, readProof, requirePasswordHash, startPasswordDisabledNotice } from "./email.js";
 import { sessionIsLive } from "./match.js";
+import { hitRateLimit } from "./ratelimit.js";
 import { revokeForRemovedCredential } from "./revoke.js";
 import { completeSignIn, readReplaced } from "./signin.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
@@ -132,23 +141,79 @@ export async function readPassword(tx: Transaction, emailLower: string): Promise
   return { outcome: "found", accountId: account._id, hash: password.hash, disabled: password.disabledAt !== undefined };
 }
 
+/** The buckets, each member read once; a fault is a TypeError (hitRateLimit checks each bucket's members). */
+function readBuckets(buckets: unknown, caller: string): readonly PasswordFailureBucket[] {
+  if (!Array.isArray(buckets) || buckets.length === 0 || buckets.some((bucket) => bucket === null || typeof bucket !== "object")) {
+    throw fault(caller, "buckets", "a non-empty list of { key, limit, windowSeconds }");
+  }
+  return buckets.map(({ key, limit, windowSeconds }: PasswordFailureBucket) => ({ key, limit, windowSeconds }));
+}
+
+/** The password a failure counts against, read once, or null. */
+function readTarget(password: unknown, caller: string): PasswordFailureTarget | null {
+  if (password === null) return null;
+  if (typeof password !== "object") throw fault(caller, "password", "null or { accountId, verifiedHash }");
+  const { accountId, verifiedHash } = password as Record<string, unknown>;
+  return { accountId: requireString(accountId, caller, "password.accountId"), verifiedHash: requireString(verifiedHash, caller, "password.verifiedHash") };
+}
+
 /**
- * One wrong password (ARC-0101), as one operation: the password of `accountId` whose stored value is still
- * `verifiedHash` and which is not off gets failedCount plus one; at PASSWORD_FAILURE_LIMIT disabledAt is set and
- * password_disabled recorded. A password that is gone, changed since it was read or already off is `unchanged`.
+ * A refused password sign-in (ARC-0101; review 15 section 5, the first security review, point 1), as one operation and
+ * the only one the route makes after its reads, whatever the address, so its timing tells nothing:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. One hit on each bucket, in order (hitRateLimit); a full bucket counts nothing and gives retryAfterSeconds.
+ * 3. With `password` (a wrong password for an address that has one): the password of `password.accountId` whose stored
+ *    value is still `password.verifiedHash` and which is not off gets failedCount plus one. At PASSWORD_FAILURE_LIMIT
+ *    disabledAt is set, password_disabled is recorded and the password_disabled notice is started through the email job
+ *    (the twelve readings, point 9). A password that is gone, changed since it was read or already off is left as it is.
  */
-export async function recordPasswordFailure(tx: Transaction, accountId: string, verifiedHash: string): Promise<RecordPasswordFailureOutcome> {
+export async function recordPasswordFailure(
+  tx: Transaction,
+  buckets: readonly PasswordFailureBucket[],
+  password: PasswordFailureTarget | null,
+): Promise<RecordPasswordFailureOutcome> {
   const caller = "recordPasswordFailure";
-  const id = requireString(accountId, caller, "accountId");
-  const verified = requireString(verifiedHash, caller, "verifiedHash");
-  const [password] = await tx.query("passwords", "by_accountId", { eq: [id], limit: 1 });
-  if (password === undefined || password.hash !== verified || password.disabledAt !== undefined) return { outcome: "unchanged" };
-  const failedCount = password.failedCount + 1;
+  const given = readBuckets(buckets, caller);
+  const target = readTarget(password, caller);
+  let retryAfterSeconds: number | null = null;
+  for (const bucket of given) {
+    const hit = await hitRateLimit(tx, bucket.key, bucket.limit, bucket.windowSeconds);
+    if (hit.outcome === "rate_limited" && retryAfterSeconds === null) retryAfterSeconds = hit.retryAfterSeconds;
+  }
+  if (target === null) return { outcome: "recorded", disabled: false, retryAfterSeconds };
+  const [row] = await tx.query("passwords", "by_accountId", { eq: [target.accountId], limit: 1 });
+  if (row === undefined || row.hash !== target.verifiedHash || row.disabledAt !== undefined) return { outcome: "recorded", disabled: false, retryAfterSeconds };
+  const failedCount = row.failedCount + 1;
   const now = tx.now();
   const disabled = failedCount >= PASSWORD_FAILURE_LIMIT;
-  await tx.patch("passwords", password._id, { failedCount, ...(disabled ? { disabledAt: now } : {}), updatedAt: now });
-  if (disabled) await recordEvent(tx, { type: "password_disabled", userId: password.userId });
-  return { outcome: "recorded", disabled };
+  await tx.patch("passwords", row._id, { failedCount, ...(disabled ? { disabledAt: now } : {}), updatedAt: now });
+  if (disabled) {
+    await recordEvent(tx, { type: "password_disabled", userId: row.userId });
+    const account = await tx.get("accounts", row.accountId);
+    if (account !== null && account.provider === EMAIL_PROVIDER) await startPasswordDisabledNotice(tx, account.providerUserId, row.userId);
+  }
+  return { outcome: "recorded", disabled, retryAfterSeconds };
+}
+
+/**
+ * The reset code against the reset challenge the email cookie names (review 15 section 5, the first security review,
+ * point 2), as one operation, before the route runs the password rules or the hash: a missing, voided, expired or
+ * foreign challenge is `refused`, and a wrong code counts and the fifth deletes the challenge (provenChallenge). A right
+ * code is `valid`; with `spend` true it also uses up one of the challenge's EMAIL_CODE_ATTEMPTS, the fifth deleting it,
+ * for a new password the rules refused.
+ */
+export async function checkResetCode(tx: Transaction, proof: EmailCodeProof, spend: boolean): Promise<CheckResetCodeOutcome> {
+  const caller = "checkResetCode";
+  const given = readCodeProof(proof, caller);
+  if (typeof spend !== "boolean") throw fault(caller, "spend", "a boolean");
+  const proven = await provenChallenge(tx, { ...given, purposes: ["reset_password"] }, tx.now());
+  if (!("_id" in proven)) return REFUSED;
+  if (spend) {
+    const attempts = proven.attempts + 1;
+    if (attempts >= EMAIL_CODE_ATTEMPTS) await tx.delete("emailChallenges", proven._id);
+    else await tx.patch("emailChallenges", proven._id, { attempts });
+  }
+  return { outcome: "valid" };
 }
 
 /**
@@ -205,7 +270,8 @@ export async function passwordSignIn(
  * 4. The email account by (email, address) and its user: none, or a banned or deleted user, is `refused`.
  * 5. completeSignIn signs in the browser that completed the reset; any other answer ends here with the challenge kept.
  * 6. The password becomes `hash`, with the failure count at 0 and any disable cleared; every other session of the user
- *    ends (reason credential_changed), the new one spared; password_reset is recorded; the challenge is deleted.
+ *    ends (reason credential_changed), the new one spared; password_reset is recorded when a password was replaced, and
+ *    password_set when the account had none (review 15 section 5, the twelve readings, point 4); the challenge is deleted.
  */
 export async function completePasswordReset(
   tx: Transaction,
@@ -237,10 +303,10 @@ export async function completePasswordReset(
 
   const outcome = await completeSignIn(tx, emailProfile(proven.emailLower, user), subject, agent, toReplace, sessionId, nonceHash);
   if (outcome.outcome !== "signed_in") return outcome;
-  await storePassword(tx, account, newHash);
+  const stored = await storePassword(tx, account, newHash);
   const [issued] = await tx.query("sessions", "by_sessionId", { eq: [outcome.sessionId], limit: 1 });
   await revokeForRemovedCredential(tx, user._id, issued ?? null, undefined, "credential_changed");
-  await recordEvent(tx, { type: "password_reset", userId: user._id });
+  await recordEvent(tx, { type: stored === "set" ? "password_set" : "password_reset", userId: user._id });
   await tx.delete("emailChallenges", proven._id);
   return outcome;
 }
@@ -270,16 +336,20 @@ export async function changePassword(tx: Transaction, sessionId: string, hash: s
 }
 
 /**
- * Adds a proven address to the signed-in user (ARC-0099), as one operation:
+ * Adds a proven address to the signed-in user, or changes the address of their email account (ARC-0099; review 15
+ * section 5, the twelve readings, points 1 and 8), as one operation:
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The session must be live: otherwise `refused`.
- * 3. The code against the verify_address challenge the email cookie names, which must be this user's: a wrong code
- *    counts and the fifth voids it; anything else is `refused`.
+ * 3. The code against the verify_address challenge the email cookie names, which must have been started by this very
+ *    session (so the reverification /email/add required covers it): a wrong code counts and the fifth voids it; anything
+ *    else is `refused`.
  * 4. The email account by (email, address): another user's is `taken`, said only now that the code proved the mailbox;
- *    the user's own is `added` with nothing more written. A user who has another email account by now is `has_email`.
- *    The challenge is deleted in each of these cases.
- * 5. The account row is inserted (login and email the address, emailVerified true); when it is the user's only account
- *    users.email follows it; account_linked is recorded with provider email, and user.updated goes to the webhook slot.
+ *    the user's own is `added` with nothing more written. The challenge is deleted in each of these cases.
+ * 5. The account row is inserted (login and email the address, emailVerified true); account_linked is recorded with
+ *    provider email, and user.updated goes to the webhook slot. For a user with no email account (`added`), users.email
+ *    follows it when it is the user's only account. For a user who has one (`changed`), its password moves to the new
+ *    account, the old row is deleted (account_unlinked, provider email), users.email follows when it named the old
+ *    address, and every other session of the user ends (reason credential_changed) while this one stays.
  */
 export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<CompleteAddEmailOutcome> {
   const caller = "completeAddEmail";
@@ -289,20 +359,20 @@ export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, s
   if (live === null) return REFUSED;
   const user = live.user;
   const now = tx.now();
-  // A challenge of another user is refused before the code is compared, so it counts no try against that user.
+  // A challenge of another user or another session is refused before the code is compared, so it counts no try.
   const named = await tx.get("emailChallenges", given.challengeId);
-  if (named === null || named.purpose !== "verify_address" || named.userId !== user._id) return REFUSED;
+  if (named === null || named.purpose !== "verify_address" || named.userId !== user._id || named.sessionId !== live.session.sessionId) return REFUSED;
   const proven = await provenChallenge(tx, { ...given, purposes: ["verify_address"] }, now);
   if (!("_id" in proven)) return REFUSED;
   const address = proven.emailLower;
 
   const [holder] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, address], limit: 1 });
   const held = await tx.query("accounts", "by_userId", { eq: [user._id], limit: USER_ACCOUNTS_LIMIT });
+  const previous = held.find((account) => account.provider === EMAIL_PROVIDER);
   let outcome: CompleteAddEmailOutcome;
   if (holder !== undefined) outcome = holder.userId === user._id ? { outcome: "added" } : { outcome: "taken" };
-  else if (held.some((account) => account.provider === EMAIL_PROVIDER)) outcome = { outcome: "has_email" };
   else {
-    await tx.insert("accounts", {
+    const accountId = await tx.insert("accounts", {
       userId: user._id,
       provider: EMAIL_PROVIDER,
       providerUserId: address,
@@ -313,10 +383,21 @@ export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, s
       emailLower: address,
       emailVerified: true,
     });
-    if (held.length === 0 && user.email !== address) await tx.patch("users", user._id, { email: address, updatedAt: now });
     await recordEvent(tx, { type: "account_linked", userId: user._id, provider: EMAIL_PROVIDER, providerUserId: address });
+    if (previous === undefined) {
+      if (held.length === 0 && user.email !== address) await tx.patch("users", user._id, { email: address, updatedAt: now });
+      outcome = { outcome: "added" };
+    } else {
+      // A change of address: one email account per user, so the password moves and the old row goes.
+      const [password] = await tx.query("passwords", "by_accountId", { eq: [previous._id], limit: 1 });
+      if (password !== undefined) await tx.patch("passwords", password._id, { accountId, updatedAt: now });
+      await tx.delete("accounts", previous._id);
+      await recordEvent(tx, { type: "account_unlinked", userId: user._id, provider: EMAIL_PROVIDER, providerUserId: previous.providerUserId });
+      if (user.email === previous.email) await tx.patch("users", user._id, { email: address, updatedAt: now });
+      await revokeForRemovedCredential(tx, user._id, live.session, undefined, "credential_changed");
+      outcome = { outcome: "changed" };
+    }
     await userUpdatedSlot(tx, caller, user._id);
-    outcome = { outcome: "added" };
   }
   await tx.delete("emailChallenges", proven._id);
   return outcome;

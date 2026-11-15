@@ -78,6 +78,7 @@ export const FLOW_FAMILIES = Object.freeze({
   password: Object.freeze([
     "readPassword",
     "recordPasswordFailure",
+    "checkResetCode",
     "passwordSignIn",
     "completePasswordReset",
     "changePassword",
@@ -164,6 +165,7 @@ export const flows: Operations = Object.freeze({
   startAddEmail: email.startAddEmail,
   readPassword: password.readPassword,
   recordPasswordFailure: password.recordPasswordFailure,
+  checkResetCode: password.checkResetCode,
   passwordSignIn: password.passwordSignIn,
   completePasswordReset: password.completePasswordReset,
   changePassword: password.changePassword,

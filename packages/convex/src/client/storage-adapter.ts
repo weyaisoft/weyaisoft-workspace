@@ -230,10 +230,17 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         newSessionId,
         newNonceHash,
       }),
-    startAddEmail: async (userId, emailLower, bindingValue) =>
-      binding.mutate("startAddEmail", mutations.startAddEmail, { userId, emailLower, binding: bindingValue, emailJob: await jobHandle("startAddEmail") }),
+    startAddEmail: async (sessionId, emailLower, bindingValue) =>
+      binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, emailJob: await jobHandle("startAddEmail") }),
     readPassword: (emailLower) => binding.query(queries.readPassword, { emailLower }),
-    recordPasswordFailure: (accountId, verifiedHash) => binding.mutate("recordPasswordFailure", mutations.recordPasswordFailure, { accountId, verifiedHash }),
+    // Schedules the email job when the failure turns the password off, so it takes the same handle.
+    recordPasswordFailure: async (buckets, password) =>
+      binding.mutate("recordPasswordFailure", mutations.recordPasswordFailure, {
+        buckets: buckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+        password: password === null ? null : { accountId: password.accountId, verifiedHash: password.verifiedHash },
+        emailJob: await jobHandle("recordPasswordFailure"),
+      }),
+    checkResetCode: (proof, spend) => binding.mutate("checkResetCode", mutations.checkResetCode, { proof: plainCodeProof(proof), spend }),
     passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
       binding.mutate("passwordSignIn", mutations.passwordSignIn, {
         accountId,

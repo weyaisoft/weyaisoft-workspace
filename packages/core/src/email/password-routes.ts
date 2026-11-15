@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The email and password routes of ARC-0103 (review 15 sections 2 and 5), under {basePath}/email, all POST with fixed
-// paths and everything in the JSON body, in the table only while emailAuth.password is true:
+// paths and everything in the JSON body, in the table only while emailAuth.password is true, apart from the two that
+// add or change an address, which are listed while any email sign-in setting is (password, code or link):
 //
 //   POST /email/sign-up             { email, password }  only while emailAuth.signUp is true too; sends a code
 //   POST /email/sign-in/password    { email, password }
@@ -21,12 +22,16 @@
 // Password sign-in reads the address's password, verifies the password outside storage against it, or against the
 // fixed dummy hash for an address with none, so the same derivation runs either way, and answers a wrong password and an
 // unknown address with the same 400 invalid_request, reason invalid_credentials. Only failures count, in two buckets
-// peeked before and hit after: password_sign_in_account per address (kept as a hash) and password_sign_in_address per
-// client address. A wrong password for a real one also counts toward the 100 that turn it off.
+// peeked before: password_sign_in_account per address (kept as a hash) and password_sign_in_address per client address.
+// Every refused sign-in then makes the same one storage operation, recordPasswordFailure, whatever the address (review 15
+// section 5, the first security review, point 1): it hits both buckets and, for a wrong password for a real one, counts
+// toward the 100 that turn it off, all inside that one operation, so the response time does not tell whether an
+// address has a password.
 //
 // A new password (sign-up, reset, change) is checked by checkPassword: its length in code points and, with
 // password.breachCheck on, the Pwned Passwords range check; a refusal is 400 invalid_request with the reason. Hashing
-// runs here, never in storage, and only the finished hash crosses into storage.
+// runs here, never in storage, and only the finished hash crosses into storage. A reset checks its code first, and runs
+// the rules and the hash only for a right one (point 2 of that review).
 //
 // Nothing here logs, stores or returns a password, a hash, a code, a token or an address: log lines name a cause by code.
 
@@ -62,16 +67,21 @@ import {
   refuseFor,
 } from "./routes.js";
 
-/** The storage operations the password routes call besides the ones every email route has. */
+/** The storage operations the two address routes call besides the ones every email route has. */
+export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail"] as const satisfies readonly (keyof Storage)[]);
+
+/** The storage operations the password routes call besides the ones every email route and the address routes have. */
 export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
   "readPassword",
   "recordPasswordFailure",
+  "checkResetCode",
   "passwordSignIn",
   "completePasswordReset",
   "changePassword",
-  "startAddEmail",
-  "completeAddEmail",
 ] as const satisfies readonly (keyof Storage)[]);
+
+/** The two routes that add or change an address, listed while any email sign-in setting is on (the twelve readings, point 3). */
+export const ADD_EMAIL_ROUTES = Object.freeze(["emailAdd", "emailAddVerify"] as const);
 
 /** The password routes, by the function each one runs. */
 export const PASSWORD_ROUTES = Object.freeze([
@@ -87,22 +97,34 @@ export type PasswordRouteName = (typeof PASSWORD_ROUTES)[number];
 
 /** What a password route takes besides an email route's context. */
 export interface PasswordRouteContext extends EmailRouteContext {
-  /** The decoded EVO_AUTH_PASSWORD_PEPPER; createAuth refuses to start without it while passwords are on. */
-  readonly pepper: Uint8Array;
+  /**
+   * The decoded EVO_AUTH_PASSWORD_PEPPER while emailAuth.password is true (createAuth refuses to start without it), else
+   * null: the two address routes, which also run with passwords off, hash nothing.
+   */
+  readonly pepper: Uint8Array | null;
 }
 
 interface PasswordRun extends Omit<EmailRun, "storage"> {
-  readonly storage: EmailRun["storage"] & Pick<Storage, (typeof PASSWORD_STORAGE_OPERATIONS)[number]>;
-  readonly pepper: Uint8Array;
+  readonly storage: EmailRun["storage"] & Pick<Storage, (typeof PASSWORD_STORAGE_OPERATIONS)[number] | (typeof ADD_EMAIL_STORAGE_OPERATIONS)[number]>;
+  readonly pepper: Uint8Array | null;
 }
 
-const OPERATIONS: readonly string[] = [...EMAIL_STORAGE_OPERATIONS, ...PASSWORD_STORAGE_OPERATIONS];
-
-function readPasswordContext(request: unknown, ctx: PasswordRouteContext, route: string): PasswordRun {
-  const run = readEmailContext(request, ctx, route, OPERATIONS);
+function readPasswordContext(request: unknown, ctx: PasswordRouteContext, route: PasswordRouteName): PasswordRun {
+  const addOnly = (ADD_EMAIL_ROUTES as readonly string[]).includes(route);
+  const operations = [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS, ...(addOnly ? [] : PASSWORD_STORAGE_OPERATIONS)];
+  const run = readEmailContext(request, ctx, route, operations);
   const pepper: unknown = ctx.pepper;
-  if (!(pepper instanceof Uint8Array) || pepper.length === 0) throw new TypeError(`${route}: ctx.pepper must be the decoded EVO_AUTH_PASSWORD_PEPPER`);
-  return { ...run, storage: run.storage as PasswordRun["storage"], pepper };
+  const valid = pepper instanceof Uint8Array && pepper.length > 0;
+  if (addOnly ? pepper !== null && pepper !== undefined && !valid : !valid) {
+    throw new TypeError(`${route}: ctx.pepper must be the decoded EVO_AUTH_PASSWORD_PEPPER`);
+  }
+  return { ...run, storage: run.storage as PasswordRun["storage"], pepper: valid ? (pepper as Uint8Array) : null };
+}
+
+/** The pepper of a route that hashes; readPasswordContext has made sure it is there. */
+function pepperOf(run: PasswordRun): Uint8Array {
+  if (run.pepper === null) throw new TypeError("a password route that hashes ran without the pepper");
+  return run.pepper;
 }
 
 /** The new password against the rules; null when it passes, otherwise the refusal with its reason. */
@@ -121,13 +143,21 @@ async function started(run: PasswordRun, outcome: { readonly outcome: string; re
   return success({ sent: true }, [run.cookies.email(sealed)]);
 }
 
+type PasswordBucket = "email_sign_up" | "password_sign_in_account" | "password_sign_in_address";
+
 /** One hit on a bucket; the refusal when it is full. */
-async function hit(run: PasswordRun, bucket: "email_sign_up" | "password_sign_in_account" | "password_sign_in_address", subject: string, peek: boolean): Promise<Response | null> {
+async function hit(run: PasswordRun, bucket: PasswordBucket, subject: string, peek: boolean): Promise<Response | null> {
   const { limit, windowSeconds } = run.c.config.rateLimits[bucket];
   const answer = await run.storage.hitRateLimit(bucketKey(bucket, subject), limit, windowSeconds, peek);
   if (answer?.outcome === "rate_limited") return refuse(run.c, "rate_limited", answer.retryAfterSeconds);
   if (answer?.outcome !== "allowed") throw new Error("hitRateLimit gave an outcome the storage interface does not name");
   return null;
+}
+
+/** A bucket as recordPasswordFailure counts it: its key, limit and window. */
+function failureBucket(run: PasswordRun, bucket: PasswordBucket, subject: string): { key: string; limit: number; windowSeconds: number } {
+  const { limit, windowSeconds } = run.c.config.rateLimits[bucket];
+  return { key: bucketKey(bucket, subject), limit, windowSeconds };
 }
 
 /** The address of a body, normalised, or the refusal: 400 invalid_request with reason email_address. */
@@ -153,7 +183,7 @@ async function signUp(run: PasswordRun, request: Request): Promise<Response> {
   if (limited !== null) return refuse(run.c, "rate_limited", limited.retryAfterSeconds);
   const refusal = await refusedPassword(run, body.password as string);
   if (refusal !== null) return refusal;
-  const pendingPasswordHash = await hashPassword(body.password as string, run.pepper);
+  const pendingPasswordHash = await hashPassword(body.password as string, pepperOf(run));
   const binding = newEmailBinding();
   return started(run, await run.storage.startEmailChallenge({ purpose: "sign_up", emailLower: address, binding, pendingPasswordHash }), binding, address);
 }
@@ -162,8 +192,9 @@ async function signUp(run: PasswordRun, request: Request): Promise<Response> {
  * POST {basePath}/email/sign-in/password with { email, password }. The body (400 invalid_request), the address (reason
  * email_address), the two failure buckets peeked (429), the stored password read, and the password verified against it
  * or, for an address with none, against the dummy hash. A match signs in through the pipeline and answers as
- * POST {basePath}/token does. Anything else (an unknown address, a wrong password, a password that is off) counts one
- * failure in both buckets and answers 400 invalid_request with reason invalid_credentials.
+ * POST {basePath}/token does. Anything else (an unknown address, a wrong password, a password that is off) makes the one
+ * storage operation recordPasswordFailure, the same for every address, which counts the failure in both buckets and,
+ * for a wrong password, on the password itself; the answer is 400 invalid_request with reason invalid_credentials.
  */
 async function signInPassword(run: PasswordRun, request: Request): Promise<Response> {
   const body = await readStrings(request, ["email", "password"]);
@@ -177,9 +208,9 @@ async function signInPassword(run: PasswordRun, request: Request): Promise<Respo
   const stored = await run.storage.readPassword(address);
   if (stored?.outcome !== "found" && stored?.outcome !== "none") throw new Error("readPassword gave an outcome the storage interface does not name");
   // The same derivation for every address: against the stored value, or against the dummy hash for an address with none.
-  const verified = await verifyPassword(body.password as string, stored.outcome === "found" ? stored.hash : DUMMY_PASSWORD_HASH, run.pepper);
+  const verified = await verifyPassword(body.password as string, stored.outcome === "found" ? stored.hash : DUMMY_PASSWORD_HASH, pepperOf(run));
   if (stored.outcome === "found" && verified.ok && !stored.disabled) {
-    const rehash = verified.rehash ? await hashPassword(body.password as string, run.pepper) : null;
+    const rehash = verified.rehash ? await hashPassword(body.password as string, pepperOf(run)) : null;
     const cookieHeader = request.headers.get("cookie");
     const candidates = await run.cookies.verifiedCandidates(cookieHeader, run.pipeline.macKey);
     const result = await issueSession(run.pipeline, {
@@ -204,12 +235,14 @@ async function signInPassword(run: PasswordRun, request: Request): Promise<Respo
         return refuse(run.c, "unavailable");
     }
   }
-  if (stored.outcome === "found" && !verified.ok) {
-    const counted = await run.storage.recordPasswordFailure(stored.accountId, stored.hash);
-    if (counted?.outcome === "recorded" && counted.disabled) run.c.logger("password.disabled");
-  }
-  const limited = (await hit(run, "password_sign_in_address", run.c.addressHash, false)) ?? (await hit(run, "password_sign_in_account", subject, false));
-  if (limited !== null) return limited;
+  // One storage operation for every refused sign-in, whatever the address: the same call, the same work.
+  const failed = await run.storage.recordPasswordFailure(
+    [failureBucket(run, "password_sign_in_address", run.c.addressHash), failureBucket(run, "password_sign_in_account", subject)],
+    stored.outcome === "found" && !verified.ok ? { accountId: stored.accountId, verifiedHash: stored.hash } : null,
+  );
+  if (failed?.outcome !== "recorded") throw new Error("recordPasswordFailure gave an outcome the storage interface does not name");
+  if (failed.disabled) run.c.logger("password.disabled");
+  if (failed.retryAfterSeconds !== null) return refuse(run.c, "rate_limited", failed.retryAfterSeconds);
   return refuseFor(run, "invalid_credentials");
 }
 
@@ -231,9 +264,12 @@ async function resetRequest(run: PasswordRun, request: Request): Promise<Respons
 
 /**
  * POST {basePath}/email/reset/complete with { code, password }, in the browser whose email cookie names the reset
- * challenge. A malformed code, a missing or foreign cookie, and a wrong, used, voided or expired code are the one generic
- * refusal, 400 invalid_request; the password rules refuse with their reason before the code is compared, so a refused
- * password uses up no try. A right code sets the password, ends every other session of the user and signs this browser
+ * challenge. Check first, hash after (review 15 section 5, the first security review, point 2): the cookie's binding,
+ * that the challenge is live, then the code, in one storage operation (checkResetCode); a malformed code, a missing or
+ * foreign cookie, and a wrong, used, voided or expired code are the one generic refusal, 400 invalid_request, and run
+ * neither the breach check nor the hash. Only for a right code do the password rules run; a refusal with their reason
+ * uses up one of the challenge's 5 attempts, so even a right code cannot drive unlimited breach checks or hashes. Then
+ * the hash, and the completing operation sets the password, ends every other session of the user and signs this browser
  * in, answering as POST {basePath}/token does with the email cookie cleared. Nothing is sent.
  */
 async function resetComplete(run: PasswordRun, request: Request): Promise<Response> {
@@ -241,14 +277,21 @@ async function resetComplete(run: PasswordRun, request: Request): Promise<Respon
   if (body === null || !isEmailCode(body.code)) return codeRefused(run, "malformed_input");
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
   if (cookie === null) return codeRefused(run, "cookie_refused");
-  const refusal = await refusedPassword(run, body.password as string);
-  if (refusal !== null) return refusal;
-  const hash = await hashPassword(body.password as string, run.pepper);
   const codeHash = await emailCodeHash(run.emailKey, cookie.id, body.code as string);
+  const proof = { kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes: ["reset_password"] } as const;
+  const checked = await run.storage.checkResetCode(proof, false);
+  if (checked?.outcome === "refused") return codeRefused(run, "challenge_refused");
+  if (checked?.outcome !== "valid") throw new Error("checkResetCode gave an outcome the storage interface does not name");
+  const refusal = await refusedPassword(run, body.password as string);
+  if (refusal !== null) {
+    await run.storage.checkResetCode(proof, true);
+    return refusal;
+  }
+  const hash = await hashPassword(body.password as string, pepperOf(run));
   const candidates = await run.cookies.verifiedCandidates(request.headers.get("cookie"), run.pipeline.macKey);
   const result = await issueSession(run.pipeline, {
     kind: "password_reset",
-    proof: { kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes: ["reset_password"] },
+    proof,
     hash,
     accountSubject: cookie.subject,
     userAgent: boundUserAgent(request.headers.get("user-agent")),
@@ -292,7 +335,7 @@ async function passwordChange(run: PasswordRun, request: Request): Promise<Respo
   if (limited !== null) return limited;
   const refusal = await refusedPassword(run, password);
   if (refusal !== null) return refusal;
-  const changed = await run.storage.changePassword(caller.sessionId, await hashPassword(password, run.pepper));
+  const changed = await run.storage.changePassword(caller.sessionId, await hashPassword(password, pepperOf(run)));
   switch (changed?.outcome) {
     case "set":
     case "changed":
@@ -308,11 +351,11 @@ async function passwordChange(run: PasswordRun, request: Request): Promise<Respo
 }
 
 /**
- * POST {basePath}/email/add with { email }: starts adding an address to the signed-in user. The token and the session,
- * the body (400 invalid_request), the address (reason email_address), a recent reverification (403), one self_service
- * hit, email_send and email_recipient (429), then the verify_address challenge and the email cookie: 200 { sent: true },
- * whoever holds the address; that is said only after the code proves the mailbox. A user who already has an email
- * address is 400 invalid_request with reason email_has_address.
+ * POST {basePath}/email/add with { email }: starts adding an address to the signed-in user, or changing the one they
+ * have (review 15 section 5, the twelve readings, point 1). The token and the session, the body (400 invalid_request),
+ * the address (reason email_address), a recent reverification (403), one self_service hit, email_send and
+ * email_recipient (429), then the verify_address challenge, bound to this session, and the email cookie: 200
+ * { sent: true }, whoever holds the address; that is said only after the code proves the mailbox.
  */
 async function addAddress(run: PasswordRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -327,17 +370,19 @@ async function addAddress(run: PasswordRun, request: Request): Promise<Response>
   const sendLimited = await countEmailSend(run.storage, run.c.config, run.c.addressHash, address);
   if (sendLimited !== null) return refuse(run.c, "rate_limited", sendLimited.retryAfterSeconds);
   const binding = newEmailBinding();
-  const outcome = await run.storage.startAddEmail(caller.userId, address, binding);
-  if (outcome?.outcome === "has_email") return refuseFor(run, "email_has_address");
+  const outcome = await run.storage.startAddEmail(caller.sessionId, address, binding);
   if (outcome?.outcome === "user_not_found") return refuse(run.c, "session_ended");
   return started(run, outcome, binding, address);
 }
 
 /**
- * POST {basePath}/email/add/verify with { code }, signed in, in the browser whose email cookie names the challenge. The
- * token and the session, the code's form and the cookie (the generic 400 invalid_request), one self_service hit, then
- * the code. A right code adds the email account (200 { done: true }, the email cookie cleared) or, when another user
- * holds the address, answers 400 invalid_request with reason email_taken. Nothing is sent.
+ * POST {basePath}/email/add/verify with { code }, signed in, in the browser whose email cookie names the challenge, and
+ * in the session that started it: no re-verification is checked here, since /email/add asked for it and only that
+ * session can complete the challenge (the twelve readings, point 8). The token and the session, the code's form and the
+ * cookie (the generic 400 invalid_request), one self_service hit, then the code; nothing is hashed. A right code adds
+ * the email account, or changes the user's address (the password moves to it and the user's other sessions end), 200
+ * { done: true } with the email cookie cleared; when another user holds the address it answers 400 invalid_request with
+ * reason email_taken. Nothing is sent.
  */
 async function addVerify(run: PasswordRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -355,12 +400,11 @@ async function addVerify(run: PasswordRun, request: Request): Promise<Response> 
   );
   switch (added?.outcome) {
     case "added":
-      run.c.logger("email.address_added");
+    case "changed":
+      run.c.logger(added.outcome === "added" ? "email.address_added" : "email.address_changed");
       return success({ done: true }, [run.cookies.clearEmail()]);
     case "taken":
       return refuseFor(run, "email_taken");
-    case "has_email":
-      return refuseFor(run, "email_has_address");
     case "refused":
       return codeRefused(run, "challenge_refused");
     default:

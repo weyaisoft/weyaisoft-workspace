@@ -174,6 +174,7 @@ export const tableFields = {
     purpose: oneOf(EMAIL_CHALLENGE_PURPOSES),
     emailLower: v.string(),
     userId: v.optional(v.string()),
+    sessionId: v.optional(v.string()),
     codeHash: v.optional(v.string()),
     linkHash: v.optional(v.string()),
     attempts: v.number(),

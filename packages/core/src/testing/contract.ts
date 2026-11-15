@@ -2869,6 +2869,14 @@ export function runStorageContract(
     // ---- passwords (TST-0162, TST-0164, ARC-0099 to ARC-0103; review 15 sections 2 and 5) ----
 
     const PASSWORD_FLOWS: readonly OperationName[] = ["readPassword", "recordPasswordFailure", "passwordSignIn", ...SIGN_IN_FLOWS];
+    /** The two sign-in buckets as the route gives them, with room for a hundred failures. */
+    const FAILURE_BUCKETS = [
+      { key: "password_sign_in_address:contract", limit: 1000, windowSeconds: 900 },
+      { key: "password_sign_in_account:contract", limit: 1000, windowSeconds: 900 },
+    ] as const;
+    /** One wrong password against the account's stored value, as the route counts it. */
+    const failOnce = async (adapter: StorageContractAdapter, accountId: string, verifiedHash: string = CONTRACT_PASSWORD_HASH) =>
+      adapter.recordPasswordFailure(FAILURE_BUCKETS, { accountId, verifiedHash });
     /** The profile of an email account, as the password flows give completeSignIn. */
     const emailWho = (address: string): SignInProfile => ({
       provider: "email",
@@ -2948,7 +2956,11 @@ export function runStorageContract(
       const ada = await emailUser(adapter, "ada@example.com");
       const binding = base64urlEncode(randomBytes(16));
       const started = await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "ada@example.com", binding, pendingPasswordHash: passwordHashOf("Q") });
-      same(sortedKeys(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash())), sortedKeys({ outcome: "notice", emailLower: "ada@example.com" }), "the claim for a known address");
+      same(
+        sortedKeys(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash())),
+        sortedKeys({ outcome: "notice", type: "existing_account_notice", emailLower: "ada@example.com" }),
+        "the claim for a known address",
+      );
       same((await rows(adapter, "emailChallenges")).length, 0, "the noticed challenge is gone");
       same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "none" }, "a second run");
       same([(await rows(adapter, "passwords")).length, (await rows(adapter, "users")).length], [0, 1], "passwords and users");
@@ -2979,18 +2991,36 @@ export function runStorageContract(
       same(await adapter.claimEmailChallenge(noRequired.challengeId, true, randomHash(), randomHash(), null), { outcome: "none" }, "a reset while passwords are off");
 
       const github = await signIn(adapter);
-      same((await adapter.startAddEmail("users:missing", "new@example.com", base64urlEncode(randomBytes(16)))).outcome, "user_not_found", "an unknown user");
-      const emailHolder = (await rows(adapter, "accounts")).find((row) => row.providerUserId === "ada@example.com")?.userId as string;
-      same((await adapter.startAddEmail(emailHolder, "other@example.com", base64urlEncode(randomBytes(16)))).outcome, "has_email", "a user who has an email account");
-      const added = await adapter.startAddEmail(github.userId, "ada@example.com", base64urlEncode(randomBytes(16)));
+      same((await adapter.startAddEmail(newSessionId(), "new@example.com", base64urlEncode(randomBytes(16)))).outcome, "user_not_found", "an unknown session");
+      const holder = await signIn(adapter, emailWho("holder@example.com"));
+      same((await adapter.startAddEmail(holder.sessionId, "other@example.com", base64urlEncode(randomBytes(16)))).outcome, "started", "a user who has an email account: a change of address");
+      const added = await adapter.startAddEmail(github.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)));
       check(added.outcome === "started", "adding another user's address starts as any other");
       const addRequired = randomHash();
       same((await adapter.claimEmailChallenge(added.challengeId, false, randomHash(), randomHash(), addRequired)).outcome, "send", "the code goes to the mailbox whoever holds it");
       const addRow = (await rows(adapter, "emailChallenges")).find((row) => row._id === added.challengeId);
-      same([addRow?.purpose, addRow?.userId, addRow?.codeHash, addRow?.linkHash], ["verify_address", github.userId, addRequired, undefined], "the verify_address row");
+      same(
+        [addRow?.purpose, addRow?.userId, addRow?.sessionId, addRow?.codeHash, addRow?.linkHash],
+        ["verify_address", github.userId, github.sessionId, addRequired, undefined],
+        "the verify_address row, bound to the session that started it",
+      );
     });
 
-    contractCase("TST-0162: readPassword, the failure count, and the hundredth failure in a row turning the password off", PASSWORD_FLOWS, async () => {
+    contractCase("TST-0162: a refused sign-in's one operation counts both buckets for any address, and a full bucket counts nothing", PASSWORD_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const recorded = { outcome: "recorded", disabled: false, retryAfterSeconds: null };
+      same(sortedKeys(await adapter.recordPasswordFailure(FAILURE_BUCKETS, null)), sortedKeys(recorded), "an address with no password");
+      const counts = async () => (await rows(adapter, "rateLimits")).filter((row) => row.key.startsWith("password_sign_in_")).map((row) => [row.key, row.count]).sort();
+      same(await counts(), [["password_sign_in_account:contract", 1], ["password_sign_in_address:contract", 1]], "both buckets after one failure");
+      const tight = [{ key: "password_sign_in_account:tight", limit: 1, windowSeconds: 900 }] as const;
+      same((await adapter.recordPasswordFailure(tight, null)).retryAfterSeconds, null, "the first failure in a bucket of one");
+      const full = await adapter.recordPasswordFailure(tight, null);
+      check(typeof full.retryAfterSeconds === "number" && full.retryAfterSeconds > 0, `a full bucket gives its wait, not ${String(full.retryAfterSeconds)}`);
+      same((await rows(adapter, "rateLimits")).find((row) => row.key === "password_sign_in_account:tight")?.count, 1, "a full bucket counts nothing");
+      await refused(adapter.recordPasswordFailure([], null), "no bucket");
+    });
+
+    contractCase("TST-0162: readPassword, the failure count, and the hundredth failure in a row turning the password off and starting its email", [...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS], async () => {
       const adapter = createAdapter({});
       same(await adapter.readPassword("nobody@example.com"), { outcome: "none" }, "an unknown address");
       const noPassword = await passwordUser(adapter, "code@example.com", null);
@@ -2998,27 +3028,38 @@ export function runStorageContract(
       same(await adapter.readPassword("code@example.com"), { outcome: "none" }, "an email account with no password");
       const ada = await passwordUser(adapter, "ada@example.com");
       same(sortedKeys(await adapter.readPassword("ada@example.com")), sortedKeys({ outcome: "found", accountId: ada.accountId, hash: CONTRACT_PASSWORD_HASH, disabled: false }), "the stored password");
-      same(await adapter.recordPasswordFailure(ada.accountId, passwordHashOf("S")), { outcome: "unchanged" }, "a failure against a value changed since it was read");
+      same((await failOnce(adapter, ada.accountId, passwordHashOf("S"))).disabled, false, "a failure against a value changed since it was read");
+      same((await passwordOf(adapter, ada.accountId))?.failedCount, 0, "which counts nothing on the password");
       for (let failure = 1; failure < 100; failure += 1) {
-        same(sortedKeys(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH)), sortedKeys({ outcome: "recorded", disabled: false }), `failure ${failure}`);
+        same(sortedKeys(await failOnce(adapter, ada.accountId)), sortedKeys({ outcome: "recorded", disabled: false, retryAfterSeconds: null }), `failure ${failure}`);
       }
       same((await passwordOf(adapter, ada.accountId))?.failedCount, 99, "the count after 99 failures");
+      same((await rows(adapter, "emailChallenges")).length, 0, "no email before the hundredth");
       const before = adapter.clock.now();
-      same(sortedKeys(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH)), sortedKeys({ outcome: "recorded", disabled: true }), "the hundredth failure");
+      same((await failOnce(adapter, ada.accountId)).disabled, true, "the hundredth failure");
       const off = await passwordOf(adapter, ada.accountId);
       same(off?.failedCount, 100, "the count when the password turned off");
       check(typeof off?.disabledAt === "number" && off.disabledAt >= before, `the password turned off: disabledAt ${String(off?.disabledAt)}, not at or after ${before}`);
       same((await eventsOf(adapter, ada.userId)).filter((type) => type === "password_disabled").length, 1, "password_disabled once");
+      const notice = (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "password_disabled");
+      same([notice.length, notice[0]?.emailLower, notice[0]?.codeHash, notice[0]?.linkHash], [1, "ada@example.com", undefined, undefined], "the notice's challenge, with no code and no link");
+      same(
+        sortedKeys(await adapter.claimEmailChallenge(notice[0]?._id as string, false, randomHash(), null, randomHash())),
+        sortedKeys({ outcome: "notice", type: "password_disabled", emailLower: "ada@example.com" }),
+        "the job's claim sends the notice",
+      );
+      same((await rows(adapter, "emailChallenges")).length, 0, "the notice's challenge is gone once claimed");
       const readOff = await adapter.readPassword("ada@example.com");
       same(readOff.outcome === "found" && readOff.disabled, true, "read as off");
-      same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "unchanged" }, "a failure once it is off");
+      same((await failOnce(adapter, ada.accountId)).disabled, false, "a failure once it is off");
+      same([(await passwordOf(adapter, ada.accountId))?.failedCount, (await rows(adapter, "emailChallenges")).length], [100, 0], "which counts nothing and sends nothing");
       same((await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH)).outcome, "refused", "the right password once it is off");
     });
 
     contractCase("TST-0162: passwordSignIn signs in, sets the count back to 0 and stores a rehash; a password changed since it was read is refused", PASSWORD_FLOWS, async () => {
       const adapter = createAdapter({});
       const ada = await passwordUser(adapter, "ada@example.com");
-      for (let failure = 0; failure < 5; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
+      for (let failure = 0; failure < 5; failure += 1) await failOnce(adapter, ada.accountId);
       const signed = await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH);
       check(signed.outcome === "signed_in", `the password signs in, not ${signed.outcome}`);
       same([signed.userId, (await passwordOf(adapter, ada.accountId))?.failedCount], [ada.userId, 0], "the user and the count after the sign-in");
@@ -3035,7 +3076,8 @@ export function runStorageContract(
       const adapter = createAdapter({});
       const ada = await passwordUser(adapter, "ada@example.com");
       const other = await signIn(adapter, emailWho("ada@example.com"));
-      for (let failure = 0; failure < 100; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
+      for (let failure = 0; failure < 100; failure += 1) await failOnce(adapter, ada.accountId);
+      const resetRows = async () => (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "reset_password");
       const binding = base64urlEncode(randomBytes(16));
       const sent = await sendPasswordChallenge(adapter, await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: "ada@example.com", binding }), binding);
       const fresh = passwordHashOf("U");
@@ -3043,7 +3085,7 @@ export function runStorageContract(
       const complete = async (codeHash: string) =>
         adapter.completePasswordReset({ kind: "code", challengeId: sent.challengeId, binding, codeHash, purposes: ["reset_password"] }, fresh, subject, "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
       same((await complete(randomHash())).outcome, "refused", "a wrong code");
-      same((await rows(adapter, "emailChallenges"))[0]?.attempts, 1, "the wrong code counts");
+      same((await resetRows())[0]?.attempts, 1, "the wrong code counts");
       adapter.clock.advance(1);
       const reset = await complete(sent.codeHash);
       check(reset.outcome === "signed_in", `the reset signs in, not ${reset.outcome}`);
@@ -3051,10 +3093,58 @@ export function runStorageContract(
       same([password?.hash, password?.failedCount, password?.disabledAt], [fresh, 0, undefined], "the password after the reset");
       same([await live(adapter, ada.sessionId), await live(adapter, other.sessionId), await live(adapter, reset.sessionId)], [false, false, true], "the sessions after the reset");
       const events = await eventsOf(adapter, ada.userId);
-      same([events.includes("session_revoked:credential_changed"), events.includes("password_reset"), events.includes("session_revoked:credential_removed")], [true, true, false], "the events");
-      same((await rows(adapter, "emailChallenges")).length, 0, "the challenge is used up");
+      same(
+        [events.includes("session_revoked:credential_changed"), events.includes("password_reset"), events.includes("password_set"), events.includes("session_revoked:credential_removed")],
+        [true, true, false, false],
+        "the events: a password replaced is password_reset",
+      );
+      same((await resetRows()).length, 0, "the challenge is used up");
       same((await complete(sent.codeHash)).outcome, "refused", "the same code again");
       same((await passwordSignInWith(adapter, ada.accountId, fresh)).outcome, "signed_in", "the new password signs in");
+    });
+
+    contractCase("TST-0162: a reset of an email account with no password creates one and records password_set, not password_reset", [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "completePasswordReset"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com", null);
+      const binding = base64urlEncode(randomBytes(16));
+      const sent = await sendPasswordChallenge(adapter, await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: "ada@example.com", binding }), binding);
+      const fresh = passwordHashOf("X");
+      const subject = await accountSubject("email", "ada@example.com");
+      const reset = await adapter.completePasswordReset({ kind: "code", ...sent, purposes: ["reset_password"] }, fresh, subject, "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+      check(reset.outcome === "signed_in", `the reset signs in, not ${reset.outcome}`);
+      same((await passwordOf(adapter, ada.accountId))?.hash, fresh, "the password the reset created");
+      const events = await eventsOf(adapter, ada.userId);
+      same([events.includes("password_set"), events.includes("password_reset")], [true, false], "the event says the password was set");
+    });
+
+    contractCase("TST-0162: checkResetCode checks the code before any rule or hash, counts a wrong one, and a spent right one uses up an attempt", [...EMAIL_JOB_FLOWS, "checkResetCode"], async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "ada@example.com");
+      const binding = base64urlEncode(randomBytes(16));
+      const sent = await sendPasswordChallenge(adapter, await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: "ada@example.com", binding }), binding);
+      const proof = (codeHash: string, of: string = binding) => ({ kind: "code", challengeId: sent.challengeId, binding: of, codeHash, purposes: ["reset_password"] }) as const;
+      const attempts = async () => (await rows(adapter, "emailChallenges")).find((row) => row._id === sent.challengeId)?.attempts;
+      same(await adapter.checkResetCode(proof(sent.codeHash), false), { outcome: "valid" }, "the right code");
+      same(await attempts(), 0, "a right code counts nothing");
+      same(await adapter.checkResetCode(proof(sent.codeHash, base64urlEncode(randomBytes(16))), false), { outcome: "refused" }, "another browser's binding");
+      same(await attempts(), 0, "another binding counts nothing");
+      same(await adapter.checkResetCode(proof(randomHash()), false), { outcome: "refused" }, "a wrong code");
+      same(await attempts(), 1, "a wrong code counts");
+      same(await adapter.checkResetCode(proof(sent.codeHash), true), { outcome: "valid" }, "a right code spent on a refused password");
+      same(await attempts(), 2, "the spent attempt counts");
+      for (let attempt = 3; attempt <= 5; attempt += 1) await adapter.checkResetCode(proof(randomHash()), false);
+      same(await attempts(), undefined, "the fifth attempt deletes the challenge");
+      same(await adapter.checkResetCode(proof(sent.codeHash), false), { outcome: "refused" }, "the right code once the challenge is gone");
+      const signInBinding = base64urlEncode(randomBytes(16));
+      const other = await adapter.startEmailChallenge({ purpose: "sign_in", emailLower: "ada@example.com", binding: signInBinding });
+      const claimed = await adapter.claimEmailChallenge(other.challengeId, false, randomHash(), null, null);
+      check(claimed.outcome === "send", "the sign-in code is sent");
+      const signInRow = (await rows(adapter, "emailChallenges")).find((row) => row._id === other.challengeId);
+      same(
+        await adapter.checkResetCode({ kind: "code", challengeId: other.challengeId, binding: signInBinding, codeHash: signInRow?.codeHash as string, purposes: ["reset_password"] }, false),
+        { outcome: "refused" },
+        "a sign-in code is no reset code",
+      );
     });
 
     contractCase("TST-0162: changePassword sets or changes the password, keeps the caller's session and ends the others as credential_changed", [...SIGN_IN_FLOWS, "changePassword", "checkSession", "revokeSession"], async () => {
@@ -3083,14 +3173,16 @@ export function runStorageContract(
       same(await adapter.changePassword(github.sessionId, first), { outcome: "not_live" }, "an ended session");
     });
 
-    contractCase("TST-0162: adding an address reports another user's address only after its code, and adds a free one with account_linked", [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "startAddEmail", "completeAddEmail"], async () => {
+    contractCase("TST-0162: adding an address reports another user's address only after its code, adds a free one with account_linked, only in the session that asked, and changes an address", [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "startAddEmail", "completeAddEmail", "checkSession"], async () => {
       const adapter = createAdapter({});
       await emailUser(adapter, "taken@example.com");
-      const caller = await signIn(adapter);
+      const who = profile();
+      const caller = await signIn(adapter, who);
+      const callerElsewhere = await signIn(adapter, who);
       const stranger = await signIn(adapter);
       const add = async (address: string) => {
         const binding = base64urlEncode(randomBytes(16));
-        const started = await adapter.startAddEmail(caller.userId, address, binding);
+        const started = await adapter.startAddEmail(caller.sessionId, address, binding);
         check(started.outcome === "started", "the add starts");
         return sendPasswordChallenge(adapter, started, binding, false);
       };
@@ -3104,6 +3196,8 @@ export function runStorageContract(
       const free = await add("new@example.com");
       same(await adapter.completeAddEmail(proof(free), stranger.sessionId), { outcome: "refused" }, "another user's session");
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another user's try counts nothing");
+      same(await adapter.completeAddEmail(proof(free), callerElsewhere.sessionId), { outcome: "refused" }, "the same user's other session");
+      same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another session's try counts nothing");
       same(await adapter.completeAddEmail(proof(free), caller.sessionId), { outcome: "added" }, "the right code adds the address");
       const account = (await rows(adapter, "accounts")).find((row) => row.provider === "email" && row.userId === caller.userId);
       same([account?.providerUserId, account?.emailVerified], ["new@example.com", true], "the email account");
@@ -3112,7 +3206,25 @@ export function runStorageContract(
         [["email", "new@example.com"]],
         "account_linked with provider email",
       );
-      same((await adapter.startAddEmail(caller.userId, "more@example.com", base64urlEncode(randomBytes(16)))).outcome, "has_email", "a second address");
+      same([await live(adapter, caller.sessionId), await live(adapter, callerElsewhere.sessionId)], [true, true], "adding a first address ends no session");
+
+      // A change of address (the twelve readings, point 1): the password moves, the old row goes, the other sessions end.
+      const oldId = account?._id as string;
+      await adapter.transact((tx) => tx.insert("passwords", { userId: caller.userId, accountId: oldId, hash: CONTRACT_PASSWORD_HASH, failedCount: 3, updatedAt: tx.now() }));
+      adapter.clock.advance(1);
+      const moved = await add("moved@example.com");
+      same(await adapter.completeAddEmail(proof(moved), caller.sessionId), { outcome: "changed" }, "the right code changes the address");
+      const emailAccounts = (await rows(adapter, "accounts")).filter((row) => row.provider === "email" && row.userId === caller.userId);
+      same(emailAccounts.map((row) => row.providerUserId), ["moved@example.com"], "one email account, at the new address");
+      const passwords = (await rows(adapter, "passwords")).filter((row) => row.userId === caller.userId);
+      same([passwords.length, passwords[0]?.accountId, passwords[0]?.hash], [1, emailAccounts[0]?._id, CONTRACT_PASSWORD_HASH], "the password moved to the new account");
+      same([await live(adapter, caller.sessionId), await live(adapter, callerElsewhere.sessionId)], [true, false], "the caller's session stays, the other ends");
+      const events = await eventsOf(adapter, caller.userId);
+      same(
+        [events.includes("session_revoked:credential_changed"), (await rows(adapter, "authEvents")).some((event) => event.type === "account_unlinked" && event.providerUserId === "new@example.com")],
+        [true, true],
+        "credential_changed, and the old address unlinked",
+      );
     });
 
     contractCase("TST-0162: removing an email account deletes its password, and deleting the user deletes it too", [...SIGN_IN_FLOWS, "unlinkAccount", "deleteUserStart", "cleanupBatch"], async () => {
@@ -3129,13 +3241,22 @@ export function runStorageContract(
       same((await rows(adapter, "passwords")).length, 0, "passwords after the deletion");
     });
 
-    contractCase("TST-0162: the admin read says whether a password is set and off, and no view holds a hash", [...PASSWORD_FLOWS, "adminGetUser", "getSelf"], async () => {
+    contractCase("TST-0162: the admin read says whether a password is set and off on the email account only, and no view holds a hash", [...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "adminGetUser", "getSelf"], async () => {
       const adapter = createAdapter({});
       const ada = await passwordUser(adapter, "ada@example.com");
+      adapter.clock.advance(1);
+      await adapter.transact((tx) => tx.insert("accounts", { userId: ada.userId, provider: "github", providerUserId: "contract-1", login: "ada", linkedAt: tx.now() }));
       const view = await adapter.adminGetUser(ada.userId);
-      same(view?.accounts.map((account) => [account.provider, account.passwordSet, account.passwordDisabled]), [["email", true, false]], "the password state");
-      for (let failure = 0; failure < 100; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
-      same((await adapter.adminGetUser(ada.userId))?.accounts.map((account) => account.passwordDisabled), [true], "off after 100 failures");
+      same(
+        view?.accounts.map((account) => [account.provider, "passwordSet" in account ? account.passwordSet : "none", "passwordDisabled" in account ? account.passwordDisabled : "none"]),
+        [
+          ["email", true, false],
+          ["github", "none", "none"],
+        ],
+        "the password state, on the email account only",
+      );
+      for (let failure = 0; failure < 100; failure += 1) await failOnce(adapter, ada.accountId);
+      same((await adapter.adminGetUser(ada.userId))?.accounts.map((account) => account.passwordDisabled), [true, undefined], "off after 100 failures");
       const self = await adapter.getSelf(ada.sessionId);
       const seen = JSON.stringify([view, await adapter.adminGetUser(ada.userId), self, await rows(adapter, "authEvents")]);
       same([seen.includes("evo-pbkdf2"), seen.includes(CONTRACT_PASSWORD_HASH.slice(-20))], [false, false], "no hash in the views or events");

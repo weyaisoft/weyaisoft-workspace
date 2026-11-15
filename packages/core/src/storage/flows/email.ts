@@ -42,6 +42,7 @@ import type {
 import { EMAIL_CHALLENGE_PURPOSES, type EmailChallengeDoc, type EmailChallengePurpose, type UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
+import { sessionIsLive } from "./match.js";
 import { completeSignIn, readReplaced } from "./signin.js";
 
 /** The provider id of an email account (review 15 section 2): its subject is the normalised address. */
@@ -58,8 +59,6 @@ export const EMAIL_CHALLENGE_SWEEP_BATCH_SIZE = 1000;
 export const EMAIL_CHALLENGE_SWEEP_IDLE_DELAY_MS = 600_000;
 /** The longest address a challenge holds, the bound of an email address. */
 const MAX_ADDRESS_LENGTH = 254;
-/** The most of a user's accounts a flow reads to find its email account: one per provider, far above any real config. */
-const USER_ACCOUNTS_LIMIT = 100;
 
 /** A keyed hash: 32 bytes as 43 base64url characters. */
 const HASH = /^[A-Za-z0-9_-]{43}$/;
@@ -116,7 +115,9 @@ function readInput(input: unknown): EmailChallengeInput {
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "input.emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
-  if (purpose === "verify_address") throw fault(caller, "input.purpose", "sign_in, sign_up or reset_password (startAddEmail starts verify_address)");
+  if (purpose === "verify_address" || purpose === "password_disabled") {
+    throw fault(caller, "input.purpose", "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled)");
+  }
   const checkedBinding = requireBinding(binding, caller, "input.binding");
   if (purpose === "sign_up") {
     const pendingPasswordHash = requirePasswordHash(source.pendingPasswordHash, caller, "input.pendingPasswordHash");
@@ -126,7 +127,7 @@ function readInput(input: unknown): EmailChallengeInput {
 }
 
 /** The row a started challenge has beyond its purpose, address and binding. */
-type ChallengeExtras = { readonly pendingPasswordHash?: string; readonly userId?: string };
+type ChallengeExtras = { readonly pendingPasswordHash?: string; readonly userId?: string; readonly sessionId?: string };
 
 /** Steps 2 to 5 of startEmailChallenge, shared with startAddEmail. */
 async function insertChallenge(
@@ -237,24 +238,33 @@ export async function startEmailChallenge(tx: Transaction, input: EmailChallenge
 }
 
 /**
- * Starts adding an address to the signed-in user (ARC-0099), as one operation, after the route checked the session and
- * its reverification: a missing, banned or deleted user is `user_not_found`, and a user who already has an email account
- * is `has_email` (one account per provider per user, ARC-0048), with nothing written; neither reads the address.
- * Otherwise the verify_address challenge holding the user is started as startEmailChallenge starts one, whoever holds
- * the address, so the answer says nothing about it.
+ * Starts adding an address to the signed-in user, or changing the one they have (ARC-0099; review 15 section 5, the
+ * twelve readings, points 1 and 8), as one operation, after the route checked the session and its reverification: a
+ * session that is not live, or whose user is banned or deleted, is `user_not_found`, with nothing written and no address
+ * read. Otherwise the verify_address challenge holding the user and the session is started as startEmailChallenge starts
+ * one, whoever holds the address, so the answer says nothing about it; only that session can complete it.
  */
-export async function startAddEmail(tx: Transaction, userId: string, emailLower: string, binding: string): Promise<StartAddEmailOutcome> {
+export async function startAddEmail(tx: Transaction, sessionId: string, emailLower: string, binding: string): Promise<StartAddEmailOutcome> {
   const caller = "startAddEmail";
-  const id = requireString(userId, caller, "userId", true);
+  const id = requireString(sessionId, caller, "sessionId", true);
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
   const checkedBinding = requireBinding(binding, caller, "binding");
-  const user = await tx.get("users", id);
-  if (!usable(user)) return { outcome: "user_not_found" };
-  const held = await tx.query("accounts", "by_userId", { eq: [user._id], limit: USER_ACCOUNTS_LIMIT });
-  if (held.some((account) => account.provider === EMAIL_PROVIDER)) return { outcome: "has_email" };
-  return insertChallenge(tx, "verify_address", emailLower, checkedBinding, { userId: user._id });
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [id], limit: 1 });
+  const user = session === undefined ? null : await tx.get("users", session.userId);
+  if (session === undefined || !usable(user) || !sessionIsLive(user, session, tx.now())) return { outcome: "user_not_found" };
+  return insertChallenge(tx, "verify_address", emailLower, checkedBinding, { userId: user._id, sessionId: id });
+}
+
+/**
+ * Starts the password_disabled notice (review 15 section 5, the twelve readings, point 9), inside the operation that
+ * turned the password off: a challenge row of that purpose for the account's address, scheduled through the email job as
+ * every other message is. It carries no code and no link: no browser holds it, so its binding is empty and no proof
+ * matches it, and the job's claim deletes it as it sends the notice.
+ */
+export async function startPasswordDisabledNotice(tx: Transaction, emailLower: string, userId: string): Promise<void> {
+  await insertChallenge(tx, "password_disabled", emailLower, "", { userId });
 }
 
 /**
@@ -273,6 +283,8 @@ export async function startAddEmail(tx: Transaction, userId: string, emailLower:
  *    - reset_password: send `requiredCodeHash`'s code for an address whose user may sign in.
  *    - verify_address: send `requiredCodeHash`'s code while the row's user may still sign in, whoever holds the
  *      address: that is said only after the code proves the mailbox.
+ *    - password_disabled: `notice` of that type while the address's email account and its usable user remain, and the
+ *      row is deleted in the same operation.
  *    Anything else is `none`, with nothing written; so is a password purpose while `requiredCodeHash` is null.
  * 4. On send, the hash of each thing the message carries is written, and only that one (review 15 section 5, records
  *    pass 29): a row left without a code hash takes no code, and one without a link hash no link. The unique index on
@@ -311,7 +323,7 @@ export async function claimEmailChallenge(
       if (account !== undefined) {
         if (!usable(owner)) return NONE;
         await tx.delete("emailChallenges", row._id);
-        return { outcome: "notice", emailLower: row.emailLower };
+        return { outcome: "notice", type: "existing_account_notice", emailLower: row.emailLower };
       }
       if (allowSignUp && required !== null) carries = { code: required, link };
       break;
@@ -321,6 +333,10 @@ export async function claimEmailChallenge(
     case "verify_address":
       if (row.userId !== undefined && usable(await tx.get("users", row.userId)) && required !== null) carries = { code: required, link: null };
       break;
+    case "password_disabled":
+      if (account === undefined || !usable(owner)) return NONE;
+      await tx.delete("emailChallenges", row._id);
+      return { outcome: "notice", type: "password_disabled", emailLower: row.emailLower };
   }
   if (carries === null || (carries.code === null && carries.link === null)) return NONE;
   await tx.patch("emailChallenges", row._id, {

@@ -97,7 +97,6 @@ export type EmailRefusalReason =
   | "password_too_short"
   | "password_too_long"
   | "password_breached"
-  | "email_has_address"
   | "email_taken"
   | "no_email_account";
 

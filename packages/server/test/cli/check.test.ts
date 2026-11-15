@@ -97,6 +97,12 @@ describe("evo-auth-server check", () => {
     expect(present.code).toBe(0);
     expect(present.out.split("\n")).toContain("  EVO_AUTH_PASSWORD_PEPPER: present");
     expect(present.out).not.toContain(pepper);
+    // With passwords off the variable may stay set: present, with a note that nothing reads it.
+    const off = await liveProject();
+    const unused = await runWith(off.dir, { env: { ...off.env, EVO_AUTH_PASSWORD_PEPPER: pepper } }, "check");
+    expect(unused.code).toBe(0);
+    expect(unused.out.split("\n")).toContain("  EVO_AUTH_PASSWORD_PEPPER: present; unused while emailAuth.password is off");
+    expect(unused.out).not.toContain(pepper);
   });
 
   it("names a GitHub client secret that is missing, once, and exits 1", async () => {

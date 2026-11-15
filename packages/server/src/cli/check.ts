@@ -188,8 +188,11 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
     if (!faulty.has(variable)) io.out(`  ${variable}: present`);
   }
   // The password pepper is needed only while emailAuth.password is on; createAuth below names it when it is missing.
+  // With passwords off it may still be set, and is reported with a note that nothing reads it (the twelve readings, 10).
   const pepper = "EVO_AUTH_PASSWORD_PEPPER";
-  if (!faulty.has(pepper) && io.env[pepper] !== undefined && io.env[pepper] !== "") io.out(`  ${pepper}: present`);
+  if (!faulty.has(pepper) && io.env[pepper] !== undefined && io.env[pepper] !== "") {
+    io.out(`  ${pepper}: present${config?.emailAuth.password === true ? "" : "; unused while emailAuth.password is off"}`);
+  }
   const proxy = "EVO_AUTH_PROXY_SECRET";
   if (!faulty.has(proxy)) {
     if (io.env[proxy] !== undefined && io.env[proxy] !== "") io.out(`  ${proxy}: present`);

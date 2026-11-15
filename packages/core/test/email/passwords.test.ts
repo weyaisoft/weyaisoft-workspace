@@ -158,6 +158,68 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     expect(right.headers.getSetCookie()).toHaveLength(3);
   });
 
+  it("makes the same storage calls, one operation after the reads, for an unknown address, an address with no password and a wrong password", async () => {
+    const pw = await passwordWorld({ code: true });
+    await signUp(pw);
+    // An email account with no password: made by a code sign-in with sign-up on.
+    const coder = new Browser(pw.world);
+    await send(coder, "/email/sign-in/code", { email: "code@example.test" });
+    expect((await send(coder, "/email/verify", { code: pw.mail.lastTo("code@example.test")?.code })).status).toBe(200);
+    expect([pw.world.adapter.dump("accounts").length, pw.world.adapter.dump("passwords").length]).toEqual([2, 1]);
+    const callsOf = async (address: string, password: string) => {
+      const before = pw.world.calls.length;
+      const answer = await new Browser(pw.world).send("/email/sign-in/password", { method: "POST", body: JSON.stringify({ email: address, password }) });
+      return { calls: operations(pw.world).slice(before), text: await answer.text() };
+    };
+    const unknown = await callsOf("nobody@example.test", PASSWORD);
+    const none = await callsOf("code@example.test", PASSWORD);
+    const wrong = await callsOf(ADA, "a wrong but long passphrase");
+    expect(unknown.calls).toEqual(["hitRateLimit", "hitRateLimit", "readPassword", "recordPasswordFailure"]);
+    expect(none.calls).toEqual(unknown.calls);
+    expect(wrong.calls).toEqual(unknown.calls);
+    expect(new Set([unknown.text, none.text, wrong.text]).size).toBe(1);
+    expect(pw.world.adapter.dump("passwords")[0]?.failedCount).toBe(1);
+  });
+
+  it("checks a reset code before the password rules and the hash: a wrong code runs neither, a refused password uses up an attempt, and the fifth ends the challenge", async () => {
+    const pw = await passwordWorld({}, { password: { breachCheck: true } });
+    const breached = "a breached but long passphrase";
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(breached)));
+    const hex = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const guarded = globalThis.fetch;
+    let lookups = 0;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (!url.startsWith("https://api.pwnedpasswords.com/range/")) return guarded(input, init);
+      lookups += 1;
+      // The fake lists only the breached passphrase's suffix: any other password is not breached.
+      return new Response(`${hex.slice(5)}:3\r\n`, { status: 200 });
+    });
+    await signUp(pw);
+    const browser = new Browser(pw.world);
+    await send(browser, "/email/reset/request", { email: ADA });
+    const code = pw.mail.lastTo(ADA)?.code as string;
+    const wrongCode = code === "000000" ? "000001" : "000000";
+    const attempts = () => pw.world.adapter.dump("emailChallenges").find((row) => row.purpose === "reset_password")?.attempts;
+    const complete = (given: string, password: string) => send(browser, "/email/reset/complete", { code: given, password });
+    lookups = 0;
+    const derive = vi.spyOn(crypto.subtle, "deriveBits");
+
+    expect(await bodyOf(await complete(wrongCode, NEW_PASSWORD))).toEqual({ error: "invalid_request" });
+    expect([lookups, derive.mock.calls.length, attempts()]).toEqual([0, 0, 1]);
+    expect(await bodyOf(await complete(code, breached))).toEqual({ error: "invalid_request", reason: "password_breached" });
+    expect([lookups, derive.mock.calls.length, attempts()]).toEqual([1, 0, 2]);
+    expect(await bodyOf(await complete(code, "short"))).toEqual({ error: "invalid_request", reason: "password_too_short" });
+    expect([lookups, derive.mock.calls.length, attempts()]).toEqual([1, 0, 3]);
+    for (let attempt = 4; attempt <= 5; attempt += 1) await complete(wrongCode, NEW_PASSWORD);
+    expect([lookups, derive.mock.calls.length, attempts()]).toEqual([1, 0, undefined]);
+    // After the fifth the challenge is gone: a wrong code and the right one alike run nothing and are refused.
+    expect(await bodyOf(await complete(wrongCode, NEW_PASSWORD))).toEqual({ error: "invalid_request" });
+    expect(await bodyOf(await complete(code, NEW_PASSWORD))).toEqual({ error: "invalid_request" });
+    expect([lookups, derive.mock.calls.length]).toEqual([1, 0]);
+    expect((await signInPassword(new Browser(pw.world), ADA, PASSWORD)).status).toBe(200);
+  });
+
   it("keeps the passwords, the pepper and the codes out of every stored row, event and log line, and the address out of events and log lines", async () => {
     const pw = await passwordWorld();
     await signUp(pw);
@@ -243,25 +305,39 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     expect(await bodyOf(short)).toEqual({ error: "invalid_request", reason: "password_too_short" });
   });
 
-  it("adds an address only with reverification, says another user holds one only after its code, and removing it deletes its password", async () => {
+  it("adds an address only with reverification, changes the one a user has, says another user holds one only after its code, and removing it deletes its password", async () => {
     const pw = await passwordWorld({ code: true });
     await signUp(pw, "taken@example.test");
-    // The caller signs up with an address; below, a second account is linked and the email account unlinked, so the
-    // caller has no email account and can add one.
+    // The caller signs up with an address and changes it; below, a second account is linked and the email account
+    // unlinked, so the caller has no email account and adds one.
     const github = await signUp(pw, "first@example.test");
     const bearer = (): string => github.accessToken();
     expect((await send(github, "/email/add", { email: "more@example.test" }, bearer())).status).toBe(403);
     await reverified(pw.world, github);
-    const has = await send(github, "/email/add", { email: "more@example.test" }, bearer());
-    expect(await bodyOf(has)).toEqual({ error: "invalid_request", reason: "email_has_address" });
+
+    // A change of address (the twelve readings, point 1), completed only by the session that asked for it (point 8).
+    const elsewhere = new Browser(pw.world);
+    expect((await signInPassword(elsewhere, "first@example.test", PASSWORD)).status).toBe(200);
+    pw.world.clock.advance(1000);
+    expect(await bodyOf(await send(github, "/email/add", { email: "more@example.test" }, bearer()))).toEqual({ sent: true });
+    const moreCode = pw.mail.lastTo("more@example.test")?.code;
+    expect(await bodyOf(await send(github, "/email/add/verify", { code: moreCode }, elsewhere.accessToken()))).toEqual({ error: "invalid_request" });
+    expect(await bodyOf(await send(github, "/email/add/verify", { code: moreCode }, bearer()))).toEqual({ done: true });
+    expect([await isLive(pw.world, github), await isLive(pw.world, elsewhere)]).toEqual([true, false]);
+    expect(events(pw.world)).toContain("session_revoked:credential_changed");
+    expect((await signInPassword(new Browser(pw.world), "more@example.test", PASSWORD)).status).toBe(200);
+    expect((await signInPassword(new Browser(pw.world), "first@example.test", PASSWORD)).status).toBe(400);
 
     // Unlink the email account after linking a second one directly, so the user has no email account left.
-    const userId = pw.world.adapter.dump("accounts").find((row) => row.providerUserId === "first@example.test")?.userId as string;
+    const userId = pw.world.adapter.dump("accounts").find((row) => row.providerUserId === "more@example.test")?.userId as string;
     await pw.world.adapter.transact((tx) => tx.insert("accounts", { userId, provider: "github", providerUserId: "77", login: "first", linkedAt: tx.now() }));
-    const unlinked = await send(github, "/account/unlink", { provider: "email", providerUserId: "first@example.test" }, bearer());
+    const unlinked = await send(github, "/account/unlink", { provider: "email", providerUserId: "more@example.test" }, bearer());
     expect(unlinked.status).toBe(200);
     expect(pw.world.adapter.dump("passwords").map((row) => row.userId)).not.toContain(userId);
-    expect(pw.world.adapter.dump("authEvents").filter((event) => event.type === "account_unlinked").map((event) => event.provider)).toEqual(["email"]);
+    expect(pw.world.adapter.dump("authEvents").filter((event) => event.type === "account_unlinked").map((event) => [event.provider, event.providerUserId])).toEqual([
+      ["email", "first@example.test"],
+      ["email", "more@example.test"],
+    ]);
 
     pw.mail.clear();
     const taken = await send(github, "/email/add", { email: "taken@example.test" }, bearer());
@@ -282,6 +358,7 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
       ["github", "77"],
     ]);
     expect(pw.world.adapter.dump("authEvents").filter((event) => event.type === "account_linked").map((event) => [event.provider, event.providerUserId])).toEqual([
+      ["email", "more@example.test"],
       ["email", "free@example.test"],
     ]);
   });
@@ -326,11 +403,37 @@ describe("TST-0164: which routes the table lists, and the messages they send", (
     expect([pw.world.adapter.dump("users").length, pw.world.adapter.dump("passwords").length]).toEqual([1, 0]);
   });
 
-  it("lists the password routes only while emailAuth.password is on", async () => {
+  it("lists the password routes only while emailAuth.password is on, and adding an address while any email sign-in setting is", async () => {
     const off = await passwordWorld({ password: false, code: true });
-    for (const path of ["/email/sign-in/password", "/email/reset/request", "/email/reset/complete", "/email/password/change", "/email/add", "/email/add/verify"]) {
+    for (const path of ["/email/sign-in/password", "/email/reset/request", "/email/reset/complete", "/email/password/change"]) {
       expect((await send(new Browser(off.world), path, {})).status).toBe(404);
     }
+    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(off.world), path, {})).status).toBe(401);
+    const link = await passwordWorld({ password: false, link: true });
+    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(link.world), path, {})).status).toBe(401);
+    const none = await passwordWorld({ password: false, signUp: false });
+    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(none.world), path, {})).status).toBe(404);
+  });
+
+  it("lets a provider-only user add an address with passwords off, then sign in by a code sent to it", async () => {
+    const pw = await passwordWorld({ password: false, code: true });
+    // A provider-only user: signed up by a code, given a GitHub account, and the email account removed.
+    const browser = new Browser(pw.world);
+    await send(browser, "/email/sign-in/code", { email: "first@example.test" });
+    expect((await send(browser, "/email/verify", { code: pw.mail.lastTo("first@example.test")?.code })).status).toBe(200);
+    const userId = pw.world.adapter.dump("accounts").find((row) => row.providerUserId === "first@example.test")?.userId as string;
+    await pw.world.adapter.transact((tx) => tx.insert("accounts", { userId, provider: "github", providerUserId: "78", login: "first", linkedAt: tx.now() }));
+    await reverified(pw.world, browser);
+    expect((await send(browser, "/account/unlink", { provider: "email", providerUserId: "first@example.test" }, browser.accessToken())).status).toBe(200);
+
+    expect(await bodyOf(await send(browser, "/email/add", { email: "added@example.test" }, browser.accessToken()))).toEqual({ sent: true });
+    const message = pw.mail.lastTo("added@example.test");
+    expect([message?.type, typeof message?.code, message?.url]).toEqual(["verify_address", "string", undefined]);
+    expect(await bodyOf(await send(browser, "/email/add/verify", { code: message?.code }, browser.accessToken()))).toEqual({ done: true });
+    const later = new Browser(pw.world);
+    await send(later, "/email/sign-in/code", { email: "added@example.test" });
+    expect((await send(later, "/email/verify", { code: pw.mail.lastTo("added@example.test")?.code })).status).toBe(200);
+    expect(pw.world.adapter.dump("users")).toHaveLength(1);
   });
 
   it("puts a code in every sign_up, verify_address and reset_password message whichever of code and link is on, and a link in sign_up only with link on", async () => {
@@ -398,6 +501,11 @@ describe("TST-0166: throttling, the 100-failure disable and the sign-up bucket",
     expect(await bodyOf(hundredth)).toEqual({ error: "invalid_request", reason: "invalid_credentials" });
     expect(pw.world.adapter.dump("passwords")[0]?.disabledAt).toBe(pw.world.clock.now());
     expect(events(pw.world)).toContain("password_disabled");
+    // The person is told, through the job, with how to reset it, and no code (the twelve readings, point 9).
+    const notice = pw.mail.lastTo(ADA);
+    expect([notice?.type, notice?.code, notice?.expiresAt]).toEqual(["password_disabled", undefined, undefined]);
+    expect(notice?.subject).toMatch(/^Your .+ password was turned off$/);
+    expect(notice?.text).toContain("Forgot password?");
     pw.world.clock.advance(900_000);
     const right = await signInPassword(new Browser(pw.world), ADA, PASSWORD);
     expect(await bodyOf(right)).toEqual({ error: "invalid_request", reason: "invalid_credentials" });

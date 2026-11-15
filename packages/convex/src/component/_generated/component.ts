@@ -574,6 +574,122 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      checkResetCode: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          proof: {
+            binding: string;
+            challengeId: string;
+            codeHash: string;
+            kind: "code";
+            purposes: Array<
+              | "sign_in"
+              | "sign_up"
+              | "verify_address"
+              | "reset_password"
+              | "password_disabled"
+            >;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          spend: boolean;
+        },
+        any,
+        Name
+      >;
       claimEmailChallenge: FunctionReference<
         "mutation",
         "internal",
@@ -778,7 +894,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             codeHash: string;
             kind: "code";
             purposes: Array<
-              "sign_in" | "sign_up" | "verify_address" | "reset_password"
+              | "sign_in"
+              | "sign_up"
+              | "verify_address"
+              | "reset_password"
+              | "password_disabled"
             >;
           };
           sessionId: string;
@@ -894,7 +1014,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                 codeHash: string;
                 kind: "code";
                 purposes: Array<
-                  "sign_in" | "sign_up" | "verify_address" | "reset_password"
+                  | "sign_in"
+                  | "sign_up"
+                  | "verify_address"
+                  | "reset_password"
+                  | "password_disabled"
                 >;
               }
             | {
@@ -902,7 +1026,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                 kind: "link";
                 linkHash: string;
                 purposes: Array<
-                  "sign_in" | "sign_up" | "verify_address" | "reset_password"
+                  | "sign_in"
+                  | "sign_up"
+                  | "verify_address"
+                  | "reset_password"
+                  | "password_disabled"
                 >;
               };
           replaced: {
@@ -1023,7 +1151,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             codeHash: string;
             kind: "code";
             purposes: Array<
-              "sign_in" | "sign_up" | "verify_address" | "reset_password"
+              | "sign_in"
+              | "sign_up"
+              | "verify_address"
+              | "reset_password"
+              | "password_disabled"
             >;
           };
           replaced: {
@@ -2496,7 +2628,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
-          accountId: string;
+          buckets: Array<{ key: string; limit: number; windowSeconds: number }>;
+          emailJob: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -2584,6 +2717,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          password: { accountId: string; verifiedHash: string } | null;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -2591,7 +2725,6 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
-          verifiedHash: string;
         },
         any,
         Name
@@ -4616,6 +4749,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -4623,7 +4757,6 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
-          userId: string;
         },
         any,
         Name

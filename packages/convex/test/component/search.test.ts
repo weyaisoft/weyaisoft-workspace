@@ -217,12 +217,12 @@ describe("TST-0097 the admin search by login and by email on the component", () 
     const twin = named(component, await component.adapter.adminGetUser(component.ids.twin as string)) as Record<string, Any>;
     expect(twin.user.email).toBe("twin@example.com");
     expect(twin.accounts).toEqual([
-      { provider: "github", login: "Twin", email: "twin@example.com", emailVerified: false, linkedAt: expect.any(Number), passwordSet: false, passwordDisabled: false },
-      { provider: "gitlab", login: "twin", email: "TWIN@example.com", emailVerified: true, linkedAt: expect.any(Number), passwordSet: false, passwordDisabled: false },
+      { provider: "github", login: "Twin", email: "twin@example.com", emailVerified: false, linkedAt: expect.any(Number) },
+      { provider: "gitlab", login: "twin", email: "TWIN@example.com", emailVerified: true, linkedAt: expect.any(Number) },
     ]);
     const none = named(component, await component.adapter.adminGetUser(component.ids["shared-1"] as string)) as Record<string, Any>;
     expect(none.user).not.toHaveProperty("email");
-    expect(none.accounts).toEqual([{ provider: "github", login: "shared-login", emailVerified: false, linkedAt: expect.any(Number), passwordSet: false, passwordDisabled: false }]);
+    expect(none.accounts).toEqual([{ provider: "github", login: "shared-login", emailVerified: false, linkedAt: expect.any(Number) }]);
   });
 
   it("refuses a search by a field the routes do not send, in the component's validator", async () => {

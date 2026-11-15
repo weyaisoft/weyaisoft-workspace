@@ -387,8 +387,12 @@ export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 /** A role key (ARC-0082): a lower-case letter, then lower-case letters, digits, - and _, at most 32 characters. */
 export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
 
-/** What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset. */
-export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password"] as const);
+/**
+ * What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset, and
+ * the notice that a password was turned off after 100 failures in a row (review 15 section 5, the twelve readings, point
+ * 9), a row that carries no code and no link and only takes that notice through the email job.
+ */
+export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "password_disabled"] as const);
 export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
 
 /**
@@ -398,13 +402,15 @@ export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
  * without them; the job sets both at once, and only when a message is sent, so a row without them is one nothing was
  * sent for, and every code and link meets the generic refusal (review 15 section 5, the code route's timing).
  * `binding` is the random id the sealed email cookie of the browser that asked holds beside the row's id. `attempts`
- * counts wrong codes; the fifth deletes the row. `userId` is the signed-in user a verify_address challenge adds the address to, and `pendingPasswordHash` the hash of the
+ * counts wrong codes; the fifth deletes the row. `userId` is the signed-in user a verify_address challenge adds the address to and `sessionId` the session that
+ * started it, which alone may complete it (review 15 section 5, the twelve readings, point 8); `pendingPasswordHash` is the hash of the
  * password a sign_up challenge holds until its code is used (ARC-0099). A flow refuses a row at or past `expiresAt`, and a sweep removes it.
  */
 export interface EmailChallengeFields {
   purpose: EmailChallengePurpose;
   emailLower: string;
   userId?: string | undefined;
+  sessionId?: string | undefined;
   codeHash?: string | undefined;
   linkHash?: string | undefined;
   attempts: number;

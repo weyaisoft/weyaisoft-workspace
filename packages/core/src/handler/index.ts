@@ -66,7 +66,7 @@ import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } fro
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
-import { PASSWORD_STORAGE_OPERATIONS, type PasswordRouteName, handlePassword } from "../email/password-routes.js";
+import { ADD_EMAIL_STORAGE_OPERATIONS, PASSWORD_STORAGE_OPERATIONS, type PasswordRouteName, handlePassword } from "../email/password-routes.js";
 import { NAME_STORAGE_OPERATIONS, handleAccountName } from "../selfservice/name.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
@@ -228,7 +228,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
-      ...(anyEmailRoute ? EMAIL_STORAGE_OPERATIONS : []),
+      ...(anyEmailRoute ? [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS] : []),
       ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
     ]),
   ];
@@ -381,7 +381,9 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "emailPasswordChange":
       case "emailAdd":
       case "emailAddVerify": {
-        if (keys.emailKey === undefined || pieces.pepper === null) throw new Error("auth.handler: the email-challenge key or the pepper is missing");
+        // The two address routes run with passwords off too, and hash nothing; the others need the pepper.
+        const addOnly = route.name === "emailAdd" || route.name === "emailAddVerify";
+        if (keys.emailKey === undefined || (!addOnly && pieces.pepper === null)) throw new Error("auth.handler: the email-challenge key or the pepper is missing");
         return handlePassword(route.name satisfies PasswordRouteName, request, {
           ...selfService(),
           storage,

@@ -35,6 +35,7 @@ import type {
 import { type AuthEventDoc, emailVerifiedOf, type JsonValue, type Metadata, prefixRange, type UserDoc } from "../records.js";
 import type { IndexRange, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
+import { EMAIL_PROVIDER } from "./email.js";
 import { sessionIsLive } from "./match.js";
 import { requireActor } from "./revoke.js";
 import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
@@ -540,7 +541,8 @@ export async function adminListUsers(tx: Transaction, input: AdminListUsersInput
  * email?, emailVerified, linkedAt, passwordSet, passwordDisabled}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user
  * id, a lowercase search form or a password hash; an email is left out when there is none, and emailVerified is true
  * only for a stored true. passwordSet and passwordDisabled say whether the account has a password and whether it is off
- * (ARC-0102). null for a missing user or one marked deleted. The route adds isAdmin. Writes nothing.
+ * (ARC-0102), on an email account only (review 15 section 5, the twelve readings, point 11). null for a missing user or
+ * one marked deleted. The route adds isAdmin. Writes nothing.
  */
 export async function adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null> {
   requireNonEmptyString(userId, "adminGetUser", "userId");
@@ -548,7 +550,9 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
   if (!isListed(user)) return null;
   const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
   const passwords: ({ readonly disabledAt?: number | undefined } | undefined)[] = [];
-  for (const account of accounts) passwords.push((await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 }))[0]);
+  for (const account of accounts) {
+    passwords.push(account.provider === EMAIL_PROVIDER ? (await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 }))[0] : undefined);
+  }
   return {
     user: {
       id: user._id,
@@ -565,8 +569,9 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
       ...(account.email === undefined ? {} : { email: account.email }),
       emailVerified: emailVerifiedOf(account),
       linkedAt: account.linkedAt,
-      passwordSet: passwords[index] !== undefined,
-      passwordDisabled: passwords[index] !== undefined && passwords[index]?.disabledAt !== undefined,
+      ...(account.provider === EMAIL_PROVIDER
+        ? { passwordSet: passwords[index] !== undefined, passwordDisabled: passwords[index] !== undefined && passwords[index]?.disabledAt !== undefined }
+        : {}),
     })),
   };
 }

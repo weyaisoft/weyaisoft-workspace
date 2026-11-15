@@ -81,8 +81,8 @@ const REQ_0020: Record<string, readonly string[]> = {
   memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
   invitations: ["organizationId", "role", "tokenHash", "invitedBy", "issuer", "createdAt", "expiresAt"],
   // One-time email codes and links (review 15, ARC-0095): a new table holding only keyed hashes, each set only once its
-  // message is sent (review 15 section 5, the code route's timing).
-  emailChallenges: ["purpose", "emailLower", "userId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
+  // message is sent (review 15 section 5, the code route's timing). sessionId? binds a verify_address challenge to the session that asked (review 15 section 5, the twelve readings, point 8).
+  emailChallenges: ["purpose", "emailLower", "userId?", "sessionId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
   // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash only.
   passwords: ["userId", "accountId", "hash", "failedCount", "disabledAt?", "updatedAt"],
 };
@@ -200,6 +200,7 @@ describe("component boundary", () => {
         "completeEmailSignIn",
         "startAddEmail",
         "recordPasswordFailure",
+        "checkResetCode",
         "passwordSignIn",
         "completePasswordReset",
         "changePassword",
@@ -387,7 +388,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(46);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(47);
     expect(Object.keys(expected.queries ?? {}).length).toBe(20);
     expect(generatedFunctions()).toEqual(expected);
   });

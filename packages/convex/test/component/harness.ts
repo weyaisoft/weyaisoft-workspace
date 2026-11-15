@@ -422,10 +422,16 @@ class Harness {
           newNonceHash,
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
-      startAddEmail: async (userId, emailLower, binding) =>
-        m("mutations.startAddEmail")({ userId, emailLower, binding, emailJob: await this.emailJobHandle() }),
+      startAddEmail: async (sessionId, emailLower, binding) =>
+        m("mutations.startAddEmail")({ sessionId, emailLower, binding, emailJob: await this.emailJobHandle() }),
       readPassword: (emailLower) => q("readPassword")({ emailLower }),
-      recordPasswordFailure: (accountId, verifiedHash) => m("mutations.recordPasswordFailure")({ accountId, verifiedHash }),
+      recordPasswordFailure: async (buckets, password) =>
+        m("mutations.recordPasswordFailure")({
+          buckets: buckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+          password: password === null ? null : { accountId: password.accountId, verifiedHash: password.verifiedHash },
+          emailJob: await this.emailJobHandle(),
+        }),
+      checkResetCode: (proof, spend) => m("mutations.checkResetCode")({ proof: plain(proof), spend }),
       passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
         m("mutations.passwordSignIn")({
           accountId,

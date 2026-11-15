@@ -3,17 +3,20 @@
 // address and schedules this job with the challenge's id as its only argument; the job decides and sends, after the
 // route has answered, so how long the answer takes says nothing about whether the address has an account.
 //
-// One run: the job makes what a message could carry, the code while emailAuth.code or emailAuth.password is on and the
-// link token while emailAuth.link is, and hashes them with the email-challenge key (the code with the challenge's id).
+// One run: the job makes what a message could carry, a code (which a sign-in message carries only while emailAuth.code
+// is on) and the link token while emailAuth.link is, and hashes them with the email-challenge key (the code with the
+// challenge's id).
 // Then one storage operation, claimEmailChallenge, re-checks that the row is live and has no hashes, reads the
 // address's account, decides by the challenge's purpose and, only for `send`, writes the hashes of what that message
 // carries: only the hash of what is sent is ever written (review 15 section 5, records pass 29), and no request can void
 // the row between the decision and the write. A sign-in message carries the code while emailAuth.code is on and the link
 // while emailAuth.link is; the password task's sign_up, verify_address and reset_password messages always carry the
-// code, and the sign_up message the link too while emailAuth.link is on (review 15 section 5). For `none` (a voided,
+// code, and the sign_up message the link too while emailAuth.link is on (review 15 section 5); verify_address is sent
+// with passwords off too, since an address can be added while any email sign-in setting is on. For `none` (a voided,
 // expired or already sent challenge, or an address that gets nothing) the job ends: nothing written, nothing sent,
-// nothing logged. For `notice` (a sign-up for an address that has an account) it sends the existing_account_notice,
-// which carries no code and no link of its own. For `send` it builds the message and hands it to the sender, outside any
+// nothing logged. For `notice` it sends the notice the claim names, which carries no code and no link of its own: the
+// existing_account_notice (a sign-up for an address that has an account) or password_disabled (a password turned off
+// after 100 failed sign-ins in a row). For `send` it builds the message and hands it to the sender, outside any
 // transaction, under deliverEmail's 30 s bound. A failed or timed-out send is logged as
 // email.send_failed and not retried: the person asks for a new code. A throw from the storage operation reaches the
 // host, which may run the job again; since the hashes are written once, a rerun after they were written sends nothing.
@@ -84,29 +87,20 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
     if (emailKey === null) throw new TypeError(`${CALLER}: the email job runs only while emailAuth.password, emailAuth.code or emailAuth.link is true`);
     const jobStorage = storage as EmailJobContext["storage"];
 
-    const { password, link } = config.emailAuth;
-    const code = config.emailAuth.code || password ? newEmailCode() : null;
+    const { link } = config.emailAuth;
+    const code = newEmailCode();
     const token = link ? newEmailLinkToken() : null;
-    const [codeHash, linkHash] = await Promise.all([
-      code === null ? null : emailCodeHash(emailKey, challengeId, code),
-      token === null ? null : emailLinkHash(emailKey, token),
-    ]);
-    // The sign-in code's hash while emailAuth.code is on; the code a password purpose always carries while passwords are.
-    const found = await jobStorage.claimEmailChallenge(
-      challengeId,
-      config.emailAuth.signUp,
-      config.emailAuth.code ? codeHash : null,
-      linkHash,
-      password ? codeHash : null,
-    );
+    const [codeHash, linkHash] = await Promise.all([emailCodeHash(emailKey, challengeId, code), token === null ? null : emailLinkHash(emailKey, token)]);
+    // The sign-in code's hash while emailAuth.code is on; the code a sign-up, a reset or an added address always carries.
+    const found = await jobStorage.claimEmailChallenge(challengeId, config.emailAuth.signUp, config.emailAuth.code ? codeHash : null, linkHash, codeHash);
     if (found?.outcome === "none") return;
     if (found?.outcome !== "send" && found?.outcome !== "notice") throw unnamed("claimEmailChallenge");
 
     const siteName = siteNameOf(config.publicUrl, config.appName);
     let input: EmailMessageInput;
     if (found.outcome === "notice") {
-      // The notice carries a plain link to the sign-in page and nothing that expires.
-      input = { type: "existing_account_notice", to: found.emailLower, siteName, url: absoluteLink(config.publicUrl, config.signInUrl), now: clock() };
+      // A notice carries a plain link to the sign-in page and nothing that expires.
+      input = { type: found.type, to: found.emailLower, siteName, url: absoluteLink(config.publicUrl, config.signInUrl), now: clock() };
     } else {
       const sendsCode = found.purpose === "sign_in" ? config.emailAuth.code : true;
       const sendsLink = found.purpose === "sign_in" || found.purpose === "sign_up" ? link : false;
@@ -114,7 +108,7 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
         type: found.purpose,
         to: found.emailLower,
         siteName,
-        ...(sendsCode && code !== null ? { code } : {}),
+        ...(sendsCode ? { code } : {}),
         ...(sendsLink && token !== null ? { url: absoluteLink(config.publicUrl, config.signInUrl, EMAIL_LINK_PARAMETER, token) } : {}),
         expiresAt: found.expiresAt,
         now: clock(),
