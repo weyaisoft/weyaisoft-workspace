@@ -499,3 +499,11 @@ failures:
     status: closed
     fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
     test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
+  - id: FAIL-0062
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A percent series'' y axis had no %, and a line chart''s last x label was centred on the plot''s edge, so it touched the card''s edge.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 722: the y axis writes % for a percent series, and a line chart''s last x label ends at the plot''s edge'
+    test: {file: app/chart-axis-browser.test.mjs, name: 'a line chart''s last x label ends at the plot''s edge, and a percent series writes % on its y axis'}
