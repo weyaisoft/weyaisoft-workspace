@@ -57,7 +57,7 @@ Whether the step applies depends on the user:
 - **A password reset** saves the new password, ends the user's other sessions, and leads to the second step instead of signing the person in.
 - **An app that signs in through a [shared sign-in server](hub.md) applies its own setting too.** The hub's second step happens at the hub. An app that relies on it should leave its own `secondFactor` off, or a person is asked twice.
 
-The user's hooks and the user event run at the first factor, because the user row is made or updated there: `onUserCreated`, `onUserUpdated` and the user-updated webhook slot. Only the session and the sign-in event wait for the second step.
+The user's hooks and the user event run at the first factor, because the user row is made or updated there: `onUserCreated`, `onUserUpdated` and the user-updated webhook slot. Only the session, the `onSignIn` hook and the `sign_in` event wait for the second step.
 
 ## The step in between
 
@@ -70,8 +70,8 @@ After a correct first factor that leads to a second step, no session and no toke
 
 How a page learns that a step is pending:
 
-- A JSON first factor (`POST {basePath}/email/sign-in/password`, `POST {basePath}/email/verify`, `POST {basePath}/email/reset/complete`) answers `200` with `{ "secondFactor": { step, methods, expiresAt, account } }` and no token.
-- A first factor that ends in a redirect (a provider's callback, an emailed link) goes to `signInUrl` with `?evo_step=second_factor`. The marker carries nothing else. The page then asks `GET {basePath}/signin/second-factor`, which answers the same object, or the generic 404 when this browser has no pending cookie. A crafted link cannot fake a step.
+- A JSON first factor (`POST {basePath}/email/sign-in/password`, `POST {basePath}/email/verify`, `POST {basePath}/email/verify-link`, `POST {basePath}/email/reset/complete`) answers `200` with `{ "secondFactor": { step, methods, expiresAt, account } }` and no token. An emailed link is one of these: it opens your `signInUrl`, and the page sends its token to `/email/verify-link`.
+- A provider's callback, the first factor that ends in a redirect, goes to `signInUrl` with `?evo_step=second_factor`. The marker carries nothing else. The page then asks `GET {basePath}/signin/second-factor`, which answers the same object, or the generic 404 when this browser has no pending cookie. A crafted link cannot fake a step.
 
 ```json
 { "step": "verify", "methods": ["authenticator", "backup_code", "passkey"], "expiresAt": 1790000000000, "account": "a•••@example.com" }
@@ -170,7 +170,7 @@ There is no notice for a failed second step. Failed attempts are counted and lim
 
 ## Changes that cancel a pending sign-in
 
-A pending sign-in belongs to no session, so a change that ends a user's sessions would not end it. These changes delete the user's pending sign-ins in the same operation: a password reset and a password change, a second factor removed or replaced, a ban, ending every session (by the person, an admin or the command line), deleting the user, unlinking an account, removing a passkey, and changing the address. A reset that finishes under a pending second step deletes the old ones first and keeps the one it has just made. A later `verify` on a deleted one answers `challenge_expired`.
+A pending sign-in belongs to no session, so a change that ends a user's sessions would not end it. These changes delete the user's pending sign-ins in the same operation: a password reset and a password change, a second factor removed or replaced, a ban, ending every session (by the person, an admin or the server API), deleting the user, unlinking an account, removing a passkey, and changing the address. A reset that finishes under a pending second step deletes the old ones first and keeps the one it has just made. A later `verify` on a deleted one answers `challenge_expired`.
 
 This is what a stolen password can no longer do: someone who typed the old password just before a reset keeps no live pending sign-in, and, under `required`, for a user with no factor yet, cannot finish it with an authenticator of their own.
 
