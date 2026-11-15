@@ -267,6 +267,12 @@ class Store:
                 kinds = self._recheck_kinds(db, current, self.kinds)  # A kind others refer to cannot go.
             self.kinds = kinds
 
+    def check_write(self, record, adding=False):
+        """Raise what create (adding) or update would raise for this whole record (schema, a loop, placement),
+        writing nothing: the tools ask the owner only about a write the store would take."""
+        with self.lock:
+            self._checked(self.db, normalise(record), adding=adding)
+
     def _current(self, db, node_id, revision):
         row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
         if row is None:
