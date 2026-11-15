@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.noon",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713325290
+ },
+ "text": {
+  "title_key": "blank.today-words.noon.title",
+  "intent": "Name midday, where the greeting changes.",
+  "description": "The time of day midday; the greeting changes there."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "time_of_day"
+   },
+   "value": 43200000
+  }
+ }
+}

@@ -46,6 +46,24 @@
   },
   "layout.padding": 0
  },
+ "ports": [
+  {
+   "name": "next_round",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "next_round",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/next_round"
+   }
+  }
+ ],
  "content": {
   "props": {
    "body_key": "blank.today.done-text.body"

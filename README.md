@@ -74,14 +74,19 @@ temp/traceability-venv/bin/python -B scripts/cas.py --world demo
 `temp/cas-demo/`) on ports of its own (3499, and 5373 for the app), so it runs beside CAS's world, and prints the address
 to open; `--world demo --stop` stops it. Its four pages sit behind one navigation, the left bar:
 
-- **Today**: three cards (plants that need water, plants doing well, the last watering round), the watering list as a
-  table, and soil moisture over the last fortnight as a chart. **Mark round done** runs a script that sets the count to
-  0 and the last round to now, hides the list and shows a done note, whose **Start a new round** puts them back.
+- **Today**: a greeting for the time of day and a line saying what the plants need, three cards (plants that need
+  water, plants doing well, the last watering round), the watering list as a table, and soil moisture over the last
+  fortnight as a chart. **Mark round done** runs a script that sets the count to 0 and the last round to now, hides the
+  list and shows a done note naming the day the next round is due, whose **Start a new round** puts them back.
 - **Plants**: the eight plants in a table; the **Show care tips** switch shows and hides the care tips under it.
-- **Journal**: type a note and press Enter; a script numbers it, stamps the time and saves it to your profile, so it is
-  still there after a reload.
+- **Journal**: type a note and press **Save note** or Enter; a script numbers it, stamps the time and saves it to your
+  profile, so it is still there after a reload.
 - **Preferences**: **Holiday mode** shows a notice at the top of Today; **Days between rounds** is a number with less and
-  more buttons.
+  more buttons, and moves the next round's date wherever it is shown.
+
+The words that follow the state (the greeting, the line under it, the doing-well count, the next round's date in the
+done note and the holiday notice) come from one program, Today words, which the runtime works out again whenever the
+clock, the last round, the days between rounds or the thirsty count changes.
 
 Screenshots at 1440 by 900, taken with `app/shots.mjs` from a clean clone opened with the command above:
 

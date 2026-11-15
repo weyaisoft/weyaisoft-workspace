@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.six-o-clock",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713326368
+ },
+ "text": {
+  "title_key": "blank.today-words.six-o-clock.title",
+  "intent": "Name six in the evening, where the greeting changes.",
+  "description": "The time of day six in the evening; the greeting changes there."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "time_of_day"
+   },
+   "value": 64800000
+  }
+ }
+}

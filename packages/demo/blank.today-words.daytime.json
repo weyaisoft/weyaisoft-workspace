@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.daytime",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713331932
+ },
+ "text": {
+  "title_key": "blank.today-words.daytime.title",
+  "intent": "Choose the greeting from five in the morning on.",
+  "description": "Good morning before noon, else the afternoon or evening greeting."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  }
+ ]
+}

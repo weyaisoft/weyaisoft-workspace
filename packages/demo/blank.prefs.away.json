@@ -23,11 +23,11 @@
   "description": "Holiday mode and the days between rounds, with a line saying what each does."
  },
  "home": {
-  "capsule": "blank.prefs",
-  "host": "main"
+  "capsule": "blank.prefs.cards",
+  "host": "members"
  },
  "values": {
-  "placement.order": 2,
+  "placement.order": 1,
   "behaviour.foldable": false,
   "layout.child_gap": 28,
   "design.parts": {
@@ -54,7 +54,6 @@
      "font_weight": 600
     }
    }
-  },
-  "layout.max_width": 760
+  }
  }
 }

@@ -65,17 +65,19 @@
    }
   }
  },
- "content": {
-  "props": {
-   "body_key": "blank.today.holiday.body"
-  }
- },
  "ports": [
   {
    "name": "shown",
    "direction": "in",
    "value_type": {
     "kind": "bool"
+   }
+  },
+  {
+   "name": "next_round",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
    }
   }
  ],
@@ -86,6 +88,18 @@
     "kind": "variable",
     "ref": "blank.holiday-mode"
    }
+  },
+  {
+   "port": "next_round",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/next_round"
+   }
   }
- ]
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.holiday.body"
+  }
+ }
 }

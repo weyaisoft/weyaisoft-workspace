@@ -68,6 +68,27 @@
    }
   }
  },
+ "ports": [
+  {
+   "name": "well",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "well",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/doing_well"
+   }
+  }
+ ],
  "content": {
   "props": {
    "body_key": "blank.today.well-card.body"

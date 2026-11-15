@@ -13,12 +13,12 @@
  "text": {
   "title_key": "blank.first.title",
   "help_key": "blank.first.help",
-  "intent": "Greet the owner on Today and say what the plants need.",
-  "description": "The heading of the Today page, Good morning, with a line under it saying three plants are dry and the rest can wait."
+  "intent": "Greet the owner on Today with the right greeting for the time of day.",
+  "description": "The heading of the Today page: Good morning, Good afternoon or Good evening by the time of day, from the Today words program."
  },
  "home": {
-  "capsule": "blank.today",
-  "host": "main"
+  "capsule": "blank.today.head",
+  "host": "members"
  },
  "origin": {
   "made_by": {
@@ -27,33 +27,49 @@
   },
   "created_ms": 1794614400000
  },
- "content": {
-  "props": {
-   "body_key": "blank.first.body"
-  }
- },
  "values": {
   "appearance.frameless": true,
   "design.parts": {
-   "title": {
+   "body": {
     "base": {
      "font_family": "serif",
      "font_size": 40,
      "font_weight": 600,
-     "letter_spacing": -1
-    }
-   },
-   "body": {
-    "base": {
-     "font_size": 17,
+     "letter_spacing": -1,
      "text_colour": {
-      "token": "text_2"
+      "token": "text"
      }
     }
    }
   },
   "behaviour.foldable": false,
   "layout.padding": 0,
-  "placement.order": 0
+  "placement.order": 0,
+  "appearance.show_title": false
+ },
+ "ports": [
+  {
+   "name": "greeting",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "greeting",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/greeting"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.first.body"
+  }
  }
 }

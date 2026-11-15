@@ -20,7 +20,7 @@
  "text": {
   "title_key": "blank.journal.field.title",
   "intent": "Type a note for the journal.",
-  "description": "A text field; Enter saves what is typed as a new note at the top of the journal."
+  "description": "A text field across the card with a Save note button after it; the button or Enter saves the note through the Save note script."
  },
  "home": {
   "capsule": "blank.journal.new",
@@ -53,11 +53,13 @@
     }
    }
   },
-  "layout.padding": 0
+  "layout.padding": 0,
+  "layout.place_contents": "fill"
  },
  "content": {
   "props": {
-   "kind": "text"
+   "kind": "text",
+   "submit_key": "blank.journal.field.submit"
   }
  }
 }

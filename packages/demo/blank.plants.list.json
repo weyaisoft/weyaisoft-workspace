@@ -92,7 +92,7 @@
    },
    "key": "plant",
    "tones": {
-    "healthy": "gain",
+    "healthy": "accent",
     "thirsty": "loss",
     "due_today": "warning"
    }

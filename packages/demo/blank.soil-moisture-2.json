@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.soil-moisture",
+ "id": "blank.soil-moisture-2",
  "type": {
   "id": "variable",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794707868086
+  "created_ms": 1794714015218
  },
  "text": {
-  "title_key": "blank.soil-moisture.title",
-  "intent": "Hold the soil moisture readings of the three thirsty plants.",
-  "description": "Daily soil moisture, in percent, of the calathea, the maidenhair fern and the fiddle-leaf fig, 1 to 14 November 2026."
+  "title_key": "blank.soil-moisture-2.title",
+  "intent": "Hold a fortnight of soil moisture readings, in percent, for the chart.",
+  "description": "One reading a day for the calathea, the maidenhair fern and the fiddle-leaf fig, as a percentage of the pot's water capacity."
  },
  "home": {
   "capsule": "blank.app",
@@ -39,18 +39,21 @@
       },
       "calathea": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       },
       "fern": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       },
       "fig": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       }
      },
      "required": [
@@ -166,18 +169,21 @@
       },
       "calathea": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       },
       "fern": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       },
       "fig": {
        "kind": "decimal",
-       "unit": "none",
-       "min": "0"
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
       }
      },
      "required": [

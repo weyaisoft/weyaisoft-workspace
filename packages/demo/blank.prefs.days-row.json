@@ -23,7 +23,7 @@
   "description": "The Days between rounds number and what it does, one under the other."
  },
  "home": {
-  "capsule": "blank.prefs.away",
+  "capsule": "blank.prefs.rounds",
   "host": "children"
  },
  "values": {

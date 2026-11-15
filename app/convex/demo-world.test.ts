@@ -58,4 +58,10 @@ test('the demo world loads from packages/demo as the agent built it: four pages,
   expect(image.capsules['blank.app'].declaration?.values?.['appearance.theme']).toBe('fernhouse')
   expect(Object.keys(image.capsules).filter(id => image.capsules[id].declaration?.logic?.op?.name === 'script').sort())
     .toEqual(['blank.save-note', 'blank.watering-round'])
+  // The words that follow the state come from one program, and the texts read its outputs.
+  expect(Object.keys((image as { programs?: object }).programs ?? {})).toContain('blank.today-words')
+  const output = (id: string, port: string) => image.capsules[id].declaration?.bindings?.find((b: { port: string }) => b.port === port)?.source
+  expect([output('blank.first', 'greeting'), output('blank.today.well-card', 'well'), output('blank.today.holiday', 'next_round')]).toEqual([
+    { kind: 'output', ref: 'blank.today-words/greeting' }, { kind: 'output', ref: 'blank.today-words/doing_well' },
+    { kind: 'output', ref: 'blank.today-words/next_round' }])
 })
