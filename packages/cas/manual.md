@@ -1173,6 +1173,125 @@
 - Intent: Show one capsule in each form a capsule can take.
 - Description: The Gallery page holds a capsule in every display form, and one floating, one that pops out and one frameless. Its id sorts after Home, so Home stays the first page.
 
+### cas.pages.showcase.alerts
+
+- Type: panel
+- Title: Alerts
+- Intent: Show an alert raised at each attention level.
+- Description: A panel of three buttons, each with its own attention.level (quiet, normal, urgent); pressing one raises an alert from it.
+
+### cas.pages.showcase.alerts.normal
+
+- Type: control
+- Title: Raise a normal alert
+- Intent: Raise an alert at the normal attention level.
+- Description: A button whose press raises an alert; its attention.level is normal, so the alert shows as normal.
+
+### cas.pages.showcase.alerts.quiet
+
+- Type: control
+- Title: Raise a quiet alert
+- Intent: Raise an alert at the quiet attention level.
+- Description: A button whose press raises an alert; its attention.level is quiet, so the alert shows as quiet.
+
+### cas.pages.showcase.alerts.raise
+
+- Type: script
+- Title: Raise alerts
+- Intent: Raise an alert from the Alerts button pressed.
+- Description: Starts on any of the three Alerts buttons and takes the notify effect with that button's message, so the alert is about the button and shows at its attention level.
+
+### cas.pages.showcase.alerts.raise.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Returns once the alert is raised.
+
+### cas.pages.showcase.alerts.raise.me
+
+- Type: rule
+- Title: You
+- Intent: Give the person the alerts are for.
+- Description: The token owner, the profile CAS opens with (scripts/dev_store.py).
+
+### cas.pages.showcase.alerts.raise.normal_message
+
+- Type: rule
+- Title: The normal message
+- Intent: Give the normal alert's words.
+- Description: The text key cas.alert.gallery.normal.
+
+### cas.pages.showcase.alerts.raise.normal_pressed
+
+- Type: step
+- Title: Raise a normal alert pressed
+- Intent: Start on Raise a normal alert.
+- Description: The button trigger of Raise a normal alert.
+
+### cas.pages.showcase.alerts.raise.quiet_message
+
+- Type: rule
+- Title: The quiet message
+- Intent: Give the quiet alert's words.
+- Description: The text key cas.alert.gallery.quiet.
+
+### cas.pages.showcase.alerts.raise.quiet_pressed
+
+- Type: step
+- Title: Raise a quiet alert pressed
+- Intent: Start on Raise a quiet alert.
+- Description: The button trigger of Raise a quiet alert.
+
+### cas.pages.showcase.alerts.raise.tell_normal
+
+- Type: step
+- Title: Tell (normal)
+- Intent: Show the normal alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.tell_quiet
+
+- Type: step
+- Title: Tell (quiet)
+- Intent: Show the quiet alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.tell_urgent
+
+- Type: step
+- Title: Tell (urgent)
+- Intent: Show the urgent alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.urgent_message
+
+- Type: rule
+- Title: The urgent message
+- Intent: Give the urgent alert's words.
+- Description: The text key cas.alert.gallery.urgent.
+
+### cas.pages.showcase.alerts.raise.urgent_pressed
+
+- Type: step
+- Title: Raise an urgent alert pressed
+- Intent: Start on Raise an urgent alert.
+- Description: The button trigger of Raise an urgent alert.
+
+### cas.pages.showcase.alerts.text
+
+- Type: text
+- Title: Each button raises an alert at its own attention level. Quiet alerts are listed without interrupting, normal ones show, urgent ones show first and are read out at once.
+- Intent: Say what the Alerts buttons do.
+- Description: The body of the Alerts panel.
+
+### cas.pages.showcase.alerts.urgent
+
+- Type: control
+- Title: Raise an urgent alert
+- Intent: Raise an alert at the urgent attention level.
+- Description: A button whose press raises an alert; its attention.level is urgent, so the alert shows as urgent.
+
 ### cas.pages.showcase.compact
 
 - Type: program

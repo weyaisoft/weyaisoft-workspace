@@ -523,3 +523,11 @@ failures:
     status: closed
     fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
     test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
+  - id: FAIL-0065
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An alert had no attention level: every notice a script raised showed and was announced the same way, so nothing could be listed quietly or put first as urgent (BRN-0139).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 738: attention.level (quiet, normal, urgent) at setting catalogue 13; an alert takes its capsule''s level, urgent first and announced at once, quiet listed unannounced, ties by capsule id'
+    test: {file: app/src/effect-handlers.test.tsx, name: 'an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced'}

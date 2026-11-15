@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 12,
+ "version": 13,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -1971,6 +1971,26 @@
    "label_key": "setting.attention.edge_highlight.label",
    "since": 1,
    "help_key": "setting.attention.edge_highlight.help"
+  },
+  {
+   "id": "attention.level",
+   "group": "attention",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "quiet",
+     "normal",
+     "urgent"
+    ]
+   },
+   "default": "normal",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.level.label",
+   "since": 13,
+   "help_key": "setting.attention.level.help"
   },
   {
    "id": "data.stale_after_s",
