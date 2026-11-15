@@ -122,9 +122,10 @@ class AsksAndEdit(unittest.TestCase):
         from synapse_hud.host import win32
         from synapse_hud.host.host import Host
         host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
-        host.clicks = win32.Clicks(clock=lambda: now[0])
+        host.clicks = win32.Clicks(clock=lambda: now[0], ticks=lambda: round(now[0] * 1000))
         patches = [mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
-                   for target, value in (("rect", lambda hwnd: list(rect)), ("scale", lambda hwnd: 1.0))]
+                   for target, value in (("rect", lambda hwnd: list(rect)), ("scale", lambda hwnd: 1.0),
+                                         ("root", lambda hwnd: hwnd))]
         if not catch_up:
             patches.append(mock.patch("synapse_hud.host.host.CATCH_UP_S", 0))
         for patcher in patches:
@@ -133,10 +134,19 @@ class AsksAndEdit(unittest.TestCase):
         return host
 
     @staticmethod
-    def _click(host, now, at, x=600, y=350, injected=False):
-        """Raw Input sees a press and release at device px (x, y); the page's click comes 0.1 s after."""
+    def _window(**fields):
+        import threading
+        from types import SimpleNamespace
+        return SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, **fields)
+
+    @staticmethod
+    def _click(host, now, at, window=None, where=(100, 50), x=600, y=350, injected=False, hit=1):
+        """Raw Input sees a press Windows sent to window hit and the release, at device px (x, y); the page's
+        mouse-down for it (at where, page px) comes with the press, its click 0.2 s after."""
         now[0] = at
-        host.clicks.record(injected, x, y, ["down"])
+        host.clicks.record(injected, x, y, ["down"], hit=hit)
+        if window is not None:
+            host.on_message(window, {"type": "down", "button": 0, "pointer": True, "x": where[0], "y": where[1]})
         now[0] = at + 0.1
         host.clicks.record(injected, x, y, ["up"])
         now[0] = at + 0.2
@@ -145,17 +155,16 @@ class AsksAndEdit(unittest.TestCase):
         """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
         surface answer_after_s as it is now (drawn again or moved since), a press for an ask the page did not draw, or
         an injected press read after a real click elsewhere never answers; the owner's real click does."""
-        from types import SimpleNamespace
         now, rect = [100.0], [500, 300, 300, 120]
         host = self._host(now, rect)
         first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
         ask_id = first["ask_id"]
-        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame=FRAME, seq=1, drawn=DRAWN)
+        window = self._window(ask=True, visible=True, frame=FRAME, seq=1, drawn=DRAWN, node_id="hud.ask")
         host.ask_shown = ask_id
         host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
 
         def press(at, injected=False, ask=ask_id, where=(100, 50)):
-            self._click(host, now, at, injected=injected)
+            self._click(host, now, at, window, where, injected=injected)
             host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask,
                                  "x": where[0], "y": where[1]})
             return self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"]
@@ -176,19 +185,18 @@ class AsksAndEdit(unittest.TestCase):
     def test_a_tooltip_opening_on_the_ask_does_not_restart_its_wait(self):
         """Pointing at Approve opens its tooltip, which grows the ask window around the ask without moving it: his click
         a moment later still answers (seen in the VM: the hover-then-click was refused)."""
-        from types import SimpleNamespace
         now, rect = [100.0], [491, 307, 300, 120]
         host = self._host(now, rect)
         ask_id = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})[
             "ask_id"]
-        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame=FRAME, seq=1, drawn=DRAWN)
+        window = self._window(ask=True, visible=True, frame=FRAME, seq=1, drawn=DRAWN, node_id="hud.ask")
         host.ask_shown = ask_id
         host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
         now[0] = 100.6  # The tooltip opens above the ask (no room below): the box starts 60 px higher.
         window.drawn = {**DRAWN, "y": 247, "height": 180, "ask": ask_id, "seq": 1}
         rect[1], rect[3] = 247, 180
         host.ask_seen(window, window.drawn)
-        self._click(host, now, 101.1, x=545, y=388)
+        self._click(host, now, 101.1, window, (54, 141), x=545, y=388)
         host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask_id,
                              "x": 54, "y": 141})
         self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "approved")
@@ -228,19 +236,19 @@ console.log(draws);
     def test_a_dock_acts_as_owner_only_on_his_real_click(self):
         """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
         does."""
-        from types import SimpleNamespace
         now = [100.0]
         host = self._host(now, [500, 300, 300, 120])
-        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
         press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
         host.on_message(window, press)
         self.assertFalse(self.hud.view.edit)  # No mouse button seen at all.
-        self._click(host, now, 105.0, injected=True)
+        self._click(host, now, 105.0, window, injected=True)
         host.on_message(window, press)
         self.assertFalse(self.hud.view.edit)
-        self._click(host, now, 106.0)
+        self._click(host, now, 106.0, window)
         host.on_message(window, {**press, "pointer": False})  # A key or a script on the page, not the mouse.
         self.assertFalse(self.hud.view.edit)
+        self._click(host, now, 107.0, window)
         host.on_message(window, press)
         self.assertTrue(self.hud.view.edit)
 
@@ -248,40 +256,74 @@ console.log(draws);
         """Windows posts the raw input of a click as it sends the click to the page, so the page's message can reach
         the host first: the host waits briefly for it rather than refusing the owner's real click."""
         import threading
-        from types import SimpleNamespace
 
         now = [100.0]
         host = self._host(now, [500, 300, 300, 120], catch_up=True)
-        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
 
         def raw_input_read():
-            host.clicks.record(False, 600, 350, ["down"])
+            host.clicks.record(False, 600, 350, ["down"], hit=1)
             host.clicks.record(False, 600, 350, ["up"])
 
         threading.Timer(0.05, raw_input_read).start()
+        host.on_message(window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
         host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
         self.assertTrue(self.hud.view.edit)
 
     def test_each_real_click_acts_once(self):
         """A real click counts for one page click only: another program's click at the same spot while the host waits
         for the raw input does not run the button again (it ran twice); two real clicks run it twice."""
-        from types import SimpleNamespace
         now = [100.0]
         host = self._host(now, [500, 300, 300, 120])
-        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        down = {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50}
         press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
-        self._click(host, now, 105.0)
+        self._click(host, now, 105.0, window)
         host.on_message(window, press)  # His click.
-        host.on_message(window, press)  # The made-up click's page message, read before its raw input.
+        host.on_message(window, down)  # The made-up click's page messages, read before its raw input.
+        host.on_message(window, press)
         self._click(host, now, 105.3, injected=True)
         self.assertTrue(self.hud.view.edit)
-        self._click(host, now, 106.0)
-        self._click(host, now, 106.3)
-        host.on_message(window, press)
-        host.on_message(window, press)
+        for at in (106.0, 106.3):
+            self._click(host, now, at, window)
+            host.on_message(window, press)
         self.assertTrue(self.hud.view.edit)  # Off, then on again.
         host.on_message(window, press)
         self.assertTrue(self.hud.view.edit)  # A third page click with no third real click.
+
+    def test_a_real_click_its_page_has_had_never_counts_for_a_later_one(self):
+        """the owner clicks an empty part of a dock (the page reports no click): his press is used up by that mouse-down.
+        A button then drawn under the pointer and another program's click there (posted to the page, no raw input)
+        do not run it, even when the page's messages reach the host out of order. It ran within CLICK_FRESH_S."""
+        import threading
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        down = {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50}
+        press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
+        now[0] = 105.0
+        host.clicks.record(False, 600, 350, ["down"], hit=1)
+        host.clicks.record(False, 600, 350, ["up"])
+        now[0] = 105.3  # The made-up click's down and press overtake his down on their way to the host.
+        later = [threading.Thread(target=host.on_message, args=(window, {**m, "_order": n}))
+                 for n, m in ((3, press), (2, down))]
+        for thread in later:
+            thread.start()
+        host.on_message(window, {**down, "_order": 1})  # His mouse-down on the empty part.
+        for thread in later:
+            thread.join()
+        self.assertFalse(self.hud.view.edit)
+        self.assertEqual(window.turn, 3)
+
+    def test_a_real_click_windows_sent_to_another_window_never_counts_for_a_dock(self):
+        """the owner clicks the window under a click-through dock: Windows sends his press to that window, so another
+        program's click posted to the dock at the same spot does not run the dock's button."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        self._click(host, now, 105.0, window, hit=2)  # Windows sent it to window 2 (under the dock).
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        self.assertFalse(self.hud.view.edit)
 
     def test_an_edit_drag_follows_only_real_mouse_movement(self):
         """While the owner drags a dock in edit mode, a program moving the cursor does not move the dock: the move written

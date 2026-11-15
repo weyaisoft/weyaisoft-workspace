@@ -102,9 +102,9 @@
 
   // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode.
   document.addEventListener("pointerdown", function (e) {
-    post({type: "down", button: e.button});
-    if (e.button !== 0 || !model || !model.view.edit) return;
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
+    post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
+    if (e.button !== 0 || !model || !model.view.edit) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }
     if (e.target.closest(".tbar") && !e.target.closest("[data-control]")) post(Object.assign({type: "drag", what: "move"}, by));
   }, true);

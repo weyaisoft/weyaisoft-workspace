@@ -69,6 +69,7 @@ HWND_MESSAGE = H(-3)
 LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
 MOUSE_MOVE_ABSOLUTE, MOUSE_VIRTUAL_DESKTOP = 0x1, 0x2  # RAWMOUSE.usFlags: a position (over the virtual desktop).
 KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
+GA_ROOT = 2
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -82,6 +83,8 @@ for _name, _res, _args in [
     ("IsWindow", wt.BOOL, [H]),
     ("GetWindowRect", wt.BOOL, [H, ctypes.POINTER(wt.RECT)]),
     ("GetCursorPos", wt.BOOL, [ctypes.POINTER(wt.POINT)]),
+    ("WindowFromPoint", H, [wt.POINT]),
+    ("GetAncestor", H, [H, wt.UINT]),
     ("GetAsyncKeyState", ctypes.c_short, [ctypes.c_int]),
     ("GetSystemMetrics", ctypes.c_int, [ctypes.c_int]),
     ("GetDpiForWindow", wt.UINT, [H]),
@@ -100,6 +103,7 @@ for _name, _res, _args in [
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
 kernel32.GetCurrentThreadId.restype, kernel32.GetCurrentThreadId.argtypes = wt.DWORD, []
+kernel32.GetTickCount.restype, kernel32.GetTickCount.argtypes = wt.DWORD, []
 dwmapi.DwmEnableBlurBehindWindow.restype = ctypes.c_long
 dwmapi.DwmEnableBlurBehindWindow.argtypes = [H, ctypes.POINTER(DWM_BLURBEHIND)]
 dwmapi.DwmSetWindowAttribute.restype = ctypes.c_long
@@ -211,6 +215,22 @@ def rect(hwnd):
     return [r.left, r.top, r.right - r.left, r.bottom - r.top]
 
 
+def root(hwnd):
+    """The top-level window a window belongs to (a WebView2 page draws in child windows of its form), or 0."""
+    return (user32.GetAncestor(H(hwnd), GA_ROOT) or 0) if hwnd else 0
+
+
+def hit(x, y):
+    """The top-level window Windows sends a click at (x, y) to (device px): click-through windows (layered and
+    transparent) are passed over as Windows passes over them."""
+    return root(user32.WindowFromPoint(wt.POINT(int(x), int(y))) or 0)
+
+
+def later(tick, mark):
+    """Whether input tick (GetTickCount ms, as WM_INPUT carries) is after mark, across the 49.7-day wrap."""
+    return mark is None or 0 < (tick - mark) & 0xFFFFFFFF < 0x80000000
+
+
 def primary_button_down():
     vk = VK_RBUTTON if user32.GetSystemMetrics(SM_SWAPBUTTON) else VK_LBUTTON
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
@@ -260,14 +280,15 @@ def buttons(raw, swapped=False):
 class Clicks:
     """The primary mouse button's presses and releases as Windows saw them, from Raw Input (WM_INPUT,
     RIDEV_INPUTSINK) on a hidden message-only window on a thread of its own while start()ed: when, where (the cursor
-    when Windows posted it, device pixels) and whether it came with no device (buttons()). The trusted ask surface
-    counts only a press and release from a device, and each one once (take()). It also adds up the cursor's moves that
+    when Windows posted it, device pixels), the window Windows sent it to (hit()), its input tick and whether it came
+    with no device (buttons()). The trusted ask surface counts only a press and release from a device, and each one
+    once (take()). It also adds up the cursor's moves that
     came with real reports (moved()) and whether a device holds the primary button (held()), so an edit-mode drag
     follows the owner's hand and nothing a program makes up. Raw Input only gets a copy: Windows never waits for this
     thread, so it cannot slow the mouse or drop anything, and no window's input is taken."""
 
-    def __init__(self, clock=time.monotonic):
-        self.clock = clock
+    def __init__(self, clock=time.monotonic, ticks=kernel32.GetTickCount):
+        self.clock, self.ticks = clock, ticks  # ticks: Windows' input clock (ms), as WM_INPUT's time.
         self.lock = threading.Lock()  # Held only to read or write what was seen.
         self.changed = threading.Condition(self.lock)
         self.life = threading.Lock()  # start and stop one at a time, so there is never a second watcher.
@@ -278,7 +299,8 @@ class Clicks:
         self.thread, self.thread_id, self.on = None, 0, False
 
     def _forget(self):
-        self.events = []  # (number, "down" | "up", at, x, y, injected), oldest first, not yet used by a page click.
+        # (number, "down" | "up", at, x, y, injected, window hit, input tick), oldest first, not yet used by a page.
+        self.events = []
         self.count = 0
         self.pt = None  # The cursor when the last report of any kind was posted (before that report moved it).
         self.mouse_last = False  # Whether that report was a real mouse's (its move is counted once the next comes).
@@ -308,14 +330,19 @@ class Clicks:
                 self._forget()
 
     def take(self, match, timeout):
-        """Whether match(events) names presses and releases seen (by their numbers), waiting up to timeout for it to:
+        """The presses and releases match(events) names (by their numbers), waiting up to timeout for it to name any:
         Windows posts the raw input here as it sends the click on to the page, so the page's message about the click
-        can arrive first. Those named are used up: each real press and release counts for one page message at most."""
+        can arrive first. Those named are used up: each real press and release counts for one page message at most.
+        Returns them (oldest first), or [] if none."""
         with self.changed:
             got = self.changed.wait_for(lambda: match(list(self.events)), timeout)
-            if got:
-                self.events = [e for e in self.events if e[0] not in got]
-            return bool(got)
+            taken = [e for e in self.events if got and e[0] in got]
+            self.events = [e for e in self.events if e not in taken]
+            return taken
+
+    def seen(self):
+        with self.lock:
+            return list(self.events)
 
     def moved(self):
         with self.lock:
@@ -325,13 +352,14 @@ class Clicks:
         with self.lock:
             return self.real_held
 
-    def record(self, injected, x, y, presses=(), hand=None):
+    def record(self, injected, x, y, presses=(), hand=None, hit=0, tick=None):
         """One raw mouse report: where the cursor was when Windows posted it (before this report moves it, as the
         IMP-0010 VM showed), the primary button's presses and releases in it, and for a device that gives positions
         rather than moves (a pen tablet, a touch screen, remote desktop, a VM's tablet) where it puts the cursor. Only
         real reports' moves count as the owner's: a mouse's move is from its point to the next report's point (so a
         made-up move in between is not counted), a position device's from his last real position to this one (so
-        a made-up move it undoes is not counted against him either)."""
+        a made-up move it undoes is not counted against him either). hit: the top-level window the presses went to;
+        tick: the report's input time (WM_INPUT's), the ticks() clock when not given."""
         with self.changed:
             if self.pt is not None and self.mouse_last:
                 self.real_moved = (self.real_moved[0] + x - self.pt[0], self.real_moved[1] + y - self.pt[1])
@@ -343,14 +371,15 @@ class Clicks:
             self.pt, self.mouse_last = (x, y), not injected and hand is None
             for kind in presses:
                 self.count += 1
-                self.events.append((self.count, kind, self.clock(), x, y, injected))
+                self.events.append((self.count, kind, self.clock(), x, y, injected, hit,
+                                    self.ticks() if tick is None else tick))
                 if not injected:
                     self.real_held = kind == "down"
             if presses:
                 del self.events[:-KEEP]
                 self.changed.notify_all()
 
-    def _input(self, handle, pt):
+    def _input(self, handle, pt, tick):
         raw, size = RAWINPUT(), wt.UINT(ctypes.sizeof(RAWINPUT))
         got = user32.GetRawInputData(H(handle), RID_INPUT, ctypes.byref(raw), ctypes.byref(size),
                                      ctypes.sizeof(RAWINPUTHEADER))
@@ -362,7 +391,7 @@ class Clicks:
             left, top, width, height = (76, 77, 78, 79) if raw.mouse.usFlags & MOUSE_VIRTUAL_DESKTOP else (-1, -1, 0, 1)
             m = [user32.GetSystemMetrics(i) if i >= 0 else 0 for i in (left, top, width, height)]
             hand = (m[0] + raw.mouse.lLastX * m[2] / 65536, m[1] + raw.mouse.lLastY * m[3] / 65536)
-        self.record(injected, pt.x, pt.y, presses, hand)
+        self.record(injected, pt.x, pt.y, presses, hand, hit(pt.x, pt.y) if presses else 0, tick)
 
     def _run(self, ready):
         self.thread_id = kernel32.GetCurrentThreadId()
@@ -374,7 +403,7 @@ class Clicks:
             msg = wt.MSG()
             while self.on and user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
                 if msg.message == WM_INPUT:
-                    self._input(msg.lParam, msg.pt)  # pt: the cursor when Windows posted the message.
+                    self._input(msg.lParam, msg.pt, msg.time)  # pt: the cursor when Windows posted the message.
                 user32.DispatchMessageW(ctypes.byref(msg))  # DefWindowProc frees the raw input.
         finally:
             if self.on:

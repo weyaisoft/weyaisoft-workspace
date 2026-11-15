@@ -4,6 +4,9 @@ only (run.ps1 step meddle), once, then exits; what it saw goes to C:/hud/meddle.
                    host's wait for the real click's raw input)
   move DELAY DX    DELAY s after the button goes down, moves the cursor DX right with mouse_event (injected raw input)
   setpos DELAY DX  the same with SetCursorPos (no raw input at all)
+  post TITLE       as soon as the primary button is let go, posts a click at the cursor straight to the page of the
+                   HUD window titled TITLE (WM_LBUTTONDOWN and WM_LBUTTONUP to its WebView2 input window: no raw input,
+                   and it reaches a click-through window too); review B loop 3
 Logs the cursor when the button went down, before and after its own move, and when the button came up."""
 import ctypes
 import ctypes.wintypes as wt
@@ -11,6 +14,8 @@ import sys
 import time
 
 user32 = ctypes.WinDLL("user32")
+user32.FindWindowW.restype = wt.HWND
+user32.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
 user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # Device pixels, like the host.
 MOVE, DOWN, UP = 0x1, 0x2, 0x4
 out = open("C:/hud/meddle.log", "a", encoding="utf-8")
@@ -44,7 +49,32 @@ mode = sys.argv[1]
 log(f"{mode} {sys.argv[2:]}: waiting")
 wait(held)
 log(f"down at {cursor()}")
-if mode == "click":
+if mode == "post":
+    wait(lambda: not held())
+    x, y = cursor()
+    top = user32.FindWindowW(None, sys.argv[2])
+    found = []
+    each = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+
+    def child(hwnd, _):
+        name = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(hwnd, name, 64)
+        if name.value == "Chrome_RenderWidgetHostHWND":
+            found.append(hwnd)
+        return True
+
+    user32.EnumChildWindows(top, each(child), 0)
+    if not found:
+        log(f"up at {(x, y)}; no page input window under '{sys.argv[2]}' (0x{top or 0:x})")
+        sys.exit(1)
+    pt = wt.POINT(x, y)
+    user32.ScreenToClient(found[0], ctypes.byref(pt))
+    lp = (pt.y & 0xFFFF) << 16 | (pt.x & 0xFFFF)
+    for msg, wp in ((0x0200, 0), (0x0201, 1), (0x0202, 0)):  # WM_MOUSEMOVE, WM_LBUTTONDOWN (MK_LBUTTON), WM_LBUTTONUP
+        user32.PostMessageW(found[0], msg, wp, lp)
+        time.sleep(0.03)
+    log(f"up at {(x, y)}; posted a click at client {(pt.x, pt.y)} to 0x{found[0]:x} in '{sys.argv[2]}'")
+elif mode == "click":
     wait(lambda: not held())
     log(f"up at {cursor()}; clicking there with mouse_event")
     user32.mouse_event(DOWN, 0, 0, 0, 0)
