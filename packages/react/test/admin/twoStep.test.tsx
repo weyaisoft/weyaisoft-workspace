@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { act } from "react";
-import { $$, ADA, ADMIN_CONFIG, ADA_ENTRY, KJ, KJ_ENTRY, ME, NOW, SID_1, adaDetail, adminContext, button, detail, installAdmin, mountPanel, ok, refused, routes, sessions, usersPage } from "./fixtures.js";
+import { $$, ADA, ADMIN_CONFIG, ADA_ENTRY, KJ, KJ_ENTRY, ME, ME_ENTRY, NOW, SID_1, adaDetail, adminContext, button, detail, installAdmin, mountPanel, ok, refused, routes, sessions, usersPage } from "./fixtures.js";
 import { click, settle } from "../components/setup.js";
 
 installAdmin();
@@ -115,5 +115,24 @@ describe("the two-step block", () => {
     expect(routes.current.posts().map((call) => call.path)).toEqual(["/admin/user/second-factor/remove", "/second-factor/reverify", "/admin/user/second-factor/remove"]);
     expect(routes.current.posts()[1]?.body).toEqual({ method: "authenticator", code: "123456" });
     expect(dialog()).toBeNull();
+  });
+  it("offers no Remove on the admin's own account", async () => {
+    const root = await openUser(withFactor(detail(ME, "Grace Hopper", [{ provider: "github", login: "ghopper", linkedAt: NOW }], { isAdmin: true }), FACTOR), ON, ME_ENTRY, true);
+    expect((card(root) as HTMLElement).querySelector("button")).toBeNull();
+  });
+
+  it("says they'll get an email only for a user with an address while email is sent", async () => {
+    const emailAccount = { provider: "email", login: "ada@example.test", linkedAt: NOW };
+    const withEmail = withFactor(detail(ADA, "Ada Lovelace", [emailAccount]), FACTOR);
+    const sending = await openUser(withEmail, { ...ON, emailDelivery: true });
+    await click(button(card(sending) as HTMLElement, "Remove"));
+    expect(text(dialog())).toContain("They'll get an email.");
+  });
+
+  it("says nothing of an email while none is sent", async () => {
+    const emailAccount = { provider: "email", login: "ada@example.test", linkedAt: NOW };
+    const root = await openUser(withFactor(detail(ADA, "Ada Lovelace", [emailAccount]), FACTOR), { ...ON, emailDelivery: false });
+    await click(button(card(root) as HTMLElement, "Remove"));
+    expect(text(dialog())).not.toContain("They'll get an email.");
   });
 });

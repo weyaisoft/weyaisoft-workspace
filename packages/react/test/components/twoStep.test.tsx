@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SignIn, UserProfile } from "../../src/components/index.js";
 import { defaultLocalization as en, formatMessage } from "../../src/localization/index.js";
 import type { PublicConfig } from "../../src/provider/index.js";
-import { passwordTried, withPassword } from "./emailPasswordStates.js";
+import { passwordTried, resetTried, withPassword } from "./emailPasswordStates.js";
 import { ENGLISH_DATA, type StateData } from "./states.js";
 import { SIGN_IN_OPTIONS, assertion, fake, supportPasskeys, throws } from "./webauthn.js";
 import {
@@ -402,5 +402,92 @@ describe("UserProfile's Two-step sign-in section", () => {
     expect(postPaths()).toEqual(["/second-factor/remove", "/second-factor/reverify", "/second-factor/remove"]);
     expect(posts()[1]?.body).toEqual({ method: "backup_code", code: "AB12C-DE34F" });
     expect(text(two)).toContain(en.twoStepTurnedOff);
+  });
+});
+
+describe("the rest of the step's states", () => {
+  it("after a password reset opens with the saved-password line", async () => {
+    const tab = await resetTried(DATA, ok({ secondFactor: VERIFY }));
+    expect(text(q(tab.container, "[data-evo-done-note]"))).toBe(en.secondStepAfterReset);
+    expect(text(tab.container.querySelector("h2"))).toBe(en.secondStepTitle);
+  });
+
+  it("refuses Use a passkey while the wait lasts", async () => {
+    supportPasskeys();
+    const tab = await secondStep(WITH_PASSKEY);
+    retryAfter(60);
+    await type(codeInput(tab.container), "123456");
+    api.current.on("POST", "/signin/second-factor/verify", refused(429, "rate_limited"));
+    await submitCode(tab.container);
+    expect(text(tab.container)).toContain(en.secondStepWaitOne);
+    const passkey = buttonByText(tab.container, en.usePasskey);
+    expect(passkey.getAttribute("aria-disabled")).toBe("true");
+    await click(passkey);
+    expect(postPaths().at(-1)).toBe("/signin/second-factor/verify");
+  });
+
+  it("set-up shows the QR code at 200 px and offers no passkey instead", async () => {
+    api.current.on("POST", "/second-factor/totp/start", STARTED);
+    const tab = await secondStep(SET_UP);
+    const image = q(tab.container, "[data-evo-qr] img") as HTMLImageElement;
+    expect([image.getAttribute("width"), image.getAttribute("height")]).toEqual(["200", "200"]);
+    expect(text(tab.container)).not.toMatch(/passkey/i);
+    await click(buttonByText(tab.container, en.setupCantScan));
+    expect([...tab.container.querySelectorAll("[data-evo-secret] code span")].map((span) => text(span))).toEqual(["ABCD", "EFGH", "IJKL", "MNOP", "ABCD", "EFGH", "IJKL", "MNOP"]);
+    expect(q(tab.container, "[data-evo-secret] button").getAttribute("aria-label")).toBe(en.setupCopyKey);
+  });
+});
+
+const PASSKEY_LIST = ok({ passkeys: [{ id: "pk_home", name: "MacBook at home", createdAt: NOW - 86_400_000, lastUsedAt: null, synced: true }] });
+
+async function profileWithPasskey(secondFactor: unknown, required: boolean) {
+  supportPasskeys();
+  queueProfile(secondFactor);
+  api.current.on("GET", "/passkeys", PASSKEY_LIST);
+  const config: PublicConfig = { ...PROFILE_CONFIG, passkeys: true, secondFactor: { enabled: true, required } };
+  return mountWith(makeContext({ publicConfig: config }).value, () => createElement(UserProfile));
+}
+
+describe("the rest of the profile's section", () => {
+  it("says nothing at ten codes, and the no-codes line at none", async () => {
+    const ten = await profile({ ...ON, backupCodesRemaining: 10 });
+    expect(section(ten.container, en.twoStepTitle).querySelector("[data-evo-line=warn], [data-evo-line=danger]")).toBeNull();
+    await ten.unmount();
+    const none = await profile({ ...ON, backupCodesRemaining: 0 });
+    expect(text(section(none.container, en.twoStepTitle))).toContain(formatMessage(en.twoStepCodesNoneLine, { app: "Notes" }));
+  });
+
+  it("replaces the authenticator: the set-up view with its note, then the replaced line", async () => {
+    const tab = await profile(ON);
+    const two = section(tab.container, en.twoStepTitle);
+    api.current.on("POST", "/second-factor/totp/start", STARTED);
+    await click(buttonByText(two, en.setupReplace));
+    expect(text(two)).toContain(en.setupReplaceNote);
+    await type(q(two, "[data-evo-setup] input"), "654321");
+    api.current.on("POST", "/second-factor/totp/confirm", ok({ replaced: true }));
+    queueProfile(ON);
+    await click(q(two, "[data-evo-two-step-editor] button[type=submit]"));
+    expect(text(two)).toContain(en.twoStepReplaced);
+    expect(two.querySelector("[data-evo-codes]")).toBeNull();
+  });
+
+  it("offers a passkey first, then the authenticator and a backup code, to a person with all three", async () => {
+    const tab = await profileWithPasskey(ON, false);
+    api.current.on("POST", "/second-factor/backup-codes/regenerate", refused(403, "reverification_required"));
+    await click(buttonByText(section(tab.container, en.twoStepTitle), en.twoStepNewCodes));
+    expect(choices()).toEqual([en.usePasskey, en.useAuthenticatorApp, en.useBackupCode]);
+  });
+
+  it("under required, turning off says what the next sign-in asks: the passkey for a person with one", async () => {
+    const tab = await profileWithPasskey(ON, true);
+    const two = section(tab.container, en.twoStepTitle);
+    expect(text(two)).toContain(formatMessage(en.twoStepRequired, { app: "Notes" }));
+    await click(buttonByText(two, en.twoStepTurnOff));
+    expect(text(dialog())).toContain(en.twoStepOffRequiredPasskey);
+  });
+
+  it("under required, a person with a passkey and no authenticator is offered Set up an authenticator app", async () => {
+    const tab = await profileWithPasskey(OFF, true);
+    expect(buttonByText(section(tab.container, en.twoStepTitle), en.twoStepSetUpAuthenticator)).toBeTruthy();
   });
 });
