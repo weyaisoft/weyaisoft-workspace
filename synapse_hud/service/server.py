@@ -193,7 +193,8 @@ class ToolServer:
         except Exception as e:  # noqa: BLE001 - reported by type only: no stack trace, nothing the caller sent.
             return 500, _error("internal", type(e).__name__), caller
         if reply.get("answer") == "ask" and identity is not None:
-            self.providers.asked(reply["ask_id"], caller, identity)
+            made_with = tokens.digest(headers["Authorization"][len("Bearer "):])  # The token caller_for verified.
+            self.providers.asked(reply["ask_id"], caller, identity, made_with)
         return (202 if reply.get("answer") == "ask" else 200), reply, caller
 
 

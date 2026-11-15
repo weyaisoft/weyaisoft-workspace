@@ -60,6 +60,10 @@ Claude and Codex variable.
   only while that is still the principal's live token. Before this, issuing a name's token again (which ends the old
   one) let answers to the old token's asks go out. `test_no_answer_is_sent_for_an_ask_made_under_a_token_issued_again_since`
   covers both a queued answer and one given after the new token.
+- **Review A loop 3**: the token an ask is bound to is the one its call was made with (the server passes the
+  SHA-256 of the bearer token it verified), not whichever token is live when the ask is recorded, so a token issued
+  again while the call is answered cannot carry the old token's ask. `test_an_ask_is_bound_to_the_token_its_call_was_made_with`
+  failed on the old code (the answer was sent).
 
 ## Host commands on this PC (read-only checks: `--help`, `--version`, `herdr api schema --json`)
 

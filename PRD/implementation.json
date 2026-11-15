@@ -1005,7 +1005,7 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Window host."
         },
         {
@@ -1017,7 +1017,7 @@
         {
           "id": "IMP-0013",
           "relation": "depends_on",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Bridge and providers."
         }
       ],
@@ -1395,7 +1395,7 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0010."
         }
       ],
@@ -1576,7 +1576,7 @@
         {
           "id": "IMP-0013",
           "relation": "depends_on",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0013."
         }
       ],

@@ -279,17 +279,17 @@ class Providers:
 
     # Answer-back.
 
-    def asked(self, ask_id, caller, identity):
-        """A call by caller, from the agent identity names, is waiting for the owner on ask_id. The claim is bound here,
-        once: only caller's own pending ask is recorded, and never again with another identity."""
+    def asked(self, ask_id, caller, identity, token):
+        """A call by caller, made with the token whose SHA-256 is token, from the agent identity names, is waiting for
+        the owner on ask_id. The claim is bound here, once: only caller's own pending ask, made with its live token, is
+        recorded, and never again with another identity."""
         pending = self.permissions.pending()  # Read before our lock; asks that ended unanswered are dropped here.
-        record = self.live(caller)
+        record = self.live(caller, token)
         with self.lock:
             for gone in [k for k in self.asks if k not in pending]:
                 del self.asks[gone]
             if record is not None and ask_id in pending and pending[ask_id]["caller"] == caller:
-                self.asks.setdefault(ask_id, {"caller": caller, "token": record["fields"]["token_sha256"],
-                                              "identity": identity})
+                self.asks.setdefault(ask_id, {"caller": caller, "token": token, "identity": identity})
 
     def answered(self, caller, ask_id, answer):
         """the owner answered ask_id (core/answers.py's listener): queue one delivery when the asker's host takes one."""

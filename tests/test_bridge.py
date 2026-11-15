@@ -7,6 +7,7 @@ or 8850) where a tool server on a temp database runs. The host commands are test
 provider records' command field; the bridge's environment is cleared of every real T3, herdr, Claude and Codex
 variable, so nothing here can reach the owner's threads or panes.
 """
+import base64
 import http.client
 import json
 import os
@@ -291,7 +292,8 @@ class BridgeTests(unittest.TestCase):
         later = self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-2"})
         self.assertEqual(later.call("answer", {"ask_id": ask_id})["answer"], "waiting")
         other = {**self.providers.asks[ask_id]["identity"], "target": "thread-test-2"}
-        self.providers.asked(ask_id, "agent:alpha", other)  # The same ask named again with another claim.
+        made_with = self.providers.asks[ask_id]["token"]
+        self.providers.asked(ask_id, "agent:alpha", other, made_with)  # The same ask named again with another claim.
         self.owner(ask_id)
         self.assertEqual(self.providers.step(), {ask_id: "sent"})
         sends = [c["argv"] for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
@@ -306,6 +308,29 @@ class BridgeTests(unittest.TestCase):
         tokens.issue(self.store, "alpha", "agent")
         self.owner(later)
         self.assertEqual(self.providers.step(), {queued: "dropped"})
+        self.assertEqual(self.providers.step(), {})
+        self.assertFalse([c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]])
+
+    def test_an_ask_is_bound_to_the_token_its_call_was_made_with(self):
+        """Review A loop 3: the ask recorded whatever token was live when asked() ran, so a token issued again while
+        the call was being answered bound the old token's ask to the new one and its answer was sent."""
+        old = self.alpha
+        header = base64.urlsafe_b64encode(json.dumps({"env": {"T3CODE_THREAD_ID": "thread-test-1"}}).encode()).decode()
+        real = self.server.tools.call
+
+        def call_then_reissue(caller, name, args):  # the owner issues alpha's token again while the call is answered.
+            reply = real(caller, name, args)
+            tokens.issue(self.store, "alpha", "agent")
+            return reply
+
+        body = json.dumps({"record": node("button.asked", "button", "dock.control",
+                                          {"label": "Asked", "does": "Asks."})}).encode()
+        headers = {"Host": f"127.0.0.1:{self.server.port}", "Authorization": f"Bearer {old}",
+                   "X-Synapse-Identity": header.rstrip("="), "Content-Length": str(len(body))}
+        with mock.patch.object(self.server.tools, "call", call_then_reissue):
+            status, reply, _ = self.server.handle("POST", "/tools/create", headers, lambda n: body)
+        self.assertEqual((status, reply["answer"]), (202, "ask"), reply)
+        self.owner(reply["ask_id"])
         self.assertEqual(self.providers.step(), {})
         self.assertFalse([c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]])
 
@@ -360,7 +385,7 @@ class BridgeTests(unittest.TestCase):
         def answer():
             ask_id = self.server.tools.call("agent:in_herdr", "create", {"record": node(
                 "button.asked", "button", "dock.control", {"label": "Asked", "does": "Asks."})})["ask_id"]
-            self.providers.asked(ask_id, "agent:in_herdr", identity)
+            self.providers.asked(ask_id, "agent:in_herdr", identity, tokens.digest(self.in_herdr))
             self.providers.answered("agent:in_herdr", ask_id, "approved")
             self.assertEqual(self.providers.step(), {ask_id: "unsure"})  # The prompt hung and was ended.
             self.providers.queue[ask_id]["due"] = 0
