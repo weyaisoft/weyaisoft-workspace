@@ -158,3 +158,60 @@ Confidence: 85%.
 8. **Guides.** Normal review.
 
 Overall: complexity high, confidence 75%. What holds it down: the result of the SHA-1 spike on Convex, and section 8's narrowing of how a user with a second factor confirms identity.
+
+## 13. Rulings on the readings of records pass 34
+
+The lead put every reading, silent point and contradiction of records pass 34 to the author in one round on 15 November 2026, before the mockups and before any back-end brief. The author's answers, in the lead's numbering. Where a ruling here differs from sections 1 to 12, this section wins.
+
+**A. Readings**
+
+1. **SQLite schema versions:** 6 for `secondFactors`, 7 for `signInChallenges`. Confirmed.
+2. **Confirming identity with a code:** `POST {basePath}/second-factor/reverify` with `{ method, code }`, where `method` is `authenticator` or `backup_code`. Confirmed. Confidence: 85%.
+3. **Notices: replaced.** One is sent on enrolment, on every removal (the person's own, an admin's, the command line's), and when a backup code is used. Each goes through the email job to the user's email address; nothing is sent when there is no email account or no sender; none carries an `expiresAt`.
+   - `second_factor_enabled`. Subject: "Two-step sign-in is on for your {app} account". Body: "Two-step sign-in was turned on for your {app} account. Signing in now asks for a code from your authenticator app. If you didn't do this, reset your password and contact whoever runs {app}."
+   - `second_factor_removed`. Subject: "Two-step sign-in was turned off for your {app} account". Body: "Two-step sign-in was turned off for your {app} account{ by an administrator}. Your other devices were signed out. If you didn't expect this, reset your password and turn two-step sign-in on again."
+   - `backup_code_used`. Subject: "A backup code was used for your {app} account". Body: "A backup code was used to sign in to your {app} account or confirm it's you. {n} codes are left. If this wasn't you, reset your password and create new backup codes."
+
+   Confidence: 80%.
+4. **How SignIn learns a second step is pending: replaced.** The redirect carries only a step marker, `?evo_step=second_factor`, never method names. SignIn then asks `GET {basePath}/signin/second-factor`. With the pending cookie the answer is `{ methods, expiresAt }`; without it, the generic 404, and the page shows the normal sign-in. The server stays the one source of truth, and a crafted link cannot fake a step. Confidence: 85%.
+5. **Set-up under `required`:** the two set-up routes accept the pending cookie in place of a session, and a correct code at `confirm` signs the person in. The session is made at `confirm` and its answer carries the backup codes; React shows them, with copy and download, before continuing to the redirect. Confidence: 80%.
+6. **Replacing an authenticator: replaced.** `start` is allowed while an authenticator exists. The new one replaces the old only when it is confirmed, and the old one keeps working until then. It needs confirmation of identity and uses it up. Backup codes are kept. Confidence: 80%.
+7. **The pending row holds the redirect** the first factor was heading to. Confirmed.
+8. **`EVO_AUTH_SECOND_FACTOR_KEY`'s format:** as `EVO_AUTH_SECRET` (base64url, at least 32 bytes), and different from it and from the pepper. Confirmed.
+9. **Backup code hashing:** keyed from the same key. Before hashing, a code is upper-cased, hyphens and spaces are removed, `O` is read as `0`, and `I` and `L` as `1` (Crockford decoding). Confidence: 85%.
+10. **HKDF labels:** `evo-auth/v1/second-factor-secret`, `evo-auth/v1/backup-code`, `evo-auth/v1/signin-challenge`. Confirmed.
+11. **`vat` is left out** of a token whose session was never verified. Confirmed.
+12. **The second-factor routes are mounted only while `secondFactor.enabled` is on;** otherwise the generic 404. Confirmed, with one addition: `evo-auth-server check` reports when `enabled` is off but users still have factors, since turning the setting off quietly stops enforcing them.
+13. **`GET /me` carries the `secondFactor` member** whether or not the setting is on. Confirmed.
+14. **Admin removal for a user with no factor answers 404.** Confirmed.
+15. **The second-step buckets also count wrong codes at confirm-identity.** Confirmed.
+
+**B. The two contradictions**
+
+16. The JSON reverify routes (passkey, password, email code, second-factor code) answer with a new access token. After the provider redirect, the page refreshes its token. ARC-0037 is corrected to say so.
+17. A reverification makes subscribed Convex queries re-run once. Accepted: it is a rare event, the same as switching organisation, and `requireRecentVerification` on Convex needs `vat` in the identity, so it cannot be hidden. ARC-0037 and REQ-0010 are corrected to say a reverification now changes one claim. Confidence: 80%.
+
+**C. Choices for the build**
+
+18. Under `required`, a user may remove their own factor. Their next sign-in takes them through set-up again, unless they have a passkey.
+19. The test-only QR decoder: a development dependency only, under a permissive licence (MIT, Apache-2.0 or ISC), pinned to an exact version, with no network access. The spike picks one inside those limits.
+
+**D. Against gap 1**
+
+20. Under `enabled` only, a person with a passkey but no authenticator has no factor, and keeps gap 1's four confirm-identity methods.
+21. A used backup code, at the second step or at confirm-identity, sends the notice in point 3.
+22. `GET /me` carries `enabledAt`.
+23. Under `required`, a passkey-only user is asked for the passkey every time after a password. "Set up an authenticator app" is offered in the profile only, to keep the step focused.
+24. The second step always shows a lost-access line: "Lost your authenticator and backup codes? Contact whoever runs {app} to remove two-step sign-in from your account." Confidence: 80%.
+25. Linking a provider account, or adding an address or a passkey, while signed in: no second step.
+26. The hub's own second step runs before it hands the person to the client, with nothing for the client to do. That is the whole rule.
+27. **The states the mockups draw,** beyond section 10's list:
+    - SignIn's second step: a wrong code shown inline; rate-limited; switching between code and backup code; a cancelled passkey prompt (quiet); the lost-access line; a passkey-only person under `required`.
+    - Set-up: a wrong code at confirm; "Can't scan?" showing the text secret with copy.
+    - Profile: replace the authenticator (point 6); the codes shown after regenerating; the "other devices will be signed out" line on turning it off; an app's own step-up opening the same dialog.
+    - Admin: the no-factor state, and the line confirming removal.
+    - Sizes: the QR at a fixed 200 CSS px with its quiet zone, and the text secret in groups of four, monospace, with a copy control.
+
+    Confidence: 80%.
+
+**Task split:** unchanged, with three items placed: the notices and the authenticator replacement go into step 3 (storage, flows and routes); the `GET /signin/second-factor` read goes into step 4 (sign-in integration). Review sizes are unchanged.
