@@ -35,6 +35,7 @@
     "convex": "1.49.0",
     "convex-test": "0.0.69",
     "jsdom": "31.0.0",
+    "jsqr": "1.4.0",
     "oxlint": "1.93.0",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
