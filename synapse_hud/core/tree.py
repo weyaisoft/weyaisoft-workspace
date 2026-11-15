@@ -81,7 +81,9 @@ class Tree:
         """Copy a template (a node in the templates store) and everything under it. The copy's root gets new_id and
         sits under parent_id; each node under it gets new_id plus the part of its id after the template's id (or
         new_id.<its id> when its id does not start with the template's). A field that names a node inside the
-        template names that node's copy. Returns the new root."""
+        template names that node's copy. Each copy is owner's where the template node is Synapse's or the owner's; one
+        an agent or provider added keeps its own owner, so a copy never gains rights its author lacked. Returns the new
+        root."""
         if not any(n["id"] == "store.templates" for n in self.path(template_id)[:-1]):
             raise StoreError(f"{template_id} is not a template (templates sit in store.templates)")
         nodes = self.subtree(template_id)
@@ -94,7 +96,8 @@ class Tree:
             for node in nodes:
                 copy = {k: _copy(v) for k, v in node.items() if k != "revision"}
                 copy["fields"] = _repoint(copy["fields"], ids)
-                copy.update(id=ids[node["id"]], owner=owner,
+                copy.update(id=ids[node["id"]],
+                            owner=owner if node["owner"] in ("synapse", "owner") else node["owner"],
                             parent_id=parent_id if node["id"] == template_id else ids[node["parent_id"]])
                 if node["id"] == template_id and label is not None:
                     copy["label"] = label

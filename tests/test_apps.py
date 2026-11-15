@@ -175,6 +175,16 @@ class FillTests(unittest.TestCase):
         self.assertIsNotNone(self.store.get("hud.programs.agent_fill"))
         self.assertEqual(self.windows.asked, [10])  # Only the shipped fill asked Windows.
 
+    def test_an_agents_behaviour_in_the_template_is_not_made_synapses_by_the_fill(self):
+        self.store.create({"id": "template.program_button.agent_start", "parent_id": "template.program_button",
+                           "kind": "behaviour", "label": "x", "description": "x", "order": 9, "owner": "agent:x",
+                           "lifetime": None, "settings": {}, "permissions": [],
+                           "fields": {"capability": "event.send", "inputs": {"event": "x"}, "at_start": "once"}})
+        self.behaviours.run_at_start(OWNER)  # The first start: the fill copies the template into each button.
+        copy = self.store.get("hud.programs.app-1.agent_start")
+        self.assertEqual(copy["owner"], "agent:x")  # Still the agent's, so the next start does not run it as the owner.
+        self.assertNotIn(copy["id"], self.behaviours.run_at_start(OWNER))
+
     def test_no_record_leaves_the_fill_for_the_next_start(self):
         self.windows.ranked = []
         runs = self.behaviours.run_at_start(OWNER)
