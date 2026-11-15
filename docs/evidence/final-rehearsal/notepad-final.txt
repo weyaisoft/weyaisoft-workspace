@@ -1,0 +1,1 @@
+05:48:10.746 NOTEPAD len=162 text='R-a-before.R-b-typing-while-the-docks-appear.R-c-after.R-d-typing-with-menu-open.F-a-before.F-b-typing-while-the-docks-appear.F-c-after.F-d-typing-with-menu-open.'
