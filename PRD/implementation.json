@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 120,
+  "revision": 121,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38248,11 +38248,11 @@
     },
     {
       "id": "IMP-0109",
-      "revision": 1,
+      "revision": 2,
       "kind": "spike",
       "title": "Review 16 section 12 step 1: spike: HMAC-SHA1 through WebCrypto in a Convex HTTP action and on Node 26, and the test-only QR decoder",
       "description": "Settles the unproven facts of ARC-0112 and ARC-0113 (review 16 section 3 and section 12 step 1). Asks: (1) does HMAC with SHA-1 work through WebCrypto (importKey with name HMAC and hash SHA-1, then sign) inside a Convex HTTP action on the local backend, and on Node 26, and does it give the RFC 6238 Appendix B test vectors for the SHA-1 secret (the 8-digit values at times 59, 1111111109, 1111111111, 1234567890, 2000000000 and 20000000000, whose last six digits are the codes this product uses); (2) which decoder do the tests use to read a QR code back: a development dependency used only by core's tests, or a small decoder kept under core's test folder; the spike shows the chosen one decoding a known QR code, records its licence and size, and says whether the packed manifest stays free of it (ARC-0028). If Convex cannot do HMAC-SHA1, the lead tells the spec's author before IMP-0110 is built. The Convex backend runs on the Ubuntu server through the fleet-server skill, local only on 127.0.0.1 with no Convex login or cloud deployment, never on the Windows PC. Build order (review 16 section 12, REQ-0192): this spike, then IMP-0110 to IMP-0113 in order, with the mockups IMP-0114 alongside it, then IMP-0115 and IMP-0116. Depends on: nothing. Paths it may change: docs/spikes/second-factor.md (new) and throwaway probes under temp/. Done when: both questions have an answer with its evidence in docs/spikes/second-factor.md, and the lead has recorded the result in IMP-0110's item when that task is briefed. Role: standard-coding. Review: none; it changes no product code. Test it feeds: TST-0178.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -38350,11 +38350,21 @@
           "review_note": "Read ARC-0124 r1: the proof this spike is the first part of."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/second-factor.md",
+          "check": "the six vectors in five places, the timings, the decoder comparison (72 of 72 codes and three otpauth URIs decoded), the packing test and the four limits, run by the spike agent on 15 November 2026 and read by the lead",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 1 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Done on branch t3/spike-second-factor and merged into main on 15 November 2026 (merge commit c649a51b): a report only, docs/spikes/second-factor.md, with no product code. HMAC with SHA-1 through WebCrypto gave all six RFC 6238 Appendix B values in a Convex HTTP action, action, query and mutation on the pinned local backend (127.0.0.1) and on Node 26.3, including the time past 2^32 seconds; one check of the three-step window measured about 0.024 ms in Convex and 0.096 ms on Node on this PC. The test-only QR decoder is jsqr 1.4.0 (Apache-2.0, no dependencies, no install scripts), inside the author's four limits (review 16 section 13 point 19): it is declared in the repository's root package.json devDependencies at the exact version, not in core's, because a packed core's manifest would otherwise list it. Where this item's text is behind the result: it says the Convex backend runs on the Ubuntu server; the spike used the repository's local-backend harness on the PC as a short-lived hidden process, as the password spike did. Not checked: hosted Convex, Convex's Node runtime, a real authenticator app, and core's own encoder, which does not exist yet. The runs are the spike agent's; the lead read the report and did not repeat them."
         }
       ]
     },
@@ -38470,8 +38480,8 @@
         {
           "id": "IMP-0109",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0109 r1: the spike's result comes first and chooses the test decoder."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0109 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -42509,11 +42519,11 @@
     },
     {
       "id": "TST-0178",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Spike result: HMAC-SHA1 on Convex and Node with the RFC 6238 vectors, and the test-only QR decoder",
       "description": "Review 16 section 12 step 1: the spike IMP-0109, done by a spike agent and read by the lead; it is not part of the automated suite and is not run on the Windows PC. Its answer decides whether IMP-0110 starts as designed. If Convex cannot do HMAC-SHA1, the lead tells the spec's author before anything is built.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -42595,15 +42605,25 @@
         {
           "id": "IMP-0109",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0109 r1: the spike it reads."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0109 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/second-factor.md",
+          "check": "read by the lead; the verdict is that review 16 section 3 stands as written",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 1 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Read by the lead on 15 November 2026: the spike's report answers both questions from runs. HMAC-SHA1 through WebCrypto works in every Convex function kind tried and on Node 26.3 and gives the RFC 6238 Appendix B values, so IMP-0110 starts as designed and nothing goes back to the spec's author except one wording point: ARC-0113's development dependency is declared in the repository's root package.json, not in core's. The decoder is jsqr 1.4.0. The runs were made by the spike agent and not repeated by the lead."
         }
       ],
       "steps": [
