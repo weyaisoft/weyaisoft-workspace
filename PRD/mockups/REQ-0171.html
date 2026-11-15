@@ -800,7 +800,7 @@ body { padding-top: 44px; }
 .rules { display: grid; gap: 6px; margin-top: 2px; }
 .ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 4px; }
 .ticks > span { border-radius: 2px; background: var(--evo-color-neutral-200); }
-html[data-evo-theme="dark"] .ticks > span { background: var(--evo-color-neutral-300); }
+html[data-evo-theme="dark"] .ticks > span:not(.on) { background: var(--evo-color-neutral-300); }
 .ticks > span.on { background: var(--evo-color-accent); }
 .rules.is-met .ticks > span.on { background: var(--evo-color-success); }
 .rules.is-short .ticks > span.on { background: var(--evo-color-danger-outline); }
@@ -835,12 +835,66 @@ html[data-evo-theme="dark"] .ticks > span { background: var(--evo-color-neutral-
 .adm .badge-danger .i { color: currentColor; }
 .adm .none { color: var(--evo-color-text-subtle); }
 .site-mark { background: var(--evo-color-text); color: var(--evo-color-bg); }
+
+/* =====================================================================================================================
+   Second pass (review 15 section 5, the last two parts): the date the password was last changed, a turned-off
+   password, the confirm-identity dialog's password and email code methods, and the admin user list's login column.
+   ===================================================================================================================== */
+/* The password row's date, as the passkey row writes its dates. */
+.row-x .pk-dates { margin-top: 1px; }
+/* A turned-off password: the row's own line says why, and its one action is the way back. */
+.row-x .badge-danger .i { color: currentColor; }
+.row-x.is-off .evo-row-text { color: var(--evo-color-text-muted); }
+
+/* The dialog's methods: the sign-in card's buttons; the password and email code tiles are outlined as the passkey's is. */
+.dlg .via { margin-top: var(--evo-space-4); display: grid; gap: 6px; min-width: 0; }
+.dlg .via .lbl-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--evo-space-3); }
+.dlg .via label, .dlg .via .lbl { font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 20px; }
+.dlg .via .pw-wrap .field { height: 36px; }
+.dlg .via .pw-eye { top: 4px; }
+.dlg .via .field[aria-invalid="true"] { border-color: var(--evo-color-danger-outline); }
+.dlg .via .field[readonly] { background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); box-shadow: none; }
+.dlg .refusal { margin: var(--evo-space-4) 0 0; }
+.dlg .via .otp .cell { height: 48px; }
+.dlg .via .lbl-row .link { flex: none; font-size: var(--evo-font-size-xs); }
+.dlg p b { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.dlg-f .back { margin-right: auto; align-self: center; }
+.dlg-f .back .i { width: 14px; height: 14px; }
+
+/* The admin user list, as REQ-0091 draws it and the built panel has it, scoped to .adm. */
+.adm .toolbar { display: flex; align-items: center; gap: var(--evo-space-3); padding: var(--evo-space-4) var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.adm .toolbar .grow, .adm .foot .grow { flex: 1; }
+.adm .search { position: relative; width: 440px; height: 32px; display: flex; align-items: stretch; border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); }
+.adm .search > .i { position: absolute; left: 10px; top: 7px; color: var(--evo-color-text-subtle); pointer-events: none; }
+.adm .search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 8px 0 34px; font-size: var(--evo-font-size-md); outline: none; }
+.adm .search input::placeholder { color: var(--evo-color-text-subtle); }
+.adm .scope { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 12px; border-left: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); white-space: nowrap; border-radius: 0 calc(var(--evo-radius-control) - 1px) calc(var(--evo-radius-control) - 1px) 0; background: var(--evo-color-bg-subtle); }
+.adm .scope .k { color: var(--evo-color-text-subtle); font-weight: var(--evo-font-weight-normal); }
+.adm .table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.adm .table th { height: 40px; padding: 0 var(--evo-space-4); text-align: left; font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-subtle); background: var(--evo-color-bg-subtle); border-bottom: 1px solid var(--evo-color-border-subtle); white-space: nowrap; }
+.adm .table td { height: 64px; padding: 0 var(--evo-space-4); border-bottom: 1px solid var(--evo-color-border-subtle); vertical-align: middle; font-size: var(--evo-font-size-md); }
+.adm .table tr > :first-child { padding-left: var(--evo-space-5); }
+.adm .table tbody tr:last-child td { border-bottom: 0; }
+.adm .table tbody tr.row { cursor: pointer; transition: background-color var(--evo-duration) var(--evo-ease); }
+.adm .table tbody tr.row:hover { background: var(--evo-color-bg-hover); }
+.adm .table tbody tr.row:hover .chev { color: var(--evo-color-text); transform: translateX(2px); }
+.adm .who { display: flex; align-items: center; gap: var(--evo-space-3); min-width: 0; }
+.adm .who-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.adm .who-name { display: flex; align-items: center; gap: 6px; font-weight: var(--evo-font-weight-medium); white-space: nowrap; }
+.adm .who-name span.n { overflow: hidden; text-overflow: ellipsis; }
+.adm .who-sub { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm .chev { color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); display: block; margin-left: auto; }
+.adm .cell-muted { color: var(--evo-color-text-muted); }
+.adm .trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm .foot { display: flex; align-items: center; gap: var(--evo-space-3); height: 56px; padding: 0 var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.adm .foot .i { color: var(--evo-color-text-subtle); }
+.adm .badge-violet .i { color: currentColor; }
 /* --- Mock strip, grouped by screen (not part of the design) --- */
 .mockbar { gap: 2px; }
 .mockbar .grp { flex: none; display: flex; align-items: center; gap: 3px; }
 .mockbar .grp + .grp { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--mock-line); }
 .mockbar .grp > span { color: var(--mock-dim); margin-right: 2px; }
-.mockbar .grp button { min-width: 24px; padding: 0 5px; font-family: var(--evo-font-family-mono); font-size: 11px; }
+.mockbar .grp button { min-width: 22px; padding: 0 4px; font-family: var(--evo-font-family-mono); font-size: 11px; }
 .mockbar .cap { flex: 1 1 auto; min-width: 0; margin-left: 10px; color: var(--mock-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mockbar .end { margin-left: 8px; }
 </style>
@@ -883,6 +937,9 @@ html[data-evo-theme="dark"] .ticks > span { background: var(--evo-color-neutral-
     <symbol id="i-braces" viewBox="0 0 16 16"><path d="M5.5 2.5c-1.4 0-2 .7-2 2v1.6c0 .9-.5 1.5-1.5 1.9 1 .4 1.5 1 1.5 1.9v1.6c0 1.3.6 2 2 2"/><path d="M10.5 2.5c1.4 0 2 .7 2 2v1.6c0 .9.5 1.5 1.5 1.9-1 .4-1.5 1-1.5 1.9v1.6c0 1.3-.6 2-2 2"/></symbol>
     <symbol id="i-spinner" viewBox="0 0 16 16"><path d="M8 2.25a5.75 5.75 0 1 1-5.75 5.75"/></symbol>
     <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.75 8s2.25-4.25 6.25-4.25S14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25 13.5 13.5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M4 6.25 8 10.25l4-4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M6.4 3.95A6.3 6.3 0 0 1 8 3.75C12 3.75 14.25 8 14.25 8a11 11 0 0 1-1.6 2.1"/><path d="M10.6 11.6A6 6 0 0 1 8 12.25C4 12.25 1.75 8 1.75 8a11.3 11.3 0 0 1 2.4-2.9"/><path d="M6.6 6.6a2 2 0 0 0 2.8 2.8"/><path d="M2.25 2.25l11.5 11.5"/></symbol>
   </defs>
 </svg>
@@ -936,6 +993,7 @@ const avatar = (name, size) => `<span class="av av-${size} av-c${hue(name)}" ari
 const tile = (p, lg = '') => `<span class="tile tile-${p.tone} ${lg}" aria-hidden="true">${p.glyph}</span>`;
 const pkTile = (lg = '') => `<span class="tile tile-pk ${lg}" aria-hidden="true">${ic('passkey')}</span>`;
 const oTile = name => `<span class="tile-o" aria-hidden="true">${ic(name)}</span>`;
+const olTile = name => `<span class="tile tile-pk" aria-hidden="true">${ic(name)}</span>`;
 const nop = 'href="#" onclick="return false"';
 const cp = s => [...s].length;
 
@@ -997,8 +1055,15 @@ const PASSKEY = { name: 'Work laptop', added: '2026-11-03T10:12', used: '2026-11
 const MIN = 15;
 const PW = { typing: 'quiet-meadow-lan', short: 'harbourview', breached: 'correcthorse2024!', ok: 'pebble-lantern-orchard-9' };
 
+// When the password was last changed (passwordChangedAt), written as the built components write a date.
+const PW_AT = '2026-11-03T10:40';
+const TODAY = '2026-11-15T09:05';
+
 // Who the profile belongs to, per state. Maren signed up by email, so her name started as the address's local part.
-const base = { name: 'Maren Holloway', email: true, password: true, github: true };
+const base = { name: 'Maren Holloway', email: true, password: true, github: true, passkey: true };
+// Two people whose only sign-in is an email address: Nadia has a password, Callum has none.
+const NADIA = { name: 'Nadia Ferreira', uid: 'k2nf6d0s4a8q1w5e9r3t7y2u6i0o4p8a', addr: 'nadia.ferreira@example.com', pwAt: '2026-10-28T18:12', email: true, password: true, github: false, passkey: false };
+const CALLUM = { name: 'callum.reyes', uid: 'k8cr2y6t0u4i9o3p7a1s5d8f2g6h0j4k', addr: 'callum.reyes@example.com', email: true, password: false, github: false, passkey: false };
 const STATES = [
   ['A1', 'Name: as set at sign-up, the address’s local part', { ...base, name: 'maren.holloway' }],
   ['A2', 'Name: editing', { ...base, name: 'maren.holloway', nameEd: { draft: 'Maren Holloway' } }],
@@ -1020,11 +1085,22 @@ const STATES = [
   ['C4b', 'Password: too short', { ...base, pwEd: { pw: PW.short, short: true } }],
   ['C4c', 'Password: found in a data breach', { ...base, pwEd: { pw: PW.breached, breached: true } }],
   ['C5', 'Password: changed, other devices signed out', { ...base, pwChanged: true }],
+  ['C6', 'Password: turned off after too many failed attempts', { ...base, pwOff: true }],
+  ['C7', 'Password: turned off, confirm it’s you to set a new one (never with the turned-off password)', { ...base, pwOff: true, modal: 'confirm-pwoff' }],
   ['D1', 'Admin: the email account, password set', { v: 'admin', key: 'priya' }],
-  ['D2', 'Admin: the email account, no password', { v: 'admin', key: 'callum' }],
+  ['D2', 'Admin: the email account, no password (its login is the address)', { v: 'admin', key: 'callum' }],
   ['D3', 'Admin: password turned off', { v: 'admin', key: 'ines' }],
+  ['D4', 'Admin: the user list, a provider user, an email-only user and a user with no account', { v: 'admin', list: true }],
+  ['E1', 'Confirm it’s you: email address with a password (password, then email code)', { ...NADIA, modal: 'confirm-password' }],
+  ['E2', 'Confirm it’s you: email address and no password (email code only)', { ...CALLUM, modal: 'confirm-password' }],
+  ['E3', 'Confirm it’s you by password: entering it', { ...NADIA, modal: 'confirm-password', via: 'password', vs: { pw: 'river-copper-' } }],
+  ['E4', 'Confirm it’s you by password: checking', { ...NADIA, modal: 'confirm-password', via: 'password', vs: { pw: 'river-copper-saddle-4', checking: true } }],
+  ['E5', 'Confirm it’s you by password: refused (one answer for every cause)', { ...NADIA, modal: 'confirm-password', via: 'password', vs: { pw: 'river-copper-sadle-4', refused: true } }],
+  ['E6', 'Confirm it’s you by email code: sent to the current address', { ...CALLUM, modal: 'confirm-password', via: 'code', vs: { digits: '', at: 0 } }],
+  ['E7', 'Confirm it’s you by email code: checking', { ...CALLUM, modal: 'confirm-password', via: 'code', vs: { digits: '481926', at: -1, checking: true } }],
+  ['E8', 'Confirm it’s you by email code: a wrong code', { ...CALLUM, modal: 'confirm-password', via: 'code', vs: { digits: '', at: 0, wrong: true } }],
 ];
-const GROUPS = [['A', 'Name'], ['B', 'Email'], ['C', 'Password'], ['D', 'Admin']];
+const GROUPS = [['A', 'Name'], ['B', 'Email'], ['C', 'Password'], ['D', 'Admin'], ['E', 'Confirm']];
 
 /* ===================================================================================================================
    The host app's shell
@@ -1156,12 +1232,19 @@ function passwordSection() {
   } else if (!S.password) {
     body = `<div class="evo-list"><div class="pk-empty">
       <span class="halo">${ic('lock')}</span>
-      <div><b>No password yet</b><p>Set one to sign in with ${esc(ADDR)} and a password, without waiting for a code.</p></div>
+      <div><b>No password yet</b><p>Set one to sign in with ${esc(S.addr || ADDR)} and a password, without waiting for a code.</p></div>
       <button type="button" class="btn btn-secondary btn-sm" data-act="pw-start">${ic('plus', 'i-sm')}Set a password</button>
     </div></div>`;
+  } else if (S.pwOff) {
+    // Turned off after 100 failed sign-ins in a row. Only the person sees this; the way back is in place.
+    body = `<ul class="evo-list" aria-labelledby="h-pw"><li class="row-x is-off">${oTile('lock')}
+      <div class="t"><span class="lbl-line"><span class="evo-row-label">Password</span><span class="badge badge-danger badge-sm">${ic('ban')}Turned off</span></span><span class="evo-row-text">Your password was turned off after too many failed attempts.</span></div>
+      <div class="acts"><button type="button" class="btn btn-secondary btn-sm" data-act="pw-off-start">Set a new password</button></div></li></ul>`;
   } else {
+    const at = S.pwChanged ? TODAY : (S.pwAt || PW_AT);
     body = `<ul class="evo-list" aria-labelledby="h-pw"><li class="row-x${S.pwChanged ? ' is-new' : ''}">${oTile('lock')}
-      <div class="t"><span class="lbl-line"><span class="evo-row-label">Password</span>${S.pwChanged ? '<span class="pk-new-note"><span class="dot" aria-hidden="true"></span>Just changed</span>' : ''}</span><span class="evo-row-text">Sign in with ${esc(S.addr || ADDR)} and your password.</span></div>
+      <div class="t"><span class="lbl-line"><span class="evo-row-label">Password</span>${S.pwChanged ? '<span class="pk-new-note"><span class="dot" aria-hidden="true"></span>Just changed</span>' : ''}</span><span class="evo-row-text">Sign in with ${esc(S.addr || ADDR)} and your password.</span>
+        <span class="pk-dates"><span>Last changed ${day(at)}</span></span></div>
       <div class="acts"><button type="button" class="evo-revoke-button" data-act="pw-start">Change password</button></div></li></ul>`;
   }
   const under = S.pwChanged ? `<p class="pk-line ok" role="status">${ic('check-circle')}<span>Password changed. Other devices signed in to your account were signed out.</span></p>` : '';
@@ -1170,11 +1253,17 @@ function passwordSection() {
 
 function accountsSection() {
   const rows = S.github ? `<li class="evo-account-row">${tile(PROVIDERS.github, 'tile-lg')}<div><span class="evo-row-label">GitHub</span><span class="evo-row-text">${GITHUB.login}</span></div>
-      <span class="evo-meta">Linked ${day(GITHUB.at)}</span><button type="button" class="evo-revoke-button">Disconnect</button></li>` : '';
+      <span class="evo-meta">Linked ${day(GITHUB.at)}</span><button type="button" class="evo-revoke-button">Disconnect</button></li>` : '<li class="evo-quiet-row">No linked accounts</li>';
   return `<div class="evo-section"><h3 class="evo-section-title" id="h-accts">Linked accounts</h3>
       <ul class="evo-list" aria-labelledby="h-accts">${rows}</ul></div>`;
 }
 function passkeysSection() {
+  if (S.passkey === false) {
+    return `<div class="evo-section"><h3 class="evo-section-title" id="h-pk">Passkeys</h3>
+      <div class="evo-list"><div class="pk-empty"><span class="halo">${ic('passkey')}</span>
+        <div><b>No passkeys yet</b><p>A passkey lets you sign in with your fingerprint, face or screen lock.</p></div>
+        <button type="button" class="btn btn-secondary btn-sm">${ic('plus', 'i-sm')}Add a passkey</button></div></div></div>`;
+  }
   return `<div class="evo-section"><h3 class="evo-section-title" id="h-pk">Passkeys</h3>
     <ul class="evo-list" aria-labelledby="h-pk"><li class="pk-row">${pkTile('tile-lg')}
       <div class="pk-text"><div class="pk-name"><span class="evo-row-label">${PASSKEY.name}</span><span class="badge badge-sm kind" title="Works only on the device it was made on.">This device only</span></div>
@@ -1195,7 +1284,7 @@ function profileView() {
     <section class="evo-profile" role="group" aria-labelledby="h-me">
       <div class="evo-profile-header">${avatar(S.name, 48)}<div>
         <p class="evo-profile-name" id="h-me">${esc(S.name)}</p>
-        <p class="evo-profile-id"><span class="lbl">ID</span><span>${ME.id}</span><button type="button" class="evo-copy-button" aria-label="Copy user id">${ic('copy', 'i-sm')}</button></p>
+        <p class="evo-profile-id"><span class="lbl">ID</span><span>${S.uid || ME.id}</span><button type="button" class="evo-copy-button" aria-label="Copy user id">${ic('copy', 'i-sm')}</button></p>
       </div></div>
       ${nameSection()}
       ${emailSection()}
@@ -1222,14 +1311,50 @@ function layer() {
     foot = `<button type="button" class="btn btn-secondary" data-act="close">Cancel</button><button type="button" class="btn btn-danger" data-act="close">${ic('trash')}Remove address</button>`;
   } else {
     const email = m === 'confirm-email';
-    tone = 'dlg-accent'; icon = email ? 'mail' : 'lock'; title = email ? 'Change your email address' : (S.password ? 'Change your password' : 'Set a password');
-    body = `<p>Confirm it’s you first. Then ${email ? 'enter the new address' : 'choose the new password'}.</p>
-      <p class="choices-label">Confirm with</p>
-      <ul class="choices evo-provider-list">
-        <li><button type="button" class="evo-provider-button" data-act="confirmed">${pkTile()}<span>Use a passkey</span>${ic('chevron-right', 'i-sm')}</button></li>
-        <li><button type="button" class="evo-provider-button" data-act="confirmed">${tile(gh)}<span>Continue with ${gh.label}</span>${ic('chevron-right', 'i-sm')}</button></li>
-      </ul>`;
-    foot = `<button type="button" class="btn btn-secondary" data-act="close">Cancel</button>`;
+    const off = m === 'confirm-pwoff';
+    const addr = S.addr || ADDR;
+    tone = 'dlg-accent'; icon = email ? 'mail' : 'lock';
+    title = email ? 'Change your email address' : off ? 'Set a new password' : (S.password ? 'Change your password' : 'Set a password');
+    const v = S.vs || {};
+    const back = `<a class="link back" ${nop} data-act="via-back">${ic('chevron-left')}Other ways to confirm</a>`;
+    if (S.via === 'password') {
+      // The session's own email account. Every cause of a refusal gets the one answer, a turned-off password included.
+      body = `<p>Enter the password you sign in with as <b>${esc(addr)}</b>.</p>
+        ${v.refused ? `<p class="refusal" role="alert">${ic('alert-circle')}<span>That password didn’t work. Try again, or confirm another way.</span></p>` : ''}
+        <form class="via" onsubmit="return false">
+          <label for="cpw">Password</label>
+          <span class="pw-wrap"><input class="field" id="cpw" type="${S.reveal ? 'text' : 'password'}" autocomplete="current-password" spellcheck="false" value="${esc(v.pw || '')}"${v.refused ? ' aria-invalid="true"' : ''}${v.checking ? ' readonly' : ''}>
+            <button type="button" class="pw-eye" data-act="reveal" aria-label="${S.reveal ? 'Hide password' : 'Show password'}" aria-pressed="${!!S.reveal}">${ic(S.reveal ? 'eye-off' : 'eye')}</button></span>
+        </form>`;
+      foot = `${back}<button type="button" class="btn btn-secondary" data-act="close">Cancel</button>
+        <button type="button" class="btn btn-primary" data-act="via-confirm"${v.checking ? ' aria-busy="true" aria-disabled="true"' : ''}>${v.checking ? `${ic('spinner', 'i-sm spin')}Checking…` : 'Confirm'}</button>`;
+    } else if (S.via === 'code') {
+      // The code goes to the current address, bound to this session, and is entered here: REQ-0163's cells.
+      const d = v.digits || '';
+      const cells = [];
+      for (let i = 0; i < 6; i++) { if (i === 3) cells.push('<span class="gap" aria-hidden="true"></span>'); cells.push(`<span class="cell${v.at === i ? ' is-at' : ''}">${esc(d[i] || '')}</span>`); }
+      body = `<p>We sent a code to <b>${esc(addr)}</b>. It works for 10 minutes.</p>
+        <form class="via" onsubmit="return false">
+          <div class="lbl-row"><span class="lbl" id="cc-l">Code</span>${v.checking ? '' : `<a class="link" ${nop}>Send a new code</a>`}</div>
+          <div class="otp${v.wrong ? ' is-wrong' : v.checking ? ' is-held' : ''}" role="group" aria-labelledby="cc-l"${v.wrong ? ' aria-describedby="cc-err"' : ''}>${cells.join('')}</div>
+          ${v.wrong ? `<p class="field-err" id="cc-err" role="alert">${ic('alert-circle')}<span>That code isn’t right. Check it and try again.</span></p>` : ''}
+        </form>`;
+      foot = `${back}<button type="button" class="btn btn-secondary" data-act="close">Cancel</button>
+        <button type="button" class="btn btn-primary" data-act="via-confirm"${v.checking ? ' aria-busy="true" aria-disabled="true"' : ''}>${v.checking ? `${ic('spinner', 'i-sm spin')}Checking…` : 'Confirm'}</button>`;
+    } else {
+      // What the person has, in the ruled order: passkey, password, providers, email code. Never a turned-off password.
+      const choice = (act, t, label) => `<li><button type="button" class="evo-provider-button" data-act="${act}">${t}<span>${label}</span>${ic('chevron-right', 'i-sm')}</button></li>`;
+      const ways = [
+        S.passkey !== false ? choice('confirmed', pkTile(), 'Use a passkey') : '',
+        S.password && !S.pwOff ? choice('via-password', olTile('lock'), 'Use your password') : '',
+        S.github ? choice('confirmed', tile(gh), `Continue with ${gh.label}`) : '',
+        S.email ? choice('via-code', olTile('mail'), 'Email me a code') : '',
+      ].join('');
+      body = `<p>Confirm it’s you first. Then ${email ? 'enter the new address' : 'choose the new password'}.</p>
+        <p class="choices-label">Confirm with</p>
+        <ul class="choices evo-provider-list">${ways}</ul>`;
+      foot = `<button type="button" class="btn btn-secondary" data-act="close">Cancel</button>`;
+    }
   }
   return `<div class="scrim" data-act="scrim"><div class="dlg" role="${role}" aria-modal="true" aria-labelledby="dlg-title">
     <button type="button" class="icon-btn dlg-x" data-act="close" aria-label="Close">${ic('x')}</button>
@@ -1265,7 +1390,51 @@ function pwLine(a, first) {
     <p class="acct-note">${ic('info')}<span>Turned off after 100 failed sign-ins in a row. No admin control turns it back on: ${esc(first)} resets it by email.</span></p>`;
 }
 
+// An email account's login is its address; a provider's is @login (the built loginText). "No login" is only for a user
+// with no account at all.
+const loginOf = a => a.p === 'email' ? a.addr : `@${a.login}`;
+
+/* The user list, as REQ-0091 and the built panel draw it. Newest first. */
+const LIST_USERS = [
+  { name: 'callum.reyes', accounts: [{ p: 'email', addr: 'callum.reyes@example.com' }], email: 'callum.reyes@example.com', created: '2026-11-14T11:02' },
+  { name: 'Hana Sato', accounts: [], email: null, created: '2026-11-12T16:48' },
+  { name: 'Priya Raman', accounts: [{ p: 'github', login: 'priyaraman' }, { p: 'email', addr: 'priya.raman@example.com' }], email: 'priya.raman@example.com', created: '2026-10-03T14:05' },
+  { name: 'Tomás Ibarra', accounts: [{ p: 'lumen', login: 'tibarra' }], email: 'tomas.ibarra@example.com', created: '2026-08-18T10:26' },
+  { name: 'Isla Moreno', accounts: [{ p: 'github', login: 'islamoreno' }], email: 'isla.moreno@example.com', created: '2026-02-02T09:00', admin: true, you: true },
+];
+function adminList() {
+  const row = u => `<tr class="row" tabindex="0" aria-label="Open ${esc(u.name)}">
+    <td><div class="who">${avatar(u.name, 32)}<div class="who-text"><div class="who-name"><span class="n">${esc(u.name)}</span>${u.admin ? `<span class="badge badge-sm badge-violet">${ic('shield')}Admin</span>` : ''}${u.you ? '<span class="badge badge-sm badge-accent">You</span>' : ''}</div>
+      <div class="who-sub">${u.accounts.length ? esc(loginOf(u.accounts[0])) : '<span class="none">No login</span>'}</div></div></div></td>
+    <td><div class="pchips">${u.accounts.map(a => pchip(a.p)).join('')}</div></td>
+    <td class="trunc${u.email ? ' cell-muted' : ''}">${u.email ? esc(u.email) : '<span class="none" aria-label="No email">—</span>'}</td>
+    <td class="num cell-muted">${day(u.created)}</td>
+    <td><span class="badge badge-success badge-sm"><span class="dot"></span>Active</span></td>
+    <td>${ic('chevron-right', 'chev')}</td></tr>`;
+  return `<div class="adm"><div class="page">
+  <div class="panel-head">
+    <div><h1 class="panel-title">Admin</h1><p class="panel-desc">Find a user by id, login or email, end their sessions, or ban or delete them.</p></div>
+    <div class="seg" role="group" aria-label="Admin sections"><button type="button" aria-pressed="true">${ic('users')}Users</button><button type="button" aria-pressed="false">${ic('building')}Organisations</button><button type="button" aria-pressed="false">${ic('activity')}Events</button></div>
+  </div>
+  <section class="surface surface-clip" aria-label="Users">
+    <div class="toolbar">
+      <form class="search" role="search" onsubmit="return false">${ic('search')}<input type="text" aria-label="Search users by login" placeholder="Start of a login, such as ada" autocomplete="off" spellcheck="false">
+        <button type="button" class="scope" aria-haspopup="menu" aria-expanded="false"><span class="k">by</span> Login${ic('chevron-down', 'i-sm')}</button></form>
+      <div class="grow"></div>
+      <div class="seg seg-sm" role="group" aria-label="Filter"><button type="button" aria-pressed="true">All users</button><button type="button" aria-pressed="false">${ic('ban', 'i-sm')}Banned</button></div>
+    </div>
+    <table class="table"><colgroup><col style="width:30%"><col style="width:21%"><col style="width:23%"><col style="width:12%"><col style="width:10%"><col style="width:56px"></colgroup>
+      <thead><tr><th>User</th><th>Providers</th><th>Email</th><th>Created</th><th>Status</th><th><span class="sr">Open</span></th></tr></thead>
+      <tbody>${LIST_USERS.map(row).join('')}</tbody></table>
+    <div class="foot">${ic('clock', 'i-sm')}<span>Newest first</span><div class="grow"></div>
+      <button type="button" class="btn btn-secondary btn-sm" aria-disabled="true">${ic('chevron-left', 'i-sm')}Previous</button>
+      <button type="button" class="btn btn-secondary btn-sm" aria-disabled="true">Next${ic('chevron-right', 'i-sm')}</button></div>
+  </section>
+  </div></div>`;
+}
+
 function adminView() {
+  if (S.list) return adminList();
   const u = USERS[S.key];
   const first = u.name.split(/[\s.]/)[0].replace(/^./, c => c.toUpperCase());
   const primary = u.accounts[0];
@@ -1303,7 +1472,7 @@ function adminView() {
         <div class="card-h"><h3 id="h-details">${ic('user')}Details</h3></div>
         <dl class="kv card-b">
           <dt>Display name</dt><dd>${esc(u.name)}</dd>
-          <dt>Login</dt><dd>${primary.login ? `@${esc(primary.login)}<span class="subtle" style="font-size:13px">from ${ADMIN_P[primary.p].label}</span>` : '<span class="none">No login</span>'}</dd>
+          <dt>Login</dt><dd>${esc(loginOf(primary))}<span class="subtle" style="font-size:13px">from ${ADMIN_P[primary.p].label}</span></dd>
           <dt>Primary email</dt><dd>${esc(emailAcct.addr)}${verified}</dd>
           <dt>Created</dt><dd class="num">${dayTime(u.created)}</dd>
           <dt>Status</dt><dd><span class="badge badge-success"><span class="dot"></span>Active</span></dd>
@@ -1352,7 +1521,19 @@ function later(fn) { clearTimeout(timer); timer = setTimeout(fn, 1400); }
 function onAct(act, t) {
   const pw = document.getElementById('npw');
   if (pw && S.pwEd) S.pwEd.pw = pw.value;
-  if (act === 'close' || act === 'scrim') { if (S.modal) { S.modal = null; render(); } return; }
+  const cpw = document.getElementById('cpw');
+  if (cpw && S.vs) S.vs.pw = cpw.value;
+  if (act === 'close' || act === 'scrim') { if (S.modal) { S.modal = null; S.via = null; S.vs = null; render(); } return; }
+  if (act === 'via-password') { S.via = 'password'; S.vs = { pw: '' }; render(); return; }
+  if (act === 'via-code') { S.via = 'code'; S.vs = { digits: '', at: 0 }; render(); return; }
+  if (act === 'via-back') { S.via = null; S.vs = null; render(); return; }
+  if (act === 'via-confirm') {
+    if (S.via === 'code') S.vs = { digits: '481926', at: -1, checking: true };
+    else S.vs = { pw: S.vs.pw, checking: true };
+    render();
+    later(() => { S.via = null; S.vs = null; onAct('confirmed'); }); return;
+  }
+  if (act === 'pw-off-start') { S.modal = 'confirm-pwoff'; render(); return; }
   if (act === 'reveal') { S.reveal = !S.reveal; render(); return; }
   if (act === 'name-edit') { S.nameEd = { draft: S.name }; S.nameSaved = false; render(); return; }
   if (act === 'name-cancel') { S.nameEd = null; render(); return; }
@@ -1380,7 +1561,7 @@ function onAct(act, t) {
   if (act === 'pw-save') {
     const n = cp(S.pwEd.pw);
     if (n < MIN) { S.pwEd.short = true; render(); return; }
-    S.pwEd = null; S.password = true; S.pwChanged = true; render(); return;
+    S.pwEd = null; S.password = true; S.pwOff = false; S.pwChanged = true; render(); return;
   }
 }
 document.addEventListener('input', (ev) => {
@@ -1396,7 +1577,7 @@ document.addEventListener('input', (ev) => {
 
 // Screenshots: bring the section a state is about into the view when it would fall below it.
 window.mockShotPrep = () => {
-  const id = S.n && S.n[0] === 'C' ? 'sec-pw' : S.n && S.n[0] === 'B' ? 'sec-email' : null;
+  const id = S.n && (S.n[0] === 'C' || S.n[0] === 'E') ? 'sec-pw' : S.n && S.n[0] === 'B' ? 'sec-email' : null;
   const el = id && document.getElementById(id);
   if (el) { const r = el.getBoundingClientRect(); if (r.bottom > 860) window.scrollBy(0, r.bottom - 860 + 24); }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
