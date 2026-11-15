@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 124,
+  "revision": 125,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -870,8 +870,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 17,
-          "review_note": "Read ARC-0014 r17: four event types for the second factor (ARC-0122). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 18,
+          "review_note": "Read ARC-0014 r18 (records pass 36, review 16 section 15): the audit writer gains five event types, second_factor_replaced added. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0031",
@@ -888,8 +888,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0021 r8: four event types for the second factor (REQ-0188). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0021 r9 (records pass 36, review 16 section 15): the second factor's audit events are five, second_factor_replaced added for a confirmed replacement. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0056",
@@ -1433,8 +1433,8 @@
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item's own text is unaffected."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0051",
@@ -2226,8 +2226,8 @@
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item's own text is unaffected."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0037",
@@ -5530,10 +5530,10 @@
     },
     {
       "id": "IMP-0033",
-      "revision": 15,
+      "revision": 16,
       "kind": "task",
       "title": "Audit event writer",
-      "description": "Builds: ARC-0014: flows/audit.ts with recordEvent(tx, event), used by every other flow in the same operation as the change it records, sweepAuthEvents, ensureEventSweep and the constants EVENT_SWEEP_GUARD_KEY (authevents_sweep), EVENT_SWEEP_BATCH_SIZE (1,000) and EVENT_SWEEP_IDLE_DELAY_MS (600,000); and packages/core/src/audit/index.ts with recordRedirectFallback(storage, addressHmac, rateLimits), its only export, which is not a root export. Event types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (with a reason of sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback, which is written only through recordRedirectFallback when the site-wide bucket redirect_fallback_site:all (100 per 600 s), hit first, and then the redirect_fallback bucket for the address (1 per 600 s), hit only when redirect_fallback_site admits, both admit it, through hitRateLimit and bucketKey of IMP-0012, with the limits of the validated config's rateLimits; it returns whether the event was recorded and never throws for a tripped limit (lead ruling: recordEvent takes no address and a flow file may not import the bucket helpers); so above 100 per 600 s neither bucket writes a row (recheck finding 4); so at most one per address and 100 across the site in each window; above either the fallback still happens and only the event is skipped (finding N6). Fields: type, userId?, sessionId?, reason?, at, expiresAt. The writer refuses any extra field, so a token, a token hash, a secret, a raw or hashed address or a redirect value cannot be passed in. As built after IMP-0052's third fix round (lead ruling, records pass 7), two writers share the checks (checkedFields) and the row (a private writeEvent): recordEvent, the flow, refuses any event with a sessionId property, own or inherited and whatever its value, with the TypeError \"recordEvent: sessionId may not be present; an event that names a session is written with its session row\", and its input type AuthEventInput, published from @evo-auth/core/storage, has no sessionId; recordSessionEvent(tx, event), exported from flows/audit.ts only and not in the flows object, the operation lists, Storage or the Convex component, requires a non-empty sessionId and is called only by writeSessionEvents (IMP-0052). What guards recordEvent's callers is that refusal and the type. The writers accept only the properties type, userId, sessionId and reason, reading each once; reason is required for session_revoked and refused on any other type; any other property is refused; a refusal is a TypeError that names the field and never quotes the value, and nothing is written (lead ruling). userId and sessionId accept any non-empty text, so each flow passes ids only; a sessionId reaches a row only through recordSessionEvent. Retention (ARC-0014, ARC-0036, review 9 ruling 9): recordEvent sets expiresAt to at plus authEvents.retentionSeconds, which it reads from the transaction's settings. sweepAuthEvents and its guard are built here on the pattern of IMP-0012's sweep: the cleanupJobs record with key authevents_sweep holds the id of the scheduled job; both writers call ensureEventSweep(tx) whenever they write a row, which schedules a sweep only when the recorded job is not pending (jobPending is true until the job has run, and a flow never asks it about its own job, ARC-0036), scheduling and writing the id in the same operation, so two concurrent triggers leave one chain; each run deletes at most 1,000 rows whose expiresAt is at or before now, found through by_expiresAt, and records its successor in the same operation, runAfter(0) after a full batch and otherwise after 600 s while event rows remain, clearing the record when none remain. Changing the setting does not rewrite rows already written. Dropping a sibling during a normal rotation is not an event. Paths it may change: packages/core/src/storage/flows/audit.ts, packages/core/src/audit/**, packages/core/test/audit/**. Done when: pnpm test:core test/audit passes (TST-0015), including an expired event row removed by the sweep while an unexpired one is kept, the refusals of the lead ruling, and the redirect_fallback gate's 101st address returning false with no event and no limiter row; that each event is written by its flow in the same operation as its change, and that a normal rotation writes no event for the dropped sibling, are proven by the flow tasks' tests. Role: standard-coding. Tests it writes: TST-0015. The storage interface's recordEvent is narrowed to recordEvent(event: { type: \"redirect_fallback\" }) (review 10 section 13 ruling 1), which recordRedirectFallback calls after its two bucket hits, three separate calls (ruling 2); the flow function recordEvent(tx, event) that other flows call keeps every type; the in-memory adapter has no general form, which the component task's fix built. Review 16 (records pass 34): the audit writer gains four event types, specified by ARC-0014 and ARC-0122 and built by IMP-0111. The behaviour built here and its evidence stand as they are.",
+      "description": "Builds: ARC-0014: flows/audit.ts with recordEvent(tx, event), used by every other flow in the same operation as the change it records, sweepAuthEvents, ensureEventSweep and the constants EVENT_SWEEP_GUARD_KEY (authevents_sweep), EVENT_SWEEP_BATCH_SIZE (1,000) and EVENT_SWEEP_IDLE_DELAY_MS (600,000); and packages/core/src/audit/index.ts with recordRedirectFallback(storage, addressHmac, rateLimits), its only export, which is not a root export. Event types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (with a reason of sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback, which is written only through recordRedirectFallback when the site-wide bucket redirect_fallback_site:all (100 per 600 s), hit first, and then the redirect_fallback bucket for the address (1 per 600 s), hit only when redirect_fallback_site admits, both admit it, through hitRateLimit and bucketKey of IMP-0012, with the limits of the validated config's rateLimits; it returns whether the event was recorded and never throws for a tripped limit (lead ruling: recordEvent takes no address and a flow file may not import the bucket helpers); so above 100 per 600 s neither bucket writes a row (recheck finding 4); so at most one per address and 100 across the site in each window; above either the fallback still happens and only the event is skipped (finding N6). Fields: type, userId?, sessionId?, reason?, at, expiresAt. The writer refuses any extra field, so a token, a token hash, a secret, a raw or hashed address or a redirect value cannot be passed in. As built after IMP-0052's third fix round (lead ruling, records pass 7), two writers share the checks (checkedFields) and the row (a private writeEvent): recordEvent, the flow, refuses any event with a sessionId property, own or inherited and whatever its value, with the TypeError \"recordEvent: sessionId may not be present; an event that names a session is written with its session row\", and its input type AuthEventInput, published from @evo-auth/core/storage, has no sessionId; recordSessionEvent(tx, event), exported from flows/audit.ts only and not in the flows object, the operation lists, Storage or the Convex component, requires a non-empty sessionId and is called only by writeSessionEvents (IMP-0052). What guards recordEvent's callers is that refusal and the type. The writers accept only the properties type, userId, sessionId and reason, reading each once; reason is required for session_revoked and refused on any other type; any other property is refused; a refusal is a TypeError that names the field and never quotes the value, and nothing is written (lead ruling). userId and sessionId accept any non-empty text, so each flow passes ids only; a sessionId reaches a row only through recordSessionEvent. Retention (ARC-0014, ARC-0036, review 9 ruling 9): recordEvent sets expiresAt to at plus authEvents.retentionSeconds, which it reads from the transaction's settings. sweepAuthEvents and its guard are built here on the pattern of IMP-0012's sweep: the cleanupJobs record with key authevents_sweep holds the id of the scheduled job; both writers call ensureEventSweep(tx) whenever they write a row, which schedules a sweep only when the recorded job is not pending (jobPending is true until the job has run, and a flow never asks it about its own job, ARC-0036), scheduling and writing the id in the same operation, so two concurrent triggers leave one chain; each run deletes at most 1,000 rows whose expiresAt is at or before now, found through by_expiresAt, and records its successor in the same operation, runAfter(0) after a full batch and otherwise after 600 s while event rows remain, clearing the record when none remain. Changing the setting does not rewrite rows already written. Dropping a sibling during a normal rotation is not an event. Paths it may change: packages/core/src/storage/flows/audit.ts, packages/core/src/audit/**, packages/core/test/audit/**. Done when: pnpm test:core test/audit passes (TST-0015), including an expired event row removed by the sweep while an unexpired one is kept, the refusals of the lead ruling, and the redirect_fallback gate's 101st address returning false with no event and no limiter row; that each event is written by its flow in the same operation as its change, and that a normal rotation writes no event for the dropped sibling, are proven by the flow tasks' tests. Role: standard-coding. Tests it writes: TST-0015. The storage interface's recordEvent is narrowed to recordEvent(event: { type: \"redirect_fallback\" }) (review 10 section 13 ruling 1), which recordRedirectFallback calls after its two bucket hits, three separate calls (ruling 2); the flow function recordEvent(tx, event) that other flows call keeps every type; the in-memory adapter has no general form, which the component task's fix built. Review 16 (records pass 34): the audit writer gains five event types, specified by ARC-0014 and ARC-0122 and built by IMP-0111 (review 16 section 15 point 1 added second_factor_replaced to the four). The behaviour built here and its evidence stand as they are.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -5588,14 +5588,14 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0021 r8: four event types for the second factor (REQ-0188). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0021 r9 (records pass 36, review 16 section 15): the second factor's audit events are five, second_factor_replaced added for a confirmed replacement. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 17,
-          "review_note": "Read ARC-0014 r17: four event types for the second factor (ARC-0122). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 18,
+          "review_note": "Read ARC-0014 r18 (records pass 36, review 16 section 15): the audit writer gains five event types, second_factor_replaced added. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0008",
@@ -5682,6 +5682,10 @@
         {
           "revision": 15,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. The built behaviour and the evidence are unchanged."
+        },
+        {
+          "revision": 16,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): its note on the later audit event types now says five, second_factor_replaced added (section 15 point 1); its built behaviour and evidence stand."
         }
       ],
       "evidence": [
@@ -6158,8 +6162,8 @@
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0081",
@@ -6354,8 +6358,8 @@
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item's own text is unaffected."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         }
       ],
       "history": [
@@ -10284,14 +10288,14 @@
         {
           "id": "REQ-0021",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0021 r8: four event types for the second factor (REQ-0188). This item's own text is unaffected."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0021 r9 (records pass 36, review 16 section 15): the second factor's audit events are five, second_factor_replaced added for a confirmed replacement. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item's own text is unaffected."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0016",
@@ -19226,8 +19230,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0021 r8: four event types for the second factor (REQ-0188). This item's own text is unaffected."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0021 r9 (records pass 36, review 16 section 15): the second factor's audit events are five, second_factor_replaced added for a confirmed replacement. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0005",
@@ -19376,8 +19380,8 @@
         {
           "id": "REQ-0021",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0021 r8: four event types for the second factor (REQ-0188). This item's own text is unaffected."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0021 r9 (records pass 36, review 16 section 15): the second factor's audit events are five, second_factor_replaced added for a confirmed replacement. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0052",
@@ -21270,8 +21274,8 @@
         {
           "id": "IMP-0033",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0033 r15: the audit writer gains four event types; specified by ARC-0014 and ARC-0122, to be built by IMP-0111. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0033 r16 (records pass 36, review 16 section 15): its note on the audit writer now says five event types. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0037",
@@ -27371,8 +27375,8 @@
         {
           "id": "ARC-0067",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read ARC-0067 r7 (records pass 35): check reports second factors left behind while enabled is off. This item was revised in the same pass with that in view."
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0067 r8 (records pass 36, review 16 section 15): check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, no longer a problem line. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0075",
@@ -34103,8 +34107,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 17,
-          "review_note": "Read ARC-0014 r17: four event types for the second factor (ARC-0122). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 18,
+          "review_note": "Read ARC-0014 r18 (records pass 36, review 16 section 15): the audit writer gains five event types, second_factor_replaced added. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0036",
@@ -36801,14 +36805,14 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. No change to this item's own text was needed."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5 (records pass 35): the four second-factor notices with their words, links and count forms. No change to this item's own text was needed."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0160",
@@ -36837,8 +36841,8 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0095",
@@ -37039,8 +37043,8 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. No change to this item's own text was needed."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0104",
@@ -37051,8 +37055,8 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0101",
@@ -37302,8 +37306,8 @@
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5 (records pass 35): the four second-factor notices with their words, links and count forms. No change to this item's own text was needed."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0178",
@@ -37314,8 +37318,8 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. No change to this item's own text was needed."
         }
       ],
       "evidence": [
@@ -38092,8 +38096,8 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. This item was revised in the same pass with that in view."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0160",
@@ -38128,8 +38132,8 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. This item was revised in the same pass with that in view."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0095",
@@ -38336,8 +38340,8 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. No change to this item's own text was needed."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0112",
@@ -38458,8 +38462,8 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0182",
@@ -38531,10 +38535,10 @@
     },
     {
       "id": "IMP-0111",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 16 section 12 step 3: the settings and key, storage on three adapters, enrolment, regeneration and removal, and admin and command-line removal",
-      "description": "Builds ARC-0111, ARC-0115, ARC-0119 and ARC-0122 apart from the sign-in routes (review 16 sections 1, 3, 4, 7, 10, 13 and 14; REQ-0179, REQ-0181, REQ-0182, REQ-0185, REQ-0186, REQ-0188). The secondFactor rows of the definition and validateConfig; EVO_AUTH_SECOND_FACTOR_KEY in fromEnv with secondFactorKey(), createAuth's refusal, evo-auth init, with or without --server (there is no evo-auth-server init), evo-auth check, and evo-auth-server check, which also reports how many users still have a second factor while secondFactor.enabled is off (review 16 section 13 point 12); publicConfig's secondFactor member; the two rateLimits rows (the limiter itself is IMP-0112's); the secondFactors table on all three adapters with SCHEMA_VERSION 6 and its migration step; startSecondFactor, confirmSecondFactor, acceptTotpStep, consumeBackupCode, regenerateBackupCodes, removeSecondFactor and the sweep, where start is allowed while an authenticator exists and stores a pending replacement in the optional fields pendingSecretSealed and pendingCreatedAt, the old secret working until confirm swaps the new one in, with confirmedAt, so enabledAt, and the backup-code hashes kept (section 13 point 6, section 14 point 17; ARC-0115); otpauthUri's cut of the label and the issuer to 64 UTF-8 bytes each on a code-point boundary with the issuer prefix kept, which IMP-0110 built without (section 14 point 1; ARC-0112); the routes /second-factor/totp/start, /second-factor/totp/confirm, /second-factor/backup-codes/regenerate, /second-factor/remove and /admin/user/second-factor/remove, mounted while secondFactor.enabled is on; the four audit event types; GET /me's, with enabledAt and whether or not the setting is on, and the admin read's secondFactor member; removeSecondFactor on the server API and evo-auth-server users second-factor remove; the four notice types second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, their built-in templates with the subjects and bodies word for word of REQ-0159, the notice rows that the storage operations write in the same transaction and the job that sends them (ARC-0094, REQ-0158, REQ-0159, ARC-0119): sent to the user's email account only, with no code and no expiresAt, for the first confirmation of an authenticator, for every removal (the person's own, an administrator's and the command line's, in two wordings), for a used backup code and for a confirmed replacement or new backup codes, with a link to the sign-in page on second_factor_removed and backup_code_used only, and nothing sent when there is no email account or no email.sender. The /signin/second-factor routes, the GET read among them, and the pending challenge are IMP-0112's, and the route that confirms identity with a code is IMP-0113's; the second step and confirming identity call consumeBackupCode, whose backup_code_used notice this task writes. On Convex the component gains the table and the operations and the app's emailJob sends the notice. Build order (review 16 section 12, REQ-0192): IMP-0109, IMP-0110, then this task, then IMP-0112 and IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0110. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/config test/secrets test/public-config test/cli test/cli-check test/admin test/revoke test/email test/audit; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/email-job.test.ts test/client/server-api.test.ts test/client/email.test.ts; pnpm test:server test/storage test/cli test/jobs test/server. These include runStorageContract on all three adapters and a version 5 file migrated to 6, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes secrets, sessions, ways into an account, an admin route and the command line; a security finding is never dismissed as an edge case. Tests it writes: TST-0182, TST-0183, TST-0184, TST-0185, TST-0198.",
+      "description": "Builds ARC-0111, ARC-0115, ARC-0119 and ARC-0122 apart from the sign-in routes (review 16 sections 1, 3, 4, 7, 10, 13 and 14; REQ-0179, REQ-0181, REQ-0182, REQ-0185, REQ-0186, REQ-0188). The secondFactor rows of the definition and validateConfig; EVO_AUTH_SECOND_FACTOR_KEY in fromEnv with secondFactorKey(), createAuth's refusal, evo-auth init, with or without --server (there is no evo-auth-server init), evo-auth check, and evo-auth-server check, which, while secondFactor.enabled is off and users still have a second factor, prints a WARNING: line with the count and exits 0, not a problem line (review 16 section 13 point 12, section 15 point 6); publicConfig's secondFactor member; the two rateLimits rows (the limiter itself is IMP-0112's); the secondFactors table on all three adapters with SCHEMA_VERSION 6 and its migration step; startSecondFactor, confirmSecondFactor, acceptTotpStep, consumeBackupCode, regenerateBackupCodes, removeSecondFactor and the sweep, where start is allowed while an authenticator exists and stores a pending replacement in the optional fields pendingSecretSealed and pendingCreatedAt, the old secret working until confirm swaps the new one in, with confirmedAt, so enabledAt, and the backup-code hashes kept, a second start overwriting the pending pair, confirm refusing a pending secret more than an hour old with no sweep for it, and a confirmed replacement recording second_factor_replaced (section 13 point 6, section 14 point 17, section 15 point 1; ARC-0115); otpauthUri's cut of the label and the issuer to 64 UTF-8 bytes each on a code-point boundary with the issuer prefix kept, which IMP-0110 built without (section 14 point 1; ARC-0112); the routes /second-factor/totp/start, /second-factor/totp/confirm, /second-factor/backup-codes/regenerate, /second-factor/remove and /admin/user/second-factor/remove, mounted while secondFactor.enabled is on; the five audit event types, second_factor_replaced among them (section 15 point 1); GET /me's, with enabledAt (left out when there is no authenticator, section 15 point 7) and whether or not the setting is on, and the admin read's secondFactor member; removeSecondFactor on the server API and evo-auth-server users second-factor remove; the four notice types second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, their built-in templates with the subjects and bodies word for word of REQ-0159, the notice rows that the storage operations write in the same transaction and the job that sends them (ARC-0094, REQ-0158, REQ-0159, ARC-0119): sent to the user's email account only, with no code and no expiresAt, for the first confirmation of an authenticator, for every removal (the person's own, an administrator's and the command line's, in two wordings), for a used backup code (the row and the job carry n, the count at the use, and the notice is sent even if the factor has been removed by then; section 15 point 5) and for a confirmed replacement or new backup codes, with a link to the sign-in page on second_factor_removed, backup_code_used and second_factor_changed and none on second_factor_enabled, and the heading of each being its subject line (section 15 point 4), and nothing sent when there is no email account or no email.sender. The /signin/second-factor routes, the GET read among them, and the pending challenge are IMP-0112's, and the route that confirms identity with a code is IMP-0113's; the second step and confirming identity call consumeBackupCode, whose backup_code_used notice this task writes. On Convex the component gains the table and the operations and the app's emailJob sends the notice. Build order (review 16 section 12, REQ-0192): IMP-0109, IMP-0110, then this task, then IMP-0112 and IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0110. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/config test/secrets test/public-config test/cli test/cli-check test/admin test/revoke test/email test/audit; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/email-job.test.ts test/client/server-api.test.ts test/client/email.test.ts; pnpm test:server test/storage test/cli test/jobs test/server. These include runStorageContract on all three adapters and a version 5 file migrated to 6, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes secrets, sessions, ways into an account, an admin route and the command line; a security finding is never dismissed as an edge case. Tests it writes: TST-0182, TST-0183, TST-0184, TST-0185, TST-0198.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -38618,14 +38622,14 @@
         {
           "id": "REQ-0179",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
@@ -38648,32 +38652,32 @@
         {
           "id": "REQ-0188",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0188 r2 (records pass 35): the GET read, the reverify route's method values, enabledAt on /me, and the four notices. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0188 r3 (records pass 36, review 16 section 15): three notices link, the backup_code_used count is fixed at the use, second_factor_replaced joins the audit events, and /me leaves enabledAt out without an authenticator. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0111",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0111 r2 (records pass 35): the key's format is ruled, init is evo-auth init alone, and check reports factors left behind while enabled is off. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0111 r3 (records pass 36, review 16 section 15): evo-auth-server check prints a WARNING: line and exits 0 for factors left behind while enabled is off. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0115",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0115 r2 (records pass 35): a start while an authenticator exists stores a pending replacement; the operations that start the four notices. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0115 r3 (records pass 36, review 16 section 15): the pending pair is ruled, a confirmed replacement records second_factor_replaced, and the backup_code_used row carries n. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0119",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0119 r2 (records pass 35): a start while an authenticator exists is a replacement; the four notices and which action sends each. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0119 r3 (records pass 36, review 16 section 15): second_factor_replaced is recorded at a confirmed replacement, three notices link, and backup_code_used's count is fixed at the use. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0122",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0122 r2 (records pass 35): the GET read joins the routes, and /me carries enabledAt. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0122 r3 (records pass 36, review 16 section 15): five audit event types, and /me's leaving out of enabledAt without an authenticator is ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0110",
@@ -38684,20 +38688,20 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8: the message types it builds; this task builds the four second-factor notices it states."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5: the notices' templates it writes; this task builds the four second-factor notices it states."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0094 r9: the message types, the notice rows and the job it builds; this task builds the four second-factor notices it states."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -38709,15 +38713,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): it now builds the replacement of an authenticator, the four notices with their words, otpauthUri's byte cap, enabledAt on /me, evo-auth-server check's report of factors left behind and init as evo-auth init alone, and its done-when line names test folders and files, not whole packages (section 13 points 3, 6, 12 and 22, section 14 points 1 and 13 to 17)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): its text follows the ruling: the pending pair and second_factor_replaced (section 15 point 1), second_factor_changed's link and the headings (point 4), backup_code_used's n fixed at the use (point 5), check's WARNING: line with exit 0 (point 6) and enabledAt left out of /me without an authenticator (point 7); its paths and done-when are unchanged."
         }
       ]
     },
     {
       "id": "IMP-0112",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 16 section 12 step 4: sign-in integration: the pending challenge after every first factor, the reset change, set-up under required, and the limits",
-      "description": "Builds ARC-0116, ARC-0117 and ARC-0118 (review 16 sections 2, 5, 6, 13 and 14; REQ-0180, REQ-0183, REQ-0184, and REQ-0179 for required). The signInChallenges table on all three adapters with SCHEMA_VERSION 7 and its migration step and sweep; the __Host-evo_signin cookie; the decision after each first factor, in the provider callback, the email code and link completion, password sign-in and the end of a password reset, with a passkey sign-in left as it is; the answers that carry the pending state (the JSON answer's field names are chosen here and recorded in this item's evidence notes; the redirect's marker is fixed, ?evo_step=second_factor, and never carries method names); GET {basePath}/signin/second-factor with its answer { step: \"verify\" | \"set_up\", methods, expiresAt, account }, the masked email address or the display name as account, and the generic 404 without the pending cookie, with an expired row or from another browser (section 13 point 4, section 14 points 4 and 5); what POST verify answers: 400 invalid_request with the reason wrong_code, challenge_expired or too_many_attempts, and 429 rate_limited with Retry-After (section 14 point 6); POST /signin/second-factor/verify and /signin/second-factor/cancel; the second-step purpose of the passkey options and verify (ARC-0078) for the challenge's user only, with the options refused with 429 while the user's bucket is full (section 14 point 8); completing in one operation with the session made as completeSignIn makes it; set-up under required through the two set-up routes accepting the pending cookie, with the answer that carries the ten codes and the session; the buckets second_factor_user and second_factor_address counted on failures; and no turn-off. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0111, then this task, then IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/oauth test/email test/passwords test/passkeys test/ratelimit test/config test/cookies; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/client/routes.test.ts test/client/passwords.test.ts test/client/email-codes.test.ts; pnpm test:server test/storage test/server test/jobs. These include runStorageContract on all three adapters and a version 6 file migrated to 7, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies, a pending state that stands between a password and a session, and rate limits; a security finding is never dismissed as an edge case. Tests it writes: TST-0186, TST-0187, TST-0188, TST-0189.",
+      "description": "Builds ARC-0116, ARC-0117 and ARC-0118 (review 16 sections 2, 5, 6, 13 and 14; REQ-0180, REQ-0183, REQ-0184, and REQ-0179 for required). The signInChallenges table on all three adapters with SCHEMA_VERSION 7 and its migration step and sweep; the __Host-evo_signin cookie; the decision after each first factor, in the provider callback, the email code and link completion, password sign-in and the end of a password reset, with a passkey sign-in left as it is; the answers that carry the pending state (a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account }, built by the one function that also builds the GET's answer, section 15 point 3; the redirect's marker is fixed, ?evo_step=second_factor, and never carries method names); GET {basePath}/signin/second-factor with its answer { step: \"verify\" | \"set_up\", methods, expiresAt, account }, the masked email address or the display name as account, and the generic 404 without the pending cookie, with an expired row or from another browser (section 13 point 4, section 14 points 4 and 5); what POST verify answers: 400 invalid_request with the reason wrong_code, challenge_expired or too_many_attempts, and 429 rate_limited with Retry-After (section 14 point 6), where the 5th wrong attempt itself answers too_many_attempts, a cookie that opens but whose row is gone or expired answers challenge_expired, a missing, unopenable or other-browser cookie answers the generic 404, and a refused passkey response answers wrong_code and counts as an attempt (section 15 point 2); POST /signin/second-factor/verify and /signin/second-factor/cancel; the second-step purpose of the passkey options and verify (ARC-0078) for the challenge's user only, with the options refused with 429 while the user's bucket is full (section 14 point 8); completing in one operation with the session made as completeSignIn makes it; set-up under required through the two set-up routes accepting the pending cookie, with the answer that carries the ten codes and the session; the buckets second_factor_user and second_factor_address counted on failures; and no turn-off. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0111, then this task, then IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/oauth test/email test/passwords test/passkeys test/ratelimit test/config test/cookies; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/client/routes.test.ts test/client/passwords.test.ts test/client/email-codes.test.ts; pnpm test:server test/storage test/server test/jobs. These include runStorageContract on all three adapters and a version 6 file migrated to 7, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies, a pending state that stands between a password and a session, and rate limits; a security finding is never dismissed as an edge case. Tests it writes: TST-0186, TST-0187, TST-0188, TST-0189.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -38801,14 +38809,14 @@
         {
           "id": "REQ-0179",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0180",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0180 r3 (records pass 36, review 16 section 15): a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account } built by the GET's function, and verify's answers at the edge are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0183",
@@ -38831,8 +38839,8 @@
         {
           "id": "ARC-0117",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0117 r2 (records pass 35): the marker and the GET read replace the method names in the redirect, verify's reasons, and the readings of set-up and the hub are ruled. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0117 r3 (records pass 36, review 16 section 15): a JSON first factor's answer carries the secondFactor member built by the GET's function, and verify's answers at the edge are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0118",
@@ -38843,8 +38851,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -38856,15 +38864,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): it now builds the marker ?evo_step=second_factor and GET /signin/second-factor with its answer's shape, the masked account label and the generic 404, what verify answers for a wrong code, an expired challenge, used-up attempts and rate limiting, and the passkey options refused while the user's bucket is full; its done-when line names test folders and files (section 13 point 4, section 14 points 4 to 6 and 8)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): it builds the JSON answer's secondFactor member from the GET's function (section 15 point 3) and verify's answers at the edge as ruled (point 2)."
         }
       ]
     },
     {
       "id": "IMP-0113",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 16 section 12 step 5: confirming identity for a user with a second factor, the vat claim, requireRecentVerification on both stacks, and useReverification",
-      "description": "Builds ARC-0120 apart from the dialog's screen, and ARC-0121 (review 16 sections 8, 9, 13 and 14; REQ-0186, REQ-0187). For a user with a confirmed authenticator, the password, email-code and provider reverify routes refuse and stamp nothing; POST {basePath}/second-factor/reverify takes an authenticator or backup code (method is authenticator or backup_code, review 16 section 13 point 2; ARC-0120) and stamps through reverify.ts alone, counting failures in the second-step buckets; the JSON reverify routes answer with a new access token at once; the vat claim in the signer, the verifier and the signing pipeline, measured first (the author's 1,141 of 1,200 bytes and how Convex's getUserIdentity hands over a number claim, recorded in this item's evidence notes and docs/spikes/convex.md); requireRecentVerification in core's root and in @evo-auth/convex with their bounds; and useReverification(fn, { title?, description? }) in @evo-auth/react, which opens the existing confirm-identity dialog, shows the app's title and description as plain text and otherwise the defaults \"Confirm it's you to continue\" and \"{app} needs a recent confirmation that it's you before this.\", and refreshes the token (section 14 point 21). The JSON reverify routes answer with a new token and the page refreshes its own after the provider's redirect; a reverification changes vat, so subscribed Convex queries re-run once, which the local-backend check confirms (section 13 points 16 and 17). The dialog's own screen for a user with a second factor follows a mockup and is built in IMP-0115 with the other screens; the records place it there and not here because the mockup (IMP-0114) comes first and this task has no screens. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0112, then this task, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111, IMP-0112. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/hooks/**, packages/react/src/index.ts, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, docs/spikes/convex.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/tokens test/pipeline test/second-factor test/reverify test/storage test/handler test/server test/passkeys test/ratelimit test/email; pnpm test:convex test/component/contract.test.ts test/client/identity.test.ts test/client/routes.test.ts; pnpm test:react test/hooks; pnpm test:server test/storage test/server; and the local-backend spec that reads vat through getUserIdentity (pnpm test:local-backend), run on the Ubuntu server through the fleet-server skill and not on the Windows PC. These include runStorageContract on all three adapters, which run because the reverify flow adds a storage operation. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes the token's claims, the confirmation that guards changes to ways into an account, and a retry that opens a dialog; a security finding is never dismissed as an edge case. Tests it writes: TST-0190, TST-0191, TST-0192.",
+      "description": "Builds ARC-0120 apart from the dialog's screen, and ARC-0121 (review 16 sections 8, 9, 13 and 14; REQ-0186, REQ-0187). For a user with a confirmed authenticator, the password, email-code and provider reverify routes refuse and stamp nothing; POST {basePath}/second-factor/reverify takes an authenticator or backup code (method is authenticator or backup_code, review 16 section 13 point 2; ARC-0120) and stamps through reverify.ts alone, counting failures in the second-step buckets; the JSON reverify routes answer with a new access token at once; the vat claim in the signer, the verifier and the signing pipeline, measured first (the author's 1,141 of 1,200 bytes and how Convex's getUserIdentity hands over a number claim, recorded in this item's evidence notes and docs/spikes/convex.md); requireRecentVerification in core's root and in @evo-auth/convex with their bounds; and useReverification(fn, { title?, description? }) in @evo-auth/react, which opens the existing confirm-identity dialog, shows the app's title and description as plain text and otherwise the defaults \"Confirm it's you to continue\" and \"{app} needs a recent confirmation that it's you before this.\", and refreshes the token (section 14 point 21). The JSON reverify routes answer with a new token and the page refreshes its own after the provider's redirect; a reverification changes vat, so subscribed Convex queries re-run once, which the local-backend check confirms (section 13 points 16 and 17). The dialog's own screen for a user with a second factor follows a mockup and is built in IMP-0115 with the other screens; the records place it there and not here because the mockup (IMP-0114) comes first and this task has no screens. Build order (review 16 section 12, REQ-0192): IMP-0109 to IMP-0112, then this task, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0111, IMP-0112. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/hooks/**, packages/react/src/index.ts, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, docs/spikes/convex.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/tokens test/pipeline test/second-factor test/reverify test/storage test/handler test/server test/passkeys test/ratelimit test/email; pnpm test:convex test/component/contract.test.ts test/client/identity.test.ts test/client/routes.test.ts; pnpm test:react test/hooks; pnpm test:server test/storage test/server; and the local-backend spec that reads vat through getUserIdentity (pnpm test:local-backend), run on this PC as a short-lived hidden process on 127.0.0.1: the owner's rule of 13 November 2026 puts browser runs in a VM and leaves unit tests and the local-backend suite on the PC. These include runStorageContract on all three adapters, which run because the reverify flow adds a storage operation. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes the token's claims, the confirmation that guards changes to ways into an account, and a retry that opens a dialog; a security finding is never dismissed as an edge case. Tests it writes: TST-0190, TST-0191, TST-0192.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -38973,14 +38985,14 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -38992,6 +39004,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the route's method values are ruled, useReverification takes { title?, description? }, the JSON routes' new token and the one re-run of subscribed Convex queries are stated, and its done-when line names test folders and files (section 13 points 2, 16 and 17, section 14 point 21)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): a correction outside section 15: the done-when's local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server through the fleet-server skill (the owner's rule of 13 November 2026 puts browser runs in a VM and leaves unit tests and the local-backend suite on the PC)."
         }
       ]
     },
@@ -39083,20 +39099,20 @@
         {
           "id": "REQ-0189",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. The mockups are being revised separately to section 14, and this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0189 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, and set-up during sign-in shows the full address under the QR code. The mockups are not touched here, and this item's text is not changed."
         },
         {
           "id": "REQ-0190",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. The mockups are being revised separately to section 14, and this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. The mockups are not touched here: PRD/mockups/REQ-0190.html draws the second_factor_changed notice without its link (states D5 and D5b), which REQ-0190 now says the build overrides, and this item's text is not changed."
         },
         {
           "id": "ARC-0123",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0123 r2 (records pass 35): the marker and the GET in place of the method parameter, the controls New backup codes and Replace authenticator, the turn-off dialogs, the admin block's rules and the hook's options. The mockups are being revised separately to section 14, and this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0123 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, set-up during sign-in shows the full address under the QR code, and the mockup's draw of the changed notice without its link is noted. The mockups are not touched here: PRD/mockups/REQ-0190.html draws the second_factor_changed notice without its link (states D5 and D5b), which REQ-0190 now says the build overrides, and this item's text is not changed."
         }
       ],
       "evidence": [
@@ -39124,10 +39140,10 @@
     },
     {
       "id": "IMP-0115",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 16 section 12 step 7: SignIn's second step and set-up, the profile's Two-step sign-in section, the dialog's methods, the admin block, and the three-browser cases",
-      "description": "Builds ARC-0123 for REQ-0189 and REQ-0190 (review 16 section 10, React, and sections 13 and 14). Following the mockups of IMP-0114: SignIn's second step (the code field, \"Use a backup code\", \"Use a passkey\", cancel), reading the pending state from the first factor's answer or the marker ?evo_step=second_factor, then asking GET /signin/second-factor and showing its step, methods and account label (a 404 shows the normal sign-in); set-up inside SignIn when the GET answers set_up, with the codes shown before the redirect; the backup-codes screen; UserProfile's \"Two-step sign-in\" section with set-up, the count and warning, \"New backup codes\", \"Replace authenticator\" and Turn off with its two dialogs; every state and string that REQ-0189 and REQ-0190 list (section 13 point 27, section 14 points 1, 4 to 12 and 18 to 23), word for word, including the lost-access line, the passkey-only person's line, the wait in whole minutes and the admin block's rules; useReverification's title and description reaching the dialog as plain text; the confirm-identity dialog offering passkey, authenticator code and backup code, in that order and nothing else, for a user with a second factor; the admin user block with status and Remove; React's reading of publicConfig's secondFactor member; and the examples' set-up (both examples switch secondFactor on and carry the key in their variable templates). It also builds the three-browser cases: on both example stacks, in Chromium, Firefox and WebKit, a test helper under tests/acceptance computes the code from the base32 secret the set-up screen shows; the cases sign in with a password and a computed code, with a backup code that is then refused a second time, and with a passkey through the virtual authenticator; set up under required; set up from the profile, regenerate and turn off; and an admin removes a user's factor. Build order (review 16 section 12, REQ-0192): after IMP-0111 to IMP-0114, then IMP-0116. Depends on: IMP-0111, IMP-0112, IMP-0113, IMP-0114. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react test/components test/admin test/provider test/hooks passes with --bail 1; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, and the screenshots of TST-0194 are taken in the three engines, light and dark, and looked at; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the author rated this step a normal review, the second factor's server side having had the stricter review in IMP-0110 to IMP-0113. Tests it writes: TST-0193, TST-0196. Test it feeds: TST-0194, TST-0195.",
+      "description": "Builds ARC-0123 for REQ-0189 and REQ-0190 (review 16 section 10, React, and sections 13 and 14). Following the mockups of IMP-0114: SignIn's second step (the code field, \"Use a backup code\", \"Use a passkey\", cancel), reading the pending state from the first factor's answer, which carries secondFactor: { step, methods, expiresAt, account } and is shown with no second request (review 16 section 15 point 3), or from the marker ?evo_step=second_factor, then asking GET /signin/second-factor and showing its step, methods and account label (a 404 shows the normal sign-in); set-up inside SignIn when the answer or the GET says set_up, with the full address under the QR code (section 15 point 8) and the codes shown before the redirect; the backup-codes screen; UserProfile's \"Two-step sign-in\" section with set-up, the count and warning, \"New backup codes\", \"Replace authenticator\" and Turn off with its two dialogs; every state and string that REQ-0189 and REQ-0190 list (section 13 point 27, section 14 points 1, 4 to 12 and 18 to 23), word for word, including the lost-access line, the passkey-only person's line, the wait in whole minutes and the admin block's rules; useReverification's title and description reaching the dialog as plain text; the confirm-identity dialog offering passkey, authenticator code and backup code, in that order and nothing else, for a user with a second factor; the admin user block with status and Remove; React's reading of publicConfig's secondFactor member; and the examples' set-up (both examples switch secondFactor on and carry the key in their variable templates). It also builds the three-browser cases: on both example stacks, in Chromium, Firefox and WebKit, a test helper under tests/acceptance computes the code from the base32 secret the set-up screen shows; the cases sign in with a password and a computed code, with a backup code that is then refused a second time, and with a passkey through the virtual authenticator; set up under required; set up from the profile, regenerate and turn off; and an admin removes a user's factor. Build order (review 16 section 12, REQ-0192): after IMP-0111 to IMP-0114, then IMP-0116. Depends on: IMP-0111, IMP-0112, IMP-0113, IMP-0114. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react test/components test/admin test/provider test/hooks passes with --bail 1; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, and the screenshots of TST-0194 are taken in the three engines, light and dark, and looked at; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the author rated this step a normal review, the second factor's server side having had the stricter review in IMP-0110 to IMP-0113. Tests it writes: TST-0193, TST-0196. Test it feeds: TST-0194, TST-0195.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -39212,38 +39228,38 @@
         {
           "id": "REQ-0189",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0189 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, and set-up during sign-in shows the full address under the QR code. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0190",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0123",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0123 r2 (records pass 35): the marker and the GET in place of the method parameter, the controls New backup codes and Replace authenticator, the turn-off dialogs, the admin block's rules and the hook's options. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0123 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, set-up during sign-in shows the full address under the QR code, and the mockup's draw of the changed notice without its link is noted. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0113 r2 (records pass 35): the route's method values are ruled, useReverification's options, and the one query re-run. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0114",
@@ -39261,15 +39277,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): it reads the pending state through the marker and the GET, builds \"New backup codes\" and \"Replace authenticator\" and every state the two rulings list, and its done-when line names the React test folders (section 13 points 4, 6 and 27, section 14)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): it shows the JSON first factor's secondFactor member with no second request (section 15 point 3) and the full address under the QR code in set-up during sign-in (point 8)."
         }
       ]
     },
     {
       "id": "IMP-0116",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 16 section 12 step 8: the guides for the second factor",
-      "description": "Builds the guides for ARC-0111, ARC-0112, ARC-0118, ARC-0119 and ARC-0121 as built (REQ-0179, REQ-0181, REQ-0182, REQ-0184, REQ-0185, REQ-0187, and REQ-0191, which no architecture item implements). docs/second-factor.md (new): the secondFactor settings, enabled and required; which sign-ins lead to a second step and that a passkey sign-in does not; that an existing passkey passes the step but does not turn two-step on; the methods; backup codes and that they are shown twice only; the limits, and that there is no turn-off after repeated failures and why; recovery, that email is not a way back and that an admin or evo-auth-server users second-factor remove removes the factor, with the notice; that confirming identity for a user with a second factor needs a passkey, an authenticator code or a backup code; that an app relying on the hub's second step should leave its own off; the spike's result on Convex; and what stays out, each with its reason and its gap number (REQ-0191). EVO_AUTH_SECOND_FACTOR_KEY: that it is its own variable, why it is not derived from EVO_AUTH_SECRET, and that replacing it means every user sets up their authenticator again. docs/configuration.md and docs/command-line.md say the same of the setting and of the key in init and check, and docs/security-model.md states the pending challenge, the replay rule, the sealed secret and the second-factor limits. docs/email-password.md says that the password minimum does not drop by itself, that password.minLength already goes down to 8 and that NIST's 8 applies only when a second factor is required, and that the app chooses. docs/react.md and docs/convex.md document requireRecentVerification, useReverification and the vat claim, that an app's own action does not use the reverification up, and the maxAgeSeconds bounds. docs/server.md and docs/upgrading.md say SQLite goes to schema versions 6 and 7. docs/hub.md says which setting applies to which sign-in and that the hub's own second step runs before it hands the person to the client. docs/second-factor.md also says that an authenticator can be replaced while one exists, the old one working until the new one is confirmed and the backup codes kept; the four notices, which action sends each and that nothing is sent without an email account or email.sender; that evo-auth-server check reports factors left behind while enabled is off; that a person who has a passkey and no authenticator under required contacts the admin, who removes the passkey; and that the set-up screen always offers the secret as text. docs/react.md says useReverification(fn, { title?, description? }) and its defaults (review 16 sections 13 and 14). Build order (review 16 section 12, REQ-0192): last. Depends on: IMP-0113, IMP-0115. Paths it may change: docs/second-factor.md (new), docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/email-password.md, docs/react.md, docs/convex.md, docs/server.md, docs/upgrading.md, docs/hub.md, docs/reference/**. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0197.",
+      "description": "Builds the guides for ARC-0111, ARC-0112, ARC-0118, ARC-0119 and ARC-0121 as built (REQ-0179, REQ-0181, REQ-0182, REQ-0184, REQ-0185, REQ-0187, and REQ-0191, which no architecture item implements). docs/second-factor.md (new): the secondFactor settings, enabled and required; which sign-ins lead to a second step and that a passkey sign-in does not; that an existing passkey passes the step but does not turn two-step on; the methods; backup codes and that they are shown twice only; the limits, and that there is no turn-off after repeated failures and why; recovery, that email is not a way back and that an admin or evo-auth-server users second-factor remove removes the factor, with the notice; that confirming identity for a user with a second factor needs a passkey, an authenticator code or a backup code; that an app relying on the hub's second step should leave its own off; the spike's result on Convex; and what stays out, each with its reason and its gap number (REQ-0191). EVO_AUTH_SECOND_FACTOR_KEY: that it is its own variable, why it is not derived from EVO_AUTH_SECRET, and that replacing it means every user sets up their authenticator again. docs/configuration.md and docs/command-line.md say the same of the setting and of the key in init and check, and docs/security-model.md states the pending challenge, the replay rule, the sealed secret and the second-factor limits. docs/email-password.md says that the password minimum does not drop by itself, that password.minLength already goes down to 8 and that NIST's 8 applies only when a second factor is required, and that the app chooses. docs/react.md and docs/convex.md document requireRecentVerification, useReverification and the vat claim, that an app's own action does not use the reverification up, and the maxAgeSeconds bounds. docs/server.md and docs/upgrading.md say SQLite goes to schema versions 6 and 7. docs/hub.md says which setting applies to which sign-in and that the hub's own second step runs before it hands the person to the client. docs/second-factor.md also says that an authenticator can be replaced while one exists, the old one working until the new one is confirmed and the backup codes kept; the four notices, which action sends each and that nothing is sent without an email account or email.sender; that evo-auth-server check prints a WARNING: line with the count of factors left behind while enabled is off, and exits 0; that a person who has a passkey and no authenticator under required contacts the admin, who removes the passkey; and that the set-up screen always offers the secret as text. docs/react.md says useReverification(fn, { title?, description? }) and its defaults (review 16 sections 13 and 14). Build order (review 16 section 12, REQ-0192): last. Depends on: IMP-0113, IMP-0115. Paths it may change: docs/second-factor.md (new), docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/email-password.md, docs/react.md, docs/convex.md, docs/server.md, docs/upgrading.md, docs/hub.md, docs/reference/**. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0197.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -39354,14 +39374,14 @@
         {
           "id": "REQ-0179",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
@@ -39390,8 +39410,8 @@
         {
           "id": "ARC-0111",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0111 r2 (records pass 35): the key's format is ruled, init is evo-auth init alone, and check reports factors left behind while enabled is off. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0111 r3 (records pass 36, review 16 section 15): evo-auth-server check prints a WARNING: line and exits 0 for factors left behind while enabled is off. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0112",
@@ -39408,8 +39428,8 @@
         {
           "id": "ARC-0119",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0119 r2 (records pass 35): a start while an authenticator exists is a replacement; the four notices and which action sends each. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0119 r3 (records pass 36, review 16 section 15): second_factor_replaced is recorded at a confirmed replacement, three notices link, and backup_code_used's count is fixed at the use. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0121",
@@ -39420,14 +39440,14 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0113 r2 (records pass 35): the route's method values are ruled, useReverification's options, and the one query re-run. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0115 r2 (records pass 35): reads the pending state through the marker and the GET, builds New backup codes and Replace authenticator, and every state the rulings list. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0115 r3 (records pass 36, review 16 section 15): it shows the JSON answer's secondFactor member with no second request and the full address under the QR code. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -39439,6 +39459,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the guides also say the replacement of the authenticator, the four notices, check's report of factors left behind, the passkey-only person's route back, the text secret always offered, the hub's step running before the hand-off and useReverification's options (section 13 points 3, 6, 12, 23 and 26, section 14 points 1, 7 and 13 to 21)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): the guide says check's factors-left-behind line is a WARNING: and exits 0 (section 15 point 6)."
         }
       ]
     },
@@ -39652,14 +39676,14 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. No change to this item's own text was needed."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0159",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5 (records pass 35): the four second-factor notices with their words, links and count forms. No change to this item's own text was needed."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0101",
@@ -40370,8 +40394,8 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. No change to this item's own text was needed."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0102",
@@ -40799,8 +40823,8 @@
         {
           "id": "REQ-0159",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5 (records pass 35): the four second-factor notices with their words, links and count forms. No change to this item's own text was needed."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0178",
@@ -42519,8 +42543,8 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. No change to this item's own text was needed."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0160",
@@ -42689,8 +42713,8 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. No change to this item's own text was needed."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0109",
@@ -42805,8 +42829,8 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. No change to this item's own text was needed."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0110",
@@ -43025,8 +43049,8 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. No change to this item's own text was needed."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0110",
@@ -43060,10 +43084,10 @@
     },
     {
       "id": "TST-0182",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "secondFactors on three adapters: one row per user, atomic replay refusal, single-use hashes, the sweep, and SQLite version 5 to 6",
-      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0181 and REQ-0182 at the storage layer (ARC-0115). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 5 SQLite file; read every view after enrolment. Passes when, on all three: a second row for one (userId, kind) is never made; two simultaneous acceptTotpStep calls with one step accept exactly one and a step at or before lastUsedStep is refused; two simultaneous consumeBackupCode calls for one hash accept exactly one; confirm refuses a row whose secret was replaced in between; start with a confirmed row stores a pending replacement and leaves the working secret and the hashes as they were, and start with an unconfirmed row replaces it; confirm of the replacement makes it the working secret, keeps confirmedAt and the hashes, and a second confirm for the same secret, one for a secret replaced in between and one older than an hour are refused; the old secret passes acceptTotpStep until the swap and fails after it; removal deletes a pending replacement with the row; the sweep removes an unconfirmed row an hour old and keeps a confirmed one; deleting the user removes the row; the version 5 file is backed up and migrated to 6 with its rows intact; no view, event, payload or log line holds a secret, a sealed secret, a code or a hash. Run by pnpm test:core test/storage, pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts and pnpm test:server test/storage. Written by IMP-0111.",
+      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0181 and REQ-0182 at the storage layer (ARC-0115). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 5 SQLite file; read every view after enrolment. Passes when, on all three: a second row for one (userId, kind) is never made; two simultaneous acceptTotpStep calls with one step accept exactly one and a step at or before lastUsedStep is refused; two simultaneous consumeBackupCode calls for one hash accept exactly one; confirm refuses a row whose secret was replaced in between; start with a confirmed row stores a pending replacement and leaves the working secret and the hashes as they were, and start with an unconfirmed row replaces it; a second start overwrites the pending secret and only the latest can be confirmed; confirm of the replacement makes it the working secret, clears the pending pair, keeps confirmedAt and the hashes, records second_factor_replaced, and a second confirm for the same secret, one for a secret replaced in between and one older than an hour are refused; the old secret passes acceptTotpStep until the swap and fails after it; removal deletes a pending replacement with the row; a pending secret more than an hour old is refused at confirm and no sweep touches it; the sweep removes an unconfirmed row an hour old and keeps a confirmed one; deleting the user removes the row; the version 5 file is backed up and migrated to 6 with its rows intact; no view, event, payload or log line holds a secret, a sealed secret, a code or a hash. Run by pnpm test:core test/storage, pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts and pnpm test:server test/storage. Written by IMP-0111.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -43147,8 +43171,8 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
@@ -43159,8 +43183,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -43172,15 +43196,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): \"start refuses while a confirmed row exists\" is now the replacement cases (section 13 point 6, section 14 point 17), and the run line names the contract and schema files for Convex."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): a second start overwriting the pending pair, the pair cleared at confirm, the audit event second_factor_replaced and no sweep of a pending secret are checked (section 15 point 1)."
         }
       ]
     },
     {
       "id": "TST-0183",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Enrolment, regeneration and removal: the routes, the reverification used up or kept, and sessions ending on removal",
-      "description": "Layer: core handler tests over the in-memory adapter, with the Convex and SQLite adapters through the contract. Proves: REQ-0181, REQ-0182 and REQ-0186 through the routes (ARC-0119). How: with a signed-in user and a controlled clock, call start without a recent verification, then with one, then confirm with a wrong and a right code, regenerate, and remove; keep a second session open. Passes when: start and regenerate without a recent verification answer 403 reverification_required and change nothing, and with one they work and use it up, so an immediate second start or regeneration is refused; the secret is in the start response alone; the ten codes are in the confirm and regenerate responses alone, each once; a wrong code at confirm leaves the factor unconfirmed and issues none; remove needs a recent verification, keeps it, ends the second session with credential_removed and spares the caller's, and records second_factor_removed; a start while a confirmed authenticator exists, with a recent verification, answers like the first start, uses the verification up, leaves the old authenticator working and keeps the backup codes, and a confirm with a right code for the new secret swaps it in, answers no codes and leaves enabledAt as it was, while a wrong code leaves the old authenticator in place; the otpauth URI in the start answer cuts a label or issuer of more than 64 UTF-8 bytes to 64 on a code-point boundary, keeps the issuer prefix, stays under 700 characters for the longest allowed inputs and its QR code decodes; the events second_factor_enabled and backup_codes_regenerated are written, and the notices are queued by the same actions: second_factor_enabled at the first confirm, second_factor_changed with its replaced-authenticator line at the swap and with its new-codes line at regeneration, and second_factor_removed in the person's own wording at remove. Run by pnpm test:core test/second-factor and test/handler. Written by IMP-0111.",
+      "description": "Layer: core handler tests over the in-memory adapter, with the Convex and SQLite adapters through the contract. Proves: REQ-0181, REQ-0182 and REQ-0186 through the routes (ARC-0119). How: with a signed-in user and a controlled clock, call start without a recent verification, then with one, then confirm with a wrong and a right code, regenerate, and remove; keep a second session open. Passes when: start and regenerate without a recent verification answer 403 reverification_required and change nothing, and with one they work and use it up, so an immediate second start or regeneration is refused; the secret is in the start response alone; the ten codes are in the confirm and regenerate responses alone, each once; a wrong code at confirm leaves the factor unconfirmed and issues none; remove needs a recent verification, keeps it, ends the second session with credential_removed and spares the caller's, and records second_factor_removed; a start while a confirmed authenticator exists, with a recent verification, answers like the first start, uses the verification up, leaves the old authenticator working and keeps the backup codes, and a confirm with a right code for the new secret swaps it in, answers no codes and leaves enabledAt as it was, while a wrong code leaves the old authenticator in place; the otpauth URI in the start answer cuts a label or issuer of more than 64 UTF-8 bytes to 64 on a code-point boundary, keeps the issuer prefix, stays under 700 characters for the longest allowed inputs and its QR code decodes; the events second_factor_enabled, second_factor_replaced (at the swap) and backup_codes_regenerated are written, a second start overwrites the waiting secret so that only the latest confirms, and the notices are queued by the same actions: second_factor_enabled at the first confirm, second_factor_changed with its replaced-authenticator line at the swap and with its new-codes line at regeneration, and second_factor_removed in the person's own wording at remove. Run by pnpm test:core test/second-factor and test/handler. Written by IMP-0111.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -43264,8 +43292,8 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
@@ -43282,8 +43310,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -43295,6 +43323,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the replacement cases replace \"a second start is refused\" (section 13 point 6), the URI's 64-byte cut (section 14 point 1), and the notices each action starts (section 13 point 3, section 14 points 13 to 17)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): the swap writes second_factor_replaced and a second start overwrites the waiting secret (section 15 point 1)."
         }
       ]
     },
@@ -43393,8 +43425,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -43411,10 +43443,10 @@
     },
     {
       "id": "TST-0185",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The settings, the key, publicConfig's member, the reads and the events, with no secret in any view",
-      "description": "Layer: core config, secrets, public-config, handler and cli tests. Proves: REQ-0179 and REQ-0188 (ARC-0111, ARC-0122). How: validate configs with and without secondFactor; call createAuth with and without the key; run init, evo-auth check and evo-auth-server check; call every route with enabled on and off; read publicConfig, GET /me, the admin user read, the events, a webhook payload and the log after enrolment, use, regeneration and removal. Passes when: both members default to false; required without enabled is refused naming secondFactor.required; any other member is refused naming it; createAuth refuses a missing key while enabled is on and does not read it while off; a key that is not base64url or decodes to fewer than 32 bytes is refused by name; evo-auth init, with or without --server, writes the key and check reports it missing while enabled is on; evo-auth-server check reports how many users still have a second factor while enabled is off, and reports nothing when none is left behind; secondFactorKey() returns a fresh copy each call; password.minLength still defaults to 15; every route answers its section's result while enabled is on and the generic 404 while off; publicConfig carries secondFactor: { enabled, required } while enabled is on and leaves it out while off, and an older React reader accepts it; GET /me carries secondFactor: { authenticator, backupCodesRemaining } for a user with and without an authenticator; the admin read carries it with enabledAt, and GET /me carries enabledAt for a user with an authenticator, leaves it out for one without, and carries the member while enabled is off; the four event types are written by the actions that name them; a scan of every read, event, payload and log line finds no secret, sealed secret, code or hash; a webhook user payload has no second-factor member. Run by pnpm test:core test/config test/secrets test/public-config test/handler test/cli test/cli-check and pnpm test:server test/cli. Written by IMP-0111.",
+      "description": "Layer: core config, secrets, public-config, handler and cli tests. Proves: REQ-0179 and REQ-0188 (ARC-0111, ARC-0122). How: validate configs with and without secondFactor; call createAuth with and without the key; run init, evo-auth check and evo-auth-server check; call every route with enabled on and off; read publicConfig, GET /me, the admin user read, the events, a webhook payload and the log after enrolment, use, regeneration and removal. Passes when: both members default to false; required without enabled is refused naming secondFactor.required; any other member is refused naming it; createAuth refuses a missing key while enabled is on and does not read it while off; a key that is not base64url or decodes to fewer than 32 bytes is refused by name; evo-auth init, with or without --server, writes the key and check reports it missing while enabled is on; evo-auth-server check prints a WARNING: line with the count of users who still have a second factor while enabled is off, saying those factors are not being enforced, and exits 0, and prints nothing when none is left behind; secondFactorKey() returns a fresh copy each call; password.minLength still defaults to 15; every route answers its section's result while enabled is on and the generic 404 while off; publicConfig carries secondFactor: { enabled, required } while enabled is on and leaves it out while off, and an older React reader accepts it; GET /me carries secondFactor: { authenticator, backupCodesRemaining } for a user with and without an authenticator; the admin read carries it with enabledAt, and GET /me carries enabledAt for a user with an authenticator, leaves it out for one without, and carries the member while enabled is off; the five event types (with second_factor_replaced at the swap of an authenticator) are written by the actions that name them; a scan of every read, event, payload and log line finds no secret, sealed secret, code or hash; a webhook user payload has no second-factor member. Run by pnpm test:core test/config test/secrets test/public-config test/handler test/cli test/cli-check and pnpm test:server test/cli. Written by IMP-0111.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -43498,20 +43530,20 @@
         {
           "id": "REQ-0179",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0188",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0188 r2 (records pass 35): the GET read, the reverify route's method values, enabledAt on /me, and the four notices. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0188 r3 (records pass 36, review 16 section 15): three notices link, the backup_code_used count is fixed at the use, second_factor_replaced joins the audit events, and /me leaves enabledAt out without an authenticator. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2 (records pass 35): builds the replacement, the four notices, the URI cap, enabledAt on /me and check's report. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -43523,15 +43555,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): enabledAt on /me and the member carried while the setting is off (section 13 points 13 and 22), evo-auth-server check's report of factors left behind (point 12), and init as evo-auth init alone."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): five event types, second_factor_replaced added (section 15 point 1); check's WARNING: line and exit 0 for factors left behind (section 15 point 6); GET /me leaving out enabledAt without an authenticator is checked as before (point 7)."
         }
       ]
     },
     {
       "id": "TST-0186",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Sign-in: every first factor except a passkey leads to a second step, and nothing but the pending cookie exists before it",
-      "description": "Layer: core handler tests over the in-memory adapter, with the contract on the other two. Proves: REQ-0180 and REQ-0183 (ARC-0117). How: with enabled on and a user who has a confirmed authenticator, sign in by a correct password, a correct email code, a followed email link, a provider callback (the fake provider) and the end of a password reset; then by a passkey; read the cookies, the sessions table, the events and the answers. Passes when: each of the first five gives the __Host-evo_signin cookie and the pending marker and gives no session cookie, no refresh cookie, no access token, no session row and no sign_in event; a wrong first factor gives the usual refusal and no list; a passkey sign-in gives a session at once; a reset sets the password and ends the other sessions as before and signs nobody in; with enabled off every first factor signs in as before; the methods list the authenticator and the backup code, and the passkey only when the user has one and passkeys are on; the redirect-based first factors redirect to signInUrl with ?evo_step=second_factor and no method name, and keep the intended redirect for after the step; GET /signin/second-factor with the cookie answers { step, methods, expiresAt, account } with step verify, the methods listed as above and the masked address (first character, â€¢â€¢â€¢, the @ and the domain) or the display name for a user with no email address, and answers the generic 404 without the cookie, with an expired row and from another browser, counting no attempt; the marker with no cookie leaves the GET answering 404. Run by pnpm test:core test/handler test/oauth test/email test/passwords test/passkeys. Written by IMP-0112.",
+      "description": "Layer: core handler tests over the in-memory adapter, with the contract on the other two. Proves: REQ-0180 and REQ-0183 (ARC-0117). How: with enabled on and a user who has a confirmed authenticator, sign in by a correct password, a correct email code, a followed email link, a provider callback (the fake provider) and the end of a password reset; then by a passkey; read the cookies, the sessions table, the events and the answers. Passes when: each of the first five gives the __Host-evo_signin cookie and the pending state (for a JSON first factor the answer's secondFactor member, for a redirect the marker) and gives no session cookie, no refresh cookie, no access token, no session row and no sign_in event; a wrong first factor gives the usual refusal and no list; a passkey sign-in gives a session at once; a reset sets the password and ends the other sessions as before and signs nobody in; with enabled off every first factor signs in as before; the methods list the authenticator and the backup code, and the passkey only when the user has one and passkeys are on; the redirect-based first factors redirect to signInUrl with ?evo_step=second_factor and no method name, and keep the intended redirect for after the step; GET /signin/second-factor with the cookie answers { step, methods, expiresAt, account } with step verify, the methods listed as above and the masked address (first character, â€¢â€¢â€¢, the @ and the domain) or the display name for a user with no email address, and answers the generic 404 without the cookie, with an expired row and from another browser, counting no attempt; the marker with no cookie leaves the GET answering 404; the secondFactor member in the answer of a JSON first factor (password sign-in, /email/verify, /email/reset/complete) equals, field for field, what the GET answers with the same cookie. Run by pnpm test:core test/handler test/oauth test/email test/passwords test/passkeys. Written by IMP-0112.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -43615,8 +43651,8 @@
         {
           "id": "REQ-0180",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0180 r3 (records pass 36, review 16 section 15): a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account } built by the GET's function, and verify's answers at the edge are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0183",
@@ -43627,8 +43663,8 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -43640,15 +43676,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the marker ?evo_step=second_factor and the GET with its answer's shape, the masked account label and the generic 404 replace the method names in the redirect (section 13 point 4, section 14 points 4 and 5)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): the JSON first-factor answer's secondFactor member is checked against the GET's answer (section 15 point 3)."
         }
       ]
     },
     {
       "id": "TST-0187",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The pending challenge: its table on three adapters, binding, expiry, attempts, cancel, completing and SQLite version 6 to 7",
-      "description": "Layer: the storage contract, the server's migrations and core handler tests. Proves: REQ-0180 (ARC-0116, ARC-0117). How: run runStorageContract with the new cases on all three adapters; open a version 6 SQLite file; drive the verify and cancel routes with the right cookie, the cookie of another browser, an expired challenge and a challenge for another user, and complete one with each method. Passes when: a row is made, read and deleted on all three; the 5th wrong attempt deletes it and a 6th request finds none; an expired row is refused and swept; a binding mismatch is refused and leaves the attempts where they were; the cookie opens only under its own name; a wrong code answers 400 invalid_request with the reason wrong_code, the 5th wrong attempt 400 with too_many_attempts, an expired challenge 400 with challenge_expired and a full bucket 429 rate_limited with Retry-After; a right code completes in one operation: the row is deleted, the session is made as completeSignIn makes it with the replaced session revoked, and sign_in is written once; a banned user is refused at completion; a backup code that completes the step queues the backup_code_used notice with the number of codes left; cancel deletes the row and clears the cookie; the pending cookie is refused at /me, /sessions and every admin route; the response sets the session cookies and carries the access token and the redirect; a version 6 file is backed up and migrated to 7 with its rows intact; no view, event, webhook payload or log line holds a binding or the cookie value. Run by pnpm test:core test/storage test/handler, pnpm test:convex and pnpm test:server test/storage test/server. Written by IMP-0112.",
+      "description": "Layer: the storage contract, the server's migrations and core handler tests. Proves: REQ-0180 (ARC-0116, ARC-0117). How: run runStorageContract with the new cases on all three adapters; open a version 6 SQLite file; drive the verify and cancel routes with the right cookie, the cookie of another browser, an expired challenge and a challenge for another user, and complete one with each method. Passes when: a row is made, read and deleted on all three; the 5th wrong attempt deletes it and a 6th request finds none; an expired row is refused and swept; a binding mismatch is refused and leaves the attempts where they were; the cookie opens only under its own name; a wrong code answers 400 invalid_request with the reason wrong_code, the 5th wrong attempt itself 400 with too_many_attempts, a cookie that opens but whose row is gone or past 10 minutes 400 with challenge_expired, a missing, unopenable or other-browser cookie the generic 404, a refused passkey response 400 with wrong_code that counts as an attempt, and a full bucket 429 rate_limited with Retry-After; a right code completes in one operation: the row is deleted, the session is made as completeSignIn makes it with the replaced session revoked, and sign_in is written once; a banned user is refused at completion; a backup code that completes the step queues the backup_code_used notice whose row carries n, the number of codes left at that use; cancel deletes the row and clears the cookie; the pending cookie is refused at /me, /sessions and every admin route; the response sets the session cookies and carries the access token and the redirect; a version 6 file is backed up and migrated to 7 with its rows intact; no view, event, webhook payload or log line holds a binding or the cookie value. Run by pnpm test:core test/storage test/handler, pnpm test:convex and pnpm test:server test/storage test/server. Written by IMP-0112.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -43732,14 +43772,14 @@
         {
           "id": "REQ-0180",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0180 r3 (records pass 36, review 16 section 15): a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account } built by the GET's function, and verify's answers at the edge are ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -43751,6 +43791,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): verify's reasons wrong_code, too_many_attempts, challenge_expired and rate limiting (section 14 point 6) and the notice for a used backup code (section 13 point 21)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): verify's answers at the edge are checked as ruled (section 15 point 2)."
         }
       ]
     },
@@ -43849,8 +43893,8 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -43954,8 +43998,8 @@
         {
           "id": "REQ-0179",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0183",
@@ -43966,8 +44010,8 @@
         {
           "id": "IMP-0112",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0112 r2 (records pass 35): builds the marker and the GET read, verify's reasons, and the passkey options refused while the bucket is full. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0112 r3 (records pass 36, review 16 section 15): it builds the JSON answer's secondFactor member from the GET's function and verify's answers at the edge as ruled. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44078,8 +44122,8 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0113 r2 (records pass 35): the route's method values are ruled, useReverification's options, and the one query re-run. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44190,8 +44234,8 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0113 r2 (records pass 35): the route's method values are ruled, useReverification's options, and the one query re-run. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44302,8 +44346,8 @@
         {
           "id": "IMP-0113",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0113 r2 (records pass 35): the route's method values are ruled, useReverification's options, and the one query re-run. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0113 r3 (records pass 36, review 16 section 15): a correction outside section 15: its local-backend spec runs on this PC as a short-lived hidden process on 127.0.0.1, not on the Ubuntu server. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44320,10 +44364,10 @@
     },
     {
       "id": "TST-0193",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The second factor's React screens: SignIn's second step and set-up, the profile's section, the dialog and the admin block",
-      "description": "Layer: React component tests with a stubbed client. Proves: REQ-0189 and REQ-0190 (ARC-0123). How: render SignIn with each answer of the first factor (a session, a pending second step with each list of methods, a setupOnly challenge, a refusal); render UserProfile with secondFactor absent, enabled, and a user with and without an authenticator and with 10, 2 and 0 codes left; render the confirm-identity dialog for a user with and without an authenticator; render AdminPanel's user view; read publicConfig with the member, without it and malformed. Passes when: SignIn shows the code field, \"Use a backup code\" and, only when the methods include it, \"Use a passkey\", and cancel returns to the first step; a wrong code shows one plain refusal; set-up shows the QR code, the secret as text and a code field, then the ten codes once with copy and \"download as .txt\"; the profile section appears only while enabled, shows the count, warns at two or fewer, regenerates and turns off with the line \"Your other devices will be signed out.\"; the dialog offers passkey (when the user has one), authenticator code and backup code in that order and nothing else for a user with an authenticator, and the earlier methods for one without; the admin block shows status and Remove; a malformed member is refused and an absent one means off; SignIn asks GET /signin/second-factor on the marker or the pending answer and shows the normal sign-in on a 404; the step shows the account label, a wrong code inline with no count of tries left, the wait in whole minutes with \"Use a passkey\" refused, the ended-step card for an expired challenge and for used-up tries, the lost-access line always, the passkey-only person's line and no set-up offer, and the saved-password line after a reset; set-up shows the QR at 200 CSS px, \"Can't scan?\" with the secret in groups of four and a copy control, and no \"Add a passkey instead\"; the profile offers \"New backup codes\", \"Replace authenticator\" and Turn off with the confirm-identity dialog first outside the recent window and the passkey line under required; the admin block has no Remove on the admin's own account or another admin's, and \"They'll get an email.\" only with an address while emailDelivery is on; the dialog shows the text a hook passes; no string is hard-coded. Run by pnpm test:react test/components test/admin test/provider test/hooks with --bail 1. Written by IMP-0115.",
+      "description": "Layer: React component tests with a stubbed client. Proves: REQ-0189 and REQ-0190 (ARC-0123). How: render SignIn with each answer of the first factor (a session, a pending second step with each list of methods, a setupOnly challenge, a refusal); render UserProfile with secondFactor absent, enabled, and a user with and without an authenticator and with 10, 2 and 0 codes left; render the confirm-identity dialog for a user with and without an authenticator; render AdminPanel's user view; read publicConfig with the member, without it and malformed. Passes when: SignIn shows the code field, \"Use a backup code\" and, only when the methods include it, \"Use a passkey\", and cancel returns to the first step; a wrong code shows one plain refusal; set-up shows the QR code, the secret as text and a code field, then the ten codes once with copy and \"download as .txt\"; the profile section appears only while enabled, shows the count, warns at two or fewer, regenerates and turns off with the line \"Your other devices will be signed out.\"; the dialog offers passkey (when the user has one), authenticator code and backup code in that order and nothing else for a user with an authenticator, and the earlier methods for one without; the admin block shows status and Remove; a malformed member is refused and an absent one means off; SignIn shows the secondFactor member of a JSON first factor's answer with no second request, asks GET /signin/second-factor on the marker alone and shows the normal sign-in on a 404; set-up during sign-in shows the full address under the QR code; the step shows the account label, a wrong code inline with no count of tries left, the wait in whole minutes with \"Use a passkey\" refused, the ended-step card for an expired challenge and for used-up tries, the lost-access line always, the passkey-only person's line and no set-up offer, and the saved-password line after a reset; set-up shows the QR at 200 CSS px, \"Can't scan?\" with the secret in groups of four and a copy control, and no \"Add a passkey instead\"; the profile offers \"New backup codes\", \"Replace authenticator\" and Turn off with the confirm-identity dialog first outside the recent window and the passkey line under required; the admin block has no Remove on the admin's own account or another admin's, and \"They'll get an email.\" only with an address while emailDelivery is on; the dialog shows the text a hook passes; no string is hard-coded. Run by pnpm test:react test/components test/admin test/provider test/hooks with --bail 1. Written by IMP-0115.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -44408,20 +44452,20 @@
         {
           "id": "REQ-0189",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0189 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, and set-up during sign-in shows the full address under the QR code. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0190",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. This item was revised in the same pass with that in view."
         },
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0115 r2 (records pass 35): reads the pending state through the marker and the GET, builds New backup codes and Replace authenticator, and every state the rulings list. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0115 r3 (records pass 36, review 16 section 15): it shows the JSON answer's secondFactor member with no second request and the full address under the QR code. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -44433,6 +44477,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the states and strings of sections 13 and 14 are checked (section 13 points 4, 6 and 27, section 14 points 1, 4 to 12 and 18 to 23) and the run line names the React test folders."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): SignIn's use of the JSON answer's secondFactor member and the full address under the QR code are checked (section 15 points 3 and 8)."
         }
       ]
     },
@@ -44526,14 +44574,14 @@
         {
           "id": "REQ-0189",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. The look check follows the revised mockups; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0189 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, and set-up during sign-in shows the full address under the QR code. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0190",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. The look check follows the revised mockups; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0114",
@@ -44544,8 +44592,8 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0115 r2 (records pass 35): reads the pending state through the marker and the GET, builds New backup codes and Replace authenticator, and every state the rulings list. The look check follows the revised mockups; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0115 r3 (records pass 36, review 16 section 15): it shows the JSON answer's secondFactor member with no second request and the full address under the QR code. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44654,20 +44702,20 @@
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. The phone check still scans the QR code of set-up; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0190",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. The phone check still scans the QR code of set-up; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0115 r2 (records pass 35): reads the pending state through the marker and the GET, builds New backup codes and Replace authenticator, and every state the rulings list. The phone check still scans the QR code of set-up; this item's text is not changed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0115 r3 (records pass 36, review 16 section 15): it shows the JSON answer's secondFactor member with no second request and the full address under the QR code. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44775,14 +44823,14 @@
         {
           "id": "REQ-0180",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0180 r3 (records pass 36, review 16 section 15): a JSON first factor's answer carries secondFactor: { step, methods, expiresAt, account } built by the GET's function, and verify's answers at the edge are ruled. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0181",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0181 r3 (records pass 36, review 16 section 15): the pending pair, its overwrite by a second start, the hour's limit at confirm with no sweep, and the audit event second_factor_replaced are ruled. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0182",
@@ -44805,20 +44853,20 @@
         {
           "id": "REQ-0189",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0189 r3 (records pass 36, review 16 section 15): SignIn shows the first factor's secondFactor member with no second request, and set-up during sign-in shows the full address under the QR code. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0190",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0190 r3 (records pass 36, review 16 section 15): it says the mockup draws second_factor_changed without the sign-in link and that the build follows the ruling that it links. No change to this item's own text was needed."
         },
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0115 r2 (records pass 35): reads the pending state through the marker and the GET, builds New backup codes and Replace authenticator, and every state the rulings list. This item was revised in the same pass with that in view."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0115 r3 (records pass 36, review 16 section 15): it shows the JSON answer's secondFactor member with no second request and the full address under the QR code. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44923,8 +44971,8 @@
         {
           "id": "REQ-0179",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. The guides are read against the requirements, which now state it; IMP-0116 lists the added statements."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0184",
@@ -44953,8 +45001,8 @@
         {
           "id": "IMP-0116",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0116 r2 (records pass 35): the guides also say the replacement, the four notices, check's report, the passkey-only route back and the hook's options. The guides are read against the requirements, which now state it; IMP-0116 lists the added statements."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0116 r3 (records pass 36, review 16 section 15): the guide says check's factors-left-behind line is a WARNING: and exits 0. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -44975,10 +45023,10 @@
     },
     {
       "id": "TST-0198",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The four second-factor notices: their words, links and count forms, the actions that send them, and nothing sent without an email account or a sender",
-      "description": "Layer: core email and handler tests with memorySender, and the server's job tests. Proves: REQ-0159 and REQ-0188 for the notices, with REQ-0182 and REQ-0185 where they send one (ARC-0094, ARC-0119). How: with memorySender and a user who has an email account, confirm a first authenticator, replace it, make new backup codes, use a backup code with several, with one and with none left, and remove the factor as the person, as an admin and from the command line (through the running server's job); read each message; repeat with a user who has no email account and with no email.sender. Passes when: second_factor_enabled has the subject \"Two-step sign-in is on for your {app} account\" and the body of REQ-0159 and no link; second_factor_removed has the subject \"Two-step sign-in was turned off for your {app} account\", in the person's own removal the body \"...Your other devices were signed out. If you didn't expect this, reset your password and turn two-step sign-in on again.\" and in an administrator's or the command line's the words \"by an administrator\" and \"You were signed out on every device.\", and a link to the sign-in page; backup_code_used has the subject \"A backup code was used for your {app} account\", the count \"{n} codes are left.\", \"1 code is left.\" or \"No codes are left. Create new backup codes from your account page.\", and a link to the sign-in page, and is sent for a code used at the second step and for one used to confirm identity; second_factor_changed has the subject \"Two-step sign-in was changed for your {app} account\" and the line \"Your authenticator app was replaced.\" after a confirmed replacement or \"New backup codes were made; the old ones no longer work.\" after new codes, and no link; a replacement does not send second_factor_enabled; none of the four holds a code or an expiresAt, each is in the built-in frame with the app's name escaped, and the links start with the app's signInUrl; a user with no email account, or an app with no email.sender, gets none and the action still happens. Run by pnpm test:core test/email test/second-factor test/handler and pnpm test:server test/jobs test/cli. Written by IMP-0111.",
+      "description": "Layer: core email and handler tests with memorySender, and the server's job tests. Proves: REQ-0159 and REQ-0188 for the notices, with REQ-0182 and REQ-0185 where they send one (ARC-0094, ARC-0119). How: with memorySender and a user who has an email account, confirm a first authenticator, replace it, make new backup codes, use a backup code with several, with one and with none left (and use one, then remove the factor before the job sends, and use two in a row before their jobs run), and remove the factor as the person, as an admin and from the command line (through the running server's job); read each message; repeat with a user who has no email account and with no email.sender. Passes when: second_factor_enabled has the subject \"Two-step sign-in is on for your {app} account\" and the body of REQ-0159 and no link; second_factor_removed has the subject \"Two-step sign-in was turned off for your {app} account\", in the person's own removal the body \"...Your other devices were signed out. If you didn't expect this, reset your password and turn two-step sign-in on again.\" and in an administrator's or the command line's the words \"by an administrator\" and \"You were signed out on every device.\", and a link to the sign-in page; backup_code_used has the subject \"A backup code was used for your {app} account\", the count \"{n} codes are left.\", \"1 code is left.\" or \"No codes are left. Create new backup codes from your account page.\", and a link to the sign-in page, and is sent for a code used at the second step and for one used to confirm identity, with the count n of that use even when the factor has been removed before the job runs or another code has been used since; second_factor_changed has the subject \"Two-step sign-in was changed for your {app} account\" and the line \"Your authenticator app was replaced.\" after a confirmed replacement or \"New backup codes were made; the old ones no longer work.\" after new codes, and a link to the sign-in page; a replacement does not send second_factor_enabled; none of the four holds a code or an expiresAt, each is in the built-in frame with the app's name escaped and its subject line as its heading, and the links, on three of the four (not second_factor_enabled), start with the app's signInUrl; a user with no email account, or an app with no email.sender, gets none and the action still happens. Run by pnpm test:core test/email test/second-factor test/handler and pnpm test:server test/jobs test/cli. Written by IMP-0111.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -45062,14 +45110,14 @@
         {
           "id": "REQ-0159",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0159 r5: the four notices' subjects and bodies word for word; this test checks each."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0159 r6 (records pass 36, review 16 section 15): second_factor_changed links to the sign-in page (three notices link), each notice's heading is its subject line, and the backup_code_used count is fixed when the code is used. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0188",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0188 r2: which action sends which notice, and the links and expiry rules; this test checks them."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0188 r3 (records pass 36, review 16 section 15): three notices link, the backup_code_used count is fixed at the use, second_factor_replaced joins the audit events, and /me leaves enabledAt out without an authenticator. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
@@ -45086,8 +45134,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0111 r2: it builds the notices' templates, rows and job, and writes this test."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -45095,6 +45143,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 35 from .design/evo-auth-spec-review-16.md sections 13 and 14 (main f05cac23). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's rulings in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): second_factor_changed is checked with its link, three notices link and second_factor_enabled does not, each heading is its subject line (section 15 point 4); the backup_code_used count is fixed at the use and the notice is sent after the factor is removed (point 5)."
         }
       ]
     }
