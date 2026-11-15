@@ -418,6 +418,18 @@ console.log(draws);
         self.assertEqual(win32.RAWMOUSE.usButtonFlags.offset, 4)  # Where Windows puts it (winuser.h).
         self.assertEqual(win32.RAWINPUT.mouse.offset, 24 if win32.ctypes.sizeof(win32.H) == 8 else 16)
 
+    def test_a_dock_left_with_nothing_to_draw_shows_only_in_edit_mode(self):
+        """IMP-0014 rehearsal: moving T3 Code out of the Programs dock left a dark dot (the dock's padding) on screen.
+        Out of edit mode a dock is its buttons only, so an empty one is not shown; in edit mode its title bar is."""
+        host = self._host([100.0], [0, 0, 44, 44])
+        self.assertIn("hud.programs", host.wanted())
+        t3 = self.store.get("hud.programs.t3code")
+        self.store.update(t3["id"], {"parent_id": "hud.control"}, t3["revision"])
+        self.assertNotIn("hud.programs", host.wanted())
+        self.assertIn("hud.control", host.wanted())
+        self.hud.view.set_edit("on")
+        self.assertIn("hud.programs", host.wanted())
+
     def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
         heard = []
         self.hud.view.listeners.append(lambda view, raised: heard.append(view.edit))

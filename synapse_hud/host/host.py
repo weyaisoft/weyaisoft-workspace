@@ -433,9 +433,16 @@ class Host:
         out = []
         for dock in drawing.shown_docks(self.store):
             show = self.tree.settings(dock["id"])["values"].get("show") or {}
-            if not show.get("held_hidden") and self.view.shown(dock["id"]):
+            if not show.get("held_hidden") and self.view.shown(dock["id"]) \
+                    and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _draws_something(self, dock_id):
+        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
+        kinds = self.store.kinds.by_name
+        return any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
+                   for c in self.store.children(dock_id))
 
     def _open(self, dock_id):
         window = Window(self, dock_id)
