@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 12,
+  "revision": 13,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -668,6 +668,25 @@
         {
           "revision": 1,
           "summary": "Captured from the owner's messages, 15 November 2026."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0023",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Watch other agents' live VMs on the HUD",
+      "description": "the owner's words (15 November 2026): \"is it possible we could see other threads agents live VM's?\"",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0023"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Captured from the owner's message, 15 November 2026."
         }
       ],
       "evidence": []
