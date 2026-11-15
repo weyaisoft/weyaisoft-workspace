@@ -329,6 +329,34 @@ console.log(draws);
             self.assertEqual(written[0][:2], ("hud.programs", "placement"))
             self.assertEqual(written[0][2]["offset_x"], moved["offset_x"], f"absolute={absolute}")
 
+    def test_a_drag_cut_short_by_raw_input_stopping_keeps_only_his_move(self):
+        """Raw input stops mid-drag (the dock was hidden and no other HUD window shows): the drag ends where his hand
+        took it. The dock jumped back by every move seen before the drag, and that was written back."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=[500, 300, 300, 120],
+                                 closed=False, dragging=False, drawn=None)
+        for x in (100, 400, 600):  # 500 px of his moves before the drag.
+            host.clicks.record(False, x, 320)
+        host.clicks.record(False, 600, 320, ["down"])
+        steps = [lambda: host.clicks.record(False, 620, 320), host.clicks.stop]  # His 20 px; then raw input stops.
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or True)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 20, 0, 1.0)
+        self.assertEqual(written[0][2]["offset_x"], moved["offset_x"])
+
     def test_a_raw_mouse_report_with_no_device_is_injected(self):
         """SendInput and mouse_event reach Raw Input with no device handle; a mouse's own report names its device.
         Only the primary button counts (the right one when the buttons are swapped); moves alone are no click."""

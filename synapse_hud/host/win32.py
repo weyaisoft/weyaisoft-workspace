@@ -271,6 +271,9 @@ class Clicks:
         self.lock = threading.Lock()  # Held only to read or write what was seen.
         self.changed = threading.Condition(self.lock)
         self.life = threading.Lock()  # start and stop one at a time, so there is never a second watcher.
+        # The cursor's moves that came with real reports, added up (device px). Never reset: a drag reads it before and
+        # during, so a stop and start mid-drag must not move the dock back by every move seen before the drag.
+        self.real_moved = (0, 0)
         self._forget()
         self.thread, self.thread_id, self.on = None, 0, False
 
@@ -280,7 +283,6 @@ class Clicks:
         self.pt = None  # The cursor when the last report of any kind was posted (before that report moved it).
         self.mouse_last = False  # Whether that report was a real mouse's (its move is counted once the next comes).
         self.hand = None  # Where the last real report from a device that gives positions put the cursor.
-        self.real_moved = (0, 0)  # The cursor's moves that came with real reports, added up (device px).
         self.real_held = False
 
     def start(self):
