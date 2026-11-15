@@ -211,6 +211,32 @@ class ServiceTests(unittest.TestCase):
         status, reply = self.tool("create", bad, self.alpha)  # Behaviours.check() before it is written.
         self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_behaviour"))
 
+    def test_agent_cannot_point_a_service_at_a_secret_or_take_over_owner_service(self):
+        self.store.create(node("service.hud", "service", "store.services",
+                               {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",
+                                "token_variable": "SYNAPSE_HUD_TOKEN", "token_secret": "secret.hud"}))
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+
+        def service(node_id, name, secret):
+            record = node(node_id, "service", "store.services",
+                          {"name": name, "manual_url": "http://127.0.0.1:9/utcp",
+                           "token_variable": "T" if secret else None, "token_secret": secret})
+            record.pop("owner")
+            return {"record": record}
+        for name, args, status in [("create", service("service.mine", "mine", "secret.hud"), 403),
+                                   ("create", service("service.hud2", "hud", None), 409),
+                                   ("delete", {"node": "service.hud"}, 403)]:
+            self.assertEqual(self.tool(name, args, self.alpha)[0], status, (name, args))
+        self.assertIsNone(self.store.get("service.mine"))
+        self.assertIsNone(self.store.get("service.hud2"))
+        self.assertIsNotNone(self.store.get("service.hud"))
+        self.assertEqual(self.tool("create", service("service.mine", "mine", None), self.alpha)[0], 200)
+        self.assertEqual(self.tool("delete", {"node": "service.mine"}, self.alpha)[0], 200)
+
+    def test_a_client_that_stops_sending_does_not_hold_a_thread(self):
+        from synapse_hud.service import server as server_mod
+        self.assertGreater(server_mod._Handler.timeout or 0, 0)
+
     def test_matrix_matches_the_data(self):
         status, m = self.tool("matrix", {}, self.alpha)
         self.assertEqual(status, 200)

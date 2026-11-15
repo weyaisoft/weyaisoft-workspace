@@ -31,6 +31,7 @@ UTCP_VERSION = "1.0.1"
 TOKEN_VARIABLE = "SYNAPSE_HUD_TOKEN"
 MAX_BODY = 1_000_000
 MAX_DEPTH = 64
+REQUEST_TIMEOUT_S = 10
 PREFLIGHT_HEADERS = {"Access-Control-Allow-Methods": "GET, POST",
                      "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600"}
 
@@ -145,6 +146,7 @@ class ToolServer:
 class _Handler(BaseHTTPRequestHandler):
     server_version = "SynapseHUD"
     sys_version = ""
+    timeout = REQUEST_TIMEOUT_S  # A client that stops sending is dropped instead of holding its thread for good.
 
     def log_message(self, *_):
         pass  # emit() gets its own lines, with no headers or inputs.

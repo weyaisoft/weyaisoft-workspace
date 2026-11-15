@@ -18,6 +18,9 @@ is answered for that caller and goes through the permission engine (core/permiss
   (store.permissions), the permission kind (whose defaults set how long asks and grants last) or a principal (tokens
   are issued only with scripts/hud_tokens.py), when it removes or changes any permission rule (adding one only ever
   tightens: BRN-0009), and when a behaviour it runs would change a setting on one of those.
+- Service records: an agent changes or removes only its own (owner is always the verified caller), never names a
+  secret in one (secrets are the owner's, so tool.run would send his token to the agent's URL) and never takes the name
+  of an existing service (tool.run finds a service by name).
 - Behaviours.check() runs before a behaviour, or an element that names one, is created or moved.
 - Fields a kind's schema marks writeOnly (a principal's token hash) are never shown, and the entries of a sealed store
   are not shown to anyone but the owner.
@@ -146,6 +149,14 @@ class Tools:
             if rec["kind"] == "principal":
                 raise Refused(403, "owner_only", "principals and their tokens are issued only by the owner with "
                                                   "scripts/hud_tokens.py")
+            if rec["kind"] == "service" and rec["owner"] != caller:
+                raise Refused(403, "owner_only", "a service record is changed or removed only by its owner")
+        if before is None and after is not None and after["kind"] == "service":
+            fields = after.get("fields") or {}
+            if fields.get("token_secret") is not None:
+                raise Refused(403, "owner_only", "only the owner names a secret for a service")
+            if any(s["fields"].get("name") == fields.get("name") for s in self.store.nodes("service")):
+                raise Refused(409, "taken", "there is a service of that name already")
         if before is not None and after is not None:
             if any(rule not in (after.get("permissions") or []) for rule in before.get("permissions") or []):
                 raise Refused(403, "loosens", "an agent may add permission rules but never remove or change one")
