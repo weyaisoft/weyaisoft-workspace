@@ -780,7 +780,8 @@ impl World {
     /// Goal 28f (#629): a store holds several apps, and each keeps its logic and data to itself. A capsule belongs to the
     /// app at the top of its home chain; a chain that ends at anything else is loose, and joins the app its references
     /// reach. Every reference but a capsule's own home (which is how it joins) and a use of a loose component (a shared
-    /// program or script, whose runs are the caller's) ties the two ends together, and no tie may join two apps: a
+    /// program or script, whose runs are the caller's, refused only once the component is tied to another app) ties the
+    /// two ends together, and no tie may join two apps: a
     /// capsule in one app that names one in another, or loose logic that both name, is refused with R_APP_REACH.
     fn app_reach(&self, errors: &mut Vec<Diagnostic>) {
         let capsules = self.table("capsule");
@@ -808,6 +809,7 @@ impl World {
             group.entry(top).or_insert(top);
             if app(top) { holds.insert(top, top); }
         }
+        let mut uses: Vec<(&str, String, &str, &str, &str)> = vec![];
         for (id, e) in capsules.iter() {
             if held_of(id).is_some() { continue; }
             let Some(Some(own)) = tops.get(id.as_str()).copied() else { continue };
@@ -819,7 +821,10 @@ impl World {
             for (path, target) in self.capsule_refs(&e.value).into_iter().chain(outputs) {
                 if path == "home.capsule" { continue; }
                 let Some((&target, Some(other))) = tops.get_key_value(target.as_str()).map(|(k, v)| (k, *v)) else { continue };
-                if path == "logic.op.component" && !app(other) { continue; }
+                if path == "logic.op.component" && !app(other) {
+                    uses.push((id.as_str(), format!("{}.{path}", e.path), target, own, other));
+                    continue;
+                }
                 let (a, b) = (find(&group, own), find(&group, other));
                 if a == b { continue; }
                 match (holds.get(a).copied(), holds.get(b).copied()) {
@@ -838,6 +843,24 @@ impl World {
                     }
                 }
             }
+        }
+        // A loose component is shared only while it is tied to no app. Once its own references tie it to one (a shared
+        // script naming an app's folder, BRN-0141), a use of it from another app reaches that app and is refused, and a
+        // loose caller of it joins that app, so a chain of uses can't hide the tie.
+        loop {
+            let mut moved = false;
+            uses.retain(|(id, at, target, own, other)| {
+                let (a, b) = (find(&group, own), find(&group, other));
+                let Some(y) = holds.get(b).copied() else { return true };
+                match holds.get(a).copied() {
+                    Some(x) if x == y => {}
+                    Some(x) => issue(errors, "R_APP_REACH", id, at, format!("{id} uses {target}, which names a capsule of app {y}, from app {x}"),
+                        "Keep each app's logic and data in it: name only capsules of the same app, and put logic two apps need in each."),
+                    None => { group.insert(a, b); moved = true; }
+                }
+                false
+            });
+            if !moved { break; }
         }
     }
     /// Held revisions (decision use_revision_latest): each holds an earlier revision of a component that an exact

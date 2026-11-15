@@ -29,6 +29,11 @@
   "path": ".put[3].capsule.logic.op.ref",
   "message": "pair.both.kettle names pair.kettle.boil, which ties app pair.jot.app to app pair.kettle.app"
  },
+ "app-reach-loose-use.json": {
+  "code": "R_APP_REACH",
+  "path": ".put[4].capsule.logic.op.component",
+  "message": "pair.kettle.on_boil.share uses pair.share, which names a capsule of app pair.jot.app, from app pair.kettle.app"
+ },
  "app-reach-other-app.json": {
   "code": "R_APP_REACH",
   "path": ".put[0].capsule.logic.op.ref",
