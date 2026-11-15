@@ -1451,8 +1451,8 @@ const STATES = [
   ['D4', 'Email: a backup code was used, 7 left, with the link', { v: 'mail', sel: 'q1' }],
   ['D4b', 'Email: a backup code was used, 1 left', { v: 'mail', sel: 'b1' }],
   ['D4c', 'Email: a backup code was used, none left', { v: 'mail', sel: 'b0' }],
-  ['D5', 'Email: changed, the authenticator app was replaced, no link', { v: 'mail', sel: 'c1' }],
-  ['D5b', 'Email: changed, new backup codes were made, no link', { v: 'mail', sel: 'c2' }],
+  ['D5', 'Email: changed, the authenticator app was replaced, with the link', { v: 'mail', sel: 'c1' }],
+  ['D5b', 'Email: changed, new backup codes were made, with the link', { v: 'mail', sel: 'c2' }],
 ];
 const GROUPS = [['A', 'Profile'], ['B', 'Confirm'], ['C', 'Admin'], ['D', 'Emails']];
 
@@ -1843,9 +1843,9 @@ function adminView() {
 
 /* ===================================================================================================================
    D. The four notices, in the mailbox's reading pane and REQ-0170's frame. Subjects and bodies as review 16 section 13
-   point 3 fixes them, with section 14's changes (points 13 to 17), and Fernhill for {app}. The removal and the used
-   backup code link to the sign-in page, as REQ-0170's password-turned-off email does; turning on and the change notice
-   carry no link. None expires.
+   point 3 fixes them, with section 14's changes (points 13 to 17) and section 15 point 4, and Fernhill for {app}. The
+   removal, the used backup code and the change notice link to the sign-in page, as REQ-0170's password-turned-off
+   email does; turning on carries no link. None expires.
    =================================================================================================================== */
 const SIGN_IN_PAGE = 'https://fernhill.example.com/sign-in';
 const TYPES = {
@@ -1872,7 +1872,7 @@ function notice(m) {
   switch (m.type) {
     case 'second_factor_enabled': return { lead: `Two-step sign-in was turned on for your ${APP} account. Signing in now asks for a code from your authenticator app.`, end: `If you didn’t do this, reset your password and contact whoever runs ${APP}.` };
     case 'second_factor_removed': return { lead: `Two-step sign-in was turned off for your ${APP} account${m.admin ? ' by an administrator. You were signed out on every device.' : '. Your other devices were signed out.'}`, btn: BTN, end: 'If you didn’t expect this, reset your password and turn two-step sign-in on again.' };
-    case 'second_factor_changed': return { lead: m.what === 'app' ? 'Your authenticator app was replaced.' : 'New backup codes were made; the old ones no longer work.', end: `If this wasn’t you, reset your password and contact whoever runs ${APP}.` };
+    case 'second_factor_changed': return { lead: m.what === 'app' ? 'Your authenticator app was replaced.' : 'New backup codes were made; the old ones no longer work.', btn: BTN, end: `If this wasn’t you, reset your password and contact whoever runs ${APP}.` };
     case 'backup_code_used': {
       const left = m.n === 0 ? 'No codes are left. Create new backup codes from your account page.' : m.n === 1 ? '1 code is left.' : `${m.n} codes are left.`;
       return { lead: `A backup code was used to sign in to your ${APP} account or confirm it’s you. ${left}`, btn: BTN, end: 'If this wasn’t you, reset your password and create new backup codes.' };
