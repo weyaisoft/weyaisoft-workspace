@@ -897,10 +897,10 @@ class Host:
             return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
-        own = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
+        own = row = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
         if own != d0:  # Its row as drawn (Synapse_Overlay kept()): under the bar, on the side it keeps; with no room for
             right = (getattr(window, "frame", None) or {}).get("side") == "right"  # the bar above, the row sat lower.
-            own = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
+            row = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
         work = place.work(settings.get("placement") or {}, monitors)
@@ -936,7 +936,9 @@ class Host:
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
             placement = settings.get("placement") or {}
-            moved = place.dropped(placement, own, dx, dy, work, scale, settings["keep"]["edge_parts"])
+            # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
+            moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
+                                  settings["keep"]["edge_parts"])
             mine = node["settings"].get("placement") or {}
             self.set_setting(window.node_id, "placement", {**mine, **{k: moved[k] for k in ("anchor", "offset_x",
                                                                                           "offset_y", "grid", "region")

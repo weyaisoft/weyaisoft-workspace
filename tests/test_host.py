@@ -827,6 +827,35 @@ console.log(draws);
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
         self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 30 + 200, 386, 44])
 
+    def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
+        """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
+        below its own place. Its offsets carry the move from the row as drawn, so let go 200 px lower it stays there."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work, control = MONITORS[1]["work"], [882, 12, 386, 44]
+        now = [100.0]
+        host = self._host(now, [754, 12, 120, 74])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.notifications", hwnd=1, dock=[754, 12, 120, 74],
+                                 seen=[754, 12, 120, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                 drawn=None)
+        host.clicks.record(False, 800, 20, ["down"])
+        steps = [lambda: host.clicks.record(False, 800, 220), lambda: host.clicks.record(False, 800, 220, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(800, 20)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = {**self.hud.tree.settings("hud.notifications")["values"]["placement"], **written[0][2]}
+        self.assertEqual(place.dock_rect(moved, work, [120, 44], 1.0, control), [754, 12 + 30 + 200, 120, 44])
+
     def test_a_drag_follows_the_cursor_onto_another_screen_and_is_kept_on_its_own(self):
         """Synapse_Overlay host.py drag: the move is bounded by the screen under the cursor, so the dock follows it
         onto the second monitor; let go there, its place is kept at the nearest edge of its own screen (style.frame_region
