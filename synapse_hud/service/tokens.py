@@ -70,6 +70,8 @@ def issue(store, name, principal_type, token=None, now=None, answer_to=None):
         raise StoreError(f"a principal's type is one of {', '.join(TYPES)}")
     if principal_type == "owner" and name != "owner":
         raise StoreError("the owner's principal is named owner")
+    if answer_to is not None:
+        check_answer_to(store, answer_to)
     token = token or secrets.token_urlsafe(32)
     issued = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
     fields = {"principal_type": principal_type, "token_sha256": digest(token), "revoked": False, "issued": issued,
@@ -82,6 +84,25 @@ def issue(store, name, principal_type, token=None, now=None, answer_to=None):
     else:
         store.update(node_id, {"fields": fields}, current["revision"])
     return token
+
+
+def check_answer_to(store, answer_to):
+    """Refuse, in plain words, an answer_to that names no provider answers are sent through, or a thread or pane id
+    that provider's target_pattern does not take: such a binding would never send anything."""
+    from .providers import ANSWER, OWNERS, STORE as PROVIDERS  # providers.py imports this module.
+    if not isinstance(answer_to, dict) or set(answer_to) != {"provider", "target"}:
+        raise StoreError("--answer-to is a provider and a thread or pane id")
+    able = {r["id"]: r for r in store.nodes("provider") if r["parent_id"] == PROVIDERS and r["owner"] in OWNERS
+            and r["fields"].get("answer_capability") in ANSWER}
+    provider, target = answer_to["provider"], answer_to["target"]
+    record = able.get(provider)
+    if record is None:
+        raise StoreError(f"--answer-to: {provider!r} is not a provider answers are sent through; use one of "
+                         f"{', '.join(sorted(able)) or '(none)'}")
+    pattern = record["fields"].get("target_pattern")
+    if not isinstance(target, str) or not pattern or not re.fullmatch(pattern, target):
+        raise StoreError(f"--answer-to: {target!r} is not a {record['label']} thread or pane id (it must match "
+                         f"{pattern})")
 
 
 def revoke(store, name):

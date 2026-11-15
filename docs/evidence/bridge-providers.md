@@ -39,6 +39,19 @@ Claude and Codex variable.
   TARGET`). Anything else is logged `unbound` and the agent collects the answer through the answer tool. Host commands
   get the service's environment without `SYNAPSE_HUD_*`/`hud_*`, so the token never reaches t3 or herdr.
   `bridge/.npmrc` sets `ignore-scripts=true` (no locked package has an install script).
+- **Review B loop 1**: `hud_tokens.py issue --answer-to` refuses, in plain words, a provider that sends no answers
+  (or does not exist) and a thread or pane id its record's `target_pattern` does not take. A batch-file host (t3 is
+  `t3.cmd`) is never started with an argument holding a character cmd.exe reads as its own (`"%!^&|<>()` or a
+  control character); the T3 line already goes on stdin. A send that timed out is sent again only when the host shows
+  its whole recent history without the line (herdr: fewer lines than read; T3: fewer messages than read); when the line
+  may have scrolled out of reach it is dropped, never sent twice, and the agent collects through the answer tool.
+  Herdr's arrival check no longer names ready words in code: it is reached only once the record's `ready_statuses`
+  hold. The bridge's `@modelcontextprotocol/sdk` is overridden to 1.32.2 (npm overrides, exact), clearing its eight
+  advisories; zod stays 3.25.76 because zod 4 makes `@utcp/sdk` 1.2.0 reject the bridge config (GHSA-mrhx-c7xc-m3w5
+  needs oversized input to a zod schema, which only the agent the bridge serves could send it).
+  `npm config get ignore-scripts --prefix bridge` from the repo root is `true` (the project `.npmrc` is read).
+  `run_hidden(['t3.cmd', '--version'])` and `run_hidden(['herdr', '--version'])` with a fake `SYNAPSE_HUD_TOKEN` set
+  answer `t3 v0.1.7` and `herdr 0.9.5`, so the scrubbed environment still runs both.
 
 ## Host commands on this PC (read-only checks: `--help`, `--version`, `herdr api schema --json`)
 

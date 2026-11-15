@@ -14,10 +14,11 @@ Answer-back. When a call answers ask, the server calls asked(). When the owner a
 core/answers.py calls answered(): if the asking agent's host has an answer capability, one delivery is queued for that
 ask. step() works the queue with no lock held while a host command runs: a host whose ready_statuses is [] queues the
 line itself (T3: the thread's next turn), so it is sent at once; otherwise it is held until the agent's status is
-ready (herdr: idle or done). A send that timed out is not sent again until arrived() says it never got there. Each ask
-is delivered once; the line carries the answer and the ask id, never the grant, which the agent collects once through
-the answer tool. A host with no answer capability (Claude Code, Codex alone) gets nothing sent: its agent waits
-through the answer tool.
+ready (herdr: idle or done). A send that timed out is not sent again until arrived() says it never got there (the line
+is not in the host's whole recent history); when the host can no longer show whether, it is dropped, never sent twice.
+Each ask is delivered once; the line carries the answer and the ask id, never the grant, which the agent collects once
+through the answer tool. A host with no answer capability (Claude Code, Codex alone) gets nothing sent: its agent
+waits through the answer tool.
 
 Only provider records in store.principals owned by owner or synapse are used, because their command is run. Every
 host command runs hidden (CREATE_NO_WINDOW), with shell off and its own arguments only, and without the HUD's own
@@ -45,7 +46,11 @@ HEADER_MAX = 8192
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 PRINTABLE = re.compile(r"^[^\x00-\x1f\x7f]*$")
 VALUE_MAX, REPO_MAX, ENV_MAX = 400, 400, 32
-ARRIVED_SCAN = 20
+ARRIVED_SCAN = 20  # T3 messages read back to find a line whose send timed out.
+HERDR_LINES = 200  # herdr pane lines read back for the same.
+UNTOLD = "untold"  # arrived(): the host's turn is over and what it shows cannot tell whether the line got there.
+BATCH = (".cmd", ".bat")
+CMD_SPECIAL = re.compile(r'[\x00-\x1f"%!^&|<>()]')  # What cmd.exe reads in a batch file's arguments, quoted or not.
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 TIMED_OUT = "timed out"
 WITHHELD = ("SYNAPSE_HUD_", "HUD_")  # The token's variables (start.mjs copies it to hud_*): never passed to a host.
@@ -59,7 +64,11 @@ class IdentityError(ValueError):
 
 def run_hidden(argv, stdin, timeout):
     """(exit code, stdout, stderr) of one hidden command; (TIMED_OUT, "", "") when it gave no answer in time, after its
-    whole process tree is ended; (None, "", reason) when it could not be started."""
+    whole process tree is ended; (None, "", reason) when it could not be started. A batch file (.cmd, .bat) runs
+    through cmd.exe, which reads its own syntax in the arguments however they are quoted, so it is not started with an
+    argument holding any of cmd's special characters."""
+    if str(argv[0]).rstrip(" .").lower().endswith(BATCH) and any(CMD_SPECIAL.search(str(a)) for a in argv[1:]):
+        return None, "", "not started: an argument holds characters cmd.exe would read as its own"
     try:
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(WITHHELD)}
         proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
@@ -124,7 +133,9 @@ class T3:
         if any(isinstance(m, dict) and m.get("role") == "user" and isinstance(m.get("text"), str)
                and m["text"].strip() == text.strip() for m in shown["messages"]):
             return True
-        return None if shown["thread"].get("activeRunId") else False  # Busy: it may still hold the line queued.
+        if shown["thread"].get("activeRunId"):
+            return None  # Busy: it may still hold the line queued.
+        return False if len(shown["messages"]) < ARRIVED_SCAN else UNTOLD  # The whole thread was read, or not.
 
     def status(self, cmd, target, timeout):
         shown = self._show(cmd, target, 1, timeout)
@@ -151,15 +162,20 @@ class Herdr:
         return (True, None) if code == 0 else (False, f"herdr exited {code}: {_clip(err)}")
 
     def arrived(self, cmd, target, text, timeout):
-        code, out, _ = self.run([*cmd, "agent", "read", target, "--source", "recent-unwrapped", "--lines", "200"], "",
-                                timeout)
+        """Asked only once the agent's turn has ended (the record's ready_statuses). The line is searched for with
+        whitespace evened out (a TUI wraps and indents it); it never got there only when herdr showed the pane's whole
+        recent history (fewer lines than asked for), else it may have scrolled out of reach."""
+        code, out, _ = self.run([*cmd, "agent", "read", target, "--source", "recent-unwrapped", "--lines",
+                                 str(HERDR_LINES)], "", timeout)
         if code != 0:
             return None
         result = self._result(out)
         shown = result.get("read", {}).get("text") if result else out  # JSON when herdr answers so, else the text.
-        if isinstance(shown, str) and text.strip() in shown:
+        if not isinstance(shown, str):
+            return None
+        if " ".join(text.split()) in " ".join(shown.split()):
             return True
-        return False if self.status(cmd, target, timeout) in ("idle", "done") else None
+        return False if len(shown.splitlines()) < HERDR_LINES else UNTOLD
 
     def status(self, cmd, target, timeout):
         code, out, _ = self.run([*cmd, "agent", "get", target], "", timeout)
@@ -334,6 +350,8 @@ class Providers:
             got = adapter.arrived(cmd, d["target"], d["text"], f["timeout_s"])
             if got is True:
                 return "sent", None
+            if got == UNTOLD:  # Never sent twice: the agent collects the answer through the answer tool.
+                return "dropped", "a send that timed out may have arrived, and its host can no longer show whether"
             if got is None:
                 return "unsure", "a send timed out and whether it arrived cannot be told yet"
         sent, why = adapter.send(cmd, d["target"], d["text"], f["timeout_s"])

@@ -7,8 +7,9 @@ and stdin) as one JSON line in STATE.calls; answers come from STATE (JSON) the w
   t3 thread show --json --messages N ID  {thread: {threadId, activeRunId}, messages: the newest N}
   herdr agent get T                      {id, result: {type: agent_info, agent: {pane_id, agent_status}}}
   herdr agent prompt T TEXT              refused with agent_blocked when blocked; else TEXT is put on its screen and
-                                         the agent is working
-  herdr agent read T ...                 {id, result: {type: pane_read, read: {text: its screen}}}
+                                         the agent is working; when herdr.hang_prompt is "kept" (TEXT put on the
+                                         screen first) or "lost" (not), the command then hangs (cleared first)
+  herdr agent read T ... --lines N       {id, result: {type: pane_read, read: {text: its screen's last N lines}}}
 
 An unknown thread or pane exits 1 with a JSON error, as the real commands do.
 """
@@ -62,13 +63,19 @@ def main():
         if args[:2] == ["agent", "prompt"]:
             if agent["status"] == "blocked":
                 return fail("agent_blocked")
-            agent["screen"] += args[3] + "\n"
-            agent["status"] = "working"
+            hang = state["herdr"].pop("hang_prompt", None)
+            if hang != "lost":
+                agent["screen"] += args[3] + "\n"
+                agent["status"] = "working"
             save()
+            if hang:
+                time.sleep(600)  # A hung herdr: the adapter must end it at its timeout.
             print(json.dumps({"id": "1", "result": {"type": "agent_prompted", "agent": {"pane_id": target}}}))
             return 0
         if args[:2] == ["agent", "read"]:
-            print(json.dumps({"id": "1", "result": {"type": "pane_read", "read": {"text": agent["screen"]}}}))
+            n = int(args[args.index("--lines") + 1])
+            text = "".join(agent["screen"].splitlines(keepends=True)[-n:])
+            print(json.dumps({"id": "1", "result": {"type": "pane_read", "read": {"text": text}}}))
             return 0
     return fail("unknown_command")
 

@@ -27,7 +27,7 @@ from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
-from synapse_hud.core.store import Store
+from synapse_hud.core.store import Store, StoreError
 from synapse_hud.service import tokens
 from synapse_hud.service.providers import Providers, run_hidden
 from synapse_hud.service.server import ToolServer
@@ -295,6 +295,63 @@ class BridgeTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SYNAPSE_HUD_TOKEN": fake, "hud_SYNAPSE_HUD_TOKEN": fake}):
             code, out, _ = run_hidden(probe, "", WAIT_S)
         self.assertEqual((code, out), (0, "[]"))
+
+    def test_a_batch_file_host_is_never_started_with_arguments_cmd_would_read(self):
+        """t3 is a .cmd: cmd.exe reads its own syntax in a batch file's arguments however Python quotes them."""
+        bat = self.tmp / "host.cmd"
+        bat.write_bytes(b"@echo off\r\necho ARGS %*\r\n")
+        for text in ('x" & echo INJECTED & "', "%PATH%"):
+            code, out, _ = run_hidden([str(bat), "agent", "prompt", "w1:p1", text], "", WAIT_S)
+            self.assertEqual((code, out), (None, ""))
+        self.assertEqual(run_hidden([str(bat), "thread", "send", "thread-test-1", "-"], "", WAIT_S)[:2],
+                         (0, "ARGS thread send thread-test-1 -\r\n"))
+
+    def test_a_timed_out_herdr_prompt_is_sent_again_only_when_the_pane_shows_it_never_arrived(self):
+        identity = {"provider": "provider.herdr", "target": "w1:p1", "repo": None, "env": {}, "header": ""}
+
+        def herdr(**agent):
+            state = json.loads(self.state.read_text(encoding="utf-8"))
+            hang = agent.pop("hang_prompt", None)
+            state["herdr"]["agents"]["w1:p1"].update(agent)
+            state["herdr"].update({"hang_prompt": hang} if hang else {})
+            self.state.write_text(json.dumps(state), encoding="utf-8")
+
+        def answer(ask_id):
+            self.providers.asked(ask_id, "agent:in_herdr", identity)
+            self.providers.answered("agent:in_herdr", ask_id, "approved")
+            self.assertEqual(self.providers.step(), {ask_id: "unsure"})  # The prompt hung and was ended.
+            self.providers.queue[ask_id]["due"] = 0
+
+        def prompts():
+            return [c["argv"][3] for c in self.calls("herdr") if c["argv"][:2] == ["agent", "prompt"]]
+
+        # It got there, the agent worked, and its output scrolled the line past what agent read shows.
+        herdr(status="idle", hang_prompt="kept")
+        answer("ask-00000000000000a1")
+        herdr(status="idle", screen=json.loads(self.state.read_text(encoding="utf-8"))["herdr"]["agents"]["w1:p1"]
+              ["screen"] + "".join(f"output line {n}\n" for n in range(250)))
+        self.assertEqual(self.providers.step(), {"ask-00000000000000a1": "dropped"})
+        self.assertEqual(len(prompts()), 1)
+
+        # It never got there, and the pane's whole recent history shows so: sent again, once.
+        herdr(status="idle", screen="ready\n", hang_prompt="lost")
+        answer("ask-00000000000000a2")
+        self.assertEqual(self.providers.step(), {"ask-00000000000000a2": "sent"})
+        self.assertEqual(self.providers.step(), {})
+        self.assertEqual(len(prompts()), 3)
+        self.assertEqual(prompts()[1], prompts()[2])
+
+    def test_a_bad_answer_to_is_refused_in_plain_words(self):
+        for answer_to, words in (
+                ({"provider": "provider.t4", "target": "x"},
+                 "'provider.t4' is not a provider answers are sent through; use one of provider.herdr, provider.t3"),
+                ({"provider": "provider.claude_code", "target": "x"}, "use one of provider.herdr, provider.t3"),
+                ({"provider": "provider.t3", "target": "bad/thread"},
+                 "'bad/thread' is not a T3 Code thread or pane id")):
+            with self.assertRaises(StoreError) as caught:
+                tokens.issue(self.store, "gamma", "agent", answer_to=answer_to)
+            self.assertIn(words, str(caught.exception))
+        self.assertIsNone(self.store.get("principal.gamma"))
 
     def test_claude_code_and_codex_alone_get_nothing_sent_and_wait_through_the_answer_tool(self):
         for env, provider in (({"CLAUDECODE": "1"}, "provider.claude_code"), ({}, "provider.codex")):
