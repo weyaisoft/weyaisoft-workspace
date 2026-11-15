@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 53,
+  "revision": 54,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -12943,10 +12943,10 @@
     },
     {
       "id": "REQ-0156",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Provider icons: the optional icon, the official GitHub and Google marks, and where they are drawn",
-      "description": "A sign-in provider may carry an optional icon, { light: string; dark?: string } (review 14 section 15.1). Each value must be a data:image/svg+xml or data:image/png URI of at most 8 KB, and validateConfig refuses anything else, an https: URL included, naming the provider and icon and never the value. It must be a data URI for two reasons: the hub page's content policy allows images only from data:, and an icon then needs no network. dark falls back to light. github() and google() set icon from the official marks, unmodified: GitHub's mark black on light and white on dark (its brand page allows the marks only in white or black and forbids changing the colour or dimensions or combining them with other words), and Google's own icon-only sign-in button, the full-colour G on Google's square, its Light file on light and its Dark file on dark, as PNG, never cropped or trimmed (Google forbids changing the G's size or colour and monochrome versions, and publishes no G on its own that fits the rule: review 14 section 15.5). The marks come from the owners' own downloads, GitHub's brand toolkit and Google's sign-in assets, each fetched into its own folder and checked before only the image data is committed. oidc(), oauth2() and evoHub() set none and show the letter tile; an app gives such a provider an icon by setting the member on the provider object, and a provider the app writes itself may set it. publicConfig's provider entries carry icon, and the tolerant reader of REQ-0125 means an older React package ignores it. The hub's chooser page draws it as an <img> inside its existing content policy, light and dark switched by prefers-color-scheme. @evo-auth/react draws it with ProviderTile as <img src={icon}>, and the letter tile when the provider has none, wherever a tile appears: the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin page's provider chips; it never inlines the SVG markup, so an SVG an app supplies cannot run script. Every provider shows the same square tile and the marks carry equal weight (section 15.5): a PNG icon fills the tile, as Google's button square does, and an SVG icon is drawn at the size of a letter tile's letter, centred on a plain outlined tile, as GitHub's mark is; the file is never modified, only placed. An app whose content policy restricts images must allow data: images when a provider has an icon (img-src 'self' https: data: in the examples and in the docs' recipe); an app that shows only letter tiles may leave data: out. The button wording stays ('Sign in with {provider}' and 'Continue with {provider}'), and so do the size and weight, which are equal for every provider button. A trademark notice, TRADEMARKS.md beside the MIT licence and shipped inside @evo-auth/core, says the marks are their owners', are included only to identify the sign-in provider and are not to be modified (REQ-0062). Check: in three browsers, in light and dark, the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G, reading at about the same size as each other and as a letter tile's letter; the hub chooser shows both with no refused image in the console; a custom oidc() provider shows its letter tile, and a provider given a data-URI icon shows that icon; validateConfig refuses an https: icon and one over 8 KB.",
+      "description": "A sign-in provider may carry an optional icon, ProviderIcon, { light: string; dark?: string; shape?: \"mark\" | \"square\" | \"full\" } (review 14 section 15.1; shape is review 15 section 5, below). Each value must be a data:image/svg+xml or data:image/png URI of at most 8 KB, and validateConfig refuses anything else, an https: URL included, naming the provider and icon and never the value. It must be a data URI for two reasons: the hub page's content policy allows images only from data:, and an icon then needs no network. dark falls back to light. github() and google() set icon from the official marks, unmodified: GitHub's mark black on light and white on dark (its brand page allows the marks only in white or black and forbids changing the colour or dimensions or combining them with other words), and Google's own icon-only sign-in button, the full-colour G on Google's square, its Light file on light and its Dark file on dark, as PNG, never cropped or trimmed (Google forbids changing the G's size or colour and monochrome versions, and publishes no G on its own that fits the rule: review 14 section 15.5). The marks come from the owners' own downloads, GitHub's brand toolkit and Google's sign-in assets, each fetched into its own folder and checked before only the image data is committed. oidc(), oauth2() and evoHub() set none and show the letter tile; an app gives such a provider an icon by setting the member on the provider object, and a provider the app writes itself may set it. publicConfig's provider entries carry icon, and the tolerant reader of REQ-0125 means an older React package ignores it. The hub's chooser page draws it as an <img> inside its existing content policy, light and dark switched by prefers-color-scheme. @evo-auth/react draws it with ProviderTile as <img src={icon}>, and the letter tile when the provider has none, wherever a tile appears: the sign-in card, the profile's linked accounts, the confirm-identity dialog and the admin page's provider chips; it never inlines the SVG markup, so an SVG an app supplies cannot run script. Every provider shows the same square tile and the marks carry equal weight (section 15.5): how a tile draws an icon is set by the icon's shape and by nothing else (below); the file is never modified, only placed. An app whose content policy restricts images must allow data: images when a provider has an icon (img-src 'self' https: data: in the examples and in the docs' recipe); an app that shows only letter tiles may leave data: out. The button wording stays ('Sign in with {provider}' and 'Continue with {provider}'), and so do the size and weight, which are equal for every provider button. A trademark notice, TRADEMARKS.md beside the MIT licence and shipped inside @evo-auth/core, says the marks are their owners', are included only to identify the sign-in provider and are not to be modified (REQ-0062). Check: in three browsers, in light and dark, the sign-in card, the profile, the confirm-identity dialog and the admin chips show the GitHub mark and the Google G, reading at about the same size as each other and as a letter tile's letter; the hub chooser shows both with no refused image in the console; a custom oidc() provider shows its letter tile, and a provider given a data-URI icon shows that icon; validateConfig refuses an https: icon and one over 8 KB. The shape of an icon (review 15 section 5). shape is an optional public field of ProviderIcon, one value for the icon, light and dark alike, with a closed list of three values. \"mark\", the default, is a small mark centred on a plain outlined tile, drawn at the size of a letter tile's letter, as GitHub's mark is. \"square\" is artwork that brings its own square inside a margin of 6/56 of its width on each side, which is how Apple's logo-only files are made; it is drawn so that the square fills the tile, masked to the tile's corner radius and outlined like the other tiles. \"full\" means the picture is the whole tile: it is drawn edge to edge exactly as it is, with no mask, inset or outline of the tile's, as Google's bordered square is, because Apple's drawing would crop Google's file, paint the tile's outline over its border and clip its corners. The name is \"full\" and not \"tile\", because \"tile\" already means the product's own tile throughout the code and docs. The field is public, not preset-only: it only changes how a tile is drawn, so an app with its own square or whole-tile artwork may set it. validateConfig refuses any value outside the three, naming the provider and icon and never the value, and publicConfig's provider entries carry shape beside light and dark. No drawing, in React or on the hub page, depends on an image format or on a provider id: the earlier rule that a PNG fills the tile and an SVG is drawn as a mark is removed from both drawing paths, because Google's file was drawn full-tile only because it is a PNG, which is the same kind of hidden rule as matching on an id. github() sets no shape, so it is a mark; google() sets \"full\"; apple() sets \"square\" (REQ-0175). An app's own PNG that is a whole tile and carries no shape is drawn as a mark, so the docs tell an app with such artwork to set shape: \"full\" (docs/providers.md). The same change makes React's icon reader tolerant: it keeps checking light and dark but no longer refuses an icon member it does not know, as the tolerant reader's rule says (REQ-0125, ARC-0070); otherwise adding shape would make every older React package refuse the whole publicConfig. Check, review 15 section 5: in Chromium, Firefox and WebKit, light and dark, rendered in a VM, Google's tile matches its earlier render pixel for pixel and Apple's tile matches its re-render (REQ-0175); React and the hub page draw both from shape, and nothing in either matches on a provider id or an image format; a test covers an app's own provider with shape: \"full\", drawn edge to edge with no mask, inset or outline; validateConfig refuses a fourth value; a reader given an icon with an unknown member still accepts publicConfig.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13021,6 +13021,10 @@
         {
           "revision": 2,
           "summary": "Brought in line with review 14 section 15.5 (the author's addendum to 15.1) and with the build merged as 14dbdb4: Google's mark is its own icon-only button as PNG, the marks carry equal weight (a PNG fills the tile, an SVG is drawn at letter size on a plain tile), an icon is set on the provider object and not through a factory option, the notice is TRADEMARKS.md shipped in @evo-auth/core, and an app's image policy must allow data: images when a provider has an icon."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 31 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Apple's tile, from the first render of the twelve buttons', 'Two points from the build of Apple's tile' and 'The icon's shape has three values; Google's is \"full\"': ProviderIcon gains the optional public field shape with a closed list of three values, \"mark\", \"square\" and \"full\"; a tile is drawn from the shape and never from an image format or a provider id, so the rule that a PNG fills the tile is gone; google() sets \"full\"; validateConfig refuses any other value; publicConfig carries it; React's icon reader stops refusing icon members it does not know; the check."
         }
       ]
     },
@@ -13119,10 +13123,10 @@
     },
     {
       "id": "REQ-0158",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Email sending: the app supplies the sender, and core never sends mail",
-      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message) is a function that returns Promise<void>; any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice or invitation. expiresAt is absent only on existing_account_notice, which carries no code and no link, and present on the other five types; a made-up value on a message with nothing to expire would mislead a template that shows it. Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and verify-address routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and verify-address routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password and invitation messages and absent on existing_account_notice; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development.",
+      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message, { signal, deadline }) is a function that returns Promise<void> (the second argument is explained below); any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice or invitation. expiresAt is absent only on existing_account_notice, which carries no code and no link, and present on the other five types; a made-up value on a message with nothing to expire would mislead a template that shows it. Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password and invitation messages and absent on existing_account_notice; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development. The job (review 15 section 5). Where it runs: on Convex the job is the app's own scheduled action, because a Convex component cannot read the app's secrets, the job needs the email-challenge key to hash the code it makes, passing the key as a job argument is forbidden, and Convex schedules only functions the app has exported from its own files. @evo-auth/convex gives createEmailJob(components.evoauth, { config }), which the app exports, and registerRoutes takes its reference as the option emailJob. A missing emailJob while emailAuth.code or emailAuth.link is on is refused when registerRoutes is called, naming emailJob and the emailAuth flag that is on, because validateConfig is adapter-neutral and cannot know about a Convex function; the docs show the two lines of set-up beside the registerRoutes call. Retries: a job that throws before the hashes are written is retried, and a job that finds the hashes already written exits without sending, so the storage steps are retried and the send never is, and a message is never sent twice; a crash between the write and the send loses that one message, and \"Send a new code\" covers it. The bound: a send is bounded at 30 seconds, because the server's runner runs one job at a time and a mail service that hangs would stop every background job behind it. The job passes the sender function an AbortSignal and stops waiting at 30 seconds, logs email.send_failed and moves on, with no retry; with that bound, one job at a time stays. On Convex the job and the HTTP action also stop waiting at 30 seconds, but the app's sender action cannot be cancelled and no shared runner exists there, so the fault the bound protects against does not exist; the sender action is passed a plain number, deadline, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout. That is a documented limit of the Convex adapter, and the docs say which adapter gives which. At most once on Convex: a scheduled action runs at most once there, so a storage failure inside the Convex job is not retried and that one message is lost, and \"Send a new code\" recovers; it is accepted and documented, because it costs the same as a crash between the hash write and the send, and a retry loop inside the action would be a second retry mechanism for a rare failure. A row voided or expired before its job ran: the job exits without making a code, writing a hash, calling the sender or logging anything, and is not kept for a retry; a voided row is the expected result of asking again, not a failure. The job's storage step is one atomic operation that re-checks the row is live, reads the account, decides whether to send, writes the hashes and returns what to send, and the send runs outside any transaction (ARC-0095). \"Verify-address\" is the message /email/add sends when a signed-in user adds an address; /email/add goes through the job, and /email/add/verify and /email/reset/complete send nothing. Check, review 15 section 5: on Convex, registerRoutes called without emailJob while emailAuth.code or emailAuth.link is on throws, naming emailJob and the flag; a job that finds hashes already written sends nothing; a sender that never answers is abandoned at 30 seconds with email.send_failed logged and no second call, on the server with its signal aborted and on Convex with the sender action given a deadline number; a storage failure inside the Convex job loses that message and is not retried; a row voided or expired before its job runs makes the job exit with no code, hash, send or log line; /email/add answers before the sender is called, and /email/add/verify and /email/reset/complete call the sender never.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13171,8 +13175,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
         },
         {
           "id": "REQ-0143",
@@ -13194,6 +13198,10 @@
         {
           "revision": 3,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': a message that depends on whether an address has an account is sent by a job holding only the challenge id, not by the route, and the route answers without waiting for the sender; the two invitation routes keep sending in the request; a send failure is logged with no retry. The check gains the route-answers-before-the-sender assertion."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 31 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Three points from the rework of gap 2 to the job ruling', 'Three points found by records pass 30' and 'Three points from the second security review of gap 2': on Convex the job is the app's own scheduled action (createEmailJob, registerRoutes' emailJob, a refusal when it is missing); retries cover the storage steps and never the send; a send is bounded at 30 seconds, an AbortSignal on the server and a deadline number on Convex; at most once on Convex; a voided or expired row's job exits quietly; verify-address is the message /email/add sends. The check gains these."
         }
       ]
     },
@@ -13251,14 +13259,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0158 r4: the email job on Convex is the app's own scheduled action (createEmailJob, registerRoutes' emailJob), a send is bounded at 30 seconds, retries cover the storage steps and never the send, at most once on Convex, and verify-address is the message /email/add sends. This item does not restate it and needs no change."
         }
       ],
       "evidence": [],
@@ -13271,10 +13279,10 @@
     },
     {
       "id": "REQ-0160",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "One-time code and link: one message, 10 minutes, single use, bound to the browser that asked",
-      "description": "One email carries a 6-digit code, a link or both (review 15 sections 1 and 5): with emailAuth.code and emailAuth.link both on, a sign-in message carries both; with only one on, it carries only that one. Only the hash of what was sent is written: a link-only sign-in challenge gets no code and no code hash, and a code-only one gets no token and no link hash, so a code or link nobody was sent cannot complete the challenge on any route. /email/verify is mounted whenever any flow that sends a code is on, and /email/verify-link whenever any flow that sends a link is on, and each answers the generic 404 otherwise. Each accepts a challenge only if its purpose is one whose code or link was sent: with emailAuth.code off, a sign-in challenge is refused at /email/verify, a second line behind the missing hash. Those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign-up, verify-address and reset messages of gap 1 always carry a code. The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. The route decides nothing and does the same work for every address, known, unknown or banned: it never looks up the account, checks the limits, voids earlier challenges for that purpose and address, inserts a challenge row with its binding and no hashes, schedules one job whose only argument is the challenge's id, sets the cookie and answers { sent: true }. The job looks up the account, decides whether anything is sent (a known address, or emailAuth.signUp on), makes the code and the link token, writes their hashes onto the row and calls the sender. A row the job leaves without hashes refuses every code and link, and the sweep removes it. A send failure is logged as email.send_failed and is not retried. The check asserts that the route answers before the sender is called, never timings. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password. With only emailAuth.code on, a sign-in message holds a code and no link, the challenge has no link hash and /email/verify-link is not mounted; with only emailAuth.link on, a sign-in message holds a link and no code, the challenge has no code hash, /email/verify refuses a sign-in challenge and is not mounted unless a gap 1 flow is on; the sign-up, verify-address and reset messages of gap 1 hold a code whichever of the two is on, and the sign_up message holds a link only when emailAuth.link is on. On the adapters, with a sender that waits a fixed time, /email/sign-in/code answers before the sender is called for a known address, an unknown one and a banned one; an unknown address gets a challenge row without hashes, a job and the cookie, and any code typed against it is refused; a known address gets a working code; the job's arguments hold only the challenge's id.",
+      "description": "One email carries a 6-digit code, a link or both (review 15 sections 1 and 5): with emailAuth.code and emailAuth.link both on, a sign-in message carries both; with only one on, it carries only that one. Only the hash of what was sent is written: a link-only sign-in challenge gets no code and no code hash, and a code-only one gets no token and no link hash, so a code or link nobody was sent cannot complete the challenge on any route. /email/verify is mounted whenever any flow that sends a code is on, and /email/verify-link whenever any flow that sends a link is on, and each answers the generic 404 otherwise. Each accepts a challenge only if its purpose is one whose code or link was sent: with emailAuth.code off, a sign-in challenge is refused at /email/verify, a second line behind the missing hash. Those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign-up, verify-address and reset messages of gap 1 always carry a code. The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. The route decides nothing and does the same work for every address, known, unknown or banned: it never looks up the account, checks the limits, voids earlier challenges for that purpose and address, inserts a challenge row with its binding and no hashes, schedules one job whose only argument is the challenge's id, sets the cookie and answers { sent: true }. The job looks up the account, decides whether anything is sent (a known address, or emailAuth.signUp on), makes the code and the link token, writes their hashes onto the row and calls the sender. A row the job leaves without hashes refuses every code and link, and the sweep removes it. A send failure is logged as email.send_failed and is not retried. The check asserts that the route answers before the sender is called, never timings. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password. With only emailAuth.code on, a sign-in message holds a code and no link, the challenge has no link hash and /email/verify-link is not mounted; with only emailAuth.link on, a sign-in message holds a link and no code, the challenge has no code hash, /email/verify refuses a sign-in challenge and is not mounted unless a gap 1 flow is on; the sign-up, verify-address and reset messages of gap 1 hold a code whichever of the two is on, and the sign_up message holds a link only when emailAuth.link is on. On the adapters, with a sender that waits a fixed time, /email/sign-in/code answers before the sender is called for a known address, an unknown one and a banned one; an unknown address gets a challenge row without hashes, a job and the cookie, and any code typed against it is refused; a known address gets a working code; the job's arguments hold only the challenge's id. The code's hash is keyed on the challenge's id, not on the cookie's binding (review 15 section 5). The job makes the code and its hash before its one atomic storage step and knows the challenge's id but not the binding. The hash still cannot be matched without the email key, a code is still tied to one challenge, and the binding is still compared on its own, so the browser that asked must still hold the cookie. Two conditions keep that true: a challenge is found only by the id from the sealed cookie, never by looking up a code; and a binding mismatch refuses the attempt before any code comparison counts, so a wrong code sent from a browser without the cookie does not use up the five tries of the person who asked. A row voided or expired before its job ran makes the job exit without making a code, writing a hash, calling the sender or logging anything. Check: a code typed in a browser without the cookie is refused and the live challenge's attempts do not change, so the person who asked still has all five tries; no route finds a challenge from a code; a code from one challenge is refused against another; a voided or expired row's job sends nothing and logs nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13323,14 +13331,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item was brought in line in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0158 r4: the email job on Convex is the app's own scheduled action (createEmailJob, registerRoutes' emailJob), a send is bounded at 30 seconds, retries cover the storage steps and never the send, at most once on Convex, and verify-address is the message /email/add sends. This item is changed in the same pass and now states it."
         },
         {
           "id": "REQ-0143",
@@ -13356,6 +13364,10 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and each checks the challenge's purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. The old line that the route for the other is not mounted, and the timing-free same-code-path check, are replaced."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 31 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Three points from the second security review of gap 2' and 'Three points found by records pass 30': the code's hash is keyed on the challenge's id, standing on two conditions; a voided or expired row's job exits quietly. The check gains both."
         }
       ]
     },
@@ -13423,8 +13435,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0019",
@@ -13435,8 +13447,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
         }
       ],
       "evidence": [],
@@ -13508,8 +13520,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0143",
@@ -13520,8 +13532,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0158 r4: the email job on Convex is the app's own scheduled action (createEmailJob, registerRoutes' emailJob), a send is bounded at 30 seconds, retries cover the storage steps and never the send, at most once on Convex, and verify-address is the message /email/add sends. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0095",
@@ -13621,20 +13633,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item was brought in line in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0158 r4: the email job on Convex is the app's own scheduled action (createEmailJob, registerRoutes' emailJob), a send is bounded at 30 seconds, retries cover the storage steps and never the send, at most once on Convex, and verify-address is the message /email/add sends. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0135",
@@ -13742,14 +13754,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0158 r4: the email job on Convex is the app's own scheduled action (createEmailJob, registerRoutes' emailJob), a send is bounded at 30 seconds, retries cover the storage steps and never the send, at most once on Convex, and verify-address is the message /email/add sends. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0125",
@@ -13851,8 +13863,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0095",
@@ -13869,8 +13881,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0131",
@@ -13970,8 +13982,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0164",
@@ -14069,8 +14081,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0164",
@@ -14164,8 +14176,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0019",
@@ -14270,8 +14282,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0157",
@@ -14386,8 +14398,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0163",
@@ -14492,8 +14504,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0165",
@@ -14594,8 +14606,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0092",
@@ -14698,8 +14710,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0172",
@@ -14802,8 +14814,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0172",
@@ -14832,10 +14844,10 @@
     },
     {
       "id": "REQ-0175",
-      "revision": 1,
+      "revision": 3,
       "kind": "requirement",
-      "title": "Preset logos: each brand's official mark where its rules allow, otherwise the letter tile",
-      "description": "Logos follow review 14 sections 15.1 and 15.5 (REQ-0156). Each preset's task downloads that brand's official mark from the brand's own page, checks its usage rules and ships it unmodified as a data URI of at most 8 KB, at equal weight with the other marks (review 15 section 3). Where a brand's rules forbid that use, or no official file fits, the preset keeps the letter tile; the task records the source and the rule. Check: each preset that carries a mark carries a data:image/svg+xml or data:image/png URI of at most 8 KB that validateConfig accepts and that is byte for byte the official file; each preset without one shows the letter tile; the source and the rule are recorded for every preset, with or without a mark.",
+      "title": "Preset logos: each brand's official mark, the letter tile only where no official file can be had or fits",
+      "description": "Logos follow review 14 sections 15.1 and 15.5 (REQ-0156) and the owner's rule of 15 November 2026. A named provider ships its brand's official mark on its sign-in button whenever an app is allowed to use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button; the earlier strict reading, that a mark ships only where the brand's own page says a sign-in button may carry it, no longer applies. Each preset's task downloads that brand's official mark from the brand's own page and ships it unmodified as a data URI of at most 8 KB, at equal weight with the other marks (review 15 section 3). A preset keeps the letter tile only where no official file can be had or none fits, and the task records the reason. The source and the owner of each mark are recorded for every preset, in TRADEMARKS.md and beside the constant in logos.ts. Check: each preset that carries a mark carries a data:image/svg+xml or data:image/png URI of at most 8 KB that validateConfig accepts and that is byte for byte the official file; each preset without one shows the letter tile and has the reason recorded that no official file could be had or none fits; the source and the owner of the mark are recorded for every preset, with or without a mark. Apple's tile (review 15 section 5, from Apple's Human Interface Guidelines for Sign in with Apple). apple() ships Apple's logo-only SVG from Apple Design Resources, unmodified, because the guidelines say to use the PNG format only in buttons that measure 44x44 pt; it meets the same icon rule as every mark (REQ-0156). It is the white artwork, a black apple on a white square, in both themes: in light, the tile's 1 px outline around it gives Apple's white outlined style, the one Apple names for light backgrounds; in dark it is Apple's white style, the one for dark backgrounds, and sits as a white tile. apple() sets shape \"square\" (REQ-0156), so the tile is masked to its corner radius and outlined like the other tiles, as the guidelines allow (\"Use a mask to change the default square shape of the logo-only image\"). The file's canvas is 56 by 56 and holds a 44 by 44 white square with the logo; Apple's padding is the space inside that square and is kept exactly. The 6 units outside the square are the clear space around a button, which Apple sets separately and the layout supplies, so they are not drawn: drawing the whole canvas would shrink the apple by about a fifth and leave a square floating inside a square. The apple's size inside the tile is not changed, because the guidelines say never to crop Apple's artwork to decrease its built-in padding, and a bigger tile than the other eleven is not an option; about 7 by 8.75 px beside GitHub's 8.5 by 8.25 is within the tolerance the other marks have, and sitting about 1 px high is Apple's own padding. Google's tile is drawn with shape \"full\" (REQ-0156). Check: the twelve tiles rendered side by side in a VM, in Chromium, Firefox and WebKit, light and dark, show Apple's tile with an edge in light and rounded corners in dark, in line with the other eleven at the same size as before the change, and Google's tile unchanged pixel for pixel.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14887,14 +14899,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
         },
         {
           "id": "REQ-0156",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0156 r2: the icon member, its rule, the 8 KB limit and the equal-weight layout these marks follow."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0156 r3: ProviderIcon gains the optional public field shape (\"mark\", \"square\", \"full\"); a tile is drawn from it and never from an image format or a provider id; google() sets \"full\". This item is changed in the same pass and now states it."
         }
       ],
       "evidence": [],
@@ -14902,6 +14914,14 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 31 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Apple's tile, from the first render of the twelve buttons' and 'The icon's shape has three values; Google's is \"full\"': apple() ships Apple's logo-only SVG, the white artwork in both themes, with shape \"square\"; its size inside the tile is not changed; the check."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner's decision of 15 November 2026 in decisions.json (provider logos): a named provider ships its brand's official mark on its sign-in button whenever an app is allowed to use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button; the earlier strict reading, a mark only where the brand's own page says a sign-in button may carry it, is replaced. A preset keeps the letter tile only where no official file can be had or none fits, with the reason recorded; the source and the owner of each mark are recorded for every preset. The title follows."
         }
       ]
     },
@@ -14946,8 +14966,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         }
       ],
       "evidence": [],
@@ -15034,8 +15054,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0104 r4: readings k to m record the last three paragraphs of review 15 section 5 (the code route's timing, the server's check, six points found by records pass 29) and point at the owning items. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
         },
         {
           "id": "REQ-0165",
