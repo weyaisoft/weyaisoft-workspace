@@ -1327,6 +1327,7 @@
   "cas.trace.of": "Trace of {capsule}",
   "cas.trace.read": "read {ports}",
   "cas.trace.gave": "gave {ports}",
+  "cas.trace.logged": "logged {level}: {message}",
   "cas.trace.secret_run": "No steps can be shown: a secret decided the run from its start.",
   "cas.intent.swap.and": " and ",
   "cas.content.month.1": "Jan",

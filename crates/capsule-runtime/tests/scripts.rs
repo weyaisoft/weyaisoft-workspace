@@ -1125,6 +1125,102 @@ fn an_emit_in_a_script_raises_its_event_once_beside_its_effects_and_only_on_a_kn
     }
 }
 
+/// J5 (BRN-0130): an emit counts against its script's max_effects at run time, as capc counts it, not only effect steps.
+/// The emitter raises one event (its rule reads no step, so before the loop) and takes three notify effects, within its
+/// four; an image changed to allow three (which capc would refuse) is refused at the third effect, the emit having
+/// taken its share.
+#[test]
+fn an_emit_counts_against_its_scripts_max_effects_at_run_time() {
+    let over = |most: i64| {
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&emitter_docs()).unwrap()).unwrap();
+        for at in ["declaration", "execution"] {
+            let op = if at == "declaration" { &mut json["capsules"]["qa.emitter"][at]["logic"]["op"] } else { &mut json["capsules"]["qa.emitter"][at]["op"] };
+            op["max_effects"] = json!(most);
+        }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let inputs = Inputs::new().at(AT).json("qa.emitter.each","until",json!(false)).json("qa.emitter.tell","to",json!("ann"))
+        .json("qa.emitter.tell","message",json!("notice")).json("qa.emitter.raise","value",json!(true)).json("qa.emitter.raise","when",json!(true));
+    let within = Session::new(&over(4),"en-GB").run("qa.emitter","qa.emitter.go",&inputs).unwrap();
+    assert_eq!((within.failure.clone(),within.effects.len(),within.emits.len()),(None,3,1));
+    let image = over(3);
+    let run = Session::new(&image,"en-GB").run("qa.emitter","qa.emitter.go",&inputs).unwrap();
+    assert_eq!(run.failure,Some(Runtime::error("refused","qa.emitter took more than its max_effects of 3")));
+    assert_eq!((run.emits.len(),run.effects.len()),(1,2));
+    // Allowed none, the emit itself is refused and never raised.
+    let none = Session::new(&over(0),"en-GB").run("qa.emitter","qa.emitter.go",&inputs).unwrap();
+    assert_eq!(none.failure,Some(Runtime::error("refused","qa.emitter took more than its max_effects of 0")));
+    assert_eq!((none.emits.len(),none.effects.len()),(0,0));
+}
+
+/// J5 (BRN-0130): notify's rate_limit (core 25: 5 in any 10 s of recorded time) holds across a session's runs. The
+/// emitter notifies three times a run: a second run at the same time is refused at its third notify (the sixth), which
+/// isn't handed on; a run 10 s later finds the window clear; and a run with no recorded time fails closed.
+#[test]
+fn an_action_over_its_rate_limit_is_refused_across_the_sessions_runs() {
+    let image = emitter();
+    let at = |at: Option<i64>| {
+        let inputs = Inputs::new().json("qa.emitter.each","until",json!(false)).json("qa.emitter.tell","to",json!("ann"))
+            .json("qa.emitter.tell","message",json!("notice")).json("qa.emitter.raise","value",json!(true)).json("qa.emitter.raise","when",json!(false));
+        match at { Some(at) => inputs.at(at), None => inputs }
+    };
+    let mut session = Session::new(&image,"en-GB");
+    let first = session.run("qa.emitter","qa.emitter.go",&at(Some(AT))).unwrap();
+    assert_eq!((first.failure.clone(),first.effects.len()),(None,3));
+    let second = session.run("qa.emitter","qa.emitter.go",&at(Some(AT + 9_999))).unwrap();
+    assert_eq!(second.failure,Some(Runtime::error("rate_limited","notify was taken 5 times in the last 10000 ms, its rate_limit")));
+    assert_eq!(second.effects.len(),2,"the sixth notify is never handed on");
+    // The first run's three left the window 10 s after they were taken; the second's two are still in it.
+    let later = session.run("qa.emitter","qa.emitter.go",&at(Some(AT + 10_000))).unwrap();
+    assert_eq!((later.failure.clone(),later.effects.len()),(None,3));
+    let untimed = Session::new(&image,"en-GB").run("qa.emitter","qa.emitter.go",&at(None)).unwrap();
+    assert_eq!(error_code(&untimed),"rate_limited");
+    assert!(untimed.effects.is_empty());
+}
+
+/// O2 (BRN-0130): a log step goes on to its next step and writes only to the trace, which records its level and
+/// message key, and capc accepts that trace. Each traced step carries the recorded time it was taken at (D5). It used to end the run refused as "a later stage".
+#[test]
+fn a_log_step_goes_on_and_writes_its_message_to_the_trace() {
+    let docs = compiler_support::world(&["observability","table-rooms","text.en-GB","keymap-tables","menu-tables","page-rooms","menu-layout","menu-place"]);
+    let image = compiled(&docs);
+    let inputs = Inputs::new().at(AT).json("observability.script","ready",json!(true))
+        .json("observability.script.open","capsule",json!("observability.script")).json("observability.script.end","done",json!(true)).traced();
+    let run = Session::new(&image,"en-GB").run("observability.script","observability.script.start",&inputs).unwrap();
+    assert_eq!(run.failure,None);
+    assert_eq!(run.steps,steps(&["observability.script.start","observability.script.log","observability.script.open","observability.script.end"]));
+    let trace = run.trace(&image,"qa.trace.logged").unwrap();
+    let log = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "observability.script.log").unwrap();
+    assert_eq!((&log["exit"],&log["log"]),(&json!("next"),&json!({"level":"info","message_key":"observability.message"})));
+    // D5: each step records the recorded time it was taken at.
+    assert!(trace["steps"].as_array().unwrap().iter().all(|s| s["at"] == json!(AT)),"{trace}");
+    let verdict = compiler_support::check(&docs,&[("logged.json".into(),trace)]);
+    assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+}
+
+/// O1 (BRN-0130): a program evaluation the host asks to trace gives a capsuleer/trace@1 document of its own nodes in
+/// evaluation order, each with the values wired into it and out of it and the recorded time, redacted by the labels,
+/// naming the program's access set, and capc accepts it. Untraced, it is refused.
+#[test]
+fn a_traced_program_evaluation_gives_a_trace_capc_accepts() {
+    let docs = compiler_support::world(&["observability","table-rooms","text.en-GB","keymap-tables","menu-tables","page-rooms","menu-layout","menu-place"]);
+    let image = compiled(&docs);
+    let inputs = Inputs::new().at(AT).json("observability.program","value",json!(true));
+    let plain = Session::new(&image,"en-GB").evaluate("observability.program",&inputs).unwrap();
+    assert_eq!(plain.trace(&image,"qa.trace.program").unwrap_err().code,"R_TRACE");
+    let e = Session::new(&image,"en-GB").evaluate("observability.program",&inputs.traced()).unwrap();
+    let trace = e.trace(&image,"qa.trace.program").unwrap();
+    assert_eq!(trace["target"]["capsule"],"observability.program");
+    let invert = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "observability.program.invert").unwrap();
+    assert_eq!(invert["op"],"not");
+    assert_eq!(invert["at"],json!(AT));
+    assert_eq!(invert["inputs"]["in"]["value"],json!(true),"{trace}");
+    assert_eq!(invert["outputs"]["out"]["value"],json!(false),"{trace}");
+    assert!(trace["access"].as_array().unwrap().iter().any(|a| a == "observability.program.invert"));
+    let verdict = compiler_support::check(&docs,&[("program-trace.json".into(),trace)]);
+    assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+}
+
 #[test]
 fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
     // Budgets from a setting layer.
@@ -1857,7 +1953,7 @@ fn catalogue_codes() -> Vec<String> {
 #[test]
 fn every_catalogue_error_code_ends_an_uncaught_run_with_it_and_takes_a_catch_exit_that_lists_it() {
     let codes = catalogue_codes();
-    assert_eq!(codes.len(), 16, "{codes:?}");
+    assert_eq!(codes.len(), 17, "{codes:?}");
     for code in &codes {
         let other = if code == "refused" { "cancelled" } else { "refused" };
         let uncaught = error_handling(|json| {

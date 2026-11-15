@@ -41,6 +41,9 @@ pub mod trace {
     pub struct TraceStepsItem {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
+        /// The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+        #[serde(rename = "at", default, deserialize_with = "crate::present")]
+        pub at: Option<crate::Integer>,
         #[serde(rename = "op")]
         pub op: super::capsule::OpName,
         #[serde(rename = "inputs")]
@@ -1076,6 +1079,8 @@ pub mod app_image {
         pub wires: Vec<Wire>,
         #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<ProgramVerdict>,
+        #[serde(rename = "access", default, deserialize_with = "crate::present")]
+        pub access: Option<Access>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1125,6 +1130,9 @@ pub mod app_image {
         #[serde(rename = "source")]
         pub source: Source,
     }
+
+    /// Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+    pub type Access = Vec<CapsuleId>;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -1187,9 +1195,6 @@ pub mod app_image {
         #[serde(rename = "source")]
         pub source: Source,
     }
-
-    /// Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-    pub type Access = Vec<CapsuleId>;
 
     /// A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -4138,6 +4143,9 @@ pub mod core_schema {
         /// How long an approval request stays open; 3600000 (one hour) when absent.
         #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
         pub request_lifetime_ms: Option<crate::Integer>,
+        /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+        #[serde(rename = "rate_limit", default, deserialize_with = "crate::present")]
+        pub rate_limit: Option<EffectActionRateLimit>,
     }
 
     /// A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
@@ -4150,6 +4158,16 @@ pub mod core_schema {
         pub value_type: super::value_types::PortType,
         #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
         pub purpose: Option<String>,
+    }
+
+    /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct EffectActionRateLimit {
+        #[serde(rename = "count")]
+        pub count: crate::Integer,
+        #[serde(rename = "per_ms")]
+        pub per_ms: crate::Integer,
     }
 
     /// An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.
