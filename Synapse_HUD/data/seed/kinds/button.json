@@ -75,10 +75,14 @@
                   "tooltip": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "look": {
+                    "$ref": "urn:synapse-hud:node#/$defs/name",
+                    "description": "The button style's look this state is drawn in; default: the look named as the state."
                   }
                 }
               },
-              "description": "Each state's own label, icon and tooltip line (off and on, idle and open, running, failed ...)."
+              "description": "Each state's own label, icon, tooltip line and look (off and on, idle and open, running, failed ...)."
             },
             "behaviour": {
               "$ref": "urn:synapse-hud:node#/$defs/node_ref",
