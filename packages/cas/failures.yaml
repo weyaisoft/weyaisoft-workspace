@@ -659,7 +659,7 @@ failures:
     status: closed
     fix: 'PR 778: a switch inside a dialog capsule (one up its homes whose placement.target names a dialog) may bind its value by context to one of the dialog''s ports; anywhere else it still needs a shared variable'
     test: {file: crates/capsule-compiler/tests/dialog_controls.rs, name: 'a_switch_in_a_dialog_binds_by_context_and_outside_one_is_still_refused'}
-  - id: FAIL-0080
+  - id: FAIL-0082
     date: '2026-11-15'
     kind: platform_code
     what_failed: 'A dialog capsule opened only when a person asked for one and was always modal, so the page an address naming a missing app showed and History''s redraw banner stayed hand-written React with their own words and styles (BRN-0124, issue 752).'
