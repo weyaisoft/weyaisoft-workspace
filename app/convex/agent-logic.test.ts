@@ -204,3 +204,47 @@ test('an agent keeps records: a variable a table shows, and a script whose rules
   expect((await world(t)).capsules.get(script).wires.filter((w: { to: { capsule: string; port: string } }) => w.to.capsule === `${script}.record` && w.to.port === 'id'))
     .toEqual([{ from: port('one'), to: { capsule: `${script}.record`, port: 'id' } }])
 })
+
+test('an agent makes a program whose output a text shows: rules in its nodes, an output fed by one, and a text bound to it', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const COUNT = { kind: 'int', min: 0, max: 100, unit: 'count' }
+  const thirsty = (await ok('add_variable', { attach_to: 'blank.first', name: 'Thirsty', value_type: COUNT, value: 3, intent: 'Count the plants that need water.',
+    description: 'How many plants need water today.' })).variable
+  const program = (await ok('create', { type: 'program', parent: 'blank.app', host: 'logic', name: 'Words', intent: 'Work out the words the page shows.',
+    description: 'Gives how many plants are doing well, from the thirsty count.' })).capsule
+  const rule = (name: string, op: object, more: object = {}) => ok('add_rule', { program, name, op, intent: `Work out the ${name} count.`,
+    description: `The ${name} rule of the words program.`, ...more })
+  await rule('plants', { name: 'const', value_type: COUNT, value: 8 })
+  await rule('well', { name: 'math', fn: 'sub' }, { bind: { b: thirsty }, inputs: { a: { capsule: `${program}.plants`, port: 'out' } },
+    ports: ['a', 'b', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: COUNT })) })
+  // A program's rules sit in its nodes host; an output feeding nothing yet is refused by name.
+  expect((await call('bind', { capsule: 'blank.first', port: 'well', output: `${program}/well` })).content[0].text).toContain('has no output "well"')
+  expect(await ok('add_output', { program, name: 'well', value_type: COUNT, from: { capsule: `${program}.well`, port: 'out' } }))
+    .toMatchObject({ program, output: `${program}/well` })
+  // The text gets a port of the output's type, then a body naming it.
+  await ok('bind', { capsule: 'blank.first', port: 'well', output: `${program}/well` })
+  await ok('set_text', { capsule: 'blank.first', name: 'body', value: '{well} of 8 are doing well.' })
+  await ok('set_setting', { capsule: 'blank.first', setting: 'content.props.body_key', value: 'blank.first.body' })
+  let held = (await world(t)).capsules
+  expect(held.get(`${program}.well`).home).toEqual({ capsule: program, host: 'nodes' })
+  expect(held.get(program).ports).toEqual([{ name: 'well', direction: 'out', value_type: COUNT }])
+  expect(held.get(program).wires).toEqual(expect.arrayContaining([{ from: { capsule: `${program}.plants`, port: 'out' }, to: { capsule: `${program}.well`, port: 'a' } },
+    { from: { capsule: `${program}.well`, port: 'out' }, to: { capsule: program, port: 'well' } }]))
+  expect(held.get('blank.first')).toMatchObject({ ports: [{ name: 'well', direction: 'in', value_type: COUNT }],
+    bindings: [{ port: 'well', source: { kind: 'output', ref: `${program}/well` } }] })
+  // Removing a rule takes the wires into it with it.
+  const wires = held.get(program).wires
+  await rule('twice', { name: 'math', fn: 'add' }, { inputs: { a: { capsule: `${program}.well`, port: 'out' }, b: { capsule: `${program}.well`, port: 'out' } },
+    ports: ['a', 'b', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: COUNT })) })
+  expect((await world(t)).capsules.get(program).wires).toHaveLength(wires.length + 2)
+  await ok('remove_logic', { capsule: `${program}.twice` })
+  held = (await world(t)).capsules
+  expect([held.has(`${program}.twice`), held.get(program).wires]).toEqual([false, wires])
+})
