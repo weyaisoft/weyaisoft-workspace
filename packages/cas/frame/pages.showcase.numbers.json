@@ -1,0 +1,269 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.numbers",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.numbers.title",
+    "help_key": "cas.pages.showcase.numbers.help",
+    "intent": "Show the number ops and the units rule at work.",
+    "description": "A program drawn compact whose status line gives mul by a ratio, abs, neg, mod, ne and is_known."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.width",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.scaled",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.scale",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.scaled",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.offset",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.abs",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.offset",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.neg",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.minutes",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.left",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.every",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.left",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.minutes",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.ne",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.every",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.ne",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.none_yet",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.lowest",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.lowest",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.width",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "width"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.scale",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "scale"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.scaled",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "scaled"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.offset",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "offset"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.abs",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "abs"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.neg",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "neg"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.left",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "left"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.ne",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "ne"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.known",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "known"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.facts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers.line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.numbers.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.numbers",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 25,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

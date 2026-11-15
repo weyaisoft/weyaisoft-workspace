@@ -1,0 +1,84 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "computeops.distinct-port",
+  "made_by": {
+    "kind": "package",
+    "id": "computeops"
+  },
+  "intent": "Refuse a list distinct with contains' value port.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "computeops.p.distinct",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "computeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.computeops.p.distinct.title",
+          "intent": "Checks the p.distinct operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "list",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "max_items": 8
+            },
+            "fn": "distinct"
+          }
+        },
+        "home": {
+          "capsule": "computeops.p",
+          "host": "nodes"
+        },
+        "bindings": [
+          {
+            "port": "items",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ],
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

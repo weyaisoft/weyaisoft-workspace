@@ -1,0 +1,68 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.lists.low",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.lists.low.title",
+    "help_key": "cas.pages.showcase.lists.low.help",
+    "intent": "Work out the readings' min.",
+    "description": "This rule finds the lowest reading. It is one node of the lists showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.lists",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "list",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "decimal",
+          "unit": "percent"
+        },
+        "max_items": 8
+      },
+      "fn": "min"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

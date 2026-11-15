@@ -1502,7 +1502,7 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
-  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "records_find" | "records_put" | "records_remove" | "csv_read" | "csv_write" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "is_known" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "record_with" | "map" | "filter" | "count" | "find_first" | "reduce" | "sort" | "list" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "interval_overlaps" | "interval_clamp" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "join" | "records_find" | "records_put" | "records_remove" | "map_get" | "map_put" | "map_keys" | "csv_read" | "csv_write" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
 
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1730,7 +1730,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpCsvRead | OpCsvWrite | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpRecordWith | OpMapEtc | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpMapGetMapPutMapKeys | OpCsvRead | OpCsvWrite | OpSort | OpList | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadEtc | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpJoin | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1790,14 +1790,25 @@ export namespace capsule {
 
   export type OpRecordMakeName = "record_make";
 
-  export interface OpMapFilterGroup {
-    name: OpMapFilterGroupName;
+  /**
+   * A copy of record with each field in fields replaced by the input of that name.
+   */
+  export interface OpRecordWith {
+    name: OpRecordWithName;
+    value_type: value_types.ObjectType;
+    fields: Array<value_types.Token>;
+  }
+
+  export type OpRecordWithName = "record_with";
+
+  export interface OpMapEtc {
+    name: OpMapEtcName;
     value_type: value_types.ListType;
     component: string;
     revision: number;
   }
 
-  export type OpMapFilterGroupName = "map" | "filter" | "group";
+  export type OpMapEtcName = "map" | "filter" | "count" | "find_first" | "group";
 
   export interface OpReduce {
     name: OpReduceName;
@@ -1816,6 +1827,13 @@ export namespace capsule {
   }
 
   export type OpRecordsFindRecordsPutRecordsRemoveName = "records_find" | "records_put" | "records_remove";
+
+  export interface OpMapGetMapPutMapKeys {
+    name: OpMapGetMapPutMapKeysName;
+    value_type: value_types.MapType;
+  }
+
+  export type OpMapGetMapPutMapKeysName = "map_get" | "map_put" | "map_keys";
 
   /**
    * csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
@@ -1858,11 +1876,22 @@ export namespace capsule {
     name: OpSortName;
     value_type: value_types.ListType;
     order: OpSortOrder;
+    by?: value_types.Token;
   }
 
   export type OpSortName = "sort";
 
   export type OpSortOrder = "asc" | "desc";
+
+  export interface OpList {
+    name: OpListName;
+    value_type: value_types.ListType;
+    fn: OpListFn;
+  }
+
+  export type OpListName = "list";
+
+  export type OpListFn = "length" | "at" | "contains" | "slice" | "append" | "concat" | "distinct" | "sum" | "min" | "max";
 
   export interface OpOptionalMakeOptionalRead {
     name: OpOptionalMakeOptionalReadName;
@@ -1888,12 +1917,12 @@ export namespace capsule {
 
   export type OpIntervalMakeName = "interval_make";
 
-  export interface OpIntervalReadIntervalContains {
-    name: OpIntervalReadIntervalContainsName;
+  export interface OpIntervalReadEtc {
+    name: OpIntervalReadEtcName;
     value_type: value_types.IntervalType;
   }
 
-  export type OpIntervalReadIntervalContainsName = "interval_read" | "interval_contains";
+  export type OpIntervalReadEtcName = "interval_read" | "interval_contains" | "interval_overlaps" | "interval_clamp";
 
   export interface OpIntervalMath {
     name: OpIntervalMathName;
@@ -1903,7 +1932,7 @@ export namespace capsule {
 
   export type OpIntervalMathName = "interval_math";
 
-  export type OpIntervalMathFn = "add" | "sub" | "min" | "max";
+  export type OpIntervalMathFn = "add" | "sub" | "min" | "max" | "intersect";
 
   export interface OpDateAddEtc {
     name: OpDateAddEtcName;
@@ -1927,6 +1956,19 @@ export namespace capsule {
   }
 
   export type OpFormatName = "format";
+
+  /**
+   * Joins token, text-key or choice items with a catalogued separator; never display text.
+   */
+  export interface OpJoin {
+    name: OpJoinName;
+    value_type: value_types.ListType;
+    separator: OpJoinSeparator;
+  }
+
+  export type OpJoinName = "join";
+
+  export type OpJoinSeparator = "none" | "space" | "comma" | "comma_space" | "dot" | "slash" | "colon" | "dash" | "underscore" | "pipe";
 
   export interface OpBranch {
     name: OpBranchName;
@@ -1992,7 +2034,7 @@ export namespace capsule {
     name: OpDisabledEtcName;
   }
 
-  export type OpDisabledEtcName = "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak";
+  export type OpDisabledEtcName = "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak" | "is_known";
 
   export interface OpProgram {
     name: OpProgramName;
@@ -2226,7 +2268,7 @@ export namespace capsule {
 
   export type OpCompareName = "compare";
 
-  export type OpCompareCmp = "eq" | "lt" | "le" | "gt" | "ge";
+  export type OpCompareCmp = "eq" | "ne" | "lt" | "le" | "gt" | "ge";
 
   export interface OpRange {
     name: OpRangeName;
@@ -2250,7 +2292,7 @@ export namespace capsule {
 
   export type OpMathName = "math";
 
-  export type OpMathFn = "add" | "sub" | "mul" | "div" | "min" | "max";
+  export type OpMathFn = "add" | "sub" | "mul" | "div" | "min" | "max" | "mod" | "abs" | "neg";
 
   export interface OpRound {
     name: OpRoundName;
@@ -2510,7 +2552,7 @@ export namespace core_schema {
     type_vars?: Record<string, TypeVar>;
     ports: Array<PortSignature>;
     /**
-     * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+     * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
      */
     ports_from?: OpSignaturePortsFrom;
     /**
@@ -2532,13 +2574,14 @@ export namespace core_schema {
   }
 
   /**
-   * What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.
+   * What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.
    */
   export interface TypeVar {
     unit?: value_types.Token;
     kinds?: Array<ValueKind>;
     kinds_when?: TypeVarKindsWhen;
     unit_param?: value_types.Token;
+    scale_when?: TypeVarScaleWhen;
   }
 
   export type ValueKind = "bool" | "int" | "decimal" | "text" | "choice" | "colour" | "length" | "duration" | "timestamp" | "ref" | "list" | "map" | "object" | "optional" | "union" | "interval" | "date" | "time_of_day" | "zone" | "signal" | "style" | "menu" | "keymap";
@@ -2549,8 +2592,13 @@ export namespace core_schema {
     kinds: Array<ValueKind>;
   }
 
+  export interface TypeVarScaleWhen {
+    param: value_types.Token;
+    values: Array<value_types.Token>;
+  }
+
   /**
-   * One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.
+   * One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.
    */
   export interface PortSignature {
     name: value_types.Token;
@@ -2564,7 +2612,7 @@ export namespace core_schema {
      * An input that accepts several wires.
      */
     many?: boolean;
-    only_when?: Record<string, string>;
+    only_when?: Record<string, PortSignatureOnlyWhenValue>;
   }
 
   export type PortSignatureDirection = "in" | "out";
@@ -2582,25 +2630,27 @@ export namespace core_schema {
 
   export interface PortSignatureTypeValueTypeEtc {
     /**
-     * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+     * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
      */
     from: PortSignatureTypeValueTypeEtcFrom;
   }
 
   /**
-   * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+   * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
    */
-  export type PortSignatureTypeValueTypeEtcFrom = "value_type" | "variable" | "inner" | "field" | "case_value" | "optional_case" | "optional_inner" | "list_result" | "filtered_list" | "groups" | "result_type" | "state_field" | "list_item" | "optional_item";
+  export type PortSignatureTypeValueTypeEtcFrom = "value_type" | "variable" | "inner" | "field" | "case_value" | "optional_case" | "optional_inner" | "list_result" | "filtered_list" | "groups" | "result_type" | "state_field" | "list_item" | "optional_item" | "optional_map_value" | "map_value" | "map_keys" | "interval_width";
+
+  export type PortSignatureOnlyWhenValue = string | Array<string>;
 
   /**
-   * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+   * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
    */
   export interface OpSignaturePortsFrom {
     source: OpSignaturePortsFromSource;
     direction?: OpSignaturePortsFromDirection;
   }
 
-  export type OpSignaturePortsFromSource = "interface" | "component" | "script_outputs" | "event" | "action" | "record_fields";
+  export type OpSignaturePortsFromSource = "interface" | "component" | "script_outputs" | "event" | "action" | "record_fields" | "with_fields";
 
   export type OpSignaturePortsFromDirection = "in" | "out";
 

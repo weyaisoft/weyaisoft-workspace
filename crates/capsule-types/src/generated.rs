@@ -1951,6 +1951,8 @@ pub mod capsule {
         Select,
         #[serde(rename = "fallback")]
         Fallback,
+        #[serde(rename = "is_known")]
+        IsKnown,
         #[serde(rename = "cache")]
         Cache,
         #[serde(rename = "variable")]
@@ -1979,14 +1981,22 @@ pub mod capsule {
         RecordGet,
         #[serde(rename = "record_make")]
         RecordMake,
+        #[serde(rename = "record_with")]
+        RecordWith,
         #[serde(rename = "map")]
         Map,
         #[serde(rename = "filter")]
         Filter,
+        #[serde(rename = "count")]
+        Count,
+        #[serde(rename = "find_first")]
+        FindFirst,
         #[serde(rename = "reduce")]
         Reduce,
         #[serde(rename = "sort")]
         Sort,
+        #[serde(rename = "list")]
+        List,
         #[serde(rename = "group")]
         Group,
         #[serde(rename = "optional_make")]
@@ -2005,6 +2015,10 @@ pub mod capsule {
         IntervalMath,
         #[serde(rename = "interval_contains")]
         IntervalContains,
+        #[serde(rename = "interval_overlaps")]
+        IntervalOverlaps,
+        #[serde(rename = "interval_clamp")]
+        IntervalClamp,
         #[serde(rename = "date_add")]
         DateAdd,
         #[serde(rename = "time_add")]
@@ -2017,12 +2031,20 @@ pub mod capsule {
         TimeBetween,
         #[serde(rename = "format")]
         Format,
+        #[serde(rename = "join")]
+        Join,
         #[serde(rename = "records_find")]
         RecordsFind,
         #[serde(rename = "records_put")]
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+        #[serde(rename = "map_get")]
+        MapGet,
+        #[serde(rename = "map_put")]
+        MapPut,
+        #[serde(rename = "map_keys")]
+        MapKeys,
         #[serde(rename = "csv_read")]
         CsvRead,
         #[serde(rename = "csv_write")]
@@ -2375,20 +2397,24 @@ pub mod capsule {
         StateMachine(OpStateMachine),
         RecordGet(OpRecordGet),
         RecordMake(OpRecordMake),
-        MapFilterGroup(OpMapFilterGroup),
+        RecordWith(OpRecordWith),
+        MapEtc(OpMapEtc),
         Reduce(OpReduce),
         RecordsFindRecordsPutRecordsRemove(OpRecordsFindRecordsPutRecordsRemove),
+        MapGetMapPutMapKeys(OpMapGetMapPutMapKeys),
         CsvRead(OpCsvRead),
         CsvWrite(OpCsvWrite),
         Sort(OpSort),
+        List(OpList),
         OptionalMakeOptionalRead(OpOptionalMakeOptionalRead),
         UnionMakeUnionRead(OpUnionMakeUnionRead),
         IntervalMake(OpIntervalMake),
-        IntervalReadIntervalContains(OpIntervalReadIntervalContains),
+        IntervalReadEtc(OpIntervalReadEtc),
         IntervalMath(OpIntervalMath),
         DateAddEtc(OpDateAddEtc),
         TimeAdd(OpTimeAdd),
         Format(OpFormat),
+        Join(OpJoin),
         Branch(OpBranch),
         BranchUnion(OpBranchUnion),
         BranchRanges(OpBranchRanges),
@@ -2546,11 +2572,29 @@ pub mod capsule {
         RecordMake,
     }
 
+    /// A copy of record with each field in fields replaced by the input of that name.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpMapFilterGroup {
+    pub struct OpRecordWith {
         #[serde(rename = "name")]
-        pub name: OpMapFilterGroupName,
+        pub name: OpRecordWithName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ObjectType,
+        #[serde(rename = "fields")]
+        pub fields: Vec<super::value_types::Token>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpRecordWithName {
+        #[serde(rename = "record_with")]
+        RecordWith,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpMapEtc {
+        #[serde(rename = "name")]
+        pub name: OpMapEtcName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ListType,
         #[serde(rename = "component")]
@@ -2560,11 +2604,15 @@ pub mod capsule {
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpMapFilterGroupName {
+    pub enum OpMapEtcName {
         #[serde(rename = "map")]
         Map,
         #[serde(rename = "filter")]
         Filter,
+        #[serde(rename = "count")]
+        Count,
+        #[serde(rename = "find_first")]
+        FindFirst,
         #[serde(rename = "group")]
         Group,
     }
@@ -2609,6 +2657,25 @@ pub mod capsule {
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpMapGetMapPutMapKeys {
+        #[serde(rename = "name")]
+        pub name: OpMapGetMapPutMapKeysName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::MapType,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpMapGetMapPutMapKeysName {
+        #[serde(rename = "map_get")]
+        MapGet,
+        #[serde(rename = "map_put")]
+        MapPut,
+        #[serde(rename = "map_keys")]
+        MapKeys,
     }
 
     /// csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
@@ -2692,6 +2759,8 @@ pub mod capsule {
         pub value_type: super::value_types::ListType,
         #[serde(rename = "order")]
         pub order: OpSortOrder,
+        #[serde(rename = "by", default, deserialize_with = "crate::present")]
+        pub by: Option<super::value_types::Token>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -2706,6 +2775,47 @@ pub mod capsule {
         Asc,
         #[serde(rename = "desc")]
         Desc,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpList {
+        #[serde(rename = "name")]
+        pub name: OpListName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "fn")]
+        pub fn_: OpListFn,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpListName {
+        #[serde(rename = "list")]
+        List,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpListFn {
+        #[serde(rename = "length")]
+        Length,
+        #[serde(rename = "at")]
+        At,
+        #[serde(rename = "contains")]
+        Contains,
+        #[serde(rename = "slice")]
+        Slice,
+        #[serde(rename = "append")]
+        Append,
+        #[serde(rename = "concat")]
+        Concat,
+        #[serde(rename = "distinct")]
+        Distinct,
+        #[serde(rename = "sum")]
+        Sum,
+        #[serde(rename = "min")]
+        Min,
+        #[serde(rename = "max")]
+        Max,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2765,19 +2875,23 @@ pub mod capsule {
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpIntervalReadIntervalContains {
+    pub struct OpIntervalReadEtc {
         #[serde(rename = "name")]
-        pub name: OpIntervalReadIntervalContainsName,
+        pub name: OpIntervalReadEtcName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::IntervalType,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpIntervalReadIntervalContainsName {
+    pub enum OpIntervalReadEtcName {
         #[serde(rename = "interval_read")]
         IntervalRead,
         #[serde(rename = "interval_contains")]
         IntervalContains,
+        #[serde(rename = "interval_overlaps")]
+        IntervalOverlaps,
+        #[serde(rename = "interval_clamp")]
+        IntervalClamp,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2807,6 +2921,8 @@ pub mod capsule {
         Min,
         #[serde(rename = "max")]
         Max,
+        #[serde(rename = "intersect")]
+        Intersect,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2864,6 +2980,48 @@ pub mod capsule {
     pub enum OpFormatName {
         #[serde(rename = "format")]
         Format,
+    }
+
+    /// Joins token, text-key or choice items with a catalogued separator; never display text.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpJoin {
+        #[serde(rename = "name")]
+        pub name: OpJoinName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "separator")]
+        pub separator: OpJoinSeparator,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpJoinName {
+        #[serde(rename = "join")]
+        Join,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpJoinSeparator {
+        #[serde(rename = "none")]
+        None,
+        #[serde(rename = "space")]
+        Space,
+        #[serde(rename = "comma")]
+        Comma,
+        #[serde(rename = "comma_space")]
+        CommaSpace,
+        #[serde(rename = "dot")]
+        Dot,
+        #[serde(rename = "slash")]
+        Slash,
+        #[serde(rename = "colon")]
+        Colon,
+        #[serde(rename = "dash")]
+        Dash,
+        #[serde(rename = "underscore")]
+        Underscore,
+        #[serde(rename = "pipe")]
+        Pipe,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3000,6 +3158,8 @@ pub mod capsule {
         Sample,
         #[serde(rename = "peak")]
         Peak,
+        #[serde(rename = "is_known")]
+        IsKnown,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3358,6 +3518,8 @@ pub mod capsule {
     pub enum OpCompareCmp {
         #[serde(rename = "eq")]
         Eq,
+        #[serde(rename = "ne")]
+        Ne,
         #[serde(rename = "lt")]
         Lt,
         #[serde(rename = "le")]
@@ -3423,6 +3585,12 @@ pub mod capsule {
         Min,
         #[serde(rename = "max")]
         Max,
+        #[serde(rename = "mod")]
+        Mod,
+        #[serde(rename = "abs")]
+        Abs,
+        #[serde(rename = "neg")]
+        Neg,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3835,7 +4003,7 @@ pub mod core_schema {
         pub type_vars: Option<std::collections::BTreeMap<String, TypeVar>>,
         #[serde(rename = "ports")]
         pub ports: Vec<PortSignature>,
-        /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+        /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
         #[serde(rename = "ports_from", default, deserialize_with = "crate::present")]
         pub ports_from: Option<OpSignaturePortsFrom>,
         /// A script step: only a step capsule runs it, inside a script.
@@ -3852,7 +4020,7 @@ pub mod core_schema {
         pub exits_from: Option<OpSignatureExitsFrom>,
     }
 
-    /// What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.
+    /// What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct TypeVar {
@@ -3864,6 +4032,8 @@ pub mod core_schema {
         pub kinds_when: Option<TypeVarKindsWhen>,
         #[serde(rename = "unit_param", default, deserialize_with = "crate::present")]
         pub unit_param: Option<super::value_types::Token>,
+        #[serde(rename = "scale_when", default, deserialize_with = "crate::present")]
+        pub scale_when: Option<TypeVarScaleWhen>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -3927,7 +4097,16 @@ pub mod core_schema {
         pub kinds: Vec<ValueKind>,
     }
 
-    /// One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TypeVarScaleWhen {
+        #[serde(rename = "param")]
+        pub param: super::value_types::Token,
+        #[serde(rename = "values")]
+        pub values: Vec<super::value_types::Token>,
+    }
+
+    /// One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PortSignature {
@@ -3944,7 +4123,7 @@ pub mod core_schema {
         #[serde(rename = "many", default, deserialize_with = "crate::present")]
         pub many: Option<bool>,
         #[serde(rename = "only_when", default, deserialize_with = "crate::present")]
-        pub only_when: Option<std::collections::BTreeMap<String, String>>,
+        pub only_when: Option<std::collections::BTreeMap<String, PortSignatureOnlyWhenValue>>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -3977,12 +4156,12 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PortSignatureTypeValueTypeEtc {
-        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
         #[serde(rename = "from")]
         pub from: PortSignatureTypeValueTypeEtcFrom,
     }
 
-    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum PortSignatureTypeValueTypeEtcFrom {
         #[serde(rename = "value_type")]
@@ -4013,9 +4192,24 @@ pub mod core_schema {
         ListItem,
         #[serde(rename = "optional_item")]
         OptionalItem,
+        #[serde(rename = "optional_map_value")]
+        OptionalMapValue,
+        #[serde(rename = "map_value")]
+        MapValue,
+        #[serde(rename = "map_keys")]
+        MapKeys,
+        #[serde(rename = "interval_width")]
+        IntervalWidth,
     }
 
-    /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum PortSignatureOnlyWhenValue {
+        String(String),
+        Array(Vec<String>),
+    }
+
+    /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpSignaturePortsFrom {
@@ -4039,6 +4233,8 @@ pub mod core_schema {
         Action,
         #[serde(rename = "record_fields")]
         RecordFields,
+        #[serde(rename = "with_fields")]
+        WithFields,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]

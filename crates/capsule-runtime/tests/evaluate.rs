@@ -45,6 +45,10 @@ fn many(name: &str, vt: Json) -> Json {
 fn dec() -> Json {
     json!({"kind": "decimal", "unit": "percent"})
 }
+/// A decimal with no unit: one side of a mul or div (V8).
+fn unitless() -> Json {
+    json!({"kind": "decimal", "unit": "none"})
+}
 fn int() -> Json {
     json!({"kind": "int", "min": -1000, "max": 1000, "unit": "count"})
 }
@@ -218,7 +222,8 @@ fn select_and_fallback_choose_around_unknown_and_error() {
 
 #[test]
 fn decimals_are_exact_to_nine_places() {
-    let m = |f: &str, a: &str, b: &str| math(f, dec(), json!(a), json!(b));
+    // mul and div take unitless sides (V8); the rest share percent.
+    let m = |f: &str, a: &str, b: &str| math(f, if matches!(f, "mul" | "div") { unitless() } else { dec() }, json!(a), json!(b));
     assert_eq!(m("add", "0.1", "0.2"), known(json!("0.3")));
     assert_eq!(m("sub", "1", "1.000000001"), known(json!("-0.000000001")));
     assert_eq!(m("mul", "1.5", "1.5"), known(json!("2.25")));
@@ -239,7 +244,8 @@ fn decimals_are_exact_to_nine_places() {
 
 #[test]
 fn whole_numbers_and_durations() {
-    let m = |f: &str, a: i64, b: i64| math(f, int(), json!(a), json!(b));
+    // mul and div take whole numbers with no unit (V8); the rest share count.
+    let m = |f: &str, a: i64, b: i64| math(f, if matches!(f, "mul" | "div") { json!({"kind": "int", "min": -1000, "max": 1000}) } else { int() }, json!(a), json!(b));
     assert_eq!(m("add", 2, 3), known(json!(5)));
     assert_eq!(m("mul", -4, 3), known(json!(-12)));
     assert_eq!(m("div", 7, 2), known(json!(4)));
@@ -801,9 +807,9 @@ fn components() -> Build {
     let pick = |id: &str, word: &str| (id.to_string(), json!({"name": "const", "value_type": token, "value": word}));
     let (hi, lo) = (pick("t.high", "high"), pick("t.low", "low"));
     Build::new()
-        .rule("t.two", json!({"name": "const", "value_type": dec(), "value": "2"}), &[output("out", dec())])
+        .rule("t.two", json!({"name": "const", "value_type": unitless(), "value": "2"}), &[output("out", unitless())])
         .rule("t.ten", json!({"name": "const", "value_type": dec(), "value": "10"}), &[output("out", dec())])
-        .rule("t.mul", json!({"name": "math", "fn": "mul"}), &[input("a", dec()), input("b", dec()), output("out", dec())])
+        .rule("t.mul", json!({"name": "math", "fn": "mul"}), &[input("a", dec()), input("b", unitless()), output("out", dec())])
         .rule("t.add", json!({"name": "math", "fn": "add"}), &[input("a", dec()), input("b", dec()), output("out", dec())])
         .rule("t.gt", json!({"name": "compare", "cmp": "gt"}), &[input("a", dec()), input("b", dec()), output("out", boolean())])
         .rule("t.gt2", json!({"name": "compare", "cmp": "gt"}), &[input("a", dec()), input("b", dec()), output("out", boolean())])
@@ -980,7 +986,7 @@ fn the_same_image_and_inputs_give_the_same_values() {
     let build = || {
         components()
             .rule("t.map", json!({"name": "map", "value_type": items, "component": "t.double", "revision": 1}), &[input("items", items.clone()), output("out", items.clone())])
-            .rule("t.div", json!({"name": "math", "fn": "div"}), &[input("a", dec()), input("b", dec()), output("out", dec())])
+            .rule("t.div", json!({"name": "math", "fn": "div"}), &[input("a", dec()), input("b", unitless()), output("out", dec())])
             .program("t.p", &[], &["t.div", "t.map"], &[], None)
             .image()
     };
@@ -998,7 +1004,9 @@ fn whole_numbers_at_the_integer_boundaries() {
     for (n, ok) in [(json!(safe), true), (json!(-safe), true), (json!(safe + 1), false), (json!(-safe - 1), false), (json!(i64::MIN), false), (json!(i64::MAX), false), (json!(u64::MAX), false)] {
         assert_eq!(Value::parse(&wide, &n).is_ok(), ok, "{n}");
     }
-    let mul = |a: Json, b: Json| math("mul", wide.clone(), a, b);
+    // A product's sides are unitless (V8).
+    let unitless_wide = json!({"kind": "int", "min": -safe, "max": safe});
+    let mul = |a: Json, b: Json| math("mul", unitless_wide.clone(), a, b);
     assert_eq!(code(&rule(json!({"name": "math", "fn": "add"}), &[input("a", wide.clone()), input("b", wide.clone()), output("out", wide.clone())], &[("a", json!(i64::MIN)), ("b", json!(1))])["out"]), "parse_failed");
     // -2^52 * 2^11 is exactly i64::MIN: an exact product past the safe range is overflow.
     assert_eq!(code(&mul(json!(-4_503_599_627_370_496i64), json!(2048))), "overflow");
@@ -1511,4 +1519,181 @@ fn every_host_value_crosses_one_boundary() {
     let mut pointer = fixture();
     pointer["capsules"]["monitor.damp"]["source"]["path"] = json!("no-slash");
     assert_eq!(load(&pointer).unwrap().left_out().get("monitor.damp").map(|r| r.code), Some("R_SHAPE"));
+}
+
+// ---- Compute ops (BRN-0130, core 28): each at the runtime, with its bounds and its empty and out-of-range inputs. ----
+
+/// FAIL-0090: record_with copies a record with the named fields replaced and keeps the rest.
+#[test]
+fn record_with_replaces_only_the_named_fields() {
+    let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
+    let entry = json!({"kind": "object", "fields": {"name": token, "score": dec(), "note": {"kind": "date"}}, "required": ["name", "score"]});
+    let op = json!({"name": "record_with", "value_type": entry, "fields": ["score"]});
+    let ports = [input("record", entry.clone()), input("score", dec()), output("out", entry.clone())];
+    let out = rule(op, &ports, &[("record", json!({"name": "fern", "score": "40", "note": "2026-11-15"})), ("score", json!("75"))]);
+    assert_eq!(out["out"], known(json!({"name": "fern", "score": "75", "note": "2026-11-15"})));
+    let unknown = rule(json!({"name": "record_with", "value_type": entry, "fields": ["score"]}), &ports, &[("record", json!({"name": "fern", "score": "40"}))]);
+    assert_eq!(unknown["out"]["state"], "unknown", "a replacement with no writer leaves the copy unknown");
+}
+
+/// FAIL-0090: the ten list functions, with an empty list, an index past the end and a result past max_items.
+#[test]
+fn list_functions_stay_inside_their_bounds() {
+    let items = list_of(dec());
+    let index = json!({"kind": "int", "min": 0, "max": 99999, "unit": "count"});
+    let count = json!({"kind": "int", "min": 0, "max": 1024, "unit": "count"});
+    let filtered = json!({"kind": "list", "item": dec(), "max_items": 8, "min_items": 0});
+    let optional = json!({"kind": "optional", "of": dec()});
+    let list = |f: &str, extra: &[Json], outs: &[Json], given: &[(&str, Json)]| {
+        let mut ports = vec![input("items", items.clone())];
+        ports.extend_from_slice(extra);
+        ports.extend_from_slice(outs);
+        rule(json!({"name": "list", "value_type": items, "fn": f}), &ports, given)
+    };
+    let five = json!(["3", "1", "2", "1.0", "3"]);
+    let one = |f: &str, out: Json, given: &[(&str, Json)]| list(f, &[], &[output("out", out)], given)["out"].clone();
+    assert_eq!(one("length", count.clone(), &[("items", five.clone())]), known(json!(5)));
+    assert_eq!(one("length", count.clone(), &[("items", json!([]))]), known(json!(0)));
+    let at = |i: i64| list("at", &[input("index", index.clone())], &[output("found", boolean()), output("out", optional.clone())], &[("items", five.clone()), ("index", json!(i))]);
+    assert_eq!((at(2)["found"].clone(), at(2)["out"].clone()), (known(json!(true)), known(json!("2"))));
+    assert_eq!((at(5)["found"].clone(), at(5)["out"].clone()), (known(json!(false)), known(Json::Null)), "past the end is not found, never a panic");
+    let contains = |v: &str| list("contains", &[input("value", dec())], &[output("out", boolean())], &[("items", five.clone()), ("value", json!(v))])["out"].clone();
+    assert_eq!(contains("1.00"), known(json!(true)), "equal decimals match whatever their spelling");
+    assert_eq!(contains("4"), known(json!(false)));
+    let slice = |s: i64, e: i64| list("slice", &[input("start", index.clone()), input("end", index.clone())], &[output("out", filtered.clone())], &[("items", five.clone()), ("start", json!(s)), ("end", json!(e))])["out"].clone();
+    assert_eq!(slice(1, 3), known(json!(["1", "2"])));
+    assert_eq!(slice(3, 99), known(json!(["1.0", "3"])), "an end past the list stops at its end");
+    assert_eq!(slice(4, 2), known(json!([])), "an end before start gives no items");
+    let append = |given: Json| list("append", &[input("item", dec())], &[output("out", items.clone())], &[("items", given), ("item", json!("9"))])["out"].clone();
+    assert_eq!(append(json!(["1"])), known(json!(["1", "9"])));
+    assert_eq!(code(&append(json!(["1", "2", "3", "4", "5", "6", "7", "8"]))), "refused", "a ninth item is past max_items");
+    let concat = list("concat", &[input("other", items.clone())], &[output("out", items.clone())], &[("items", json!(["1"])), ("other", json!(["2", "1"]))]);
+    assert_eq!(concat["out"], known(json!(["1", "2", "1"])));
+    assert_eq!(one("distinct", filtered.clone(), &[("items", five.clone())]), known(json!(["3", "1", "2"])), "the first of each is kept, in order");
+    assert_eq!(one("sum", dec(), &[("items", five.clone())]), known(json!("10")));
+    assert_eq!(one("sum", dec(), &[("items", json!([]))]), known(json!("0")), "the sum of no items is zero");
+    let huge = json!({"kind": "list", "item": unitless(), "max_items": 8});
+    let sum = rule(json!({"name": "list", "value_type": huge, "fn": "sum"}), &[input("items", huge.clone()), output("out", unitless())], &[("items", json!(["999999999999999999999999999", "1"]))]);
+    assert_eq!(code(&sum["out"]), "overflow");
+    assert_eq!(one("min", dec(), &[("items", five.clone())]), known(json!("1")), "the first of the least");
+    assert_eq!(one("max", dec(), &[("items", five.clone())]), known(json!("3")));
+    assert_eq!(one("min", dec(), &[("items", json!([]))])["state"], "unknown", "an empty list has no min");
+    assert_eq!(one("max", dec(), &[("items", json!([]))])["state"], "unknown");
+}
+
+/// FAIL-0090: sort by a record field is stable; count and find_first run their program per item, find_first stopping.
+#[test]
+fn sort_by_count_and_find_first() {
+    let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
+    let entry = json!({"kind": "object", "fields": {"name": token, "score": dec()}, "required": ["name", "score"]});
+    let entries = list_of(entry);
+    let sorted = rule(json!({"name": "sort", "value_type": entries, "order": "desc", "by": "score"}), &[input("items", entries.clone()), output("out", entries.clone())],
+        &[("items", json!([{"name": "a", "score": "1"}, {"name": "b", "score": "5"}, {"name": "c", "score": "1.0"}]))]);
+    assert_eq!(sorted["out"], known(json!([{"name": "b", "score": "5"}, {"name": "a", "score": "1"}, {"name": "c", "score": "1.0"}])), "ties keep their order");
+    let items = list_of(dec());
+    let count = json!({"kind": "int", "min": 0, "max": 1024, "unit": "count"});
+    let image = components()
+        .rule("t.count", json!({"name": "count", "value_type": items, "component": "t.big", "revision": 1}), &[input("items", items.clone()), output("out", count)])
+        .rule("t.first", json!({"name": "find_first", "value_type": items, "component": "t.big", "revision": 1}), &[input("items", items.clone()), output("found", boolean()), output("out", json!({"kind": "optional", "of": dec()}))])
+        .program("t.p", &[], &["t.count", "t.first"], &[], None)
+        .image();
+    let run = |list: Json| {
+        let inputs = Inputs::new().json("t.count", "items", list.clone()).json("t.first", "items", list);
+        let e = Session::new(&image, "en-GB").evaluate("t.p", &inputs).unwrap();
+        ["t.count#out", "t.first#found", "t.first#out"].map(|k| { let (c, p) = k.split_once('#').unwrap(); e.value(c, p).unwrap().to_json() })
+    };
+    assert_eq!(run(json!(["1", "20", "5", "30"])), [known(json!(2)), known(json!(true)), known(json!("20"))]);
+    assert_eq!(run(json!(["1", "5"])), [known(json!(0)), known(json!(false)), known(Json::Null)]);
+    assert_eq!(run(json!([])), [known(json!(0)), known(json!(false)), known(Json::Null)]);
+}
+
+/// FAIL-0090: map_get, map_put past max_entries, and map_keys in key order.
+#[test]
+fn maps_get_put_and_list_their_keys() {
+    let board = json!({"kind": "map", "value": dec(), "max_entries": 2});
+    let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
+    let map = json!({"fern": "40", "basil": "75"});
+    let get = |k: &str| rule(json!({"name": "map_get", "value_type": board}), &[input("map", board.clone()), input("key", token.clone()), output("found", boolean()), output("out", json!({"kind": "optional", "of": dec()}))], &[("map", map.clone()), ("key", json!(k))]);
+    assert_eq!((get("fern")["found"].clone(), get("fern")["out"].clone()), (known(json!(true)), known(json!("40"))));
+    assert_eq!((get("mint")["found"].clone(), get("mint")["out"].clone()), (known(json!(false)), known(Json::Null)));
+    let put = |k: &str| rule(json!({"name": "map_put", "value_type": board}), &[input("map", board.clone()), input("key", token.clone()), input("value", dec()), output("out", board.clone())], &[("map", map.clone()), ("key", json!(k)), ("value", json!("10"))])["out"].clone();
+    assert_eq!(put("fern"), known(json!({"fern": "10", "basil": "75"})), "an existing entry is replaced");
+    assert_eq!(code(&put("mint")), "refused", "a third entry is past max_entries");
+    let keys = json!({"kind": "list", "item": token, "max_items": 2, "unique": true});
+    let out = rule(json!({"name": "map_keys", "value_type": board}), &[input("map", board.clone()), output("out", keys)], &[("map", map)]);
+    assert_eq!(out["out"], known(json!(["basil", "fern"])));
+}
+
+/// FAIL-0091: join puts tokens together with a catalogued separator; a result past the out port's bytes is refused.
+#[test]
+fn join_puts_tokens_together() {
+    let tags = list_of(json!({"kind": "text", "max_bytes": 64, "format": "token"}));
+    let join = |sep: &str, out: Json, given: Json| rule(json!({"name": "join", "value_type": tags, "separator": sep}), &[input("items", tags.clone()), output("out", out)], &[("items", given)])["out"].clone();
+    let text = json!({"kind": "text", "max_bytes": 16384, "format": "plain"});
+    assert_eq!(join("comma_space", text.clone(), json!(["fern", "basil", "mint"])), known(json!("fern, basil, mint")));
+    assert_eq!(join("none", text.clone(), json!([])), known(json!("")));
+    assert_eq!(code(&join("dash", json!({"kind": "text", "max_bytes": 4, "format": "plain"}), json!(["fern", "basil"]))), "refused");
+}
+
+/// FAIL-0091: interval_overlaps, intersect, width and interval_clamp, with open ends, exclusive bounds and no overlap.
+#[test]
+fn intervals_overlap_intersect_measure_and_clamp() {
+    let span = json!({"kind": "interval", "of": dec()});
+    let pair = |op: Json, out: Json, a: Json, b: Json| rule(op, &[input("a", span.clone()), input("b", span.clone()), output("out", out)], &[("a", a), ("b", b)])["out"].clone();
+    let overlaps = |a: Json, b: Json| pair(json!({"name": "interval_overlaps", "value_type": span}), boolean(), a, b);
+    let intersect = |a: Json, b: Json| pair(json!({"name": "interval_math", "value_type": span, "fn": "intersect"}), span.clone(), a, b);
+    assert_eq!(overlaps(json!({"lo": "0", "hi": "10"}), json!({"lo": "5", "hi": "20"})), known(json!(true)));
+    assert_eq!(overlaps(json!({"lo": "0", "hi": "5"}), json!({"lo": "5", "hi": "20"})), known(json!(true)), "both hold 5");
+    assert_eq!(overlaps(json!({"lo": "0", "hi": "5", "hi_inclusive": false}), json!({"lo": "5", "hi": "20"})), known(json!(false)));
+    assert_eq!(overlaps(json!({"lo": "0", "hi": "0.000000001", "lo_inclusive": false, "hi_inclusive": false}), json!({})), known(json!(false)), "no nine-place decimal lies strictly between");
+    assert_eq!(overlaps(json!({"hi": "3"}), json!({"lo": "-50"})), known(json!(true)), "open ends reach each other");
+    assert_eq!(intersect(json!({"lo": "0", "hi": "10"}), json!({"lo": "5"})), known(json!({"lo": "5", "hi": "10"})));
+    assert_eq!(intersect(json!({"lo": "0", "hi": "2"}), json!({"lo": "5", "hi": "9"}))["state"], "unknown", "no shared value gives unknown");
+    let width = |v: Json| rule(json!({"name": "interval_read", "value_type": span}), &[input("value", span.clone()), output("width", json!({"kind": "optional", "of": {"kind": "decimal", "unit": "percent", "min": "0"}}))], &[("value", v)])["width"].clone();
+    assert_eq!(width(json!({"lo": "2.5", "hi": "10"})), known(json!("7.5")));
+    assert_eq!(width(json!({"lo": "2.5"})), known(Json::Null), "an open end has no width");
+    let clamp = |i: Json, v: &str| rule(json!({"name": "interval_clamp", "value_type": span}), &[input("interval", span.clone()), input("value", dec()), output("out", dec())], &[("interval", i), ("value", json!(v))])["out"].clone();
+    assert_eq!(clamp(json!({"lo": "0", "hi": "10"}), "-4"), known(json!("0")));
+    assert_eq!(clamp(json!({"lo": "0", "hi": "10"}), "40"), known(json!("10")));
+    assert_eq!(clamp(json!({"lo": "0", "hi": "10"}), "4"), known(json!("4")));
+    assert_eq!(clamp(json!({"lo": "0"}), "400"), known(json!("400")), "an open end holds nothing back");
+    assert_eq!(code(&clamp(json!({"lo": "0", "hi": "10", "hi_inclusive": false}), "40")), "refused", "past an exclusive bound there is no nearest value");
+}
+
+/// FAIL-0092: is_known reads unknown and error as false; ne; abs, neg and mod with their edges.
+#[test]
+fn is_known_ne_abs_neg_and_mod() {
+    let is_known = |given: &[(&str, Json)]| rule(json!({"name": "is_known"}), &[input("value", dec()), output("out", boolean())], given)["out"].clone();
+    assert_eq!(is_known(&[("value", json!("4"))]), known(json!(true)));
+    assert_eq!(is_known(&[]), known(json!(false)), "no writer is unknown");
+    assert_eq!(is_known(&[("value", json!("four"))]), known(json!(false)), "an error is not known");
+    let ne = |a: &str, b: &str| rule(json!({"name": "compare", "cmp": "ne"}), &[input("a", dec()), input("b", dec()), output("out", boolean())], &[("a", json!(a)), ("b", json!(b))])["out"].clone();
+    assert_eq!(ne("1", "1.0"), known(json!(false)));
+    assert_eq!(ne("1", "2"), known(json!(true)));
+    let unary = |f: &str, vt: Json, a: Json| rule(json!({"name": "math", "fn": f}), &[input("a", vt.clone()), output("out", vt)], &[("a", a)])["out"].clone();
+    assert_eq!(unary("abs", dec(), json!("-2.5")), known(json!("2.5")));
+    assert_eq!(unary("neg", dec(), json!("-2.5")), known(json!("2.5")));
+    assert_eq!(unary("neg", int(), json!(7)), known(json!(-7)));
+    assert_eq!(unary("abs", int(), json!(-7)), known(json!(7)));
+    assert_eq!(code(&unary("neg", json!({"kind": "duration", "min_ms": 0, "max_ms": 10}), json!(5))), "refused", "a duration is never negative");
+    assert_eq!(math("mod", dec(), json!("7.5"), json!("2")), known(json!("1.5")));
+    assert_eq!(math("mod", dec(), json!("-7"), json!("2")), known(json!("-1")), "the remainder has a's sign");
+    assert_eq!(math("mod", int(), json!(7), json!(-2)), known(json!(1)));
+    assert_eq!(code(&math("mod", int(), json!(7), json!(0))), "div_by_zero");
+}
+
+/// FAIL-0092: mul and div follow the scale rule (V8): a none or ratio side, the result in the other side's unit.
+#[test]
+fn mul_and_div_follow_the_scale_rule() {
+    let px = json!({"kind": "decimal", "unit": "px"});
+    let ratio = json!({"kind": "decimal", "unit": "ratio"});
+    let ms = json!({"kind": "duration", "min_ms": 0, "max_ms": 100000});
+    let scaled = |f: &str, a: (Json, &str), b: (Json, &str), out: Json| rule(json!({"name": "math", "fn": f}), &[input("a", a.0), input("b", b.0), output("out", out)], &[("a", json!(a.1)), ("b", json!(b.1))])["out"].clone();
+    assert_eq!(scaled("mul", (ratio.clone(), "0.5"), (px.clone(), "300"), px.clone()), known(json!("150")), "a ratio side scales px");
+    assert_eq!(scaled("mul", (px.clone(), "300"), (unitless(), "2"), px.clone()), known(json!("600")));
+    assert_eq!(scaled("div", (px.clone(), "300"), (unitless(), "4"), px.clone()), known(json!("75")));
+    assert_eq!(code(&scaled("mul", (px.clone(), "3"), (px.clone(), "4"), px.clone())), "refused", "px by px has no unit");
+    assert_eq!(code(&scaled("div", (unitless(), "3"), (px.clone(), "4"), px.clone())), "refused", "none by px would be per px");
+    let durations = rule(json!({"name": "math", "fn": "mul"}), &[input("a", ms.clone()), input("b", ms.clone()), output("out", ms)], &[("a", json!(2)), ("b", json!(3))]);
+    assert_eq!(code(&durations["out"]), "refused", "ms by ms has no unit");
 }

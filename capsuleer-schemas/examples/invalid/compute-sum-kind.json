@@ -1,0 +1,71 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "computeops.sum-kind",
+  "made_by": {
+    "kind": "package",
+    "id": "computeops"
+  },
+  "intent": "Refuse a list sum of tokens.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "computeops.p.sum",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "computeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.computeops.p.sum.title",
+          "intent": "Checks the p.sum operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "list",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "token"
+              },
+              "max_items": 8
+            },
+            "fn": "sum"
+          }
+        },
+        "home": {
+          "capsule": "computeops.p",
+          "host": "nodes"
+        },
+        "bindings": [
+          {
+            "port": "items",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

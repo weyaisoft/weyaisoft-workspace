@@ -108,6 +108,8 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
             return out("out", r);
         }
         "disabled" => return every(node, Runtime::unknown("the node is switched off")),
+        // The one op that reads an unknown or an error as a value (V1, core 28).
+        "is_known" => return out("out", Runtime::Known(Value::Bool(one(ins, "value").is_some_and(|r| r.known().is_some())))),
         "clock" => return out("out", cx.at.map_or_else(|| Runtime::unknown("the run has no recorded clock time"), |t| Runtime::Known(Value::Timestamp(t)))),
         "emit" => {
             if ins.get("when").is_some_and(|w| w.iter().any(Runtime::is_true)) {
@@ -274,8 +276,8 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         "compare" => {
             let (a, b) = (get(ins, "a")?, get(ins, "b")?);
             let r = match param(node, "cmp") {
-                "eq" if a.described() == b.described() => a == b,
-                "eq" => return Err(refused(format!("{} and {} can't be compared", a.described(), b.described()))),
+                cmp @ ("eq" | "ne") if a.described() == b.described() => (a == b) == (cmp == "eq"),
+                "eq" | "ne" => return Err(refused(format!("{} and {} can't be compared", a.described(), b.described()))),
                 cmp => {
                     let o = a.order(b).map_err(refused)?;
                     match cmp {
@@ -298,7 +300,10 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             Value::Text(t) | Value::Choice(t) => known("out", Value::Bool(op["values"].as_array().is_some_and(|v| v.iter().any(|x| x == t.as_str())))),
             v => Err(refused(format!("member needs text or a choice, not {}", v.kind()))),
         },
-        "math" => known("out", arith(param(node, "fn"), get(ins, "a")?, get(ins, "b")?)?),
+        "math" => match param(node, "fn") {
+            f @ ("abs" | "neg") => known("out", unary(f, get(ins, "a")?)?),
+            f => known("out", arith(f, get(ins, "a")?, get(ins, "b")?)?),
+        },
         "clamp" => {
             let (v, lo, hi) = (get(ins, "value")?, get(ins, "lo")?, get(ins, "hi")?);
             if lo.order(hi).map_err(refused)?.is_gt() {
@@ -344,6 +349,44 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             }
             known("out", Value::Record(fields))
         }
+        // A copy of record with each named field replaced by its input (V3, core 28).
+        "record_with" => match get(ins, "record")? {
+            Value::Record(fields) => {
+                let mut fields = fields.clone();
+                for field in op["fields"].as_array().into_iter().flatten().filter_map(Json::as_str) {
+                    fields.insert(field.to_string(), get(ins, field)?.clone());
+                }
+                known("out", Value::Record(fields))
+            }
+            v => Err(refused(format!("record_with needs a record, not {}", v.kind()))),
+        },
+        "list" => match get(ins, "items")? {
+            Value::List(items) => list(node, ins, items),
+            v => Err(refused(format!("list needs a list, not {}", v.kind()))),
+        },
+        "map_get" | "map_put" | "map_keys" => {
+            let Value::Map(map) = get(ins, "map")? else { return Err(refused(format!("{} needs a map", op["name"]))) };
+            let key = || match get(ins, "key")? {
+                Value::Text(t) => Ok(t.clone()),
+                v => Err(refused(format!("key is a {}, not text", v.kind()))),
+            };
+            match op["name"].as_str() {
+                Some("map_get") => {
+                    let found = map.get(&key()?);
+                    Ok(BTreeMap::from([
+                        ("found".into(), Runtime::Known(Value::Bool(found.is_some()))),
+                        ("out".into(), Runtime::Known(Value::Optional(found.cloned().map(Box::new)))),
+                    ]))
+                }
+                // A new entry past max_entries is refused when out is checked against value_type.
+                Some("map_put") => {
+                    let mut map = map.clone();
+                    map.insert(key()?, get(ins, "value")?.clone());
+                    known("out", Value::Map(map))
+                }
+                _ => known("out", Value::List(map.keys().map(|k| Value::Text(k.clone())).collect())),
+            }
+        }
         "optional_make" => known("out", Value::Optional(Some(Box::new(get(ins, "value")?.clone())))),
         "optional_read" => match get(ins, "value")? {
             Value::Optional(inner) => Ok(BTreeMap::from([
@@ -379,17 +422,47 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
                     ("best".into(), opt(&i.best)),
                     ("lo_inclusive".into(), Runtime::Known(Value::Bool(i.lo_inclusive))),
                     ("hi_inclusive".into(), Runtime::Known(Value::Bool(i.hi_inclusive))),
+                    ("width".into(), Runtime::Known(Value::Optional(match (&i.lo, &i.hi) {
+                        (Some(Value::Timestamp(lo)), Some(Value::Timestamp(hi))) => Some(Box::new(Value::Duration(hi.checked_sub(*lo).ok_or_else(overflow)?))),
+                        (Some(lo), Some(hi)) => Some(Box::new(arith("sub", hi, lo)?)),
+                        _ => None,
+                    }))),
                 ]))
             }
             v => Err(refused(format!("interval_read needs an interval, not {}", v.kind()))),
         },
         "interval_math" => match (get(ins, "a")?, get(ins, "b")?) {
+            (Value::Interval(a), Value::Interval(b)) if param(node, "fn") == "intersect" => match intersection(a, b)? {
+                Some(i) => known("out", Value::Interval(Box::new(i))),
+                None => Err(Runtime::unknown("the intervals share no value")),
+            },
             (Value::Interval(a), Value::Interval(b)) => known("out", Value::Interval(Box::new(interval_math(param(node, "fn"), a, b)?))),
             (a, b) => Err(refused(format!("interval_math needs two intervals, not {} and {}", a.kind(), b.kind()))),
         },
         "interval_contains" => match (get(ins, "interval")?, get(ins, "value")?) {
             (Value::Interval(i), v) => known("out", Value::Bool(holds(i, v).map_err(refused)?)),
             (v, _) => Err(refused(format!("interval_contains needs an interval, not {}", v.kind()))),
+        },
+        "interval_overlaps" => match (get(ins, "a")?, get(ins, "b")?) {
+            (Value::Interval(a), Value::Interval(b)) => known("out", Value::Bool(intersection(a, b)?.is_some())),
+            (a, b) => Err(refused(format!("interval_overlaps needs two intervals, not {} and {}", a.kind(), b.kind()))),
+        },
+        // Below lo gives lo, above hi gives hi; past an exclusive bound there is no nearest value, so it is refused.
+        "interval_clamp" => match (get(ins, "interval")?, get(ins, "value")?) {
+            (Value::Interval(i), v) => {
+                let below = i.lo.as_ref().map_or(Ok(false), |lo| v.order(lo).map(|o| o.is_lt() || (o.is_eq() && !i.lo_inclusive))).map_err(refused)?;
+                let above = i.hi.as_ref().map_or(Ok(false), |hi| v.order(hi).map(|o| o.is_gt() || (o.is_eq() && !i.hi_inclusive))).map_err(refused)?;
+                let (edge, inclusive) = match (below, above) {
+                    (true, _) => (i.lo.as_ref(), i.lo_inclusive),
+                    (_, true) => (i.hi.as_ref(), i.hi_inclusive),
+                    _ => (Some(v), true),
+                };
+                match edge {
+                    Some(edge) if inclusive && holds(i, edge).map_err(refused)? => known("out", edge.clone()),
+                    _ => Err(refused(format!("{} lies past an exclusive bound of the interval, which holds no nearest value", v.described()))),
+                }
+            }
+            (v, _) => Err(refused(format!("interval_clamp needs an interval, not {}", v.kind()))),
         },
         "date_add" => match (get(ins, "date")?, get(ins, "days")?, get(ins, "zone")?) {
             // Civil days don't depend on the zone's offset, so no zone rules are needed here.
@@ -442,6 +515,31 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         "format" => match get(ins, "args")? {
             Value::Record(args) => known("out", Value::Text(format(node, cx, args)?)),
             v => Err(refused(format!("format needs a record of args, not {}", v.kind()))),
+        },
+        // Tokens, text keys and choices joined by a catalogued separator (V10, core 28).
+        "join" => match get(ins, "items")? {
+            Value::List(items) => {
+                let separator = match param(node, "separator") {
+                    "none" => "",
+                    "space" => " ",
+                    "comma" => ",",
+                    "comma_space" => ", ",
+                    "dot" => ".",
+                    "slash" => "/",
+                    "colon" => ":",
+                    "dash" => "-",
+                    "underscore" => "_",
+                    "pipe" => "|",
+                    other => return Err(refused(format!("unknown separator {other}"))),
+                };
+                let parts = items.iter().map(|v| match v {
+                    Value::Text(t) | Value::Choice(t) => Ok(t.as_str()),
+                    v => Err(refused(format!("join takes text or choices, not {}", v.kind()))),
+                }).collect::<Result<Vec<_>, _>>()?;
+                // The text's byte limit is checked against the out port, like any output.
+                known("out", Value::Text(parts.join(separator)))
+            }
+            v => Err(refused(format!("join needs a list, not {}", v.kind()))),
         },
         // Goal 28e: a picked file's content as records, and records as content (src/files.rs).
         "csv_read" => {
@@ -505,12 +603,22 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         }
         "sort" => match get(ins, "items")? {
             Value::List(items) => {
-                if let Some(first) = items.first() {
-                    items.iter().try_for_each(|x| x.order(first).map(|_| ())).map_err(refused)?;
+                // sort by (core 28): records ordered by one required field.
+                let by = op["by"].as_str();
+                let key = |x: &Value| -> Result<Value, Runtime> {
+                    match (by, x) {
+                        (None, x) => Ok(x.clone()),
+                        (Some(field), Value::Record(fields)) => fields.get(field).cloned().ok_or_else(|| refused(format!("an item has no {field}"))),
+                        (Some(_), x) => Err(refused(format!("sort by needs records, not {}", x.kind()))),
+                    }
+                };
+                let keys = items.iter().map(key).collect::<Result<Vec<_>, _>>()?;
+                if let Some(first) = keys.first() {
+                    keys.iter().try_for_each(|x| x.order(first).map(|_| ())).map_err(refused)?;
                 }
-                let mut sorted = items.clone();
+                let mut sorted: Vec<(Value, Value)> = keys.into_iter().zip(items.iter().cloned()).collect();
                 let desc = param(node, "order") == "desc";
-                sorted.sort_by(|a, b| {
+                sorted.sort_by(|(a, _), (b, _)| {
                     let o = a.order(b).unwrap_or(Ordering::Equal);
                     if desc {
                         o.reverse()
@@ -518,7 +626,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
                         o
                     }
                 });
-                known("out", Value::List(sorted))
+                known("out", Value::List(sorted.into_iter().map(|(_, x)| x).collect()))
             }
             v => Err(refused(format!("sort needs a list, not {}", v.kind()))),
         },
@@ -560,32 +668,199 @@ pub(crate) fn arith(f: &str, a: &Value, b: &Value) -> Result<Value, Runtime> {
             "add" => x.checked_add(y),
             "sub" => x.checked_sub(y),
             "mul" => x.checked_mul(y),
-            "div" if y == 0 => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
+            "div" | "mod" if y == 0 => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
             "div" => int_div(x, y),
+            "mod" => x.checked_rem(y),
             "min" => Some(x.min(y)),
             "max" => Some(x.max(y)),
             _ => return Err(refused(format!("unknown arithmetic {f}"))),
         };
         r.filter(|r| (-MAX_SAFE..=MAX_SAFE).contains(r)).ok_or_else(overflow)
     };
+    let scaling = matches!(f, "mul" | "div");
+    // The unit of the result: one shared unit, or for mul and div the scale rule (V8).
+    let unit = |u: Option<&str>, v: Option<&str>| -> Option<Option<String>> {
+        if scaling { scaled_unit(f, u, v) } else { (u == v).then(|| u.map(str::to_string)) }
+    };
+    let mismatch = || refused(if scaling {
+        format!("{f} of {} by {} has no unit: one side must be in none or ratio", a.described(), b.described())
+    } else {
+        format!("{} and {} don't share one numeric type and unit", a.described(), b.described())
+    });
     match (a, b) {
-        (Value::Int { value: x, unit: u }, Value::Int { value: y, unit: v }) if u == v => Ok(Value::Int { value: whole(*x, *y)?, unit: u.clone() }),
+        (Value::Int { value: x, unit: u }, Value::Int { value: y, unit: v }) => {
+            let unit = unit(u.as_deref(), v.as_deref()).ok_or_else(mismatch)?;
+            Ok(Value::Int { value: whole(*x, *y)?, unit })
+        }
+        // Milliseconds by milliseconds has no unit (V8): durations and times only add, subtract and compare.
+        (Value::Duration(_), Value::Duration(_)) | (Value::Timestamp(_), Value::Timestamp(_)) if scaling => Err(mismatch()),
         (Value::Duration(x), Value::Duration(y)) => Ok(Value::Duration(whole(*x, *y)?)),
         (Value::Timestamp(x), Value::Timestamp(y)) => Ok(Value::Timestamp(whole(*x, *y)?)),
-        (Value::Decimal { value: x, unit: u }, Value::Decimal { value: y, unit: v }) if u == v => {
+        (Value::Decimal { value: x, unit: u }, Value::Decimal { value: y, unit: v }) => {
+            let unit = unit(Some(u), Some(v)).flatten().ok_or_else(mismatch)?;
             let r = match f {
                 "add" => x.add(*y),
                 "sub" => x.sub(*y),
                 "mul" => x.mul(*y, Rounding::HalfEven),
-                "div" if y.is_zero() => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
+                "div" | "mod" if y.is_zero() => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
                 "div" => x.div(*y, Rounding::HalfEven),
+                "mod" => x.rem(*y),
                 "min" => Some(*x.min(y)),
                 "max" => Some(*x.max(y)),
                 _ => return Err(refused(format!("unknown arithmetic {f}"))),
             };
-            Ok(Value::Decimal { value: r.ok_or_else(overflow)?, unit: u.clone() })
+            Ok(Value::Decimal { value: r.ok_or_else(overflow)?, unit })
         }
         _ => Err(refused(format!("{} and {} don't share one numeric type and unit", a.described(), b.described()))),
+    }
+}
+
+/// The unit a mul or div gives (V8): one side in none or ratio (an int's absent unit counts as none) and the result in
+/// the other side's unit; div needs that side to be b. None when neither side is. capc applies the same rule
+/// (capsule-compiler types.rs scaled_unit).
+fn scaled_unit(f: &str, a: Option<&str>, b: Option<&str>) -> Option<Option<String>> {
+    let free = |u: Option<&str>| matches!(u, None | Some("none" | "ratio"));
+    let own = |u: Option<&str>| u.map(str::to_string);
+    match f {
+        "mul" if free(a) && free(b) => Some(if a == Some("ratio") || b == Some("ratio") { Some("ratio".into()) } else { own(a.or(b)) }),
+        "mul" if free(a) => Some(own(b)),
+        "mul" if free(b) => Some(own(a)),
+        "div" if free(b) => Some(own(a)),
+        _ => None,
+    }
+}
+
+/// abs or neg of one number in its own unit (V12). A duration is never negative, so neg refuses any but zero.
+fn unary(f: &str, a: &Value) -> Result<Value, Runtime> {
+    let whole = |x: i64| -> Result<i64, Runtime> {
+        match f {
+            "abs" => x.checked_abs(),
+            _ => x.checked_neg(),
+        }
+        .filter(|r| (-MAX_SAFE..=MAX_SAFE).contains(r))
+        .ok_or_else(overflow)
+    };
+    match a {
+        Value::Int { value, unit } => Ok(Value::Int { value: whole(*value)?, unit: unit.clone() }),
+        Value::Decimal { value, unit } => {
+            let r = if f == "abs" && *value >= Decimal::from_int(0) { Some(*value) } else { value.neg() };
+            Ok(Value::Decimal { value: r.ok_or_else(overflow)?, unit: unit.clone() })
+        }
+        Value::Duration(ms) if f == "abs" || *ms == 0 => Ok(Value::Duration(*ms)),
+        v => Err(refused(format!("{f} needs an int or a decimal, not {}", v.described()))),
+    }
+}
+
+/// The ten list functions (V4, core 28): each a pass over at most the list's declared max_items (distinct compares
+/// pairs, so at most max_items squared comparisons). A result past value_type's bounds is refused when out is checked.
+fn list(node: &Node, ins: &Ins, items: &[Value]) -> Result<Outs, Runtime> {
+    let index = |port: &str| match get(ins, port)? {
+        Value::Int { value, .. } => usize::try_from(*value).map_err(|_| refused(format!("{port} {value} is below zero"))),
+        v => Err(refused(format!("{port} is a {}, not an int", v.kind()))),
+    };
+    let count = |n: usize| Value::Int { value: n as i64, unit: Some("count".into()) };
+    match param(node, "fn") {
+        "length" => known("out", count(items.len())),
+        "at" => {
+            let at = items.get(index("index")?);
+            Ok(BTreeMap::from([
+                ("found".into(), Runtime::Known(Value::Bool(at.is_some()))),
+                ("out".into(), Runtime::Known(Value::Optional(at.cloned().map(Box::new)))),
+            ]))
+        }
+        "contains" => {
+            let v = get(ins, "value")?;
+            known("out", Value::Bool(items.iter().any(|x| x == v)))
+        }
+        // start up to, not including, end; a bound past the end stops there, and an end before start gives no items.
+        "slice" => {
+            let (start, end) = (index("start")?.min(items.len()), index("end")?.min(items.len()));
+            known("out", Value::List(items[start..end.max(start)].to_vec()))
+        }
+        "append" => {
+            let mut out = items.to_vec();
+            out.push(get(ins, "item")?.clone());
+            known("out", Value::List(out))
+        }
+        "concat" => match get(ins, "other")? {
+            Value::List(other) => known("out", Value::List(items.iter().chain(other).cloned().collect())),
+            v => Err(refused(format!("concat needs a list, not {}", v.kind()))),
+        },
+        "distinct" => {
+            let mut out: Vec<Value> = Vec::with_capacity(items.len());
+            for x in items {
+                if !out.contains(x) {
+                    out.push(x.clone());
+                }
+            }
+            known("out", Value::List(out))
+        }
+        // The sum of no items is zero in the item type's unit.
+        "sum" => {
+            let vt = node.ports.iter().find(|p| !p.input && p.name == "out").map_or(Json::Null, |p| p.value_type.clone());
+            let zero = match vt["kind"].as_str() {
+                Some("int") => Value::Int { value: 0, unit: vt["unit"].as_str().map(str::to_string) },
+                Some("decimal") => Value::Decimal { value: Decimal::from_int(0), unit: vt["unit"].as_str().unwrap_or("none").into() },
+                Some("duration") => Value::Duration(0),
+                _ => return Err(refused("sum needs int, decimal or duration items")),
+            };
+            known("out", items.iter().try_fold(zero, |acc, x| arith("add", &acc, x))?)
+        }
+        // The first of the least (or greatest) items; no items have none, so the result is unknown.
+        f @ ("min" | "max") => {
+            let mut best: Option<&Value> = None;
+            for x in items {
+                let better = match best {
+                    None => true,
+                    Some(b) => x.order(b).map_err(refused)? == if f == "min" { Ordering::Less } else { Ordering::Greater },
+                };
+                if better {
+                    best = Some(x);
+                }
+            }
+            best.map_or_else(|| Err(Runtime::unknown(format!("the list is empty, so it has no {f}"))), |b| known("out", b.clone()))
+        }
+        other => Err(refused(format!("unknown list function {other}"))),
+    }
+}
+
+/// The values two intervals share, or None when they share none. An open end reaches every value its way; a bound
+/// shared by both is held only when both hold it. Values are whole numbers or nine-place decimals, so two exclusive
+/// bounds one step apart hold nothing.
+fn intersection(a: &Interval, b: &Interval) -> Result<Option<Interval>, Runtime> {
+    // The tighter of two bounds: the greater lo or the lesser hi.
+    let tighter = |x: &Option<Value>, y: &Option<Value>, xi: bool, yi: bool, want: Ordering| -> Result<(Option<Value>, bool), Runtime> {
+        Ok(match (x, y) {
+            (None, None) => (None, true),
+            (Some(v), None) => (Some(v.clone()), xi),
+            (None, Some(v)) => (Some(v.clone()), yi),
+            (Some(x), Some(y)) => match x.order(y).map_err(refused)? {
+                Ordering::Equal => (Some(x.clone()), xi && yi),
+                o if o == want => (Some(x.clone()), xi),
+                _ => (Some(y.clone()), yi),
+            },
+        })
+    };
+    let (lo, lo_inclusive) = tighter(&a.lo, &b.lo, a.lo_inclusive, b.lo_inclusive, Ordering::Greater)?;
+    let (hi, hi_inclusive) = tighter(&a.hi, &b.hi, a.hi_inclusive, b.hi_inclusive, Ordering::Less)?;
+    if let (Some(l), Some(h)) = (&lo, &hi) {
+        let empty = match l.order(h).map_err(refused)? {
+            Ordering::Greater => true,
+            Ordering::Equal => !(lo_inclusive && hi_inclusive),
+            Ordering::Less => !lo_inclusive && !hi_inclusive && one_step(l, h),
+        };
+        if empty {
+            return Ok(None);
+        }
+    }
+    Ok(Some(Interval { lo, hi, lo_inclusive, hi_inclusive, best: None }))
+}
+/// Whether hi is the next value after lo: one for whole numbers, one billionth for decimals.
+fn one_step(lo: &Value, hi: &Value) -> bool {
+    match (lo, hi) {
+        (Value::Int { value: l, .. }, Value::Int { value: h, .. }) | (Value::Duration(l), Value::Duration(h)) | (Value::Timestamp(l), Value::Timestamp(h)) => h.checked_sub(*l) == Some(1),
+        (Value::Decimal { value: l, .. }, Value::Decimal { value: h, .. }) => h.sub(*l) == Decimal::parse("0.000000001"),
+        _ => false,
     }
 }
 

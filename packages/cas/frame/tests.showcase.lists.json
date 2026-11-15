@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.lists",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.lists.title",
+    "help_key": "cas.tests.showcase.lists.help",
+    "intent": "Check the lists showcase's status line gives what its list ops work out.",
+    "description": "The four fixed readings 40, 75, 20 and 75 give their length, different count, total, lowest, highest, dry count and first dry reading."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.lists",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "4 readings, 3 different; total 210%, lowest 20%, highest 75%; 1 below 30%, the first 20%"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

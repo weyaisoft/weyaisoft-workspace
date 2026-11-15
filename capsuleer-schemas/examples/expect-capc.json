@@ -574,6 +574,156 @@
   "path": ".capsules[0].ports[1].value_type",
   "message": "compare ports sharing T must have the same value type"
  },
+ "compute-abs-b.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[2].name",
+  "message": "\"math\" has no port b"
+ },
+ "compute-append-item.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}"
+ },
+ "compute-at-index.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":99999,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
+ },
+ "compute-clamp-value.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}"
+ },
+ "compute-concat-other.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":8}, got {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"},\"max_items\":8}"
+ },
+ "compute-contains-value.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}"
+ },
+ "compute-count-component.json": {
+  "code": "T_COMPONENT_INTERFACE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "list component interface has mismatched types or units"
+ },
+ "compute-distinct-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[0].name",
+  "message": "\"list\" has no port value"
+ },
+ "compute-find-first-found.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"bool\"}, got {\"kind\":\"text\",\"max_bytes\":64,\"format\":\"token\"}"
+ },
+ "compute-format-placeholder.json": {
+  "code": "TXT_FORMAT_PLACEHOLDER",
+  "path": ".put[0].capsule.logic.op.text_key",
+  "message": "format's text key computeops.misspelt names {scor} in en-GB, which is no field of its args"
+ },
+ "compute-intersect-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}}, got {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}}"
+ },
+ "compute-is-known-out.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "expected {\"kind\":\"bool\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
+ },
+ "compute-join-plain.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op.value_type.item",
+  "message": "join takes token or text_key text or a choice, not plain text"
+ },
+ "compute-length-out.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":1024,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
+ },
+ "compute-map-get-key.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"text\",\"max_bytes\":64,\"format\":\"token\"}, got {\"kind\":\"int\",\"min\":0,\"max\":99999,\"unit\":\"count\"}"
+ },
+ "compute-map-keys-list.json": {
+  "code": "S_ALTERNATIVE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "matches 0 of oneOf"
+ },
+ "compute-map-put-value.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}"
+ },
+ "compute-max-kind.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op.fn",
+  "message": "list max needs int, decimal, duration, timestamp, date, time_of_day items, not object"
+ },
+ "compute-min-kind.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op.fn",
+  "message": "list min needs int, decimal, duration, timestamp, date, time_of_day items, not bool"
+ },
+ "compute-mod-units.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "math ports sharing T must have the same value type"
+ },
+ "compute-ne-units.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "compare ports sharing T must have the same value type"
+ },
+ "compute-neg-duration.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
+ "compute-overlaps-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}}, got {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-10000\",\"max\":\"10000\",\"unit\":\"px\"}}"
+ },
+ "compute-scale-out.json": {
+  "code": "T_OP_UNIT",
+  "path": ".put[0].capsule.logic.op.fn",
+  "message": "div of px by none gives px, but out is declared in none"
+ },
+ "compute-scale-units.json": {
+  "code": "T_OP_UNIT",
+  "path": ".put[0].capsule.logic.op.fn",
+  "message": "mul of px by px has no unit: mul needs b in none or ratio (or a), so out takes the other side's unit"
+ },
+ "compute-slice-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[0].name",
+  "message": "\"list\" has no port stop"
+ },
+ "compute-sort-by-unknown.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op.by",
+  "message": "sort by scor: scor is no field of its records"
+ },
+ "compute-sum-kind.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op.fn",
+  "message": "list sum needs int, decimal, duration items, not text"
+ },
+ "compute-width-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"optional\",\"of\":{\"kind\":\"decimal\",\"unit\":\"percent\",\"min\":\"0\"}}, got {\"kind\":\"bool\"}"
+ },
+ "compute-with-unknown-field.json": {
+  "code": "T_RECORD_FIELD",
+  "path": ".put[0].capsule.logic.op.fields[0]",
+  "message": "record_with names scor, which is no field of its record"
+ },
  "content-field-kind.json": {
   "code": "T_FIELD_KIND",
   "path": ".capsules[0].content.props.y[1]",

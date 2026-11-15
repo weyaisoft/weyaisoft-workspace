@@ -411,6 +411,24 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
         }
         placeholders(w, id, c, path, errors);
         let op = w.op(c);
+        // A format op's template, in every locale that has it, names only fields of its args record and closes every
+        // placeholder (core 28): refused here rather than when it runs. A field the template leaves out is allowed.
+        if op["name"] == "format" {
+            let key = s(&op["text_key"]);
+            let at = format!("{path}.logic.op.text_key");
+            for (locale, table) in &w.text.locales {
+                let Some(text) = table.get(key) else { continue };
+                match names(text) {
+                    Err(()) => issue(errors, "TXT_FORMAT_PLACEHOLDER", id, &at, format!("format's text key {key} has an unclosed placeholder in {locale}")),
+                    Ok(named) => {
+                        for name in named.iter().filter(|n| op["value_type"]["fields"].get(**n).is_none()) {
+                            issue(errors, "TXT_FORMAT_PLACEHOLDER", id, &at, format!("format's text key {key} names {{{name}}} in {locale}, which is no field of its args"));
+                            errors.last_mut().unwrap().nearest = nearest(name, entries(&op["value_type"]["fields"]).map(|(k, _)| k.as_str()));
+                        }
+                    }
+                }
+            }
+        }
         if op["name"] == "log" && !base.contains_key(s(&op["message_key"])) {
             issue(
                 errors,
