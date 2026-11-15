@@ -1144,6 +1144,50 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual(self.hud.run(OWNER, hide)["result"], {"hidden": False})
         self.assertEqual(sorted(host.wanted()), sorted(everything))
 
+    def test_owner_hiding_everything_hides_the_ask_too_and_showing_brings_it_back(self):
+        """Review L2: the ask stayed up when the owner hid everything from his own key. In Synapse_Overlay (host.py _hide)
+        only an agent's hide keeps kept-above parts (asks) shown; his own key hides them too."""
+        from types import SimpleNamespace
+        host = self._host([100.0], [500, 300, 386, 120])
+        host.ask_window = SimpleNamespace(ask=True, want=False, visible=False, hwnd=0, drawn=None, frame=None, seq=0,
+                                          draw=lambda model: True)
+        asked = self.tools.call("agent:beta", "act", {"node": "hud.control.edit", "action": "press"})
+        self.assertEqual(asked["answer"], "ask")
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+        self.assertEqual(self.hud.run(OWNER, "hud.notifications.hide")["result"], {"hidden": True})
+        host.sync_ask(True)
+        self.assertFalse(host.ask_window.want)
+        self.assertEqual(host.ask_shown, asked["ask_id"])  # Still waiting, only put away.
+        self.assertEqual(self.hud.run(OWNER, "hud.notifications.hide")["result"], {"hidden": False})
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+
+    def test_an_agents_hide_sets_hide_everything_to_the_state_asked_rather_than_flipping_it(self):
+        """Review L1: an agent could only press the key, which flips Hide everything, so asking to hide while it was
+        hidden showed everything. As Synapse_Overlay's overlay_hide (set_hidden), the hide tool takes hidden true or
+        false and sets it, checked as a press of the key; a grant for one state does not do the other."""
+        host = self._host([100.0], [500, 300, 386, 120])
+        everything = sorted(host.wanted())
+
+        def hide(hidden):
+            asked = self.tools.call("agent:alpha", "hide", {"hidden": hidden})
+            self.assertEqual(asked["answer"], "ask")
+            grant = self.perms.approve(asked["ask_id"], by=OWNER)
+            if hidden:  # The grant is bound to the state asked for.
+                self.assertEqual(self.tools.call("agent:alpha", "hide", {"hidden": False, "grant": grant})["answer"],
+                                 "ask")
+            return self.tools.call("agent:alpha", "hide", {"hidden": hidden, "grant": grant})["run"]["result"]
+
+        self.assertEqual(hide(True), {"hidden": True})
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        self.assertEqual(hide(True), {"hidden": True})  # Asked again: still hidden, not flipped.
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        self.assertEqual(hide(False), {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), everything)
+        self.assertEqual(hide(False), {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), everything)
+
     def test_ask_surface_records_are_hidden_from_agents_and_closed_to_them(self):
         changes = []
         self.store.listeners.append(lambda: changes.append(1))

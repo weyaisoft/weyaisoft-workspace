@@ -947,13 +947,17 @@ class Host:
         if window is None:
             return
         pending = self.permissions.pending()
+        hides = self.view.hidden_by_everything(ASK_DOCK, keep_above=True)  # Kept above: only an agent's hide spares it.
         with self.lock:
             shown = self.ask_shown
             if shown not in pending:
                 shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
             fresh, self.ask_shown = shown != self.ask_shown, shown
             self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
-        if shown is None:
+            away = shown is not None and hides
+            if away:  # the owner's own Hide everything hides the ask too (the overlay keeps kept-above parts only for an
+                self.ask_drawn = {}  # agent's hide); shown again, the wait before a click answers starts afresh.
+        if shown is None or away:
             if window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False

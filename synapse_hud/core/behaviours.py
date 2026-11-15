@@ -387,17 +387,19 @@ class Behaviours:
 
     # When run.
 
-    def run(self, caller, node_id, grant=None, subject=None, choice=None):
+    def run(self, caller, node_id, grant=None, subject=None, choice=None, given=None):
         """Run node_id's behaviour for caller (owner, agent:<id>, provider:<id>, screen:<id>); subject is the node
-        whose menu node_id was chosen from, if any, and choice the node picked from its list. Returns the run as it
-        stands when this returns: running (started; its result follows as events), waiting (an ask for the owner, with
-        ask_id), done or failed. The node that is not there, or not runnable, raises (nothing to report to)."""
+        whose menu node_id was chosen from, if any, and choice the node picked from its list; given: inputs set by the
+        call over the behaviour's own (the hide tool sets mode), checked and bound to a grant as the rest. Returns the
+        run as it stands when this returns: running (started; its result follows as events), waiting (an ask for
+        the owner, with ask_id), done or failed. The node that is not there, or not runnable, raises (nothing to report to)."""
         element, behaviour = self.target(node_id)
         name = behaviour["fields"].get("capability")
         run_id = self.runs.new(caller, element, behaviour, name)
         try:
             cap = self._capability(behaviour, element)
             inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject, choice)
+            inputs = {**inputs, **(given or {})}
             problems += [f"inputs.{k}: {UNREAD.get(b, 'cannot be read here')}" for k, b in sorted(unresolved.items())]
             problems += cap.problems(inputs)
             if problems:
