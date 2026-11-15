@@ -115,7 +115,7 @@ class Placement(unittest.TestCase):
         dock = place.dock_rect(settings["placement"], work, size, 1.5)
         self.assertEqual(dock, [490, 590, 300, 114])
         frame = place.frame(dock, work, 1.5, {}, size, place.limits(settings, bar)[:2])
-        self.assertEqual(frame["min"], {"width": 200, "height": 40})
+        self.assertEqual(frame["min"], {"width": 200, "height": 1})  # A dock of buttons has no 80x40 floor.
         self.assertNotIn("size", frame)  # Not a kept size: the dock still grows with what it holds.
 
 
@@ -658,7 +658,7 @@ console.log(draws);
         host.set_setting("hud.programs", "sizing", sized)
         host.set_setting("hud.programs", "frame.locked", True)
         reset()
-        self.assertEqual(host.settings("hud.programs")["sizing"], sized)
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, **sized})
         host.set_setting("hud.programs", "frame.locked", False)
         reset()
         self.assertNotIn("sizing", self.store.get("hud.programs")["settings"])
