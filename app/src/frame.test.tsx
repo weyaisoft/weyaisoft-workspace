@@ -326,6 +326,13 @@ test('choosing a page records it in the address, and Back and Forward show the p
   expect(shown()).toEqual(['cas.pages.settings'])
 })
 
+// Issue 703: CAS writes ?page= itself now, so an address can outlive its page; it opens on the first page, not an error.
+test('an address naming a page this app does not hold shows the first page', () => {
+  const { at, container } = draw(undefined, 'cas.pages.removed')
+  expect(pages.filter(page => at(page))).toEqual(['cas.pages.home'])
+  expect(container.querySelector('[role="alert"]')).toBeNull()
+})
+
 test('a tab bound to a record that is not a placed page stays a plain tab', () => {
   const image = frameImage()
   image.capsules['cas.header.tab0'].family = { binding: { kind: 'record', key: 'lounge' } }

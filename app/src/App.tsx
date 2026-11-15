@@ -426,11 +426,10 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     walk(root)
     return found
   }, [image, layout, root])
-  // A ?page= naming a page whose own entry is broken (left out, or with no drawable home) shows the first page; that
-  // page's error shows on the root, so the rest of the app is still drawn (goal 6).
-  const shownPage = useMemo(() => pageId !== undefined && !pages.includes(pageId) &&
-    (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
-  [pageId, pages, compiled, saved, layout])
+  // A ?page= naming no page this app places shows the first page, as Back to such an entry does (frame.tsx): one whose
+  // own entry is broken (left out, or with no drawable home), whose error shows on the root so the rest of the app is
+  // still drawn (goal 6), and an address CAS wrote for a page since removed (issue 703).
+  const shownPage = pageId !== undefined && pages.includes(pageId) ? pageId : undefined
   const frame = useFrameState(root, pages, shownPage, frameRuntime, barSizes)
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
