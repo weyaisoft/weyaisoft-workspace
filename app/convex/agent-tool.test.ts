@@ -190,7 +190,7 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   // A store recorded before worlds were named holds CAS's world.
   expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
-  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas.')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo.')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
 })
 
