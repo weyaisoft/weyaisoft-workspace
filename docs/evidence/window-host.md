@@ -143,6 +143,37 @@ Run with `tests/vm_host/host/lostrelease.sh` (hardware input through QEMU, `qhol
   despite a 233 px made-up move; the PS/2 drag back -442 after a 444 control despite a 381 px made-up move;
   SetCursorPos still counted, triage).
 
+## Review B loop 3: a real click counts only for the click Windows sent it to (fresh Windows VM)
+
+Run with `tests/vm_host/host/presses.sh`, `dockclick.sh`, `realclick.sh` and `meddle.sh` on build f0e73b8, and
+`presses.sh`'s steps on the build before the fix (3610e79); WebView2 157.0.4341.60 from Microsoft's signed
+bootstrapper; output in `window-host/b3-run.txt`, screenshots are QEMU screendumps.
+
+- **Fixed (A's T7, security): a real click no page message used stayed matchable for 2 s.** Before the fix, two
+  ways to cash one in, both shown in the VM on 3610e79:
+  - A hardware press on Control's empty left edge let go on Edit (the page gets no click on Edit), then another
+    program's `mouse_event` click there: `pressed hud.control.edit: done` (`old-s2-qemu.png`).
+  - With Edit moved into the click-through test dock, a hardware click on it went through to ClickTarget (`click 4`),
+    then another program posted a click straight to that dock's page (no raw input): `pressed hud.control.edit:
+    done`, edit mode on (`old-s3-qemu.png`).
+  Now each raw press records the window Windows sent it to (`WindowFromPoint`, its top-level window), and the page's
+  own mouse-down for it binds it at once and uses it up; a click message counts only the press bound to its own
+  mouse-down and the release right after it. The page's messages are numbered on the window's UI thread as they
+  come and matched in that order, because pywebview runs each on a thread of its own. Both attacks on f0e73b8:
+  `press ignored` (`b3-s2-qemu.png`, `b3-s3-qemu.png`; ClickTarget still got the real click, `click 5`).
+- Real input still counts on f0e73b8: hardware clicks run Edit and answer the ask, a hardware drag moves Programs and
+  is written back, and injected clicks and drags are ignored (dockclick.sh, realclick.sh, meddle.sh: the same results
+  as loop 2).
+- **A's widened T6 (SetCursorPos onto a button or Approve just before a press): no reliable check found; triage.**
+  `movepoints.py` showed that SetCursorPos makes no raw input but does write its point into the
+  `GetMouseMovePointsEx` history, with an input tick like any move (`(400,300)@171156`), and those ticks are 15.6 ms
+  apart, so a jump made in the same tick as a real report carries that report's time. A device that gives positions
+  (QEMU's tablet) is kept in that history in 0-65535 units, not screen points. A jump made while the hand is moving
+  is followed by real reports that move on from the new point, so neither the history nor Raw Input's own points
+  (each report's point is wherever the cursor was, jumps included) can tell it from a real move without predicting
+  Windows' pointer ballistics from raw counts. Only a press from a device that gives positions cannot be moved this
+  way: its report carries where the hand is. A low-level hook is ruled out (input lag; memory).
+
 ## What was not checked here
 
 - TST-0014 and TST-0011 are the owner's checks on his PC (IMP-0014). Only their automated equivalents ran here.

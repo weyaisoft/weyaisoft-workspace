@@ -24,7 +24,11 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    `C:/hud/meddle.py` first) has another program in the guest click right after a hardware click and move the cursor
    during hardware drags on QEMU's tablet and its PS/2 mouse (`qclick.py ... --rel DX DY`); `rawprobe.py` logs each
    raw mouse report's point and data. `bash lostrelease.sh VMNAME` drags with Ctrl+Alt+Del or Alt+Tab pressed while
-   the button is down (`qhold.py`) and checks the dock stops where the hand left it.
+   the button is down (`qhold.py`) and checks the dock stops where the hand left it. `bash presses.sh VMNAME` checks
+   that a real click the page has had never counts for another program's click after it: a press on an empty spot
+   let go on Edit, and a click through a click-through dock (`meddle.py post` posts a click straight to that dock's
+   page). `movepoints.py` (push to `C:/hud/movepoints.py`, start hidden with `pythonw`) logs each raw report against
+   the `GetMouseMovePointsEx` history while it moves the cursor with SetCursorPos and mouse_event.
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.
