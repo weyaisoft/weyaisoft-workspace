@@ -609,5 +609,5 @@ failures:
     what_failed: 'Effect limits held only in capc: at run time an emit counted against no max_effects (a program''s or its script''s), and no action had a rate limit, so a script could raise notices as fast as a person pressed (BRN-0130 J5).'
     concerns: {code: crates/capsule-runtime/src/script.rs}
     status: closed
-    fix: 'cac95174f93f17d9a9e17bc018892b4feee3d63c: the runtime counts each emit against every max_effects around it (a program declaring none may emit nothing), and core 23 lets an action declare rate_limit (notify: 5 in 10 s); one more fails its step with the new rate_limited code, compensations excepted'
+    fix: 'cac95174f93f17d9a9e17bc018892b4feee3d63c: the runtime counts each emit against every max_effects around it (a program declaring none may emit nothing), and core 24 lets an action declare rate_limit (notify: 5 in 10 s); one more fails its step with the new rate_limited code, compensations excepted'
     test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'an_action_over_its_rate_limit_is_refused_across_the_sessions_runs'}

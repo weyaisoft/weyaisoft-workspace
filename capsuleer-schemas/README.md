@@ -512,7 +512,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
   step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
-  `needs_approval`. An action may declare a `rate_limit` (from core 23, BRN-0130 J5): at most `count` of it are
+  `needs_approval`. An action may declare a `rate_limit` (from core 24, BRN-0130 J5): at most `count` of it are
   handed to the host in any `per_ms` of the run's recorded time, across every run in a session; one more fails its
   step with `rate_limited` (a catch exit can take it) and isn't handed on, and a run with no recorded time fails
   closed. `notify` allows 5 in 10 seconds. [secret-uses.json](examples/valid/secret-uses.json) declares one on a

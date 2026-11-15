@@ -1153,7 +1153,7 @@ fn an_emit_counts_against_its_scripts_max_effects_at_run_time() {
     assert_eq!((none.emits.len(),none.effects.len()),(0,0));
 }
 
-/// J5 (BRN-0130): notify's rate_limit (core 23: 5 in any 10 s of recorded time) holds across a session's runs. The
+/// J5 (BRN-0130): notify's rate_limit (core 24: 5 in any 10 s of recorded time) holds across a session's runs. The
 /// emitter notifies three times a run: a second run at the same time is refused at its third notify (the sixth), which
 /// isn't handed on; a run 10 s later finds the window clear; and a run with no recorded time fails closed.
 #[test]
