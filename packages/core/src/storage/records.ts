@@ -22,6 +22,7 @@ export const REVOKE_REASONS = Object.freeze([
   "delete",
   "sign_failed",
   "credential_removed",
+  "credential_changed",
 ] as const);
 export type RevokeReason = (typeof REVOKE_REASONS)[number];
 
@@ -49,6 +50,11 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "invitation_created",
   "invitation_revoked",
   "invitation_accepted",
+  "sign_up",
+  "password_set",
+  "password_changed",
+  "password_reset",
+  "password_disabled",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -392,8 +398,8 @@ export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
  * without them; the job sets both at once, and only when a message is sent, so a row without them is one nothing was
  * sent for, and every code and link meets the generic refusal (review 15 section 5, the code route's timing).
  * `binding` is the random id the sealed email cookie of the browser that asked holds beside the row's id. `attempts`
- * counts wrong codes; the fifth deletes the row. `userId` and `pendingPasswordHash` are for the purposes the password task adds (IMP-0103). A
- * flow refuses a row at or past `expiresAt`, and a sweep removes it.
+ * counts wrong codes; the fifth deletes the row. `userId` is the signed-in user a verify_address challenge adds the address to, and `pendingPasswordHash` the hash of the
+ * password a sign_up challenge holds until its code is used (ARC-0099). A flow refuses a row at or past `expiresAt`, and a sweep removes it.
  */
 export interface EmailChallengeFields {
   purpose: EmailChallengePurpose;
@@ -405,6 +411,22 @@ export interface EmailChallengeFields {
   binding: string;
   pendingPasswordHash?: string | undefined;
   expiresAt: number;
+}
+
+/**
+ * passwords: the password of one email account (ARC-0102, review 15 section 2). `hash` is the self-describing string
+ * hashPassword made outside storage, never the password. `failedCount` counts consecutive failed sign-ins and goes back
+ * to 0 on a success; at 100 `disabledAt` is set and password sign-in is refused until a reset by email clears both. The
+ * table is kept apart from accounts, so no account view, webhook payload, event or log line carries a hash: a reader
+ * outside the password flows sees only whether a password is set and whether it is disabled.
+ */
+export interface PasswordFields {
+  userId: string;
+  accountId: string;
+  hash: string;
+  failedCount: number;
+  disabledAt?: number | undefined;
+  updatedAt: number;
 }
 
 /** The tables and the fields of a row in each. */
@@ -421,6 +443,7 @@ export interface TableFields {
   memberships: MembershipFields;
   invitations: InvitationFields;
   emailChallenges: EmailChallengeFields;
+  passwords: PasswordFields;
 }
 export type TableName = keyof TableFields;
 
@@ -437,6 +460,7 @@ export const TABLE_NAMES = Object.freeze([
   "memberships",
   "invitations",
   "emailChallenges",
+  "passwords",
 ] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
@@ -457,6 +481,7 @@ export type OrganizationDoc = Doc<"organizations">;
 export type MembershipDoc = Doc<"memberships">;
 export type InvitationDoc = Doc<"invitations">;
 export type EmailChallengeDoc = Doc<"emailChallenges">;
+export type PasswordDoc = Doc<"passwords">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -509,6 +534,7 @@ export const INDEXES = Object.freeze({
     by_expiresAt: ["expiresAt"],
     by_creationTime: ["_creationTime"],
   }),
+  passwords: Object.freeze({ by_accountId: ["accountId"], by_creationTime: ["_creationTime"] }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -523,4 +549,5 @@ export const UNIQUE_INDEXES = Object.freeze({
   memberships: Object.freeze(["by_organizationId_userId"] as const),
   invitations: Object.freeze(["by_tokenHash"] as const),
   emailChallenges: Object.freeze(["by_linkHash"] as const),
+  passwords: Object.freeze(["by_accountId"] as const),
 } as const);

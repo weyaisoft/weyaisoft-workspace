@@ -37,9 +37,10 @@ export interface PublicConfig {
   };
   /**
    * The email sign-in settings, the booleans only (review 15 section 2, ARC-0099), so React shows the right steps: a code
-   * field, the link landing, and whether an unknown address may sign up. An older React ignores the field (ARC-0070).
+   * field, the link landing, the password step and whether an unknown address may sign up; nothing of the password
+   * settings (minLength, breachCheck) is sent. An older React ignores the field (ARC-0070).
    */
-  readonly emailAuth: { readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
+  readonly emailAuth: { readonly password: boolean; readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
   /**
    * True when email.sender is configured, so React offers what needs email, such as the address field of the invitation
    * form (review 15 section 5: emailDelivery). The sender itself never reaches the browser.
@@ -71,7 +72,9 @@ export function publicConfig(config: AuthConfig): PublicConfig {
     providers: Object.freeze(providers),
     passkeys: config.passkeys.enabled,
     organizations: Object.freeze({ enabled, roles: Object.freeze(publicRoles) }),
-    emailAuth: Object.freeze({ code: config.emailAuth.code, link: config.emailAuth.link, signUp: config.emailAuth.signUp }),
+    emailAuth: Object.freeze({
+      password: config.emailAuth.password,
+      code: config.emailAuth.code, link: config.emailAuth.link, signUp: config.emailAuth.signUp }),
     emailDelivery: config.email.sender !== null,
     appName: config.appName,
   });

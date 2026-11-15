@@ -537,15 +537,18 @@ export async function adminListUsers(tx: Transaction, input: AdminListUsersInput
 /**
  * One user as the admin's user detail shows them (ARC-0045): the server API's view without privateMetadata (id,
  * displayName, avatarUrl, email?, createdAt, bannedAt, publicMetadata) and the linked accounts {provider, login,
- * email?, emailVerified, linkedAt}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user id or a lowercase search form;
- * an email is left out when there is none, and emailVerified is true only for a stored true. null for a missing user
- * or one marked deleted. The route adds isAdmin. Writes nothing.
+ * email?, emailVerified, linkedAt, passwordSet, passwordDisabled}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user
+ * id, a lowercase search form or a password hash; an email is left out when there is none, and emailVerified is true
+ * only for a stored true. passwordSet and passwordDisabled say whether the account has a password and whether it is off
+ * (ARC-0102). null for a missing user or one marked deleted. The route adds isAdmin. Writes nothing.
  */
 export async function adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null> {
   requireNonEmptyString(userId, "adminGetUser", "userId");
   const user = await tx.get("users", userId);
   if (!isListed(user)) return null;
   const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
+  const passwords: ({ readonly disabledAt?: number | undefined } | undefined)[] = [];
+  for (const account of accounts) passwords.push((await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 }))[0]);
   return {
     user: {
       id: user._id,
@@ -556,12 +559,14 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
       bannedAt: user.bannedAt ?? null,
       publicMetadata: user.publicMetadata,
     },
-    accounts: accounts.map((account) => ({
+    accounts: accounts.map((account, index) => ({
       provider: account.provider,
       login: account.login,
       ...(account.email === undefined ? {} : { email: account.email }),
       emailVerified: emailVerifiedOf(account),
       linkedAt: account.linkedAt,
+      passwordSet: passwords[index] !== undefined,
+      passwordDisabled: passwords[index] !== undefined && passwords[index]?.disabledAt !== undefined,
     })),
   };
 }

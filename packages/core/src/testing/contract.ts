@@ -356,6 +356,17 @@ function randomHash(): string {
   return base64urlEncode(randomBytes(32));
 }
 
+/**
+ * A stored password hash in core's format, made up for the suite: storage checks only its shape and never derives, so
+ * no password or pepper stands behind it (ARC-0100).
+ */
+const CONTRACT_PASSWORD_HASH = "$evo-pbkdf2-sha256$i=600000$p=1$AAAAAAAAAAAAAAAAAAAAAA$BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA";
+
+/** Another stored hash of the same shape, for a change, a reset or a rehash. */
+function passwordHashOf(seed: string): string {
+  return `$evo-pbkdf2-sha256$i=600000$p=1$${base64urlEncode(randomBytes(16))}$${seed.repeat(43).slice(0, 42)}A`;
+}
+
 /** An emailChallenges row nothing was sent for: no hashes. */
 function unsentRow(emailLower: string, expiresAt: number) {
   return { purpose: "sign_in" as const, emailLower, attempts: 0, binding: "b".repeat(22), expiresAt };
@@ -430,6 +441,7 @@ export function runStorageContract(
         memberships: await tx.insert("memberships", membershipRow("organizations:1", "users:1", now)),
         invitations: await tx.insert("invitations", invitationRow("organizations:1", "t".repeat(43), now)),
         emailChallenges: await tx.insert("emailChallenges", challengeRow("l".repeat(43), "id-rule@example.com", now + 1)),
+        passwords: await tx.insert("passwords", { userId: "users:1", accountId: "accounts:1", hash: CONTRACT_PASSWORD_HASH, failedCount: 0, updatedAt: now }),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -2852,6 +2864,291 @@ export function runStorageContract(
       same(swept(await adapter.sweepEmailChallenges()), ["swept", 2, false], "the sweep at the expiry");
       same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the sweep");
       same((await guard()).length, 0, "the guard once the table is empty");
+    });
+
+    // ---- passwords (TST-0162, TST-0164, ARC-0099 to ARC-0103; review 15 sections 2 and 5) ----
+
+    const PASSWORD_FLOWS: readonly OperationName[] = ["readPassword", "recordPasswordFailure", "passwordSignIn", ...SIGN_IN_FLOWS];
+    /** The profile of an email account, as the password flows give completeSignIn. */
+    const emailWho = (address: string): SignInProfile => ({
+      provider: "email",
+      providerUserId: address,
+      login: address,
+      displayName: address.slice(0, address.indexOf("@")),
+      avatarUrl: null,
+      email: address,
+      emailVerified: true,
+    });
+    /** A user signed in through an email account, with a password row holding `hash` unless it is null. */
+    const passwordUser = async (adapter: StorageContractAdapter, address: string, hash: string | null = CONTRACT_PASSWORD_HASH) => {
+      const signed = await signIn(adapter, emailWho(address));
+      const account = (await rows(adapter, "accounts")).find((row) => row.provider === "email" && row.providerUserId === address);
+      check(account !== undefined, "the email account the sign-in made");
+      if (hash !== null) {
+        await adapter.transact((tx) => tx.insert("passwords", { userId: signed.userId, accountId: account._id, hash, failedCount: 0, updatedAt: tx.now() }));
+      }
+      return { ...signed, accountId: account._id };
+    };
+    const passwordOf = async (adapter: StorageContractAdapter, accountId: string) => (await rows(adapter, "passwords")).find((row) => row.accountId === accountId);
+    const eventsOf = async (adapter: StorageContractAdapter, userId: string) =>
+      (await rows(adapter, "authEvents")).filter((event) => event.userId === userId).map((event) => (event.reason === undefined ? event.type : `${event.type}:${event.reason}`));
+    const passwordSignInWith = async (adapter: StorageContractAdapter, accountId: string, verifiedHash: string, rehash: string | null = null, address = "ada@example.com") =>
+      adapter.passwordSignIn(accountId, verifiedHash, rehash, await accountSubject("email", address), "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+    const live = async (adapter: StorageContractAdapter, sessionId: string) => (await adapter.checkSession(sessionId)).outcome === "live";
+    /** A started and sent challenge of a password purpose: the route's write, then the job's claim with the code hash. */
+    const sendPasswordChallenge = async (adapter: StorageContractAdapter, started: { readonly challengeId: string }, binding: string, signUp = true) => {
+      const requiredCodeHash = randomHash();
+      const found = await adapter.claimEmailChallenge(started.challengeId, signUp, null, null, requiredCodeHash);
+      check(found.outcome === "send", `the job's claim says send, not ${found.outcome}`);
+      return { challengeId: started.challengeId, binding, codeHash: requiredCodeHash };
+    };
+
+    always("TST-0162: keeps the unique index of a password per account and reads passwords through it", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const row = (accountId: string) => ({ userId: "users:1", accountId, hash: CONTRACT_PASSWORD_HASH, failedCount: 0, updatedAt: now });
+      await adapter.transact(async (tx) => {
+        await tx.insert("passwords", row("accounts:1"));
+        await tx.insert("passwords", row("accounts:2"));
+      });
+      await refused(adapter.transact((tx) => tx.insert("passwords", { ...row("accounts:1"), userId: "users:2" })), "a second password for one account");
+      same((await rows(adapter, "passwords")).length, 2, "passwords after the refused insert");
+      const read = await adapter.transact(async (tx) => (await tx.query("passwords", "by_accountId", { eq: ["accounts:2"] })).map((each) => each.accountId));
+      same(read, ["accounts:2"], "the read through by_accountId");
+    });
+
+    contractCase("TST-0162: a sign-up holds the password's hash and creates nothing until its code; then the user, the email account, the password and the session", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const pending = passwordHashOf("P");
+      const binding = base64urlEncode(randomBytes(16));
+      const started = await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "ada@example.com", binding, pendingPasswordHash: pending });
+      const stored = (await rows(adapter, "emailChallenges"))[0];
+      same([stored?.purpose, stored?.pendingPasswordHash, stored?.codeHash], ["sign_up", pending, undefined], "the pending challenge");
+      const linkHash = randomHash();
+      const requiredCodeHash = randomHash();
+      const found = await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), linkHash, requiredCodeHash);
+      same([found.outcome, found.outcome === "send" ? found.purpose : null], ["send", "sign_up"], "the job's claim");
+      const sent = (await rows(adapter, "emailChallenges"))[0];
+      same([sent?.codeHash, sent?.linkHash], [requiredCodeHash, linkHash], "the sign-up's code is the required code, with the link");
+      for (const table of ["users", "accounts", "passwords", "sessions"] as const) same((await rows(adapter, table)).length, 0, `${table} before the code`);
+
+      const signed = await emailSignIn(adapter, { kind: "code", challengeId: started.challengeId, binding, codeHash: requiredCodeHash, purposes: ["sign_up"] });
+      check(signed.outcome === "signed_in", `the code signs up, not ${signed.outcome}`);
+      for (const table of ["users", "accounts", "passwords", "sessions"] as const) same((await rows(adapter, table)).length, 1, `${table} after the code`);
+      const [account] = await rows(adapter, "accounts");
+      const [password] = await rows(adapter, "passwords");
+      same([account?.provider, account?.providerUserId, signed.displayName], ["email", "ada@example.com", "ada"], "the email account and the name");
+      same([password?.userId, password?.accountId, password?.hash, password?.failedCount], [signed.userId, account?._id, pending, 0], "the password row");
+      same((await eventsOf(adapter, signed.userId)).sort(), ["password_set", "sign_in", "sign_up"], "the events");
+      same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the sign-up");
+    });
+
+    contractCase("TST-0162: a sign-up for an address that has an account gets the notice and creates nothing; one whose address gained an account before its code is refused", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await emailUser(adapter, "ada@example.com");
+      const binding = base64urlEncode(randomBytes(16));
+      const started = await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "ada@example.com", binding, pendingPasswordHash: passwordHashOf("Q") });
+      same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "notice", emailLower: "ada@example.com" }, "the claim for a known address");
+      same((await rows(adapter, "emailChallenges")).length, 0, "the noticed challenge is gone");
+      same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "none" }, "a second run");
+      same([(await rows(adapter, "passwords")).length, (await rows(adapter, "users")).length], [0, 1], "passwords and users");
+      check(typeof ada === "string", "the known user");
+
+      const late = base64urlEncode(randomBytes(16));
+      const lateStart = await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "bob@example.com", binding: late, pendingPasswordHash: passwordHashOf("R") });
+      const sent = await sendPasswordChallenge(adapter, lateStart, late);
+      await emailUser(adapter, "bob@example.com");
+      same((await emailSignIn(adapter, { kind: "code", ...sent, purposes: ["sign_up"] })).outcome, "refused", "the code after the address gained an account");
+      same((await rows(adapter, "passwords")).length, 0, "passwords after the refusal");
+    });
+
+    contractCase("TST-0162: the job sends a reset code only to a usable email account, and an added address's code while its user may sign in", [...EMAIL_JOB_FLOWS, "startAddEmail"], async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "ada@example.com");
+      await emailUser(adapter, "banned@example.com", "banned");
+      const reset = async (address: string) => adapter.startEmailChallenge({ purpose: "reset_password", emailLower: address, binding: base64urlEncode(randomBytes(16)) });
+      const ada = await reset("ada@example.com");
+      const required = randomHash();
+      same((await adapter.claimEmailChallenge(ada.challengeId, false, randomHash(), randomHash(), required)).outcome, "send", "a reset for a usable account");
+      const adaRow = (await rows(adapter, "emailChallenges")).find((row) => row._id === ada.challengeId);
+      same([adaRow?.codeHash, adaRow?.linkHash], [required, undefined], "a reset carries the code only");
+      for (const address of ["nobody@example.com", "banned@example.com"]) {
+        same(await adapter.claimEmailChallenge((await reset(address)).challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "none" }, `a reset for ${address}`);
+      }
+      const noRequired = await reset("ada@example.com");
+      same(await adapter.claimEmailChallenge(noRequired.challengeId, true, randomHash(), randomHash(), null), { outcome: "none" }, "a reset while passwords are off");
+
+      const github = await signIn(adapter);
+      same((await adapter.startAddEmail("users:missing", "new@example.com", base64urlEncode(randomBytes(16)))).outcome, "user_not_found", "an unknown user");
+      const emailHolder = (await rows(adapter, "accounts")).find((row) => row.providerUserId === "ada@example.com")?.userId as string;
+      same((await adapter.startAddEmail(emailHolder, "other@example.com", base64urlEncode(randomBytes(16)))).outcome, "has_email", "a user who has an email account");
+      const added = await adapter.startAddEmail(github.userId, "ada@example.com", base64urlEncode(randomBytes(16)));
+      check(added.outcome === "started", "adding another user's address starts as any other");
+      const addRequired = randomHash();
+      same((await adapter.claimEmailChallenge(added.challengeId, false, randomHash(), randomHash(), addRequired)).outcome, "send", "the code goes to the mailbox whoever holds it");
+      const addRow = (await rows(adapter, "emailChallenges")).find((row) => row._id === added.challengeId);
+      same([addRow?.purpose, addRow?.userId, addRow?.codeHash, addRow?.linkHash], ["verify_address", github.userId, addRequired, undefined], "the verify_address row");
+    });
+
+    contractCase("TST-0162: readPassword, the failure count, and the hundredth failure in a row turning the password off", PASSWORD_FLOWS, async () => {
+      const adapter = createAdapter({});
+      same(await adapter.readPassword("nobody@example.com"), { outcome: "none" }, "an unknown address");
+      const noPassword = await passwordUser(adapter, "code@example.com", null);
+      check(noPassword.accountId.length > 0, "the code-only user");
+      same(await adapter.readPassword("code@example.com"), { outcome: "none" }, "an email account with no password");
+      const ada = await passwordUser(adapter, "ada@example.com");
+      same(sortedKeys(await adapter.readPassword("ada@example.com")), sortedKeys({ outcome: "found", accountId: ada.accountId, hash: CONTRACT_PASSWORD_HASH, disabled: false }), "the stored password");
+      same(await adapter.recordPasswordFailure(ada.accountId, passwordHashOf("S")), { outcome: "unchanged" }, "a failure against a value changed since it was read");
+      for (let failure = 1; failure < 100; failure += 1) {
+        same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "recorded", disabled: false }, `failure ${failure}`);
+      }
+      same((await passwordOf(adapter, ada.accountId))?.failedCount, 99, "the count after 99 failures");
+      same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "recorded", disabled: true }, "the hundredth failure");
+      const off = await passwordOf(adapter, ada.accountId);
+      same([off?.failedCount, off?.disabledAt], [100, adapter.clock.now()], "the password turned off");
+      same((await eventsOf(adapter, ada.userId)).filter((type) => type === "password_disabled").length, 1, "password_disabled once");
+      const readOff = await adapter.readPassword("ada@example.com");
+      same(readOff.outcome === "found" && readOff.disabled, true, "read as off");
+      same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "unchanged" }, "a failure once it is off");
+      same((await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH)).outcome, "refused", "the right password once it is off");
+    });
+
+    contractCase("TST-0162: passwordSignIn signs in, sets the count back to 0 and stores a rehash; a password changed since it was read is refused", PASSWORD_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      for (let failure = 0; failure < 5; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
+      const signed = await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH);
+      check(signed.outcome === "signed_in", `the password signs in, not ${signed.outcome}`);
+      same([signed.userId, (await passwordOf(adapter, ada.accountId))?.failedCount], [ada.userId, 0], "the user and the count after the sign-in");
+      const rehashed = passwordHashOf("T");
+      same((await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH, rehashed)).outcome, "signed_in", "a sign-in that rehashes");
+      same((await passwordOf(adapter, ada.accountId))?.hash, rehashed, "the rehash stored");
+      const sessionsBefore = (await rows(adapter, "sessions")).length;
+      same((await passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH)).outcome, "refused", "the value read before the rehash");
+      same((await rows(adapter, "sessions")).length, sessionsBefore, "no session for the refusal");
+      await refused(passwordSignInWith(adapter, ada.accountId, CONTRACT_PASSWORD_HASH, "not a hash"), "a rehash that is not a password hash");
+    });
+
+    contractCase("TST-0162: a reset signs in the browser that completed it, sets the password, clears the disable and ends the other sessions as credential_changed", [...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "completePasswordReset", "checkSession"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const other = await signIn(adapter, emailWho("ada@example.com"));
+      for (let failure = 0; failure < 100; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
+      const binding = base64urlEncode(randomBytes(16));
+      const sent = await sendPasswordChallenge(adapter, await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: "ada@example.com", binding }), binding);
+      const fresh = passwordHashOf("U");
+      const subject = await accountSubject("email", "ada@example.com");
+      const complete = async (codeHash: string) =>
+        adapter.completePasswordReset({ kind: "code", challengeId: sent.challengeId, binding, codeHash, purposes: ["reset_password"] }, fresh, subject, "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+      same((await complete(randomHash())).outcome, "refused", "a wrong code");
+      same((await rows(adapter, "emailChallenges"))[0]?.attempts, 1, "the wrong code counts");
+      adapter.clock.advance(1);
+      const reset = await complete(sent.codeHash);
+      check(reset.outcome === "signed_in", `the reset signs in, not ${reset.outcome}`);
+      const password = await passwordOf(adapter, ada.accountId);
+      same([password?.hash, password?.failedCount, password?.disabledAt], [fresh, 0, undefined], "the password after the reset");
+      same([await live(adapter, ada.sessionId), await live(adapter, other.sessionId), await live(adapter, reset.sessionId)], [false, false, true], "the sessions after the reset");
+      const events = await eventsOf(adapter, ada.userId);
+      same([events.includes("session_revoked:credential_changed"), events.includes("password_reset"), events.includes("session_revoked:credential_removed")], [true, true, false], "the events");
+      same((await rows(adapter, "emailChallenges")).length, 0, "the challenge is used up");
+      same((await complete(sent.codeHash)).outcome, "refused", "the same code again");
+      same((await passwordSignInWith(adapter, ada.accountId, fresh)).outcome, "signed_in", "the new password signs in");
+    });
+
+    contractCase("TST-0162: changePassword sets or changes the password, keeps the caller's session and ends the others as credential_changed", [...SIGN_IN_FLOWS, "changePassword", "checkSession", "revokeSession"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com", null);
+      const other = await signIn(adapter, emailWho("ada@example.com"));
+      adapter.clock.advance(1);
+      const first = passwordHashOf("V");
+      same(await adapter.changePassword(ada.sessionId, first), { outcome: "set" }, "a first password");
+      same((await passwordOf(adapter, ada.accountId))?.hash, first, "the password set");
+      same([await live(adapter, ada.sessionId), await live(adapter, other.sessionId)], [true, false], "the caller's session stays, the other ends");
+      adapter.clock.advance(1);
+      const second = passwordHashOf("W");
+      same(await adapter.changePassword(ada.sessionId, second), { outcome: "changed" }, "a change");
+      same((await passwordOf(adapter, ada.accountId))?.hash, second, "the password changed");
+      same(await live(adapter, ada.sessionId), true, "the caller's session after the change");
+      const events = await eventsOf(adapter, ada.userId);
+      same(
+        [events.filter((type) => type === "session_revoked:credential_changed").length, events.includes("password_set"), events.includes("password_changed")],
+        [2, true, true],
+        "the events",
+      );
+      const github = await signIn(adapter);
+      same(await adapter.changePassword(github.sessionId, first), { outcome: "no_email_account" }, "a user with no email account");
+      await adapter.revokeSession(github.sessionId, "self");
+      same(await adapter.changePassword(github.sessionId, first), { outcome: "not_live" }, "an ended session");
+    });
+
+    contractCase("TST-0162: adding an address reports another user's address only after its code, and adds a free one with account_linked", [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "startAddEmail", "completeAddEmail"], async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "taken@example.com");
+      const caller = await signIn(adapter);
+      const stranger = await signIn(adapter);
+      const add = async (address: string) => {
+        const binding = base64urlEncode(randomBytes(16));
+        const started = await adapter.startAddEmail(caller.userId, address, binding);
+        check(started.outcome === "started", "the add starts");
+        return sendPasswordChallenge(adapter, started, binding, false);
+      };
+      const proof = (sent: { readonly challengeId: string; readonly binding: string; readonly codeHash: string }, codeHash = sent.codeHash) =>
+        ({ kind: "code", challengeId: sent.challengeId, binding: sent.binding, codeHash, purposes: ["verify_address"] }) as const;
+      const taken = await add("taken@example.com");
+      same(await adapter.completeAddEmail(proof(taken, randomHash()), caller.sessionId), { outcome: "refused" }, "a wrong code says nothing of the address");
+      same(await adapter.completeAddEmail(proof(taken), caller.sessionId), { outcome: "taken" }, "the right code reports the holder");
+      same((await rows(adapter, "accounts")).filter((row) => row.userId === caller.userId).length, 1, "the caller's accounts after taken");
+
+      const free = await add("new@example.com");
+      same(await adapter.completeAddEmail(proof(free), stranger.sessionId), { outcome: "refused" }, "another user's session");
+      same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another user's try counts nothing");
+      same(await adapter.completeAddEmail(proof(free), caller.sessionId), { outcome: "added" }, "the right code adds the address");
+      const account = (await rows(adapter, "accounts")).find((row) => row.provider === "email" && row.userId === caller.userId);
+      same([account?.providerUserId, account?.emailVerified], ["new@example.com", true], "the email account");
+      same(
+        (await rows(adapter, "authEvents")).filter((event) => event.type === "account_linked" && event.userId === caller.userId).map((event) => [event.provider, event.providerUserId]),
+        [["email", "new@example.com"]],
+        "account_linked with provider email",
+      );
+      same((await adapter.startAddEmail(caller.userId, "more@example.com", base64urlEncode(randomBytes(16)))).outcome, "has_email", "a second address");
+    });
+
+    contractCase("TST-0162: removing an email account deletes its password, and deleting the user deletes it too", [...SIGN_IN_FLOWS, "unlinkAccount", "deleteUserStart", "cleanupBatch"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const github = profile();
+      await adapter.transact((tx) => tx.insert("accounts", { userId: ada.userId, provider: github.provider, providerUserId: github.providerUserId, login: "a", linkedAt: tx.now() }));
+      same((await adapter.unlinkAccount(ada.userId, { provider: "email", providerUserId: "ada@example.com" }, ada.sessionId)).outcome, "unlinked", "the unlink");
+      same((await rows(adapter, "passwords")).length, 0, "passwords after the unlink");
+
+      const bob = await passwordUser(adapter, "bob@example.com");
+      await adapter.deleteUserStart(bob.userId);
+      same((await adapter.cleanupBatch(bob.userId)).outcome, "done", "the cleanup");
+      same((await rows(adapter, "passwords")).length, 0, "passwords after the deletion");
+    });
+
+    contractCase("TST-0162: the admin read says whether a password is set and off, and no view holds a hash", [...PASSWORD_FLOWS, "adminGetUser", "getSelf"], async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const view = await adapter.adminGetUser(ada.userId);
+      same(view?.accounts.map((account) => [account.provider, account.passwordSet, account.passwordDisabled]), [["email", true, false]], "the password state");
+      for (let failure = 0; failure < 100; failure += 1) await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH);
+      same((await adapter.adminGetUser(ada.userId))?.accounts.map((account) => account.passwordDisabled), [true], "off after 100 failures");
+      const self = await adapter.getSelf(ada.sessionId);
+      const seen = JSON.stringify([view, await adapter.adminGetUser(ada.userId), self, await rows(adapter, "authEvents")]);
+      same([seen.includes("evo-pbkdf2"), seen.includes(CONTRACT_PASSWORD_HASH.slice(-20))], [false, false], "no hash in the views or events");
+    });
+
+    contractCase("TST-0164: setDisplayName sets the name, records no auth event, and refuses a name a person may not set", ["setDisplayName", ...SIGN_IN_FLOWS], async () => {
+      const adapter = createAdapter({});
+      const ada = await signIn(adapter);
+      const before = (await rows(adapter, "authEvents")).length;
+      same(await adapter.setDisplayName(ada.userId, "Ada Lovelace"), { outcome: "updated" }, "the change");
+      same((await adapter.getUser(ada.userId))?.displayName, "Ada Lovelace", "the stored name");
+      same((await rows(adapter, "authEvents")).length, before, "no auth event");
+      same(await adapter.setDisplayName("users:missing", "Ada"), { outcome: "not_found" }, "an unknown user");
+      for (const bad of ["", "a\u0007b", "x".repeat(129), "lone \ud800"]) await refused(adapter.setDisplayName(ada.userId, bad), "a name a person may not set");
+      same((await adapter.getUser(ada.userId))?.displayName, "Ada Lovelace", "the name after the refusals");
     });
   });
 

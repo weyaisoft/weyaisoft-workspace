@@ -252,6 +252,10 @@ export interface AdminUserView {
   readonly accounts: readonly (Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">> & {
     readonly email?: string;
     readonly emailVerified: boolean;
+    /** Whether the account has a password (ARC-0102): only an email account can. Never the hash. */
+    readonly passwordSet: boolean;
+    /** Whether that password is turned off after 100 failed sign-ins in a row, until a reset by email. */
+    readonly passwordDisabled: boolean;
   })[];
 }
 
@@ -716,16 +720,15 @@ export type AcceptInvitationOutcome =
   | { readonly outcome: "unknown_role" };
 
 /**
- * What a route gives startEmailChallenge (ARC-0095, ARC-0096): the purpose (only sign_in is built so far), the address as
- * normalizeEmail gives it, and the binding, 16 random bytes in base64url, which the sealed email cookie also holds. No
- * hash: the route makes no code and no token, and the email job sets both hashes later when it sends (review 15
- * section 5, the code route's timing).
+ * What a route gives startEmailChallenge (ARC-0095, ARC-0096, ARC-0099): the purpose, the address as normalizeEmail gives
+ * it, and the binding, 16 random bytes in base64url, which the sealed email cookie also holds. A sign_up challenge also
+ * holds the hash of the chosen password, made before the call (pendingPasswordHash). A verify_address challenge is
+ * started by startAddEmail. No code or link hash: the route makes neither, and the email job sets them later when it
+ * sends (review 15 section 5, the code route's timing).
  */
-export interface EmailChallengeInput {
-  readonly purpose: "sign_in";
-  readonly emailLower: string;
-  readonly binding: string;
-}
+export type EmailChallengeInput =
+  | { readonly purpose: "sign_in" | "reset_password"; readonly emailLower: string; readonly binding: string }
+  | { readonly purpose: "sign_up"; readonly emailLower: string; readonly binding: string; readonly pendingPasswordHash: string };
 
 /**
  * startEmailChallenge's answer: the row is written, with its id and expiry, and the email job that decides and sends is
@@ -738,10 +741,19 @@ export type StartEmailChallengeOutcome = {
 };
 
 /**
+ * startAddEmail's answer: the challenge started as startEmailChallenge starts one; `user_not_found` for a missing, banned
+ * or deleted user; `has_email` for a user who already has an email account (one account per provider per user,
+ * ARC-0048). Neither refusal reads the address or writes anything.
+ */
+export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outcome: "user_not_found" } | { readonly outcome: "has_email" };
+
+/**
  * claimEmailChallenge's answer. `send`: the hashes were written onto the live challenge, which had none, and the message
- * goes to `emailLower`, expiring at `expiresAt`. `none`: nothing was written and nothing is sent, for a missing,
- * voided or expired challenge, one that already has its hashes, a banned or deleted user, or an address with no
- * account while sign-up is off.
+ * of `purpose` goes to `emailLower`, expiring at `expiresAt`. `notice`: a sign_up challenge for an address that already
+ * has an account, deleted in the same operation; the existing_account_notice goes to `emailLower` instead of a code.
+ * `none`: nothing was written and nothing is sent, for a missing, voided or expired challenge, one that already has its
+ * hashes, a banned or deleted user, an address with no account while sign-up is off, or a reset for an address with no
+ * account.
  */
 export type ClaimEmailChallengeOutcome =
   | {
@@ -750,6 +762,7 @@ export type ClaimEmailChallengeOutcome =
       readonly emailLower: string;
       readonly expiresAt: number;
     }
+  | { readonly outcome: "notice"; readonly emailLower: string }
   | { readonly outcome: "none" };
 
 /**
@@ -779,6 +792,60 @@ export type CompleteEmailSignInOutcome =
   | CompleteSignInOutcome
   | { readonly outcome: "refused" }
   | { readonly outcome: "other_browser" };
+
+/** The proof of a code typed in the browser that asked: the challenge the email cookie names, and the code's keyed hash. */
+export type EmailCodeProof = Extract<EmailProof, { readonly kind: "code" }>;
+
+/**
+ * readPassword's answer (ARC-0100): `found` for an address whose email account has a password and whose user may sign in,
+ * with the stored hash the caller verifies outside storage and whether it is disabled; `none` for every other address
+ * (no email account, no password, or a banned or deleted user), which the caller verifies against the dummy hash.
+ */
+export type ReadPasswordOutcome =
+  | { readonly outcome: "found"; readonly accountId: string; readonly hash: string; readonly disabled: boolean }
+  | { readonly outcome: "none" };
+
+/**
+ * recordPasswordFailure's answer: `recorded` when one failure was counted, with `disabled` true when it was the hundredth
+ * in a row and the password is now off; `unchanged` when the password is gone, was changed since it was read, or is
+ * already off.
+ */
+export type RecordPasswordFailureOutcome = { readonly outcome: "recorded"; readonly disabled: boolean } | { readonly outcome: "unchanged" };
+
+/**
+ * passwordSignIn's answer: the sign-in outcomes of completeSignIn, or `refused` for a password that is gone, was changed
+ * since it was read, or is off, with nothing written.
+ */
+export type PasswordSignInOutcome = CompleteSignInOutcome | { readonly outcome: "refused" };
+
+/** completePasswordReset's answer: completeEmailSignIn's, so the reset signs in the browser that completed it. */
+export type CompletePasswordResetOutcome = CompleteSignInOutcome | { readonly outcome: "refused" };
+
+/**
+ * changePassword's answer: `set` for a user who had no password, `changed` for one who had; `no_email_account` for a
+ * user with no email account, which a password belongs to; `not_live` for a session that is not live. Only the first
+ * two write.
+ */
+export type ChangePasswordOutcome =
+  | { readonly outcome: "set" }
+  | { readonly outcome: "changed" }
+  | { readonly outcome: "no_email_account" }
+  | { readonly outcome: "not_live" };
+
+/**
+ * completeAddEmail's answer (ARC-0099): `added`, the email account is the user's now; `taken`, another user holds the
+ * address, said only after the code has proved the mailbox; `has_email`, the user gained an email account since the code
+ * was asked for; `refused`, a missing, used, expired or foreign challenge, a wrong code (which counts), or a session that
+ * is not live.
+ */
+export type CompleteAddEmailOutcome =
+  | { readonly outcome: "added" }
+  | { readonly outcome: "taken" }
+  | { readonly outcome: "has_email" }
+  | { readonly outcome: "refused" };
+
+/** setDisplayName's answer: `updated`, or `not_found` for a missing or deleted user. */
+export type SetDisplayNameOutcome = { readonly outcome: "updated" } | { readonly outcome: "not_found" };
 
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
@@ -1003,10 +1070,20 @@ export interface Operations {
   /**
    * The email job's one storage operation, before the message is sent (review 15 section 5): re-checks that the
    * challenge is live and has no hashes, reads its address's account, decides whether a message is sent (`signUp` is
-   * emailAuth.signUp) and, only when it is, writes the keyed hash of each thing the message carries. `codeHash` is null
-   * when no code is sent, `linkHash` when no link is; never both. The job made both before the call.
+   * emailAuth.signUp) and, only when it is, writes the keyed hash of each thing the message carries. `codeHash` and
+   * `linkHash` are the hashes of what a sign-in message carries, null for what it does not (emailAuth.code and
+   * emailAuth.link); `linkHash` is also the link of a sign_up message. `requiredCodeHash` is the hash of the code that a
+   * sign_up, verify_address or reset_password message always carries, null while emailAuth.password is off. At least one
+   * is given. The job made them before the call.
    */
-  claimEmailChallenge(tx: Transaction, challengeId: string, signUp: boolean, codeHash: string | null, linkHash: string | null): Promise<ClaimEmailChallengeOutcome>;
+  claimEmailChallenge(
+    tx: Transaction,
+    challengeId: string,
+    signUp: boolean,
+    codeHash: string | null,
+    linkHash: string | null,
+    requiredCodeHash?: string | null,
+  ): Promise<ClaimEmailChallengeOutcome>;
   /**
    * POST /email/verify's and /email/verify-link's change (ARC-0095, ARC-0099): checks the proof against its challenge and,
    * for a sign-in challenge, signs in through completeSignIn with the email account (provider email, the normalised
@@ -1025,6 +1102,65 @@ export interface Operations {
   ): Promise<CompleteEmailSignInOutcome>;
   /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
   sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;
+  /**
+   * POST /email/add's change (ARC-0099), after the route checked the session and its reverification: starts a
+   * verify_address challenge for `userId`, whoever holds the address, as startEmailChallenge starts one.
+   */
+  startAddEmail(tx: Transaction, userId: string, emailLower: string, binding: string): Promise<StartAddEmailOutcome>;
+  /**
+   * POST /email/sign-in/password's read (ARC-0100): the password of the address's email account, which the caller
+   * verifies outside storage, or `none`. Reads only.
+   */
+  readPassword(tx: Transaction, emailLower: string): Promise<ReadPasswordOutcome>;
+  /**
+   * A wrong password for the account (ARC-0101): counts one consecutive failure on the password whose stored value is
+   * still `verifiedHash`, and at the hundredth turns it off and records password_disabled.
+   */
+  recordPasswordFailure(tx: Transaction, accountId: string, verifiedHash: string): Promise<RecordPasswordFailureOutcome>;
+  /**
+   * A right password (ARC-0100, ARC-0101): signs in through completeSignIn with the email account, while the password's
+   * stored value is still `verifiedHash` and it is not off, sets its failure count back to 0 and, when `rehash` is given,
+   * stores it in place of the old value (rehash on sign-in). `accountSubject` is accountSubject("email", address).
+   */
+  passwordSignIn(
+    tx: Transaction,
+    accountId: string,
+    verifiedHash: string,
+    rehash: string | null,
+    accountSubject: string,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<PasswordSignInOutcome>;
+  /**
+   * POST /email/reset/complete's change (ARC-0101, ARC-0103): checks the code against the reset challenge, signs in, sets
+   * the password to `hash` (clearing the failure count and any disable), ends every other session of the user with
+   * reason credential_changed, records password_reset and deletes the challenge.
+   */
+  completePasswordReset(
+    tx: Transaction,
+    proof: EmailCodeProof,
+    hash: string,
+    accountSubject: string,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompletePasswordResetOutcome>;
+  /**
+   * POST /email/password/change's change (ARC-0103), after the route checked the session and its reverification: sets
+   * or replaces the password of the user's email account, ends every other session with reason credential_changed while
+   * `sessionId` stays, and records password_set or password_changed. No webhook.
+   */
+  changePassword(tx: Transaction, sessionId: string, hash: string): Promise<ChangePasswordOutcome>;
+  /**
+   * POST /email/add/verify's change (ARC-0099): checks the code against the verify_address challenge of the session's
+   * user and adds the email account, or answers that another user holds the address.
+   */
+  completeAddEmail(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<CompleteAddEmailOutcome>;
+  /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
+  setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -1097,6 +1233,14 @@ export const OPERATION_NAMES = Object.freeze([
   "claimEmailChallenge",
   "completeEmailSignIn",
   "sweepEmailChallenges",
+  "startAddEmail",
+  "readPassword",
+  "recordPasswordFailure",
+  "passwordSignIn",
+  "completePasswordReset",
+  "changePassword",
+  "completeAddEmail",
+  "setDisplayName",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

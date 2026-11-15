@@ -76,7 +76,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The fifteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097). Each name is the setting
+ * The eighteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097, ARC-0101). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -176,6 +176,24 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 5,
     windowSeconds: 3_600,
     doc: "Emails asked for per recipient (the normalised address, kept only as a hash), whichever client asks, counted with `email_send`, so no one can flood an inbox through the app.",
+  }),
+  Object.freeze({
+    bucket: "password_sign_in_account",
+    limit: 10,
+    windowSeconds: 900,
+    doc: "Failed password sign-ins (`POST {basePath}/email/sign-in/password`) per address (kept only as a hash), whichever client tries; only failures count, so signing in never does. Only while `emailAuth.password` is true.",
+  }),
+  Object.freeze({
+    bucket: "password_sign_in_address",
+    limit: 30,
+    windowSeconds: 900,
+    doc: "Failed password sign-ins per client address, across every address tried; only failures count. Only while `emailAuth.password` is true.",
+  }),
+  Object.freeze({
+    bucket: "email_sign_up",
+    limit: 10,
+    windowSeconds: 3_600,
+    doc: "Password sign-ups (`POST {basePath}/email/sign-up`) per client address, counted before anything is written or sent. Only while `emailAuth.password` and `emailAuth.signUp` are both true.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
@@ -608,6 +626,38 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     sources: ["ARC-0099", "REQ-0165"],
   },
   {
+    name: "emailAuth.password",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs email.sender and the EVO_AUTH_PASSWORD_PEPPER variable",
+    doc: "Sign-in by email address and password. Passwords are hashed with PBKDF2-HMAC-SHA256 at 600,000 iterations and a pepper, `EVO_AUTH_PASSWORD_PEPPER`, which `evo-auth init` and `evo-auth-server init` generate; if the pepper leaks, replacing it means every user resets their password. Adds `POST {basePath}/email/sign-in/password`, the reset by email (`POST {basePath}/email/reset/request` and `POST {basePath}/email/reset/complete`), setting or changing the password of a signed-in user (`POST {basePath}/email/password/change`), adding an address to a signed-in user (`POST {basePath}/email/add` and `POST {basePath}/email/add/verify`), and, with `emailAuth.signUp` on, `POST {basePath}/email/sign-up`, which makes nothing until the emailed code is used. 10 failed sign-ins in 15 minutes stop sign-in for the address for a while, and 100 in a row turn the password off until it is reset by email.",
+    sources: ["ARC-0098", "ARC-0099", "ARC-0100", "ARC-0101", "ARC-0103", "REQ-0164"],
+  },
+  {
+    name: "password.minLength",
+    type: "integer",
+    required: false,
+    default: 15,
+    min: 8,
+    max: 128,
+    defaultText: "15",
+    limitsText: "a whole number from 8 to 128",
+    doc: "The fewest characters a password may have, each Unicode code point counting as one; the most is 128. NIST SP 800-63B-4 asks for 15 when the password is the only factor and allows 8 when it is one of several. There are no composition rules. Applies only while `emailAuth.password` is true.",
+    sources: ["ARC-0098", "ARC-0101", "REQ-0167"],
+  },
+  {
+    name: "password.breachCheck",
+    type: "boolean",
+    required: false,
+    default: true,
+    defaultText: "true",
+    limitsText: "true or false",
+    doc: "Refuses a new password that appears in Have I Been Pwned's Pwned Passwords list. Only the first 5 hex characters of the password's SHA-1 leave the server, with padding asked for, and the service needs no account. When it cannot be reached the check is skipped and `password.breach_check_unavailable` is logged. Applies only while `emailAuth.password` is true.",
+    sources: ["ARC-0098", "ARC-0101", "REQ-0167"],
+  },
+  {
     name: "providers",
     type: "Provider[]",
     required: true,
@@ -714,6 +764,17 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         strength:
           "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; fromEnv refuses it otherwise",
         sources: ["REQ-0056", "REQ-0045", "ARC-0031", "ARC-0012"],
+      },
+      {
+        name: "EVO_AUTH_PASSWORD_PEPPER",
+        roles: ["auth"],
+        requiredIn: [],
+        secret: true,
+        purpose:
+          "The pepper of every password hash: an HMAC-SHA256 over the PBKDF2 output is keyed by it, so a copy of the database alone cannot be used to guess passwords. Required while `emailAuth.password` is true; createAuth refuses to start without it. It is its own variable, not derived from EVO_AUTH_SECRET, which can be replaced. If it leaks, replacing it means every user resets their password.",
+        strength:
+          "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; generate 32 random bytes",
+        sources: ["REQ-0166", "ARC-0098", "ARC-0100", "ARC-0031"],
       },
       {
         name: "EVO_AUTH_SIGNING_KEY",
