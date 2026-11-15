@@ -5,7 +5,7 @@ import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import type { Refusal } from './entries'
 import { LastingHost } from './lasting'
-import { loadRuntime, type Effect, type Trace } from './runtime'
+import { loadRuntime, type Effect, type LiveRunInfo, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
 import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
@@ -62,6 +62,10 @@ export interface BarRuntime {
   token?(capsule: string): string | undefined
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
+  // BRN-0130: the capsule's script runs under way, its triggers dropped since it was idle, and cancelling a run.
+  runsFor?(id: string): LiveRunInfo[]
+  droppedFor?(id: string): number
+  cancelRun?(run: number): void
   popOut(id: string): string | undefined
   floating(id: string): boolean
   hasPopOut(id: string): boolean
@@ -229,7 +233,11 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     enter,
     setVariable,
     token,
-    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
+    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean)
+      ?? Object.values(machines?.scriptTraces[id] ?? {})[0],
+    runsFor: id => machines?.runs(id) ?? [],
+    droppedFor: id => machines?.dropped(id) ?? 0,
+    cancelRun: id => run(current => current.cancel(id)),
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),

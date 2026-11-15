@@ -23,8 +23,41 @@ export interface ScriptRun {
   chain?: RunChain | null
   // Goal 28e: the content csv_write made in the run, by the SHA-256 of its bytes, for a save_file that names it.
   files?: Record<string, string>
+  // BRN-0130 O1: a traced run's trace, as a machine run's is.
+  trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
 }
 export type RunChain = Record<string, unknown>
+// BRN-0130 (crates/capsule-runtime/src/live.rs): a script run as things happen. A run waits at a wait, debounce or duration
+// wait until the host records the event it waits for or its clock reaches wake; the runtime keeps it, and the host tells
+// it the events (event) and the time (time) and may cancel it. A trigger during a run follows the script's on_retrigger.
+export interface LiveWaiting { step: string; wake: number }
+// What a run that waited recorded, so the host can make the same run again (run's recorded).
+export interface Recorded {
+  at: number
+  events: { event: string; at: number; payload: Record<string, unknown> }[]
+  completions: { step: string; at: number; outputs: Record<string, unknown> }[]; until: number
+}
+export interface LiveReport {
+  id: number; script: string; trigger: string; tag: string
+  state: 'finished' | 'waiting' | 'queued' | 'dropped' | 'cancelled' | 'refused'
+  waiting: LiveWaiting | null
+  // A finished or cancelled run, its effects only those not handed over while it waited; recorded says how to make it again.
+  run: ScriptRun | null
+  // What a waiting run asked for before its wait, handed over now.
+  effects: Effect[]; emits: unknown[]
+  chain: RunChain | null; reason: RuntimeValue | null; recorded: Recorded | null
+}
+export interface LiveRunInfo { id: number; script: string; trigger: string; tag: string; waiting: LiveWaiting | null }
+export interface LiveReply { reports: LiveReport[]; runs: LiveRunInfo[]; lasting: Lasting[] }
+export interface LiveRuns {
+  // Starts a run at at, the host's time, labelled with tag (the app gives the capsule it runs for). A run given a trace id
+  // carries its trace when it ends, as a traced run does (BRN-0130 O1).
+  run(script: string, trigger: string, inputs: RuntimeInputs | undefined, at: number, tag: string, chain?: RunChain,
+    failedBefore?: boolean, files?: string[], trace?: string): LiveReply
+  event(event: string, at: number, payload: Record<string, unknown>): LiveReply
+  time(at: number): LiveReply
+  cancel(run: number, at: number): LiveReply
+}
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
 // step's inputs, each as the runtime gives a value (decision effect_handlers_in_cas).
 export interface Effect {
@@ -39,6 +72,8 @@ export type TraceValue = { secret: false; source: unknown; value: unknown } | { 
 export interface TraceStep {
   capsule: string; op: string; exit: string | null | Hidden; error_code: string | null | Hidden
   inputs: Record<string, TraceValue>; outputs: Record<string, TraceValue>
+  // The run's recorded time when the step was taken (BRN-0130 D5), and a log step's level and message key.
+  at?: number; log?: { level: string; message_key: string }
 }
 export interface Trace { schema: string; run_id: string; target: { capsule: string; revision: number }; steps: TraceStep[] }
 // A value for a variable that outlasts a run, which the host keeps where its lifetime says and gives back when it opens a
@@ -83,18 +118,22 @@ export type CommandReply = ({ steps: CommandReplyStep[]; effects?: CommandEffect
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
-  // trace names the run (a dotted id) when the reply should carry its trace.
-  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
-  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
+  // trace names the run (a dotted id) when the reply should carry its trace. at is the run's recorded time, in ms since
+  // 1970, as a script run's is: an action with a rate_limit is counted by it, and a run without one is refused it.
+  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
   // Runs the script from its trigger step, whose payload ports inputs gives under the trigger's id (goal 14, layout.box).
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
   // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
   // timer must be due (goal 28d).
   // files is the content of each file the person picked that the run may read (goal 28e): csv_read reads one only through
   // a handle with its hash, and the run records them with its other inputs.
-  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number, files?: string[]): ScriptRun
+  // recorded is what a live run that waited recorded (BRN-0130), to make the same run again.
+  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number, files?: string[],
+    recorded?: Recorded, trace?: string): ScriptRun
+  live?: LiveRuns
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
-  evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
+  evaluate(program: string, inputs?: RuntimeInputs, at?: number, trace?: string): Evaluation
   command(text: string, stored?: StoredRow[], focus?: string): CommandReply
   // Goal 15 (decision capsule_signals): each named capsule's token, the hash of its resolved state against the stored
   // values given, or why it has none. The session keeps nothing.
@@ -173,15 +212,24 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       return state === undefined ? [] : [[id, state]]
     }))
     return {
-      start: (machine, inputs, instance, trace) => request<MachineRun>('start_machine', { machine, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      run: (script, trigger, inputs, chain, failedBefore, at, files) =>
-        request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files } }, ...chain && { chain },
-          ...failedBefore && { failed_before: true } }),
-      evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
-        inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
+      start: (machine, inputs, instance, trace, at) => request<MachineRun>('start_machine', { machine, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      event: (machine, event, inputs, instance, trace, at) => request<MachineRun>('machine_event', { machine, event, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      run: (script, trigger, inputs, chain, failedBefore, at, files, made, trace) =>
+        request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files },
+          ...made && { events: made.events, completions: made.completions, until: made.until } }, ...chain && { chain },
+          ...failedBefore && { failed_before: true }, ...trace !== undefined && { trace } }),
+      live: {
+        run: (script, trigger, inputs, at, tag, chain, failedBefore, files, trace) => request<LiveReply>('live_run', { script, trigger, tag,
+          inputs: { ...recorded(inputs), at, ...files?.length && { files } }, ...chain && { chain }, ...failedBefore && { failed_before: true },
+          ...trace !== undefined && { trace } }),
+        event: (event, at, payload) => request<LiveReply>('live_event', { event, at, payload }),
+        time: at => request<LiveReply>('live_time', { at }),
+        cancel: (run, at) => request<LiveReply>('live_cancel', { run, at }),
+      },
+      evaluate: (program, inputs, at, trace) => request<Evaluation>('evaluate', { program,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
       command: (text, stored = [], focus) => request<CommandReply>('command', { text, stored, ...focus !== undefined && { focus } }),
       token: (capsules, stored = []) => request<TokenReply>('token', { capsules, stored }),
       starting: (variables, at) => request('starting', { variables, at }),

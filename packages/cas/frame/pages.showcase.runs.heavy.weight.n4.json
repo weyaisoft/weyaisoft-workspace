@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.heavy.weight.n4",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.heavy.weight.n4.title",
+    "help_key": "cas.pages.showcase.runs.heavy.weight.n4.help",
+    "intent": "Give value 5.",
+    "description": "The constant Counted 5."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.runs.heavy.weight",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      },
+      "value": "Counted 5."
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

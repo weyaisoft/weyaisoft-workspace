@@ -49,6 +49,7 @@ import { appHref, appTiles, openingApp } from './launcher'
 import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
+import { LiveRuns } from './live-runs'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
 import { sizeStyle } from './sizes'
@@ -148,6 +149,17 @@ const heldLogic = (image: AppImage, capsule: Capsule) => capsule.home?.host === 
 const rootsIn = (image: AppImage, unplaced: ReadonlyMap<string, string>) => Object.entries(image.capsules)
   .filter(([id, c]) => c.renderer === 'app' && (!c.home || unplaced.has(id))).map(([id]) => id).sort()
 export const appRoots = (image: AppImage) => rootsIn(image, scene(image).unplaced)
+
+// The app a page draws: the one the address names (?app=); with none, the one holding the store's launcher
+// (src/launcher.tsx). Issue #648: an address naming an app the store doesn't hold, with no refused entry to say why, is
+// a link that went stale or was mistyped: the app holding the launcher is drawn, with the cas.app_missing dialog naming
+// what was asked (src/dialog-screens.tsx). Closing it puts that app's address in place of the one asked.
+export function drawnApp(image: AppImage, refusedFrom: AppImage, locale: string, appId: string | undefined, roots = appRoots(image)) {
+  const opening = openingApp(image, locale, roots)
+  const asked = appId !== undefined && !roots.includes(appId) && roots.includes(opening)
+    && !refusedEntriesOf(refusedFrom).some(entry => entry.id === appId) ? appId : undefined
+  return { root: asked !== undefined ? opening : appId ?? opening, asked }
+}
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
   const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
@@ -347,15 +359,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
   }, [previewing, barRuntime, reads, watch, saved])
   const source = fitted.image
-  // The app drawn is the one the address names (?app=); with none, the one holding the store's launcher (src/launcher.tsx).
   const roots = useMemo(() => appRoots(source), [source])
-  // Issue #648: an address naming an app the store doesn't hold, with no refused entry to say why, is a link that went
-  // stale or was mistyped: the app holding the launcher is drawn, with the cas.app_missing dialog naming what was asked
-  // (src/dialog-screens.tsx). Closing it puts that app's address in place of the one asked.
-  const opening = openingApp(source, locale, roots)
-  const asked = appId !== undefined && !roots.includes(appId) && roots.includes(opening)
-    && !refusedEntriesOf(compiled ?? saved).some(entry => entry.id === appId) ? appId : undefined
-  const root = asked !== undefined ? opening : appId ?? opening
+  const { root, asked } = drawnApp(source, compiled ?? saved, locale, appId, roots)
   const [answered, setAnswered] = useState(false)
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
@@ -1082,6 +1087,10 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} word={(key, values) => word(image, locale, key, values)} />}
+        {frame.machines?.runsFor && <LiveRuns runs={frame.machines.runsFor(id)} dropped={frame.machines.droppedFor?.(id) ?? 0}
+          cancel={run => frame.machines?.cancelRun?.(run)}
+          title={step => { try { return capsuleTitle(image, locale, step) } catch { return step } }}
+          word={(key, values) => word(image, locale, key, values)} />}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {word(image, locale, floatingLabel)}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
@@ -1167,8 +1176,8 @@ export function App() {
   // The banner over it is the platform's cas.redraw capsule as now has it, which an image from before it may lack.
   const shown = then ? { ...view, image: withBanner(then.image, view.image), compiled: then.compiled, errors: then.errors } : view
   // Goal 28f: the app the page draws, as ImageView picks it, so only that app's scripts start (src/launcher.tsx).
-  const opened = useMemo(() => shown.image && (query.get('app') ?? openingApp(shown.image, locale, appRoots(shown.image))),
-    [shown.image, query, locale])
+  const opened = useMemo(() => shown.image && drawnApp(shown.image, shown.compiled ?? shown.image, locale, query.get('app') ?? undefined).root,
+    [shown.image, shown.compiled, query, locale])
   const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store, opened)
   // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
   const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])

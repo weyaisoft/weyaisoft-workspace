@@ -691,6 +691,18 @@ impl<'a> Logic<'a> {
                 );
             }
         }
+        // Core 26 (BRN-0130): a wait waits for an event, or with none for its duration_ms, which has no timeout.
+        if kind == "wait" && (o.get("event").is_some() == o.get("duration_ms").is_some()
+            || (o.get("duration_ms").is_some() && o.get("timeout_ms").is_some()))
+        {
+            issue(
+                errors,
+                "L_WAIT_KIND",
+                id,
+                &at,
+                "a wait names an event, or a duration_ms with no timeout_ms: one of the two",
+            );
+        }
         if kind == "branch" && o["kind"].is_string() {
             let arms = list(o.get("cases").unwrap_or(&o["ranges"]));
             let mut exits = BTreeSet::new();
@@ -1178,6 +1190,17 @@ impl<'a> Logic<'a> {
                     .get("codes")
                     .map(|v| list(v).iter().map(s).collect())
                     .unwrap_or(BTreeSet::from(["*"]));
+                // Cancelling a waiting run ends it with cancelled past every catch exit (BRN-0130, research P3), and
+                // nothing else makes a wait fail with it, so a wait's catch can't take it.
+                if codes.contains("cancelled") && EVENT_WAITS.contains(&self.kind(from)) {
+                    issue(
+                        errors,
+                        "L_CATCH_CANCELLED",
+                        id,
+                        &format!("{at}.codes"),
+                        format!("{from} waits, and a cancelled run ends past its catch exits: cancelled is never caught there"),
+                    );
+                }
                 let prior = caught.entry(from).or_default();
                 if prior.contains("*")
                     || (codes.contains("*") && !prior.is_empty())
@@ -1416,6 +1439,20 @@ impl<'a> Logic<'a> {
                 }
             }
         }
+        self.retrigger(id, path, errors);
+        if !cyclic {
+            let worst = self.worst_steps(id, &mut BTreeSet::new());
+            let budget = self.limit(c, "logic.step_budget", &[]);
+            if worst > budget {
+                issue(
+                    errors,
+                    "L_STEP_BUDGET",
+                    id,
+                    &format!("{path}.flow"),
+                    format!("may take up to {worst} steps, over its logic.step_budget of {budget}"),
+                );
+            }
+        }
         let mut passes: BTreeMap<String, f64> = BTreeMap::new();
         for trigger in &triggers {
             let mut visits = BTreeMap::from([(trigger.clone(), 1.0f64)]);
@@ -1525,6 +1562,89 @@ impl<'a> Logic<'a> {
             };
             issue(errors, "L_LOOP_MONEY", id, &format!("{path}.flow"), message);
         }
+    }
+    /// Core 26 (BRN-0130, research T5): max_parallel goes with on_retrigger parallel, and only a script that writes
+    /// nothing, in itself or a script it calls, runs in parallel, since runs of a script that writes are serialised (P4).
+    fn retrigger(&self, id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let o = self.op(id);
+        let parallel = o["on_retrigger"] == "parallel";
+        let at = format!("{path}.logic.op");
+        if parallel != o.get("max_parallel").is_some() {
+            let message = if parallel { "a parallel script needs max_parallel" } else { "max_parallel is only for on_retrigger parallel" };
+            issue(errors, "L_ON_RETRIGGER", id, &at, message);
+        }
+        if let Some(writer) = parallel.then(|| self.writer(id, &mut BTreeSet::new())).flatten() {
+            issue(
+                errors,
+                "L_ON_RETRIGGER",
+                id,
+                &format!("{at}.on_retrigger"),
+                format!("{writer} writes, so its script's runs are serialised: only a script that writes nothing runs in parallel"),
+            );
+        }
+    }
+    /// A member of the script, or of a script it calls, that writes: a set, state_set or timer step, or a stateful rule.
+    fn writer(&self, id: &str, seen: &mut BTreeSet<String>) -> Option<String> {
+        if !seen.insert(id.to_string()) {
+            return None;
+        }
+        self.children_of(id).find_map(|m| {
+            let kind = self.kind(m);
+            if ["set", "state_set", "timer_start", "timer_cancel"].contains(&kind)
+                || self.w.get("op", kind).is_some_and(|d| d["stateful"] == true)
+            {
+                Some(m.clone())
+            } else if self.call(m) {
+                self.writer(s(&self.op(m)["component"]), seen)
+            } else {
+                None
+            }
+        })
+    }
+    /// The most steps one run of the script can take (BRN-0130, research D1), as the runtime counts them: each step
+    /// once per visit, along the costliest exit from each step, a loop's body max_iterations times, a call as the
+    /// called script's own worst case (once per item with each), an effect's undo, and the finally path once more.
+    fn worst_steps(&self, id: &str, seen: &mut BTreeSet<String>) -> f64 {
+        if !seen.insert(id.to_string()) {
+            return 0.0;
+        }
+        let c = self.cap(id);
+        let all: Vec<String> = self.children_of(id)
+            .filter(|child| self.cap(child)["type"]["id"] == "step" || self.call(child)).cloned().collect();
+        let undo: BTreeSet<String> = all.iter().flat_map(|step| self.compensation(step)).collect();
+        let steps: BTreeSet<String> = all.into_iter().filter(|step| !undo.contains(step)).collect();
+        let triggers: Vec<String> = steps.iter().filter(|step| self.kind(step) == "trigger").cloned().collect();
+        let flow: Vec<&Value> = list(&c["flow"]).iter().filter(|f| steps.contains(s(&f["from"])) && steps.contains(s(&f["to"]))).collect();
+        let mut graph = Graph::new();
+        for f in &flow {
+            edge(&mut graph, s(&f["from"]), s(&f["to"]));
+        }
+        let mut starts = triggers.clone();
+        starts.extend(c["finally"].as_str().map(String::from));
+        let (_, post, cyclic) = order(&graph, starts);
+        let mut cost: BTreeMap<String, f64> = BTreeMap::new();
+        if !cyclic {
+            for step in &post {
+                let o = self.op(step);
+                let mut own = 1.0;
+                if self.kind(step) == "effect" && !self.compensation(step).is_empty() {
+                    own += 1.0;
+                } else if self.call(step) {
+                    let times = if o["each"] == true { integer(&o["max_items"]).unwrap_or(0.0) } else { 1.0 };
+                    own += times * self.worst_steps(s(&o["component"]), seen);
+                }
+                let (mut next, mut body) = (0.0f64, 0.0);
+                for f in flow.iter().filter(|f| f["from"] == step.as_str()) {
+                    let after = cost.get(s(&f["to"])).copied().unwrap_or(0.0);
+                    if f["exit"] == "body" { body = after; } else { next = next.max(after); }
+                }
+                let passes = if self.kind(step) == "loop" { integer(&o["max_iterations"]).unwrap_or(0.0) } else { 0.0 };
+                cost.insert(step.clone(), own + passes * body + next);
+            }
+        }
+        seen.remove(id);
+        let finally = c["finally"].as_str().and_then(|entry| cost.get(entry)).copied().unwrap_or(0.0);
+        triggers.iter().filter_map(|t| cost.get(t)).fold(0.0f64, |a, b| a.max(*b)) + finally
     }
     fn machine(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
         let at = format!("{path}.machine");

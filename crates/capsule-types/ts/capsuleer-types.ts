@@ -27,6 +27,10 @@ export namespace trace {
 
   export interface TraceStepsItem {
     capsule: value_types.DottedId;
+    /**
+     * The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+     */
+    at?: number;
     op: capsule.OpName;
     inputs: Record<string, TraceStepsItemInputsValue>;
     outputs: Record<string, TraceStepsItemOutputsValue>;
@@ -745,6 +749,7 @@ export namespace app_image {
      */
     wires: Array<Wire>;
     verdict?: ProgramVerdict;
+    access?: Access;
     source: Source;
   }
 
@@ -772,6 +777,11 @@ export namespace app_image {
     port: value_types.Token;
     source: Source;
   }
+
+  /**
+   * Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+   */
+  export type Access = Array<CapsuleId>;
 
   export interface Script {
     revision: number;
@@ -820,11 +830,6 @@ export namespace app_image {
     revision: number;
     source: Source;
   }
-
-  /**
-   * Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-   */
-  export type Access = Array<CapsuleId>;
 
   /**
    * A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
@@ -1982,8 +1987,12 @@ export namespace capsule {
    */
   export interface OpWait {
     name: OpWaitName;
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
     timeout_ms?: number;
+    /**
+     * Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+     */
+    duration_ms?: number;
   }
 
   export type OpWaitName = "wait";
@@ -2027,10 +2036,23 @@ export namespace capsule {
   export interface OpScript {
     name: OpScriptName;
     max_effects: number;
+    /**
+     * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+     */
+    on_retrigger?: OpScriptOnRetrigger;
+    /**
+     * Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+     */
+    max_parallel?: number;
     files?: Array<OpScriptFilesItem>;
   }
 
   export type OpScriptName = "script";
+
+  /**
+   * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+   */
+  export type OpScriptOnRetrigger = "queue" | "drop" | "restart" | "parallel";
 
   export type OpScriptFilesItem = "open" | "save" | "folder" | "read" | "write";
 
@@ -2657,6 +2679,10 @@ export namespace core_schema {
      * How long an approval request stays open; 3600000 (one hour) when absent.
      */
     request_lifetime_ms?: number;
+    /**
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     */
+    rate_limit?: EffectActionRateLimit;
   }
 
   /**
@@ -2666,6 +2692,14 @@ export namespace core_schema {
     name: value_types.Token;
     value_type: value_types.PortType;
     purpose?: string;
+  }
+
+  /**
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   */
+  export interface EffectActionRateLimit {
+    count: number;
+    per_ms: number;
   }
 
   /**
@@ -3664,6 +3698,48 @@ export namespace renderer_contracts {
           };
           plain: {
             purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          checks: {
+            purpose: "A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          checks_off: {
+            purpose: "A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          headings_row: {
+            purpose: "True takes the first record as the headings, as a file's preview does: each column is headed by that record's value in it and a column whose heading is blank is not drawn; the rest are the rows.";
             value_type: {
               kind: "bool";
             };
