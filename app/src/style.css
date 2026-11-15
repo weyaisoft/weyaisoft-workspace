@@ -500,6 +500,11 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 /* Goal 7: a row's Roll back to here… link (src/history.tsx), which opens the Roll back dialog capsule (src/rollback.tsx). */
 .history-rollback:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .history-rollback { min-height: 24px; }
+/* Compare two times and Where was it (src/history-diff.tsx, src/live-history.tsx) still use the rollback panel's title, note
+   and list rules. */
+.rollback-title { margin: 0 0 6px; font-size: 1em; }
+.rollback-note { margin: 0 0 6px; }
+.rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
 /* Goal 24b: Compare two times above the History list (src/history-diff.tsx): its title, the two times and Compare on one
    line that wraps on a narrow screen, a refusal, and the result's heading with a row per capsule and a line per field. */

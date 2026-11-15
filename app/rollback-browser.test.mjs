@@ -89,6 +89,10 @@ for (const width of [1440, 375]) {
       await expect.poll(() => shown(page)).toEqual([HISTORY])
       const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
       await expect.poll(() => rows.count()).toBe(7)
+      // Compare two times and Where was it keep their compact titles (the rollback panel's title rule they share, PR 787 review).
+      expect(await page.locator('.history-compare .rollback-title').evaluateAll(list => list.map(e => [e.textContent,
+        getComputedStyle(e).fontSize === getComputedStyle(e.parentElement).fontSize, getComputedStyle(e).marginTop])))
+        .toEqual([['Compare two times', true, '0px'], ['Where was it?', true, '0px']])
       // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls,
       // each row's Undo, How it looked… and Roll back to here…).
       await rows.nth(2).locator('.history-intent').click()
