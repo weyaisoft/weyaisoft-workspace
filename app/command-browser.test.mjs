@@ -378,7 +378,9 @@ for (const width of [1440, 375]) {
       // The command is one entry: its revision, its intent and its two settings.
       await expect.poll(revisions).toEqual([String(command.revision)])
       expect(await rows.first().locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
-      expect(await rows.first().locator('.history-counts').textContent()).toBe(`${word('cas.history.count.set')}: 2`)
+      // BRN-0139: the person's suggestion uses are saved in the command's own change set, as one state entry.
+      expect(await rows.first().locator('.history-counts').textContent())
+        .toBe(`${word('cas.history.count.set')}: 2, ${word('cas.history.count.state')}: 1`)
       // Its Undo, reached by Tab and pressed with Enter.
       const undo = `Undo revision ${command.revision}`
       await tabUntil(page, at => at.label === undo, undo)

@@ -603,3 +603,11 @@ failures:
     status: closed
     fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
     test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}
+  - id: FAIL-0075
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Since the command bar counts suggestion uses in each command''s change set (#744), no CAS command could be undone: the store refused to undo any change set holding person state, and History offered no Undo (found in the BRN-0135 live walk).'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: '3e1fa6f83da66884c28e3463efa21c64f75551c8: the store''s undo leaves person state as it is and puts back the values, capsules and text the set changed; a set of person state alone has nothing to undo; History offers Undo for such entries'
+    test: {file: crates/capsule-store/tests/undo.rs, name: an_undo_puts_back_the_values_and_leaves_person_state_as_it_is}

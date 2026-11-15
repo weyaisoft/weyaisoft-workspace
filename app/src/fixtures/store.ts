@@ -87,9 +87,10 @@ export interface PlannedJson { id: string; now: boolean; then: 'present' | 'abse
 // Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
 // instance '' for none, as the store's LastingValue rows hold them.
 export interface LastingRow { variable: string; instance: string; profile: string; value: unknown; revision: number }
-// What an undo can't hold yet, by history count, as the store's refusal names it.
+// What an undo can't hold yet, by history count, as the store's refusal names it. Person state isn't among them: the
+// store's undo leaves it as it is (BRN-0135).
 const UNDO_REFUSES: [keyof HistoryEntry['counts'], string][] = [['put', 'capsules put'], ['delete', 'capsules deleted'], ['text', 'text'],
-  ['state', 'person state'], ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
+  ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
