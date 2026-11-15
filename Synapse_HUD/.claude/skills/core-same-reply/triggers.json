@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "work": "saying the same thing again",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": [],
+  "events": [
+    "same-reply"
+  ]
+}

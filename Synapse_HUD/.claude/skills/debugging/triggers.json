@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "work": "finding the cause of a fault",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "debug",
+    "debugging",
+    "root cause",
+    "find the cause",
+    "why it crashed",
+    "why it crashes",
+    "track down",
+    "stopped working",
+    "keeps failing",
+    "keeps crashing",
+    "fails intermittently",
+    "still broken",
+    "fix didn't work",
+    "fix did not work"
+  ],
+  "prompt": [
+    "debug",
+    "debugging",
+    "root cause",
+    "find the cause",
+    "track down",
+    "stopped working",
+    "keeps failing",
+    "keeps crashing",
+    "still broken",
+    "still failing",
+    "stop guessing",
+    "are you guessing",
+    "jump to conclusions",
+    "without evidence",
+    "made no difference"
+  ]
+}

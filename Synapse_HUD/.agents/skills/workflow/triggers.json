@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "work": "running work as the lead: sub-agents, briefs, merges",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "sub-agent",
+    "sub-agents",
+    "subagent",
+    "delegate",
+    "implementor",
+    "orchestrator",
+    "the brief",
+    "stop when",
+    "in parallel",
+    "merge it",
+    "merge the pr"
+  ],
+  "prompt": [
+    "sub-agent",
+    "sub-agents",
+    "subagent",
+    "delegate",
+    "agents running",
+    "in parallel",
+    "do this yourself",
+    "do it yourself",
+    "merge it",
+    "merge the pr",
+    "why is it idle",
+    "why are you idle",
+    "still running"
+  ]
+}
