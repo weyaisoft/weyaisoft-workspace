@@ -6,7 +6,7 @@
 // them.
 
 import { type HeldToken, decodeAccessToken } from "./token.js";
-import type { PublicConfig, PublicEmailAuth, PublicOrganizations, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
+import type { PublicConfig, PublicEmailAuth, PublicOrganizations, PublicPassword, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
 
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
 const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -114,6 +114,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   if (passkeys !== undefined && typeof passkeys !== "boolean") refuse("passkeys", "must be true or false");
   const organizations = checkOrganizations(value.organizations);
   const emailAuth = checkEmailAuth(value.emailAuth);
+  const password = checkPassword(value.password);
   // An older server sends no emailDelivery field, which reads as no email sent (review 15 section 5).
   const emailDelivery = value.emailDelivery;
   if (emailDelivery !== undefined && typeof emailDelivery !== "boolean") refuse("emailDelivery", "must be true or false");
@@ -130,6 +131,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
     passkeys: passkeys === true,
     organizations,
     emailAuth,
+    ...(password === undefined ? {} : { password }),
     emailDelivery: emailDelivery === true,
     appName: appName ?? null,
   });
@@ -150,6 +152,19 @@ function checkEmailAuth(value: unknown): PublicEmailAuth {
     return member === true;
   };
   return Object.freeze({ password: read("password"), code: read("code"), link: read("link"), signUp: read("signUp") });
+}
+
+/**
+ * publicConfig.password: { minLength, breachCheck }, minLength a whole number from 8 to 128 (the config's own bounds) and
+ * breachCheck true or false. Absent stays absent (passwords off, or an older server); a malformed value is refused.
+ */
+function checkPassword(value: unknown): PublicPassword | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) refuse("password", "must be an object { minLength, breachCheck }");
+  const { minLength, breachCheck } = value;
+  if (typeof minLength !== "number" || !Number.isInteger(minLength) || minLength < 8 || minLength > 128) refuse("password.minLength", "must be a whole number from 8 to 128");
+  if (typeof breachCheck !== "boolean") refuse("password.breachCheck", "must be true or false");
+  return Object.freeze({ minLength, breachCheck });
 }
 
 const ORGANIZATIONS_OFF: PublicOrganizations = Object.freeze({ enabled: false, roles: Object.freeze([]) });

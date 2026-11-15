@@ -59,6 +59,28 @@ describe("TST-0121: fields the package does not know", () => {
     }
   });
 
+  it("read password as the server sent it, leave it absent when absent, and refuse a malformed one by name (review 15 section 5)", () => {
+    const sent = { minLength: 10, breachCheck: false };
+    const checked = checkPublicConfig({ ...NEWER, password: { ...sent, other: 1 } });
+    expect(checked.password).toEqual(sent);
+    expect(Object.isFrozen(checked.password)).toBe(true);
+    expect("password" in checkPublicConfig(NEWER)).toBe(false);
+    expect(checkPublicConfig({ ...NEWER, password: { minLength: 8, breachCheck: true } }).password).toEqual({ minLength: 8, breachCheck: true });
+    expect(checkPublicConfig({ ...NEWER, password: { minLength: 128, breachCheck: true } }).password?.minLength).toBe(128);
+    const cases: [unknown, string][] = [
+      ["15", "AuthProvider: publicConfig.password must be an object { minLength, breachCheck }"],
+      [null, "AuthProvider: publicConfig.password must be an object { minLength, breachCheck }"],
+      [{ breachCheck: true }, "AuthProvider: publicConfig.password.minLength must be a whole number from 8 to 128"],
+      [{ minLength: 7, breachCheck: true }, "AuthProvider: publicConfig.password.minLength must be a whole number from 8 to 128"],
+      [{ minLength: 129, breachCheck: true }, "AuthProvider: publicConfig.password.minLength must be a whole number from 8 to 128"],
+      [{ minLength: 10.5, breachCheck: true }, "AuthProvider: publicConfig.password.minLength must be a whole number from 8 to 128"],
+      [{ minLength: "10", breachCheck: true }, "AuthProvider: publicConfig.password.minLength must be a whole number from 8 to 128"],
+      [{ minLength: 10 }, "AuthProvider: publicConfig.password.breachCheck must be true or false"],
+      [{ minLength: 10, breachCheck: "yes" }, "AuthProvider: publicConfig.password.breachCheck must be true or false"],
+    ];
+    for (const [value, message] of cases) expect(() => checkPublicConfig({ ...NEWER, password: value })).toThrow(new TypeError(message));
+  });
+
   it("read organizations as off when absent or off, and keep each role's key and label alone (ARC-0090)", () => {
     const off = { enabled: false, roles: [] };
     expect(checkPublicConfig(NEWER).organizations).toEqual(off);
