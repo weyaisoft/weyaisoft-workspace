@@ -11,6 +11,8 @@ function ended(step: TraceStep) {
   return typeof step.exit === 'string' ? step.exit : said('cas.trace.done')
 }
 const shown = (record: TraceValue) => record.secret ? said('cas.trace.hidden') : JSON.stringify(record.value)
+// The run's recorded time the step was taken at, as UK time of day (BRN-0130 D5).
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 const ports = (records: Record<string, TraceValue>) => Object.entries(records).map(([port, record]) => `${port} = ${shown(record)}`).join(', ')
 
 // A failed machine run's trace under its capsule's alert (goal 13): a small toggle lists the steps in the order they ran,
@@ -28,7 +30,9 @@ export function MachineTrace({ trace, word = said }: { trace: Trace; word?: (key
       {trace.steps.map((step, index) => {
         const inputs = ports(step.inputs), outputs = ports(step.outputs)
         return <li key={index} data-failed={typeof step.error_code === 'string' ? 'true' : undefined}>
-          <span>{step.capsule} · {step.op} · {ended(step)}</span>
+          <span>{typeof step.at === 'number' && `${clock.format(step.at)} · `}{step.capsule} · {step.op} · {ended(step)}</span>
+          {step.log && <span className="machine-trace-ports">
+            {word('cas.trace.logged', { level: step.log.level, message: word(step.log.message_key) })}</span>}
           {inputs && <span className="machine-trace-ports">{word('cas.trace.read', { ports: inputs })}</span>}
           {outputs && <span className="machine-trace-ports">{word('cas.trace.gave', { ports: outputs })}</span>}
         </li>

@@ -106,6 +106,11 @@ impl Build {
         self.0["programs"][id] = p;
         self
     }
+    /// Declares a program's or script's max_effects, as its declaration and compiled op both carry it.
+    fn max_effects(&mut self, id: &str, most: i64) {
+        self.0["capsules"][id]["declaration"]["logic"]["op"]["max_effects"] = json!(most);
+        self.0["capsules"][id]["execution"]["op"]["max_effects"] = json!(most);
+    }
     fn text(mut self, key: &str, text: &str) -> Self {
         self.0["text"]["en-GB"][key] = json!({"text": text, "source": {"text": "en-GB", "path": format!("/entries/{key}")}});
         self
@@ -908,9 +913,11 @@ fn data_variables_state_secrets_and_emits() {
         .rule("t.emit", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
         .rule("t.holder", json!({"name": "const", "value_type": dec(), "value": "0"}), &[output("out", dec())]);
     build.0["capsules"]["t.holder"]["declaration"]["state_fields"] = json!({"level": {"value_type": dec(), "default": "1", "lifetime": "session", "audience": "local"}});
-    let image = build
-        .program("t.p", &[], &["t.clock", "t.emit", "t.given", "t.key", "t.level", "t.off", "t.read", "t.peek"], &[("t.key", "out", "t.peek", "a"), ("t.key", "out", "t.peek", "b")], None)
-        .image();
+    let mut build = build
+        .program("t.p", &[], &["t.clock", "t.emit", "t.given", "t.key", "t.level", "t.off", "t.read", "t.peek"], &[("t.key", "out", "t.peek", "a"), ("t.key", "out", "t.peek", "b")], None);
+    // It emits, so it declares max_effects, as capc requires (L_EFFECT_BUDGET).
+    build.max_effects("t.p", 1);
+    let image = build.image();
     let mut session = Session::new(&image, "en-GB");
     let e = session.evaluate("t.p", &Inputs::new().at(1_000).json("t.given", "out", json!("3")).json("t.emit", "when", json!(true))).unwrap();
     let out = |e: &capsule_runtime::Evaluation, id: &str, port: &str| e.value(id, port).unwrap().to_json();
@@ -928,6 +935,30 @@ fn data_variables_state_secrets_and_emits() {
     assert_eq!(out(&later, "t.level", "value"), known(json!("6")));
     assert_eq!(out(&later, "t.read", "out"), known(json!("2")));
     assert!(later.emits.is_empty());
+}
+
+/// J5 (BRN-0130): a program's max_effects bounds its emits at run time too, its components' included, not only in capc. An
+/// image whose program emits more than it declares (here a hand-changed one) ends the evaluation refused at that emit,
+/// and the event is never raised.
+#[test]
+fn a_program_over_its_max_effects_is_refused_at_the_emit_that_passes_it() {
+    let build = |budget: Option<i64>| {
+        let mut build = Build::new()
+            .rule("t.first", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
+            .rule("t.second", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
+            .program("t.p", &[], &["t.first", "t.second"], &[], None);
+        if let Some(budget) = budget { build.max_effects("t.p", budget); }
+        build.image()
+    };
+    let inputs = Inputs::new().json("t.first", "when", json!(true)).json("t.second", "when", json!(true));
+    let both = Session::new(build(Some(2)), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!((both.emits.len(), &both.failure), (2, &None));
+    let over = Session::new(build(Some(1)), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!(over.emits.len(), 1, "the emit over the budget is never raised");
+    assert_eq!(over.failure, Some(Runtime::error("refused", "t.p took more than its max_effects of 1")));
+    // A program that declares none may emit nothing.
+    let none = Session::new(build(None), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!((none.emits.len(), none.failure), (0, Some(Runtime::error("refused", "t.p took more than its max_effects of 0"))));
 }
 
 #[test]
