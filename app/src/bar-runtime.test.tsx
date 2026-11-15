@@ -223,6 +223,29 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
   hook.unmount()
 })
 
+// BRN-0130 (PR 777 review, #793): a timed machine named in a capsule's machine setting runs at a recorded time and is
+// woken when its wait falls due. Here the pop-out machine docks again a second after it floats.
+test('a timed machine a capsule names runs and is woken when its wait falls due', async () => {
+  const image = structuredClone(compiled) as unknown as { machines: Record<string, { transitions: object[] }> }
+  for (const id of ['machines.pop_out', 'casmachines.popout'])
+    image.machines[id].transitions.push({ from: 'floating', to: 'docked', after_ms: 1000, priority: 0,
+      source: { capsule: id, path: '/machine/transitions/2' } })
+  vi.stubGlobal('fetch', fetches)
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true })
+  try {
+    const given = image as unknown as AppImage
+    const hook = renderHook(() => useBarRuntime(given, 'en-GB', given))
+    await vi.waitFor(() => expect(hook.result.current.ready).toBe(true))
+    act(() => { hook.result.current.draw(NOTES) })
+    act(() => { hook.result.current.menuEntry(NOTES, 'pop_out') })
+    expect(hook.result.current.errorFor(NOTES)).toBeUndefined()
+    expect(hook.result.current.floating(NOTES)).toBe(true)
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(hook.result.current.floating(NOTES)).toBe(false)
+    hook.unmount()
+  } finally { vi.useRealTimers() }
+})
+
 // Goal 6 (REQ-0036): a malformed capsule (here a source path the app-image schema refuses, which the renderer never
 // reads) is left out of the runtime session on its own. Capsule logic keeps running for every other capsule, so the
 // bottom bar still opens through its machine, and the runtime's refusal shows on that capsule alone, never on the app.

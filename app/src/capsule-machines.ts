@@ -314,6 +314,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     } catch { return undefined } finally { scratch?.close() }
   }
   const checked = (run: MachineRun, id: string, kind: MachineKind, rerun?: Again) => {
+    // BRN-0130: its after_ms transitions are woken on the recorded time each run says they fall due, as an app's own
+    // machine's are. A failed run reports the due time it kept.
+    wakeAt(JSON.stringify([id, kind]), run.due, at => wakeCapsule(id, kind, at))
     if (run.failure != null) {
       const failure = { message: failureMessage(run), ...run.trace && { trace: run.trace } }
       ;(failures[id] ??= {})[kind] = failure
@@ -349,8 +352,10 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           Object.keys(definition.states).length !== contracts[kind].length ||
           !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
         throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind,
-        again(scratch => scratch.start(machine, inputsFor(machine, id), id)))
+      // Recorded at the wall clock's time, as a script run is; made again, at the same time.
+      const at = now()
+      checked(session.start(machine, inputsFor(machine, id), id, traced(), at), id, kind,
+        again(scratch => scratch.start(machine, inputsFor(machine, id), id, undefined, at)))
       active.set(id, { ...active.get(id), [kind]: machine })
     } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
   }
@@ -384,13 +389,21 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot = undefined
     // A person's event is an input no raised run caused, so the layout runs after it start fresh chains.
     chains.clear()
-    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind, again((scratch, kept) => {
-      scratch.start(machine, inputsFor(machine, id), id)
-      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id)
+    const at = now()
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced(), at), id, kind, again((scratch, kept) => {
+      scratch.start(machine, inputsFor(machine, id), id, undefined, at)
+      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id, undefined, at)
       if (scratch.state(machine, id) !== had || !scratch.keep) return undefined
       scratch.keep(kept)
-      return scratch.event(machine, event, inputsFor(machine, id, allowed), id)
+      return scratch.event(machine, event, inputsFor(machine, id, allowed), id, undefined, at)
     }))
+  }
+  // A capsule's machine woken at a due time: a failed wake shows on the capsule as a failed event does.
+  function wakeCapsule(id: string, kind: MachineKind, at: number) {
+    const machine = active.get(id)?.[kind]
+    if (machine === undefined || !session.wake) return
+    snapshot = undefined
+    try { checked(session.wake(machine, at, inputsFor(machine, id), id, traced()), id, kind) } catch { /* Kept in failures. */ }
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
@@ -522,21 +535,22 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (run?.failure != null) said = failureMessage(run)
     else if (run?.lasting) commit(run.lasting)
     if (run?.effects?.length) handle?.(run.effects, machine)
-    if (run) wakeAt(machine, run.due)
+    if (run) wakeAt(machine, run.due, at => ownRun(machine, () => session.wake!(machine, at, {}, undefined, traced())))
     if (said === undefined) {
       delete scriptFailures[machine]?.[machine]
       if (scriptFailures[machine] && !Object.keys(scriptFailures[machine]).length) delete scriptFailures[machine]
     } else (scriptFailures[machine] ??= {})[machine] = said
   }
-  function wakeAt(machine: string, due: number | null | undefined) {
-    clearTimeout(ownWakes.get(machine))
-    ownWakes.delete(machine)
+  // Waits for a machine's due time, under its own machine id or its capsule and kind, then wakes it at that time or later.
+  function wakeAt(key: string, due: number | null | undefined, wake: (at: number) => void) {
+    clearTimeout(ownWakes.get(key))
+    ownWakes.delete(key)
     if (closed || resting || typeof due !== 'number' || !session.wake) return
-    ownWakes.set(machine, setTimeout(() => {
-      ownWakes.delete(machine)
+    ownWakes.set(key, setTimeout(() => {
+      ownWakes.delete(key)
       if (closed || resting) return
-      if (now() < due) { wakeAt(machine, due); return }
-      ownRun(machine, () => session.wake!(machine, Math.max(now(), due), {}, undefined, traced()))
+      if (now() < due) { wakeAt(key, due, wake); return }
+      wake(Math.max(now(), due))
       woke?.()
     }, Math.min(LONGEST_WAIT, Math.max(0, due - now()))))
   }
