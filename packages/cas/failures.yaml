@@ -1,6 +1,7 @@
 # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
-# Schema gaps and compiler faults found while building CAS. scripts/failure_log.py checks this file against
-# templates/schemas/failure-log.schema.json; PRD/README.md says how to add an entry.
+# What the platform couldn't do (BRN-0126): wrong capsules, schema gaps, compiler faults and gaps in the code that draws or runs capsules.
+# scripts/failure_log.py checks this file against templates/schemas/failure-log.schema.json. The workflow skill
+# (.claude/skills/workflow/SKILL.md, Failure log) says when to add an entry; the pre-push hook refuses a fix without one.
 schema_version: 1
 failures:
   - id: FAIL-0001
@@ -180,3 +181,281 @@ failures:
     status: closed
     fix: PR 508
     test: {file: crates/capsule-runtime/tests/machines.rs, name: a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares_them}
+  # FAIL-0023 to FAIL-0031 were back-filled on 2026-11-15 from the pull requests and issues merged since FAIL-0022.
+  - id: FAIL-0023
+    date: '2026-11-13'
+    kind: schema_gap
+    what_failed: 'An event trigger couldn''t say which capsules it listens to, so a script on table.row_selected, input.*, signal.*, layout.box or state.changed ran for every capsule that raised the event, across apps (Door''s "Last in" picked up Shopping''s items; issue 584).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 623: core 17, an event trigger names its capsules in from; capc refuses it without from (L_TRIGGER) or naming a capsule that doesn''t raise the event (L_TRIGGER_SOURCE)'
+    test: {file: crates/capsule-runtime/tests/event_sources.rs, name: a_row_selected_in_another_table_does_not_run_wholesales_script}
+    examples: [capsuleer-schemas/examples/invalid/event-trigger-unsourced.json, capsuleer-schemas/examples/invalid/event-trigger-wrong-source.json, capsuleer-schemas/examples/invalid/test-trigger-wrong-source.json]
+  - id: FAIL-0024
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A test capsule could check only which steps ran, not the value a set step wrote, and couldn''t start a trigger later than the recording, so "check-in adds one" or "the wake adds a pot" couldn''t be tested (issue 598).'
+    concerns: {schema: capsuleer-schemas/schemas/test.schema.json}
+    status: closed
+    fix: 'PR 614: expect.writes and a trigger''s at, checked by capc (X_TEST_WRITE, X_TEST_RECORDING) and run by run_test'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs}
+    examples: [capsuleer-schemas/examples/invalid/test-write-not-set.json, capsuleer-schemas/examples/invalid/test-trigger-before-start.json]
+  - id: FAIL-0025
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A set step''s catch exit couldn''t read why the step failed, so when csv_read refused a whole file the Expenses page couldn''t say why and showed nothing (issue 634).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 631: core 18 gives a set step''s catch error_code and error_reason, as state_set has'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: every_cas_script_has_a_passing_test_capsule}
+    examples: [packages/cas/frame/tests.spending.refused.json]
+  - id: FAIL-0026
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'No setting could centre what a capsule holds: capc refuses layout.align on an app and nothing drew it, so the blank world''s first capsule couldn''t sit in the middle of the screen.'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 675: setting catalogue 11 adds layout.place_contents (start, centre), drawn for any capsule'
+    test: {file: crates/capsule-compiler/tests/catalogue_changes.rs, name: the_shipped_migration_loads_with_the_catalogue}
+    examples: [packages/blank/app.json]
+  - id: FAIL-0027
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A capsule''s contents couldn''t fill it, so Viewport couldn''t fill the screen and a banner and main couldn''t stack like a website (IMP-0003 walkthrough).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 677: setting catalogue 12 adds fill to layout.place_contents, rows sharing the height by layout.weight'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0028
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'The page type locked all of placement, placement.order with it, so once pages could sit in any capsule a page couldn''t be ordered among its siblings and a banner beside the pages couldn''t go above them (issue 688).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 695: core 20 turns placement.order on in the page type''s policy; the rest of placement stays locked'
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: every_example_passes_or_gives_its_pinned_refusal}
+    examples: [capsuleer-schemas/examples/valid/page-order.json, capsuleer-schemas/examples/invalid/page-placement-locked.json]
+  - id: FAIL-0029
+    date: '2026-11-14'
+    kind: wrong_capsule
+    what_failed: 'The words the app''s own code draws in any world (a capsule''s menu, Move, Rename, Help, the Map) lived only in CAS''s frame package, so the blank world''s menu showed "Missing text in en-GB." instead of opening (issue 696).'
+    concerns: {schema: capsuleer-schemas/catalogue/text.en-GB.json}
+    status: closed
+    fix: 'PR 699: the 382 platform words move to the catalogue text every world loads, and a store refresh brings them into existing stores'
+    test: {file: scripts/tests/test_dev_store_refresh.py, name: test_696_a_store_lacking_the_platforms_words_gets_them_and_a_frame_held_copy_is_replaced}
+  - id: FAIL-0030
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc refused a shown port on a table, chart, control or input (T_PORT_UNKNOWN) and on a text with a body (TXT_PLACEHOLDER_PORT), so logic could hide a panel but not a table; found building the Fernhouse demo.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 710: the content-port and placeholder checks leave the shown port out; it must still be bound'
+    test: {file: crates/capsule-compiler/src/types.rs, name: the_shown_port_is_no_content_input}
+  - id: FAIL-0031
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc''s refusal of two scripts setting one variable (L_VARIABLE_WRITERS) named neither the variable nor the scripts, so the change couldn''t be fixed from the refusal (BRN-0108).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 717: the refusal names the variable and every script that sets it, and says how to fix it'
+    test: {file: crates/capsule-compiler/tests/variable_writers.rs, name: two_scripts_setting_one_variable_are_refused_naming_the_variable_and_both_scripts}
+  - id: FAIL-0032
+    date: '2026-11-09'
+    kind: platform_code
+    what_failed: 'Every store read built a new image and the renderer rebuilt the whole drawn tree for it, so a key pressed then was lost and state inside capsules started over (main''s keyboard-reach and rollback runs failed).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 515: the drawing components are made once and read the image from context, so a new image redraws the tree in place'
+    test: {file: app/src/rollback.test.tsx, name: 'a store update from elsewhere redraws the page in place and keeps the open panel, its choices and focus'}
+  - id: FAIL-0033
+    date: '2026-11-13'
+    kind: platform_code
+    what_failed: 'A button pressed or a switch flipped while a command preview showed reached the live session, so previewing a change could press a real control (issue 592).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 589: a press or switch in a preview reaches nothing live'
+    test: {file: app/src/preview-apart.test.tsx, name: 'a button pressed or a switch flipped while a preview shows reaches nothing live; with the preview cleared it does'}
+  - id: FAIL-0034
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A person or world value''s save was lost when the page reloaded before it landed (issue 599).'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 602: a value whose save had not landed is kept and sent from the next page, never over a newer one'
+    test: {file: app/src/lasting.test.ts, name: 'a person value whose save had not landed when the page closed is saved by the next page, never over a newer one (#599)'}
+  - id: FAIL-0035
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Two pages on one profile that changed a saved list at once dropped one page''s item, the later save winning over the other (issue 603).'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 602: a save over a value another page saved since is refused, then made again over the stored value so both changes land'
+    test: {file: app/src/lasting.test.ts, name: 'two pages on one profile that change a list at once: the later save is refused, never dropping the other''s item (#603)'}
+  - id: FAIL-0036
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A script run had no recorded time, so a script run by a button could not start a timer or read the clock, and nothing woke a script when its timer came due (Tea page, issue 595).'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 606: script runs are recorded at the wall clock''s time, and the session wakes each script timer''s triggers at its due time with no input'
+    test: {file: app/capsule-machines.test.mjs, name: 'Steep starts a timer that wakes the tea script a minute later, with no input, and the page changes'}
+  - id: FAIL-0037
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Two pages on one device both woke the same script timer, so it fired twice (issue 608).'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 606: a timer''s due time is taken once between the pages on a device'
+    test: {file: app/capsule-machines.test.mjs, name: 'two pages on one device wake a script timer once between them'}
+  - id: FAIL-0038
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderer drew layout.width, layout.height and their bounds only for floating capsules and bar bodies, so a size set on any other capsule did nothing (issue 679).'
+    concerns: {code: app/src/sizes.ts}
+    status: closed
+    fix: 'PR 682: sizes.ts draws width, height and bounds for any capsule drawn in full; a value at its catalogue default draws nothing'
+    test: {file: app/src/sizes.test.tsx, name: 'a capsule draws its own width, height and bounds; one that never sets them, or sets auto, draws none'}
+  - id: FAIL-0039
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderer never drew layout.columns, which the catalogue already had, so apps could not sit side by side (IMP-0003 walkthrough).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 677: a host''s grid tracks come from its capsule''s layout.columns and layout.place_contents. Proved by screenshots in the PR; the test left only checks the setting is stored, refused out of range and undone, not that it is drawn'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0040
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The store''s undo_change_set refused everything but a person''s value saves, so an agent could not undo its own capsule put, delete or text change.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 677: undo_change_set takes the maker and undoes capsule puts, deletes and replaced text from the change log; a capsule or text written before the log began is still refused, saying why'
+    test: {file: crates/capsule-store/tests/undo.rs, name: an_agents_capsule_and_text_changes_are_undone_and_redone_by_the_agent}
+  - id: FAIL-0041
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The agent tool changed whichever of the blank world and CAS''s world started last, not the one it was told to (issue 681).'
+    concerns: {code: scripts/agent-tool/world.ts}
+    status: closed
+    fix: 'PR 677: the tool changes the world named by CAS_WORLD, blank by default'
+    test: {file: app/convex/agent-tool.test.ts, name: "the tool changes the blank world it is told to, never CAS's world because CAS started last (issue 681)"}
+  - id: FAIL-0042
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A press worked only on a button control, pages sat only directly in the app root, and a capsule''s shown port was not drawn, so a press could not open a page under a shared banner or hide a capsule (IMP-0005 walkthrough).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 685: a click, Enter or Space presses any capsule a button trigger names; each capsule that holds pages draws one; a capsule whose shown port is bound is drawn only while it is true'
+    test: {file: app/src/frame.test.tsx, name: 'a capsule holding pages draws one of them beside its other children; a pressed or hidden capsule follows its logic'}
+  - id: FAIL-0043
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The agent tool''s set_setting type refused to turn a capsule into a page, because the new type has no children host and the capsule''s children stayed in the old one.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 685: changing a capsule''s type moves its children into the new type''s host in the same change set'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent wires a press to open a page, then adds, changes and removes logic, each a checked change of its own'}
+  - id: FAIL-0044
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A blank world''s seed was loaded before the change log began, so the first change to its first capsule could not be undone (issue 687).'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'PR 693: dev_store puts the seed in as one checked change set made by dev-store, and marks the store loaded only once that lands'
+    test: {file: app/convex/agent-tool.test.ts, name: "an agent's first changes to the seed's first capsule undo back to the seed (issue 687)"}
+  - id: FAIL-0045
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'An address naming an app the store does not hold showed a dead end with no way to the launcher (issue 648).'
+    concerns: {code: app/src/launcher.tsx}
+    status: closed
+    fix: 'PR 641: the page says there is no such app and links to All apps'
+    test: {file: app/src/App.test.tsx, name: 'an address naming no app of the store says so and links to All apps'}
+  - id: FAIL-0046
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderers wrote fixed words (a pager''s count, a row count, a chart''s month names, a bool''s Yes and No) as unkeyed text in one language, and bound data was not marked as data, so the screen check failed on main (issues 588, 596).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 597: the table, chart and text body key their fixed words and mark bound data with data-filled'
+    test: {file: app/text-keys-screen.test.mjs, name: 'a fixed word planted beside the table pager numbers is refused'}
+  - id: FAIL-0047
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A statement saved in Windows-1252 (a pound sign as byte A3) was refused as not UTF-8 when opened (issue 636).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: a file opens as UTF-8 first, else Windows-1252, and control bytes are refused'
+    test: {file: app/src/file-effects.test.tsx, name: 'a statement saved in Windows-1252 opens as the text it holds'}
+  - id: FAIL-0048
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A save_file whose write failed after approval left the request done with nothing written (issue 640).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: the request turns failed, saying why, and the empty file chosen is removed; only a file save settled done can turn failed'
+    test: {file: app/src/file-effects.test.tsx, name: 'a write that fails after the approval leaves the request failed, saying why, and removes the empty file chosen'}
+  - id: FAIL-0049
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Chromium''s save picker emptied an existing file before the approval was recorded, so a refused save still wiped it (issue 647).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: the approval is recorded before the picker opens'
+    test: {file: app/src/file-effects.test.tsx, name: 'an existing file is never emptied for a save whose approval the store refuses (#647)'}
+  - id: FAIL-0050
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A slow approval record outlasted the press''s user activation, so the save picker refused to open (issue 650).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: Approve records the approval, then Choose where to save opens the picker in its own press'
+    test: {file: app/src/file-effects.test.tsx, name: 'the save picker opens in the press of Choose where to save, so a slow approval record cannot outlast its activation (#650)'}
+  - id: FAIL-0051
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Choosing a page changed only React state: no history entry and an unchanged address, so Back stayed greyed and a reload or shared link lost the page (issue 703).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 706: choosePage pushes ?page=<id> and a popstate listener shows the page the entry names'
+    test: {file: app/src/frame.test.tsx, name: 'choosing a page records it in the address, and Back and Forward show the page they return to'}
+  - id: FAIL-0052
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Theme fonts named inter and serif but CAS shipped neither, so each machine drew its own fallback; a large title part was cut at the bottom; and a clicked tab kept a 3 px focus ring.'
+    concerns: {code: app/src/keys.ts}
+    status: closed
+    fix: 'PR 711: CAS ships Inter and Source Serif 4, a title takes 1.5 times its own font size, and the focus ring skips focus a click gave. Only the focus ring has a test; the fonts and titles were proved by before and after captures in the PR'
+    test: {file: app/src/keys.test.tsx, name: 'focus a click gives keeps the focus ring off until a key is pressed or focus moves on'}
+  - id: FAIL-0053
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool could not say what a setting does or how pages, order and History work, so a fresh agent had to read the app''s source to build a page under a banner.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 702: list_types gives each setting its label and help, and the tool descriptions and instructions explain order, pages and History'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0054
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool had no way to make a variable, bind a port to one, add a rule or wire, give an app a theme of its own, make a navigation entry or write text, so it could not build a real app from the blank world.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 712: add_variable, bind, add_rule, wire, add_theme, create with stands_for and set_text, each one checked change set'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in'}
+  - id: FAIL-0055
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'What an agent built in a running world could not be exported as a seed, and a world could not be opened by name, so the demo lived only in one machine''s store.'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'PR 713: cas.py --export writes the built capsules, text and themes as a seed folder, and --world NAME opens a world by name'
+    test: {file: scripts/tests/test_dev_store.py, name: test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back}
+  - id: FAIL-0056
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every store save made the app throw away its running logic and start fresh, because the store re-sends the compiled image with only the world revision changed and the app counted that as a new app; a cache or any held value was lost on each update.'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
+    test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
