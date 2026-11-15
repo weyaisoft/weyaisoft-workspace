@@ -20,6 +20,7 @@ import { watchRevision, type RevisionRow, type Watcher } from './store-watch'
 import { prepareChecks } from './precheck'
 import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, resolvedSettings, type StoreAddress,
   type StoredValueError } from './store'
+import { said } from './words'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
 export interface LiveStore {
@@ -256,7 +257,7 @@ class Live {
       if (this.disposed) return
       this.failed = target ?? { world: -1n, image: -1n }
       const message = (error as Error).message
-      this.set(this.compiled ? { problem: `The store's latest changes couldn't be read: ${message}` } : { error: message })
+      this.set(this.compiled ? { problem: said('cas.live.unread', { reason: message }) } : { error: message })
       this.release(undefined)
     } finally {
       this.reading = false

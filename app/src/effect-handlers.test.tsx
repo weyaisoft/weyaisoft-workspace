@@ -65,7 +65,7 @@ test('an alert shows at the attention level of its capsule: urgent first and ann
   notify('app.disk', 'app.fire')
   notify('app.saved', 'app.alarm')
   // Urgent before normal, and urgent alerts in capsule id order (app.alarm before app.fire), whatever came first.
-  expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual(['UrgentYour report was saved×', 'UrgentDisk almost full×'])
+  expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual(['UrgentYour report was saved', 'UrgentDisk almost full'])
   expect(screen.getAllByRole('alert')[1].compareDocumentPosition(screen.getByRole('status')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(screen.getByRole('status')).toHaveTextContent('Your report was saved')
   expect(screen.getByRole('status')).not.toHaveTextContent('Urgent')

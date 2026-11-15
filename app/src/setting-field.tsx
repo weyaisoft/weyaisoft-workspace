@@ -27,6 +27,8 @@ import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisf
 import { readTheme, type Theme } from './theme'
 import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
+import { said as catalogue } from './words'
+import { failure as fault } from './words'
 
 // Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
 type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
@@ -46,38 +48,38 @@ export interface BoundSetting {
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
 // (ticket 2064). They say plainly whose value it is: "Yours" for the person's, "Set by this capsule" for its own.
-const layerNames: Record<Layer, [string, string]> = {
-  catalogue_default: ['cas.setting.layer.catalogue_default', 'Default'],
-  type_default: ['cas.setting.layer.type_default', 'Type default'],
-  own: ['cas.setting.layer.own', 'Set by this capsule'], shared: ['cas.setting.layer.shared', 'Shared'],
-  personal: ['cas.setting.layer.personal', 'Yours'], global_override: ['cas.setting.layer.global_override', 'Set for everyone'] }
+const layerNames: Record<Layer, string> = {
+  catalogue_default: 'cas.setting.layer.catalogue_default',
+  type_default: 'cas.setting.layer.type_default',
+  own: 'cas.setting.layer.own', shared: 'cas.setting.layer.shared',
+  personal: 'cas.setting.layer.personal', global_override: 'cas.setting.layer.global_override' }
 const units: Record<string, string> = { px: 'px', percent: '%' }
 // The text keys of why a field can't be edited (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without
 // them shows instead (as the move grip's name does).
-const READ_ONLY: Record<Exclude<Personal, 'personal'> | 'no_store', [string, string]> = {
-  no_store: ['cas.setting.no_store', 'Read-only without a store'],
-  not_personal: ['cas.setting.not_personal', 'Can\'t take a personal value'],
-  locked: ['cas.setting.locked', 'Locked by its type'], overridden: ['cas.setting.overridden', 'Pinned by a global override'] }
+const READ_ONLY: Record<Exclude<Personal, 'personal'> | 'no_store', string> = {
+  no_store: 'cas.setting.no_store',
+  not_personal: 'cas.setting.not_personal',
+  locked: 'cas.setting.locked', overridden: 'cas.setting.overridden' }
 // Why Make default is disabled, beyond the reasons above: the same key-or-English pairs.
-const NOT_DEFAULT = { not_shared: ['cas.setting.not_shared', 'Can\'t take a shared value'],
-  not_yours: ['cas.setting.not_yours', 'Only your own value can become the default'],
-  pending: ['cas.setting.pending', 'Waiting for the save to finish'] } satisfies Record<string, [string, string]>
-const reason = (v: RendererView, [key, english]: [string, string]) => { try { return v.word(key) } catch { return english } }
+const NOT_DEFAULT = { not_shared: 'cas.setting.not_shared',
+  not_yours: 'cas.setting.not_yours',
+  pending: 'cas.setting.pending' } satisfies Record<string, string>
+const reason = (v: RendererView, key: string) => { try { return v.word(key) } catch { return catalogue(key) } }
 
 export function boundSetting(image: AppImage, capsule: Capsule, locale: string, errors: StoredValueError[]): BoundSetting {
   const binding = capsule.family?.binding
-  if (!binding) throw Error('This setting field has no setting binding.')
-  if (binding.kind !== 'setting') throw Error(`A setting field binds a setting, not a ${binding.kind}.`)
+  if (!binding) throw fault('cas.field.unbound')
+  if (binding.kind !== 'setting') throw fault('cas.field.kind', { kind: binding.kind })
   const key = /^([^/]+)\/([^/]+)$/.exec(binding.key)
-  if (!key) throw Error(`The binding ${binding.key} is not <capsule id>/<setting id>.`)
+  if (!key) throw fault('cas.field.key', { key: binding.key })
   const [, target, id] = key
   const bound = Object.hasOwn(image.capsules, target) ? image.capsules[target] : undefined
-  if (!bound) throw Error(`The bound capsule ${target} does not exist.`)
+  if (!bound) throw fault('cas.field.capsule', { capsule: target })
   const definition = settingDefinition(image, id) as (Fields & { value_type: Fields }) | undefined
-  if (!definition) throw Error(`The bound setting ${id} does not exist.`)
+  if (!definition) throw fault('cas.field.setting', { setting: id })
   const resolved = resolvedSetting(image, bound, id)
-  if (!resolved) throw Error(`${target}'s type turns ${id} off.`)
-  if (typeof definition.label_key !== 'string') throw Error(`The setting ${id} has no label.`)
+  if (!resolved) throw fault('cas.field.off', { capsule: target, setting: id })
+  if (typeof definition.label_key !== 'string') throw fault('cas.field.label', { setting: id })
   // A type lock closes the person's layer as locked; a scope the definition or the image doesn't allow closes it too.
   const entry = settingEntry(image, bound, id)!, own = entry.layers?.personal as Fields | undefined
   const personal: Personal = entry.policy === 'locked' || own?.closed === 'locked' ? 'locked'
@@ -197,7 +199,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         if (stale.current && latest.current?.refresh) {
           stale.current = false
           const read = await latest.current.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw fault('cas.store.unread_before')
           latest.current = read
         }
         const start = latest.current!
@@ -243,31 +245,31 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       setDrafts(previous => without(previous, field.field))
       return text
     },
-    save: (field, value) => write(field, { value }, 'Not saved; the field shows the kept value.', (snapshot, revision) =>
+    save: (field, value) => write(field, { value }, catalogue('cas.field.not_saved'), (snapshot, revision) =>
       saveSettings(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, value,
-        replaces_revision: revision }], `Set ${field.capsule}/${field.setting}`)),
-    reset: field => write(field, undefined, 'Not reset; the field shows the kept value.', (snapshot, revision) => {
-      if (revision === null) throw Error('There is no personal value to reset.')
+        replaces_revision: revision }], catalogue('cas.intent.set', { capsule: field.capsule, setting: field.setting }))),
+    reset: field => write(field, undefined, catalogue('cas.field.not_reset'), (snapshot, revision) => {
+      if (revision === null) throw fault('cas.field.no_own')
       return resetSetting(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, revision }],
-        `Reset ${field.capsule}/${field.setting}`)
+        catalogue('cas.intent.reset', { capsule: field.capsule, setting: field.setting }))
     }),
     // The values come from the newest snapshot, each with its stored revision, so the one change set removes exactly
     // what the store keeps for the person on that capsule.
-    resetAll: field => write(field, undefined, 'Not reset; the fields show the kept values.', snapshot => {
+    resetAll: field => write(field, undefined, catalogue('cas.field.not_reset_all'), snapshot => {
       const own = ownValues(snapshot, field.capsule)
-      if (!own.length) throw Error('There are no personal values to reset.')
+      if (!own.length) throw fault('cas.field.no_own_all')
       return resetSetting(snapshot.address, snapshot.revision, own.map(v => ({ capsule: v.capsule, setting: v.setting,
-        revision: v.revision })), `Reset all ${field.capsule}`)
+        revision: v.revision })), catalogue('cas.intent.reset_all', { capsule: field.capsule }))
     }),
     // The person's value and both stored revisions come from the newest snapshot, so the change set replaces exactly the
     // shared value the store keeps and removes exactly the person's.
-    makeDefault: field => write(field, undefined, 'Not made the default; the field shows the kept value.', (snapshot, revision) => {
+    makeDefault: field => write(field, undefined, catalogue('cas.field.not_default'), (snapshot, revision) => {
       const mine = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting &&
         v.scope === 'personal' && v.person === snapshot.address.profile)
-      if (!mine || revision === null) throw Error('There is no personal value to make the default.')
+      if (!mine || revision === null) throw fault('cas.field.no_own_default')
       const common = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting && v.scope === 'shared')
       return makeDefault(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, value: mine.value,
-        replaces_revision: common?.revision ?? null, revision }, `Make default ${field.capsule}/${field.setting}`)
+        replaces_revision: common?.revision ?? null, revision }, catalogue('cas.intent.make_default', { capsule: field.capsule, setting: field.setting }))
     }),
     // A check-only run first, so a refused theme writes nothing; then the same set saved for real at the same revision.
     tryTheme: (field, theme, failure, added) => write(field, undefined, failure, async snapshot => {
@@ -287,7 +289,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
 function typed(type: Fields, entered: string): { value: unknown } | { refused: string } {
   if (type.kind !== 'int') return { value: entered }
   return /^-?[0-9]+$/.test(entered.trim()) ? { value: Number(entered.trim()) }
-    : { refused: `Not saved: ${JSON.stringify(entered)} is not a whole number.` }
+    : { refused: catalogue('cas.field.not_whole', { value: JSON.stringify(entered) }) }
 }
 
 function Control({ field, id, described, editable }: { field: BoundSetting; id: string; described: string; editable: boolean }) {
@@ -306,7 +308,7 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
   const submit = (next: unknown) => {
     if (Object.is(next, field.value) && !edits.pending.has(field.field)) return
     const why = field.misfit(next)
-    if (why) edits.refuse(field, `Not saved: ${why}.`)
+    if (why) edits.refuse(field, catalogue('cas.field.refused', { reason: why }))
     else edits.save(field, next)
   }
   const enter = (text: string) => edits.type(field, text)
@@ -406,7 +408,7 @@ const THEME_ID = /^[a-z][a-z0-9_-]{0,63}$/
 const readText = (file: File) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader()
   reader.onload = () => resolve(String(reader.result))
-  reader.onerror = () => reject(reader.error ?? Error('The file could not be read.'))
+  reader.onerror = () => reject(reader.error ?? fault('cas.field.file'))
   reader.readAsText(file)
 })
 // Goal 1: Try a theme…, under a field whose setting refers to a theme: a link-style button that opens the browser's file
@@ -432,7 +434,7 @@ function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSet
     let theme: Theme
     try {
       theme = readTheme(doc)
-      if (!THEME_ID.test(theme.id)) throw Error('not a theme id')
+      if (!THEME_ID.test(theme.id)) throw fault('cas.field.theme_id')
     } catch { edits.refuse(field, words.notTheme.replaceAll('{file}', file.name)); return }
     if (field.themes!.held(theme.id)) { edits.refuse(field, words.held.replaceAll('{id}', theme.id)); return }
     if (theme.label_key !== `theme.${theme.id}`) { edits.refuse(field, words.label.replaceAll('{id}', theme.id)); return }

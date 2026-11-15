@@ -155,6 +155,21 @@ pub(super) fn props(
 }
 /// The value kinds a port of shape value takes (goal 28b): one plain value.
 const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
+/// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
+const DIALOG_TARGETS: [&str; 9] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback"];
+/// Whether a capsule sits inside a dialog capsule: one up its homes whose placement.target names a dialog.
+fn in_dialog(w: &World, c: &Value) -> bool {
+    let mut at = c["home"]["capsule"].as_str();
+    for _ in 0..64 {
+        let Some(home) = at.and_then(|id| w.get("capsule", id)) else { return false };
+        if home["values"]["placement.target"].as_str().is_some_and(|t| DIALOG_TARGETS.contains(&t)) {
+            return true;
+        }
+        at = home["home"]["capsule"].as_str();
+    }
+    false
+}
+
 /// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props and
 /// ports (content_ports checks the value port's shape and that it is bound). A switch, value or chip reads its value
 /// port, so declares it: a switch's is a bool, a value field's a whole number or a decimal. A switch or value field sets
@@ -190,6 +205,11 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         }
         let Some((n, b)) = list(&c["bindings"]).iter().enumerate().find(|(_, b)| b["port"] == "value") else { return };
         let at = format!("{path}.bindings[{n}].source");
+        // FAIL-0079: a switch inside a dialog capsule may bind its value by context to one of the dialog's ports, which the
+        // dialog's platform code sets (app/src/dialog.tsx); nothing else outlasts a run there.
+        if b["source"]["kind"] == "context" && in_dialog(w, c) {
+            return;
+        }
         if b["source"]["kind"] != "variable" {
             issue(errors, "T_CONTROL", id, &format!("{at}.kind"), format!("control: a {kind} sets its value, so its value port is bound to a shared variable"));
         } else if w.get("capsule", s(&b["source"]["ref"])).is_some_and(|v| w.op(v)["lifetime"] == "run") {

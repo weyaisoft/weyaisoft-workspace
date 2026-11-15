@@ -899,6 +899,11 @@
   "path": ".capsules[2].logic.op",
   "message": "a money-moving effect must need approval"
  },
+ "effect-rate-limit-zero.json": {
+  "code": "S_RANGE",
+  "path": ".effects[0].rate_limit.count",
+  "message": "outside minimum 1"
+ },
  "effect-unknown-action.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".capsules[2].logic.op.action",
@@ -2204,6 +2209,11 @@
   "path": ".effects[0]",
   "message": "a money-moving effect or request handler must need approval"
  },
+ "run-cancel-catch.json": {
+  "code": "L_CATCH_CANCELLED",
+  "path": ".put[0].capsule.flow[3].codes",
+  "message": "runcancel.job.hold waits, and a cancelled run ends past its catch exits: cancelled is never caught there"
+ },
  "run-chain-length-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.chain_length",
@@ -2289,6 +2299,11 @@
   "path": ".put[0].capsule.values.logic.queue_policy",
   "message": "value is not a declared choice"
  },
+ "run-retrigger-parallel-writes.json": {
+  "code": "L_ON_RETRIGGER",
+  "path": ".put[0].capsule.logic.op.on_retrigger",
+  "message": "runretrigger.count.keep writes, so its script's runs are serialised: only a script that writes nothing runs in parallel"
+ },
  "run-s0-go-period.json": {
   "code": "L_PERIOD",
   "path": ".put[0].capsule.logic.op",
@@ -2319,6 +2334,11 @@
   "path": ".put[0].capsule.values.logic.step_budget",
   "message": "integer outside declared bounds: 0 is outside 1..1000000"
  },
+ "run-step-worst-case.json": {
+  "code": "L_STEP_BUDGET",
+  "path": ".put[0].capsule.flow",
+  "message": "may take up to 13 steps, over its logic.step_budget of 12"
+ },
  "run-system-period-floor.json": {
   "code": "L_PERIOD",
   "path": "examples/valid/state-and-time.json.capsules[38].logic.op",
@@ -2348,6 +2368,11 @@
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.value_bytes",
   "message": "integer outside declared bounds: 0 is outside 1..16777216"
+ },
+ "run-wait-kind.json": {
+  "code": "L_WAIT_KIND",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a wait names an event, or a duration_ms with no timeout_ms: one of the two"
  },
  "schema-index-entry-unknown-field.json": {
   "code": "S_FIELD",

@@ -512,7 +512,12 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
   step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
-  `needs_approval`. A package declares its own actions, starting with its name, on the same handlers. The core
+  `needs_approval`. An action may declare a `rate_limit` (from core 25, BRN-0130 J5): at most `count` of it are
+  handed to the host in any `per_ms` of the run's recorded time, across every run in a session; one more fails its
+  step with `rate_limited` (a catch exit can take it) and isn't handed on, and a run with no recorded time fails
+  closed. `notify` allows 5 in 10 seconds. [secret-uses.json](examples/valid/secret-uses.json) declares one on a
+  package action; [effect-rate-limit-zero.json](examples/invalid/effect-rate-limit-zero.json) is refused for a count
+  of 0. A package declares its own actions, starting with its name, on the same handlers. The core
   seeds only what the shell plainly needs:
   - `notify` (notice): shows a person a notice, so a script can say what it did or why it stopped, such as a
     finished layout switch or a refused change;
@@ -1530,7 +1535,10 @@ The renderers:
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
-  focus stops or pressed, more rows than a page still paged. Pressing
+  focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
+  and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
+  field that turns a row's box off. A table with checks has no pressed rows. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.

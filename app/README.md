@@ -504,6 +504,19 @@ A capsule the frame draws in full is expected in its `placement.display` form, a
 form draws a body (full, plain, toolbar). Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
 both widths.
 
+## Words
+<!-- trace: BRN-0124 -->
+
+No word CAS shows is written in app code; code holds text keys (BRN-0124). `src/words.ts` gives a key's words: the
+image's text table for the locale, else the shipped catalogue (`capsuleer-schemas/catalogue/text.en-GB.json`, which
+every world's store holds). Code with no image at hand (a store reply, a runtime load, a change set's intent) says its
+words from the catalogue with `said` or throws them with `failure`. A key neither has shows the catalogue's
+`cas.text.missing_key` naming it, never a made-up word. A capsule's own title and body keys still go through `text`,
+which refuses a missing key. `src/no-english.test.ts` reads every source file in `src/` but tests with the TypeScript
+parser and fails on JSX text, or a string that reads as words (two plain words, one beside a `{placeholder}`, or one
+capitalised word that is not a key or event name), and on any key said through `words.ts` that the catalogue lacks.
+Strings only compared (the store's own refusal words its replies are read by), patterns and CSS are not words.
+
 ## Registry and input contracts
 
 `src/renderers.tsx` contains the registry the engine actually uses: one component for each of the 17 catalogue
@@ -658,10 +671,22 @@ with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 ### Dialogs
 <!-- trace: BRN-0124 -->
 
-A capsule whose `placement.target` is `about` or `help` is a dialog (`src/dialog.tsx`): it is never drawn in its home's
-host, and while it is open the frame draws it by its own renderer in a modal dialog beside the app root, outside every
-capsule, so the keymap leaves its keys to the browser. `about` opens from the app's brand, about the app drawn; `help`
-opens from the `help` action, about the capsule it targets. The platform's own About and Help dialogs are in
+A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout`, `settings`, `missing`,
+`redraw` or `rollback` is a dialog
+(`src/dialog.tsx`): it is never drawn in its home's host, and while it is open the frame draws it by its own renderer
+in a modal dialog beside the app root, outside every capsule, so the keymap leaves its keys to the browser. `about`
+opens from the app's brand, about the app drawn; `help` opens from the `help` action, about the capsule it targets;
+the other four open from a capsule's menu (Rename, Hide when it asks first, Layouts > Save layout, Settings), about
+that capsule; `rollback` opens from History's Roll back to here… and a command's refused request, about the capsule
+holding the control, with the revision as a fact for its screen, and closing it gives focus back to that control. Two
+the app opens by itself, about the app drawn, until their screen closes them: `missing` when the
+address's `?app=` names an app the store doesn't hold and no refused entry says why (issue 648; the app holding the
+launcher is drawn under it, and All apps, the close button or Escape put that app's address in place of the one asked),
+and `redraw` while History shows how the app looked after a revision (goal 24d). `redraw` is a banner, not modal:
+fixed over the bottom edge, with everything else the app draws inert while it shows, Back to now or Escape anywhere
+returning to now; it is drawn from now's image, so a revision from before the banner existed still has it. The
+platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`, `cas.settings_dialog`,
+`cas.app_missing`, `cas.redraw`, `cas.rollback`) are in
 `capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
 world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
 (`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the
@@ -674,6 +699,21 @@ the same way. The dialog uses the theme and fits the viewport; focus moves to it
 (the base table's when the locale lacks it; with neither there is no button, and Escape still closes it). Escape or
 the close button returns focus to where it was opened from. The frame and open bars stay in place while it is open
 (`data-over-frame`).
+
+Rename, Hide, Save layout and Settings each have a screen (`src/dialog-screens.tsx`, with the screens in
+`src/rename.tsx`, `src/hide-confirm.tsx`, `src/layouts.tsx` and `src/settings-dialog.tsx`): what the person typed and
+why it can't be done, given to the dialog's ports before the subject's, and what each control does. A button, switch or
+text field inside the dialog whose `value` port binds by `context` to one of the dialog's ports is that port's control:
+a button takes its action and is disabled while the action can't run, a switch sets it (capc lets a switch bind by
+context only inside a dialog, FAIL-0079), a field holds what is typed, is marked invalid while its value is refused,
+and Enter in it takes its action. A group whose `members` port binds to one draws what the screen lists there
+(Settings' setting fields, each by its own renderer), and a table whose `rows` port binds to one sends a check box's
+row key to that port's control (Roll back's rows, drawn with the table's `checks` prop). A dialog capsule's title fills each `{port}` from its ports
+(`cas.hide.title` is "Hide {title}?"). Inside a dialog Tab moves from control to control (its capsules aren't focus
+stops), the screen's control takes focus on opening and again after a refusal, Enter outside a button or field takes
+the screen's main action, the dialog's title is its heading, its describing lines (Hide's "You can bring it back from
+the Map.") its description, and a refusal is spoken through a hidden alert. While a save runs the dialog can't be
+closed.
 
 ### Fold
 <!-- trace: REQ-0029 ARC-0015 IMP-0015 -->
@@ -742,13 +782,13 @@ a click closes that submenu and returns focus to the item that opened it, as Lef
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
-Settings opens a modal named for the capsule's resolved shown name, listing its bound setting-field capsules
-(`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is disabled with `cas.setting.none`
-("No settings for this capsule"). The fields scroll within the viewport while Close stays visible. Close or Escape
-returns focus to the current capsule, and the frame and open bars keep their positions.
+Settings opens the `cas.settings_dialog` capsule (see Dialogs) named for the capsule's resolved shown name, listing
+its bound setting-field capsules (`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is
+disabled with `cas.setting.none` ("No settings for this capsule"). Close or Escape returns focus to the current
+capsule, and the frame and open bars keep their positions.
 
-Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
-English fallbacks for missing or blank labels. Save trims the name and writes one personal
+Rename opens the `cas.rename` dialog capsule with the capsule's current shown title; its words are the image's
+`cas.rename.*` text. Save trims the name and writes one personal
 `text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
 profile's personal name, revealing the next layer. Cancel and Escape discard the draft and return focus to the
 capsule. Rename is unavailable without a store or when the setting's policy forbids a personal value; the menu

@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.ask.line",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.ask.line.title",
+    "help_key": "cas.pages.showcase.runs.ask.line.help",
+    "intent": "Say what the row's script last did.",
+    "description": "A compact program whose status line is the row's said variable."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.runs.ask",
+    "host": "children"
+  },
+  "logic": {
+    "op": {
+      "name": "program"
+    }
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.ask.line.said",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.ask.line",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 9,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

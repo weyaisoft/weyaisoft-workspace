@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.hide.actions",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.hide.actions.title",
+    "intent": "Hold the question's buttons.",
+    "description": "Hide and Cancel in a row."
+  },
+  "home": {
+    "capsule": "cas.hide",
+    "host": "children"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 7,
+    "appearance.show_title": false,
+    "appearance.frameless": true,
+    "layout.padding": 0,
+    "layout.child_gap": 8
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

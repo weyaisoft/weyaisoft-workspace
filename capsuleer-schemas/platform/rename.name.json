@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rename.name",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.rename.name",
+    "intent": "Type the name.",
+    "description": "Your name for the capsule; Enter saves it."
+  },
+  "home": {
+    "capsule": "cas.rename",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "text"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "context",
+        "ref": "name"
+      }
+    }
+  ],
+  "values": {
+    "placement.moves": "nowhere",
+    "placement.order": 1,
+    "placement.display": "inline",
+    "layout.place_contents": "fill",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            10,
+            6,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

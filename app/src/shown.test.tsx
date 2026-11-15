@@ -77,10 +77,10 @@ const hideItem = (id = NOTE) => {
   return within(screen.getAllByRole('menu')[0]).getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
 }
 // Hide's question (ticket 2788) and its parts.
-const question = () => document.querySelector<HTMLDialogElement>('dialog[data-hide-confirm]')
+const question = () => document.querySelector<HTMLDialogElement>('dialog[data-dialog="cas.hide"]')
 const confirmHide = async (dontAsk = false) => {
   await waitFor(() => expect(question()).not.toBeNull())
-  if (dontAsk) fireEvent.click(within(question()!).getByRole('checkbox', { name: word('cas.hide.dont_ask') }))
+  if (dontAsk) fireEvent.click(within(question()!).getByRole('switch', { name: word('cas.hide.dont_ask') }))
   fireEvent.click(within(question()!).getByRole('button', { name: word('action.hide.label') }))
 }
 const reasonOf = (element: HTMLElement) => (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
@@ -142,7 +142,7 @@ test('Hide\'s question names the capsule, says the Map brings it back, and start
   expect(within(dialog).getByRole('heading')).toHaveTextContent(word('cas.hide.title').replace('{title}', title))
   expect(dialog).toHaveAccessibleName(word('cas.hide.title').replace('{title}', title))
   expect(dialog).toHaveAccessibleDescription(word('cas.hide.confirm'))
-  expect(within(dialog).getByRole('checkbox', { name: word('cas.hide.dont_ask') })).not.toBeChecked()
+  expect(within(dialog).getByRole('switch', { name: word('cas.hide.dont_ask') })).not.toBeChecked()
   expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: word('action.hide.label') }))
 })
 
@@ -154,7 +154,7 @@ test.each([
   await waitFor(() => expect(at(NOTE)).not.toBeNull())
   fireEvent.click(hideItem())
   await waitFor(() => expect(question()).not.toBeNull())
-  fireEvent.click(within(question()!).getByRole('checkbox', { name: word('cas.hide.dont_ask') }))
+  fireEvent.click(within(question()!).getByRole('switch', { name: word('cas.hide.dont_ask') }))
   leave()
   await waitFor(() => expect(question()).toBeNull())
   await act(async () => {})
@@ -177,6 +177,21 @@ test('Don\'t ask again saves the person\'s lifecycle.ask_before_remove = false b
   expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[NOTE, ASK, false], [NOTE, SHOWN, false]])
 })
 
+test('Hide\'s question saves at the world revision the store has now, not the one it opened at (PR 778 review)', async () => {
+  const { fake, source } = await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(question()).not.toBeNull())
+  // Another window renames the note while the question is open: the world moves on and the question's title follows.
+  fake.writeValue(stored(NOTE, 'text.name', 'personal', 'Renamed'))
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(question()).toHaveAccessibleName(word('cas.hide.title').replace('{title}', 'Renamed')))
+  await confirmHide()
+  await waitFor(() => expect(at(NOTE)).toBeNull())
+  expect(within(document.body).queryAllByRole('alert').map(alert => alert.textContent).filter(Boolean)).toEqual([])
+  expect(source.values?.map(v => [v.setting, v.value]).sort()).toEqual([[SHOWN, false], ['text.name', 'Renamed']])
+})
+
 test('while Hide\'s save runs the question can\'t be left or sent twice; a refusal shows in it and gives focus back to Hide', async () => {
   const { fake, source } = await withStore(undefined, { latency: 200, reply: { apply_change_set: { status: 530,
     body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } })
@@ -185,7 +200,8 @@ test('while Hide\'s save runs the question can\'t be left or sent twice; a refus
   await waitFor(() => expect(question()).not.toBeNull())
   const hideButton = within(question()!).getByRole('button', { name: word('action.hide.label') })
   fireEvent.click(hideButton)
-  fireEvent.keyDown(question()!.querySelector('input')!, { key: 'Enter' })
+  // Enter from the question itself takes Hide's action, which is disabled while the save runs.
+  fireEvent.keyDown(question()!, { key: 'Enter' })
   const cancel = within(question()!).getByRole('button', { name: word('cas.hide.cancel') })
   await waitFor(() => expect(cancel).toBeDisabled())
   fireEvent.click(cancel)

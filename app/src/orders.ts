@@ -19,7 +19,8 @@ import { layoutLocked, moveBeside, moveReason, type BesideWord } from './place-i
 import { NAME, capsuleLabel } from './rename'
 import { SHOWN } from './shown'
 import { commandValues, fittedImage, withStoredValues, type CommandStep, type StoredValue } from './store'
-import { placement, setting, text, type AppImage } from './image'
+import { placement, setting, type AppImage } from './image'
+import { word as wordOf, type Fills } from './words'
 
 export interface OrderStep { capsule: string; action: string; arguments: Record<string, unknown> }
 export type ParsedStep = CommandStep | OrderStep
@@ -30,12 +31,11 @@ export interface Resolved { steps: CommandStep[]; after: AfterSave[] }
 
 export class OrderRefused extends Error {}
 
-const WORDS: Record<string, [string, string]> = {
-  locked: ['cas.layout.locked', 'The layout is locked'],
-  unknown: ['cas.command.unknown_order', '{capsule} can\'t take the order {action}.'],
-  hidden: ['cas.map.locate_hidden', 'It is hidden, so the shell doesn\'t draw it. Restore it first.'],
-  inside: ['cas.map.locate_inside_hidden', 'It lives in {place}, which is hidden, so the shell doesn\'t draw it.'],
-}
+// The text keys of an order's refusals; an image without them says the shipped catalogue's words (src/words.ts).
+const WORDS = {
+  locked: 'cas.layout.locked', unknown: 'cas.command.unknown_order', hidden: 'cas.map.locate_hidden',
+  inside: 'cas.map.locate_inside_hidden',
+} satisfies Record<string, string>
 const BESIDE: readonly string[] = ['after', 'before', 'into', 'next_to']
 
 // The app a capsule sits in: the first capsule up its compiled homes that the app renderer draws.
@@ -53,11 +53,7 @@ const drawnWith = (compiled: AppImage, values: readonly StoredValue[], profile: 
 
 export function resolveOrders(compiled: AppImage, values: readonly StoredValue[], profile: string, parsed: readonly ParsedStep[],
   locale: string): Resolved {
-  const word = (image: AppImage, [key, english]: [string, string], fill: Record<string, string> = {}) => {
-    let said: string
-    try { said = text(image, locale, key) } catch { said = english }
-    return said.replace(/\{(\w+)\}/g, (all, name: string) => fill[name] ?? all)
-  }
+  const word = (image: AppImage, key: string, values: Fills = {}) => wordOf(image, locale, key, values)
   const steps: CommandStep[] = [], after: AfterSave[] = []
   // Every capsule the image draws: a command may name one on any page.
   const drawn = new Set(Object.entries(compiled.capsules).filter(([, c]) => c.renderer !== undefined).map(([id]) => id))

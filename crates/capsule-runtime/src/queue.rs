@@ -11,8 +11,8 @@ pub(crate) const CHAIN_REASON: &str = "the causal chain exhausted its shared ste
 /// are numbered from 1, and matching emitted events follow those host IDs in emission/trigger order.
 pub type QueueBatch<T> = Result<(Vec<(usize, T)>, Vec<(usize, Runtime)>), Refusal>;
 
-#[derive(Clone, Copy)]
-enum Policy { DropOldest, DropNewest, Refuse }
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Policy { DropOldest, DropNewest, Refuse }
 struct Request {
     id: usize,
     chain: usize,
@@ -44,6 +44,9 @@ pub(crate) struct Queue {
     now: Option<i64>,
     chains: BTreeMap<usize, Chain>,
     active_chain: usize,
+    /// The owner's on_retrigger is restart (BRN-0130): a trigger it admits cancels the active run before its next step.
+    restart: bool,
+    cancel_active: bool,
 }
 // The most runs and steps a chain may allow: logic.chain_length's and logic.chain_steps' ceilings.
 const MAX_CHAIN_RUNS: u64 = 1024;
@@ -83,11 +86,12 @@ impl Queue {
     /// so the run spends the chain's budget as it did the first time.
     pub(crate) fn replaying(owner: &str, chain: Chain, now: Option<i64>) -> Self {
         Self { owner: owner.into(), script: true, capacity: 0, policy: Policy::Refuse, waiting: VecDeque::new(), arrivals: None,
-            overflows: vec![], next_id: 1, now, chains: BTreeMap::from([(0, chain)]), active_chain: 0 }
+            overflows: vec![], next_id: 1, now, chains: BTreeMap::from([(0, chain)]), active_chain: 0, restart: false, cancel_active: false }
     }
     fn offer(&mut self, request: Request) {
         if self.waiting.len() < self.capacity {
             self.waiting.push_back(request);
+            self.cancel_active |= self.restart;
             return;
         }
         let evicted = match self.policy {
@@ -96,7 +100,7 @@ impl Queue {
             _ => None,
         };
         let dropped = match evicted {
-            Some(dropped) => { self.waiting.push_back(request); dropped }
+            Some(dropped) => { self.waiting.push_back(request); self.cancel_active |= self.restart; dropped }
             None => request,
         };
         let action = match self.policy { Policy::Refuse => "refused", _ => "dropped" };
@@ -162,7 +166,19 @@ impl Session<'_> {
             |session, _, inputs| session.evaluate(program, inputs))
     }
 
-    fn queue_settings(&self, owner: &str, inputs: &Inputs) -> Result<(usize, Policy), Refusal> {
+    /// The owner's queue: its logic.queue_length and logic.queue_policy, as a script's on_retrigger takes them (BRN-0130):
+    /// drop keeps no queue, so a trigger during a run is dropped; restart keeps the newest trigger only, and cancels the
+    /// run under way for it. queue and parallel keep the settings: a recorded batch runs nothing at once, so a parallel
+    /// script's arrivals run one after another, as queue's do (live runs overlap, src/live.rs).
+    pub(crate) fn queue_settings(&self, owner: &str, inputs: &Inputs) -> Result<(usize, Policy), Refusal> {
+        let (capacity, policy) = self.settled_queue(owner, inputs)?;
+        Ok(match self.image.capsules.get(owner).and_then(|c| c.op["on_retrigger"].as_str()) {
+            Some("drop") => (0, Policy::DropNewest),
+            Some("restart") => (1, Policy::DropOldest),
+            _ => (capacity, policy),
+        })
+    }
+    fn settled_queue(&self, owner: &str, inputs: &Inputs) -> Result<(usize, Policy), Refusal> {
         let setting = |id: &str| -> Result<serde_json::Value, Refusal> {
             Ok(match self.image.setting(owner, id, inputs)? {
                 Resolved::Value { value, .. } => value,
@@ -196,7 +212,7 @@ impl Session<'_> {
 
     // Validate even requests a full queue will drop, before any execution mutates the Session. Existing run-time
     // value admission is used here too; malformed recorded time or trigger payloads cannot hide behind eviction.
-    fn queue_validate(&self, owner: &str, script: bool, trigger: &str, inputs: &Inputs) -> Result<(), Refusal> {
+    pub(crate) fn queue_validate(&self, owner: &str, script: bool, trigger: &str, inputs: &Inputs) -> Result<(), Refusal> {
         recorded_time(inputs)?;
         self.queue_settings(owner, inputs)?;
         self.chain_settings(owner, inputs)?;
@@ -233,7 +249,7 @@ impl Session<'_> {
         let next_id = arrivals.len() + 1;
         self.queue = Some(Queue { owner: owner.into(), script, capacity, policy, waiting: VecDeque::new(),
             arrivals: (!arrivals.is_empty()).then_some((after, arrivals)), overflows: vec![], next_id, now: inputs.at,
-            chains: BTreeMap::new(), active_chain: 0 });
+            chains: BTreeMap::new(), active_chain: 0, restart: script && self.image.capsules[owner].op["on_retrigger"] == "restart", cancel_active: false });
         let result = (|| {
             let mut completed = vec![];
             let mut active = Request { id: 0, chain: 0, trigger: trigger.into(), inputs: inputs.clone() };
@@ -245,6 +261,7 @@ impl Session<'_> {
                 queue.policy = policy;
                 queue.now = active.inputs.at;
                 queue.active_chain = active.chain;
+                queue.cancel_active = false;
                 queue.chains.entry(active.chain).or_insert(Chain::fresh(max_runs, max_steps)).start_run();
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
                 let queue = self.queue.as_mut().unwrap();
@@ -279,6 +296,10 @@ impl Session<'_> {
     /// The active script run's causal chain as far as it has been spent, when the run is queued.
     pub(crate) fn chain_so_far(&self) -> Option<Chain> {
         self.queue.as_ref().filter(|q| q.script).map(|q| q.chains[&q.active_chain].clone())
+    }
+    /// A restart the queue admitted during the active run, taken once: the run is cancelled before its next step.
+    pub(crate) fn restart_due(&mut self) -> bool {
+        self.queue.as_mut().is_some_and(|q| std::mem::take(&mut q.cancel_active))
     }
     pub(crate) fn chain_exhausted(&self) -> bool {
         self.queue.as_ref().is_some_and(|q| q.chains[&q.active_chain].exhausted)

@@ -1,0 +1,53 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.weight",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.weight.title",
+    "help_key": "cas.tests.showcase.runs.weight.help",
+    "intent": "Check cas.pages.showcase.runs.heavy.weight.",
+    "description": "A test of cas.pages.showcase.runs.heavy.weight's outputs as it starts."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.heavy.weight",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "o0": "Counted 1.",
+        "o1": "Counted 2.",
+        "o2": "Counted 3.",
+        "o3": "Counted 4.",
+        "o4": "Counted 5."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794700800000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

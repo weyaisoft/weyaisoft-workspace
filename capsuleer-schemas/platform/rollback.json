@@ -1,0 +1,173 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rollback",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.history.rollback.title",
+    "help_key": "cas.history.rollback.help",
+    "intent": "Put back what capsules had at a revision.",
+    "description": "The Roll back dialog: each capsule whose values or definition changed since the revision, chosen by check box, what else the store puts back with them, and Save and Cancel. History and the command bar's requests open it."
+  },
+  "ports": [
+    {
+      "name": "revision",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "note",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_note",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 512,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "title": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "capsule": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "line": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "note": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "on": {
+              "kind": "bool"
+            },
+            "off": {
+              "kind": "bool"
+            }
+          },
+          "required": [
+            "title",
+            "capsule",
+            "line",
+            "note",
+            "on",
+            "off"
+          ]
+        }
+      }
+    },
+    {
+      "name": "has_rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "also",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 512,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "added": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            }
+          },
+          "required": [
+            "added"
+          ]
+        }
+      }
+    },
+    {
+      "name": "has_also",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "refusal",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_refusal",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "save",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "cancel",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "rollback",
+    "layout.child_gap": 12,
+    "layout.min_width": 880
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

@@ -2,15 +2,16 @@
 // Personal names share the setting editor's policy checks and store protocol. Titles always read the resolved
 // image, so a refused write cannot change them and a live update reaches every label together.
 // trace: TST-0016
-import { useContext, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { resolvedSetting, text, type AppImage } from './image'
 import { moveReason } from './place-in'
 import { SettingEditContext } from './setting-field'
 import { resetSetting, saveSettings } from './store'
 import type { FoldStore } from './fold'
+import type { Screen } from './dialog'
+import { failure, said, word } from './words'
 
 export const NAME = 'text.name'
-const labels = { title: 'Rename', name: 'Name', save: 'Save', reset: 'Reset', cancel: 'Cancel' }
 export function capsuleTitle(image: AppImage, locale: string, id: string): string {
   const capsule = image.capsules[id], name = resolvedSetting(image, capsule, NAME)?.value
   return typeof name === 'string' && name !== '' ? name : text(image, locale, capsule.text?.title_key)
@@ -29,46 +30,35 @@ export function capsuleLabel(image: AppImage, locale: string, id: string): strin
 }
 
 export function renameReason(image: AppImage, locale: string, id: string, store?: FoldStore): string | undefined {
-  if (!store) {
-    try { return text(image, locale, 'cas.setting.no_store') } catch { return 'Read-only without a store' }
-  }
+  if (!store) return word(image, locale, 'cas.setting.no_store')
   return moveReason(image, image.capsules[id], locale, NAME)
 }
 
-export function RenamePanel({ image, locale, capsule, style, close }: {
-  image: AppImage; locale: string; capsule: string; style?: CSSProperties; close: () => void
-}) {
+// The Rename dialog's screen (BRN-0124, issue 752): the cas.rename capsule draws it; this supplies the typed name, why it
+// can't be renamed, a refusal, and what Save, Reset, Cancel and Enter in the name field do. The name starts as the
+// capsule's title. Save writes the person's own text.name, Reset removes it; each is one change set, read again first
+// when an earlier save in this dialog moved the store on. A save that is refused shows why and keeps the dialog open.
+export function useRenameScreen(image: AppImage, locale: string, capsule: string, close: () => void): Screen {
   const { store } = useContext(SettingEditContext)
-  const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), id = useId()
   const [draft, setDraft] = useState(() => capsuleTitle(image, locale, capsule))
   const [error, setError] = useState<string>(), [pending, setPending] = useState(false)
   const writing = useRef(false), stale = useRef(false), latest = useRef(store), alive = useRef(true)
   latest.current = store
-  useEffect(() => {
-    alive.current = true
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
-    input.current?.focus()
-    return () => { alive.current = false }
-  }, [])
-  const word = (part: keyof typeof labels) => {
-    try { const value = text(image, locale, `cas.rename.${part}`); if (value.trim()) return value }
-    catch { /* An image may omit CAS's Rename words. Keep every dialog control usable. */ }
-    return labels[part]
-  }
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const blocked = renameReason(image, locale, capsule, store)
   const own = store?.values?.find(v => v.capsule === capsule && v.setting === NAME && v.scope === 'personal'
     && v.person === store.address.profile)
-  const shut = () => { dialog.current?.close(); close() }
+  const now = useRef({ draft, blocked }); now.current = { draft, blocked }
   const write = async (reset: boolean) => {
-    if (writing.current || blocked || !latest.current) return
-    const value = draft.trim()
-    if (!reset && new TextEncoder().encode(value).length > 40) { setError('The name must be at most 40 bytes.'); return }
+    if (writing.current || now.current.blocked || !latest.current) return
+    const value = now.current.draft.trim()
+    if (!reset && new TextEncoder().encode(value).length > 40) { setError(word(image, locale, 'cas.rename.too_long')); return }
     writing.current = true; setPending(true); setError(undefined)
     try {
       let snapshot = latest.current
       if (stale.current) {
         const refreshed = await snapshot.refresh?.()
-        if (!refreshed) throw Error('The store could not be read before saving.')
+        if (!refreshed) throw failure('cas.store.unread_before')
         snapshot = refreshed
       }
       const why = renameReason(image, locale, capsule, snapshot)
@@ -77,42 +67,30 @@ export function RenamePanel({ image, locale, capsule, style, close }: {
         && v.person === snapshot.address.profile)?.revision ?? null
       stale.current = true
       if (reset) {
-        if (revision === null) throw Error('There is no personal value to reset.')
-        await resetSetting(snapshot.address, snapshot.revision, [{ capsule, setting: NAME, revision }], `Reset ${capsule}/${NAME}`)
+        if (revision === null) throw failure('cas.field.no_own')
+        await resetSetting(snapshot.address, snapshot.revision, [{ capsule, setting: NAME, revision }], said('cas.intent.reset', { capsule, setting: NAME }))
       } else await saveSettings(snapshot.address, snapshot.revision,
-        [{ capsule, setting: NAME, value, replaces_revision: revision }], `Rename ${capsule}`)
+        [{ capsule, setting: NAME, value, replaces_revision: revision }], said('cas.intent.rename', { capsule }))
       const refreshed = await snapshot.refresh?.()
-      if (!refreshed) throw Error('The store could not be read after saving.')
+      if (!refreshed) throw failure('cas.store.unread_after')
       stale.current = false
       // A cancelled dialog may have been replaced while this request was in flight. Its reply still refreshes
       // the kept name, but must not close the person's newer dialog or discard its draft.
-      if (alive.current) shut()
+      if (alive.current) close()
     } catch (error) { if (alive.current) setError((error as Error).message) }
     finally { writing.current = false; if (alive.current) setPending(false) }
   }
-  return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby={`${id}-title`}
-    onCancel={event => { event.preventDefault(); shut() }} onKeyDown={event => {
-      if (event.key !== 'Tab') return
-      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
-      const edge = event.shiftKey ? controls[0] : controls.at(-1)
-      if (document.activeElement === edge) {
-        event.preventDefault()
-        ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
-      }
-    }}>
-    <header className="help-head"><h2 id={`${id}-title`}>{word('title')}</h2>
-      <button type="button" onClick={shut}>{word('cancel')}</button></header>
-    <form className="help-body" onSubmit={event => { event.preventDefault(); void write(false) }}>
-      <label htmlFor={`${id}-name`}>{word('name')}</label>
-      <input ref={input} id={`${id}-name`} type="text" value={draft} disabled={pending || !!blocked}
-        style={{ display: 'block', boxSizing: 'border-box', width: '100%', margin: '8px 0' }}
-        aria-describedby={error || blocked ? `${id}-reason` : undefined} aria-invalid={error ? true : undefined}
-        onChange={event => setDraft(event.target.value)} />
-      {(error || blocked) && <p id={`${id}-reason`} role="alert" className="capsule-error">{error ?? blocked}</p>}
-      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        <button type="submit" disabled={pending || !!blocked}>{word('save')}</button>
-        <button type="button" disabled={pending || !!blocked || !own} onClick={() => { void write(true) }}>{word('reset')}</button>
-      </div>
-    </form>
-  </dialog>
+  const off = pending || !!blocked
+  return useMemo((): Screen => ({
+    facts: port => ({ name: draft, reason: blocked, has_reason: !!blocked, error, has_error: !!error, save: !off, reset: !off && !!own,
+      cancel: true } as Record<string, unknown>)[port],
+    controls: {
+      name: { draft: value => { setDraft(value); setError(undefined) }, enter: value => { if (typeof value === 'string') now.current.draft = value; void write(false) },
+        disabled: off, invalid: !!error },
+      save: { press: () => { void write(false) }, disabled: off },
+      reset: { press: () => { void write(true) }, disabled: off || !own },
+      cancel: { press: close },
+    },
+    focus: 'name', alert: error,
+  }), [draft, blocked, error, off, own, close])
 }
