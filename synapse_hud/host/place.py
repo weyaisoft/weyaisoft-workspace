@@ -31,13 +31,26 @@ def work(placement, monitors):
     return area({k: v for k, v in (placement or {}).items() if k != "region"}, monitors)
 
 
-def size(settings, drawn, scale):
-    """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within the frame's limits."""
-    sizing, frame = settings.get("sizing") or {}, settings.get("frame") or {}
+def limits(settings, bar):
+    """(min w, min h, max w, max h) in page pixels: the frame's limits, and while the title bar shows (bar) never
+    narrower than its bar_min_width, so the title and its controls fit (as Synapse_Overlay's _corner_limits)."""
+    frame = settings.get("frame") or {}
+    lo_w = max(frame.get("min_width", 1), frame.get("bar_min_width", 1) if bar else 1)
+    return lo_w, frame.get("min_height", 1), frame.get("max_width", 20000), frame.get("max_height", 20000)
+
+
+def bar_shows(settings, edit):
+    """Whether the dock's title bar shows: its title_bar setting, always or in edit mode."""
+    return settings.get("title_bar") == "always" or (settings.get("title_bar") == "edit_mode" and bool(edit))
+
+
+def size(settings, drawn, scale, bar=False):
+    """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within its limits."""
+    sizing = settings.get("sizing") or {}
     kept = sizing.get("size") if sizing.get("mode") == "resizable" else None
     w, h = (kept["width"], kept["height"]) if kept else drawn
-    w = min(max(w, frame.get("min_width", 1)), frame.get("max_width", 20000))
-    h = min(max(h, frame.get("min_height", 1)), frame.get("max_height", 20000))
+    lo_w, lo_h, hi_w, hi_h = limits(settings, bar)
+    w, h = min(max(w, lo_w), max(lo_w, hi_w)), min(max(h, lo_h), max(lo_h, hi_h))
     return [max(1, round(w * scale)), max(1, round(h * scale))]
 
 

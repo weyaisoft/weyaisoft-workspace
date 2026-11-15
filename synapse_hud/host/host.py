@@ -640,7 +640,8 @@ class Host:
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
-        size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale)
+        size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale,
+                          place.bar_shows(settings, self.view.edit))
         dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
                                             beside=self._beside(placement)), work)
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
@@ -821,6 +822,7 @@ class Host:
         bounds = place.work(settings.get("placement") or {}, monitors)
         dx = dy = 0
         nw, nh = d0[2], d0[3]
+        lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
 
@@ -833,7 +835,8 @@ class Host:
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
             else:
-                nw, nh = max(1, d0[2] + cx), max(1, d0[3] + cy)
+                nw = min(max(lo_w, d0[2] + cx), max(lo_w, hi_w))
+                nh = min(max(lo_h, d0[3] + cy), max(lo_h, hi_h))
                 win32.place(window.hwnd, [r0[0], r0[1], max(r0[2], nw), max(r0[3], nh)])
 
         try:
