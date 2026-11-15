@@ -1,0 +1,19 @@
+{
+  "id": "hud.programs.t3code.menu.right",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Move right",
+  "description": "The T3 Code menu's Move right entry.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Move right",
+    "icon": "icon.move",
+    "behaviour": "hud.programs.t3code.right"
+  },
+  "settings": {},
+  "permissions": []
+}

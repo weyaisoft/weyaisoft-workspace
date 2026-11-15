@@ -1,0 +1,19 @@
+{
+  "id": "hud.programs.t3code.menu.restart",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Restart",
+  "description": "The T3 Code menu's Restart entry.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Restart",
+    "icon": "icon.sync",
+    "behaviour": "hud.programs.t3code.restart"
+  },
+  "settings": {},
+  "permissions": []
+}

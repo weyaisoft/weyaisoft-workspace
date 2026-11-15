@@ -1,0 +1,19 @@
+{
+  "id": "hud.programs.t3code.menu.run",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Start",
+  "description": "The T3 Code menu's Start entry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Start",
+    "icon": "icon.chev",
+    "behaviour": "hud.programs.t3code.press"
+  },
+  "settings": {},
+  "permissions": []
+}

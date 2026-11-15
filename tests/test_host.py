@@ -10,7 +10,7 @@ from pathlib import Path
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
-from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
@@ -553,6 +553,81 @@ console.log(draws);
             host.on_message(window, {"type": "choose", "node": "hud.programs.t3code", "entry": entry, "pointer": True,
                                      "x": 100, "y": 50})
             self.assertEqual((start(), shown()), want, logged)
+
+    def test_move_to_dock_offers_every_other_dock_and_moves_the_button_there(self):
+        """Move to dock (menu.button.move) only sent an event nothing handled. The owner's case: T3 Code moved into Control
+        left Programs empty, and an empty dock hides outside edit mode. Its list offers every dock he has but the
+        button's own, that hidden one too; his real click on a row moves the button there with its behaviour, menu
+        and permissions, and the dock shows again. A made-up pick, a loop, a place the kind may not go, a run from no
+        menu and an agent without the owner's Approve move nothing."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        t3 = "hud.programs.t3code"
+
+        def pick(window, option):
+            window.model = host.model_for(window)
+            entry = next(e for s in window.model["menus"][t3]["sections"] for e in s["entries"]
+                         if e["id"] == "menu.button.move")
+            self._click(host, now, now[0] + 5, window)
+            host.on_message(window, {"type": "choose", "node": t3, "entry": "menu.button.move", "option": option,
+                                     "pointer": True, "x": 100, "y": 50})
+            return entry
+
+        programs = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        for fake in ("hud.programs", "hud.ask", "store.templates"):  # Not in the list drawn: nothing moves.
+            pick(programs, fake)
+            self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+        entry = pick(programs, "hud.control")
+        self.assertEqual((entry["value"], [o["id"] for o in entry["options"]]),
+                         ("Programs", ["hud.notifications", "hud.control"]))
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.control")
+        self.assertEqual(self.store.get(t3 + ".press")["parent_id"], t3)  # Its behaviour and menu came with it.
+        self.assertNotIn("hud.programs", host.wanted())  # Empty now: hidden outside edit mode.
+
+        control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        self.hud.view.show(["hud.programs"], "hide")  # Closed as well.
+        entry = pick(control, "hud.programs")
+        self.assertEqual((entry["value"], [o["id"] for o in entry["options"]]),
+                         ("Control", ["hud.notifications", "hud.programs"]))
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+        self.assertIn("hud.programs", host.wanted())  # Shown again, out of edit mode.
+        self.assertEqual(self.hud.check(self.store.get(t3 + ".press"), self.store.get(t3), run_prepare=False),
+                         [])  # Its press still runs from there (started for real in the VM, never on this PC).
+
+        run = self.hud.run(OWNER, "menu.button.move", subject=t3, choice=t3)
+        self.assertEqual(run["state"], "failed")  # Inside itself.
+        run = self.hud.run(OWNER, "menu.button.move", subject=t3, choice="hud.control.theme")
+        self.assertEqual(run["state"], "failed")  # A button holds no button.
+        self.assertEqual(self.hud.run(OWNER, "menu.button.move", subject=t3)["state"], "failed")  # Picked nothing.
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+        run = self.hud.run("agent:alpha", "menu.button.move", subject=t3, choice="hud.control")
+        self.assertEqual(run["state"], "waiting")  # An agent asks the owner first.
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+
+    def test_reset_size_puts_a_resized_dock_back_to_fit(self):
+        """Reset size (menu.dock.reset) only sent an event nothing handled. The owner's real click clears the size he gave
+        the dock by its corner, so it fits what it holds again, as the old overlay's Reset forgot his frame; a locked
+        dock keeps its size."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        sized = {"mode": "resizable", "size": {"width": 640, "height": 90}}
+
+        def reset():
+            window.model = host.model_for(window)
+            self._click(host, now, now[0] + 5, window)
+            host.on_message(window, {"type": "choose", "node": "hud.programs", "entry": "menu.dock.reset",
+                                     "pointer": True, "x": 100, "y": 50})
+
+        host.set_setting("hud.programs", "sizing", sized)
+        host.set_setting("hud.programs", "frame.locked", True)
+        reset()
+        self.assertEqual(host.settings("hud.programs")["sizing"], sized)
+        host.set_setting("hud.programs", "frame.locked", False)
+        reset()
+        self.assertNotIn("sizing", self.store.get("hud.programs")["settings"])
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"mode": "fit"})
+        self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
         """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked

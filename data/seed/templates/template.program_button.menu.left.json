@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.menu.left",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Move left",
+  "description": "The {name} menu's Move left entry.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Move left",
+    "icon": "icon.move",
+    "behaviour": "template.program_button.left"
+  },
+  "settings": {},
+  "permissions": []
+}

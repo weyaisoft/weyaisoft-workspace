@@ -2,18 +2,19 @@
   "id": "behaviour.move_to_dock",
   "parent_id": "store.templates",
   "kind": "behaviour",
-  "label": "Move to dock (not built yet)",
-  "description": "Says that Move to dock is not built yet.",
+  "label": "Move to dock",
+  "description": "Moves the button the menu was opened for to the dock picked in Move to dock's list, with its action, menu and permissions.",
   "order": 10,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "node.move",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Move to dock",
-        "message": "Move to dock is not built yet."
+      "target": {
+        "$subject": "id"
+      },
+      "to": {
+        "$choice": "id"
       }
     }
   },

@@ -1,0 +1,28 @@
+{
+  "id": "template.program_button",
+  "parent_id": "store.templates",
+  "kind": "button",
+  "label": "Program button",
+  "description": "Starts {name}, or brings it to the front if it is open.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "{name}",
+    "icon": null,
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "template.program_button.press",
+    "does": "Starts {name}, or brings it to the front.",
+    "states": {
+      "idle": {
+        "label": "{name}"
+      },
+      "open": {
+        "label": "{name}, open"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

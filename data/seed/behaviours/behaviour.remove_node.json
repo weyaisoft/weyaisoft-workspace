@@ -2,18 +2,16 @@
   "id": "behaviour.remove_node",
   "parent_id": "store.templates",
   "kind": "behaviour",
-  "label": "Remove (not built yet)",
-  "description": "Says that Remove is not built yet.",
+  "label": "Remove",
+  "description": "Removes the node the menu was opened for, with everything under it.",
   "order": 11,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "node.remove",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Remove",
-        "message": "Remove is not built yet."
+      "target": {
+        "$subject": "id"
       }
     }
   },

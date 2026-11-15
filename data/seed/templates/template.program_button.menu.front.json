@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.menu.front",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Bring to front",
+  "description": "The {name} menu's Bring to front entry.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Bring to front",
+    "icon": "icon.open",
+    "behaviour": "template.program_button.front"
+  },
+  "settings": {},
+  "permissions": []
+}

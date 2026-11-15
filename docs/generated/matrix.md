@@ -8,12 +8,12 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- | --- |
 | asset | - | - | - | describe, find, act, create, move, delete, render | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
+| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
 | config | - | - | - | describe, find | - |
-| dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | - |
+| dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | dock.fill_most_used |
 | heading | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | kind | - | - | - | describe, find, act, create, move, delete | - |
 | list | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
@@ -22,7 +22,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mark_label | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_spot | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
-| menu_entry | - | - | choose | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
+| menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.reset_size, edit, event.send, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |
