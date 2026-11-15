@@ -215,6 +215,10 @@ describe("the package root", () => {
         "evoHub",
         "verifyWebhook",
         "WebhookError",
+        "discord",
+        "facebook",
+        "spotify",
+        "x",
       ].sort(),
     );
     expect(root.github).toBe(github);
