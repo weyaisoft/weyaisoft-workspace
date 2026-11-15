@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 17,
+  "revision": 18,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -112,7 +112,7 @@
         {
           "id": "REQ-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Kinds define nodes."
         }
       ],
@@ -163,7 +163,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Dock is a kind."
         },
         {
@@ -222,7 +222,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Button is a kind."
         }
       ],
@@ -264,7 +264,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Menu is a kind."
         }
       ],
@@ -312,7 +312,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Behaviour is a kind."
         }
       ],
@@ -364,7 +364,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Permission is a kind."
         }
       ],
@@ -417,7 +417,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Tools say which kinds they work on."
         }
       ],
@@ -465,7 +465,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Provider is a kind."
         }
       ],
@@ -517,7 +517,7 @@
         {
           "id": "REQ-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Store and asset are kinds."
         }
       ],
@@ -566,7 +566,7 @@
         {
           "id": "REQ-0007",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "A content element's action is a behaviour."
         }
       ],
@@ -606,7 +606,7 @@
         {
           "id": "REQ-0012",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Marks are content elements."
         },
         {
@@ -726,7 +726,7 @@
         {
           "id": "REQ-0009",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Published as a tool record."
         },
         {
@@ -901,7 +901,7 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Shows and answers attention items."
         }
       ],
@@ -962,13 +962,13 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The bell counts open attention items."
         },
         {
           "id": "REQ-0018",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The bell opens the attention panel."
         }
       ],
@@ -1017,13 +1017,13 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Acts on attention items' urgency, kind and expiry."
         },
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Quiet hours govern the bell's sound and animation."
         }
       ],
@@ -1084,7 +1084,7 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Moves the bell and opens its panel."
         }
       ],
@@ -1138,7 +1138,7 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Delivers attention item answers."
         }
       ],
@@ -1244,7 +1244,7 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The Notifications dock alone comes back over video."
         }
       ],
@@ -1427,7 +1427,7 @@
         {
           "id": "REQ-0021",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Layouts hold the bell's allowed places."
         }
       ],
@@ -1482,7 +1482,7 @@
         {
           "id": "REQ-0027",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Switches between saved layouts and their themes and lights."
         }
       ],
@@ -1661,7 +1661,7 @@
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Drawn entirely from the registry."
         }
       ],
@@ -1715,7 +1715,7 @@
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Hotkeys are a registry setting."
         }
       ],
@@ -1768,7 +1768,7 @@
         {
           "id": "REQ-0026",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The strip's clickable handle on a click-through dock."
         },
         {
@@ -1830,13 +1830,13 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Alerts are attention items posted by Synapse."
         },
         {
           "id": "REQ-0033",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Feeds the strip, bars and panel."
         }
       ],
@@ -1895,7 +1895,7 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Disable, restart and unload ask first."
         }
       ],
@@ -2002,13 +2002,13 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Alerts are attention items from Synapse."
         },
         {
           "id": "REQ-0036",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Applies to screens that serve something."
         }
       ],
@@ -2055,7 +2055,7 @@
         {
           "id": "REQ-0036",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Shows the screen page and its panels."
         }
       ],
@@ -2108,13 +2108,13 @@
         {
           "id": "REQ-0036",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Phone and tablet cameras come from screens."
         },
         {
           "id": "REQ-0038",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The TV camera panel is drawn by the app."
         }
       ],
@@ -2167,13 +2167,13 @@
         {
           "id": "REQ-0029",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Uses the theme's lighting block."
         },
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Alerts follow attention items' type and seen state."
         }
       ],
@@ -2271,13 +2271,13 @@
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes are a registry list setting."
         },
         {
           "id": "REQ-0041",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes place stream entries."
         }
       ],
@@ -2331,13 +2331,13 @@
         {
           "id": "REQ-0036",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The Feed is a tab on the screen page."
         },
         {
           "id": "REQ-0042",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Shows what routes place."
         }
       ],
@@ -2396,13 +2396,13 @@
         {
           "id": "REQ-0029",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Karaoke uses the theme's speech colours."
         },
         {
           "id": "REQ-0042",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes say what to read, where and when."
         }
       ],
@@ -2451,19 +2451,19 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Uses the quiet hours setting."
         },
         {
           "id": "REQ-0024",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Uses the full-screen video state."
         },
         {
           "id": "REQ-0044",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Rules the speech queue."
         }
       ],
@@ -2516,13 +2516,13 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mode changes are settings asks with apply."
         },
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The Modes and captures group sits in the settings window."
         }
       ],
@@ -2572,19 +2572,19 @@
         {
           "id": "REQ-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Feeds the monitor's host bars and cards."
         },
         {
           "id": "REQ-0039",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Linked hosts' cameras join the camera list."
         },
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "linked_host_set asks first."
         }
       ],
@@ -2693,7 +2693,7 @@
         {
           "id": "REQ-0032",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Opened by its hotkey."
         }
       ],
@@ -2754,7 +2754,7 @@
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Menus write registry settings."
         }
       ],
@@ -2906,7 +2906,7 @@
         {
           "id": "REQ-0052",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Logging follows the no-token, no-inputs rule."
         }
       ],
@@ -2959,7 +2959,7 @@
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Settings values are checked by the registry on import."
         }
       ],
@@ -3013,13 +3013,13 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Tells agents to use attention items."
         },
         {
           "id": "REQ-0022",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "reply_to makes answers reach the thread."
         }
       ],
@@ -3068,19 +3068,19 @@
         {
           "id": "REQ-0017",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes attention items."
         },
         {
           "id": "REQ-0024",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Uses the full-screen video state."
         },
         {
           "id": "REQ-0042",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Same route shape as stream routes."
         }
       ],
@@ -3129,25 +3129,25 @@
         {
           "id": "REQ-0018",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The same answers as the attention panel, on screens."
         },
         {
           "id": "REQ-0026",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Agents' panels shown as deck keys."
         },
         {
           "id": "REQ-0038",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "TV pop-ups are Synapse Screen panels."
         },
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routing decides which screen shows an item."
         }
       ],
@@ -3201,7 +3201,7 @@
         {
           "id": "REQ-0022",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Same hidden, stdin-only send as answer delivery."
         }
       ],
@@ -3250,13 +3250,13 @@
         {
           "id": "REQ-0042",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes' only-in-a-session condition needs sessions."
         },
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routing may depend on whether a session is open."
         }
       ],
@@ -3303,13 +3303,13 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "A settings ask with apply."
         },
         {
           "id": "REQ-0030",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Changes registry values with their checks."
         }
       ],
@@ -3416,7 +3416,7 @@
         {
           "id": "REQ-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Feeds the provider-limit alert."
         }
       ],
@@ -3470,7 +3470,7 @@
         {
           "id": "REQ-0042",
           "relation": "derives_from",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Routes can send outputs to them."
         }
       ],
