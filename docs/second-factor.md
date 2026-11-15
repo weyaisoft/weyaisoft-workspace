@@ -80,7 +80,7 @@ How a page learns that a step is pending:
 - `step` is `verify`, or `set_up` for a user who must set up a factor under `required`. For `set_up`, `methods` is `["authenticator"]`.
 - `methods` lists what this user can use now. It is given only after a correct first factor, so it tells an attacker nothing new.
 - `expiresAt` is in milliseconds since the epoch.
-- `account` says whom the step is for: the email address with all but its first character and its domain masked, or, for a user with no address, their display name.
+- `account` says whom the step is for: the email address with all but its first character and its domain masked, or, for a user with no address, their display name, then their provider login, then the word `account`.
 
 `POST {basePath}/signin/second-factor/verify` takes `{ "method": "authenticator" | "backup_code", "code": "…" }`, or `{ "method": "passkey", "credential": … }`. A right answer is what a sign-in gives: `{ accessToken, expiresAt, redirect }` and the session cookies. The refusals:
 
@@ -135,6 +135,7 @@ A person who has lost both the authenticator and the backup codes contacts whoev
 
 - `POST {basePath}/admin/user/second-factor/remove` with `{ "userId" }`. It needs the admin's own recent confirmation of identity, and the route exists only while `secondFactor.enabled` is on and `admins.userIds` lists someone. It ends all of the user's sessions as `credential_removed`, records `second_factor_removed` with the admin as the actor, and queues the user's notice (see [The notices](#the-notices)). A user with no factor is `404 not_found`. The admin read of one user, `GET {basePath}/admin/user`, carries that user's `secondFactor`.
 - `evo-auth-server users second-factor remove <id>` does the same from the command line, with no actor. It works while the server runs and while it is stopped. See [The command line](command-line.md#evo-auth-server).
+- `removeSecondFactor(userId)` on the server API does the same from your own server code, with no actor. On Convex, which has no `evo-auth-server`, this is the way to do it outside the admin page. There, pass `emailJob` to `createAuthApi` so the notice can be queued: without it the call is refused while `email.sender` is set.
 
 The user's next sign-in is one factor again, or, under `required`, set-up again.
 
