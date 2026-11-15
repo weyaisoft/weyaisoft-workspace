@@ -562,7 +562,7 @@
 - Type: app_map
 - Title: What drives what
 - Intent: Show what drives what, from the capability matrix: events, steps, effects and the values that join ports.
-- Description: The app map's drives view: from the capability matrix, a section each for events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
+- Description: The app map's drives view: from the capability matrix, a section each for its dead ends (an event nothing listens to, an action nothing can trigger, from report.json), events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
 
 ### cas.pages.map.tree
 
@@ -576,7 +576,7 @@
 - Type: app_map
 - Title: Types
 - Intent: Show what every capsule type can do, contain and drive, from the capability matrix.
-- Description: The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts. It sits first on the Map page, folded, so the capsule tree stays one Tab stop away.
+- Description: The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, its setting groups, the events it can raise, the actions it accepts and the abilities it can switch on (its on/off settings, by setting group). It sits first on the Map page, folded, so the capsule tree stays one Tab stop away.
 
 ### cas.pages.revisions
 
@@ -1653,8 +1653,43 @@
 
 - Type: program
 - Title: Where it is
-- Intent: Show the box layout.box reports for this capsule.
-- Description: A program drawn compact with spatial awareness on; its script stores the box each layout.box event reports for it, and its status line gives that box.
+- Intent: Show the box layout.box reports for this capsule, as fractions of the screen, and where the capsule it names is.
+- Description: A program drawn compact with spatial awareness on; its script stores the box, the fraction of the screen and the relation to the capsule its beside field names (Kept between visits) from each layout.box event about it, and its status line gives all three.
+
+### cas.pages.showcase.where.across
+
+- Type: rule
+- Title: Across
+- Intent: Read the fraction’s x.
+- Description: The x of the stored fraction of the screen.
+
+### cas.pages.showcase.where.across_rounded
+
+- Type: rule
+- Title: Across, rounded
+- Intent: Round the fraction’s x.
+- Description: The x of the stored fraction, rounded half to even to 0.01.
+
+### cas.pages.showcase.where.at
+
+- Type: rule
+- Title: Box line
+- Intent: Put the box into a line.
+- Description: Formats the stored box: its top left corner and its width and height, in px.
+
+### cas.pages.showcase.where.beside
+
+- Type: variable
+- Title: Beside it
+- Intent: Hold where the named capsule sits against this one.
+- Description: The relation the last layout.box event reported for the capsule this one names (its beside field); all false and zero until the first one.
+
+### cas.pages.showcase.where.beside_line
+
+- Type: rule
+- Title: Beside line
+- Intent: Put the relation into a line.
+- Description: Formats the stored relation: whether the named capsule is above, left of, inside or overlapping this one, and the gap between them in px.
 
 ### cas.pages.showcase.where.box
 
@@ -1663,19 +1698,75 @@
 - Intent: Hold the box last reported for the capsule.
 - Description: The box the last layout.box event reported for the capsule, in px; zero until the first one.
 
+### cas.pages.showcase.where.down
+
+- Type: rule
+- Title: Down
+- Intent: Read the fraction’s y.
+- Description: The y of the stored fraction of the screen.
+
+### cas.pages.showcase.where.down_rounded
+
+- Type: rule
+- Title: Down, rounded
+- Intent: Round the fraction’s y.
+- Description: The y of the stored fraction, rounded half to even to 0.01.
+
+### cas.pages.showcase.where.fraction
+
+- Type: variable
+- Title: Share of the screen
+- Intent: Hold the box last reported for the capsule, as fractions of the screen.
+- Description: The fraction the last layout.box event reported: the box divided by the window's width and height; zero until the first one.
+
+### cas.pages.showcase.where.high
+
+- Type: rule
+- Title: High
+- Intent: Read the fraction’s height.
+- Description: The height of the stored fraction of the screen.
+
+### cas.pages.showcase.where.high_rounded
+
+- Type: rule
+- Title: High, rounded
+- Intent: Round the fraction’s height.
+- Description: The height of the stored fraction, rounded half to even to 0.01.
+
 ### cas.pages.showcase.where.moved
 
 - Type: script
 - Title: When it moves
-- Intent: Store the box layout.box reports for this capsule.
-- Description: Starts on layout.box; when the event is about this capsule, sets the box variable to the reported box.
+- Intent: Store what layout.box reports for this capsule.
+- Description: Starts on layout.box; when the event is about this capsule, sets the box and fraction variables to the reported ones, and the beside variable to the relation about the capsule its beside field names.
+
+### cas.pages.showcase.where.moved.each
+
+- Type: step
+- Title: Each neighbour
+- Intent: Look at each reported relation.
+- Description: Runs its body once for each of the event's relations.
 
 ### cas.pages.showcase.where.moved.end
 
 - Type: step
 - Title: Done
 - Intent: End the run.
-- Description: Ends the run once the box is stored, or at once for an event about another capsule.
+- Description: Ends the run once everything is stored, or at once for an event about another capsule.
+
+### cas.pages.showcase.where.moved.found
+
+- Type: step
+- Title: If it is
+- Intent: Go on only for the named capsule.
+- Description: Branches on whether the relation is about the named capsule.
+
+### cas.pages.showcase.where.moved.is
+
+- Type: rule
+- Title: Is it the one
+- Intent: Check the relation is about the named capsule.
+- Description: True when the relation's capsule is the one named.
 
 ### cas.pages.showcase.where.moved.keep
 
@@ -1698,12 +1789,33 @@
 - Intent: Go on only for this capsule.
 - Description: Branches on whether the event is about this capsule.
 
+### cas.pages.showcase.where.moved.name
+
+- Type: rule
+- Title: Its name
+- Intent: Read the relation’s capsule.
+- Description: The capsule the relation is about.
+
+### cas.pages.showcase.where.moved.near
+
+- Type: step
+- Title: Keep the relation
+- Intent: Store the relation.
+- Description: Sets the beside variable to the relation about the named capsule.
+
 ### cas.pages.showcase.where.moved.same
 
 - Type: rule
 - Title: About it
 - Intent: Check the event is about this capsule.
 - Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.where.moved.share
+
+- Type: step
+- Title: Keep the share
+- Intent: Store the reported fraction.
+- Description: Sets the fraction variable to the event's fraction.
 
 ### cas.pages.showcase.where.moved.start
 
@@ -1712,12 +1824,54 @@
 - Intent: Start on layout.box.
 - Description: The layout.box trigger, with the event's payload on its ports.
 
+### cas.pages.showcase.where.moved.wanted
+
+- Type: rule
+- Title: The one it names
+- Intent: Read the capsule this one names.
+- Description: The where-it-is capsule's beside field: Kept between visits.
+
+### cas.pages.showcase.where.parts
+
+- Type: rule
+- Title: Parts
+- Intent: Gather the lines.
+- Description: The box line, the share line and the beside line, for the status line.
+
+### cas.pages.showcase.where.share
+
+- Type: rule
+- Title: Rounded share
+- Intent: Make the rounded fraction.
+- Description: The stored fraction with each value rounded to two places.
+
+### cas.pages.showcase.where.share_line
+
+- Type: rule
+- Title: Share line
+- Intent: Put the fraction into a line.
+- Description: Formats the rounded fraction: how far across and down the screen its top left corner is, and its width and height.
+
 ### cas.pages.showcase.where.status
 
 - Type: rule
 - Title: Status
-- Intent: Put the box into the status line.
-- Description: Formats the box into the program's status line.
+- Intent: Put the three lines into the status line.
+- Description: Joins the box line, the share line and the beside line into the program's status line.
+
+### cas.pages.showcase.where.wide
+
+- Type: rule
+- Title: Wide
+- Intent: Read the fraction’s width.
+- Description: The width of the stored fraction of the screen.
+
+### cas.pages.showcase.where.wide_rounded
+
+- Type: rule
+- Title: Wide, rounded
+- Intent: Round the fraction’s width.
+- Description: The width of the stored fraction, rounded half to even to 0.01.
 
 ### cas.pages.spending
 
@@ -2983,15 +3137,15 @@
 
 - Type: test
 - Title: Where it is test
-- Intent: Check the where-it-is program puts the box in its status line.
-- Description: A fixed box (12.5, 40, 300 by 48 px) gives a status line naming each value in its place.
+- Intent: Check the where-it-is program puts the box, its share of the screen and where Kept between visits is in its status line.
+- Description: A fixed box (12.5, 40, 300 by 48 px), its fraction of a 1440 by 900 window and Kept between visits 16 px above give a status line naming each value in its place, the fractions rounded to two places.
 
 ### cas.tests.showcase.where.moved
 
 - Type: test
 - Title: Where it moved test
 - Intent: Check the script stores the box when the event is about its capsule.
-- Description: A layout.box event about the where-it-is capsule runs through the keep step.
+- Description: A layout.box event about the where-it-is capsule, with its home and Kept between visits as relations, runs through the keep steps and stores the box, the fraction and the relation to Kept between visits.
 
 ### cas.tests.spending.choose
 

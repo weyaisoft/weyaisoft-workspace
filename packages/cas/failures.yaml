@@ -462,52 +462,20 @@ failures:
   - id: FAIL-0057
     date: '2026-11-15'
     kind: platform_code
+    what_failed: 'A status line could not start a new line, so a capsule giving two facts (where it is, and where the capsule it names is) had one long line that wrapped wherever it ran out of room, leaving a lone "16 px away" at 1440 px.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 732: the status line keeps a line break written in its text (white-space: pre-line), so the where-it-is relation has a line of its own'
+    test: {file: app/gallery-browser.test.mjs, name: 'each Gallery capsule draws the parts its form has'}
+  - id: FAIL-0058
+    date: '2026-11-15'
+    kind: platform_code
     what_failed: 'The agent tool could add rules and wires only to a script, so words that follow the state (a greeting by the hour, a count, the next round''s date) could not be worked out by a program and shown in a text, table or chart.'
     concerns: {code: scripts/agent-tool/logic.ts}
     status: closed
     fix: 'PR 718: add_rule and wire work in a program''s nodes, add_output declares and feeds an output, and bind takes a program output as a port''s source'
     test: {file: app/convex/agent-logic.test.ts, name: 'an agent makes a program whose output a text shows: rules in its nodes, an output fed by one, and a text bound to it'}
-  - id: FAIL-0058
-    date: '2026-11-15'
-    kind: platform_code
-    what_failed: 'A table''s sort mark sat before the label on number columns and after it on the rest, small and faint, and every cell took tabular figures, so Fiddle-leaf fig showed a gap round its hyphen.'
-    concerns: {code: app/src/style.css}
-    status: closed
-    fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
-    test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
   - id: FAIL-0059
-    date: '2026-11-15'
-    kind: platform_code
-    what_failed: 'Every text''s body was held to 72ch, framed or not, so a notice in a full-width bar broke at about 620 px; and a paragraph or a wrapped heading could end on one word.'
-    concerns: {code: app/src/style.css}
-    status: closed
-    fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
-    test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
-  - id: FAIL-0060
-    date: '2026-11-15'
-    kind: platform_code
-    what_failed: 'A percent series'' y axis had no %, and a line chart''s last x label was centred on the plot''s edge, so it touched the card''s edge.'
-    concerns: {code: app/src/chart.tsx}
-    status: closed
-    fix: 'PR 722: the y axis writes % for a percent series, and a line chart''s last x label ends at the plot''s edge'
-    test: {file: app/chart-axis-browser.test.mjs, name: 'a line chart''s last x label ends at the plot''s edge, and a percent series writes % on its y axis'}
-  - id: FAIL-0061
-    date: '2026-11-15'
-    kind: platform_code
-    what_failed: 'A left or right bar scrolled away with a long page, so its navigation went out of view.'
-    concerns: {code: app/src/style.css}
-    status: closed
-    fix: 'PR 723: a side bar is sticky and at most a window tall on screens 700 px and taller'
-    test: {file: app/side-bar-sticky-browser.test.mjs, name: 'a left bar stays in view, a window tall, while a page three windows long scrolls to its end'}
-  - id: FAIL-0062
-    date: '2026-11-15'
-    kind: platform_code
-    what_failed: 'The address named a page by its whole id (page=blank.today), and the browser tab said Capsuleer whatever the app was called.'
-    concerns: {code: app/src/frame.tsx}
-    status: closed
-    fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
-    test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
-  - id: FAIL-0063
     date: '2026-11-15'
     kind: schema_gap
     what_failed: 'An input had no way to draw a send button, so a journal note could be saved only with Enter, and a text input kept a fixed width in a full-width card.'
@@ -515,3 +483,43 @@ failures:
     status: closed
     fix: 'PR 730: the input contract takes submit_key, a button after the field that sends as Enter does, and a filled input takes its capsule''s width'
     test: {file: app/input-submit-browser.test.mjs, name: 'a submit_key button sends what is typed as Enter does, and a filled input is as wide as its capsule'}
+  - id: FAIL-0060
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table''s sort mark sat before the label on number columns and after it on the rest, small and faint, and every cell took tabular figures, so Fiddle-leaf fig showed a gap round its hyphen.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
+    test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
+  - id: FAIL-0061
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every text''s body was held to 72ch, framed or not, so a notice in a full-width bar broke at about 620 px; and a paragraph or a wrapped heading could end on one word.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
+    test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
+  - id: FAIL-0062
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A percent series'' y axis had no %, and a line chart''s last x label was centred on the plot''s edge, so it touched the card''s edge.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 722: the y axis writes % for a percent series, and a line chart''s last x label ends at the plot''s edge'
+    test: {file: app/chart-axis-browser.test.mjs, name: 'a line chart''s last x label ends at the plot''s edge, and a percent series writes % on its y axis'}
+  - id: FAIL-0063
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A left or right bar scrolled away with a long page, so its navigation went out of view.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 723: a side bar is sticky and at most a window tall on screens 700 px and taller'
+    test: {file: app/side-bar-sticky-browser.test.mjs, name: 'a left bar stays in view, a window tall, while a page three windows long scrolls to its end'}
+  - id: FAIL-0064
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The address named a page by its whole id (page=blank.today), and the browser tab said Capsuleer whatever the app was called.'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
+    test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}

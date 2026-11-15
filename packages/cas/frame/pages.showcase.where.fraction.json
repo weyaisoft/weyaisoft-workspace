@@ -1,0 +1,117 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.fraction",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.fraction.title",
+    "help_key": "cas.pages.showcase.where.fraction.help",
+    "intent": "Hold the box last reported for the capsule, as fractions of the screen.",
+    "description": "The fraction the last layout.box event reported: the box divided by the window's width and height; zero until the first one."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.where",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "x": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "y": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "width": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "height": {
+            "kind": "decimal",
+            "unit": "ratio"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      },
+      "value": {
+        "x": "0",
+        "y": "0",
+        "width": "0",
+        "height": "0"
+      },
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "x": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "y": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "width": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "height": {
+            "kind": "decimal",
+            "unit": "ratio"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}
