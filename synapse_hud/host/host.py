@@ -23,7 +23,10 @@ written back as the dock's placement offsets and the size as sizing {mode: resiz
 
 The trusted ask surface: the dock hud.ask (in the sealed store.surfaces, which agents can neither see nor change)
 shows the oldest pending ask, naming the caller, the action and the node, above every other window. Only a real mouse
-click on its Approve or Refuse button, with the pointer inside the window, answers it: the host itself calls
+click on its Approve or Refuse button answers it: the press and the release seen by a low-level mouse hook
+(win32.Clicks) as not injected (no SendInput or mouse_event from any program counts), both inside the window, pressed
+at least the permission defaults' answer_after_s after this ask was drawn there (a click meant for what was under the
+pointer before never answers it), on the ask the page drew (its press names it). The host itself then calls
 Permissions.approve or refuse with by='owner' and hands the outcome to Answers (the asking agent collects its grant
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
@@ -55,6 +58,21 @@ DRAG_STEP_S = 0.015
 DRAG_LIMIT_S = 120
 FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
+CLICK_FRESH_S = 2  # A release older than this when the page's press arrives was not the click that sent it.
+
+
+def real_click(seen, rect, armed_at, now):
+    """Whether the last mouse press and release (win32.Clicks.seen()) were a real click inside rect: neither injected,
+    both inside, pressed no earlier than armed_at and released at most CLICK_FRESH_S before now."""
+    down, up = seen.get("down"), seen.get("up")
+    if not (down and up and rect) or armed_at is None:
+        return False
+
+    def inside(event):
+        return rect[0] <= event[1] < rect[0] + rect[2] and rect[1] <= event[2] < rect[1] + rect[3]
+
+    return (not down[3] and not up[3] and inside(down) and inside(up) and armed_at <= down[0] <= up[0]
+            and now - up[0] <= CLICK_FRESH_S)
 
 
 class Api:
@@ -220,8 +238,11 @@ class Window:
 
 
 class Host:
-    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None):
+    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+        self.clock = clock
+        self.clicks = win32.Clicks(clock)
+        self.ask_drawn = {}  # ask id -> when the page first drew it, shown, on the surface
         self.view = behaviours.view
         self.tree = Tree(store)
         self.log_line = log
@@ -265,6 +286,7 @@ class Host:
 
     def quit(self):
         self.stopping.set()
+        self.clicks.stop()
         self.dirty.set()
         for window in [*self.windows.values(), self.ask_window]:
             if window is not None:
@@ -330,7 +352,7 @@ class Host:
     def model_for(self, window):
         if window.ask:
             pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
-            return self.ask_model(pending, window) if pending else window.model
+            return self.ask_model(self.ask_shown, pending, window) if pending else window.model
         states = {b: ("on" if self.view.edit else "off") for b in self._edit_buttons()}
         view = {"edit": self.view.edit, "states": states}
         if window.frame:
@@ -458,6 +480,8 @@ class Host:
                                                                         "dock_width", "dock_height")):
                     window.drawn = message
                     self.fit(window, message)
+                    if window.ask:
+                        self.ask_seen(window, message)
             elif kind == "down":
                 self.raise_(window)
             elif kind == "field":
@@ -581,22 +605,34 @@ class Host:
             if shown not in pending:
                 shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
             fresh, self.ask_shown = shown != self.ask_shown, shown
+            self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
         if shown is None:
+            self.clicks.stop()
             if window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False
             window.want = False
             return
         window.want = True
+        if not self.clicks.start() and fresh:
+            self.log("ask: the mouse hook is off, so no click can answer the ask")
         if fresh or changed:
-            self.present(window, self.ask_model(pending[shown], window))
+            self.present(window, self.ask_model(shown, pending[shown], window))
             if fresh:
                 self.log(f"ask {shown} on the surface: {pending[shown]['caller']} {pending[shown]['action']} "
                          f"on {pending[shown]['node_id']}")
         if fresh and window.visible:
             self.raise_(window)
 
-    def ask_model(self, ask, window):
+    def ask_seen(self, window, drawn):
+        """The page drew this ask and the window shows it where the page drew it: from now, plus answer_after_s, a
+        real click can answer it."""
+        with self.lock:
+            ask_id = self.ask_shown
+            if ask_id and drawn.get("ask") == ask_id and window.visible and drawn.get("frame") == window.frame:
+                self.ask_drawn.setdefault(ask_id, self.clock())
+
+    def ask_model(self, ask_id, ask, window):
         node = self.store.get(ask["node_id"])
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
@@ -608,22 +644,26 @@ class Host:
                 for k, v in words.items():
                     text = text.replace(k, v)
                 model["nodes"][text_id]["fields"]["text"] = text
+        model["ask"] = ask_id  # The page names it in what it reports, so a click answers only the ask it drew.
         return model
 
     def answer(self, window, message):
-        """the owner's click on Approve or Refuse: a real mouse click inside the ask window, nothing else."""
+        """the owner's click on Approve or Refuse: a real mouse click inside the ask window, on the ask the page drew,
+        once it has been there answer_after_s; nothing else."""
         node = message.get("node")
         if node not in (APPROVE, REFUSE) or not window.visible:
-            return
-        x, y = win32.cursor()
-        r = win32.rect(window.hwnd) or [0, 0, 0, 0]
-        if message.get("pointer") is not True or not (r[0] <= x < r[0] + r[2] and r[1] <= y < r[1] + r[3]):
-            self.log("ask: a press that was not a mouse click inside the ask window was ignored")
             return
         with self.lock:
             ask_id = self.ask_shown
             ask = self.permissions.pending().get(ask_id) if ask_id else None
-            if ask is None:
+            if ask is None or message.get("ask") != ask_id:
+                self.log("ask: a press for an ask that is not the one on the surface was ignored")
+                return
+            drawn = self.ask_drawn.get(ask_id)
+            armed = None if drawn is None else drawn + self.permissions._setting("answer_after_s")
+            if message.get("pointer") is not True or not real_click(self.clicks.seen(), win32.rect(window.hwnd),
+                                                                    armed, self.clock()):
+                self.log("ask: a press that was not the owner's mouse click on the ask was ignored")
                 return
             if node == APPROVE:
                 grant = self.permissions.approve(ask_id, by=OWNER)

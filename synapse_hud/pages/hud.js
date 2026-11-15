@@ -52,7 +52,7 @@
     var x = Math.floor(l - c.left), y = Math.floor(t - c.top);
     if (f) hud.style.setProperty("transform", "translate(" + (-x) + "px, " + (-y) + "px)");
     post({type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
-          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f});
+          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null});
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
 
@@ -80,8 +80,9 @@
     var control = e.target.closest("[data-control]");
     if (control) { post({type: "control", node: nodeOf(e), control: control.dataset.control}); return; }
     var k = e.target.closest(".key");
-    // pointer: a real click with the mouse (not a key, not a script); the trusted ask surface needs it.
-    if (k) { post({type: "press", node: k.dataset.node, pointer: e.isTrusted && e.detail > 0}); return; }
+    // pointer: a click with the mouse (not a key, not a script); ask: the ask this page drew. The trusted ask surface
+    // needs both (and checks the click itself with its mouse hook).
+    if (k) { post({type: "press", node: k.dataset.node, pointer: e.isTrusted && e.detail > 0, ask: model && model.ask || null}); return; }
     if (local.menu && !e.target.closest(".menu")) { local.menu = null; redraw(); }
   });
   hud.addEventListener("change", function (e) {

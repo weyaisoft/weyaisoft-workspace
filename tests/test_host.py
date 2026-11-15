@@ -112,6 +112,37 @@ class AsksAndEdit(unittest.TestCase):
         with self.assertRaises(Refused):
             self.tools.call("agent:alpha", "answer", {"ask_id": "not-an-ask"})
 
+    def test_only_a_real_click_on_the_ask_drawn_answers_it(self):
+        """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
+        surface answer_after_s, or a press for an ask the page did not draw never answers; the owner's real click does."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host.host import Host
+        now = [100.0]
+        host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
+        seen = {}
+        host.clicks = SimpleNamespace(seen=lambda: dict(seen), start=lambda: True, stop=lambda: None)
+        first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
+        ask_id = first["ask_id"]
+        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0})
+        host.ask_shown = ask_id
+        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}})  # Drawn and shown at 100.0; counts from 101.0.
+        rect = [500, 300, 300, 120]
+
+        def click(at, injected=False, ask=ask_id):
+            seen.update(down=(at, 600, 350, injected), up=(at + 0.1, 600, 350, injected))
+            now[0] = at + 0.2
+            with mock.patch("synapse_hud.host.host.win32.rect", return_value=rect), \
+                    mock.patch("synapse_hud.host.host.win32.cursor", return_value=(600, 350)):
+                host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask})
+            return self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"]
+
+        self.assertEqual(click(105.0, injected=True), "waiting")  # Another program's made-up click.
+        self.assertEqual(click(100.5), "waiting")  # It popped up under the pointer as he clicked something else.
+        self.assertEqual(click(105.0, ask="ask-0123456789abcdef"), "waiting")  # The page drew another ask.
+        self.assertEqual(click(106.0), "approved")
+
     def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
         heard = []
         self.hud.view.listeners.append(lambda view, raised: heard.append(view.edit))

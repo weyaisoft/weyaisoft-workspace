@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as wt
+import threading
+import time
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -41,7 +43,18 @@ class DWM_BLURBEHIND(ctypes.Structure):  # noqa: N801
     _fields_ = [("dwFlags", wt.DWORD), ("fEnable", wt.BOOL), ("hRgnBlur", H), ("fTransitionOnMaximized", wt.BOOL)]
 
 
+class MSLLHOOKSTRUCT(ctypes.Structure):  # noqa: N801
+    _fields_ = [("pt", wt.POINT), ("mouseData", wt.DWORD), ("flags", wt.DWORD), ("time", wt.DWORD),
+                ("dwExtraInfo", ctypes.c_size_t)]
+
+
 MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, H, wt.HDC, ctypes.POINTER(wt.RECT), wt.LPARAM)
+HOOKPROC = ctypes.WINFUNCTYPE(wt.LPARAM, ctypes.c_int, wt.WPARAM, wt.LPARAM)
+WH_MOUSE_LL, HC_ACTION, WM_QUIT = 14, 0, 0x0012
+LLMHF_INJECTED, LLMHF_LOWER_IL_INJECTED = 0x1, 0x2
+# Every mouse button's press and release (left, right, middle, X).
+BUTTON_MESSAGES = {0x201: "down", 0x202: "up", 0x204: "down", 0x205: "up", 0x207: "down", 0x208: "up",
+                   0x20B: "down", 0x20C: "up"}
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -61,9 +74,16 @@ for _name, _res, _args in [
     ("SetProcessDpiAwarenessContext", wt.BOOL, [H]),
     ("EnumDisplayMonitors", wt.BOOL, [wt.HDC, H, MONITORENUMPROC, wt.LPARAM]),
     ("GetMonitorInfoW", wt.BOOL, [H, ctypes.POINTER(MONITORINFOEXW)]),
+    ("SetWindowsHookExW", H, [ctypes.c_int, HOOKPROC, H, wt.DWORD]),
+    ("CallNextHookEx", wt.LPARAM, [H, ctypes.c_int, wt.WPARAM, wt.LPARAM]),
+    ("UnhookWindowsHookEx", wt.BOOL, [H]),
+    ("GetMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT]),
+    ("PostThreadMessageW", wt.BOOL, [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]),
 ]:
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
+kernel32.GetModuleHandleW.restype, kernel32.GetModuleHandleW.argtypes = H, [wt.LPCWSTR]
+kernel32.GetCurrentThreadId.restype, kernel32.GetCurrentThreadId.argtypes = wt.DWORD, []
 dwmapi.DwmEnableBlurBehindWindow.restype = ctypes.c_long
 dwmapi.DwmEnableBlurBehindWindow.argtypes = [H, ctypes.POINTER(DWM_BLURBEHIND)]
 dwmapi.DwmSetWindowAttribute.restype = ctypes.c_long
@@ -208,3 +228,64 @@ def monitors():
 
     user32.EnumDisplayMonitors(None, None, MONITORENUMPROC(each), 0)
     return out
+
+
+class Clicks:
+    """Mouse button presses and releases as Windows saw them, from a low-level mouse hook (WH_MOUSE_LL) on a thread of
+    its own while start()ed: when, where (device pixels) and whether Windows marked each one injected (SendInput,
+    mouse_event or any other program's made-up input). The trusted ask surface counts only a press and release that
+    were not injected. The hook only watches: every event is passed on unchanged, and no key is ever taken."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.last = {}  # "down" | "up" -> (at, x, y, injected)
+        self.thread, self.thread_id, self.hooked = None, 0, False
+
+    def start(self):
+        """Watch from now on (a press seen before start() never counts); returns whether the hook is on."""
+        if self.thread is not None and self.thread.is_alive():
+            return self.hooked
+        with self.lock:
+            self.last = {}
+        ready = threading.Event()
+        self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="clicks")
+        self.thread.start()
+        ready.wait(5)
+        return self.hooked
+
+    def stop(self):
+        thread, tid = self.thread, self.thread_id
+        if thread is not None and thread.is_alive() and tid:
+            user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
+            thread.join(5)
+        with self.lock:
+            self.last = {}
+
+    def seen(self):
+        with self.lock:
+            return dict(self.last)
+
+    def _hook(self, code, wparam, lparam):
+        if code == HC_ACTION and wparam in BUTTON_MESSAGES:
+            info = ctypes.cast(ctypes.c_void_p(lparam), ctypes.POINTER(MSLLHOOKSTRUCT)).contents
+            injected = bool(info.flags & (LLMHF_INJECTED | LLMHF_LOWER_IL_INJECTED))
+            with self.lock:
+                self.last[BUTTON_MESSAGES[wparam]] = (self.clock(), info.pt.x, info.pt.y, injected)
+        return user32.CallNextHookEx(None, code, wparam, lparam)
+
+    def _run(self, ready):
+        proc = HOOKPROC(self._hook)  # Held for the hook's life: ctypes frees a callback nothing refers to.
+        self.thread_id = kernel32.GetCurrentThreadId()
+        hook = user32.SetWindowsHookExW(WH_MOUSE_LL, proc, kernel32.GetModuleHandleW(None), 0)
+        self.hooked = bool(hook)
+        ready.set()
+        if not hook:
+            return
+        try:
+            msg = wt.MSG()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                pass
+        finally:
+            user32.UnhookWindowsHookEx(hook)
+            self.hooked, self.thread_id = False, 0
