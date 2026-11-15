@@ -395,6 +395,7 @@
         "UseOrganizationListResult",
         "UseOrganizationResult",
         "UsePasskeysResult",
+        "UseReverificationOptions",
         "UseSessionsResult",
         "UseUserResult",
         "UserAccount",
@@ -409,6 +410,7 @@
         "useOrganization",
         "useOrganizationList",
         "usePasskeys",
+        "useReverification",
         "useSessions",
         "useUser"
       ],
