@@ -23,7 +23,7 @@ import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, fra
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, portInput, useFrame, useFrameState, type Form, type Frame } from './frame'
-import { useDialog } from './dialog'
+import { useDialog, type DialogAsk } from './dialog'
 import { OpenDialog } from './dialog-screens'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
@@ -39,13 +39,13 @@ import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { boundProgram, contentValues, readsPorts } from './content'
 import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
-import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
+import { RedrawContext, useRedraw, withBanner } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
-import { AppMissing, appTiles, openingApp } from './launcher'
+import { appHref, appTiles, openingApp } from './launcher'
 import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
@@ -149,6 +149,17 @@ const heldLogic = (image: AppImage, capsule: Capsule) => capsule.home?.host === 
 const rootsIn = (image: AppImage, unplaced: ReadonlyMap<string, string>) => Object.entries(image.capsules)
   .filter(([id, c]) => c.renderer === 'app' && (!c.home || unplaced.has(id))).map(([id]) => id).sort()
 export const appRoots = (image: AppImage) => rootsIn(image, scene(image).unplaced)
+
+// The app a page draws: the one the address names (?app=); with none, the one holding the store's launcher
+// (src/launcher.tsx). Issue #648: an address naming an app the store doesn't hold, with no refused entry to say why, is
+// a link that went stale or was mistyped: the app holding the launcher is drawn, with the cas.app_missing dialog naming
+// what was asked (src/dialog-screens.tsx). Closing it puts that app's address in place of the one asked.
+export function drawnApp(image: AppImage, refusedFrom: AppImage, locale: string, appId: string | undefined, roots = appRoots(image)) {
+  const opening = openingApp(image, locale, roots)
+  const asked = appId !== undefined && !roots.includes(appId) && roots.includes(opening)
+    && !refusedEntriesOf(refusedFrom).some(entry => entry.id === appId) ? appId : undefined
+  return { root: asked !== undefined ? opening : appId ?? opening, asked }
+}
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
   const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
@@ -348,9 +359,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
   }, [previewing, barRuntime, reads, watch, saved])
   const source = fitted.image
-  // The app drawn is the one the address names (?app=); with none, the one holding the store's launcher (src/launcher.tsx).
   const roots = useMemo(() => appRoots(source), [source])
-  const root = appId ?? openingApp(source, locale, roots)
+  const { root, asked } = drawnApp(source, compiled ?? saved, locale, appId, roots)
+  const [answered, setAnswered] = useState(false)
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
@@ -501,7 +512,16 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
-  const dialog = useDialog(image, root, elements.current)
+  // Goal 24d: while History's redraw shows, its banner (the cas.redraw dialog capsule) is open over the app.
+  const redraw = useContext(RedrawContext)
+  const forced: DialogAsk | undefined = redraw?.state?.drawn ? { target: 'redraw', subject: root }
+    : asked !== undefined && !answered ? { target: 'missing', subject: root } : undefined
+  const dismiss = useCallback(() => {
+    if (forced?.target === 'redraw') { redraw?.back(); return }
+    setAnswered(true)
+    window.history.replaceState(window.history.state, '', appHref(root))
+  }, [forced?.target, redraw, root])
+  const dialog = useDialog(image, root, elements.current, forced)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) {
@@ -511,11 +531,6 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     const raw = (id: string) => { const entry = table[id]; return object(entry) ? entry : undefined }
     const why = refusedEntriesOf(compiled ?? saved).filter(entry => appId !== undefined ? entry.id === appId
       : !object(raw(entry.id)?.home)).map(entry => ` ${entry.message}`).join('')
-    // Issue #648: an address naming an app the store doesn't hold, with nothing refused to say why, is a link that went
-    // stale or was mistyped: it says so and leads to the store's launcher.
-    const home = appId === undefined || why ? undefined : openingApp(source, locale, roots)
-    if (home !== undefined && home !== appId && roots.includes(home))
-      return <>{notices}<AppMissing image={source} locale={locale} asked={appId!} home={home} /></>
     return <>{notices}<p role="alert">{said('cas.app.none', { why })}</p></>
   }
   if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
@@ -532,7 +547,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
           every capsule, with its screen (src/dialog.tsx, src/dialog-screens.tsx). */}
       {dialog.open && <OpenDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
         frame={frame} style={theme.style} close={dialog.close} root={root} elements={elements.current}
-        follow={menu.follow}>
+        follow={menu.follow} dismiss={forced ? dismiss : undefined} asked={asked} revision={redraw?.state?.revision}>
         <Draw id={dialog.open.id} ancestors={[root]} /></OpenDialog>}
     </ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
@@ -949,8 +964,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // Goal 28a: a version 2 table, chart or text reads its bound input ports, and a table's row selection is raised into
     // the scripts that start on table.row_selected (src/content.ts).
     const values = readsPorts(renderer) ? contentValues(capsule, port => portInput(frame, id, port)) : undefined
-    const select = renderer === 'table' && frame.machines?.raise
-      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined
+    const select = renderer !== 'table' ? undefined : frame.select?.(id) ?? (frame.machines?.raise
+      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined)
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
@@ -1155,10 +1170,11 @@ export function App() {
   // read-only (src/redraw.tsx); live updates keep reaching now, drawn again on Back.
   const redraw = useRedraw(live.active ? live.view?.store?.address : undefined)
   const then = redraw.state?.drawn
-  const shown = then ? { ...view, image: then.image, compiled: then.compiled, errors: then.errors } : view
+  // The banner over it is the platform's cas.redraw capsule as now has it, which an image from before it may lack.
+  const shown = then ? { ...view, image: withBanner(then.image, view.image), compiled: then.compiled, errors: then.errors } : view
   // Goal 28f: the app the page draws, as ImageView picks it, so only that app's scripts start (src/launcher.tsx).
-  const opened = useMemo(() => shown.image && (query.get('app') ?? openingApp(shown.image, locale, appRoots(shown.image))),
-    [shown.image, query, locale])
+  const opened = useMemo(() => shown.image && drawnApp(shown.image, shown.compiled ?? shown.image, locale, query.get('app') ?? undefined).root,
+    [shown.image, shown.compiled, query, locale])
   const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store, opened)
   // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
   const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])
@@ -1214,6 +1230,5 @@ export function App() {
     <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
       compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
       appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
-    {then && <RedrawBanner revision={redraw.state!.revision} words={imageWords(view.image, locale)} back={redraw.back} />}
   </RedrawContext.Provider> : null
 }

@@ -3,7 +3,7 @@
    capsule inside (the one capsule not inside another) draws its heading and children by its own renderer, frameless,
    and its children scroll under a heading that keeps the title and the close button in view. It fits the viewport at
    every width. A table in it wraps its cells' text to the card's width rather than cut it off. */
-.capsule-dialog { box-sizing: border-box; width: min(30rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+.capsule-dialog { box-sizing: border-box; width: min(max(30rem, var(--dialog-min, 0px)), calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
   border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text);
   font-family: var(--theme-body_font); box-shadow: var(--theme-panel_shadow); overflow: hidden; }
 .capsule-dialog[open] { display: flex; flex-direction: column; }
@@ -22,3 +22,9 @@
 .capsule-dialog .table-grid td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 /* What the open screen says aloud (a refusal), for screen readers; its capsules show it. */
 .capsule-dialog-said { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Goal 24d: History's redraw banner (the cas.redraw capsule) is a dialog that is not modal: fixed over the app's bottom
+   edge, centred, its line and Back to now side by side where they fit. */
+.capsule-dialog[data-banner] { position: fixed; inset: auto 8px 8px; z-index: 2147483646; width: fit-content; max-width: calc(100vw - 16px);
+  margin-inline: auto; }
+.capsule-dialog[data-banner] [data-capsule-id]:not([data-capsule-id] *) > .capsule-host { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 16px; padding: 8px 12px; }

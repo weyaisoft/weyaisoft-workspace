@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0041 REQ-0045 REQ-0046 TST-0030
 // trace: TST-0031
 // Goal 7 (REQ-0046): rolling back a chosen set of capsules from the History page (src/history.tsx, src/rollback.tsx),
-// on the real CAS image against the store's fake. Each entry's "Roll back to here…" opens a panel under it listing every
+// on the real CAS image against the store's fake. Each entry's "Roll back to here…" opens the Roll back dialog listing every
 // capsule whose values the person may change that differ between then and now, each checked, with what changes; a capsule
 // the log can't account for is disabled with the store's reason. Roll back saves one change set that makes exactly the
 // chosen capsules' values what they were then, by the person; a refusal shows in the panel and saves nothing; the rollback
@@ -27,8 +27,16 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-beforeEach(() => { live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440) })
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
+beforeEach(() => {
+  live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+  // jsdom has no modal dialogs; Roll back is the cas.rollback dialog capsule (src/dialog.tsx).
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+})
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/')
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+})
 
 const PAGE = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
 const NAV = 'cas.navigation', NOTE = 'cas.floating', APP = 'cas.app', BAR = 'cas.bar.bottom'
@@ -40,8 +48,10 @@ const title = (id: string) => word((cas as unknown as AppImage).capsules[id].tex
 const list = () => document.querySelector<HTMLElement>(`[data-capsule-id="${LIST}"]`)!
 const row = (revision: number) => list().querySelector<HTMLElement>(`li[data-revision="${revision}"]`)!
 const control = (revision: number) => within(row(revision)).getByRole('button', { name: `Roll back to here… (revision ${revision})` })
-const panel = (revision: number) => screen.getByRole('region', { name: `Roll back to revision ${revision}` })
+const panel = (revision: number) => screen.getByRole('dialog', { name: `Roll back to revision ${revision}` })
 const box = (revision: number, id: string) => within(panel(revision)).getByRole('checkbox', { name: new RegExp(`${title(id)}.*${id.replace('.', '\\.')}`) })
+// What an element shows: its text without the design style sheets the dialog's capsules carry.
+const shownText = (element: HTMLElement) => { const copy = element.cloneNode(true) as HTMLElement; copy.querySelectorAll('style').forEach(e => e.remove()); return copy.textContent ?? '' }
 const mine = async (fake: ReturnType<typeof fakeStore>) => (await loadStoredValues(address, fake.fetch))
   .filter(v => v.scope === 'personal').map(v => [v.capsule, v.setting, v.value]).sort()
 
@@ -77,7 +87,7 @@ test('every entry offers a compact Roll back to here… control, a Tab stop that
     const button = control(revision)
     expect(button).toHaveTextContent(word('cas.history.rollback'))
     expect(button).toHaveAttribute('data-focus-stop')
-    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
     expect(button).toHaveClass('reset-link')
   }
 })
@@ -87,7 +97,7 @@ test('three saves to three capsules: rolling back one from History restores only
   await open(4)
   // Since revision 4 the opacity and the status line changed; the thickness, saved at 4, didn't.
   const rows = within(panel(4)).getAllByRole('checkbox')
-  expect(rows.map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE])
+  expect(rows.map(r => r.closest('tr')!.dataset.key)).toEqual([APP, NOTE])
   expect(rows.every(r => (r as HTMLInputElement).checked && !(r as HTMLInputElement).disabled)).toBe(true)
   expect(box(4, NOTE)).toHaveAccessibleDescription('Opacity 55 → 100')
   expect(box(4, APP)).toHaveAccessibleDescription('Show status line false → true')
@@ -97,7 +107,7 @@ test('three saves to three capsules: rolling back one from History restores only
   act(() => within(panel(4)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
   expect(await mine(fake)).toEqual([[APP, STATUS, false], [NAV, THICKNESS, 300]])
-  await waitFor(() => expect(screen.queryByRole('region', { name: 'Roll back to revision 4' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Roll back to revision 4' })).toBeNull())
   await waitFor(() => expect(document.activeElement).toBe(control(4)))
 })
 
@@ -109,7 +119,7 @@ test('a rename going back names the title it goes back to, not a blank', async (
   })
   await open(4)
   // The row is labelled with the title now (Trade); its line says what the tab is called once rolled back.
-  expect(panel(4).querySelector(`li[data-capsule="${TAB}"] input`)).toHaveAccessibleDescription(`Name Trade → ${title(TAB)}`)
+  expect(panel(4).querySelector(`tr[data-key="${TAB}"] input`)).toHaveAccessibleDescription(`Name Trade → ${title(TAB)}`)
 })
 
 test('the change set holds only the chosen capsule\'s entries: a set back to the value then, or a reset of one saved since', async () => {
@@ -134,7 +144,7 @@ test('the change set holds only the chosen capsule\'s entries: a set back to the
   // The note is as it was then, so only the thickness is left to roll back.
   await waitFor(() => expect(list().querySelectorAll('li.history-entry').length).toBe(4))
   await open(4)
-  expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([NAV])
+  expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([NAV])
 })
 
 test('rolling back two capsules saves one change set for both, its intent counting them', async () => {
@@ -228,7 +238,7 @@ test('a refusal shows in the panel and nothing is saved', async () => {
 test('the rollback is a new History entry by the person, and it offers Undo', async () => {
   const fake = await withStore({}, threeSaves)
   await open(5)
-  expect(within(panel(5)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP])
+  expect(within(panel(5)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([APP])
   act(() => within(panel(5)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(list().querySelector<HTMLElement>('li.history-entry')!.dataset.revision).toBe('7'))
   const top = row(7)
@@ -241,27 +251,25 @@ test('the rollback is a new History entry by the person, and it offers Undo', as
   expect(await mine(fake)).toEqual([[APP, STATUS, false], [NOTE, OPACITY, 55], [NAV, THICKNESS, 300]])
 })
 
-test('the panel is a labelled region in keyboard order; Escape and Cancel close it and focus returns to its control', async () => {
+test('Roll back is a labelled dialog in keyboard order; Escape and Cancel close it and focus returns to its control', async () => {
   await withStore({}, threeSaves)
   await open(4)
-  const region = panel(4), button = control(4)
-  expect(button).toHaveAttribute('aria-expanded', 'true')
-  expect(button).toHaveAttribute('aria-controls', region.id)
-  // Opening moves focus into the panel; control, panel, rows and buttons follow in that order, each a Tab stop.
-  expect(document.activeElement).toBe(region)
-  const stops = [...row(4).querySelectorAll<HTMLElement>('[data-focus-stop]')].filter(e => row(4).contains(e))
-  const order = [button, region, box(4, APP), box(4, NOTE), within(region).getByRole('button', { name: word('cas.history.rollback.save') }),
-    within(region).getByRole('button', { name: word('cas.history.rollback.cancel') })]
-  expect(stops.slice(stops.indexOf(button))).toEqual(order)
-  expect(region).toHaveTextContent(`${title(NOTE)}`)
-  expect(region).toHaveTextContent(NOTE)
-  fireEvent.keyDown(box(4, NOTE), { key: 'Escape', code: 'Escape' })
-  await waitFor(() => expect(screen.queryByRole('region', { name: 'Roll back to revision 4' })).toBeNull())
+  const dialog = panel(4), button = control(4)
+  expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+  // Opening moves focus into the dialog; its close button, rows and buttons follow in that order, each a Tab stop.
+  expect(dialog.contains(document.activeElement)).toBe(true)
+  const stops = [...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
+  expect(stops).toEqual([within(dialog).getByRole('button', { name: word('keys.close') }), box(4, APP), box(4, NOTE),
+    within(dialog).getByRole('button', { name: word('cas.history.rollback.save') }),
+    within(dialog).getByRole('button', { name: word('cas.history.rollback.cancel') })])
+  expect(dialog).toHaveTextContent(`${title(NOTE)}`)
+  expect(dialog).toHaveTextContent(NOTE)
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Roll back to revision 4' })).toBeNull())
   expect(document.activeElement).toBe(control(4))
-  expect(control(4)).toHaveAttribute('aria-expanded', 'false')
   await open(4)
   act(() => within(panel(4)).getByRole('button', { name: word('cas.history.rollback.cancel') }).click())
-  await waitFor(() => expect(screen.queryByRole('region', { name: 'Roll back to revision 4' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Roll back to revision 4' })).toBeNull())
   expect(document.activeElement).toBe(control(4))
 })
 
@@ -285,7 +293,7 @@ test('a store update from elsewhere redraws the page in place and keeps the open
   await waitFor(() => expect(list().querySelectorAll('li.history-entry')).toHaveLength(4))
   expect(list().closest('[data-capsule-id]')).toBe(section)
   // The thickness now differs from revision 4 too; the person's unchecked status line stays unchecked.
-  await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, NAV]))
+  await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([APP, NOTE, NAV]))
   expect(box(4, APP)).not.toBeChecked()
   expect(box(4, NOTE)).toBeChecked()
   // The thickness is new to the panel since it opened, so it starts unchecked and says so.
@@ -316,7 +324,7 @@ test("values are compared and saved in their current form: a capsule only a cata
     values: [stored(NOTE, OPACITY, 'personal', 50), stored(NAV, THICKNESS, 'personal', 320, { revision: 2 }), stored(APP, STATUS, 'personal', false)],
     reply: { setting_values_as_of: asOfReply(4, then, [{ ...then[0], value: 50 }, { ...then[1], value: 310 }, reason, null]) } })
   await open(4)
-  expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NAV])
+  expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([APP, NAV])
   // The thickness goes back to 300 in its current form, 310, over the person's 320.
   expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 310')
   expect(box(4, APP)).toBeDisabled()
@@ -350,8 +358,8 @@ test('after the last entry, Roll back to before revision <oldest>… opens the p
   expect(before.compareDocumentPosition(row(4)) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   act(() => before.click())
   await waitFor(() => expect(within(panel(3)).getAllByRole('checkbox')).toHaveLength(3))
-  expect(before).toHaveAttribute('aria-expanded', 'true')
-  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, NAV])
+  expect(before).toHaveAttribute('aria-haspopup', 'dialog')
+  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([APP, NOTE, NAV])
   act(() => within(panel(3)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
   expect(fake.changeSets().at(-1)).toMatchObject({ intent: 'Roll back 3 capsules to revision 3', set: [] })
@@ -417,7 +425,7 @@ test('shared values: one the person may set is listed and saved; locked, closed 
   })
   act(() => within(list()).getByRole('button', { name: 'Roll back to before revision 4…' }).click())
   await waitFor(() => expect(within(panel(3)).getAllByRole('checkbox')).toHaveLength(1))
-  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([NAV])
+  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([NAV])
   expect(box(3, NAV)).toHaveAccessibleDescription('Thickness 260 → 224')
   act(() => within(panel(3)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
   await waitFor(() => expect(fake.world.revision).toBe(8))
@@ -438,7 +446,7 @@ test('a secret stored value is listed without its values, and goes back still ma
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
   expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300')
-  expect(panel(4).textContent).not.toMatch(/91|57/)
+  expect(shownText(panel(4))).not.toMatch(/91|57/)
   save()
   await waitFor(() => expect(fake.world.revision).toBe(7))
   expect(fake.changeSets().at(-1)).toMatchObject({ set: expect.arrayContaining([
@@ -450,7 +458,7 @@ test('a setting the labels make confidential is listed without its values', asyn
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
   expect(box(4, APP)).toHaveAccessibleDescription('Show status line false → true')
-  expect(panel(4).textContent).not.toMatch(/55|100/)
+  expect(shownText(panel(4))).not.toMatch(/55|100/)
 })
 
 test('a side worked out from a secret stored at another scope stays hidden', async () => {
@@ -462,7 +470,7 @@ test('a side worked out from a secret stored at another scope stays hidden', asy
     reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
-  expect(panel(4).textContent).not.toMatch(/57|60/)
+  expect(shownText(panel(4))).not.toMatch(/57|60/)
 })
 
 test('a secret stored then and removed since still hides the setting', async () => {
@@ -473,7 +481,7 @@ test('a secret stored then and removed since still hides the setting', async () 
     reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription(expect.stringContaining(SECRET.replace('{setting}', 'Opacity')))
-  expect(panel(4).textContent).not.toMatch(/57|60/)
+  expect(shownText(panel(4))).not.toMatch(/57|60/)
 })
 
 // Goal 24c: what the store's plan lists since revision 4, and what it adds for the capsules chosen.
@@ -491,16 +499,16 @@ test('capsules put or deleted since are listed by how their definitions differ; 
   } }, threeSaves)
   await open(4)
   const region = panel(4)
-  expect(within(region).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, 'spec.lost', 'spec.old', 'spec.room'])
-  expect(region.querySelector('li[data-capsule="spec.room"]')).toHaveTextContent(word('cas.history.rollback.definition.added'))
-  expect(region.querySelector('li[data-capsule="spec.old"]')).toHaveTextContent(word('cas.history.rollback.definition.removed'))
+  expect(within(region).getAllByRole('checkbox').map(r => r.closest('tr')!.dataset.key)).toEqual([APP, NOTE, 'spec.lost', 'spec.old', 'spec.room'])
+  expect(region.querySelector('tr[data-key="spec.room"]')).toHaveTextContent(word('cas.history.rollback.definition.added'))
+  expect(region.querySelector('tr[data-key="spec.old"]')).toHaveTextContent(word('cas.history.rollback.definition.removed'))
   // Added and removed since: nothing differs, so it isn't listed.
-  expect(region.querySelector('li[data-capsule="spec.both"]')).toBeNull()
+  expect(region.querySelector('tr[data-key="spec.both"]')).toBeNull()
   const lost = definitionBox(4, 'spec.lost')
   expect(lost).toBeDisabled()
   expect(lost).toHaveAccessibleDescription(expect.stringContaining(`Can't roll back its definition. ${LOST}.`))
   // A value row keeps its line; the listing was asked with no capsules, and the chosen definitions planned in row order.
-  expect(region.querySelector(`li[data-capsule="${NOTE}"]`)).toHaveTextContent('55 → 100')
+  expect(region.querySelector(`tr[data-key="${NOTE}"]`)).toHaveTextContent('55 → 100')
   await waitFor(() => expect(asked).toContainEqual(['spec.old', 'spec.room']))
   expect(asked[0]).toEqual([])
 })
@@ -512,13 +520,15 @@ test('choosing a definition lists what the store adds so no reference breaks, an
     { id: 'spec.host', now: false, then: 'present', added_by: { capsule: NAV, field: 'family.of', side: 'needed' } }] } }, threeSaves)
   await open(4)
   const region = panel(4)
-  const also = await within(region).findByRole('list', { name: word('cas.history.rollback.also') })
-  expect([...also.querySelectorAll('li')].map(li => li.textContent)).toEqual([
+  // The also table, after its line saying why they go too.
+  await waitFor(() => expect(region).toHaveTextContent(word('cas.history.rollback.also')))
+  const also = region.querySelector<HTMLElement>('[data-capsule-id="cas.rollback.also"]')!
+  expect([...also.querySelectorAll('tbody tr')].map(tr => tr.textContent)).toEqual([
     `${title(NAV)} (${NAV}) - its home.capsule names spec.room, which goes`,
     `spec.host (spec.host) - ${title(NAV)}'s family.of names it as it was then`])
   expect(saveButton(4)).toBeEnabled()
-  // The status line stays in place, empty once the plan is read, so the next "checking" is announced.
-  expect(within(region).getByRole('status')).toHaveTextContent(/^$/)
+  // Once the plan is read the dialog no longer says it is checking.
+  expect(region).not.toHaveTextContent(word('cas.history.rollback.planning').replace('{revision}', '4'))
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
   const call = fake.calls.find(c => c.name === 'rollback_capsules')!
@@ -554,7 +564,7 @@ test('a listing or plan the store can\'t give is named, never guessed', async ()
   expect(await within(panel(4)).findByRole('alert')).toHaveTextContent("The capsules changed since revision 4 couldn't be listed: " +
     "The store can't plan a rollback to revision 4: R_ROLLBACK: Revision 4 is outside the log; it can roll back to revisions 5 to 6")
   // The values still roll back: their rows stay, and Roll back saves them.
-  expect(panel(4).querySelector(`li[data-capsule="${NOTE}"]`)).toHaveTextContent('55 → 100')
+  expect(panel(4).querySelector(`tr[data-key="${NOTE}"]`)).toHaveTextContent('55 → 100')
   expect(saveButton(4)).toBeEnabled()
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))

@@ -86,7 +86,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     <span className="effect-notice-text">{text}</span>
     <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
       ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
-      onClick={() => close(key)}>×</button>
+      onClick={() => close(key)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
   </>
   const loud = ordered.filter(notice => notice.level !== 'quiet'), quiet = ordered.filter(notice => notice.level === 'quiet')
   const shown = notices.length ? <>

@@ -1386,6 +1386,26 @@
   "cas.store.unread": "The store could not be read.",
   "cas.intent.apply_layout": "Apply layout {name}",
   "cas.intent.save_layout": "Save layout {name}",
-  "cas.layouts.not_applied.reason": "{line} {reason}"
+  "cas.layouts.not_applied.reason": "{line} {reason}",
+  "cas.launcher.missing.asked.title": "What the address asks for",
+  "cas.launcher.missing.hint.title": "Why it may be missing",
+  "cas.launcher.missing.actions.title": "Missing app actions",
+  "cas.launcher.missing.help": "Says an address named an app this store doesn't hold; All apps shows the ones it does.",
+  "cas.history.redraw.banner.title": "Showing a past revision",
+  "cas.history.redraw.line.title": "Which revision",
+  "cas.history.redraw.actions.title": "Redraw actions",
+  "cas.history.redraw.help": "The app as it looked right after a saved revision, read-only. Back to now, or Escape, returns.",
+  "cas.history.rollback.help": "Puts back what the capsules you choose had at a revision, as one change you can undo.",
+  "cas.history.rollback.note.title": "Where the list stands",
+  "cas.history.rollback.rows.title": "What it puts back",
+  "cas.history.rollback.also.title": "Also put back",
+  "cas.history.rollback.refusal.title": "Why it can't be saved",
+  "cas.history.rollback.actions.title": "Roll back actions",
+  "cas.history.rollback.column.title": "Capsule",
+  "cas.history.rollback.column.capsule": "Id",
+  "cas.history.rollback.column.line": "What changes",
+  "cas.history.rollback.column.note": "Note",
+  "cas.history.rollback.column.added": "Capsule",
+  "cas.table.chosen": "Chosen"
  }
 }

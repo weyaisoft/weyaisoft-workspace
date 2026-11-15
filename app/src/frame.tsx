@@ -52,6 +52,7 @@ export interface Frame {
   act?: (capsule: string) => Act | undefined
   title?: (capsule: string, title: string) => string
   members?: (capsule: string) => ReactNode | undefined
+  select?: (capsule: string) => ((row: number, key: string) => void) | undefined
   // Inside a dialog (src/dialog.tsx) a capsule is not a focus stop of its own: Tab goes from control to control.
   inDialog?: boolean
 }

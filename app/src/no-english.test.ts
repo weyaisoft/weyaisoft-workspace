@@ -23,7 +23,7 @@ const NOT_WORDS = new Set([
   'Chromium', 'UTC', 'Europe',
 ])
 // Files still to convert, each named with the screen it draws; emptied as each is made capsules (issue 752).
-const PENDING = new Set<string>(['file-effects.tsx', 'launcher.tsx'])
+const PENDING = new Set<string>(['file-effects.tsx'])
 
 // Two or more plain words (letters, an apostrophe, closing punctuation) separated by spaces, or one capitalised word.
 const PLAIN = /^[A-Za-z][a-z']*[a-z][.,:;?!…]*$/

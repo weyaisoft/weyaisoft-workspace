@@ -24,7 +24,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, HISTORY_LIMIT, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
-import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
+import { askRollback, ROLLBACK_WORDS, undoHideRefusal } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
 import { WhereWasIt, type WhereState } from './live-history'
 import { REDRAW_WORDS, RedrawContext } from './redraw'
@@ -77,7 +77,7 @@ export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_b
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.
-interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState
+interface HistoryState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState
   where?: WhereState }
 interface HistoryFocus { current?: string; move?: boolean }
 export interface HistoryMemory {
@@ -85,7 +85,7 @@ export interface HistoryMemory {
   update: (capsule: string, patch: (state: HistoryState) => Partial<HistoryState>) => void
   focus: Map<string, HistoryFocus>
 }
-const EMPTY: HistoryState = { off: new Set() }
+const EMPTY: HistoryState = {}
 export function useHistoryMemory(): HistoryMemory {
   const [states, setStates] = useState<ReadonlyMap<string, HistoryState>>(new Map())
   const focus = useRef(new Map<string, HistoryFocus>())
@@ -166,15 +166,6 @@ export function History({ view }: { view: RendererView }) {
     if (target && !target.matches(':disabled')) { focus.move = false; target.focus() }
   })
   const moveTo = (key: string) => { focus.current = key; focus.move = true }
-  const toggle = (revision: number) => {
-    const opening = state.open !== revision
-    update(() => ({ open: opening ? revision : undefined, off: new Set(), refusal: undefined, saving: false, seen: undefined, fresh: undefined }))
-    moveTo(opening ? `panel:${revision}` : `rollback:${revision}`)
-  }
-  const close = (revision: number) => {
-    update(() => ({ open: undefined, off: new Set(), refusal: undefined, saving: false, seen: undefined, fresh: undefined }))
-    moveTo(`rollback:${revision}`)
-  }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
   // A redraw lists the entries as they stood right after its revision, read with its image (src/redraw.tsx).
   const past = redrawn?.drawn?.history
@@ -188,11 +179,8 @@ export function History({ view }: { view: RendererView }) {
     state={state.where ?? {}} set={patch => update(previous => ({ where: patch(previous.where ?? {}) }))} />
   if (!rows.length) return <div ref={list} className="history"><p className="history-note">{said(view.word, WORDS.none)}</p>{where}</div>
   const control = (revision: number, words: string, label?: string) => <button type="button" className="reset-link history-rollback"
-    data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-expanded={state.open === revision}
-    aria-controls={state.open === revision ? `${prefix}-rollback-${revision}` : undefined} onClick={() => toggle(revision)}>{words}</button>
-  const panel = (revision: number) => state.open === revision && view.world && <RollbackPanel revision={revision}
-    id={`${prefix}-rollback-${revision}`} store={store} world={view.world} word={view.word} state={state} set={update}
-    close={() => close(revision)} saved={() => { close(revision); setUndone(n => n + 1) }} />
+    data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-haspopup="dialog"
+    onClick={event => askRollback(event.currentTarget, revision)}>{words}</button>
   // The revision before the last entry listed: rolling back to it undoes that entry too.
   const last = rows[rows.length - 1].revision
   return <div ref={list} className="history">
@@ -223,12 +211,10 @@ export function History({ view }: { view: RendererView }) {
           {fill(said(view.word, REDRAW_WORDS.reading), { revision: row.revision })}</p>}
         {redrawn?.revision === row.revision && redrawn.error !== undefined && <p className="history-refusal" role="alert">
           {fill(said(view.word, REDRAW_WORDS.refused), { reason: redrawn.error })}</p>}
-        {panel(row.revision)}
       </li>
     })}
   </ol>
   <div className="history-before">
     {control(last - 1, fill(said(view.word, ROLLBACK_WORDS.before), { revision: last }))}
-    {panel(last - 1)}
   </div></div>
 }

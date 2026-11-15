@@ -10,6 +10,7 @@
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useContext } from 'react'
+import type { DialogAsk } from './dialog-ask'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { CommandLine, CommandLineContext, useCommandLines, type CommandLines } from './command'
@@ -340,10 +341,14 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   const offer = within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })
   // Focus, which was on Deny, moves to the offer that took its place.
   await waitFor(() => expect(offer).toHaveFocus())
-  expect(offer).toHaveAttribute('aria-expanded', 'false')
+  // It asks for the Roll back dialog capsule (the app draws it, src/dialog.tsx) as of the revision before the command's,
+  // about the command line, with the offer to give focus back to.
+  expect(offer).toHaveAttribute('aria-haspopup', 'dialog')
+  const asked: DialogAsk[] = []
+  const ask = (event: Event) => asked.push((event as CustomEvent<DialogAsk>).detail)
+  document.addEventListener('capsule-dialog', ask)
   fireEvent.click(offer)
-  expect(offer).toHaveAttribute('aria-expanded', 'true')
-  expect(document.getElementById(offer.getAttribute('aria-controls')!)).toHaveClass('rollback-panel')
+  expect(asked).toEqual([{ target: 'rollback', subject: LINE, facts: { revision: 3 }, opener: offer }])
   expect(hand).not.toHaveBeenCalled()
   // Approve settles a request done, then runs its effect through the handlers, once.
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'open_capsule capsule cas.floating' } })
@@ -366,8 +371,8 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   const offers = within(list()).getAllByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '6') })
   expect(offers).toHaveLength(2)
   fireEvent.click(offers[1])
-  expect(offers.map(o => o.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
-  expect(document.querySelectorAll('.rollback-panel')).toHaveLength(1)
+  expect(asked.at(-1)).toEqual({ target: 'rollback', subject: LINE, facts: { revision: 5 }, opener: offers[1] })
+  document.removeEventListener('capsule-dialog', ask)
 })
 
 test('without effect handlers an approved request settles as failed, saying why', async () => {

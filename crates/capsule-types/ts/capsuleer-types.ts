@@ -3704,6 +3704,40 @@ export namespace renderer_contracts {
             required: false;
             default: false;
           };
+          checks: {
+            purpose: "A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          checks_off: {
+            purpose: "A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
         };
       };
       text: {

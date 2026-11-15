@@ -1,0 +1,61 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.app_missing.hint",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.launcher.missing.hint.title",
+    "intent": "Say why the app may be missing.",
+    "description": "Removed, or a mistyped link."
+  },
+  "home": {
+    "capsule": "cas.app_missing",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.launcher.missing.hint"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 2,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400,
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

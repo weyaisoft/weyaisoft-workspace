@@ -156,7 +156,7 @@ pub(super) fn props(
 /// The value kinds a port of shape value takes (goal 28b): one plain value.
 const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
 /// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
-const DIALOG_TARGETS: [&str; 6] = ["about", "help", "rename", "hide", "save_layout", "settings"];
+const DIALOG_TARGETS: [&str; 9] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback"];
 /// Whether a capsule sits inside a dialog capsule: one up its homes whose placement.target names a dialog.
 fn in_dialog(w: &World, c: &Value) -> bool {
     let mut at = c["home"]["capsule"].as_str();
