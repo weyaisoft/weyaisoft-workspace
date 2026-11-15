@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 2,
+  "revision": 3,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -421,10 +421,10 @@
     },
     {
       "id": "ARC-0011",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Window host on Windows",
-      "description": "Each dock is its own frameless, transparent Electron window. Through koffi on its native handle: WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile) and topmost; SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE, set again after every style change; click-through by WS_EX_LAYERED and WS_EX_TRANSPARENT with no whole-window alpha. A window takes focus only when the owner clicks into a field, and gives it back after. Only a first show, his mouse-down or an agent's raise brings a window to the front. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
+      "description": "Each dock is its own frameless, transparent Electron window. Each window is created with Electron's focusable off. Through koffi on its native handle, in this order (proven in the IMP-0003 spike): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE first, while the window is not yet layered, set once and never re-applied (it cannot change once the window is layered, and it survives layering and click-through toggles); then WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile), WS_EX_LAYERED and, for click-through, WS_EX_TRANSPARENT, with no whole-window alpha; then topmost and shown without activation. Turning click-through off removes only WS_EX_TRANSPARENT. A window takes focus only while the owner's pointer is over a text field (focusable switched on and WS_EX_NOACTIVATE removed for that time); when the field loses focus the previous foreground window is given back and focusable and WS_EX_NOACTIVATE return. The spike proved this with software rendering; the GPU path (DirectComposition) is checked on a PC with a GPU before IMP-0010 builds on it. Only a first show, his mouse-down or an agent's raise brings a window to the front. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -456,6 +456,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Window flag sequence corrected from the IMP-0003 spike in a Windows VM (15 November 2026): affinity set once before layering, click-through off removes only WS_EX_TRANSPARENT, focus controlled by Electron's focusable; GPU path still to check."
         }
       ],
       "evidence": []
