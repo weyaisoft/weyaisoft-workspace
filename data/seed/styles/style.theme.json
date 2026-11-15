@@ -291,7 +291,7 @@
         "pick": [
           "depth.shadow",
           {
-            "none": "none",
+            "none": "0 0 transparent",
             "soft": "0 4px 14px rgb(0 0 0 / .22)",
             "float": "0 10px 30px rgb(0 0 0 / .38)",
             "deep": "0 14px 40px rgb(0 0 0 / .5)",
@@ -331,6 +331,19 @@
               }
             ],
             "then": "transparent"
+          },
+          {
+            "when": [
+              {
+                "path": "controls.button",
+                "in": [
+                  "neu"
+                ]
+              }
+            ],
+            "then": {
+              "token": "paper"
+            }
           },
           {
             "then": {
@@ -451,6 +464,145 @@
           "on_accent",
           18
         ]
+      },
+      "t-heading-case": {
+        "path": "type.heading_case",
+        "else": "none"
+      },
+      "t-heading-tracking": {
+        "path": "type.heading_tracking",
+        "else": 0
+      },
+      "t-label-tracking": 0.08,
+      "t-active-bar": {
+        "px": 2
+      },
+      "t-active-glow": {
+        "mix": [
+          "accent",
+          12
+        ]
+      },
+      "t-active-glow-edge": {
+        "mix": [
+          "accent",
+          30
+        ]
+      },
+      "t-active-glow-blur": {
+        "px": 8
+      },
+      "t-active-glow-spread": {
+        "px": 12
+      },
+      "t-depth-glow": {
+        "path": "depth.glow",
+        "else": 0
+      },
+      "t-depth-glow-spread": {
+        "px": 20
+      },
+      "t-depth-glow-mix": 22,
+      "t-highlight": {
+        "path": "material.highlight",
+        "else": 0
+      },
+      "t-highlight-line": {
+        "px": 1
+      },
+      "t-sheen": "#ffffff",
+      "t-glass-sheen": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "glass"
+                ]
+              }
+            ],
+            "then": 0.45
+          },
+          {
+            "then": 0
+          }
+        ]
+      },
+      "t-sheen-stop": "42%",
+      "t-noise": {
+        "path": "material.noise",
+        "else": 0
+      },
+      "t-grain-strength": 2.2,
+      "t-bevel-key-edge": {
+        "px": 2
+      },
+      "t-neu-dark": {
+        "blend": [
+          {
+            "path": "palette.surface"
+          },
+          "#5a6478",
+          0.78
+        ]
+      },
+      "t-neu-light": {
+        "blend": [
+          {
+            "path": "palette.surface"
+          },
+          "#ffffff",
+          0.25
+        ]
+      },
+      "t-neu-offset": {
+        "px": 4
+      },
+      "t-neu-blur": {
+        "px": 9
+      },
+      "t-alert-fg": {
+        "legible": [
+          {
+            "path": "palette.bad"
+          },
+          {
+            "path": "palette.surface"
+          },
+          4.5,
+          {
+            "path": "palette.ink"
+          }
+        ]
+      },
+      "t-warn-fg": {
+        "legible": [
+          {
+            "path": "palette.warn"
+          },
+          {
+            "path": "palette.surface"
+          },
+          4.5,
+          {
+            "path": "palette.ink"
+          }
+        ]
+      },
+      "t-ok-fg": {
+        "legible": [
+          {
+            "path": "palette.ok"
+          },
+          {
+            "path": "palette.surface"
+          },
+          4.5,
+          {
+            "path": "palette.ink"
+          }
+        ]
       }
     },
     "looks": {},
@@ -535,6 +687,45 @@
         "ghead": {
           "path": "effects.gradient_header",
           "else": false
+        },
+        "label": {
+          "path": "type.label_style",
+          "else": "plain"
+        },
+        "active": {
+          "path": "controls.active",
+          "else": "fill"
+        },
+        "key": {
+          "path": "controls.button",
+          "else": "soft"
+        },
+        "grain": {
+          "cases": [
+            {
+              "when": [
+                {
+                  "path": "material.noise",
+                  "present": false
+                }
+              ],
+              "then": false
+            },
+            {
+              "when": [
+                {
+                  "path": "material.noise",
+                  "in": [
+                    0
+                  ]
+                }
+              ],
+              "then": false
+            },
+            {
+              "then": true
+            }
+          ]
         }
       }
     }

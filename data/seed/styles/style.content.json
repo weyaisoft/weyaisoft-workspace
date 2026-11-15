@@ -161,17 +161,17 @@
       },
       "warning": {
         "fg": {
-          "token": "warn"
+          "token": "warn_fg"
         }
       },
       "success": {
         "fg": {
-          "token": "ok"
+          "token": "ok_fg"
         }
       },
       "accent": {
         "fg": {
-          "token": "accent"
+          "token": "accent_fg"
         }
       }
     },

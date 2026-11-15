@@ -160,6 +160,11 @@ def menu(store, tree, node_id):
             item["confirm"] = fill(f["confirm"])
         if "setting" in f:
             item["value"] = _at(values, f["setting"])
+            if "values" in f:  # A toggle over a setting that is not true or false: on when it holds the on value.
+                item["value"] = item["value"] == f["values"]["on"]
+            v = item["value"]
+            if f["entry_type"] == "slider" and isinstance(v, (int, float)) and not isinstance(v, bool):
+                item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         grouped.setdefault(sid, []).append(item)

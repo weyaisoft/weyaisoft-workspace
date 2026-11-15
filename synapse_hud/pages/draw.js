@@ -310,7 +310,7 @@
       trail = el("span", "rng"); var r = el("input"); r.type = "range";
       r.min = e.minimum; r.max = e.maximum; r.step = e.step; r.value = e.value === null || e.value === undefined ? e.minimum : e.value;
       r.setAttribute("aria-label", e.label);
-      trail.appendChild(r); trail.appendChild(el("output", null, (e.value === null || e.value === undefined ? "" : e.value) + (e.unit || "")));
+      trail.appendChild(r); trail.appendChild(el("output", null, e.shown || ""));
     } else if (t === "field") {
       trail = el("input", "fld"); trail.type = "text"; trail.value = e.value === null || e.value === undefined ? "" : e.value;
       if (e.max_length) trail.maxLength = e.max_length; trail.setAttribute("aria-label", e.label);
@@ -358,6 +358,25 @@
     });
   }
 
+  // Material noise: a grain layer under a frame's content, drawn by fractal noise in grey (the dock style's
+  // options.grain: frequency, octaves, tone); how strong it shows is the theme's noise token (draw.css).
+  var grains = 0;
+  function grain(ctx, frame) {
+    var o = style(ctx, "dock").options.grain || {}, id = "hud-grain-" + (++grains), tone = String(Number(o.tone) || 0);
+    var s = document.createElementNS(SVG, "svg"), f = document.createElementNS(SVG, "filter");
+    var t = document.createElementNS(SVG, "feTurbulence"), m = document.createElementNS(SVG, "feColorMatrix");
+    var r = document.createElementNS(SVG, "rect");
+    s.setAttribute("class", "grain"); s.setAttribute("aria-hidden", "true");
+    f.setAttribute("id", id); ["x", "y"].forEach(function (k) { f.setAttribute(k, "0"); });
+    ["width", "height"].forEach(function (k) { f.setAttribute(k, "100%"); r.setAttribute(k, "100%"); });
+    t.setAttribute("type", "fractalNoise"); t.setAttribute("stitchTiles", "stitch");
+    t.setAttribute("baseFrequency", String(Number(o.frequency) || 0)); t.setAttribute("numOctaves", String(Number(o.octaves) || 1));
+    m.setAttribute("values", ["0 0 0 0", tone, "0 0 0 0", tone, "0 0 0 0", tone, "0 0 0 1 0"].join(" "));
+    f.appendChild(t); f.appendChild(m); s.appendChild(f);
+    r.setAttribute("filter", "url(#" + id + ")"); s.appendChild(r);
+    frame.insertBefore(s, frame.firstChild);
+  }
+
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot};
@@ -388,6 +407,10 @@
       anchor = container.querySelector('[data-node="' + CSS.escape(view.menu || view.tooltip) + '"]') || root;
       container.appendChild(overlay);
       place(ctx, overlay, anchor, mode);
+    }
+    if ((model.theme.flags || {}).grain === true) {
+      if (!root.classList.contains("layer")) grain(ctx, root);
+      if (overlay) grain(ctx, overlay);
     }
     return {root: root, overlay: overlay};
   }

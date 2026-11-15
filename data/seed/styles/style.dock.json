@@ -128,7 +128,12 @@
         "mark_label",
         "mark_spot"
       ],
-      "aria_label": "{label} dock"
+      "aria_label": "{label} dock",
+      "grain": {
+        "frequency": 0.9,
+        "octaves": 2,
+        "tone": 0.5
+      }
     }
   },
   "settings": {},

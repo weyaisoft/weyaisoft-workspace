@@ -195,7 +195,7 @@
           ]
         },
         "icon": {
-          "token": "alert"
+          "token": "alert_fg"
         },
         "edge": {
           "token": "alert"

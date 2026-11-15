@@ -36,10 +36,38 @@
     })};
   }
 
-  function rgb(str) {
-    var m = String(str).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null;
+  // Colours as the screen shows them: each computed colour (rgb, color(srgb ...) or a colour mix, with its alpha) is
+  // painted in order on one pixel over the desk colour given, so a see-through key over a see-through dock over the
+  // desk gives the colour seen.
+  var px = document.createElement("canvas"); px.width = px.height = 1;
+  var pen = px.getContext("2d", {willReadFrequently: true});
+  function paint(desk, layers) {
+    pen.globalCompositeOperation = "copy"; pen.fillStyle = desk; pen.fillRect(0, 0, 1, 1);
+    pen.globalCompositeOperation = "source-over";
+    layers.forEach(function (c) { if (c) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); } });
+    return Array.prototype.slice.call(pen.getImageData(0, 0, 1, 1).data, 0, 3);
   }
-  function hex(h) { var v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }
+  // The desk is a gradient image, so a see-through key is checked over each of its colours and the worst counts.
+  function worst(k) {
+    var layers = under(k), fg = getComputedStyle(k).color, desk = getComputedStyle(sheet), low = Infinity;
+    ["--wall-1", "--wall-2", "--wall-3"].forEach(function (w) {
+      var d = desk.getPropertyValue(w).trim();
+      low = Math.min(low, ratio(paint(d, layers.concat([fg])), paint(d, layers)));
+    });
+    return low;
+  }
+  // What lies under a key's icon: every background from the page down to the key, then the key's tint layers.
+  function under(k) {
+    var layers = [];
+    for (var e = k; e && e.nodeType === 1; e = e.parentElement) layers.unshift(getComputedStyle(e).backgroundColor);
+    var probe = document.createElement("i");
+    probe.style.setProperty("position", "absolute");
+    k.appendChild(probe);
+    ["--k-tint"].concat(k.dataset.force === "hover" ? ["--b-hover-tint"] : k.dataset.force === "pressed" ? ["--b-pressed-tint"] : [])
+      .forEach(function (v) { probe.style.setProperty("background-color", "var(" + v + ")"); layers.push(getComputedStyle(probe).backgroundColor); });
+    k.removeChild(probe);
+    return layers;
+  }
   function lum(c) {
     var l = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
@@ -64,10 +92,10 @@
       }
     });
     sheet.querySelectorAll(".key").forEach(function (k) {
-      var box = k.closest(".hud-frame"), paper = box.style.getPropertyValue("--t-paper").trim();
+      var box = k.closest(".hud-frame");
       if (k.querySelector(".letter")) out.push("letter fallback: " + k.dataset.node);
-      var c = rgb(getComputedStyle(k).color);
-      if (c && /^#[0-9a-f]{6}$/i.test(paper) && ratio(c, hex(paper)) < 3) out.push("low contrast icon: " + k.dataset.node + " in " + box.dataset.theme + " (" + ratio(c, hex(paper)).toFixed(2) + ")");
+      var r = worst(k);
+      if (r < 3) out.push("low contrast icon: " + k.dataset.node + " in " + box.dataset.theme + " (" + r.toFixed(2) + ")");
     });
     return out;
   }

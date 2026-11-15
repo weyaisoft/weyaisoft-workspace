@@ -89,7 +89,7 @@
       },
       "confirm": {
         "fg": {
-          "token": "alert"
+          "token": "alert_fg"
         }
       }
     },

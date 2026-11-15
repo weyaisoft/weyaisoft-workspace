@@ -1,8 +1,8 @@
 /* The drawing engine's styles (ARC-0010): the approved REQ-0014 look. Every colour, corner, edge, size, font and
    timing here is a custom property set from records by draw.js: --t-* theme tokens (style.theme from the theme in
    use and its skin), --d-*, --b-*, --m-*, --c-*, --mk-* from the kinds' style records, and --k-* from the look a node
-   is in. The theme effects (border style, corner, scanlines, grid, gradient header) are switches style.theme sets on
-   the frame as data-t-* attributes. Nothing here names a colour or a size of its own. */
+   is in. The theme effects (border style, corner, scanlines, grid, gradient header, label style, active style, key
+   style, grain) are switches style.theme sets on the frame as data-t-* attributes. Nothing here names a colour or a size of its own. */
 
 .hud-frame { position: relative; text-align: left; color: var(--t-ink); font: var(--d-text)/var(--d-leading) var(--t-font); -webkit-font-smoothing: antialiased; }
 .hud-frame *, .hud-frame *::before, .hud-frame *::after { box-sizing: border-box; }
@@ -47,6 +47,13 @@
 .key .ic { font-size: var(--d-icon); line-height: 1; }
 .key .letter { font-size: calc(var(--d-icon) * var(--b-letter-scale)); line-height: 1; }
 .key .lb { white-space: nowrap; }
+/* The theme's key style (controls.button): ghost, soft and outline are the fill and edge tokens; bevel and neu draw
+   here, before hover and pressed so those still show. */
+[data-t-key=bevel] .key { border-width: var(--t-bevel-key-edge);
+  border-color: var(--t-bevel-light) var(--t-bevel-dark) var(--t-bevel-dark) var(--t-bevel-light); }
+[data-t-key=neu] .key { border-color: transparent; box-shadow: var(--t-neu-offset) var(--t-neu-offset) var(--t-neu-blur) var(--t-neu-dark),
+  calc(-1 * var(--t-neu-offset)) calc(-1 * var(--t-neu-offset)) var(--t-neu-blur) var(--t-neu-light), inset 0 0 0 var(--b-ring) var(--k-ring); }
+[data-t-key=neu] .dock:not(.layer) { overflow: clip; }  /* The keys' shadows stay on the dock's own surface. */
 .key:hover, .key[data-force=hover] { border-color: var(--b-hover-edge);
   background: linear-gradient(var(--b-hover-tint), var(--b-hover-tint)), linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill); }
 .key:active, .key[data-force=pressed] { transform: scale(var(--b-pressed-scale)); border-color: var(--b-pressed-edge);
@@ -188,10 +195,31 @@
   clip-path: polygon(var(--t-notch) 0, 100% 0, 100% calc(100% - var(--t-notch)), calc(100% - var(--t-notch)) 100%, 0 100%, 0 var(--t-notch)); }
 [data-t-scan=true] > :is(.dock:not(.layer), .menu, .tip)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: repeating-linear-gradient(0deg, var(--t-scan-line) 0 var(--t-scan-width), transparent var(--t-scan-width) var(--t-scan-pitch)); }
+/* Material highlight (an inner top light, and glass's sheen) and depth glow (an inner accent glow) on the frames. */
+.hud-frame { --fx-inner: inset 0 var(--t-highlight-line) 0 color-mix(in srgb, var(--t-sheen) calc(var(--t-highlight) * 100%), transparent),
+    inset 0 0 calc(var(--t-depth-glow-spread) * var(--t-depth-glow))
+    color-mix(in srgb, var(--t-accent) calc(var(--t-depth-glow-mix) * var(--t-depth-glow) * 1%), transparent);
+  --fx-sheen: linear-gradient(165deg, color-mix(in srgb, var(--t-sheen) calc(var(--t-highlight) * var(--t-glass-sheen) * 100%), transparent),
+    transparent var(--t-sheen-stop)); }
+.hud-frame > :is(.dock:not(.layer), .menu, .tip) { box-shadow: var(--t-shadow), var(--fx-inner); }
+.hud-frame > :is(.dock:not(.layer), .menu) { background-image: var(--fx-sheen); }
 [data-t-grid=true] > :is(.dock:not(.layer), .menu) {
-  background-image: linear-gradient(var(--t-grid-line) var(--d-hair), transparent var(--d-hair)),
+  background-image: var(--fx-sheen), linear-gradient(var(--t-grid-line) var(--d-hair), transparent var(--d-hair)),
     linear-gradient(90deg, var(--t-grid-line) var(--d-hair), transparent var(--d-hair));
-  background-size: var(--t-grid-pitch) var(--t-grid-pitch); }
+  background-size: auto, var(--t-grid-pitch) var(--t-grid-pitch), var(--t-grid-pitch) var(--t-grid-pitch); }
+/* Material noise: a grain layer draw.js lays under each frame's content. */
+[data-t-grain=true] > :is(.dock:not(.layer), .menu, .tip) { isolation: isolate; }
+.grain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none;
+  opacity: calc(var(--t-noise) * var(--t-grain-strength)); }
+/* Heading case and tracking on titles and headings; the label style on labels; the active style on a chosen option. */
+:is(.tbar .ttl, .c-heading, .menu .mt) { text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
+[data-t-label=caps] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { text-transform: uppercase;
+  letter-spacing: calc(var(--t-label-tracking) * 1em); }
+[data-t-label=mono] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { font-family: var(--t-font-mono); }
+[data-t-active=underline] .opts span.on { background: none; box-shadow: inset 0 calc(-1 * var(--t-active-bar)) 0 var(--t-accent); }
+[data-t-active=glow] .opts span.on { background: var(--t-active-glow); color: var(--t-accent-fg); text-shadow: 0 0 var(--t-active-glow-blur) var(--t-accent);
+  box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent), inset 0 0 var(--t-active-glow-spread) var(--t-active-glow-edge); }
+[data-t-active=invert] .opts span.on { background: var(--t-ink); color: var(--t-paper); box-shadow: none; }
 [data-t-ghead=true] :is(.tbar, .menu .mt) { background: linear-gradient(90deg, var(--t-accent), var(--t-accent-2)); border-bottom-color: transparent; }
 [data-t-ghead=true] .menu .mt { border-radius: calc(var(--t-radius) * var(--m-entry-radius)); }
 [data-t-ghead=true] :is(.tbar .ttl, .tbar .ib, .menu .mt, .menu .mt .ic, .menu .mt small) { color: var(--t-on-accent); text-shadow: none; }
