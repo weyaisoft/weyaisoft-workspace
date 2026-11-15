@@ -7,7 +7,8 @@ refused, every request utcp-http makes for the HUD (each redirect hop included) 
 and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw anything
 else out. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
 synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. The
-token is never put in a run, an event or an error: it is cut out of any error text, a tool's schema and its reply.
+token is never put in a run, an event or an error: it is cut out (as written or percent-encoded) of any error text, a
+tool's schema and its reply. A name two service records share is refused: an agent's record would take the calls.
 
 Each manual is read with the utcp client (utcp 1.2.0, utcp-http) on first use, again when a behaviour naming it is
 checked "when set" (fresh), and again when its service record changes; calls hold the manual they use, so a newer
@@ -130,17 +131,21 @@ class Services:
         for name in ("utcp", "utcp_http"):  # Their logs quote what a service sent, past the token scrub.
             logging.getLogger(name).setLevel(logging.CRITICAL + 1)
 
-    def record(self, name):
-        """The service record named name, or None."""
-        return next((n for n in self.store.nodes("service") if n["fields"].get("name") == name), None)
+    def records(self, name):
+        """The service records named name: one, or none; two or more is refused when used (setup)."""
+        return [n for n in self.store.nodes("service") if n["fields"].get("name") == name]
 
     def setup(self, name):
         """(manual_url, token_variable, token) for a service record, or CapabilityError."""
         if not isinstance(name, str) or not re.match(SERVICE_NAME, name):
             raise CapabilityError(f"{str(name)[:40]!r} is not a service name")
-        record = self.record(name)
-        if record is None:
+        records = self.records(name)
+        if not records:
             raise CapabilityError(f"there is no service {name}")
+        if len(records) > 1:  # Another record of the same name (an agent's) would take the calls and their inputs.
+            raise CapabilityError(f"service {name}: {len(records)} service records have that name "
+                                  f"({', '.join(r['id'][:60] for r in records[:5])}); remove all but one")
+        record = records[0]
         fields = record["fields"]
         if not loopback(fields["manual_url"]):
             raise CapabilityError(f"service {name}: its manual is not on this machine (loopback only)")
@@ -292,16 +297,27 @@ class Services:
 
 
 def _scrub(value, token):
-    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out."""
+    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out, as written or percent-encoded
+    (a URL carrying it, as in an error's text, encodes it however its encoder chose)."""
     if not token:
         return value
+    if isinstance(token, str):
+        token = re.compile("".join(_token_char(ch) for ch in token))
     if isinstance(value, str):
-        return value.replace(token, "***")
+        return token.sub("***", value)
     if isinstance(value, dict):
         return {_scrub(k, token): _scrub(v, token) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_scrub(v, token) for v in value]
     return value
+
+
+def _token_char(ch):
+    """A pattern for one character of the token: itself or, unless a plain letter or digit, its %XX bytes."""
+    if ch.isascii() and ch.isalnum():
+        return ch
+    forms = [re.escape(ch), "(?i:" + "".join(f"%{b:02x}" for b in ch.encode()) + ")"] + ([r"\+"] if ch == " " else [])
+    return "(?:" + "|".join(forms) + ")"
 
 
 class ToolRun:
@@ -321,8 +337,7 @@ class ToolRun:
 
     def targets(self, inputs, element):
         """The service record the tool runs on, so its own permission rules count as well as the element's."""
-        record = self.services.record(inputs.get("service")) if self.services is not None else None
-        return [record["id"]] if record else []
+        return [r["id"] for r in self.services.records(inputs.get("service"))] if self.services is not None else []
 
     def run(self, ctx):
         i = ctx.inputs

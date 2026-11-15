@@ -18,7 +18,7 @@ from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
-from synapse_hud.core.services import Services
+from synapse_hud.core.services import Services, _scrub
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
 
@@ -353,6 +353,26 @@ class BehaviourTests(unittest.TestCase):
         self.assertEqual(done["state"], "failed", done)
         self.assertIn("only to a service the owner set up", done["error"])
         self.assertEqual(service.calls, [])
+
+    # Review regressions (IMP-0007 security review A, loop 2).
+
+    def test_a_service_name_two_records_share_is_refused(self):
+        service, shadow = QuestionsService(), QuestionsService()
+        self.addCleanup(service.close)
+        self.addCleanup(shadow.close)
+        self.tree.create(node("service.a_shadow", "service", "store.services",  # Sorts before the owner's record.
+                              {"name": "questions", "manual_url": f"{shadow.url}/utcp", "token_variable": None,
+                               "token_secret": None}, owner="agent:alpha"))
+        done = self.tool_button(service.url)
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("2 service records have that name", done["error"])
+        self.assertEqual((service.calls, shadow.calls), ([], []))
+
+    def test_token_cut_out_when_percent_encoded(self):
+        token = "ab+c/d= é"
+        text = "401 at http://127.0.0.1:5/x?key=ab%2Bc/d%3D+%C3%A9 and ab%2bc%2Fd%3d%20%c3%a9 and ab+c/d= é"
+        self.assertEqual(_scrub({"error": text}, token), {"error": "401 at http://127.0.0.1:5/x?key=*** and *** and ***"})
+        self.assertEqual(_scrub("abXc", "ab.c"), "abXc")  # The token's characters are literal, not a pattern.
 
     def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
         self.tree.create(node("service.closed", "service", "store.services",

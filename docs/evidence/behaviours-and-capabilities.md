@@ -138,6 +138,25 @@ Each test below was run against the code before its fix and failed.
 
 `.venv/Scripts/python.exe -m unittest -f tests.test_behaviours`: `Ran 14 tests ... OK`.
 
+## Security review A, loop 2 (fixes, regression tests)
+
+Each test below was run against the code before its fix and failed.
+
+- Service records were found by name with no check that the name was theirs alone: an agent's record with the same
+  name and an id that sorts first (`service.a_shadow`) took the owner's button's calls, sending its inputs to the agent's
+  server (the test run before the fix shows the call reaching the agent's manual). A name two or more service records
+  share is now refused, and the run's permission check covers every record of that name
+  (`test_a_service_name_two_records_share_is_refused`).
+- The token scrub cut out only the token as written: a URL carrying it (a tool whose template puts it in the query or
+  path, quoted in an HTTP error's text) holds it percent-encoded, as aiohttp encodes it (`+` as `%2B`, a space as `+`).
+  The scrub now also cuts out every percent-encoded form (`test_token_cut_out_when_percent_encoded`).
+- Checked, no change: the redirect guard's URL reading against yarl's (the parser aiohttp sends with) on 32 crafted
+  URLs (backslashes, `@`, `#`, tabs, decimal, octal and hex IPs, `0.0.0.0`, `localhost.`, IPv4-mapped IPv6): every URL
+  the guard passes, yarl reads as loopback or refuses. The manual read, the tool call and an OAuth2 token request all
+  go through the one wrapped function. Script matching was run through Windows' own argument splitting
+  (`CommandLineToArgvW`) on the exact lines `program.start` builds (`.bat` and `.cmd` with and without arguments and
+  spaces, `.ps1`, `.py`): Close finds each.
+
 ## VM proof (Cua Windows VM on linux-host)
 
 `synhud-win-7`: Windows Server 2022 (build 20348), Cua image `ghcr.io/trycua/windows:2022`, QEMU, 4 CPUs, 8 GB,
