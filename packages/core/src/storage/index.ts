@@ -177,6 +177,8 @@ export {
   type StartAddEmailOutcome,
   type StartReverifyCodeOutcome,
   type ReverifyByEmailOutcome,
+  type ReverifyWithSecondFactorOutcome,
+  type SecondFactorProof,
   type Storage,
   type SweepOutcome,
   type UnbanUserOutcome,

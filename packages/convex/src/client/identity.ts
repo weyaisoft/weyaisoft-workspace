@@ -13,8 +13,12 @@
 // organizations.roles gives its role (none for a role the config does not list), and null while organisations are off
 // or no claim is present. hasPermission, core's own, answers from it. The claim is up to one access-token lifetime
 // old: requireMembership reads the component instead, for a function that must not trust it.
+//
+// The verification claim vat (ARC-0121). Convex hands a number claim over as a number (v arrives as 1; vat measured on
+// the local backend, docs/spikes/convex.md). The identity's verifiedAt is vat times 1000, null when the token has none;
+// requireRecentVerification, core's own check, decides from it and throws the ConvexError an app's client can act on.
 
-import { hasPermission, type AuthConfig, type AuthOrganization } from "@evo-auth/core";
+import { hasPermission, requireRecentVerification as recentVerification, type AuthConfig, type AuthOrganization, type RecentVerificationOptions } from "@evo-auth/core";
 import { ConvexError } from "convex/values";
 import type { UserIdentity } from "convex/server";
 import type { ComponentCtx, EvoAuthComponent } from "./component.js";
@@ -23,8 +27,9 @@ import { requireValidatedConfig } from "./validated.js";
 export { hasPermission };
 
 /**
- * The signed-in user: the user id, the session id, the name, the picture URL (null when the token has none) and the
- * active organisation (null while organisations are off or the session has none).
+ * The signed-in user: the user id, the session id, the name, the picture URL (null when the token has none), the
+ * active organisation (null while organisations are off or the session has none) and when the person last confirmed
+ * their identity (verifiedAt, from the vat claim, in milliseconds since the epoch; null for a session never verified).
  */
 export interface EvoIdentity {
   readonly userId: string;
@@ -32,6 +37,7 @@ export interface EvoIdentity {
   readonly name: string;
   readonly picture: string | null;
   readonly organization: AuthOrganization | null;
+  readonly verifiedAt: number | null;
 }
 
 /** What getEvoIdentity reads from a Convex function's ctx. */
@@ -81,8 +87,16 @@ function organizationClaim(identity: UserIdentity): { id: string; slg: string; r
   return { id, slg, rol };
 }
 
-function claimRefused(): Error {
-  return new Error("getEvoIdentity: an identity from this deployment's issuer has a malformed o claim");
+function claimRefused(claimName = "o"): Error {
+  return new Error(`getEvoIdentity: an identity from this deployment's issuer has a malformed ${claimName} claim`);
+}
+
+/** The vat claim in milliseconds since the epoch, null when absent; a value that is not a NumericDate is refused. */
+function verifiedAtOf(identity: UserIdentity): number | null {
+  const vat = own(identity, "vat");
+  if (vat === undefined) return null;
+  if (typeof vat !== "number" || !Number.isSafeInteger(vat) || vat < 0) throw claimRefused("vat");
+  return vat * 1000;
 }
 
 /** The permissions a role holds in the config, none for a role it does not list; own keys only. */
@@ -119,7 +133,27 @@ export async function getEvoIdentity(ctx: IdentityCtx, config: AuthConfig): Prom
     name: claim(name, "name"),
     picture: typeof picture === "string" ? picture : null,
     organization,
+    verifiedAt: verifiedAtOf(identity),
   });
+}
+
+/**
+ * For an app's own sensitive action (ARC-0121, REQ-0187): returns when the caller's token carries a verification no more
+ * than `maxAgeSeconds` old, and otherwise throws a ConvexError whose data is { code: "reverification_required",
+ * maxAgeSeconds }; a caller with no evo-auth identity gets { code: "unauthenticated" }, as from requireMembership
+ * (review 16 section 17 point 6). useReverification in @evo-auth/react opens the confirm-identity dialog on the first
+ * and calls again. maxAgeSeconds is a whole number from 60 to 3600, the bounds of reverification.maxAgeSeconds; another
+ * value is a TypeError naming it, as is a config validateConfig did not return. It reads the token's claim and writes
+ * nothing, so it never uses the confirmation up.
+ */
+export async function requireRecentVerification(ctx: IdentityCtx, config: AuthConfig, options: RecentVerificationOptions): Promise<void> {
+  requireValidatedConfig(config);
+  // The bounds are checked before the identity is read, so a fault in the app's code shows whoever calls.
+  recentVerification(null, options);
+  const identity = await getEvoIdentity(ctx, config);
+  if (identity === null) throw new ConvexError({ code: "unauthenticated" });
+  const result = recentVerification(identity, options);
+  if (!result.ok) throw new ConvexError({ code: result.error, maxAgeSeconds: result.maxAgeSeconds });
 }
 
 /** The component's organisation policy for `config`, as the organisation operations take it (ARC-0082). */

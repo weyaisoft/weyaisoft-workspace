@@ -65,6 +65,7 @@ import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } f
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import { SECOND_FACTOR_STORAGE_OPERATIONS, type SecondFactorRouteName, handleSecondFactor } from "../selfservice/second-factor.js";
+import { SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS, handleSecondFactorReverify } from "../selfservice/second-factor-reverify.js";
 import { SECOND_STEP_STORAGE_OPERATIONS, type SecondStepRouteName, handleSecondStep } from "../selfservice/second-step.js";
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
@@ -242,6 +243,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(anyEmailRoute ? [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS] : []),
       ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
       ...(secondFactorRoutes ? SECOND_FACTOR_STORAGE_OPERATIONS : []),
+      ...(secondFactorRoutes ? SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS : []),
       ...(secondFactorRoutes ? SECOND_STEP_STORAGE_OPERATIONS : []),
       ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
     ]),
@@ -453,6 +455,18 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
           backupCodeKey,
           flowKey,
           pipeline,
+        });
+      }
+      case "secondFactorReverify": {
+        const { secondFactorSecretKey, backupCodeKey } = keys;
+        if (secondFactorSecretKey === undefined || backupCodeKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
+        return handleSecondFactorReverify(request, {
+          ...selfService(),
+          storage: storage as Parameters<typeof handleSecondFactorReverify>[1]["storage"],
+          cookies,
+          pipeline,
+          secretKey: secondFactorSecretKey,
+          backupCodeKey,
         });
       }
       default:

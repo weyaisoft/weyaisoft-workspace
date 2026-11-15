@@ -31,7 +31,7 @@ export const FLOW_FAMILIES = Object.freeze({
   audit: Object.freeze(["recordEvent", "sweepAuthEvents"] as const),
   session: Object.freeze(["exchangeRefresh", "signOut", "checkSession", "listSessions"] as const),
   signin: Object.freeze(["completeSignIn"] as const),
-  reverify: Object.freeze(["reverify", "reverifyStart", "reverifyWithPasskey", "reverifyWithPassword", "reverifyWithCode"] as const),
+  reverify: Object.freeze(["reverify", "reverifyStart", "reverifyWithPasskey", "reverifyWithPassword", "reverifyWithCode", "reverifyWithSecondFactor"] as const),
   revoke: Object.freeze(["revokeSession", "revokeAllSessions", "deleteUserStart", "cleanupBatch"] as const),
   admin: Object.freeze([
     "banUser",
@@ -121,6 +121,7 @@ export const flows: Operations = Object.freeze({
   reverifyWithPasskey: reverify.reverifyWithPasskey,
   reverifyWithPassword: reverify.reverifyWithPassword,
   reverifyWithCode: reverify.reverifyWithCode,
+  reverifyWithSecondFactor: reverify.reverifyWithSecondFactor,
   revokeSession: revoke.revokeSession,
   revokeAllSessions: revoke.revokeAllSessions,
   deleteUserStart: revoke.deleteUserStart,

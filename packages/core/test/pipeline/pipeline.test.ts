@@ -124,6 +124,26 @@ describe("a successful rotation", () => {
     expect(nextClaims.ok && nextClaims.claims.jti).not.toBe(checked.claims.jti);
   });
 
+  it("TST-0191: carries no vat for a session never verified, and the session's lastVerifiedAt as vat once it has one", async () => {
+    const w = await world();
+    const browser = await signedInBrowser(w);
+    const plain = issued(await rotate(w, browser, browser.first.value));
+    const before = await w.verifier.verifyAccessToken(plain.accessToken);
+    if (!before.ok) throw new Error(`test: the access token was refused: ${before.failure}`);
+    expect(before.claims).not.toHaveProperty("vat");
+
+    const verifiedAt = w.clock.now() - 1_500;
+    await w.adapter.transact(async (tx) => {
+      const [row] = await tx.query("sessions", "by_sessionId", { eq: [browser.sessionId], limit: 1 });
+      if (row === undefined) throw new Error("test setup: the session is missing");
+      await tx.patch("sessions", row._id, { lastVerifiedAt: verifiedAt });
+    });
+    const after = issued(await rotate(w, browser, refreshValue(w, plain)));
+    const checked = await w.verifier.verifyAccessToken(after.accessToken);
+    if (!checked.ok) throw new Error(`test: the access token was refused: ${checked.failure}`);
+    expect(checked.claims.vat).toBe(Math.floor(verifiedAt / SECOND));
+  });
+
   it("sets the session, refresh and uat cookies together, with the attributes the writer gives", async () => {
     const w = await world();
     const browser = await signedInBrowser(w);

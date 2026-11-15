@@ -8,7 +8,7 @@ import { sha256 } from "../../src/crypto/digest.js";
 import { base64urlDecode, base64urlEncode, utf8 } from "../../src/crypto/encoding.js";
 import { credentialIdHash } from "../../src/passkeys/ceremony.js";
 import type { PasskeyFields, Transaction } from "../../src/storage/index.js";
-import { type Person, type World, createWorld, reverified, run, setLastVerifiedAt } from "../admin/support.js";
+import { type Person, type World, claimsOf, createWorld, refreshCookie, reverified, run, setLastVerifiedAt } from "../admin/support.js";
 import { AT, type Authenticator, UP, UV, attestationObject, authData, clientData, concat, newEs256Authenticator } from "./authenticator.js";
 
 const ORIGIN = "https://app.example.com";
@@ -432,11 +432,19 @@ describe("confirming identity with a passkey", () => {
     const { json, cookie } = await options(world, "/passkeys/reverify/options", person);
     expect(json.allowCredentials).toEqual([{ type: "public-key", id: base64urlEncode(auth.credentialId), transports: ["internal"] }]);
     const credential = await assertionCredential(auth, challengeOf(json), person.userId, { userHandle: null });
-    const response = await world.send("/passkeys/reverify/verify", { method: "POST", as: person, cookie, body: JSON.stringify({ credential }) });
+    const send = async (pairs: string) => world.send("/passkeys/reverify/verify", { method: "POST", as: person, cookie: pairs, body: JSON.stringify({ credential }) });
+    // Without a refresh cookie of this session nothing is stamped (ARC-0121: the answer carries a new token).
+    expect((await send(cookie)).status).toBe(401);
+    expect(sessionOf(world, person.sessionId)?.lastVerifiedAt).toBeUndefined();
+    const response = await send(`${cookie}; ${await refreshCookie(world, person)}`);
     expect(response.status).toBe(200);
-    expect(await response.clone().json()).toEqual({ done: true });
+    const body = (await response.clone().json()) as { done: boolean; accessToken: string; expiresAt: number };
+    expect(Object.keys(body).sort()).toEqual(["accessToken", "done", "expiresAt"]);
+    expect(body.done).toBe(true);
     expectCleared(world, response);
     expect(sessionOf(world, person.sessionId)?.lastVerifiedAt).toBe(world.clock.now());
+    // TST-0190: the answer's token carries the stamp just written as vat.
+    expect(claimsOf(body.accessToken).vat).toBe(Math.floor(world.clock.now() / 1000));
   });
 
   it("refuses another user's passkey for this session, and a user with none gets no options", async () => {
@@ -450,7 +458,8 @@ describe("confirming identity with a passkey", () => {
     expect((await register(world, person, await newEs256Authenticator())).status).toBe(200);
     const { json, cookie } = await options(world, "/passkeys/reverify/options", person);
     const credential = await assertionCredential(theirs, challengeOf(json), other.userId);
-    await expectGeneric(world, await world.send("/passkeys/reverify/verify", { method: "POST", as: person, cookie, body: JSON.stringify({ credential }) }));
+    const pairs = `${cookie}; ${await refreshCookie(world, person)}`;
+    await expectGeneric(world, await world.send("/passkeys/reverify/verify", { method: "POST", as: person, cookie: pairs, body: JSON.stringify({ credential }) }));
     expect(sessionOf(world, person.sessionId)?.lastVerifiedAt).toBeUndefined();
   });
 });

@@ -317,6 +317,12 @@ export const passkeyAssertion = v.object({
 /** Who starts an authenticator: a signed-in session with the reverification window, or a user mid-sign-in (ARC-0115). */
 export const secondFactorStarter = v.union(v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }), v.object({ userId: v.string() }));
 
+/** What POST /second-factor/reverify proves (ARC-0120): an authenticator's matched step, or a backup code's keyed hash. */
+export const secondFactorProof = v.union(
+  v.object({ method: v.literal("authenticator"), secretSealed: v.string(), step: v.number() }),
+  v.object({ method: v.literal("backup_code"), hash: v.string() }),
+);
+
 /** Who removes a second factor: the person's session, or an admin (actorUserId) or the command line (null) by user. */
 export const secondFactorRemover = v.union(
   v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),

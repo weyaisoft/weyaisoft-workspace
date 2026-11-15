@@ -23,7 +23,8 @@
 // the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
 // that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle. The four
 // second-factor writes that may start a notice (confirmSecondFactor, consumeBackupCode, regenerateBackupCodes and
-// removeSecondFactor) pass the handle when the flow is told to notify, and null otherwise.
+// removeSecondFactor), and reverifyWithSecondFactor, which uses a backup code up, pass the handle when the flow is told
+// to notify, and null otherwise.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
@@ -322,6 +323,15 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     acceptTotpStep: (userId, secretSealed, step) => binding.mutate("acceptTotpStep", mutations.acceptTotpStep, { userId, secretSealed, step }),
     consumeBackupCode: async (userId, hash, notify) =>
       binding.mutate("consumeBackupCode", mutations.consumeBackupCode, { userId, hash, emailJob: await noticeJob("consumeBackupCode", notify) }),
+    reverifyWithSecondFactor: async (sessionId, proof, notify) =>
+      binding.mutate("reverifyWithSecondFactor", mutations.reverifyWithSecondFactor, {
+        sessionId,
+        proof:
+          proof.method === "authenticator"
+            ? { method: "authenticator", secretSealed: proof.secretSealed, step: proof.step }
+            : { method: "backup_code", hash: proof.hash },
+        emailJob: await noticeJob("reverifyWithSecondFactor", notify),
+      }),
     regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
       binding.mutate("regenerateBackupCodes", mutations.regenerateBackupCodes, {
         sessionId,

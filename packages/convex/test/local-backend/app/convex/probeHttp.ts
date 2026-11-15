@@ -80,6 +80,8 @@ interface TokenProbeInput {
   readonly sessionId: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  /** The session's last verification in milliseconds, written as vat (ARC-0121); absent for none. */
+  readonly lastVerifiedAt?: number;
 }
 
 export const tokenProbe = httpAction(async (_ctx, request) => {

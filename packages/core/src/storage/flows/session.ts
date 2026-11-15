@@ -127,7 +127,8 @@ export async function createSession(tx: Transaction, input: NewSession): Promise
 
 /**
  * The claim inputs of ARC-0034 step 2 for a success on `generation`, with the session's active organisation read now
- * (sessionOrganization), so a removed member's next token carries none and a changed role or slug is carried.
+ * (sessionOrganization), so a removed member's next token carries none and a changed role or slug is carried, and the
+ * session's lastVerifiedAt, so the token after a reverification carries it as vat (ARC-0121).
  */
 async function issued(tx: Transaction, session: SessionDoc, user: UserDoc, generation: number): Promise<IssuedSession> {
   return {
@@ -139,6 +140,7 @@ async function issued(tx: Transaction, session: SessionDoc, user: UserDoc, gener
     expiresAt: session.expiresAt,
     createdAt: session.createdAt,
     organization: await sessionOrganization(tx, session, user),
+    verifiedAt: session.lastVerifiedAt ?? null,
   };
 }
 

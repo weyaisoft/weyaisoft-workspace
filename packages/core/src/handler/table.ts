@@ -41,6 +41,7 @@ export type RouteName =
   | "hubToken"
   | "hubDiscovery"
   | "organizationActive"
+  | "secondFactorReverify"
   | AdminRouteName
   | PasskeyRouteName
   | OrganizationRouteName
@@ -100,6 +101,8 @@ const SECOND_FACTOR: ReadonlyMap<string, RouteEntry> = new Map([
   ["/second-factor/totp/confirm", entry("secondFactorConfirm", POST, false)],
   ["/second-factor/backup-codes/regenerate", entry("secondFactorRegenerate", POST, false)],
   ["/second-factor/remove", entry("secondFactorRemove", POST, false)],
+  // Confirming identity with an authenticator or backup code (ARC-0120), with a JSON body.
+  ["/second-factor/reverify", entry("secondFactorReverify", POST, false)],
 ]);
 
 /**

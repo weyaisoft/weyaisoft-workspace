@@ -477,6 +477,8 @@ class Harness {
       acceptTotpStep: (userId, secretSealed, step) => m("mutations.acceptTotpStep")({ userId, secretSealed, step }),
       consumeBackupCode: async (userId, hash, notify) =>
         m("mutations.consumeBackupCode")({ userId, hash, emailJob: notify ? await this.emailJobHandle() : null }),
+      reverifyWithSecondFactor: async (sessionId, proof, notify) =>
+        m("mutations.reverifyWithSecondFactor")({ sessionId, proof: { ...proof }, emailJob: notify ? await this.emailJobHandle() : null }),
       regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
         m("mutations.regenerateBackupCodes")({ sessionId, hashes: [...hashes], maxAgeSeconds, emailJob: notify ? await this.emailJobHandle() : null }),
       removeSecondFactor: async (remover, notify) =>

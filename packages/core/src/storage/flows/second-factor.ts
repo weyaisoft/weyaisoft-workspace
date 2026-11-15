@@ -141,6 +141,16 @@ async function factorOf(tx: Transaction, userId: string): Promise<SecondFactorDo
   return row;
 }
 
+/**
+ * True when the user has a second factor: a confirmed authenticator (ARC-0120). An unconfirmed set-up is not one, and a
+ * pending replacement does not change the answer. The reverify family reads it in the operation that would stamp, so a
+ * person who has one confirms identity only by a passkey, an authenticator code or a backup code.
+ */
+export async function hasSecondFactor(tx: Transaction, userId: string): Promise<boolean> {
+  const row = await factorOf(tx, userId);
+  return row !== undefined && row.confirmedAt !== undefined;
+}
+
 /** True while `since` is no more than SECOND_FACTOR_PENDING_MS before now. */
 function stillPending(since: number | undefined, now: number): boolean {
   return typeof since === "number" && now - since >= 0 && now - since <= SECOND_FACTOR_PENDING_MS;

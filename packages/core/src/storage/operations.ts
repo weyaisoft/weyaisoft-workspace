@@ -90,7 +90,9 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUse
  * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
  * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
  * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
- * has none or the user is no longer a member of it.
+ * has none or the user is no longer a member of it. `verifiedAt` is the session row's lastVerifiedAt as the same
+ * operation read it (ARC-0121), which the token carries as vat; null or absent for a session never verified, which every
+ * sign-in's new session is.
  */
 export interface IssuedSession<Generation extends number = number> {
   readonly sessionId: string;
@@ -101,6 +103,7 @@ export interface IssuedSession<Generation extends number = number> {
   readonly expiresAt: number;
   readonly createdAt: number;
   readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
+  readonly verifiedAt?: number | null;
 }
 
 /**
@@ -814,9 +817,22 @@ export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outco
 /**
  * startReverifyCode's answer: the reverify challenge started as startEmailChallenge starts one; `not_live` for a session
  * that is not live or a banned or deleted user; `no_email_account` when the user's email account is not the address
- * given (none, or changed since the route read it). Only `started` writes.
+ * given (none, or changed since the route read it), or the user has a second factor, whom an emailed code does not
+ * confirm (ARC-0120). Only `started` writes.
  */
 export type StartReverifyCodeOutcome = StartEmailChallengeOutcome | { readonly outcome: "not_live" } | { readonly outcome: "no_email_account" };
+
+/**
+ * What POST /second-factor/reverify proves (ARC-0120), as the route handler, which alone holds the keys, made it: the
+ * authenticator's step that matched a code against `secretSealed`, the secret it opened, or the keyed hash of a backup
+ * code. No code, secret or key crosses into storage.
+ */
+export type SecondFactorProof =
+  | { readonly method: "authenticator"; readonly secretSealed: string; readonly step: number }
+  | { readonly method: "backup_code"; readonly hash: string };
+
+/** reverifyWithSecondFactor's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
+export type ReverifyWithSecondFactorOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
 
 /** reverifyWithPassword's and reverifyWithCode's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
 export type ReverifyByEmailOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
@@ -1435,6 +1451,12 @@ export interface Operations {
    * reverify family's one write.
    */
   reverifyWithCode(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<ReverifyByEmailOutcome>;
+  /**
+   * POST /second-factor/reverify's change (ARC-0120): for the live session's user, accepts the authenticator's step
+   * (acceptTotpStep) or uses up the backup code (consumeBackupCode, with its event and, when `notify`, its notice), then
+   * stamps the session through the reverify family's one write, all in one operation.
+   */
+  reverifyWithSecondFactor(tx: Transaction, sessionId: string, proof: SecondFactorProof, notify: boolean): Promise<ReverifyWithSecondFactorOutcome>;
   /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
   setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
   /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
@@ -1580,6 +1602,7 @@ export const OPERATION_NAMES = Object.freeze([
   "startReverifyCode",
   "reverifyWithPassword",
   "reverifyWithCode",
+  "reverifyWithSecondFactor",
   "setDisplayName",
   "readSecondFactor",
   "startSecondFactor",

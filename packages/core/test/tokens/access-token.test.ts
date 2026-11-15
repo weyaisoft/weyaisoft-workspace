@@ -16,6 +16,10 @@ import { loadSigningKey, publicSetOf } from "../../src/keys/index.js";
 import { fromEnv, type SigningKeyEntry } from "../../src/secrets/index.js";
 import { type AccessTokenInput, createAccessTokenSigner } from "../../src/tokens/sign.js";
 import { CLAIM_NAMES, MAX_TOKEN_LENGTH, createAccessTokenVerifier } from "../../src/tokens/index.js";
+import { createAccessTokenVerifier as createVerifierBeforeVat } from "./fixtures/verify-before-vat.js";
+
+// The claims of a token for a session never verified: every name but vat (ARC-0121).
+const WITHOUT_VAT = CLAIM_NAMES.filter((name) => name !== "vat");
 
 const fn = (): undefined => undefined;
 const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
@@ -409,7 +413,7 @@ describe("TST-0003: the issued token", () => {
     expect(Object.keys(decodePart(accessToken, 0))).toEqual(["alg", "typ", "kid"]);
     expect(decodePart(accessToken, 0)).toEqual({ alg: "ES256", typ: "JWT", kid: a.kid });
     const payload = decodePart(accessToken, 1);
-    expect(Object.keys(payload)).toEqual([...CLAIM_NAMES]);
+    expect(Object.keys(payload)).toEqual([...WITHOUT_VAT]);
     expect(payload).toEqual({
       iss: ISSUER,
       aud: AUDIENCE,
@@ -444,7 +448,7 @@ describe("TST-0003: the issued token", () => {
     } as unknown as AccessTokenInput;
     const { accessToken, claims: issued } = await signer.signAccessToken(signingKey, withMetadata);
     const payload = decodePart(accessToken, 1);
-    expect(Object.keys(payload)).toEqual([...CLAIM_NAMES]);
+    expect(Object.keys(payload)).toEqual([...WITHOUT_VAT]);
     expect(JSON.stringify(payload)).not.toMatch(/Metadata|private-marker|public-marker|generation/);
     expect(JSON.stringify(issued)).not.toMatch(/Metadata|marker/);
   });
@@ -634,14 +638,14 @@ describe("TST-0130: the organisation claim o", () => {
   it("is written after the fixed claims when the input carries an organisation, and returned by the verifier", async () => {
     const { accessToken, claims: issued } = await signer.signAccessToken(signingKey, input({ organization }));
     const payload = decodePart(accessToken, 1);
-    expect(Object.keys(payload)).toEqual([...CLAIM_NAMES, "o"]);
+    expect(Object.keys(payload)).toEqual([...WITHOUT_VAT, "o"]);
     expect(payload.o).toEqual(o);
     expect(issued.o).toEqual(o);
     expect(payload.v).toBe(1);
     expect(await verify(accessToken)).toEqual({ ok: true, claims: payload });
     for (const none of [null, undefined]) {
       const plain = decodePart((await signer.signAccessToken(signingKey, input({ organization: none }))).accessToken, 1);
-      expect(Object.keys(plain)).toEqual([...CLAIM_NAMES]);
+      expect(Object.keys(plain)).toEqual([...WITHOUT_VAT]);
     }
   });
 
@@ -678,3 +682,109 @@ describe("TST-0130: the organisation claim o", () => {
   });
 });
 
+
+describe("TST-0191: the verification claim vat", () => {
+  const VERIFIED_MS = NOW_MS - 42_500;
+
+  it("is the session's last verification in whole seconds, after picture, and absent for a session never verified", async () => {
+    const { accessToken, claims: issued } = await signer.signAccessToken(signingKey, input({ lastVerifiedAt: VERIFIED_MS }));
+    const payload = decodePart(accessToken, 1);
+    expect(Object.keys(payload)).toEqual([...CLAIM_NAMES]);
+    expect(payload.vat).toBe(Math.floor(VERIFIED_MS / 1000));
+    expect(issued.vat).toBe(payload.vat);
+    expect(await verify(accessToken)).toEqual({ ok: true, claims: payload });
+    for (const none of [null, undefined]) {
+      const plain = decodePart((await signer.signAccessToken(signingKey, input({ lastVerifiedAt: none }))).accessToken, 1);
+      expect(plain).not.toHaveProperty("vat");
+      expect(Object.keys(plain)).toEqual([...WITHOUT_VAT]);
+    }
+    const organization = { id: "organizations:42", slug: "acme", role: "member" };
+    const both = decodePart((await signer.signAccessToken(signingKey, input({ lastVerifiedAt: VERIFIED_MS, organization }))).accessToken, 1);
+    expect(Object.keys(both)).toEqual([...CLAIM_NAMES, "o"]);
+  });
+
+  it("is never later than iat: a verification stamped by a clock ahead of the signer's is carried as the issue second", async () => {
+    const ahead = await signer.signAccessToken(signingKey, input({ lastVerifiedAt: NOW_MS + 3_000 }));
+    expect(ahead.claims.vat).toBe(NOW);
+    expect(await verify(ahead.accessToken)).toMatchObject({ ok: true, claims: { vat: NOW } });
+  });
+
+  it("refuses a lastVerifiedAt that is not milliseconds since the epoch, by member name", async () => {
+    for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY, "1800000000000", 2 ** 60]) {
+      const error = await signer.signAccessToken(signingKey, input({ lastVerifiedAt: bad as never })).catch((e: Error) => e);
+      expect(error).toBeInstanceOf(TypeError);
+      expect((error as Error).message).toMatch(/input\.lastVerifiedAt/);
+    }
+  });
+
+  it("refuses a token whose vat is malformed: not a whole number of seconds, negative, or after iat plus the skew", async () => {
+    for (const vat of [null, "1800000000", 1.5, -1, 2 ** 53, [NOW], { at: NOW }, NOW + SKEW + 1]) {
+      await expectFailure(await forge(goodHeader(), claims({ vat })), "malformed");
+    }
+    for (const vat of [0, NOW - 600, NOW, NOW + SKEW]) {
+      expect(await verify(await forge(goodHeader(), claims({ vat })))).toMatchObject({ ok: true, claims: { vat } });
+    }
+  });
+
+  it("is accepted and ignored by the version 1 verifier from before this change", async () => {
+    const secrets = fromEnv(
+      {
+        EVO_AUTH_SECRET: base64urlEncode(randomBytes(32)),
+        EVO_AUTH_SIGNING_KEY: JSON.stringify(a.privateJwk),
+        EVO_AUTH_PUBLIC_KEYS: JSON.stringify([a.publicJwk]),
+      },
+      "auth",
+    );
+    const before = createVerifierBeforeVat(config, publicSetOf(secrets), { clock: () => NOW_MS });
+    const { accessToken } = await signer.signAccessToken(signingKey, input({ lastVerifiedAt: VERIFIED_MS }));
+    const payload = decodePart(accessToken, 1);
+    expect(payload.vat).toBe(Math.floor(VERIFIED_MS / 1000));
+    const { vat: _left, ...rest } = payload;
+    expect(await before.verifyAccessToken(accessToken)).toEqual({ ok: true, claims: rest });
+  });
+
+  it("holds both bounds with the worst o and vat together: measured, within 1,200 bytes and under the cookie limit", async () => {
+    const cookies = createCookies(config);
+    const sessionId = newSessionId();
+    const organization = { id: "~".repeat(64), slug: "s".repeat(40), role: "r".repeat(32) };
+    const picture = `https://e.example/${"~".repeat(512 - 18)}`;
+    // The largest vat with 10 digits, the most it has until the year 2286.
+    const lastVerifiedAt = 9_999_999_999_000;
+    const issuedAtMs = lastVerifiedAt + 1_000;
+    let worstCustom = 0;
+    let worstCookie = 0;
+    for (const name of ["中".repeat(400), '"'.repeat(400), "\\".repeat(400), "\u{10FFFF}".repeat(400)]) {
+      const given = input({
+        sessionId,
+        userId: "u".repeat(64),
+        displayName: name,
+        avatarUrl: picture,
+        organization,
+        lastVerifiedAt,
+        issuedAtMs,
+        expiresAt: issuedAtMs + DAY_MS,
+      });
+      const { accessToken } = await signer.signAccessToken(signingKey, given);
+      const payload = decodePart(accessToken, 1);
+      expect(payload.vat).toBe(9_999_999_999);
+      const custom = { name: payload.name, picture: payload.picture, sid: payload.sid, v: payload.v };
+      const bytes =
+        utf8(JSON.stringify(custom)).length + utf8(`,"vat":${JSON.stringify(payload.vat)}`).length + utf8(`,"o":${JSON.stringify(payload.o)}`).length;
+      worstCustom = Math.max(worstCustom, bytes);
+      const [session] = cookies.signedIn({
+        accessToken,
+        accessTokenMaxAge: 900,
+        refreshToken: `${sessionId}.4294967295.${newNonce()}.${base64urlEncode(randomBytes(32))}`,
+        sessionMaxAge: 31_536_000,
+        sessionId,
+        signedInSeconds: Math.floor(issuedAtMs / 1000),
+      });
+      worstCookie = Math.max(worstCookie, utf8(session as string).length);
+    }
+    // The 1,125 bytes of the worst name, picture and o (TST-0130), and 17 for vat with its comma and quoted name.
+    expect(worstCustom).toBe(1142);
+    expect(worstCustom).toBeLessThanOrEqual(1200);
+    expect(worstCookie).toBeLessThan(4096);
+    console.info(`with o and vat: worst custom claims ${worstCustom} bytes; worst session Set-Cookie ${worstCookie} bytes`);
+  });
+});

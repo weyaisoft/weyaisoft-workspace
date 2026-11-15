@@ -72,6 +72,8 @@
         "PublicKeySet",
         "PublicUser",
         "RateLimitInput",
+        "RecentVerificationOptions",
+        "RecentVerificationResult",
         "RenderSecrets",
         "SecretsEnv",
         "SecretsError",
@@ -80,6 +82,7 @@
         "SignedInState",
         "SignedOutState",
         "UserChangeEvent",
+        "VerificationHolder",
         "VerifyAccessTokenResult",
         "WebhookError",
         "WebhookEvent",
@@ -108,6 +111,7 @@
         "oidc",
         "publicConfig",
         "publicSetOf",
+        "requireRecentVerification",
         "slack",
         "spotify",
         "twitch",
@@ -245,6 +249,7 @@
         "ReverifyOutcome",
         "ReverifyStartOutcome",
         "ReverifyWithPasskeyOutcome",
+        "ReverifyWithSecondFactorOutcome",
         "RevokeAllSessionsOutcome",
         "RevokeInvitationOutcome",
         "RevokeReason",
@@ -255,6 +260,7 @@
         "SecondFactorKind",
         "SecondFactorMethod",
         "SecondFactorPolicy",
+        "SecondFactorProof",
         "SecondFactorRemover",
         "SecondFactorRow",
         "SecondFactorStarter",
@@ -346,7 +352,8 @@
         "getEvoIdentity",
         "hasPermission",
         "registerRoutes",
-        "requireMembership"
+        "requireMembership",
+        "requireRecentVerification"
       ],
       "./convex.config": [
         "default"
@@ -401,6 +408,7 @@
         "UseOrganizationListResult",
         "UseOrganizationResult",
         "UsePasskeysResult",
+        "UseReverificationOptions",
         "UseSessionsResult",
         "UseUserResult",
         "UserAccount",
@@ -415,6 +423,7 @@
         "useOrganization",
         "useOrganizationList",
         "usePasskeys",
+        "useReverification",
         "useSessions",
         "useUser"
       ],

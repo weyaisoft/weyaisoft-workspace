@@ -36,6 +36,7 @@ import {
   replacedSession,
   revokeReason,
   secondFactorRemover,
+  secondFactorProof,
   secondFactorStarter,
   secondStepProof,
   signInProfile,
@@ -457,6 +458,14 @@ export const reverifyWithPassword = mutation({
 export const reverifyWithCode = mutation({
   args: { ...operationContext, proof: emailCodeProof, sessionId: v.string() },
   handler: (ctx, { settings, hooks, proof, sessionId }) => flows.reverifyWithCode(mutationTransaction(ctx, settings, hooks), proof, sessionId),
+});
+
+// POST /second-factor/reverify's change (ARC-0120): the matched step with the sealed secret, or a backup code's keyed
+// hash; `emailJob` as for consumeBackupCode, whose notice a backup code used here starts.
+export const reverifyWithSecondFactor = mutation({
+  args: { ...operationContext, sessionId: v.string(), proof: secondFactorProof, emailJob: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, sessionId, proof, emailJob }) =>
+    flows.reverifyWithSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), sessionId, proof, emailJob !== null),
 });
 
 export const setDisplayName = mutation({

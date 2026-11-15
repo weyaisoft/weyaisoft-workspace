@@ -3759,6 +3759,89 @@ export function runStorageContract(
       same(await adapter.claimEmailChallenge(removal._id, false, randomHash(), null, randomHash()), { outcome: "none" }, "a second run of the job");
     });
 
+    contractCase(
+      "TST-0190: a user with a second factor is refused by the password, emailed-code and provider reverify operations with nothing written; an unconfirmed set-up is no second factor",
+      [...SECOND_FACTOR_FLOWS, ...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "startReverifyCode", "reverifyWithCode", "reverifyWithPassword", "reverify", "reverifyStart"],
+      async () => {
+        const adapter = createAdapter({});
+        const refusedOutcome = { outcome: "refused" };
+        const ada = await passwordUser(adapter, "ada@example.com");
+        // An emailed code started and sent before the factor was turned on.
+        const binding = base64urlEncode(randomBytes(16));
+        const started = await adapter.startReverifyCode(ada.sessionId, "ada@example.com", binding);
+        check(started.outcome === "started", "the code starts before the factor is on");
+        const sent = await sendPasswordChallenge(adapter, started, binding);
+        await enrolled(adapter, ada);
+        const before = await everything(adapter);
+        same(await adapter.reverifyWithPassword(ada.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), refusedOutcome, "the right password");
+        const proof = { kind: "code", challengeId: sent.challengeId, binding, codeHash: sent.codeHash, purposes: ["reverify"] } as const;
+        same(await adapter.reverifyWithCode(proof, ada.sessionId), refusedOutcome, "the right emailed code");
+        same((await adapter.startReverifyCode(ada.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)))).outcome, "no_email_account", "a new emailed code");
+        same(await everything(adapter), before, "nothing written: no stamp, no try counted, no code started");
+
+        const who = profile();
+        const octo = await signIn(adapter, who);
+        await enrolled(adapter, octo);
+        const beforeProvider = await everything(adapter);
+        same(await adapter.reverifyStart(octo.sessionId, [await candidate(octo.sessionId, 0, octo.nonce)]), refusedOutcome, "a provider's start");
+        same(await adapter.reverify(octo.sessionId, { provider: who.provider, providerUserId: who.providerUserId }), refusedOutcome, "a provider's callback");
+        same(await everything(adapter), beforeProvider, "nothing written by the provider's way");
+
+        const bob = await passwordUser(adapter, "bob@example.com");
+        await reverified(adapter, bob.sessionId);
+        same((await adapter.startSecondFactor({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, sealedSecret())).outcome, "started", "bob's unconfirmed set-up");
+        same(await adapter.reverifyWithPassword(bob.sessionId, bob.accountId, CONTRACT_PASSWORD_HASH), { outcome: "reverified" }, "an unconfirmed set-up refuses nothing");
+      },
+    );
+
+    contractCase(
+      "TST-0190: reverifyWithSecondFactor stamps the session for an authenticator step once and a backup code once, in one operation, and writes nothing when it refuses",
+      [...SECOND_FACTOR_FLOWS, "reverifyWithSecondFactor", "revokeSession"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com", null);
+        const { secretSealed, hashes, step } = await enrolled(adapter, ada);
+        const refusedOutcome = { outcome: "refused" };
+        const reverifiedOutcome = { outcome: "reverified" };
+        const totp = (at: number, sealed = secretSealed) => ({ method: "authenticator", secretSealed: sealed, step: at }) as const;
+        const backup = (hash: string) => ({ method: "backup_code", hash }) as const;
+        const reverifiedEvents = async () => (await eventsOf(adapter, ada.userId)).filter((type) => type === "reverified").length;
+
+        let before = await everything(adapter);
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, totp(step), true), refusedOutcome, "the step the confirm used");
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, totp(step + 1, sealedSecret()), true), refusedOutcome, "a step of another secret");
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, backup(randomHash()), true), refusedOutcome, "a backup code never issued");
+        same(await adapter.reverifyWithSecondFactor(newSessionId(), totp(step + 1), true), refusedOutcome, "an unknown session");
+        same(await everything(adapter), before, "nothing written by the refusals");
+
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, totp(step + 1), true), reverifiedOutcome, "a later step");
+        const stamped = await verifiedAt(adapter, ada.sessionId);
+        check(typeof stamped === "number", "lastVerifiedAt is stamped");
+        same([(await factorRows(adapter, ada.userId))[0]?.lastUsedStep, await reverifiedEvents()], [step + 1, 1], "the step taken and reverified recorded");
+        before = await everything(adapter);
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, totp(step + 1), true), refusedOutcome, "the same step again");
+        same(await everything(adapter), before, "nothing written by the replay");
+
+        const both = await Promise.all([adapter.reverifyWithSecondFactor(ada.sessionId, backup(hashes[0] as string), true), adapter.reverifyWithSecondFactor(ada.sessionId, backup(hashes[0] as string), true)]);
+        same(both.map((each) => each.outcome).sort(), ["refused", "reverified"], "two calls with one backup code");
+        same((await factorRows(adapter, ada.userId))[0]?.backupCodeHashes.length, 9, "the backup code used up");
+        same((await eventsOf(adapter, ada.userId)).filter((type) => type === "backup_code_used").length, 1, "backup_code_used once");
+        same((await noticesOf(adapter, ada.userId)).at(-1), ["backup_code_used", "ada@example.com", true, 9], "its notice with the count left");
+        same(await reverifiedEvents(), 2, "reverified per stamp");
+
+        const github = await signIn(adapter);
+        before = await everything(adapter);
+        same(await adapter.reverifyWithSecondFactor(github.sessionId, backup(hashes[1] as string), true), refusedOutcome, "another user's backup code");
+        same(await adapter.reverifyWithSecondFactor(github.sessionId, totp(step + 5), true), refusedOutcome, "a user with no factor");
+        same(await everything(adapter), before, "nothing written for another user");
+
+        await adapter.revokeSession(ada.sessionId, "self");
+        before = await everything(adapter);
+        same(await adapter.reverifyWithSecondFactor(ada.sessionId, backup(hashes[1] as string), true), refusedOutcome, "an ended session");
+        same(await everything(adapter), before, "the code is not used by an ended session");
+        await refused(adapter.reverifyWithSecondFactor(ada.sessionId, { method: "sms", code: "123456" } as never, true), "a method other than authenticator or backup_code");
+      },
+    );
     // ---- the second step at sign-in (TST-0187, TST-0189, ARC-0116 to ARC-0118; review 16 sections 2, 5, 6 and 13 to 16) ----
 
     const CHALLENGE_FLOWS: readonly OperationName[] = [

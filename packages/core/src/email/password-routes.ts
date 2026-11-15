@@ -44,6 +44,7 @@
 //
 // Nothing here logs, stores or returns a password, a hash, a code, a token or an address: log lines name a cause by code.
 
+import { answerReverified, callerRefresh } from "../selfservice/reverified.js";
 import { boundUserAgent } from "../oauth/callback.js";
 import { issueSession } from "../pipeline/index.js";
 import { pendingAnswer } from "../second-factor/pending.js";
@@ -459,7 +460,9 @@ async function ownAddress(run: PasswordRun, caller: Caller): Promise<string | nu
  * The token and the session (401), the body (400 invalid_request), the user's address (getSelf), the two failure buckets
  * peeked as sign-in peeks them (429), the stored password read, and the password verified against it or, for a user
  * with none, against the dummy hash. A right password that is not turned off stamps the session through the reverify
- * family (reverifyWithPassword): 200 { done: true }. Anything else, a turned-off password included, makes the one
+ * family (reverifyWithPassword): 200 { done: true, accessToken, expiresAt } with the rotation's cookies, the token
+ * carrying the new vat (reverified.ts; a refresh cookie of the caller's own session is checked after the body, 401
+ * invalid_refresh without one). A user with a second factor is refused there (ARC-0120). Anything else, a turned-off password included, makes the one
  * storage operation of a refused sign-in, recordPasswordFailure, which counts toward the 100 for a wrong one, and answers
  * the generic 400 invalid_request with reason invalid_credentials.
  */
@@ -468,6 +471,8 @@ async function reverifyPassword(run: PasswordRun, request: Request): Promise<Res
   if (caller instanceof Response) return caller;
   const password = await readOne(request, "password");
   if (password === null) return refuse(run.c, "invalid_request");
+  const candidates = await callerRefresh(run.c, run, request, caller.sessionId);
+  if (candidates instanceof Response) return candidates;
   const address = await ownAddress(run, caller);
   if (address instanceof Response) return address;
   const subject = address === null ? null : await accountSubject(EMAIL_PROVIDER, address);
@@ -482,7 +487,7 @@ async function reverifyPassword(run: PasswordRun, request: Request): Promise<Res
     const outcome = await run.storage.reverifyWithPassword(caller.sessionId, stored.accountId, stored.hash);
     if (outcome?.outcome === "reverified") {
       run.c.logger("password.reverified");
-      return success({ done: true });
+      return answerReverified(run.c, run, caller.sessionId, candidates);
     }
     if (outcome?.outcome !== "refused") throw new Error("reverifyWithPassword gave an outcome the storage interface does not name");
     // The password changed or was turned off between the read and the stamp: the same answer as a wrong one.
@@ -530,7 +535,9 @@ async function reverifyCode(run: PasswordRun, request: Request): Promise<Respons
  * POST {basePath}/email/reverify/verify with { code }: completes the code of /email/reverify/code (review 15 section 5,
  * the third security review, point 2). The token and the session (401), the code's form and the email cookie (the
  * generic 400 invalid_request), then reverifyWithCode, which takes only a reverify challenge this very session started
- * and stamps the session through the reverify family: 200 { done: true } with the email cookie cleared. Every failure of
+ * and stamps the session through the reverify family: 200 { done: true, accessToken, expiresAt } with the rotation's
+ * cookies and the email cookie cleared (reverified.ts; 401 invalid_refresh without a refresh cookie of the caller's own
+ * session, checked before the code). A user with a second factor is refused (ARC-0120). Every failure of
  * the code, a sign-in challenge's included, is the generic refusal; nobody is signed in.
  */
 async function reverifyVerify(run: PasswordRun, request: Request): Promise<Response> {
@@ -540,11 +547,13 @@ async function reverifyVerify(run: PasswordRun, request: Request): Promise<Respo
   if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
   if (cookie === null) return codeRefused(run, "cookie_refused");
+  const candidates = await callerRefresh(run.c, run, request, caller.sessionId);
+  if (candidates instanceof Response) return candidates;
   const codeHash = await emailCodeHash(run.emailKey, cookie.id, code);
   const outcome = await run.storage.reverifyWithCode({ kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes: ["reverify"] }, caller.sessionId);
   if (outcome?.outcome === "reverified") {
     run.c.logger("email.reverified");
-    return success({ done: true }, [run.cookies.clearEmail()]);
+    return answerReverified(run.c, run, caller.sessionId, candidates, [run.cookies.clearEmail()]);
   }
   if (outcome?.outcome !== "refused") throw new Error("reverifyWithCode gave an outcome the storage interface does not name");
   return codeRefused(run, "challenge_refused");

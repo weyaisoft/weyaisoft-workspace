@@ -796,3 +796,48 @@ Measured by core's signer with the worst case of every claim: a name of 128 unit
 | With the worst `o` and a 64-character user id | 1,125 bytes | 2,065 bytes |
 
 The worst `o` adds 168 bytes, its comma and name included. The design's estimate was 167, giving 1,124.
+
+## Addendum 4: the verification claim `vat` (2026-11-15)
+
+Three facts measured for the `vat` claim (ARC-0121, IMP-0113): how Convex hands a number claim over, whether a
+reverification makes a subscribed query run again, and the token's size with `vat`.
+
+### How `getUserIdentity()` hands over a number claim
+
+**Answer: as a number, under its own name.** A token signed by core's signer for a session whose `lastVerifiedAt` was
+set arrived with a top-level member `vat` whose `typeof` is `"number"` and whose value is the verification time in whole
+seconds. A token for a session never verified has no `vat` member. `getEvoIdentity` reads it as `verifiedAt` (its value
+times 1000), and `@evo-auth/convex`'s `requireRecentVerification` answers from it: within the window it returns, and
+without `vat` it throws the `ConvexError` with `{ code: "reverification_required", maxAgeSeconds }`.
+
+### A subscribed query when the token changes
+
+**Answer: it runs again once when `vat` changes, and not when only `iat`, `nbf`, `exp` and `jti` change.** A
+`ConvexClient` subscribed to a query that reads the caller's identity and returns its own run time, given four tokens in
+turn through `setAuth`, each followed by 3 seconds of waiting:
+
+| Token given | Runs seen |
+|---|---|
+| The first token, no `vat` | 1 (the subscription's first result) |
+| A refresh: the same claims, a new `iat` and `jti` | 0 more |
+| A reverification: the same claims and `vat` | 1 more |
+| A refresh after it: the same `vat`, a new `jti` | 0 more |
+
+So a reverification makes subscribed queries run again once, which the records accept (review 16 section 13 point 17),
+and an ordinary refresh still makes none.
+
+**How established.** The case "TST-0191 and TST-0192" in `test/local-backend/local-backend.check.ts`, run on the pinned
+local backend (`precompiled-2026-10-22-1447815`, convex 1.49.0) through `pnpm test:local-backend`, 127.0.0.1 only, with
+no account or login, asserts each count exactly and keeps checking it on every run.
+
+### The size of the custom claims and the session cookie with `vat`
+
+Measured by core's signer with the worst case of every claim, `o` included, and the largest 10-digit `vat`
+(`packages/core/test/tokens/access-token.test.ts`).
+
+| | Custom claims (bound 1,200 bytes) | Session `Set-Cookie` header (bound 4,096 bytes) |
+|---|---|---|
+| With the worst `o` and `vat`, a 64-character user id | 1,142 bytes | 2,092 bytes |
+
+`vat` adds 17 bytes, its comma and name included, as the design said. The design's total was 1,141, from its estimate of
+1,124 without `vat`; the measured base is 1,125 (Addendum 3), so the total is 1,142.
