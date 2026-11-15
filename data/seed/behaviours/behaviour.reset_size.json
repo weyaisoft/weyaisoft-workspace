@@ -1,0 +1,22 @@
+{
+  "id": "behaviour.reset_size",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Reset size (not built yet)",
+  "description": "Says that Reset size is not built yet.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Reset size",
+        "message": "Reset size is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "template.new_menu",
+  "parent_id": "store.templates",
+  "kind": "menu",
+  "label": "New menu",
+  "description": "The menu a node's own menu starts as: no sections, nothing left out (REQ-0006).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

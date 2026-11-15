@@ -1,0 +1,18 @@
+{
+  "id": "icon.move",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Move",
+  "description": "Move icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

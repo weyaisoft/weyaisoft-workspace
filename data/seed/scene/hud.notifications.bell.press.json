@@ -1,0 +1,22 @@
+{
+  "id": "hud.notifications.bell.press",
+  "parent_id": "hud.notifications.bell",
+  "kind": "behaviour",
+  "label": "The attention list (not built yet)",
+  "description": "Says that The attention list is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "The attention list",
+        "message": "The attention list is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

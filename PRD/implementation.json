@@ -557,11 +557,11 @@
     },
     {
       "id": "IMP-0009",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Drawing engine and the shipped scene",
       "description": "The drawing engine for every kind in the approved look and the seed scene (ARC-0010, ARC-0016).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -649,9 +649,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0009-drawing (on feat/imp-0007-behaviours with feat/imp-0006-engine merged): synapse_hud/pages draw.js and draw.css (one drawing path for every kind, used by the live page hud.html and the render sheets), synapse_hud/core/drawing.py (the model a page is handed: records, cascaded settings, resolved menus, icons as checked SVG trees, the theme in use as tokens through style.theme with the skin rule for v1 themes as data), a render field on every kind, the style kind and store.styles holding the approved REQ-0014 look, and the shipped scene in data/seed (Control, Notifications and Programs docks with T3 Code, icons, default menus, templates)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/drawing-engine.md",
+          "check": "unittest tests.test_drawing -f ran 5 tests OK on temp databases; unittest discover -s tests -f ran 32 tests OK; import_themes.py --check 0 of 45 differing; 11 render sheets and 3 live-page captures made in a Windows VM through pywebview/WebView2 157.0.4341.60 and inspected, no problems but the expected letter fallback and one theme contrast note; impeccable detect exit 0.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0010",

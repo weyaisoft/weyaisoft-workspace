@@ -1,0 +1,33 @@
+{
+  "id": "menu.button.show_as",
+  "parent_id": "menu.button",
+  "kind": "menu_entry",
+  "label": "Show as",
+  "description": "The button menu's Show as entry.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "button",
+    "entry_type": "choice",
+    "label": "Show as",
+    "icon": "icon.layout",
+    "setting": "item_style",
+    "options": [
+      {
+        "id": "icons",
+        "label": "Icon"
+      },
+      {
+        "id": "labels",
+        "label": "Label"
+      },
+      {
+        "id": "both",
+        "label": "Both"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -67,7 +67,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "mark_arrow"
   },
   "settings": {},
   "permissions": []

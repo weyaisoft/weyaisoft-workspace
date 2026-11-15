@@ -69,7 +69,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "mark_box"
   },
   "settings": {},
   "permissions": []

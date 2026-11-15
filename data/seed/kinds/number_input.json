@@ -91,7 +91,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "number_input"
   },
   "settings": {},
   "permissions": []

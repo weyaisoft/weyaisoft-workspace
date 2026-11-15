@@ -3,8 +3,16 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
 
 - `kinds/`: one kind record per file (`kind.<name>`, ARC-0004). Adding to the HUD is adding a file here; the `kind`
   kind checks every kind record, itself included.
-- `stores/`: the store nodes the kinds above fill (kinds, assets, templates, agents and providers, themes, services), and the
-  permission defaults (`store.permissions`): the rules every node starts from and can only tighten.
+- `stores/`: the store nodes the kinds above fill (kinds, assets, templates, agents and providers, themes, services,
+  styles), and the permission defaults (`store.permissions`): the rules every node starts from and can only tighten.
+- `themes/`, `skins/`: the 21 themes and skins imported from Synapse_Overlay (`scripts/import_themes.py`).
+- `styles/`: how each kind is drawn (ARC-0010): `style.theme` maps the theme in use to theme tokens, the others hold
+  the approved REQ-0014 look of docks, buttons, menus, content and marks as values pointing at those tokens.
+- `assets/`: the icons the scene uses, as inline SVG asset records.
+- `scene/`: the shipped docks (ARC-0016): Control, Notifications and Programs with T3 Code, their buttons,
+  behaviours and the T3 Code menu.
+- `menus/`, `behaviours/`, `templates/`: the kinds' default menus, the behaviours they run, and the empty dock,
+  button and menu new ones are copied from; all sit in `store.templates`.
 
 The whole set is checked before any of it is loaded. It loads on first start and whenever a file here changes: new
 records are added, a changed record replaces the stored one only if the owner has not changed it since, and a shipped

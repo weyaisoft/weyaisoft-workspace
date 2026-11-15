@@ -1,0 +1,18 @@
+{
+  "id": "icon.terminal",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Terminal",
+  "description": "Terminal icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='4' width='20' height='16' rx='2'/><path d='M6 9l3 3-3 3M12 15h5'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,87 @@
+{
+ "sheets": {
+  "scene-fluent-mica": [],
+  "states-fluent-mica": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-fluent-mica": [],
+  "scene-midnight": [],
+  "states-midnight": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-midnight": [],
+  "scene-daylight": [],
+  "states-daylight": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-daylight": [],
+  "themes-1": [],
+  "themes-2": [
+   "low contrast icon: hud.notifications.voice in theme.rose-pine-dawn (2.74)"
+  ]
+ },
+ "live": {
+  "hud.notifications": {
+   "drawn": true,
+   "size": {
+    "w": 120,
+    "h": 44,
+    "csp_blocked": 0
+   },
+   "after": "[[\"dock\",0,44,\"visible\",\"1\"]]"
+  },
+  "hud.control": {
+   "drawn": true,
+   "size": {
+    "w": 386,
+    "h": 44,
+    "csp_blocked": 0
+   },
+   "after": "[[\"dock\",0,44,\"visible\",\"1\"],[\"tip\",47,72,\"visible\",\"1\"]]"
+  },
+  "hud.programs": {
+   "drawn": true,
+   "size": {
+    "w": 44,
+    "h": 44,
+    "csp_blocked": 0
+   },
+   "after": "[[\"dock\",0,44,\"visible\",\"1\"],[\"menu\",50,291,\"visible\",\"1\"]]"
+  }
+ },
+ "messages": [
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.notifications",
+   "width": 120,
+   "height": 44
+  },
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.control",
+   "width": 386,
+   "height": 119
+  },
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.programs",
+   "width": 272,
+   "height": 342
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "hud.programs.t3code.menu.start",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Starts",
+  "description": "The T3 Code menu's Starts entry.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "choice",
+    "label": "Starts",
+    "icon": "icon.hide",
+    "setting": "program.start",
+    "options": [
+      {
+        "id": "background",
+        "label": "Behind"
+      },
+      {
+        "id": "front",
+        "label": "In front"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

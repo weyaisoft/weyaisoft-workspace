@@ -77,7 +77,8 @@
       "move",
       "delete"
     ],
-    "capabilities": []
+    "capabilities": [],
+    "render": "menu"
   },
   "settings": {},
   "permissions": []

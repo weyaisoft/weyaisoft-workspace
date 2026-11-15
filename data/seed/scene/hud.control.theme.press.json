@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.theme.press",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Theme (not built yet)",
+  "description": "Says that Theme is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Theme",
+        "message": "Theme is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

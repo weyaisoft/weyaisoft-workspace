@@ -1,0 +1,18 @@
+{
+  "id": "icon.t3code",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "T3 Code",
+  "description": "T3 Code icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z'/><path d='M10 8.5L7.5 11l2.5 2.5M14 8.5l2.5 2.5-2.5 2.5'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

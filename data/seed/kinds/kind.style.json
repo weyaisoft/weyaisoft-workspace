@@ -1,0 +1,313 @@
+{
+  "id": "kind.style",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "style",
+  "description": "How a kind is drawn (ARC-0010): CSS values and named looks that point at theme tokens, and the map from a theme record to those tokens.",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "$defs": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z0-9_]{1,64}){0,5}$",
+          "description": "A dotted path into the theme record's fields (palette.ink, shape.radius)."
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "in": {
+              "type": "array",
+              "minItems": 1
+            },
+            "is": {},
+            "present": {
+              "type": "boolean"
+            }
+          },
+          "description": "True when the value at path is one of in, equals is, or (present) exists."
+        },
+        "value": {
+          "description": "A value: a number, a plain string, a theme token, a token mixed with transparency, pixels, or (in a theme map) one worked out from the theme record.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^[A-Za-z0-9 #%.,/()+\\-_\"']*$",
+              "not": {
+                "pattern": "(?i)url|expression|image|attr|var\\("
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "token"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mix"
+              ],
+              "properties": {
+                "mix": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "px"
+              ],
+              "properties": {
+                "px": {
+                  "$ref": "#/$defs/value"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/path"
+                },
+                "else": {
+                  "$ref": "#/$defs/value"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "font"
+              ],
+              "properties": {
+                "font": {
+                  "$ref": "#/$defs/path"
+                },
+                "then": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "pattern": "^[A-Za-z0-9 #%.,/()+\\-_\"']*$",
+                    "not": {
+                      "pattern": "(?i)url|expression|image|attr|var\\("
+                    }
+                  },
+                  "maxItems": 6
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "blend"
+              ],
+              "properties": {
+                "blend": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "#/$defs/value"
+                    },
+                    {
+                      "$ref": "#/$defs/value"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  ],
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "description": "The first colour laid over the second at an amount, as #rrggbb."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pick"
+              ],
+              "properties": {
+                "pick": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "#/$defs/path"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "pattern": "^[A-Za-z0-9 #%.,/()+\\-_\"']*$",
+                        "not": {
+                          "pattern": "(?i)url|expression|image|attr|var\\("
+                        }
+                      }
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "description": "The value the map gives for the theme's value at path."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cases"
+              ],
+              "properties": {
+                "cases": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "then"
+                    ],
+                    "properties": {
+                      "when": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/test"
+                        }
+                      },
+                      "then": {
+                        "$ref": "#/$defs/value"
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "The first case whose tests all hold (no when: always)."
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applies_to",
+        "vars",
+        "looks",
+        "options"
+      ],
+      "properties": {
+        "applies_to": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+          },
+          "description": "The kinds drawn with this style; theme: the map from a theme record to theme tokens."
+        },
+        "vars": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          },
+          "description": "CSS custom properties (without the leading --) every drawing takes."
+        },
+        "looks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:synapse-hud:node#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,47}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/value"
+            }
+          },
+          "description": "Named looks (a button state, a tone): each property points at theme tokens; true or false switches a part on or off."
+        },
+        "options": {
+          "type": "object",
+          "description": "Plain values the drawing function reads (tooltip parts, icons, the skin part and so on)."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

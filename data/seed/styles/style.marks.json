@@ -1,0 +1,85 @@
+{
+  "id": "style.marks",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Marks look",
+  "description": "How marks are drawn see-through over other apps: a stroke and a faint fill per tone.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "mark_box",
+      "mark_arrow",
+      "mark_label",
+      "mark_spot"
+    ],
+    "vars": {
+      "mk-stroke": {
+        "px": 2
+      }
+    },
+    "looks": {
+      "plain": {
+        "stroke": {
+          "token": "ink"
+        },
+        "fill": {
+          "mix": [
+            "ink",
+            10
+          ]
+        }
+      },
+      "hint": {
+        "stroke": {
+          "token": "info"
+        },
+        "fill": {
+          "mix": [
+            "info",
+            10
+          ]
+        }
+      },
+      "warning": {
+        "stroke": {
+          "token": "warn"
+        },
+        "fill": {
+          "mix": [
+            "warn",
+            12
+          ]
+        }
+      },
+      "success": {
+        "stroke": {
+          "token": "ok"
+        },
+        "fill": {
+          "mix": [
+            "ok",
+            10
+          ]
+        }
+      },
+      "accent": {
+        "stroke": {
+          "token": "accent"
+        },
+        "fill": {
+          "mix": [
+            "accent",
+            12
+          ]
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "accent"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

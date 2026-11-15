@@ -1,0 +1,28 @@
+{
+  "id": "hud.programs.t3code",
+  "parent_id": "hud.programs",
+  "kind": "button",
+  "label": "T3 Code",
+  "description": "Starts T3 Code, or brings it to the front if it is open.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "T3 Code",
+    "icon": "icon.t3code",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.programs.t3code.press",
+    "does": "Starts T3 Code (Beta), or brings it to the front.",
+    "states": {
+      "idle": {
+        "label": "T3 Code"
+      },
+      "open": {
+        "label": "T3 Code, open"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,430 @@
+{
+  "id": "style.theme",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Theme tokens",
+  "description": "The map from the theme in use (and its skin) to the theme tokens every drawing takes, as the old overlay's style.py worked them out.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "theme"
+    ],
+    "vars": {
+      "t-ink": {
+        "path": "palette.ink"
+      },
+      "t-muted": {
+        "path": "palette.muted"
+      },
+      "t-accent": {
+        "path": "palette.accent"
+      },
+      "t-alert": {
+        "path": "palette.bad"
+      },
+      "t-ok": {
+        "path": "palette.ok"
+      },
+      "t-warn": {
+        "path": "palette.warn"
+      },
+      "t-info": {
+        "path": "palette.info"
+      },
+      "t-paper": {
+        "path": "palette.surface"
+      },
+      "t-on-accent": {
+        "path": "palette.on_accent"
+      },
+      "t-soft": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "glass"
+                ]
+              },
+              {
+                "path": "light",
+                "is": true
+              }
+            ],
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.raised"
+                },
+                {
+                  "path": "palette.surface"
+                },
+                0.5
+              ]
+            }
+          },
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "glass"
+                ]
+              }
+            ],
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.raised"
+                },
+                {
+                  "path": "palette.surface"
+                },
+                0.12
+              ]
+            }
+          },
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "hud",
+                  "crt"
+                ]
+              }
+            ],
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.accent"
+                },
+                {
+                  "path": "palette.surface"
+                },
+                0.08
+              ]
+            }
+          },
+          {
+            "then": {
+              "path": "palette.raised"
+            }
+          }
+        ]
+      },
+      "t-code": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "source.unmapped.code",
+                "present": true
+              }
+            ],
+            "then": {
+              "path": "source.unmapped.code"
+            }
+          },
+          {
+            "when": [
+              {
+                "path": "light",
+                "is": true
+              }
+            ],
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.ink"
+                },
+                {
+                  "path": "palette.raised"
+                },
+                0.07
+              ]
+            }
+          },
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "crt"
+                ]
+              }
+            ],
+            "then": {
+              "blend": [
+                "#000000",
+                {
+                  "path": "palette.surface"
+                },
+                0.45
+              ]
+            }
+          },
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "glass"
+                ]
+              }
+            ],
+            "then": {
+              "blend": [
+                "#000000",
+                {
+                  "path": "palette.surface"
+                },
+                0.25
+              ]
+            }
+          },
+          {
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.surface"
+                },
+                "#000000",
+                0.6
+              ]
+            }
+          }
+        ]
+      },
+      "t-line": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "material.kind",
+                "in": [
+                  "glass"
+                ]
+              }
+            ],
+            "then": {
+              "blend": [
+                {
+                  "path": "palette.line"
+                },
+                {
+                  "path": "palette.surface"
+                },
+                0.22
+              ]
+            }
+          },
+          {
+            "then": {
+              "path": "palette.line"
+            }
+          }
+        ]
+      },
+      "t-font": {
+        "font": "type.ui",
+        "then": [
+          "Segoe UI",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "t-font-head": {
+        "font": "type.heading",
+        "then": [
+          "Segoe UI",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "t-font-mono": {
+        "font": "type.mono",
+        "then": [
+          "Cascadia Mono",
+          "Consolas",
+          "monospace"
+        ]
+      },
+      "t-radius": {
+        "px": {
+          "path": "shape.radius"
+        }
+      },
+      "t-cradius": {
+        "px": {
+          "path": "shape.control_radius"
+        }
+      },
+      "t-edge": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "shape.border_style",
+                "in": [
+                  "none"
+                ]
+              }
+            ],
+            "then": {
+              "px": 0
+            }
+          },
+          {
+            "then": {
+              "px": {
+                "path": "shape.border"
+              }
+            }
+          }
+        ]
+      },
+      "t-shadow": {
+        "pick": [
+          "depth.shadow",
+          {
+            "none": "none",
+            "soft": "0 4px 14px rgb(0 0 0 / .22)",
+            "float": "0 10px 30px rgb(0 0 0 / .38)",
+            "deep": "0 14px 40px rgb(0 0 0 / .5)",
+            "hard": "0 3px 0 rgb(0 0 0 / .45)",
+            "neu": "0 6px 16px rgb(0 0 0 / .25)"
+          }
+        ]
+      },
+      "t-opacity": {
+        "path": "material.opacity"
+      },
+      "t-blur": {
+        "px": {
+          "path": "material.blur"
+        }
+      },
+      "t-saturate": {
+        "path": "material.saturate",
+        "else": 1.2
+      },
+      "t-density": {
+        "path": "density"
+      },
+      "t-heading-weight": {
+        "path": "type.heading_weight"
+      },
+      "t-key-fill": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "controls.button",
+                "in": [
+                  "ghost",
+                  "outline"
+                ]
+              }
+            ],
+            "then": "transparent"
+          },
+          {
+            "then": {
+              "token": "soft"
+            }
+          }
+        ]
+      },
+      "t-key-edge": {
+        "cases": [
+          {
+            "when": [
+              {
+                "path": "controls.button",
+                "in": [
+                  "outline",
+                  "bevel"
+                ]
+              }
+            ],
+            "then": {
+              "token": "line"
+            }
+          },
+          {
+            "then": "transparent"
+          }
+        ]
+      }
+    },
+    "looks": {},
+    "options": {
+      "skin": {
+        "token_vars": {
+          "ink": "t-ink",
+          "muted": "t-muted",
+          "accent": "t-accent",
+          "alert": "t-alert",
+          "ok": "t-ok",
+          "paper": "t-paper",
+          "code": "t-code",
+          "line": "t-line",
+          "soft": "t-soft"
+        },
+        "tokens_to_palette": {
+          "paper": [
+            "surface"
+          ],
+          "soft": [
+            "raised"
+          ],
+          "ink": [
+            "ink"
+          ],
+          "muted": [
+            "muted"
+          ],
+          "line": [
+            "line"
+          ],
+          "accent": [
+            "accent"
+          ],
+          "ok": [
+            "ok"
+          ],
+          "alert": [
+            "bad"
+          ]
+        },
+        "tokens_to_palette_v1": {
+          "paper": [
+            "on_accent"
+          ],
+          "accent": [
+            "accent_2",
+            "info"
+          ],
+          "alert": [
+            "warn"
+          ]
+        },
+        "v1_when": {
+          "path": "source.schema_version",
+          "is": 1
+        },
+        "values": {
+          "radius": "shape.radius",
+          "edge": "shape.border"
+        },
+        "opacity_var": "t-part-opacity"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

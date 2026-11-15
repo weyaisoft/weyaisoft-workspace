@@ -1,0 +1,18 @@
+{
+  "id": "icon.light",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Light",
+  "description": "Light icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 18h6M10 22h4'/><path d='M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

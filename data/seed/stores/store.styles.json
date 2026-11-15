@@ -1,0 +1,19 @@
+{
+  "id": "store.styles",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Styles",
+  "description": "How each kind is drawn: the approved REQ-0014 look as records (ARC-0010).",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "style"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

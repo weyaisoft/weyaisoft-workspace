@@ -1,0 +1,66 @@
+{
+  "id": "style.content",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Content look",
+  "description": "How content elements (headings, text, lists, code, status and the controls) are drawn inside a dock, with a colour per tone.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "heading",
+      "text",
+      "list",
+      "code",
+      "status",
+      "toggle",
+      "choice",
+      "text_input",
+      "number_input"
+    ],
+    "vars": {
+      "c-width": {
+        "px": 288
+      },
+      "c-gap": {
+        "px": 8
+      },
+      "c-pad": {
+        "px": 10
+      }
+    },
+    "looks": {
+      "plain": {
+        "fg": {
+          "token": "ink"
+        }
+      },
+      "hint": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "warning": {
+        "fg": {
+          "token": "warn"
+        }
+      },
+      "success": {
+        "fg": {
+          "token": "ok"
+        }
+      },
+      "accent": {
+        "fg": {
+          "token": "accent"
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "plain"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

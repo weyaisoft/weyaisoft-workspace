@@ -1,0 +1,164 @@
+{
+  "id": "style.button",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Button look",
+  "description": "The button kind's looks, one per state, each pointing at theme tokens (REQ-0014); the key's fill and edge follow the theme's button style.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "button"
+    ],
+    "vars": {
+      "b-radius-scale": 0.7,
+      "b-pressed-scale": 0.92,
+      "b-hover-tint": {
+        "mix": [
+          "ink",
+          8
+        ]
+      },
+      "b-hover-edge": {
+        "token": "accent"
+      },
+      "b-pressed-tint": {
+        "mix": [
+          "ink",
+          16
+        ]
+      },
+      "b-pressed-edge": {
+        "token": "accent"
+      }
+    },
+    "looks": {
+      "normal": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        }
+      },
+      "on": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            22
+          ]
+        },
+        "icon": {
+          "token": "accent"
+        }
+      },
+      "off": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "muted"
+        }
+      },
+      "idle": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        }
+      },
+      "open": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            38
+          ]
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "ring": {
+          "token": "accent"
+        }
+      },
+      "running": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "accent",
+            12
+          ]
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "pip": {
+          "token": "accent"
+        },
+        "pulse": true
+      },
+      "done": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "pip": {
+          "token": "ok"
+        }
+      },
+      "failed": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "tint": {
+          "mix": [
+            "alert",
+            12
+          ]
+        },
+        "icon": {
+          "token": "alert"
+        },
+        "edge": {
+          "token": "alert"
+        },
+        "pip": {
+          "token": "alert"
+        }
+      },
+      "waiting": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "ink"
+        },
+        "badge": true,
+        "ring-once": true
+      }
+    },
+    "options": {
+      "fallback_look": "normal",
+      "tooltip": [
+        "label",
+        "hotkey",
+        "description"
+      ],
+      "badge_max": 99
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

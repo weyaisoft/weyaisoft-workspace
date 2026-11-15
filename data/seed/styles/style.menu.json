@@ -1,0 +1,42 @@
+{
+  "id": "style.menu",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Menu look",
+  "description": "The menu kind's look from the approved REQ-0014 mockup: title, sections and entries with their toggles, choices, sliders, fields and pickers.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "menu"
+    ],
+    "vars": {
+      "m-width": {
+        "px": 268
+      }
+    },
+    "looks": {
+      "normal": {
+        "fg": {
+          "token": "ink"
+        }
+      },
+      "confirm": {
+        "fg": {
+          "token": "alert"
+        }
+      }
+    },
+    "options": {
+      "picker_icon": "icon.chev",
+      "confirm_look": "confirm",
+      "open_states": [
+        "open"
+      ],
+      "open_label": "Open"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
