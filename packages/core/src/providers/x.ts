@@ -22,9 +22,10 @@
 // this preset's id is "twitter", the name X's API has answered to since before its rename: its callback is
 // {publicUrl}/twitter/callback and its credentials are EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET. The
 // id is permanent once account rows store it, and the id rule is not widened for one preset.
-// The account is found by data.id alone. X's only small official file is a white SVG, which the light tile cannot show, and
-// its black logo is a PNG over the icon size limit, so the button shows the letter tile: see logos.ts.
+// The account is found by data.id alone. It carries X's own logo in both colourways: the black PNG resampled to 64 px for a
+// light page, and the white SVG unmodified for a dark one (X_ICON in logos.ts).
 
+import { X_ICON } from "./logos.js";
 import { type OAuth2PresetEndpoints, noPresetOptions, oauth2Preset } from "./oauth2.js";
 import type { OAuth2Provider } from "./types.js";
 
@@ -48,7 +49,7 @@ export function xAt(endpoints: OAuth2PresetEndpoints): OAuth2Provider {
       scopes: ["users.read", "tweet.read"],
       profile: { providerUserId: "data.id", login: "data.username", name: "data.name", avatarUrl: "data.profile_image_url" },
     },
-    { userinfoQuery: [["user.fields", "profile_image_url"]], icon: null },
+    { userinfoQuery: [["user.fields", "profile_image_url"]], icon: X_ICON },
   );
 }
 

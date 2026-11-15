@@ -9,12 +9,15 @@
 - the Twitch Glitch, a trademark of Twitch Interactive, Inc.
 - the GitLab tanuki, a trademark of GitLab Inc.
 - the Slack mark, a trademark of Slack Technologies, LLC.
+- the LinkedIn [in] logo, a trademark of LinkedIn Corporation.
 - the Discord mark, a trademark of Discord Inc.
+- the Facebook "f" logo, a trademark of Meta Platforms, Inc.
+- the X logo, a trademark of X Corp.
 - the Spotify icon, a trademark of Spotify AB.
 
 These marks belong to their owners. They are not covered by the MIT licence in `LICENSE`, which applies to Evo Auth's own code and documentation only. They are included only to identify the sign-in provider on its sign-in button, as each owner's brand guidelines or the owner's rule below allow, and are not to be modified: not recoloured, redrawn, cropped, resized out of proportion or combined with other words or marks.
 
-Each one is the unchanged bytes of a file from its owner's official download:
+Each one is the unchanged bytes of a file from its owner's official download, except the three PNGs listed under "Resampled PNGs" below, which are the owner's official file scaled down to 64 px:
 
 - GitHub: `GitHub_Logos.zip` from brand.github.com, used under GitHub's logo guidelines.
 - Google: `signin-assets.zip` from Google's Sign in with Google branding guidelines (developers.google.com/identity/branding-guidelines).
@@ -28,13 +31,13 @@ Each one is the unchanged bytes of a file from its owner's official download:
 
 The rule they ship under, the project owner's of 15 November 2026: a named provider ships its brand's official logo whenever an app may use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button.
 
-## Providers without a mark
+## Resampled PNGs
 
-Three built-in providers carry no mark and show the first letter of their name instead, because no official file their owners give fits an icon (a file ships unmodified or not at all, and an icon is an SVG or PNG of at most 8 KB that shows on both a light and a dark tile). Checked on 15 November 2026; `packages/core/src/providers/logos.ts` records what was found:
+LinkedIn, Facebook and X give no official file small enough for an icon (an SVG or PNG of at most 8 KB) as it is, so each of these marks is the owner's official PNG with one change: resampled to 64 px longest side, aspect kept, lossless PNG, nothing else. The tool is `scripts/resample-mark.mjs` in this repository (a Lanczos filter with three lobes on premultiplied alpha, using only Node's zlib); the command is `node scripts/resample-mark.mjs <source file> <output file>`, and the same source gives the same bytes. Each source file was downloaded on 15 November 2026, and its SHA-256 is given so the step can be repeated:
 
-- LinkedIn, a trademark of LinkedIn Corporation: its [in] Logo download (brand.linkedin.com/downloads) holds PNG files only, the smallest 8,375 bytes, over the limit once encoded.
-- Facebook, a trademark of Meta Platforms, Inc.: its Brand Asset Pack (meta.com/brand/resources/facebook/logo) holds PNG and Illustrator files only, the smaller 47,324 bytes.
-- X, a trademark of X Corp.: its brand toolkit page could not be opened (a bot check refused it), but its Brand Quick Guide for External Partners was read; the only small file, a white SVG, cannot be seen on a light tile, and the black logo is a 103,375-byte PNG.
+- LinkedIn, a trademark of LinkedIn Corporation: `LI-In-Bug.png` (8,375 bytes, 635 by 540 pixels) from `in-logo.zip`, the [in] Logo download on brand.linkedin.com/downloads. Source SHA-256 `3c0149f26168b5fe0f43e68664abe40341a6443b3cd435d18a73e12f64f8b600`; shipped file 64 by 54 pixels, 2,336 bytes, SHA-256 `faddd30e32beb19bf7db7b7c5d0f36a8cf80f6ce0720e08abe3e1559d9d76359`.
+- Facebook, a trademark of Meta Platforms, Inc.: `Facebook_Logo_Primary.png` (54,771 bytes, 2,084 by 2,084 pixels) from the Facebook Brand Asset Pack on meta.com/brand/resources/facebook/logo. Source SHA-256 `2adfd474d91fd20c51084309ed000c1ae6cc7f5f70af14d375930f5a71301308`; shipped file 64 by 64 pixels, 3,193 bytes, SHA-256 `7b2606f792e72faf28ab444f006b85c63256dabf6de1c8b602a60b71e851e438`.
+- X, a trademark of X Corp.: its brand toolkit page could not be opened (a bot check refused it), so the files were taken from about.x.com/content/dam/about-twitter/x/brand-toolkit/, and its Brand Quick Guide for External Partners was read (the logo is black on light and white on dark). The light page uses `logo-black.png` (103,375 bytes, 2,400 by 2,453 pixels), source SHA-256 `c3553a548a3c77b2380fa76e817eb4f909d37791550519b8605a14d2d5b21171`, shipped 63 by 64 pixels, 1,936 bytes, SHA-256 `e2d7143a33686ed2618548c07d48db06419bce996cbcebab784751e572e1c29f`. The dark page uses X's white `logo.svg` (430 bytes, SHA-256 `dd46f96b6f47fcd33683b79ddfaf3daca1d4f8aeba3c0f2bde1584c69cc699d4`) unmodified.
 
 The names of all of these services are their owners' trademarks and are used only to say which service a button signs in with.
 

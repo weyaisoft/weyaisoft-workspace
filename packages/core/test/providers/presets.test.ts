@@ -14,7 +14,7 @@ import { importVerifyKey, verifyEs256 } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, utf8 } from "../../src/crypto/encoding.js";
 import { APPLE_ISSUER, apple, appleAt } from "../../src/providers/apple.js";
 import { GITLAB_ISSUER, gitlab } from "../../src/providers/gitlab.js";
-import { GITLAB_ICON, SLACK_ICON } from "../../src/providers/logos.js";
+import { GITLAB_ICON, LINKEDIN_ICON, SLACK_ICON } from "../../src/providers/logos.js";
 import { LINKEDIN_ENDPOINTS, LINKEDIN_ISSUER, LINKEDIN_TOKEN_AUTH_PAGE, linkedin, linkedinAt } from "../../src/providers/linkedin.js";
 import { MICROSOFT_CONSUMERS_TENANT, microsoft, microsoftAt } from "../../src/providers/microsoft.js";
 import { oidc, oidcSettingsOf } from "../../src/providers/oidc.js";
@@ -212,10 +212,10 @@ describe("linkedin()", () => {
   });
   beforeEach(() => claims("first@example.com"));
 
-  it("has LinkedIn's issuer, the endpoints of its discovery document, client_secret_post as LinkedIn documents, and no icon", () => {
+  it("has LinkedIn's issuer, the endpoints of its discovery document, client_secret_post as LinkedIn documents, and its official mark", () => {
     const provider = linkedin();
     expect(provider).toMatchObject({ id: "linkedin", kind: "oidc", label: "LinkedIn" });
-    expect(provider.icon).toBeUndefined();
+    expect(provider.icon).toBe(LINKEDIN_ICON);
     expect(oidcSettingsOf(provider)).toEqual({ issuer: LINKEDIN_ISSUER, ...LINKEDIN_ENDPOINTS, tokenAuth: "post", tokenAuthDocumentedAt: LINKEDIN_TOKEN_AUTH_PAGE });
   });
 
