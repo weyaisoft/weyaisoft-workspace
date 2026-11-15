@@ -9,7 +9,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { loadEffectRequests, loadStoredValues, saveCommand, settleRequest, withStoredValues, type StoredValue } from './store'
-import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, type CommandParse } from './command'
+import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, usesOf, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
 import { readImage } from './image'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -295,6 +295,48 @@ test('suggestions are the parser\'s choices for the token being typed, kept by i
     expect(suggestions(text, parse).items, text).toEqual([])
   // Without a runtime session nothing is suggested.
   expect(suggestions('cas.flo', undefined).items).toEqual([])
+})
+
+// BRN-0139 (issue 734): command-bar ranking follows use.
+test('suggestions come most used first, ties in the parser\'s order, and malformed counts rank nothing', async () => {
+  const parse = await parser()
+  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 3]]))).toEqual({ items: ['set', 'reset'], from: 13 })
+  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 2], ['reset', 2]])).items).toEqual(['reset', 'set'])
+  const display = suggestions('cas.floating set setting placement.display value ', parse).items, last = display.at(-1)!
+  expect(display.length).toBeGreaterThan(2)
+  expect(suggestions('cas.floating set setting placement.display value ', parse, undefined, new Map([[last, 1]])).items)
+    .toEqual([last, ...display.slice(0, -1)])
+  expect(usesOf([{ choice: 'set', uses: 2 }, { choice: 'reset', uses: 0 }, { choice: 3, uses: 1 }, 'set', { choice: 'x', uses: 1.5 }]))
+    .toEqual(new Map([['set', 2]]))
+  expect(usesOf({ set: 2 }).size).toBe(0)
+})
+
+test('a saved command counts each suggestion it used, typed or accepted, in its own change set; a refused one counts nothing', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', fake.fetch)
+  // CAS's profiles are Tokens (scripts/dev_store.py), which the store keeps state for.
+  const owner = { ...address, profile: 'owner' }, line = 'cas.bar.bottom.command'
+  const store = { address: owner, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  const uses = (...entries: [string, number][]) => entries.map(([choice, count]) => ({ choice, uses: count }))
+  expect(await runCommand('cas.floating set setting behaviour.foldable value true', store, 'en-GB', runtime, undefined, undefined, line))
+    .toEqual({ saved: true })
+  expect(fake.changeSets()[0].state).toEqual([{ capsule: line, field: 'suggestion_uses', profile: 'owner', replaces_revision: null,
+    value: uses(['cas.floating', 1], ['set', 1], ['setting', 1], ['behaviour.foldable', 1], ['value', 1], ['true', 1]) }])
+  // The next command adds to the row the store holds now; a choice used for the first time goes before the others with one use.
+  expect(await runCommand('cas.floating set setting behaviour.foldable value false', { ...store, revision: 4 }, 'en-GB', runtime,
+    undefined, undefined, line)).toEqual({ saved: true })
+  expect(fake.changeSets()[1].state).toEqual([{ capsule: line, field: 'suggestion_uses', profile: 'owner', replaces_revision: 1,
+    value: uses(['cas.floating', 2], ['set', 2], ['setting', 2], ['behaviour.foldable', 2], ['value', 2], ['false', 1], ['true', 1]) }])
+  // A refused command saves nothing, so counts nothing; a line that isn't the command capsule counts nothing.
+  expect(await runCommand('cas.floating rename', { ...store, revision: 5 }, 'en-GB', runtime, undefined, undefined, line)).toHaveProperty('refused')
+  expect(fake.changeSets()).toHaveLength(2)
+  expect(await runCommand('cas.floating set setting behaviour.foldable value true', { ...store, revision: 5 }, 'en-GB', runtime,
+    undefined, undefined, 'cas.floating')).toEqual({ saved: true })
+  expect(fake.changeSets()[2].state).toEqual([])
+  // A profile the store keeps no state for (not a Token) still saves its command, counting nothing.
+  expect(await runCommand('cas.floating set setting behaviour.foldable value false', { ...store, address, revision: 6 }, 'en-GB', runtime,
+    undefined, undefined, line)).toEqual({ saved: true })
+  expect(fake.changeSets()[3].state).toEqual([])
 })
 
 test('the preview is withStoredValues with the values saving the same steps leaves, and nothing when saving would be refused', async () => {

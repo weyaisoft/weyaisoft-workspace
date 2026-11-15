@@ -730,12 +730,15 @@ export function commandValues(steps: readonly CommandStep[], values: readonly St
 // Goal 25c: a command that names effects is saved through the store's apply_command instead, which keeps each effect as a
 // request awaiting the profile's approval, tied to the revision the change set makes, in the same transaction. Such a
 // command may have no steps: its change set then changes nothing.
+// BRN-0139: state holds the profile's person-state entries saved with it (the command line's suggestion uses).
 export async function saveCommand(address: StoreAddress, base: number, text: string, steps: CommandStep[], values: StoredValue[],
-  fetcher: Fetcher = (input, init) => fetch(input, init), effects: readonly CommandEffect[] = []): Promise<void> {
+  fetcher: Fetcher = (input, init) => fetch(input, init), effects: readonly CommandEffect[] = [],
+  state: readonly { capsule: string; field: string; value: unknown; replaces_revision: number | null }[] = []): Promise<void> {
   const { set, reset } = steps.length || !effects.length ? commandPlan(steps, values, address.profile) : { set: [], reset: [] }
   const id = `command.${crypto.randomUUID()}`, now = Date.now()
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Command: ${text}`,
-    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {},
+    state: state.map(entry => ({ ...entry, profile: address.profile })),
     set: set.map(({ capsule, setting, value, replaces_revision }) => ({ replaces_revision, value: {
       schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'personal', person: address.profile, value,
       revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),

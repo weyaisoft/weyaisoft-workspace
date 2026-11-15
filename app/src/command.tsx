@@ -32,17 +32,21 @@
 // they outlast a restart: Approve settles one done and then runs it through the app's effect handlers (src/effect-
 // handlers.tsx), as a machine run would; Deny settles it refused. One refused, expired or failed offers a rollback to
 // before the revision its command made, through goal 24's rollback panel (src/rollback.tsx).
+// BRN-0139 (issue 734): suggestions come most used first, ties in the parser's order. A use is a suggestion a saved command
+// took, typed or accepted: each token of the text that the field would have suggested where it stands counts once more,
+// in the command capsule's person-lifetime state field suggestion_uses, saved in the command's own change set, so the
+// count is this person's, outlasts a reload and needs no setting. A capsule that doesn't declare the field counts nothing.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { commandValues, fittedImage, loadEffectRequests, loadStore, saveCommand, settleRequest, storedRows, withStoredValues,
+import { commandValues, fittedImage, loadEffectRequests, loadPersonState, loadStore, saveCommand, settleRequest, storedRows, withStoredValues,
   type CommandStep, type EffectRequest, type StoredValue } from './store'
 import { loadRuntime, type CommandEffect, type CommandOn, type CommandReply, type Effect, type Runtime, type RuntimeSession,
   type StoredRow } from './runtime'
 import { ROLLBACK_WORDS, RollbackPanel, type RollbackState } from './rollback'
 import type { FoldStore } from './fold'
-import { givenImage, text as imageText, type AppImage } from './image'
+import { givenImage, object, text as imageText, type AppImage, type Fields } from './image'
 import { hideRefusal } from './shown'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
@@ -89,15 +93,57 @@ export type CommandParse = (text: string, focus?: string) => CommandReply | unde
 // accepting a suggestion replaces the text from there. Only choices for that very token count: a refusal earlier in the
 // text, or a partial token that runs on from a quote, suggests nothing, and nor does empty text.
 const PARTIAL = /[A-Za-z0-9._-]*$/, TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+|:/g
+// uses ranks them, most used first; ties keep the parser's order.
 export interface Suggestions { items: string[]; from: number }
 const noSuggestions: Suggestions = { items: [], from: 0 }
-export function suggestions(text: string, parse: CommandParse | undefined, focus?: string): Suggestions {
+export function suggestions(text: string, parse: CommandParse | undefined, focus?: string, uses?: ReadonlyMap<string, number>): Suggestions {
   const partial = PARTIAL.exec(text)![0], from = text.length - partial.length, before = text.slice(0, from)
   if (!parse || !text.trim() || (from > 0 && before[from - 1] !== ' ' && before[from - 1] !== ':')) return noSuggestions
   const reply = parse(before, focus)
   if (!reply || !('refused' in reply) || reply.refused.at !== (before.match(TOKEN) ?? []).length) return noSuggestions
   const typed = partial.toLowerCase()
-  return { items: reply.refused.choices.filter(choice => choice.toLowerCase().startsWith(typed)), from }
+  const items = reply.refused.choices.filter(choice => choice.toLowerCase().startsWith(typed))
+  return { items: uses?.size ? items.sort((a, b) => (uses.get(b) ?? 0) - (uses.get(a) ?? 0)) : items, from }
+}
+
+// BRN-0139: the state field that counts a person's suggestion uses, as packages/cas/frame/bar.bottom.command.json
+// declares it: a list of { choice, uses } at most MAX_CHOICES long, each count at most MAX_USES.
+export const USES_FIELD = 'suggestion_uses'
+const MAX_CHOICES = 256, MAX_USES = 1_000_000
+// The counts a stored suggestion_uses value holds; an entry that isn't a choice and a positive count is left out.
+export function usesOf(value: unknown): Map<string, number> {
+  const uses = new Map<string, number>()
+  if (Array.isArray(value)) for (const entry of value)
+    if (object(entry) && typeof entry.choice === 'string' && Number.isInteger(entry.uses) && (entry.uses as number) > 0)
+      uses.set(entry.choice, entry.uses as number)
+  return uses
+}
+// The suggestions the text used: each token that the field offered, or would have offered, where it stands, as the
+// parser spells it, once per use.
+export function usedChoices(text: string, parse: CommandParse | undefined, focus?: string): string[] {
+  return [...text.matchAll(TOKEN)].flatMap(match => {
+    const typed = match[0].toLowerCase()
+    const choice = suggestions(text.slice(0, match.index + match[0].length), parse, focus).items.find(item => item.toLowerCase() === typed)
+    return choice === undefined ? [] : [choice]
+  })
+}
+// The counts with each use added, most used first, as the field keeps them. A choice used for the first time goes before
+// those with as few uses, so when the list is full the one left out is the oldest of the least used.
+export function counted(uses: ReadonlyMap<string, number>, used: readonly string[]): { choice: string; uses: number }[] {
+  const next = new Map<string, number>()
+  for (const choice of used) if (!uses.has(choice)) next.set(choice, 0)
+  for (const [choice, count] of uses) next.set(choice, count)
+  for (const choice of used) next.set(choice, Math.min(MAX_USES, next.get(choice)! + 1))
+  return [...next].map(([choice, count]) => ({ choice, uses: count })).sort((a, b) => b.uses - a.uses).slice(0, MAX_CHOICES)
+}
+// Whether a capsule in the image declares the field as person-lifetime state, and the profile is a Token, so the store
+// keeps it (src/store.ts saveState).
+const PROFILE = /^[a-z][a-z0-9_-]{0,63}$/
+const countsUses = (image: AppImage, capsule: string | undefined, profile: string) => {
+  if (!PROFILE.test(profile)) return false
+  const fields = capsule !== undefined && Object.hasOwn(image.capsules, capsule) ? (image.capsules[capsule].declaration as Fields).state_fields : undefined
+  const field = object(fields) ? fields[USES_FIELD] : undefined
+  return object(field) && field.lifetime === 'person'
 }
 
 // The image drawn while text reads to steps (goal 5): the compiled image with the stored values as saving the steps would
@@ -131,13 +177,22 @@ export type CommandOutcome = { saved: true; asked?: string[] } | { refused: { re
 // Given it, a world that moved since and reads the text to other steps saves nothing: the store is read again and the
 // outcome is changed, so the person sees the new preview and presses Enter again.
 // Effects the command names (goal 25c) are saved with it as requests awaiting approval; asked names them.
+// capsule is the command line's (BRN-0139): when it declares suggestion_uses, the suggestions the text used count once
+// more in the same change set, from the profile's row as the store holds it now. Unread, or for a profile the store keeps
+// no state for, nothing is counted, so a count never stops a command.
 export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime,
-  focus?: string, seen?: readonly CommandStep[] | null): Promise<CommandOutcome> {
-  const current = await loadStore(store.address)
+  focus?: string, seen?: readonly CommandStep[] | null, capsule?: string): Promise<CommandOutcome> {
+  const [current, held] = await Promise.all([loadStore(store.address),
+    capsule === undefined ? undefined : loadPersonState(store.address).catch(() => undefined)])
   const session = (await open()).open(givenImage(current.image), locale)
   const on = focus !== undefined && Object.hasOwn(current.image.capsules, focus) ? focus : undefined
-  let reply: CommandReply
-  try { reply = session.command(text, storedRows(current.values, store.address.profile, locale), on) } finally { session.close() }
+  const rows = storedRows(current.values, store.address.profile, locale)
+  let reply: CommandReply, used: string[] = []
+  try {
+    reply = session.command(text, rows, on)
+    if (!('refused' in reply) && held && countsUses(current.image, capsule, store.address.profile))
+      used = usedChoices(text, (typed, at) => session.command(typed, rows, at), on)
+  } finally { session.close() }
   if ('refused' in reply) return { refused: { reason: reply.refused.reason, choices: reply.refused.choices } }
   // A command can't hide what Hide can't (src/shown.ts hideRefusal), as the image would draw before and after it.
   const hidden = reply.steps.length ? hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
@@ -148,7 +203,10 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
     return { changed: true }
   }
   const effects = reply.effects ?? []
-  await saveCommand(store.address, current.revision, text, reply.steps, current.values, undefined, effects)
+  const row = held?.find(r => r.capsule === capsule && r.field === USES_FIELD)
+  const state = used.length ? [{ capsule: capsule!, field: USES_FIELD, value: counted(usesOf(row?.value), used),
+    replaces_revision: row?.revision ?? null }] : []
+  await saveCommand(store.address, current.revision, text, reply.steps, current.values, undefined, effects, state)
   await store.refresh?.().catch(() => undefined)
   return effects.length ? { saved: true, asked: effects.map(e => e.effect) } : { saved: true }
 }
@@ -304,7 +362,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const own = useCommandLines(), lines = useContext(CommandLineContext) ?? own
   const capsule = view.part('value')['data-part-of'], { text, shown, active = -1, closed, caret, focus } = lines.line(capsule)
   const setShown = (said?: Said) => lines.set(capsule, { shown: said })
-  const offered = useMemo(() => suggestions(text, lines.parse, focus), [text, lines.parse, focus])
+  // BRN-0139: this person's suggestion uses, from the command capsule's stored row, rank the suggestions.
+  const uses = useMemo(() => usesOf(store?.rows.find(r => r.capsule === capsule && r.field === USES_FIELD)?.value), [store?.rows, capsule])
+  const offered = useMemo(() => suggestions(text, lines.parse, focus, uses), [text, lines.parse, focus, uses])
   const open = !closed && offered.items.length > 0
   const reading = useMemo(() => text.trim() || focus !== undefined ? lines.parse?.(text, focus) : undefined, [text, lines.parse, focus])
   const reply = text.trim() ? reading : undefined
@@ -387,7 +447,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     if (!now) { setShown({ kind: 'refused', reason: said(view.word, WORDS.no_store), choices: [] }); return }
     lines.running.add(capsule); setShown({ kind: 'running' })
     try {
-      const outcome = await runCommand(command, now, locale, undefined, latest.current.focus, latest.current.seen)
+      const outcome = await runCommand(command, now, locale, undefined, latest.current.focus, latest.current.seen, capsule)
       if ('refused' in outcome) setShown({ kind: 'refused', ...outcome.refused })
       else if ('changed' in outcome) setShown({ kind: 'changed' })
       else {
