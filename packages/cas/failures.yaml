@@ -627,7 +627,7 @@ failures:
     status: closed
     fix: 'PR 772: while a step is refused, the command line previews the steps before its colon and says Enter waits for this one to finish'
     test: {file: app/src/command-line.test.tsx, name: 'a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts'}
-  - id: FAIL-0079
+  - id: FAIL-0078
     date: '2026-11-15'
     kind: platform_code
     what_failed: 'A log step ended its run refused ("runs in a later stage"), program evaluations could not be traced, a failed script run in the app showed its reason but no trace, traces held no step times, and test capsules ran only under cargo test, not when CAS was built (BRN-0130 O1-O3, D5).'
