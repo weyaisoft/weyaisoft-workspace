@@ -121,8 +121,10 @@ async function openAdminUser(admin: Page, name: string): Promise<void> {
   await settle(admin);
   await expect(admin.getByRole("heading", { name: "Admin", exact: true })).toBeVisible({ timeout: 60_000 });
   await clickWhenHydrated(admin.getByRole("row", { name: `Open ${name}` }));
-  await expect(admin.locator(".evo-admin-card").filter({ hasText: "Two-step sign-in" })).toBeVisible({ timeout: 30_000 });
+  const card = admin.locator(".evo-admin-card").filter({ hasText: "Two-step sign-in" });
+  await expect(card).toBeVisible({ timeout: 30_000 });
   await settle(admin);
+  await card.evaluate((element) => element.scrollIntoView({ block: "center" }));
 }
 
 test("the two-step sign-in screens, by mockup state", async ({ page, context, newContext, stack, browserName, guards }) => {
@@ -384,6 +386,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
     await removal.getByLabel("Code", { exact: true }).fill(await adminAuth.authenticator.next());
     await removal.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(admin.locator(".evo-admin-toast")).toHaveText("Two-step sign-in removed", { timeout: 30_000 });
+    await admin.locator("[data-evo-removed-line]").evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "REQ-0190-C3");
 
     await openAdminUser(admin, nameOf(p));

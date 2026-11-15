@@ -6146,12 +6146,21 @@
 }
 
 :where(.evo-root [data-evo-qr] > figcaption) {
-  max-width: 216px;
+  max-width: 232px;
   color: var(--evo-color-text-subtle);
   font-size: var(--evo-font-size-xs);
   line-height: 16px;
   text-align: center;
-  overflow-wrap: anywhere;
+}
+
+/* The account under the QR code stays whole on its own line; a very long one ends in an ellipsis. */
+:where(.evo-root [data-evo-qr] > figcaption > [data-evo-caption-account]) {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 :where(.evo-root [data-evo-qr] > figcaption > b) {
@@ -6349,6 +6358,24 @@
   display: grid;
   gap: var(--evo-space-4);
   padding: var(--evo-space-4);
+  border-radius: inherit;
+  background: var(--evo-color-accent-subtle);
+  box-shadow: inset 2px 0 0 var(--evo-color-accent);
+}
+
+/* The list holding an open editor takes the accent edge, as the mockup draws the set-up, replace and codes views. */
+:where(.evo-root .evo-list:has(> [data-evo-two-step-editor])) {
+  border-color: var(--evo-color-accent-border);
+}
+
+:where(.evo-root [data-evo-two-step-editor] > [data-evo-edit-head] > b) {
+  font-weight: var(--evo-font-weight-medium);
+}
+
+/* In the editor's narrower column the small code cells share the width they are given, up to their own. */
+:where(.evo-root [data-evo-setup] [data-evo-otp="small"]) {
+  width: 100%;
+  max-width: 264px;
 }
 
 :where(.evo-root [data-evo-two-step-editor] > [data-evo-edit-head]) {

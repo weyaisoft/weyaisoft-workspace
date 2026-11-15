@@ -732,7 +732,7 @@ function TwoStepCard({ detail, factor, locked, removed, onRemove }: { readonly d
               </div>
             </div>
             {locked ? null : (
-              <button type="button" className={part("button")} data-evo-variant="danger-soft" data-evo-size="sm" aria-label={formatMessage(text.twoStepRemoveLabel, { name: detail.displayName })} onClick={(event) => onRemove(event.currentTarget)}>
+              <button type="button" className={part("button")} data-evo-variant="quiet" data-evo-size="sm" aria-label={formatMessage(text.twoStepRemoveLabel, { name: detail.displayName })} onClick={(event) => onRemove(event.currentTarget)}>
                 <AdminIcon name="trash" size={14} />
                 {text.twoStepRemove}
               </button>

@@ -32,18 +32,28 @@ export function useAppName(appName: string | null): string {
   return appName ?? host;
 }
 
-/** A template with one {name} filled in bold, as the mockups set the app's name and an address. */
-export function withBold(template: string, name: string, value: string): ReactNode {
-  const marker = `{${name}}`;
-  const at = template.indexOf(marker);
-  if (at < 0) return template;
-  return (
-    <>
-      {template.slice(0, at)}
-      <b>{value}</b>
-      {template.slice(at + marker.length)}
-    </>
-  );
+/**
+ * The caption under the QR code: the template with {app} in bold and {account} kept whole, with the brackets round it,
+ * so an address never breaks at its hyphens; one too long for the column ends in an ellipsis and shows whole on hover.
+ */
+function ShowsAs({ template, app, account }: { readonly template: string; readonly app: string; readonly account: string }): ReactNode {
+  const parts: ReactNode[] = [];
+  let rest = template;
+  for (;;) {
+    const match = /\(\{account\}\)|\{account\}|\{app\}/.exec(rest);
+    if (match === null) break;
+    parts.push(rest.slice(0, match.index));
+    if (match[0] === "{app}") parts.push(<b key={parts.length}>{app}</b>);
+    else
+      parts.push(
+        <span key={parts.length} data-evo-caption-account="" title={account}>
+          {match[0] === "{account}" ? account : `(${account})`}
+        </span>,
+      );
+    rest = rest.slice(match.index + match[0].length);
+  }
+  parts.push(rest);
+  return <>{parts}</>;
 }
 
 /** Copies text when pressed, and says so for a moment. Nothing is read back. */
@@ -108,7 +118,9 @@ export function SetupView({ secret, digits, onDigits, inputRef, state, app, smal
         <span data-evo-qr-plate="">
           <img src={qrSource(secret.qrSvg)} width={200} height={200} alt={text.setupQrLabel} draggable={false} />
         </span>
-        <figcaption>{withBold(formatMessage(text.setupShowsAs, { account: secret.label }), "app", secret.issuer)}</figcaption>
+        <figcaption>
+          <ShowsAs template={text.setupShowsAs} app={secret.issuer} account={secret.label} />
+        </figcaption>
       </figure>
       <ol data-evo-steps="">
         <li>
