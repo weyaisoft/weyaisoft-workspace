@@ -405,7 +405,8 @@ NOT_BUILT = Capability(
                     "message": {"type": "string", "minLength": 1, "maxLength": 500}}},
     _not_built)
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT,REMOVE, REORDER, MOVE, RESET, SET_SHOWN, NOT_BUILT)
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMOVE, REORDER, MOVE, RESET, SET_SHOWN,
+             NOT_BUILT)
 
 
 def framework_registry(programs=None, services=None, apps=None):
