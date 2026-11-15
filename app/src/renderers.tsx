@@ -25,6 +25,7 @@ import { TextBody } from './text-body'
 import { Chart } from './chart'
 import type { ValueType } from './content'
 import { said } from './words'
+import { failure } from './words'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -164,7 +165,7 @@ function TableRenderer(v: RendererView) {
 // The series of the records bound to its rows port, drawn as lines, bars or areas (src/chart.tsx).
 function ChartRenderer(v: RendererView) {
   const height = v.readSetting('content.chart.height')
-  if (height !== undefined && (typeof height !== 'number' || !Number.isFinite(height))) throw Error('Chart height must be a number.')
+  if (height !== undefined && (typeof height !== 'number' || !Number.isFinite(height))) throw failure('cas.chart.height')
   return <Surface view={v} head="head" title="title">{v.hosts.toolbar}<Chart view={v} height={height} /></Surface>
 }
 function LogicGraphRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.nodes}{v.hosts.steps}</Surface> }

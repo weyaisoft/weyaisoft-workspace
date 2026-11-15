@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 REQ-0045 REQ-0046 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 // trace: REQ-0047 ARC-0022 IMP-0026
 // trace: REQ-0048 REQ-0050
+import { failure } from './words'
 export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
@@ -124,14 +125,14 @@ interface RuntimeExports {
 
 export async function loadRuntime(source: BufferSource | Response): Promise<Runtime> {
   if (source instanceof Response) {
-    if (!source.ok) throw Error(`Cannot load runtime: HTTP ${source.status}.`)
+    if (!source.ok) throw failure('cas.runtime.load', { status: source.status })
     source = await source.arrayBuffer()
   }
   const { instance } = await WebAssembly.instantiate(source, {})
   const exports = instance.exports
   if (!(exports.memory instanceof WebAssembly.Memory) ||
       ['capr_alloc', 'capr_call', 'capr_free', 'capr_free_result'].some(name => typeof exports[name] !== 'function'))
-    throw Error('The WebAssembly module is missing the runtime ABI.')
+    throw failure('cas.runtime.abi')
   const api = exports as unknown as RuntimeExports
   const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: true })
   function call<T>(request: Record<string, unknown>): T {
@@ -144,11 +145,11 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
     try {
       // Calls may grow memory. Reacquire views after the call, and free each result even on refusal.
       const view = new DataView(api.memory.buffer), length = view.getUint32(result, true)
-      if (length < 1) throw Error('The runtime returned an invalid result length.')
+      if (length < 1) throw failure('cas.runtime.length')
       const status = view.getUint8(result + 4)
       const payload = JSON.parse(decoder.decode(new Uint8Array(api.memory.buffer, result + 5, length - 1)))
       if (status === 1 || status === 2) throw new RuntimeRefusal(payload.code, payload.reason)
-      if (status !== 0) throw Error(`The runtime returned an unknown status: ${status}.`)
+      if (status !== 0) throw failure('cas.runtime.status', { status })
       return payload as T
     } finally { api.capr_free_result(result) }
   }

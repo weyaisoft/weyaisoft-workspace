@@ -9,16 +9,17 @@
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AppImage } from './image'
 import { historyAsOf, imageAsOf, withStoredValues, type HistoryEntry, type StoreAddress, type StoredValueError } from './store'
+import { word } from './words'
 
 // The text keys of the redraw's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const REDRAW_WORDS = {
-  open: ['cas.history.redraw.open', 'How it looked…'],
-  label: ['cas.history.redraw.label', 'See how the app looked right after revision {revision}'],
-  reading: ['cas.history.redraw.reading', 'Drawing revision {revision}…'],
-  refused: ['cas.history.redraw.refused', 'Not redrawn. {reason}'],
-  banner: ['cas.history.redraw.banner', 'How the app looked right after revision {revision}. Nothing here can be changed.'],
-  back: ['cas.history.redraw.now', 'Back to now'],
-} satisfies Record<string, [string, string]>
+  open: 'cas.history.redraw.open',
+  label: 'cas.history.redraw.label',
+  reading: 'cas.history.redraw.reading',
+  refused: 'cas.history.redraw.refused',
+  banner: 'cas.history.redraw.banner',
+  back: 'cas.history.redraw.now',
+} satisfies Record<string, string>
 
 export interface RedrawState {
   revision: number
@@ -69,7 +70,7 @@ export function useRedraw(address: StoreAddress | undefined): Redraw {
   return { state, show, back }
 }
 
-type Words = (entry: [string, string], values?: Record<string, string | number>) => string
+type Words = (key: string, values?: Record<string, string | number>) => string
 // The banner over the redrawn app: what it shows, and the way back. It is fixed in place, so it moves nothing drawn. While
 // it shows, every other element the app draws beside it (its siblings, however many the app adds meanwhile) is inert;
 // the app gets no wrapper of its own, so nothing outside a capsule is drawn (the screen check's rule).
@@ -98,5 +99,4 @@ export function RedrawBanner({ revision, words, back }: { revision: number; word
 }
 
 // Words from an image's text table for a locale, filled in, or the English when the image lacks the key.
-export const imageWords = (image: AppImage | undefined, locale: string): Words => ([key, english], values = {}) =>
-  (image?.text[locale]?.[key]?.text ?? english).replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
+export const imageWords = (image: AppImage | undefined, locale: string): Words => (key, values = {}) => word(image, locale, key, values)

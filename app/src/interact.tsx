@@ -13,6 +13,7 @@ import { bindingOf } from './content'
 import type { RendererView } from './renderers'
 import { Icon } from './forms'
 import { bounds, type Refusal } from './entries'
+import { said as catalogue } from './words'
 
 // What a control or input acts on, worked out by the engine for the capsule it draws.
 export interface Act {
@@ -37,31 +38,27 @@ export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act
     bound: binding !== undefined,
     valueType: capsule.ports.find(port => port.name === 'value')?.value_type,
     // setVariable gives undefined once the value is set, so only a missing session says it hasn't started.
-    set: value => variable === undefined ? 'It is bound to no variable.'
+    set: value => variable === undefined ? catalogue('cas.control.unbound')
       : machines?.setVariable ? machines.setVariable(variable, value) : NOT_STARTED[1],
     enter: value => machines?.enter ? machines.enter(id, value) : 'not_started',
   }
 }
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: readonly [string, string]) => { try { return word(key) } catch { return english } }
-const NOT_STARTED = ['cas.input.not_started', 'Not sent: the app\'s logic hasn\'t started yet.'] as const
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
+const NOT_STARTED = 'cas.input.not_started' as const
 const WORDS = {
-  less: ['cas.control.less', 'Less'], more: ['cas.control.more', 'More'], yes: ['cas.control.yes', 'Yes'], no: ['cas.control.no', 'No'],
-  not_number: ['cas.input.not_number', 'Type a number, like 12 or 3.5.'], not_whole: ['cas.input.not_whole', 'Type a whole number, like 4.'],
-  not_date: ['cas.input.not_date', 'Pick a whole date.'], not_taken: ['cas.input.not_taken', 'Not sent: this field doesn\'t take that value.'],
+  less: 'cas.control.less', more: 'cas.control.more', yes: 'cas.control.yes', no: 'cas.control.no',
+  not_number: 'cas.input.not_number', not_whole: 'cas.input.not_whole',
+  not_date: 'cas.input.not_date', not_taken: 'cas.input.not_taken',
   not_started: NOT_STARTED,
 } as const
 // What a number input takes, said when it refuses a number: whole or not, from its min, up to its max, or both.
-const RULES: Record<string, string> = {
-  number_from: 'Type a number from {min} up.', number_to: 'Type a number up to {max}.', number_between: 'Type a number from {min} to {max}.',
-  whole_from: 'Type a whole number from {min} up.', whole_to: 'Type a whole number up to {max}.', whole_between: 'Type a whole number from {min} to {max}.',
-}
 function rule(word: Word, inputs: Fields): string {
   const { whole, min, max } = bounds(inputs)
   if (min === undefined && max === undefined) return said(word, whole ? WORDS.not_whole : WORDS.not_number)
   const key = `${whole ? 'whole' : 'number'}_${min === undefined ? 'to' : max === undefined ? 'from' : 'between'}`
-  return said(word, [`cas.input.${key}`, RULES[key]]).replace('{min}', min ?? '').replace('{max}', max ?? '')
+  return said(word, `cas.input.${key}`).replace('{min}', min ?? '').replace('{max}', max ?? '')
 }
 function why(word: Word, inputs: Fields, refused: Refusal | 'not_started'): string {
   if (refused === 'not_number' || refused === 'not_whole' || refused === 'below' || refused === 'above') return rule(word, inputs)

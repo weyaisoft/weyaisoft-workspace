@@ -17,12 +17,13 @@ const NOT_WORDS = new Set([
   // KeyboardEvent.key and .code names.
   'Enter', 'Escape', 'Tab', 'Shift', 'Home', 'End', 'Delete', 'Backspace', 'Control', 'Alt', 'Meta', 'Space', 'Insert',
   'PageUp', 'PageDown', 'ContextMenu',
+  // The modifier half of an event's altKey, ctrlKey, metaKey or shiftKey.
+  'Key',
   // Browser and library identifiers.
   'Chromium', 'UTC', 'Europe',
 ])
 // Files still to convert, each named with the screen it draws; emptied as each is made capsules (issue 752).
-const PENDING = new Set<string>(['file-effects.tsx', 'hide-confirm.tsx', 'launcher.tsx', 'layouts.tsx', 'redraw.tsx', 'rename.tsx',
-  'rollback.tsx', 'settings-dialog.tsx'])
+const PENDING = new Set<string>(['file-effects.tsx', 'hide-confirm.tsx', 'launcher.tsx', 'layouts.tsx', 'rename.tsx', 'settings-dialog.tsx'])
 
 // Two or more plain words (letters, an apostrophe, closing punctuation) separated by spaces, or one capitalised word.
 const PLAIN = /^[A-Za-z][a-z']*[a-z][.,:;?!…]*$/
@@ -32,8 +33,9 @@ function reads(text: string): boolean {
   if (CSS.test(text)) return false
   const tokens = text.trim().split(/\s+/).filter(Boolean)
   const plain = tokens.filter(t => PLAIN.test(t))
-  if (plain.length >= 2) return true
-  return tokens.length === 1 && /^[A-Z][a-z]{2,}[.?!…]?$/.test(tokens[0]) && !NOT_WORDS.has(tokens[0].replace(/[.?!…]$/, ''))
+  // Two plain words, or one beside a {placeholder} (a word template such as '{count} rows').
+  if (plain.length >= 2 || (plain.length && /\{\w+\}/.test(text))) return true
+  return tokens.length === 1 && /^[A-Z][a-z]+[.?!…]?$/.test(tokens[0]) && !NOT_WORDS.has(tokens[0].replace(/[.?!…]$/, ''))
 }
 
 const sources = () => Object.keys(FILES).sort()

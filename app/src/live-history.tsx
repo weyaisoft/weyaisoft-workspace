@@ -15,9 +15,11 @@ import { label } from './rollback'
 import type { SignalValues } from './signals'
 import { liveHistoryAsOf, liveRecord, recordLiveState, type LiveAnswer, type LiveBox, type LiveRecord, type Retention,
   type StoreAddress } from './store'
+import { said as catalogue } from './words'
+import { failure } from './words'
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 
@@ -70,12 +72,12 @@ const deviceKey = (key: string) => `capsuleer.live:${key}`
 // This device's records, oldest first; a stored history that isn't one is refused, never read as empty.
 function deviceRecords(key: string): LiveRecord[] {
   let text: string | null
-  try { text = window.localStorage.getItem(deviceKey(key)) } catch { throw Error('This device\'s storage can\'t be read.') }
+  try { text = window.localStorage.getItem(deviceKey(key)) } catch { throw failure('cas.history.device.unread') }
   if (text === null) return []
   let records: unknown
   try { records = JSON.parse(text) } catch { records = undefined }
-  if (!Array.isArray(records)) throw Error('The live history kept on this device is unreadable.')
-  try { return records.map(liveRecord) } catch { throw Error('The live history kept on this device is unreadable.') }
+  if (!Array.isArray(records)) throw failure('cas.history.device.bad')
+  try { return records.map(liveRecord) } catch { throw failure('cas.history.device.bad') }
 }
 const parts = (record: Omit<LiveRecord, 'time_ms' | 'held_ms'>) => JSON.stringify({ state: record.state, box: record.box, signals: record.signals })
 // Adds a record to a history as the store does: unless it is fresh, the last record's coverage runs on to the new one's
@@ -92,7 +94,7 @@ function keepOnDevice(key: string, record: LiveRecord, fresh: boolean) {
   added(records, record, fresh)
   for (;;) {
     try { window.localStorage.setItem(deviceKey(key), JSON.stringify(records)); return } catch (error) {
-      if (records.length <= 1) throw Error(`This device's storage refused the record: ${(error as Error).message}`)
+      if (records.length <= 1) throw failure('cas.history.device.refused', { reason: (error as Error).message })
       records.shift()
     }
   }
@@ -118,7 +120,7 @@ function keep(address: StoreAddress | undefined, capsule: string, record: LiveRe
   const fresh = () => continuing.get(key) !== run, kept = () => { continuing.set(key, run) }
   if (retention.keep === 'session') { added(session.get(key) ?? session.set(key, []).get(key)!, record, fresh()); kept(); return Promise.resolve() }
   if (retention.keep === 'device') { keepOnDevice(key, record, fresh()); kept(); return Promise.resolve() }
-  if (!address) return Promise.reject(Error('No store is open, so a history kept in the store can\'t be recorded.'))
+  if (!address) return Promise.reject(failure('cas.history.no_store.record'))
   const { time_ms: _, held_ms: __, ...sent } = record
   const next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined)
     .then(() => recordLiveState(address, capsule, sent, retention, fresh(), undefined, keepalive)).then(kept)
@@ -129,7 +131,7 @@ function keep(address: StoreAddress | undefined, capsule: string, record: LiveRe
 export async function liveStateAt(address: StoreAddress | undefined, capsule: string, retention: Retention, time: number): Promise<LiveAnswer> {
   if (retention.keep === 'session') return answerAt(session.get(keyOf(address, capsule)) ?? [], time)
   if (retention.keep === 'device') return answerAt(deviceRecords(keyOf(address, capsule)), time)
-  if (!address) throw Error('No store is open, so a history kept in the store can\'t be read.')
+  if (!address) throw failure('cas.history.no_store.read')
   return liveHistoryAsOf(address, capsule, time)
 }
 // What held in the whole second that holds `second` (a UK time names a whole second; records carry milliseconds): the
@@ -216,28 +218,28 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
 
 // The text keys of the form's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const WHERE_WORDS = {
-  title: ['cas.history.where.title', 'Where was it?'],
-  capsule: ['cas.history.where.capsule', 'Capsule'],
-  at: ['cas.history.where.at', 'At (UK time)'],
-  go: ['cas.history.where.go', 'Look'],
-  none: ['cas.history.where.none', 'No capsule keeps a live history. Switch on Keep history in a capsule\'s settings to start one.'],
-  loading: ['cas.history.where.loading', 'Reading the live history…'],
-  failed: ['cas.history.where.failed', 'Not found. {reason}'],
-  empty: ['cas.history.where.empty', '{capsule} has no live history kept {where} yet.'],
-  in_session: ['cas.history.where.in_session', 'in this session'],
-  on_device: ['cas.history.where.on_device', 'on this device'],
-  in_store: ['cas.history.where.in_store', 'in the store'],
-  before: ['cas.history.where.before', '{time} is before {capsule}\'s live history, which covers {start} to {end}.'],
-  after: ['cas.history.where.after', '{time} is after {capsule}\'s last record; its live history covers {start} to {end}.'],
-  gap: ['cas.history.where.gap', '{time} is in a gap in {capsule}\'s live history, from {from} to {to}, when the app wasn\'t showing it; its live history covers {start} to {end}.'],
-  heading: ['cas.history.where.heading', '{capsule} at {time}, as recorded at {recorded}'],
-  box: ['cas.history.where.box', 'Box: x {x}, y {y}, {width} × {height} px'],
-  hidden: ['cas.history.where.hidden', 'Not drawn'],
-  signals: ['cas.history.where.signals', 'Signals: {signals}'],
-  no_signals: ['cas.history.where.no_signals', 'No signals switched on'],
-  value: ['cas.history.where.value', '{setting}: {value}'],
-  not_kept: ['cas.history.where.not_kept', 'The last record of {capsule} wasn\'t kept: {reason}'],
-} satisfies Record<string, [string, string]>
+  title: 'cas.history.where.title',
+  capsule: 'cas.history.where.capsule',
+  at: 'cas.history.where.at',
+  go: 'cas.history.where.go',
+  none: 'cas.history.where.none',
+  loading: 'cas.history.where.loading',
+  failed: 'cas.history.where.failed',
+  empty: 'cas.history.where.empty',
+  in_session: 'cas.history.where.in_session',
+  on_device: 'cas.history.where.on_device',
+  in_store: 'cas.history.where.in_store',
+  before: 'cas.history.where.before',
+  after: 'cas.history.where.after',
+  gap: 'cas.history.where.gap',
+  heading: 'cas.history.where.heading',
+  box: 'cas.history.where.box',
+  hidden: 'cas.history.where.hidden',
+  signals: 'cas.history.where.signals',
+  no_signals: 'cas.history.where.no_signals',
+  value: 'cas.history.where.value',
+  not_kept: 'cas.history.where.not_kept',
+} satisfies Record<string, string>
 
 // The form's state, kept with the image view (src/history.tsx's memory) so a live update keeps it.
 export interface WhereState { capsule?: string; at?: string; busy?: boolean; problem?: string; tries?: number
@@ -247,7 +249,7 @@ interface WhereProps { id: string; address: StoreAddress; world: { image: AppIma
 const px = (n: number) => String(Math.round(n * 10) / 10)
 
 export function WhereWasIt({ id, address, world, word, state, set }: WhereProps) {
-  const words = (entry: [string, string], values: Record<string, string | number> = {}) => fill(said(word, entry), values)
+  const words = (entry: string, values: Record<string, string | number> = {}) => fill(said(word, entry), values)
   const { image, locale } = world
   const capsules = historyCapsules(image)
   const titled = (capsule: string) => { try { return capsuleTitle(image, locale, capsule) } catch { return capsule } }

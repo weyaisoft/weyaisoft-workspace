@@ -71,8 +71,8 @@ export function Table({ view }: { view: RendererView }) {
   const first = at * size + 1, last = at * size + shownRows.length
   // Issue 596: the pager's words come from the text table (cas.table.*), its numbers marked as filled values.
   const say = sayFrom(view.word)
-  const filled = (key: string, english: string, values: Record<string, number>) =>
-    fill(say(key, english), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
+  const filled = (key: string, values: Record<string, number>) =>
+    fill(say(key), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
   return <div className="table-view">
     <div className="table-scroll">
       <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1} data-plain={plain || undefined}>
@@ -98,16 +98,16 @@ export function Table({ view }: { view: RendererView }) {
         })}</tbody>
       </table>
     </div>
-    {pages > 1 || ordered.length > size ? <nav className="table-pager" aria-label={say('cas.table.pages', 'Pages')} {...view.part('pager')}>
-      <span className="table-count">{filled('cas.table.count', '{first}–{last} of {total}', { first, last, total: ordered.length })}</span>
-      <button type="button" data-focus-stop={at === 0 ? undefined : ""} aria-label={say('cas.table.previous', 'Previous page')} disabled={at === 0} onClick={() => setPage(at - 1)}>
+    {pages > 1 || ordered.length > size ? <nav className="table-pager" aria-label={say('cas.table.pages')} {...view.part('pager')}>
+      <span className="table-count">{filled('cas.table.count', { first, last, total: ordered.length })}</span>
+      <button type="button" data-focus-stop={at === 0 ? undefined : ""} aria-label={say('cas.table.previous')} disabled={at === 0} onClick={() => setPage(at - 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
       <span className="table-page">{at + 1} / {pages}</span>
-      <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label={say('cas.table.next', 'Next page')} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+      <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label={say('cas.table.next')} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
     </nav> : plain ? null : <p className="table-pager table-count" {...view.part('pager')}>
       {/* One inline element, so the flex pager doesn't set the count and its word apart as two items. */}
-      <span>{filled('cas.table.rows', '{count} rows', { count: ordered.length })}</span></p>}
+      <span>{filled('cas.table.rows', { count: ordered.length })}</span></p>}
   </div>
 }
 

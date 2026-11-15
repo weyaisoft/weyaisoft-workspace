@@ -28,6 +28,7 @@ import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } fr
 import { CompareTimes, type CompareState } from './history-diff'
 import { WhereWasIt, type WhereState } from './live-history'
 import { REDRAW_WORDS, RedrawContext } from './redraw'
+import { said as catalogue } from './words'
 
 export { HISTORY_LIMIT }
 
@@ -38,19 +39,17 @@ export const savedTime = (ms: number) => TIME.format(ms)
 
 // The text keys of the page's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
-  revision: ['cas.history.revision', 'Revision {revision}'], none: ['cas.history.none', 'Nothing has been saved yet.'],
-  loading: ['cas.history.loading', 'Reading the history…'], failed: ['cas.history.failed', 'The history could not be read: {reason}'],
-  no_store: ['cas.setting.no_store', 'Read-only without a store'], no_counts: ['cas.history.count.none', 'No entries'],
-  undo: ['cas.history.undo', 'Undo'], undo_label: ['cas.history.undo.label', 'Undo revision {revision}'],
-  refused: ['cas.history.undo.refused', 'Not undone. {reason}'],
-} satisfies Record<string, [string, string]>
-const COUNT_WORDS: Record<typeof HISTORY_COUNTS[number], string> = { put: 'Capsules put', delete: 'Capsules deleted',
-  set: 'Values set', reset: 'Values reset', text: 'Text keys', state: 'State', themes: 'Themes', catalogues: 'Catalogue steps', types: 'Types' }
+  revision: 'cas.history.revision', none: 'cas.history.none',
+  loading: 'cas.history.loading', failed: 'cas.history.failed',
+  no_store: 'cas.setting.no_store', no_counts: 'cas.history.count.none',
+  undo: 'cas.history.undo', undo_label: 'cas.history.undo.label',
+  refused: 'cas.history.undo.refused',
+} satisfies Record<string, string>
 // Who made a set: a person by their id, anyone else with their kind.
-const MAKER_WORDS: Record<string, string> = { person: '{id}', agent: '{id} (agent)', system: '{id} (system)', package: '{id} (package)' }
+const MAKERS = new Set(['person', 'agent', 'system', 'package'])
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 
@@ -59,9 +58,9 @@ export interface HistoryRow { revision: number; label: string; saved: string; is
 export function historyRows(entries: readonly HistoryEntry[], word: Word): HistoryRow[] {
   return entries.map(entry => {
     const { kind, id } = entry.made_by
-    const maker = fill(said(word, [`cas.history.maker.${kind}`, MAKER_WORDS[kind] ?? `{id} (${kind})`]), { id })
+    const maker = fill(said(word, MAKERS.has(kind) ? `cas.history.maker.${kind}` : 'cas.history.maker.other'), { id, kind })
     const counts = HISTORY_COUNTS.filter(count => entry.counts[count] > 0)
-      .map(count => `${said(word, [`cas.history.count.${count}`, COUNT_WORDS[count]])}: ${entry.counts[count]}`)
+      .map(count => fill(said(word, 'cas.history.count.of'), { count: said(word, `cas.history.count.${count}`), n: entry.counts[count] }))
     return { revision: entry.revision, label: fill(said(word, WORDS.revision), { revision: entry.revision }),
       saved: savedTime(entry.saved_ms), iso: new Date(entry.saved_ms).toISOString(), maker, intent: entry.intent || entry.name,
       counts: counts.length ? counts.join(', ') : said(word, WORDS.no_counts) }

@@ -10,6 +10,7 @@ import valueTypesSchema from '../../capsuleer-schemas/schemas/value-types.schema
 import designSchema from '../../capsuleer-schemas/schemas/design.schema.json'
 import menuSchema from '../../capsuleer-schemas/schemas/menu.schema.json'
 import settingValueSchema from '../../capsuleer-schemas/schemas/setting-value.schema.json'
+import { failure, said } from './words'
 
 type Modifier = 'ctrl' | 'alt' | 'shift' | 'meta'
 type Chord = { key: string; modifiers?: Modifier[] }
@@ -53,13 +54,13 @@ const schemas: Record<string, Schema> = Object.fromEntries([keymapSchema, valueT
 // Whether a value matches a shipped schema, or one of its $defs.
 export function fitsSchema(id: string, def: string | undefined, value: unknown): boolean {
   const doc = schemas[id]
-  if (!doc) throw Error(`Unsupported schema ${id}.`)
+  if (!doc) throw failure('cas.schema.unsupported', { schema: id })
   return valid(def === undefined ? doc : resolve(`#/$defs/${def}`, doc)[0], value, doc)
 }
 function resolve(ref: string, doc: Schema): [Schema, Schema] {
   const [id, pointer] = ref.split('#'), target = id ? schemas[id] : doc
   const found = target && pointer?.startsWith('/$defs/') ? (target.$defs as Record<string, Schema>)[pointer.slice(7)] : undefined
-  if (!found) throw Error(`Unsupported schema reference ${ref}.`)
+  if (!found) throw failure('cas.schema.reference', { ref })
   return [found, target]
 }
 function typed(type: unknown, value: unknown): boolean {
@@ -69,7 +70,7 @@ function typed(type: unknown, value: unknown): boolean {
     case 'string': return typeof value === 'string'
     case 'integer': return Number.isInteger(value)
     case 'boolean': return typeof value === 'boolean'
-    default: throw Error(`Unsupported schema type ${String(type)}.`)
+    default: throw failure('cas.schema.type', { type: String(type) })
   }
 }
 function valid(schema: Schema, value: unknown, doc: Schema): boolean {
@@ -93,10 +94,10 @@ function valid(schema: Schema, value: unknown, doc: Schema): boolean {
       case 'properties': return !object(value) || Object.entries(rule as Record<string, Schema>)
         .every(([name, sub]) => !Object.hasOwn(value, name) || valid(sub, value[name], doc))
       case 'additionalProperties':
-        if (rule !== false) throw Error('Unsupported schema keyword additionalProperties.')
+        if (rule !== false) throw failure('cas.schema.keyword', { keyword: 'additionalProperties' })
         return !object(value) || Object.keys(value).every(name => Object.hasOwn((schema.properties ?? {}) as Schema, name))
       case 'oneOf': return (rule as Schema[]).filter(branch => valid(branch, value, doc)).length === 1
-      default: throw Error(`Unsupported schema keyword ${keyword}.`)
+      default: throw failure('cas.schema.keyword', { keyword })
     }
   })
 }
@@ -121,7 +122,7 @@ function signature(trigger: Trigger): string {
     case 'sequence': return trigger.steps.map(chordKey).join(' → ')
     case 'hold_click': return `${[...trigger.hold].sort().join('+')}+${trigger.button} click`
     case 'hold_wheel': return `${[...trigger.hold].sort().join('+')}+wheel`
-    case 'long_press': return `long press (${trigger.ms} ms)`
+    case 'long_press': return said('cas.keys.long_press', { ms: trigger.ms })
   }
 }
 
@@ -166,17 +167,17 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (maps.has(id)) return maps.get(id)!
     const map = image.capsules[id], content = map && setting(map, 'content.keymap.bindings')
     if (!map || map.renderer !== 'keymap' || !object(content) || !Array.isArray(content.bindings)) {
-      error(capsule, id, 'Missing compiled keymap or bindings.'); return []
+      error(capsule, id, said('cas.keys.missing')); return []
     }
     const result: Binding[] = []
     try {
       content.bindings.forEach((binding, index) => {
         if (valid(defs.Binding, binding, keymapSchema)) result.push(binding as Binding)
-        else error(capsule, id, `Key binding ${index + 1} does not match the keymap schema.`)
+        else error(capsule, id, said('cas.keys.binding', { n: index + 1 }))
       })
       // The keymap around its accepted bindings (other fields, binding count) must match too, or none of it is used.
       if (!valid(defs.Keymap, { ...content, bindings: result }, keymapSchema)) {
-        error(capsule, id, 'The keymap does not match the keymap schema.'); result.length = 0
+        error(capsule, id, said('cas.keys.schema')); result.length = 0
       }
     } catch (failure) {
       error(capsule, id, (failure as Error).message); result.length = 0
