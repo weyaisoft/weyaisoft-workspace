@@ -39,7 +39,10 @@ export async function usersCommand(io: CliIo, action: UsersAction, id: string, o
       }
       case "second-factor remove": {
         if ((await api.removeSecondFactor(id)).outcome === "not_found") throw new Refusal(`User ${id} does not exist or has no second factor.`);
-        io.out(`Removed the second factor of user ${id}. Their sessions have ended, and the running server emails them that it was turned off.`);
+        // Whether a notice was queued is not in the outcome, so the line says when one is sent and promises none.
+        io.out(
+          `Removed the second factor of user ${id}. Their sessions have ended. When email.sender is set and they have an email account, the running server emails them that it was turned off.`,
+        );
         return;
       }
       case "delete": {

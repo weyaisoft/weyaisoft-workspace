@@ -165,7 +165,7 @@ describe("evo-auth-server users", () => {
     const removed = await runWith(live.dir, { env: live.env }, "users", "second-factor", "remove", id);
     expect(removed).toEqual({
       code: 0,
-      out: `Removed the second factor of user ${id}. Their sessions have ended, and the running server emails them that it was turned off.`,
+      out: `Removed the second factor of user ${id}. Their sessions have ended. When email.sender is set and they have an email account, the running server emails them that it was turned off.`,
       err: "",
     });
     expect(count(live, "secondFactors")).toBe(0);
