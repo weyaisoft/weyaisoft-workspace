@@ -50,6 +50,26 @@
       "who": "provider:*",
       "what": "tool:find",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:act",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:matrix",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:act",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:matrix",
+      "answer": "allow"
     }
   ]
 }

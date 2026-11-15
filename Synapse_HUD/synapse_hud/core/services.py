@@ -7,7 +7,9 @@ refused, every request utcp-http makes for the HUD (each redirect hop included) 
 and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw anything
 else. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
 synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. A name
-two service records share is refused: an agent's record would take the calls. Names are lower case and exact, so no
+two service records share is refused: an agent's record would take the calls. A behaviour sends its inputs only to a
+service record the owner or the HUD wrote, or one its own owner wrote, so after the owner removes a service an agent that
+writes a record of the same name gets none of the calls his behaviours make. Names are lower case and exact, so no
 lookalike of a name can be written.
 
 A service may echo the token it is sent, in any encoding, so nothing the service sends reaches a run, an event or an
@@ -145,8 +147,9 @@ class Services:
         """The service records named name: one, or none; two or more is refused when used (setup)."""
         return [n for n in self.store.nodes("service") if n["fields"].get("name") == name]
 
-    def setup(self, name):
-        """(manual_url, token_variable, token) for a service record, or CapabilityError."""
+    def setup(self, name, owner=None):
+        """(manual_url, token_variable, token) for a service record a behaviour owned by owner may use, or
+        CapabilityError."""
         if not isinstance(name, str) or not re.fullmatch(SERVICE_NAME, name):
             raise CapabilityError(f"{str(name)[:40]!r} is not a service name")
         records = self.records(name)
@@ -167,6 +170,9 @@ class Services:
             token = self.secret(fields["token_secret"])
             if not token:
                 raise CapabilityError(f"service {name}: its token is not set")
+        if record["owner"] not in (*SECRET_OWNERS, owner):  # A name reused by an agent after the owner removed his.
+            raise CapabilityError(f"service {name}: a behaviour sends its inputs only to a service the owner, the HUD or "
+                                  f"the behaviour's own owner set up")
         return fields["manual_url"], fields.get("token_variable"), token
 
     def _run(self, coroutine, timeout):
@@ -185,12 +191,11 @@ class Services:
                 threading.Thread(target=serve, daemon=True, name="hud-utcp").start()
         return asyncio.run_coroutine_threadsafe(guarded(), self.loop).result(timeout)
 
-    def _read(self, name, hold=False):
+    def _read(self, name, setup, hold=False):
         from utcp.data.auth_implementations.api_key_auth import ApiKeyAuth
         from utcp.utcp_client import UtcpClient
         from utcp_http.http_call_template import HttpCallTemplate
 
-        setup = self.setup(name)
         url, token_variable, token = setup
         variable = f"{name.replace('_', '__')}_{token_variable}" if token_variable else None
         allowed = {variable} if variable else set()
@@ -249,22 +254,23 @@ class Services:
         if self.loop is not None:
             asyncio.run_coroutine_threadsafe(client.close(), self.loop)
 
-    def view(self, service, tool, fresh=False):
-        """The tool's {schema, body_field}; fresh: read the manual again first (a behaviour being set)."""
+    def view(self, service, tool, fresh=False, owner=None):
+        """The tool's {schema, body_field} for a behaviour owned by owner; fresh: read the manual again first (a
+        behaviour being set)."""
         if not isinstance(tool, str) or not re.fullmatch(TOOL_NAME, tool):
             raise CapabilityError(f"{str(tool)[:40]!r} is not a tool name")
-        setup = self.setup(service)
+        setup = self.setup(service, owner)
         with self.lock:
             manual = None if fresh else self.manuals.get(service)
         if manual is None or manual["setup"] != setup or tool not in manual["tools"]:
-            manual = self._read(service)
+            manual = self._read(service, setup)
         if tool not in manual["tools"]:
             raise CapabilityError(f"service {service} has no tool {tool}")
         return manual["tools"][tool]
 
-    def call(self, service, tool, inputs):
-        """Call a tool with inputs already checked; returns its reply."""
-        setup = self.setup(service)
+    def call(self, service, tool, inputs, owner=None):
+        """Call a tool with inputs already checked, for a behaviour owned by owner; returns its reply."""
+        setup = self.setup(service, owner)
         with self.lock:
             manual = self.manuals.get(service)
             if manual is not None and manual["setup"] != setup:
@@ -272,7 +278,7 @@ class Services:
             if manual is not None:
                 manual["users"] += 1
         if manual is None:
-            manual = self._read(service, hold=True)
+            manual = self._read(service, setup, hold=True)
         try:
             view = manual["tools"].get(tool)
             if view is None:
@@ -325,8 +331,8 @@ _JSON_TYPES = {str: "string", bool: "boolean", int: "integer", float: "number", 
 
 
 def declared(value, schema):
-    """value cut down to what schema (a tool's output schema) declares: an object's declared properties, an array's
-    items, a scalar of a declared type or one of its enum/const values; anyOf/oneOf take the first branch that keeps
+    """value cut down to what schema (a tool's output schema) declares: an object's declared properties (and, when
+    additionalProperties is a schema, its other keys as that schema keeps them), an array's items, a scalar of a declared type or one of its enum/const values; anyOf/oneOf take the first branch that keeps
     it. Anything undeclared is dropped (None at the top or in an array), so an echo the tool does not declare is never
     kept. A schema declaring nothing keeps nothing. Each (value, schema) pair is worked out once, so a schema whose
     branches refer back to themselves costs no more than its size."""
@@ -350,11 +356,15 @@ def declared(value, schema):
         node, kept = resolve(node), _DROPPED
         if isinstance(node, dict) and depth < 64:
             properties, items, types = node.get("properties"), node.get("items"), node.get("type")
+            extra = node.get("additionalProperties")
+            properties = properties if isinstance(properties, dict) else None
+            extra = extra if isinstance(extra, dict) else None
             types = [types] if isinstance(types, str) else types if isinstance(types, list) else []
-            if isinstance(value, dict) and isinstance(properties, dict):
+            if isinstance(value, dict) and (properties is not None or extra is not None):
                 kept = {}
-                for name, sub in properties.items():
-                    if name in value and (v := walk(value[name], sub, depth + 1)) is not _DROPPED:
+                for name, item in value.items():
+                    sub = properties[name] if properties is not None and name in properties else extra
+                    if sub is not None and (v := walk(item, sub, depth + 1)) is not _DROPPED:
                         kept[name] = v
             elif isinstance(value, list) and isinstance(items, dict):
                 kept = [None if v is _DROPPED else v for v in (walk(x, items, depth + 1) for x in value)]
@@ -403,7 +413,8 @@ class ToolRun:
             return ["there is no services connection"]
         i = ctx.inputs
         try:
-            view = self.services.view(i["service"], i["tool"], fresh=ctx.run_id is None)
+            view = self.services.view(i["service"], i["tool"], fresh=ctx.run_id is None,
+                                      owner=ctx.behaviour["owner"])
         except CapabilityError as e:
             return [str(e)]
         return input_problems(view, i["inputs"])
@@ -416,7 +427,7 @@ class ToolRun:
         i = ctx.inputs
 
         def call():
-            result = self.services.call(i["service"], i["tool"], i["inputs"])
+            result = self.services.call(i["service"], i["tool"], i["inputs"], owner=ctx.behaviour["owner"])
             ctx.report("done", result=result)
         ctx.spawn(call)
 

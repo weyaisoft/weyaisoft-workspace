@@ -1,0 +1,19 @@
+{
+  "id": "store.tools",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Tools",
+  "description": "The tool records the UTCP manual is generated from (REQ-0009, BRN-0011).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "tool"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}
