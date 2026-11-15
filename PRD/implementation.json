@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 123,
+  "revision": 124,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38997,11 +38997,11 @@
     },
     {
       "id": "IMP-0114",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 16 section 12 step 6: the mockups for SignIn's second step and set-up, the profile's Two-step sign-in section, the confirm dialog and the admin block",
       "description": "Builds the mockups first, for ARC-0123 (review 16 section 10, React and section 12 step 6; REQ-0189, REQ-0190), in the look the owner has already approved. PRD/mockups/REQ-0189.html draws SignIn's second step (the code field, \"Use a backup code\", \"Use a passkey\", cancel, and the plain refusal) and the set-up inside SignIn for required (the QR code and the secret as text, the code field, the backup-codes screen with copy and \"download as .txt\"). PRD/mockups/REQ-0190.html draws UserProfile's \"Two-step sign-in\" section in its states (not set up; set up with the count of backup codes left, and the warning at two or fewer; the regenerate screen; Turn off with its dialog line, \"Your other devices will be signed out.\"), the confirm-identity dialog for a user with a second factor with passkey, authenticator code and backup code in that order, and the admin user block with the status and Remove. Each is a finished designed screen at desktop width in light and dark, with every state its requirement names (the owner's UI rule). The lead sets each requirement's mockup field, shows them to the owner (a screen in the approved look is shown and built, not asked about) and the build follows them. Build order (review 16 section 12, REQ-0192): started alongside the spike IMP-0109; IMP-0115 needs it. Depends on: nothing. Paths it may change: PRD/mockups/REQ-0189.html (new), PRD/mockups/REQ-0190.html (new). Done when: both files exist, draw every state named above, and the lead has looked at their screenshots at desktop size in light and dark; each requirement's mockup field is set by the lead once they are shown. Role: frontend. Review: the orchestrator's own review of the screenshots, since it changes no product code. Test it feeds: TST-0194.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -39099,11 +39099,26 @@
           "review_note": "Read ARC-0123 r2 (records pass 35): the marker and the GET in place of the method parameter, the controls New backup codes and Replace authenticator, the turn-off dialogs, the admin block's rules and the hook's options. The mockups are being revised separately to section 14, and this item's text is not changed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "PRD/mockups/REQ-0189.html",
+          "check": "rendered in a VM by the mockup agents, two passes; the lead looked at states A1, A4, A6, A7, A9, B1, B2 and B5 on 15 November 2026",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0190.html",
+          "check": "rendered in a VM by the mockup agents, two passes; the lead looked at states A2, A4, A5, A9, A11c, B1, C2, D3 and D4c on 15 November 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 6 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Drawn on branch t3/mock-second-factor (merged as f05cac23) and revised on t3/mock-second-factor-2 for the rulings of review 16 section 14 (merged as 087d5b21), 15 November 2026. PRD/mockups/REQ-0189.html draws SignIn's second step (the code, a wrong code, the backup code, the passkey, too many tries with the wait in minutes, the step ended in its two causes, the passkey-only person, the step after a reset, the account chip on every state) and set-up during sign-in (the QR code, the key as text, a wrong code, the backup codes shown once). PRD/mockups/REQ-0190.html draws the profile's Two-step sign-in section in its states, the confirm-identity dialog with its three methods and the app's own step-up, the admin user block, and the notice emails. Each state was rendered in headless Chromium at 1440 by 900 in a VM on the Ubuntu server, light and dark (the emails light only); the lead looked at 17 of the states across every group and showed four of them to the owner in the lead's messages of 15 November 2026. Where the mockups are behind a later ruling: review 16 section 15 point 4 gives the changed notice (states D5 and D5b) a link to the sign-in page, which the mockup does not draw yet; IMP-0115 follows the ruling. Review: the lead's own look at the screenshots, since it changes no product code."
         }
       ]
     },
@@ -39233,8 +39248,8 @@
         {
           "id": "IMP-0114",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0114 r1: the mockups the screens follow."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0114 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -44523,8 +44538,8 @@
         {
           "id": "IMP-0114",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0114 r1: the mockups they are compared with."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0114 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0115",
