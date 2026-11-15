@@ -215,3 +215,44 @@ The lead put every reading, silent point and contradiction of records pass 34 to
     Confidence: 80%.
 
 **Task split:** unchanged, with three items placed: the notices and the authenticator replacement go into step 3 (storage, flows and routes); the `GET /signin/second-factor` read goes into step 4 (sign-in integration). Review sizes are unchanged.
+
+## 14. Rulings after the spike, the core build and the mockups
+
+The spike passed (`docs/spikes/second-factor.md`), the core primitives are built and merged (IMP-0110) and the mockups are drawn (`PRD/mockups/REQ-0189.html`, `REQ-0190.html`). The lead put what the build and the mockups raised to the author in one round on 15 November 2026. The author's answers, in the lead's numbering. Where a ruling here differs from sections 1 to 13, this section wins.
+
+**From the core build**
+
+1. **The otpauth URI is capped by bytes, and the text secret is always offered.** The builder cuts the label and the issuer to 64 UTF-8 bytes each, on a code-point boundary, and keeps the issuer prefix, because several authenticator apps show it. Even fully percent-encoded that keeps the URI under about 700 characters, far inside version 40 at level M. Set-up always offers the text secret ("Can't scan?"), so it never depends on the QR code. Confidence: 85%.
+2. `matchTotp` returns the later step when two steps in the window share a code. Confirmed.
+3. `normaliseBackupCode` gives null for anything that is not printable ASCII before upper-casing, and removes only hyphens and spaces. Confirmed.
+
+**SignIn's second step**
+
+4. **The step says which account it is for.** The answer of `GET {basePath}/signin/second-factor` carries an `account` label: for a user with an email address a masked form (the first character, then "•••", then the `@` and the domain); otherwise their display name. It is shown only after a correct first factor. Confidence: 75%.
+5. **The answer's shape:** `{ step: "verify" | "set_up", methods, expiresAt, account }`. For `verify`, `methods` lists the available ones (`authenticator`, `backup_code`, `passkey`). For `set_up`, `methods` is `["authenticator"]`. Confidence: 85%.
+6. **What `POST {basePath}/signin/second-factor/verify` answers:** a wrong code, 400 `invalid_request` with reason `wrong_code`; the challenge expired, 400 with reason `challenge_expired`; the attempts used up, 400 with reason `too_many_attempts`; rate-limited, 429 `rate_limited` with `Retry-After`. The "step ended" card tells the expired and too-many-tries cases apart. Confidence: 85%.
+7. **A passkey-only person under `required` sees:** "Can't use your passkey? Contact whoever runs {app}." The admin removes their passkey with the existing admin passkey route, which the last-method rule allows because the password remains; their next sign-in then takes them through set-up. Confidence: 80%.
+8. **While the per-user limit is full, "Use a passkey" is refused too.** The card shows the wait from `Retry-After`, rounded up to whole minutes. Confidence: 80%.
+9. A wrong code does not show how many tries are left. Confirmed.
+10. Set-up under `required`: a person who reloads or closes the tab before "Continue" is signed in and does not see the codes again; they make new codes from the profile, where their authenticator lets them confirm identity. Accepted. Confidence: 75%.
+11. Set-up during sign-in offers the authenticator only, not "Add a passkey instead". Confirmed.
+12. After a password reset with a factor on, the new password is saved and other sessions are ended at the reset, and sign-in happens only after the second step; the step opens with "Password saved. One more step to sign in." Confirmed.
+
+**Emails**
+
+13. **`backup_code_used`'s count:** "{n} codes are left."; at one, "1 code is left."; at none, "No codes are left. Create new backup codes from your account page."
+14. Removal by the command line says "by an administrator". Confirmed.
+15. **The removal email's second sentence:** for an admin's or the command line's removal, "You were signed out on every device."; for the person's own removal, "Your other devices were signed out." Confidence: 85%.
+16. **Links: changed.** `second_factor_removed` and `backup_code_used` link to the sign-in page, because the person may need to act. `second_factor_enabled` has no link. Confidence: 70%.
+17. **Replacing the authenticator and making new backup codes send a notice: changed.** One new type, `second_factor_changed`. Subject: "Two-step sign-in was changed for your {app} account". Its line is either "Your authenticator app was replaced." or "New backup codes were made; the old ones no longer work." Its closing: "If this wasn't you, reset your password and contact whoever runs {app}." `enabledAt` is not reset by replacing: "On since" means two-step sign-in has been on since then. Confidence: 75%.
+
+**Profile, dialog and admin**
+
+18. Turning off outside the recent window: the confirm-identity dialog first, then the turn-off dialog. Confirmed.
+19. Turning off under `required` for a person with a passkey: the dialog's line is "You'll be asked for your passkey after your password." Confirmed.
+20. The admin's removal dialog shows "They'll get an email." only when the user has an email address and `publicConfig`'s `emailDelivery` is true. Confidence: 85%.
+21. **`useReverification(fn, { title?, description? })`.** React shows the app's text as plain text; the neutral defaults stay ("Confirm it's you to continue", "{app} needs a recent confirmation that it's you before this."). Confidence: 80%.
+22. The admin block shows no "Remove" on the admin's own account or another admin's. Confirmed.
+23. The control is "New backup codes". REQ-0190 and ARC-0123 are corrected to match. Confidence: 75%.
+
+**What changes:** no route name and no storage field. The `GET signin/second-factor` answer gains `step` and `account`; one email type is added, `second_factor_changed`; `useReverification` gains its options. The task split is unchanged: the new email type goes into step 3, the GET shape and `verify`'s reasons into step 4, the hook's options into step 5.
