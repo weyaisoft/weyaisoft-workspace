@@ -1,7 +1,9 @@
 """Issue, list and revoke the tool server's tokens (ARC-0007, REQ-0052). Works while the HUD service is stopped.
 
   issue NAME --type agent|provider|screen|owner   makes a token, keeps only its SHA-256 in the principal record
-                                                   principal.NAME and prints the token this once
+        [--answer-to PROVIDER TARGET]              principal.NAME and prints the token this once; --answer-to (for
+                                                   example provider.t3 <thread id>, provider.herdr <pane id>) is the
+                                                   thread or pane the owner's answers to its asks go to, over the one the agent claims
   list                                             names, types, callers, issue dates and revoked; never a token
   revoke NAME                                      ends the token at once
 
@@ -29,6 +31,7 @@ def main(argv=None, out=print):
     issue = sub.add_parser("issue")
     issue.add_argument("name")
     issue.add_argument("--type", choices=tokens.TYPES, default="agent")
+    issue.add_argument("--answer-to", nargs=2, metavar=("PROVIDER", "TARGET"))
     sub.add_parser("list")
     revoke = sub.add_parser("revoke")
     revoke.add_argument("name")
@@ -37,7 +40,8 @@ def main(argv=None, out=print):
         store.load_seed()
         try:
             if args.command == "issue":
-                token = tokens.issue(store, args.name, args.type)
+                answer_to = dict(zip(("provider", "target"), args.answer_to)) if args.answer_to else None
+                token = tokens.issue(store, args.name, args.type, answer_to=answer_to)
                 out(f"issued principal.{args.name} ({args.type}); its token, shown this once:")
                 out(token)
             elif args.command == "revoke":

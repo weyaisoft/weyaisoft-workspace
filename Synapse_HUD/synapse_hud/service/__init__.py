@@ -9,8 +9,9 @@ from pathlib import Path
 
 def build(runtime, port=None, emit=lambda line: None):
     """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
-    behaviours and answers the window host shares with the tool server. The seed is loaded first, then the asset files
-    no record names are deleted (unsaved renders live only in the service's memory, so theirs end with it)."""
+    behaviours and answers the window host shares with the tool server, and the providers (answer-back), whose worker
+    the caller starts. The seed is loaded first, then the asset files no record names are deleted (unsaved renders live
+    only in the service's memory, so theirs end with it)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours
     from synapse_hud.core.capabilities import framework_registry
@@ -19,6 +20,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.services import Services
     from synapse_hud.core.store import Store
 
+    from .providers import Providers
     from .server import ToolServer
     from .tools import Tools
 
@@ -31,8 +33,12 @@ def build(runtime, port=None, emit=lambda line: None):
         services = Services(store)
         behaviours = Behaviours(store, permissions, framework_registry(System(), services))
         answers = Answers(permissions)
-        server = ToolServer(store, Tools(store, permissions, behaviours, answers), port=port, emit=emit)
+        providers = Providers(store, permissions, emit=emit)
+        answers.listeners.append(providers.answered)
+        server = ToolServer(store, Tools(store, permissions, behaviours, answers), port=port, emit=emit,
+                            providers=providers)
     except BaseException:
         store.close()
         raise
-    return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers}
+    return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
+                                    "providers": providers}

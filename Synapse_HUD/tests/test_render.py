@@ -256,7 +256,7 @@ class RenderTests(unittest.TestCase):
             made.append(body)
         status, body = self.tool("render_save", {"render": made[0]["render"]}, self.alpha)
         self.assertEqual(status, 200, body)
-        store, services, server, _ = build(self.store.path.parent, port=0)  # The service starting on this runtime.
+        store, services, server, _parts = build(self.store.path.parent, port=0)  # The service starting on this runtime.
         server.close(), services.close(), store.close()
         self.assertTrue(Path(made[0]["image"]["path"]).is_file())
         self.assertFalse(Path(made[1]["image"]["path"]).exists())

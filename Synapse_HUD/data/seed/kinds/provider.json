@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "provider",
-  "description": "An agent host: how its agents are identified, how the owner's answer reaches them and how their status is read.",
+  "description": "An agent host: how its agents are identified, how the owner's answer reaches them (or none: the agent waits through the answer tool) and how their status is read. Adding a host is adding a provider record in store.principals; code only where the host needs a new adapter capability.",
   "order": 10,
   "owner": "synapse",
   "lifetime": null,
@@ -19,10 +19,78 @@
         },
         "identity_env": {
           "type": "array",
+          "maxItems": 16,
           "items": {
             "type": "string",
             "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
-          }
+          },
+          "description": "Environment variables that are all set in an agent from this host; the first provider (by order) whose variables are all set is the agent's host. [] matches any agent no other provider claims."
+        },
+        "target_env": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            }
+          ],
+          "description": "The variable naming where the owner's answer goes (thread or pane); null when the answer is not sent."
+        },
+        "target_pattern": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ],
+          "description": "A regular expression the whole target must match."
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "env": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                    }
+                  ],
+                  "description": "A variable in the HUD's environment naming the host's program, used when set."
+                },
+                "argv": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "description": "The program (and leading arguments) otherwise; %VAR% is expanded."
+                }
+              },
+              "required": [
+                "env",
+                "argv"
+              ]
+            }
+          ],
+          "description": "The host's own command line program the adapter runs, hidden."
         },
         "answer_capability": {
           "anyOf": [
@@ -32,7 +100,8 @@
             {
               "$ref": "urn:synapse-hud:node#/$defs/name"
             }
-          ]
+          ],
+          "description": "The adapter that sends the owner's answer into the agent's thread or pane; null: none, the agent waits through the answer tool."
         },
         "status_capability": {
           "anyOf": [
@@ -42,14 +111,71 @@
             {
               "$ref": "urn:synapse-hud:node#/$defs/name"
             }
-          ]
+          ],
+          "description": "The adapter that reads the agent's status from its host; null: the HUD's own (waiting on the owner while an ask is open)."
+        },
+        "status_map": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "working",
+              "done",
+              "waiting",
+              "unknown"
+            ]
+          },
+          "description": "The host's status words as working, done, waiting (on the owner) or unknown."
+        },
+        "ready_statuses": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "enum": [
+              "working",
+              "done",
+              "waiting",
+              "unknown"
+            ]
+          },
+          "description": "An answer is held until the agent's status is one of these (its turn has ended); [] sends at once because the host itself queues it as the agent's next turn."
+        },
+        "answer_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^[^\\u0000-\\u001f]*$",
+          "description": "The line sent; {answer}, {ask_id} and {agent} (the asking agent's principal name, so a line that reaches the wrong thread or pane shows whose it is) are filled in. It never carries the grant: the agent collects that once through the answer tool."
+        },
+        "timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 120,
+          "description": "Each host command is ended, with its whole process tree, after this long."
+        },
+        "recheck_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "description": "How often a held or unsure answer is looked at again."
         }
       },
       "required": [
         "name",
         "identity_env",
+        "target_env",
+        "target_pattern",
+        "command",
         "answer_capability",
-        "status_capability"
+        "status_capability",
+        "status_map",
+        "ready_statuses",
+        "answer_text",
+        "timeout_s",
+        "recheck_s"
       ]
     },
     "declares_settings": {},

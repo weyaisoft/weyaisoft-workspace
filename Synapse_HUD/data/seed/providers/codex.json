@@ -1,0 +1,26 @@
+{
+  "id": "provider.codex",
+  "parent_id": "store.principals",
+  "kind": "provider",
+  "label": "Codex",
+  "description": "A Codex session on its own: identified by its token and its repo (Codex does not pass its thread id to MCP servers). No answer is sent: the agent waits for the owner's answer through the answer tool; its status is the HUD's own (waiting on the owner while its ask is open).",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "Codex",
+    "identity_env": [],
+    "target_env": null,
+    "target_pattern": null,
+    "command": null,
+    "answer_capability": null,
+    "status_capability": null,
+    "status_map": {},
+    "ready_statuses": [],
+    "answer_text": "[Synapse HUD] the owner {answer} your ask {ask_id}. Call the answer tool with ask_id {ask_id} to collect it.",
+    "timeout_s": 30,
+    "recheck_s": 15
+  },
+  "settings": {},
+  "permissions": []
+}
