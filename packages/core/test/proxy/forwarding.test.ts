@@ -13,7 +13,7 @@ import { AuthError, renderAuthError } from "../../src/errors/index.js";
 import { evoCookieHeader, upstreamRequestHeaders } from "../../src/proxy/headers.js";
 import { type AuthProxyOptions, createAuthProxy } from "../../src/proxy/index.js";
 import { type ProxySecrets, SecretsError, fromEnv } from "../../src/secrets/index.js";
-import { EVO_SET_COOKIES, type EchoServer, JSON_BODY, serveOverHttp, startEchoServer } from "./echo-server.js";
+import { EVO_SET_COOKIES, type EchoServer, JSON_BODY, SIGN_IN_SET_COOKIES, serveOverHttp, startEchoServer } from "./echo-server.js";
 
 const APP = "https://app.example.com";
 const config = validateConfig({ publicUrl: `${APP}/auth`, providers: [] });
@@ -290,6 +290,20 @@ describe("the Cookie header", () => {
   it("forwards the passkey ceremony's cookie, which carries its challenge", async () => {
     const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: `app_session=1; ${names.passkey}=120.sealed` } }));
     expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.passkey}=120.sealed`]]);
+  });
+
+  it("forwards the email challenge's cookie and the form_post callback's, which the sign-in steps read back", async () => {
+    const jar = createCookies(config);
+    const record = await echoed(
+      new Request(`${APP}/auth/echo`, { headers: { Cookie: `app_session=1; ${names.email}=600.sealed; ${jar.formUserName}=1700000060.sealed` } }),
+    );
+    expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.email}=600.sealed; ${jar.formUserName}=1700000060.sealed`]]);
+  });
+
+  it("relays the Set-Cookie of the email challenge and of the form_post callback's 303, and no other", async () => {
+    const response = await proxy(new Request(`${APP}/auth/sign-in-cookies`, { method: "POST" }));
+    expect(response.status).toBe(303);
+    expect(response.headers.getSetCookie()).toEqual([...SIGN_IN_SET_COOKIES]);
   });
 
   it("sends no Cookie header when there is no evo cookie", async () => {
