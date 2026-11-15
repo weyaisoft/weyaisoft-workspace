@@ -15,6 +15,7 @@ import { revisedType } from './fixtures/compiled'
 import type { FoldStore } from './fold'
 import { loadLasting, loadPersonState, withStoredValues, type StoreAddress, type StoredValue } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
+import { said } from './words'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const BOTTOM = 'cas.bar.bottom', NOTES = 'cas.dock.notes'
@@ -79,7 +80,8 @@ test('a trace shows each step\'s time in UK time and a log step\'s message in wo
   const at = Date.UTC(2026, 10, 15, 9, 30, 5)
   const trace = { schema: 'capsuleer/trace@1', run_id: 'qa.run', target: { capsule: 'qa.s', revision: 1 }, steps: [
     { capsule: 'qa.s.note', op: 'log', exit: 'next', error_code: null, inputs: {}, outputs: {}, at, log: { level: 'info', message_key: 'qa.note' } }] }
-  const view = render(<MachineTrace trace={trace} words={key => key === 'qa.note' ? 'Checking the stock' : key} />)
+  const view = render(<MachineTrace trace={trace}
+    word={(key, values) => key === 'qa.note' ? 'Checking the stock' : said(key, values)} />)
   act(() => { view.getByRole('button').click() })
   expect(view.getByRole('list').textContent).toContain('09:30:05 · qa.s.note · log · next')
   expect(view.getByRole('list').textContent).toContain('logged info: Checking the stock')

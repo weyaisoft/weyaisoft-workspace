@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { numberSetting, setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import type { StoredValueError } from './store'
+import { said } from './words'
 
 export interface FloatSize { width?: number; height?: number }
 export const resizeAxes = (capsule: Capsule) => ({ width: setting(capsule, 'layout.resize_x') === true,
@@ -98,7 +99,7 @@ export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, H
           generations.current.set(id, generation + 1)
           detach(id); put(id, g.before)
           setErrors(previous => [...previous.filter(e => e.capsule !== id), { capsule: id, setting: 'layout.width',
-            message: `The size was not saved, so the capsule is back at its previous size. ${(error as Error).message}` }])
+            message: said('cas.float.resize.failed', { reason: (error as Error).message }) }])
         }
       }).finally(() => pending.current.set(id, pending.current.get(id)! - 1))
     }

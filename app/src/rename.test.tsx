@@ -390,12 +390,11 @@ test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a new
   } finally { release() }
 })
 
-test('D2 the demo without its Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
-  // The demo carries the platform's Rename words since issue 696; an image without them still gets usable labels.
+test('D2 the demo opens, saves and resets Rename: its dialog capsule is in every world (task-2125-finding-1, issue 752)', async () => {
+  // Since BRN-0124 the dialog is the platform's cas.rename capsule, which capc puts in every world with its words; an
+  // image without them can't be built, so there is no fallback label in code to test.
   const image = structuredClone(demo) as unknown as AppImage, id = 'climate.app'
-  const renameKeys = Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))
-  expect(renameKeys.sort()).toEqual(Object.keys(RENAME_WORDS).sort())
-  for (const key of renameKeys) delete image.text['en-GB'][key]
+  expect(image.capsules['cas.rename']).toBeDefined()
   const original = text(image, 'en-GB', image.capsules[id].text.title_key)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = renameTransport(source)
@@ -417,13 +416,10 @@ test('D2 the demo without its Rename words opens, saves and resets with fallback
   expect(fake.changeSets()).toHaveLength(2)
 })
 
-test.each(Object.keys(RENAME_WORDS) as (keyof typeof RENAME_WORDS)[])(
-  'D2 missing %s falls back while other Rename labels keep supplied text (task-2125-finding-1)', async missing => {
+test('D2 every Rename label is the image\'s own word (task-2125-finding-1, issue 752)', async () => {
     const image = renameFixture(), expected = { ...RENAME_WORDS }
-    for (const key of Object.keys(expected) as (keyof typeof RENAME_WORDS)[]) {
-      if (key === missing) delete image.text['en-GB'][key]
-      else image.text['en-GB'][key] = { text: expected[key] = `Custom ${expected[key]}` }
-    }
+    for (const key of Object.keys(expected) as (keyof typeof RENAME_WORDS)[])
+      image.text['en-GB'][key] = { text: expected[key] = `Custom ${expected[key]}` } as AppImage['text'][string][string]
     const view = await open({ image, values: [stored(TAB, NAME, 'personal', 'Before')] })
     fireEvent.click(renameItem(view.container))
     const panel = screen.getByRole('dialog', { name: expected['cas.rename.title'] })
@@ -435,12 +431,3 @@ test.each(Object.keys(RENAME_WORDS) as (keyof typeof RENAME_WORDS)[])(
     expect(view.fake.changeSets()).toEqual([])
   })
 
-test.each(['', ' \t ', null])('D2 unusable Rename text %j uses all five fallback labels (task-2125-finding-1)', async value => {
-  const image = renameFixture()
-  for (const key of Object.keys(RENAME_WORDS)) image.text['en-GB'][key] = { text: value as unknown as string }
-  const view = await open({ image, values: [stored(TAB, NAME, 'personal', 'Before')] }), panel = dialog(view.container)
-  expect(within(panel).getByRole('textbox', { name: 'Name' })).toHaveFocus()
-  for (const name of ['Save', 'Reset', 'Cancel']) expect(within(panel).getByRole('button', { name })).toBeEnabled()
-  fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }))
-  expect(screen.queryByRole('dialog')).toBeNull(); expect(at(view.container)).toHaveFocus()
-})

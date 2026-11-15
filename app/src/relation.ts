@@ -2,6 +2,7 @@
 // How two boxes of the box map sit against each other (capsuleer-schemas README, Units): the measure the core
 // layout.box event reports (src/spatial.ts) and the agent tool's positions operation (scripts/agent-tool/sight.ts)
 // give. It imports nothing, so Node runs it from its TypeScript for the agent tool as the app's build does.
+import { failure } from './words'
 
 export interface Box { x: string; y: string; width: string; height: string }
 export interface Point { x: string; y: string }
@@ -12,7 +13,7 @@ export interface Rect { x: number; y: number; width: number; height: number }
 
 // A number as an exact decimal of at most nine places, with no trailing zeros and no negative zero.
 export function decimal(n: number): string {
-  if (!Number.isFinite(n)) throw Error(`${n} is not a finite number`)
+  if (!Number.isFinite(n)) throw failure('cas.relation.finite', { n })
   const text = n.toFixed(9).replace(/\.?0+$/, '')
   return text === '-0' ? '0' : text
 }

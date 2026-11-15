@@ -25,39 +25,40 @@ import { capsuleHideRefusal, SHOWN } from './shown'
 import type { FoldStore } from './fold'
 import { rollbackPlan, saveRollback, settingDefinition, settingValuesAsOf, withStoredValues, type ForwardValue, type PlannedCapsule, type RollbackPlan,
   type StoredValue, type UnknownValue } from './store'
+import { said as catalogue } from './words'
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 // The text keys of the panel's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const ROLLBACK_WORDS = {
-  open: ['cas.history.rollback', 'Roll back to here…'], label: ['cas.history.rollback.label', 'Roll back to here… (revision {revision})'],
-  title: ['cas.history.rollback.title', 'Roll back to revision {revision}'],
-  loading: ['cas.history.rollback.loading', 'Reading the values as of revision {revision}…'],
-  failed: ['cas.history.rollback.failed', 'The values as of revision {revision} could not be read: {reason}'],
-  none: ['cas.history.rollback.none', 'Nothing you can change differs from revision {revision}.'],
-  change: ['cas.history.rollback.change', '{setting} {now} → {then}'], unset: ['cas.history.rollback.unset', 'none'],
-  secret: ['cas.history.rollback.secret', '{setting} (a secret; its values stay hidden)'],
-  unknown: ['cas.history.rollback.unknown', 'Can\'t roll back {setting}. {reason}.'],
-  save: ['cas.history.rollback.save', 'Roll back'], cancel: ['cas.history.rollback.cancel', 'Cancel'],
-  refused: ['cas.history.rollback.refused', 'Not rolled back. {reason}'],
-  fresh: ['cas.history.rollback.new', 'New since you opened this'],
-  before: ['cas.history.rollback.before', 'Roll back to before revision {revision}…'],
-  one: ['cas.history.rollback.intent.one', 'Roll back {title} to revision {revision}'],
-  many: ['cas.history.rollback.intent.many', 'Roll back {count} capsules to revision {revision}'],
-  added: ['cas.history.rollback.definition.added', 'Added since; rolling back removes it'],
-  removed: ['cas.history.rollback.definition.removed', 'Removed since; rolling back puts it back'],
-  changed: ['cas.history.rollback.definition.changed', 'Its definition changed since; rolling back puts it back as it was'],
-  lost: ['cas.history.rollback.definition.unknown', 'Can\'t roll back its definition. {reason}.'],
-  planning: ['cas.history.rollback.planning', 'Checking what else rolling back needs…'],
-  unplanned: ['cas.history.rollback.plan.failed', 'What else rolling back needs couldn\'t be checked: {reason}'],
-  unlisted: ['cas.history.rollback.unlisted', 'The capsules changed since revision {revision} couldn\'t be listed: {reason}'],
-  blocked: ['cas.history.rollback.blocked', 'This can\'t be rolled back as chosen. {reason}'],
-  also: ['cas.history.rollback.also', 'Also rolled back, so no reference breaks:'],
-  refers: ['cas.history.rollback.also.refers', '{title} ({capsule}) - its {field} names {other}, which goes'],
-  needed: ['cas.history.rollback.also.needed', '{title} ({capsule}) - {other}\'s {field} names it as it was then'],
-} satisfies Record<string, [string, string]>
+  open: 'cas.history.rollback', label: 'cas.history.rollback.label',
+  title: 'cas.history.rollback.title',
+  loading: 'cas.history.rollback.loading',
+  failed: 'cas.history.rollback.failed',
+  none: 'cas.history.rollback.none',
+  change: 'cas.history.rollback.change', unset: 'cas.history.rollback.unset',
+  hidden_value: 'cas.history.rollback.secret',
+  unknown: 'cas.history.rollback.unknown',
+  save: 'cas.history.rollback.save', cancel: 'cas.history.rollback.cancel',
+  refused: 'cas.history.rollback.refused',
+  fresh: 'cas.history.rollback.new',
+  before: 'cas.history.rollback.before',
+  one: 'cas.history.rollback.intent.one',
+  many: 'cas.history.rollback.intent.many',
+  added: 'cas.history.rollback.definition.added',
+  removed: 'cas.history.rollback.definition.removed',
+  changed: 'cas.history.rollback.definition.changed',
+  lost: 'cas.history.rollback.definition.unknown',
+  planning: 'cas.history.rollback.planning',
+  unplanned: 'cas.history.rollback.plan.failed',
+  unlisted: 'cas.history.rollback.unlisted',
+  blocked: 'cas.history.rollback.blocked',
+  also: 'cas.history.rollback.also',
+  refers: 'cas.history.rollback.also.refers',
+  needed: 'cas.history.rollback.also.needed',
+} satisfies Record<string, string>
 
 export interface AsOf { revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }
 export type Address = { capsule: string; setting: string; scope: string; person?: string; locale?: string }
@@ -197,7 +198,7 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
       : (() => { try { return capsuleTitle(rolledBack(image, profile, id, [c], now), locale, id) } catch { return id } })()
     const value = (c: RollbackChange, side: 'now' | 'then') => c[side] ? shown(c[side]!.value) : c.setting === NAME ? name(c, side)
       : shown(side === 'now' ? resolvedWith(image, profile, id, c.setting, now) : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c))))
-    const values = r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.secret), { setting: label(image, locale, c.setting) })
+    const values = r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.hidden_value), { setting: label(image, locale, c.setting) })
       : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting), now: value(c, 'now'), then: value(c, 'then') })).join(', ')
     return { capsule: id, title: titled(id), ...r, ...definition ? { definition } : {},
       line: [definition ? said(word, ROLLBACK_WORDS[definition]) : '', values].filter(Boolean).join('; ') }
@@ -232,7 +233,7 @@ export function RollbackPanel({ revision, id, store, world, word, state, set, cl
   const region = useRef<HTMLElement>(null), shut = useRef(close)
   shut.current = close
   const at = store.revision, key = JSON.stringify([store.address.store, store.address.db, store.address.profile, at])
-  const words = (entry: [string, string], values: Record<string, string | number> = {}) => fill(said(word, entry), { revision, ...values })
+  const words = (entry: string, values: Record<string, string | number> = {}) => fill(said(word, entry), { revision, ...values })
   // The values as of the revision, read again when the store moves; the last read stays drawn meanwhile. A read again
   // replaces a refusal from before it: what the panel lists is now as the store holds it.
   useEffect(() => {

@@ -11,6 +11,7 @@ import core from '../../capsuleer-schemas/catalogue/core.json'
 import { hostsFor, numberSetting, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
 import { capsuleLabel } from './rename'
+import { said, word } from './words'
 
 export interface Place { target: string; label: string }
 // Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
@@ -18,7 +19,7 @@ export const layoutLocked = (image: AppImage, root: string) =>
   !!image.capsules[root] && setting(image.capsules[root], 'layout.locked') === true
 
 export function layoutLockReason(image: AppImage, locale: string): string {
-  try { return text(image, locale, 'cas.layout.locked') } catch { return 'The layout is locked' }
+  return word(image, locale, 'cas.layout.locked')
 }
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
 const TARGET = /^[^/]+\/[^/]+$/
@@ -49,13 +50,13 @@ export function withTargets(image: AppImage, session: ReadonlyMap<string, Sessio
 export function moveReason(image: AppImage, capsule: Capsule, locale: string, id = 'placement.target'): string | undefined {
   const entry = settingEntry(image, capsule, id), own = entry?.layers?.personal as Fields | undefined
   const definition = settingDefinition(image, id)
-  const blocked = entry?.policy === 'locked' || own?.closed === 'locked' ? ['cas.setting.locked', 'Locked by its type']
+  const blocked = entry?.policy === 'locked' || own?.closed === 'locked' ? 'cas.setting.locked'
     : !entry || entry.policy === 'off' || !(Array.isArray(definition?.scopes) && definition.scopes.includes('personal'))
       || !own || Object.hasOwn(own, 'closed')
-      ? ['cas.setting.not_personal', "Can't take a personal value"]
+      ? 'cas.setting.not_personal'
       : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value')
-        ? ['cas.setting.overridden', 'Pinned by a global override'] : undefined
-  if (blocked) { try { return text(image, locale, blocked[0]) } catch { return blocked[1] } }
+        ? 'cas.setting.overridden' : undefined
+  if (blocked) return word(image, locale, blocked)
 }
 
 // The places capsule id may move to; undefined when its move rule or its personal placement policy forbids it.
@@ -111,8 +112,9 @@ function placesOf(image: AppImage) {
   }
   return { loaded, hostType, exists, parentOf, holds, held }
 }
-const wordIn = (image: AppImage, locale: string, key: unknown, fallback: string) => {
-  try { return text(image, locale, String(key)) } catch { return fallback }
+// A word of the image's table; else the given fallback (a host's own name), else the shipped catalogue's.
+const wordIn = (image: AppImage, locale: string, key: unknown, fallback?: string) => {
+  try { return text(image, locale, String(key)) } catch { return fallback ?? said(String(key)) }
 }
 
 export function placesFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>, session?: string): Place[] | undefined {
@@ -120,7 +122,7 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
   const moving = loaded(id)
   const moves = moving && setting(moving, 'placement.moves')
   if (!moving || moves === 'nowhere' || moveReason(image, moving, locale)) return undefined
-  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
+  const word = (key: unknown, fallback?: string) => wordIn(image, locale, key, fallback)
   const homeKey = moving.home && loaded(moving.home.capsule) ? `${moving.home.capsule}/${moving.home.host}` : undefined
   const target = session ?? setting(moving, 'placement.target')
   const parent = target === 'float' ? undefined : parentOf(moving, target)
@@ -146,8 +148,8 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     return type.max_children === undefined || held(key) < type.max_children
   }
   const label = (key: string): string => {
-    if (key === 'home') return word('cas.place.home', 'Home')
-    if (key === 'float') return word('cas.place.float', 'Float')
+    if (key === 'home') return word('cas.place.home')
+    if (key === 'float') return word('cas.place.float')
     const [at, host] = key.split('/'), c = loaded(at)!
     return `${capsuleLabel(image, locale, at)}: ${word(hostType(c, host)?.label_key, host)}`
   }
@@ -196,7 +198,7 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
   const pages = Object.entries(image.capsules).filter(([at, c]) => c.renderer === 'page' && setting(c, 'placement.shown') !== false
     && !afloat(at, c) && parentOf(c) === host)
     .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
-  const step = (by: -1 | 1, key: string, fallback: string): Step[] => {
+  const step = (by: -1 | 1, key: string): Step[] => {
     const next = at + by
     if (next < 0 || next >= siblings.length) return []
     const swapped = [...siblings]
@@ -204,9 +206,9 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
     const sequence = [...new Set(swapped.flatMap(capsule => pages.includes(capsule) ? pages : [capsule]))]
     const writes = sequence.map((capsule, value) => ({ capsule, value })).filter(w => order(loaded(w.capsule)!) !== w.value)
     if (writes.some(w => moveReason(image, loaded(w.capsule)!, locale, 'placement.order'))) return []
-    return [{ label: wordIn(image, locale, key, fallback), writes }]
+    return [{ label: wordIn(image, locale, key), writes }]
   }
-  return [...step(-1, 'cas.place.earlier', 'Earlier'), ...step(1, 'cas.place.later', 'Later')]
+  return [...step(-1, 'cas.place.earlier'), ...step(1, 'cas.place.later')]
 }
 
 // ---------- swapping with a capsule in another host (ticket 2083) ----------
@@ -220,7 +222,7 @@ export interface Swap { label: string; writes: { capsule: string; target: string
 export function swapsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>,
   floating: (id: string) => boolean = () => false): Swap[] {
   const { loaded, hostType, parentOf } = places(image)
-  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
+  const word = (key: unknown, fallback?: string) => wordIn(image, locale, key, fallback)
   const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
   const placed = (at: string, c: Capsule) => drawn.has(at) && setting(c, 'placement.shown') !== false && !floating(at)
     && setting(c, 'placement.target') !== 'float'
@@ -270,12 +272,12 @@ export function moveBeside(image: AppImage, id: string, word: BesideWord, other:
   const { loaded, parentOf } = places(image)
   const moving = loaded(id), there = loaded(other)
   const label = (at: string) => Object.hasOwn(image.capsules, at) ? capsuleLabel(image, locale, at) : at
-  const said = (key: string, fallback: string, values: Record<string, string>) =>
-    wordIn(image, locale, key, fallback).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all)
-  const nowhere = (): Beside => ({ refused: said('cas.command.no_place', '{capsule} can\'t go {place} {other}.', { capsule: label(id),
-    place: wordIn(image, locale, `cas.command.place.${word}`, word.replace('_', ' ')), other: label(other) }) })
+  const said = (key: string, values: Record<string, string>) =>
+    wordIn(image, locale, key).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all)
+  const nowhere = (): Beside => ({ refused: said('cas.command.no_place', { capsule: label(id),
+    place: wordIn(image, locale, `cas.command.place.${word}`), other: label(other) }) })
   if (!moving || !there) return nowhere()
-  const blocked = setting(moving, 'placement.moves') === 'nowhere' ? wordIn(image, locale, 'cas.command.immovable', 'It can\'t be moved')
+  const blocked = setting(moving, 'placement.moves') === 'nowhere' ? wordIn(image, locale, 'cas.command.immovable')
     : moveReason(image, moving, locale) ?? moveReason(image, moving, locale, 'placement.order')
   if (blocked) return { refused: `${label(id)}: ${blocked}` }
   const afloat = (c: Capsule) => setting(c, 'placement.target') === 'float'

@@ -11,6 +11,7 @@ import type { Again, LastingKeeper } from './capsule-machines'
 import type { FoldStore } from './fold'
 import { isState, keptEntry, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
 import { ATTEMPTS, canonical, moved, saveLasting, type StoredLasting, type StoredValueError } from './store'
+import { failure, said } from './words'
 
 const address = (variable: string, instance: string | null | undefined) => JSON.stringify([variable, instance ?? null])
 // A state field's address: three parts, so it never meets a variable's two.
@@ -277,7 +278,7 @@ export class LastingHost implements LastingKeeper {
         if (this.stale && this.snapshot?.refresh) {
           this.stale = false
           const read = await this.snapshot.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw failure('cas.store.unread_before')
           this.adopt(read)
         }
         for (let attempt = 1; ; attempt++) {
@@ -304,7 +305,7 @@ export class LastingHost implements LastingKeeper {
             .map(value => ({ capsule: value.capsule, field: value.field, value: value.value, replaces_revision: replaces(value, stateRow(value)) }))
           try {
             if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
-              `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
+              said('cas.intent.keep', { names: [...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ') }), undefined, state)
             for (const [key, revision] of made) { this.made.set(key, { revision, world: snapshot.revision + 1 }); this.bases.set(key, revision) }
             break
           } catch (error) {
@@ -321,7 +322,7 @@ export class LastingHost implements LastingKeeper {
       } catch (error) {
         const failed = new Set(values.map(nameOf))
         this.show([...this.errors.filter(error => !failed.has(error.capsule)), ...[...failed].map(variable => ({ capsule: variable, setting: '',
-          message: `The value of ${variable} was not kept, so it goes back to what the store holds. ${(error as Error).message}` }))])
+          message: said('cas.lasting.failed', { variable, reason: (error as Error).message }) }))])
       } finally {
         for (const sent of covered) if (this.runs.includes(sent)) this.runs.splice(this.runs.indexOf(sent), 1)
         this.settled(values, landed ? made : new Map())

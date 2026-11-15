@@ -316,7 +316,7 @@ for (const width of [1440, 375]) describe(`at ${width} px, keyboard only`, () =>
 
   test(`at ${width} px goal 2: the note's Hide asks, Escape keeps it, Enter hides it; the Protected capsule's Hide is disabled`, async () => {
     const { page, fake } = session
-    const hideLabel = word('action.hide.label'), dialog = page.locator('dialog[data-hide-confirm]')
+    const hideLabel = word('action.hide.label'), dialog = page.locator('dialog[data-dialog="cas.hide"]')
     const before = fake.changeSets().length
     await showPage(page, 'cas.header.home', HOME)
     await tabTo(page, NOTE)

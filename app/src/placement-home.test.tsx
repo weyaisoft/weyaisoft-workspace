@@ -108,7 +108,7 @@ test('D2 an explicit home that names an inherited property is an unknown capsule
 test.each(['', 'destination', '/children', 'destination/', 'destination/children/extra'])(
   'D2 malformed target %j remains a contained error', target => {
     const { container } = render(<ImageView image={fixture(target)} />)
-    expect(within(at(container, 'lost')).getByRole('alert')).toHaveTextContent('Placement target must be home, float, about, help or capsule-id/host.')
+    expect(within(at(container, 'lost')).getByRole('alert')).toHaveTextContent('Placement target must be home, float, a dialog (about, help, rename, hide, save_layout, settings) or capsule-id/host.')
     expect(within(at(container, 'before')).getByText('Title before')).toBeVisible()
     expect(within(at(container, 'after')).getByText('Title after')).toBeVisible()
   })

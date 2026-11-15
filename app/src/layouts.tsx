@@ -15,13 +15,15 @@
 // and applying also never newly hide a capsule Hide can't (appliedEntries). Under the store address's layout-switch fault
 // (goal 10, REQ-0038) an apply's last entry names a revision the store doesn't hold (faulted), so the store refuses the
 // whole change set part way through it and writes none of it: the shell keeps its layout and the alert names the code.
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { object, text, type AppImage, type Fields } from './image'
 import { isChoosing } from './capsule-machines'
 import type { FoldStore } from './fold'
 import { SettingEditContext } from './setting-field'
 import { layoutLocked, layoutLockReason } from './place-in'
 import { capsuleHideRefusal, SHOWN } from './shown'
+import type { Screen } from './dialog'
+import { failure, said, word } from './words'
 import { applyLayout, saveLayout, settingDefinition, settingMisfit, withStoredValues, type StoredValue, type StoredValueError } from './store'
 
 // The settings a named layout records, as capc says (types.rs's layout_setting): placement, layout except
@@ -33,23 +35,11 @@ export interface NamedLayout { id: string; name: string; entries: LayoutEntry[] 
 // The capsule type schema's limit on a layout's name.
 const MAX_NAME = 80
 
-// Each word in CAS's text table, with the words an image without them (the demo image) still shows.
-const WORDS = {
-  title: 'Layouts', save: 'Save layout', name: 'Name', confirm: 'Save', cancel: 'Cancel',
-  empty: 'Give the layout a name.', long: 'A layout name can be at most 80 characters.',
-  taken: 'You already have a layout called {name}.',
-  intent: 'Keeps the layout {name} so it can be applied again in one step.',
-  description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.',
-  not_applied: 'The layout {name} was not applied, so the shell keeps the layout it had.',
-  switching: 'Layout: {name}. Let go to apply it, or press Escape.',
-  own: 'Your own layout. Let go to keep it.',
-  none: 'You have no saved layouts. Save one from a capsule\'s menu, under Layouts.',
-}
-export function layoutWord(image: AppImage, locale: string, part: keyof typeof WORDS, name = ''): string {
-  let word = WORDS[part]
-  try { const value = text(image, locale, `cas.layouts.${part}`); if (value.trim()) word = value }
-  catch { /* An image may omit CAS's layout words. */ }
-  return word.replaceAll('{name}', name)
+const PARTS = ['title', 'save', 'name', 'confirm', 'cancel', 'empty', 'long', 'taken', 'intent', 'description', 'not_applied', 'switching',
+  'own', 'none'] as const
+// A layout word of the image's table, else the shipped catalogue's, with {name} filled.
+export function layoutWord(image: AppImage, locale: string, part: typeof PARTS[number], name = ''): string {
+  return word(image, locale, `cas.layouts.${part}`, { name })
 }
 
 const own = (values: readonly StoredValue[] | undefined, profile: string) =>
@@ -169,7 +159,7 @@ export function appliedEntries<T extends LayoutEntry>(image: AppImage, entries: 
 async function newest(store: FoldStore): Promise<FoldStore> {
   if (!store.refresh) return store
   const read = await store.refresh()
-  if (!read) throw Error('The store could not be read.')
+  if (!read) throw failure('cas.store.unread')
   return read
 }
 
@@ -249,12 +239,12 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       try {
         const snapshot = await newest(first), planned = applyPlan(now, layout, snapshot.values, snapshot.address.profile)
         const plan = snapshot.address.fault === 'layout-switch' ? faulted(planned) : planned
-        await applyLayout(snapshot.address, snapshot.revision, plan.set, plan.reset, `Apply layout ${layout.name}`)
+        await applyLayout(snapshot.address, snapshot.revision, plan.set, plan.reset, said('cas.intent.apply_layout', { name: layout.name }))
         setErrors([])
         await snapshot.refresh?.()
       } catch (error) {
         setErrors([{ capsule: app, setting: 'layout', message:
-          `${layoutWord(now, words, 'not_applied', layout.name)} ${(error as Error).message}` }])
+          said('cas.layouts.not_applied.reason', { line: layoutWord(now, words, 'not_applied', layout.name), reason: (error as Error).message }) }])
       }
     })
   }, [])
@@ -301,61 +291,41 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
   return useMemo(() => ({ image: shown, preview, apply, errors, caption }), [shown, preview, apply, errors, caption])
 }
 
-// Save layout's dialog: a name, Save and Cancel. Escape or Cancel closes it and gives focus back as the menu does.
-export function SaveLayoutPanel({ image, locale, style, close }: {
-  image: AppImage; locale: string; style?: CSSProperties; close: () => void
-}) {
+// Save layout's screen (BRN-0124, issue 752): the cas.save_layout capsule draws it; this supplies the typed name and
+// why it wasn't saved, and does Save (or Enter in the name field) and Cancel. Save checks the name (given, at most 80
+// characters, not one of the person's layouts already), then keeps the person's placement and layout values as a named
+// layout capsule in one change set; Escape or Cancel closes it and gives focus back as the menu does.
+export function useSaveLayoutScreen(image: AppImage, locale: string, close: () => void): Screen {
   const { store } = useContext(SettingEditContext)
-  const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), id = useId()
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string>(), [pending, setPending] = useState(false)
-  const alive = useRef(true)
-  useEffect(() => {
-    alive.current = true
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
-    input.current?.focus()
-    return () => { alive.current = false }
-  }, [])
-  const word = (part: keyof typeof WORDS) => layoutWord(image, locale, part)
-  const shut = () => { dialog.current?.close(); close() }
+  const alive = useRef(true), typed = useRef(draft)
+  typed.current = draft
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const write = async () => {
     if (pending || !store) return
-    const name = draft.trim(), profile = store.address.profile
+    const name = typed.current.trim(), profile = store.address.profile
     const why = nameReason(image, locale, name, ownLayouts(image, profile))
     if (why) { setError(why); return }
     setPending(true); setError(undefined)
     try {
       const snapshot = await newest(store)
       const { capsule, text: words } = layoutCapsule(image, locale, profile, name, layoutEntries(image, snapshot.values, profile))
-      await saveLayout(snapshot.address, snapshot.revision, capsule, words, `Save layout ${name}`)
+      await saveLayout(snapshot.address, snapshot.revision, capsule, words, said('cas.intent.save_layout', { name }))
       // The store emits a new image with the layout in it, so the menu lists it.
       await snapshot.refresh?.()
-      if (alive.current) shut()
+      if (alive.current) close()
     } catch (failure) { if (alive.current) setError((failure as Error).message) }
     finally { if (alive.current) setPending(false) }
   }
-  return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby={`${id}-title`}
-    onCancel={event => { event.preventDefault(); shut() }} onKeyDown={event => {
-      if (event.key !== 'Tab') return
-      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
-      const edge = event.shiftKey ? controls[0] : controls.at(-1)
-      if (document.activeElement === edge) {
-        event.preventDefault()
-        ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
-      }
-    }}>
-    <header className="help-head"><h2 id={`${id}-title`}>{word('save')}</h2></header>
-    <form className="help-body" onSubmit={event => { event.preventDefault(); void write() }}>
-      <label htmlFor={`${id}-name`}>{word('name')}</label>
-      <input ref={input} id={`${id}-name`} type="text" value={draft} disabled={pending}
-        style={{ display: 'block', boxSizing: 'border-box', width: '100%', margin: '8px 0' }}
-        aria-describedby={error ? `${id}-reason` : undefined} aria-invalid={error ? true : undefined}
-        onChange={event => { setDraft(event.target.value); setError(undefined) }} />
-      {error && <p id={`${id}-reason`} role="alert" className="capsule-error">{error}</p>}
-      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        <button type="submit" disabled={pending}>{word('confirm')}</button>
-        <button type="button" onClick={shut}>{word('cancel')}</button>
-      </div>
-    </form>
-  </dialog>
+  return useMemo((): Screen => ({
+    facts: port => ({ name: draft, error, has_error: !!error, save: !pending, cancel: true } as Record<string, unknown>)[port],
+    controls: {
+      name: { draft: value => { setDraft(value); setError(undefined) }, enter: value => { if (typeof value === 'string') typed.current = value; void write() },
+        disabled: pending, invalid: !!error },
+      save: { press: () => { void write() }, disabled: pending },
+      cancel: { press: close },
+    },
+    focus: 'name', alert: error,
+  }), [draft, error, pending, close])
 }

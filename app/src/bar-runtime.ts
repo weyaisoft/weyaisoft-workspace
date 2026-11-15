@@ -9,6 +9,7 @@ import { loadRuntime, type Effect, type LiveRunInfo, type Trace } from './runtim
 import { storedRows, type StoredValueError } from './store'
 import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
+import { said } from './words'
 
 // The page's device storage; none where the browser refuses it, so device values last as long as the page.
 function deviceStorage(): Storage | undefined {
@@ -157,7 +158,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         opened?.close(); opened = undefined
         if (!cancelled) opening.current = undefined
         // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
-        if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
+        if (!cancelled) setLoaded({ machines: installed.current, error: said('cas.logic.failed', { reason: (cause as Error).message }) })
       }
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }
@@ -190,7 +191,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     try { return machines.enter(id, value) } finally { redraw(previous => previous + 1) }
   }, [machines])
   const setVariable = useCallback((id: string, value: unknown) => {
-    if (!machines) return 'No logic session is open yet.'
+    if (!machines) return said('cas.logic.not_open')
     try { machines.setVariable(id, value); return undefined } catch (cause) { return (cause as Error).message }
     finally { redraw(previous => previous + 1) }
   }, [machines])
