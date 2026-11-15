@@ -493,8 +493,8 @@ describe("the redirect_fallback pair", () => {
 });
 
 describe("the helpers", () => {
-  it("bucketKey gives bucket:subject for each of the thirteen names and refuses any other name or an empty subject", () => {
-    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(13);
+  it("bucketKey gives bucket:subject for each of the fifteen names and refuses any other name or an empty subject", () => {
+    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(15);
     for (const { bucket } of RATE_LIMIT_BUCKETS) expect(bucketKey(bucket, "x")).toBe(`${bucket}:x`);
     const subject = "private-subject-text-98765";
     for (const bad of ["refresh", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal", "Token"]) {
@@ -579,7 +579,8 @@ describe("the helpers", () => {
 
   // token is the hub's token route (ARC-0051), counting its refusals; the refresh exchange at {basePath}/token has none.
   // organization_create counts a member's creations of an organisation (ARC-0082).
-  it("has exactly the thirteen bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
+  // email_send and email_recipient count email sends per client address and per recipient (review 15, ARC-0096).
+  it("has exactly the fifteen bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
     expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket).sort()).toEqual(
       [
         "admin_read",
@@ -595,6 +596,8 @@ describe("the helpers", () => {
         "token",
         "passkey_signin",
         "organization_create",
+        "email_send",
+        "email_recipient",
       ].sort(),
     );
   });

@@ -5,7 +5,12 @@
 // creator's answer and to onInvitationCreated, run by deliverInvitation once the operation has committed (review 14
 // section 13 ruling 1); the line deliverInvitation logs when the hook throws names neither.
 
+import type { AuthConfig } from "../config/index.js";
 import { base64urlEncode, randomBytes, sha256 } from "../crypto/index.js";
+import { isEmailAddress, normalizeEmail } from "../email/address.js";
+import { absoluteLink } from "../email/challenge.js";
+import { type EmailSender, buildEmailMessage, siteNameOf } from "../email/message.js";
+import { deliverEmail } from "../email/send.js";
 import type { Logger } from "../log/index.js";
 import type { InvitationCreatedEvent } from "../storage/transaction.js";
 
@@ -46,6 +51,58 @@ export async function invitationTokenHash(token: string): Promise<string> {
 /** True for text shaped like a token this module makes; anything else names no invitation. */
 export function isInvitationToken(value: unknown): value is string {
   return typeof value === "string" && TOKEN.test(value);
+}
+
+/**
+ * The optional address of a create-invitation body (review 15 section 1, REQ-0162): undefined when the body has none,
+ * the normalised address when it is one, null for anything else. The address is for delivery only and never reaches
+ * storage: acceptance stays a bearer link plus sign-in, so the email rule holds.
+ */
+export function readInvitationAddress(record: Record<string, unknown>): string | null | undefined {
+  if (!Object.hasOwn(record, "email")) return undefined;
+  const given = record.email;
+  if (typeof given !== "string") return null;
+  const address = normalizeEmail(given);
+  return isEmailAddress(address) ? address : null;
+}
+
+/** What sendInvitationEmail needs about the invitation that committed. */
+export interface InvitationEmail {
+  readonly to: string;
+  /** The link as the inviter got it; made absolute against publicUrl for the message. */
+  readonly url: string;
+  readonly organizationName: string;
+  readonly expiresAt: number;
+}
+
+/**
+ * Sends the invitation message to the address once the invitation has committed (REQ-0162): delivery only, after the
+ * hook, through the app's sender; a failure is logged as email.send_failed and the inviter's answer stands.
+ */
+export async function sendInvitationEmail(
+  sender: EmailSender | undefined,
+  config: Pick<AuthConfig, "publicUrl" | "email">,
+  invitation: InvitationEmail,
+  clock: () => number,
+  logger: Logger,
+): Promise<void> {
+  await deliverEmail(
+    sender,
+    () =>
+      buildEmailMessage(
+        {
+          type: "invitation",
+          to: invitation.to,
+          siteName: siteNameOf(config.publicUrl),
+          url: absoluteLink(config.publicUrl, invitation.url),
+          expiresAt: invitation.expiresAt,
+          now: clock(),
+          organizationName: invitation.organizationName,
+        },
+        config.email.templates,
+      ),
+    logger,
+  );
 }
 
 /** The app's onInvitationCreated, as a route runs it after createInvitation's operation has committed. */

@@ -8,7 +8,7 @@
 import type { AuthConfig } from "../config/index.js";
 import { type VerifiedCandidate, verifyRefresh } from "../crypto/refresh.js";
 
-/** The five cookie names, from cookies.prefix and the development cookie mode. */
+/** The cookie names, from cookies.prefix and the development cookie mode. */
 export interface CookieNames {
   readonly session: string;
   readonly refresh: string;
@@ -16,6 +16,8 @@ export interface CookieNames {
   readonly oauth: string;
   /** The passkey ceremony's sealed challenge (ARC-0075). */
   readonly passkey: string;
+  /** The email challenge's sealed id, binding and bucket subject (ARC-0095): the browser that asked for a code. */
+  readonly email: string;
 }
 
 /** What sign-in, the handshake and POST {basePath}/token write: session, refresh and uat together. */
@@ -43,6 +45,8 @@ export interface ReadCookies {
   readonly uat: string | null;
   readonly oauth: string | null;
   readonly passkey: string | null;
+  /** The email cookie (ARC-0095). */
+  readonly email: string | null;
   readonly refresh: readonly string[];
 }
 
@@ -99,6 +103,10 @@ export interface AuthCookieJar {
   readFormUser(header: string | null | undefined): string | null;
   /** Whether a Cookie header names the form_post cookie at all, once or more, so a response can clear it. */
   carriesFormUser(header: string | null | undefined): boolean;
+  /** The email cookie holding one challenge's sealed id, binding and bucket subject, Max-Age 600 (ARC-0095). */
+  email(sealedChallenge: string): string;
+  /** The cleared email cookie. */
+  clearEmail(): string;
   /** Reads the auth cookies of a Cookie header (null or absent: no cookies). */
   read(header: string | null | undefined): ReadCookies;
   /** The refresh values carrying the session id in uat, with no storage lookup (REQ-0081 H1, H2). */
@@ -138,6 +146,8 @@ const OAUTH_MAX_AGE = 600;
 const PASSKEY_MAX_AGE = 120;
 /** The form_post cookie's life: long enough for the 303 from the POST callback to reach the GET one, and no longer. */
 export const FORM_USER_MAX_AGE = 60;
+/** The email cookie's life: the challenge's own, 10 minutes (review 15 section 1). */
+const EMAIL_MAX_AGE = 600;
 
 // RFC 6265 cookie-octet: visible ASCII except double quote, comma, semicolon and backslash. Anything else in a
 // value is refused rather than encoded, so a bug upstream cannot add an attribute.
@@ -209,6 +219,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     uat: `${host}${prefix}_uat`,
     oauth: `${host}${prefix}_oauth`,
     passkey: `${host}${prefix}_passkey`,
+    email: `${host}${prefix}_email`,
   });
 
   const session: CookieSpec = { name: names.session, path: "/", httpOnly: true };
@@ -228,6 +239,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     }
     return found;
   }
+  const emailSpec: CookieSpec = { name: names.email, path: "/", httpOnly: true };
 
   // Values reaching here are checked or built by this module; clearing writes an empty value.
   function write(spec: CookieSpec, value: string, maxAge: number): string {
@@ -268,7 +280,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
         const value = trimSpaceTab(pair.slice(eq + 1));
         if (name === names.refresh) {
           refreshValues.push(value);
-        } else if (name === names.session || name === names.uat || name === names.oauth || name === names.passkey) {
+        } else if (name === names.session || name === names.uat || name === names.oauth || name === names.passkey || name === names.email) {
           counts.set(name, (counts.get(name) ?? 0) + 1);
           values.set(name, value);
         }
@@ -280,6 +292,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
       uat: single(names.uat),
       oauth: single(names.oauth),
       passkey: single(names.passkey),
+      email: single(names.email),
       refresh: Object.freeze(refreshValues),
     });
   }
@@ -326,6 +339,8 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
       return values.length === 1 ? (values[0] as string) : null;
     },
     carriesFormUser: (header: string | null | undefined): boolean => formUserValues(header).length > 0,
+    email: (sealedChallenge: string): string => write(emailSpec, requireValue(sealedChallenge, "the sealed challenge"), EMAIL_MAX_AGE),
+    clearEmail: (): string => clear(emailSpec),
     read,
     refreshCandidates,
     verifiedCandidates,

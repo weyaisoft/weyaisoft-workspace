@@ -43,6 +43,9 @@ export type {
   ProviderTokens,
 } from "./providers/index.js";
 
+export { EMAIL_MESSAGE_TYPES, normalizeEmail } from "./email/index.js";
+export type { EmailJob, EmailJobContext, EmailMessage, EmailMessageType, EmailSender, EmailTemplate, EmailTemplateContext, EmailTemplates } from "./email/index.js";
+
 export { publicConfig } from "./public-config/index.js";
 export type { PublicConfig } from "./public-config/index.js";
 
@@ -58,7 +61,7 @@ export type {
 } from "./secrets/index.js";
 
 export { isValidatedConfig, validateConfig } from "./config/index.js";
-export type { AuthConfig, AuthConfigInput, ConfigError, ConfigIssue, ConfigProvider, RateLimitInput } from "./config/index.js";
+export type { AuthConfig, AuthConfigInput, ConfigError, ConfigIssue, ConfigProvider, EmailSenderSetting, RateLimitInput } from "./config/index.js";
 
 export { createAccessTokenVerifier } from "./tokens/index.js";
 export type {

@@ -80,6 +80,9 @@ const REQ_0020: Record<string, readonly string[]> = {
   organizations: ["name", "slug", "imageUrl", "createdBy", "createdAt", "updatedAt", "publicMetadata", "privateMetadata", "memberCount"],
   memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
   invitations: ["organizationId", "role", "tokenHash", "invitedBy", "issuer", "createdAt", "expiresAt"],
+  // One-time email codes and links (review 15, ARC-0095): a new table holding only keyed hashes, each set only once its
+  // message is sent (review 15 section 5, the code route's timing).
+  emailChallenges: ["purpose", "emailLower", "userId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -100,6 +103,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   organizations: { by_slug: ["slug"] },
   memberships: { by_organizationId_userId: ["organizationId", "userId"], by_userId: ["userId"], by_organizationId: ["organizationId"] },
   invitations: { by_tokenHash: ["tokenHash"], by_organizationId: ["organizationId"], by_expiresAt: ["expiresAt"] },
+  emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -188,6 +192,9 @@ describe("component boundary", () => {
         "createInvitation",
         "revokeInvitation",
         "acceptInvitation",
+        "startEmailChallenge",
+        "claimEmailChallenge",
+        "completeEmailSignIn",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -216,7 +223,7 @@ describe("component boundary", () => {
       ),
     ),
     jobs: Object.fromEntries(
-      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations"].map((name) => [
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations", "sweepEmailChallenges"].map((name) => [
         name,
         "internal mutation" as const,
       ]),
@@ -369,7 +376,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(36);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(39);
     expect(Object.keys(expected.queries ?? {}).length).toBe(19);
     expect(generatedFunctions()).toEqual(expected);
   });

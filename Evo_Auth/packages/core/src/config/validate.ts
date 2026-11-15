@@ -20,12 +20,19 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import { EMAIL_MESSAGE_TYPES, EMAIL_TEMPLATE_PARTS, type EmailSender, type EmailTemplate, type EmailTemplates } from "../email/message.js";
 import { hubWildcardDomain, isOriginOnlyEntry, parseClientEntry } from "../hub/clients.js";
 import { checkIcon } from "../providers/icon.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
 import { ROLE_KEY_PATTERN, SYSTEM_PERMISSIONS } from "../storage/records.js";
+
+/**
+ * email.sender as the configuration holds it (ARC-0094): the app's function, or on Convex a reference to one of the app's
+ * actions, an object core never calls, which registerRoutes runs with ctx.runAction.
+ */
+export type EmailSenderSetting = EmailSender | object;
 
 /** A provider as the configuration holds it: the public Provider type (ARC-0040), under the name config exports. */
 export type ConfigProvider = Provider;
@@ -66,6 +73,8 @@ export interface AuthConfigInput {
     readonly creation?: "anyone" | "admins";
     readonly invitationUrl?: string;
   };
+  readonly email?: { readonly sender?: EmailSenderSetting; readonly templates?: EmailTemplates };
+  readonly emailAuth?: { readonly code?: boolean; readonly link?: boolean; readonly signUp?: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -102,6 +111,10 @@ export interface AuthConfig {
     readonly creation: "anyone" | "admins";
     readonly invitationUrl: string | null;
   };
+  /** Email (ARC-0094): the app's sender and template overrides, each null until given. */
+  readonly email: { readonly sender: EmailSenderSetting | null; readonly templates: EmailTemplates | null };
+  /** Sign-in by email code and link, and whether they may make an account (ARC-0095, ARC-0099): each off by default. */
+  readonly emailAuth: { readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -407,6 +420,40 @@ function checkRoles(setting: SettingDefinition, value: unknown, issues: ConfigIs
   return issues.length === before ? roles : INVALID;
 }
 
+/**
+ * email.templates (ARC-0094): a plain object whose keys are message types, each a plain object of up to three functions
+ * named subject, text and html, own data properties. Returns a new object of new template objects (functions by
+ * reference), or INVALID with every problem named by the type and part.
+ */
+function checkTemplates(setting: SettingDefinition, value: unknown, issues: ConfigIssue[]): unknown {
+  const record = readProvider(value);
+  if (record === undefined) {
+    issues.push({ setting: setting.name, problem: "must be a plain object mapping message types to { subject, text, html }" });
+    return INVALID;
+  }
+  const before = issues.length;
+  const templates: Record<string, EmailTemplate> = {};
+  for (const type of Object.keys(record)) {
+    if (!(EMAIL_MESSAGE_TYPES as readonly string[]).includes(type)) {
+      issues.push({ setting: `${setting.name}.${displayKey(type)}`, problem: `is not a message type: one of ${EMAIL_MESSAGE_TYPES.join(", ")}` });
+      continue;
+    }
+    const template = readProvider(record[type]);
+    if (template === undefined) {
+      issues.push({ setting: `${setting.name}.${type}`, problem: "must be a plain object holding subject, text and html functions as data properties" });
+      continue;
+    }
+    const copy: Record<string, unknown> = {};
+    for (const part of Object.keys(template)) {
+      if (!(EMAIL_TEMPLATE_PARTS as readonly string[]).includes(part)) issues.push({ setting: `${setting.name}.${type}.${displayKey(part)}`, problem: "is not a part of a template: subject, text or html" });
+      else if (typeof template[part] !== "function") issues.push({ setting: `${setting.name}.${type}.${part}`, problem: "must be a function" });
+      else copy[part] = template[part];
+    }
+    Object.defineProperty(templates, type, { value: copy, enumerable: true, writable: true, configurable: true });
+  }
+  return issues.length === before ? templates : INVALID;
+}
+
 /** What checkLeaf returns for a value it refused. */
 const INVALID: unique symbol = Symbol("invalid");
 
@@ -553,6 +600,11 @@ function checkLeaf(setting: SettingDefinition, value: unknown, issues: ConfigIss
       return checkProviders(value, issues);
     case "Record<string, Role>":
       return checkRoles(setting, value, issues);
+    case "EmailSender":
+      // A function, or an object such as a Convex function reference; core calls only a function.
+      return typeof value === "function" || (value !== null && typeof value === "object" && !Array.isArray(value)) ? value : fail(`must be ${setting.limitsText}`);
+    case "EmailTemplates":
+      return checkTemplates(setting, value, issues);
   }
 }
 
@@ -745,6 +797,12 @@ export function checkConfig(input: unknown): ConfigCheck {
     } else if (!(roles[creatorRole] as OrganizationRole).permissions.includes("org:memberships:manage")) {
       // Every organisation keeps a member who can manage its members, from the moment it is created.
       issues.push({ setting: "organizations.creatorRole", problem: "must name a role that holds org:memberships:manage" });
+    }
+  }
+  // Email sign-in needs a sender (ARC-0094): a setting that would send a code with nothing to send it is refused.
+  if (resolved.get("email.sender") === null) {
+    for (const name of ["emailAuth.code", "emailAuth.link", "emailAuth.signUp"]) {
+      if (resolved.get(name) === true) issues.push({ setting: name, problem: "needs email.sender, the function that sends the email" });
     }
   }
   if (resolved.get("organizations.enabled") === true && resolved.get("organizations.invitationUrl") === null) {

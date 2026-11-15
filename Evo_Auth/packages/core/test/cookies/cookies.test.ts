@@ -69,6 +69,7 @@ describe("cookie writer (production)", () => {
       uat: "__Host-evo_uat",
       oauth: "__Host-evo_oauth",
       passkey: "__Host-evo_passkey",
+      email: "__Host-evo_email",
     });
     expect(createCookies(production({ cookies: { prefix: "zq1" } })).names.session).toBe("__Host-zq1_session");
   });
@@ -132,7 +133,7 @@ describe("cookie writer (development cookie mode)", () => {
   const dev = createCookies(development());
 
   it("drops the prefixes and Secure only, keeping every other attribute", () => {
-    expect(dev.names).toEqual({ session: "evo_session", refresh: "evo_refresh", uat: "evo_uat", oauth: "evo_oauth", passkey: "evo_passkey" });
+    expect(dev.names).toEqual({ session: "evo_session", refresh: "evo_refresh", uat: "evo_uat", oauth: "evo_oauth", passkey: "evo_passkey", email: "evo_email" });
     const values = signedInValues();
     const sealed = base64urlEncode(randomBytes(60));
     const pairs: [readonly string[], readonly string[]][] = [
@@ -171,6 +172,7 @@ describe("cookie writer: development mode only on the boolean true", () => {
       uat: "__Host-evo_uat",
       oauth: "__Host-evo_oauth",
       passkey: "__Host-evo_passkey",
+      email: "__Host-evo_email",
     });
     const headers = [...jar.callback(signedInValues()), ...jar.signedOut(), jar.oauth("sealed")];
     for (const header of headers) expect(parse(header).attributes.get("secure")).toBe(true);
@@ -239,12 +241,12 @@ describe("cookie reader", () => {
 
   it("reads each cookie once present and collects every refresh value in header order", () => {
     const cookies = jar.read("__Host-evo_session=s1; __Secure-evo_refresh=r1; other=x; __Host-evo_uat=u1; __Secure-evo_refresh=r2; __Host-evo_oauth=o1; __Host-evo_passkey=p1");
-    expect(cookies).toEqual({ session: "s1", uat: "u1", oauth: "o1", passkey: "p1", refresh: ["r1", "r2"] });
+    expect(cookies).toEqual({ session: "s1", uat: "u1", oauth: "o1", passkey: "p1", email: null, refresh: ["r1", "r2"] });
   });
 
   it("reads nothing from a missing or empty header", () => {
     for (const header of [null, undefined, ""]) {
-      expect(jar.read(header)).toEqual({ session: null, uat: null, oauth: null, passkey: null, refresh: [] });
+      expect(jar.read(header)).toEqual({ session: null, uat: null, oauth: null, passkey: null, email: null, refresh: [] });
     }
   });
 

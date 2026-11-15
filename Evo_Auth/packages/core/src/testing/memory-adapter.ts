@@ -93,12 +93,24 @@ export interface PendingJob {
   readonly job: ScheduledJob;
 }
 
+/**
+ * What runs the jobs that are not storage operations: the email job, which needs the auth's key and sender, so a test
+ * gives (challengeId) => auth.sendEmailChallenge(challengeId, { storage }).
+ */
+export interface MemoryJobRunners {
+  readonly sendEmailChallenge?: (challengeId: string) => Promise<void>;
+}
+
 /** The job list. Nothing runs by itself: a test runs the next job when it wants to. */
 export interface MemoryJobs {
   /** The pending jobs, earliest due first. */
   list(): readonly PendingJob[];
-  /** Takes the earliest pending job off the list and runs it in a transaction of its own; null when there is none. */
-  runNext(): Promise<PendingJob | null>;
+  /**
+   * Takes the earliest pending job off the list and runs it in a transaction of its own; null when there is none. An
+   * email job is taken off the list and then run by `runners.sendEmailChallenge`, outside the queue, since it calls
+   * storage operations of its own; without that runner it is refused and stays on the list.
+   */
+  runNext(runners?: MemoryJobRunners): Promise<PendingJob | null>;
 }
 
 export interface MemoryAdapter extends Storage {
@@ -266,6 +278,9 @@ class MemoryTransaction implements Transaction {
     for (const index of unique) {
       const fields = indexFields(table, index);
       if (touched !== undefined && !fields.some((field) => touched.has(field))) continue;
+      // A row without a value for the index's fields holds no entry in it, as SQLite leaves NULLs out of a unique
+      // index: an email challenge has no linkHash until its message is sent.
+      if (fields.some((field) => row[field] === undefined)) continue;
       for (const other of this.table(table, false).values()) {
         if (other._id !== row._id && fields.every((field) => compare(other[field], row[field]) === 0)) {
           throw new Error(`${table}: the unique index ${index} already holds those values`);
@@ -381,10 +396,15 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
   const jobs: MemoryJobs = {
     list: () =>
       [...state.jobs].sort((a, b) => a.runAt - b.runAt),
-    runNext: () =>
-      enqueue(async () => {
+    runNext: async (runners: MemoryJobRunners = {}) => {
+      const taken = await enqueue(async () => {
         const next = [...state.jobs].sort((a, b) => a.runAt - b.runAt)[0];
         if (next === undefined) return null;
+        if (next.job.operation === "sendEmailChallenge") {
+          if (runners.sendEmailChallenge === undefined) throw new Error("jobs.runNext: the next job is the email job; give runNext({ sendEmailChallenge })");
+          state.jobs = state.jobs.filter((pending) => pending.id !== next.id);
+          return next;
+        }
         state.jobs = state.jobs.filter((pending) => pending.id !== next.id);
         const flow = flows as Operations;
         await execute<unknown>((tx) => {
@@ -403,10 +423,17 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
               return flow.organizationCleanupBatch(tx, next.job.organizationId);
             case "sweepInvitations":
               return flow.sweepInvitations(tx);
+            case "sweepEmailChallenges":
+              return flow.sweepEmailChallenges(tx);
+            default:
+              throw new Error("jobs.runNext: the job names no storage operation");
           }
         });
         return next;
-      }),
+      });
+      if (taken?.job.operation === "sendEmailChallenge") await runners.sendEmailChallenge?.(taken.job.challengeId);
+      return taken;
+    },
   };
 
   return {

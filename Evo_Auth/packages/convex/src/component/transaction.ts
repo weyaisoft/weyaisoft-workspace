@@ -17,9 +17,12 @@
 //   onSignIn {user, sessionId}. An absent hook is not called. onInvitationCreated is not one of them: the HTTP action
 //   runs it after createInvitation's mutation has committed, so the link never reaches the component (ARC-0084).
 // - Unique indexes. Convex has none, so an insert or patch that repeats the values of one of core's UNIQUE_INDEXES is
-//   refused here, read inside the same serializable mutation.
+//   refused here, read inside the same serializable mutation. A row without a value for an index's fields is in no
+//   unique index, as in SQLite: an email challenge has no linkHash until its message is sent.
 // - Jobs. schedule maps a job to an internal function through a closed table, passing on this mutation's settings and
-//   hooks, and returns the scheduled function's id. jobPending reads that job's _scheduled_functions row: pending and
+//   hooks, and returns the scheduled function's id. The email job is the one exception (review 15 section 5, the code
+//   route's timing): it is the app's action, whose handle startEmailChallenge receives as `emailJob`, scheduled with the
+//   challenge's id as its only argument, so the scheduler's table holds no setting, hook or secret for it. jobPending reads that job's _scheduled_functions row: pending and
 //   inProgress are true, so a job reads as pending until it has run; success, failed, canceled and a missing row are
 //   false. Only the flows schedule; this file starts no chain of its own.
 //
@@ -63,6 +66,11 @@ export interface MutationContext {
   runMutation(handle: FunctionHandle<"mutation">, args: Record<string, Value>): Promise<unknown>;
 }
 
+/** What a mutation passes on besides its settings and hooks: the email job's handle, for startEmailChallenge only. */
+export interface MutationExtras {
+  readonly emailJob?: string;
+}
+
 /** What a query's transaction needs from its context. */
 export interface QueryContext {
   readonly db: GenericDatabaseReader<DataModel>;
@@ -77,6 +85,7 @@ const JOBS = {
   sweepAuthCodes: internal.jobs.sweepAuthCodes,
   organizationCleanupBatch: internal.jobs.organizationCleanupBatch,
   sweepInvitations: internal.jobs.sweepInvitations,
+  sweepEmailChallenges: internal.jobs.sweepEmailChallenges,
 } as const;
 
 /** Convex's name for the index core calls by_creationTime, and its one field. */
@@ -161,6 +170,7 @@ class ConvexTransaction implements Transaction {
     private readonly writer: MutationContext | null,
     private readonly settingsValue: StorageSettings | null,
     private readonly handles: HookHandles,
+    private readonly extras: MutationExtras = {},
   ) {
     // The one reading of the time for this function: Convex fixes Date.now() for the whole function.
     this.time = Date.now();
@@ -311,6 +321,7 @@ class ConvexTransaction implements Transaction {
     for (const index of unique) {
       const fields = indexFields(table, index);
       if (touched !== undefined && !fields.some((field) => touched.has(field))) continue;
+      if (fields.some((field) => row[field] === undefined)) continue;
       const found = await (this.reader.query(table) as unknown as TableQuery)
         .withIndex(index, (q) => fields.reduce((builder, field) => builder.eq(field, row[field]), q))
         .order("asc")
@@ -372,6 +383,13 @@ class ConvexTransaction implements Transaction {
         return writer.scheduler.runAfter(delayMs, JOBS.organizationCleanupBatch, { ...context, organizationId: job.organizationId });
       case "sweepInvitations":
         return writer.scheduler.runAfter(delayMs, JOBS.sweepInvitations, context);
+      case "sweepEmailChallenges":
+        return writer.scheduler.runAfter(delayMs, JOBS.sweepEmailChallenges, context);
+      case "sendEmailChallenge": {
+        if (this.extras.emailJob === undefined) throw new Error("schedule: the email job needs the handle of the app's email job action");
+        // The challenge's id and nothing else: no settings, no hooks.
+        return writer.scheduler.runAfter(delayMs, this.extras.emailJob as FunctionHandle<"action">, { challengeId: job.challengeId });
+      }
       default:
         throw new Error("schedule: unknown job");
     }
@@ -387,8 +405,8 @@ class ConvexTransaction implements Transaction {
 }
 
 /** The transaction of a mutation: its context, the settings and hook handles it received. */
-export function mutationTransaction(ctx: MutationContext, settings: StorageSettings, hooks: HookHandles): Transaction {
-  return new ConvexTransaction(ctx.db, ctx, settings, hooks);
+export function mutationTransaction(ctx: MutationContext, settings: StorageSettings, hooks: HookHandles, extras: MutationExtras = {}): Transaction {
+  return new ConvexTransaction(ctx.db, ctx, settings, hooks, extras);
 }
 
 /** The transaction of a query: reads only. */

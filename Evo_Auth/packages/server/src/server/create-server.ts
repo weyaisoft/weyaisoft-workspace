@@ -284,7 +284,9 @@ export function createServer(options: ServerOptions): AuthServer {
 
   async function runBackground(): Promise<void> {
     // A lost lease stops the delivery loop with the runner; taking the lease again is not attempted.
-    const jobs = createJobRunner({ storage: adapter, context, logger, onLeaseLost: () => void webhooks.loop.stop() });
+    // The email job (review 15 section 5) runs with core's auth and the server's storage, after the route has answered.
+    const emailJob = (challengeId: string) => auth.sendEmailChallenge(challengeId, { storage });
+    const jobs = createJobRunner({ storage: adapter, context, logger, onLeaseLost: () => void webhooks.loop.stop(), emailJob });
     await jobs.start();
     runner = jobs;
     webhooks.loop.start();

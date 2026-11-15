@@ -12,7 +12,7 @@ import { afterEach, expect } from "vitest";
 import type { ConnectionAddress } from "../../src/address/index.js";
 import type { AuthConfig, AuthConfigInput } from "../../src/config/index.js";
 import { type AuthCookieJar, createCookies } from "../../src/cookies/index.js";
-import { createAuth } from "../../src/create-auth.js";
+import { type Auth, createAuth } from "../../src/create-auth.js";
 import { base64urlEncode, deriveRefreshMacKey, newNonce, newSessionId, nonceHash, randomBytes, refreshToken } from "../../src/crypto/index.js";
 import { type ErrorCode, WWW_AUTHENTICATE } from "../../src/errors/index.js";
 import type { AuthHandler } from "../../src/handler/index.js";
@@ -73,6 +73,10 @@ export interface World {
   /** The refresh MAC key, derived here the way createAuth derives it, for minting test tokens. */
   readonly macKey: CryptoKey;
   readonly handler: AuthHandler;
+  /** auth.sendEmailChallenge, the email job, as createAuth made it for this world. */
+  readonly sendEmailChallenge: Auth["sendEmailChallenge"];
+  /** Runs every job due now, earliest first; the email job runs through sendEmailChallenge with this world's storage. */
+  runJobs(): Promise<void>;
   /** The connection address handed to the handler; a test may change it, or set it to undefined to leave it out. */
   connectionAddress: ConnectionAddress | undefined;
   /** In proxy mode, the headers the proxy adds; empty otherwise. A test may change them. */
@@ -160,6 +164,13 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     cookies: createCookies(config),
     macKey: await deriveRefreshMacKey(secrets.masterSecret()),
     handler: auth.handler,
+    sendEmailChallenge: auth.sendEmailChallenge,
+    async runJobs(): Promise<void> {
+      const runners = { sendEmailChallenge: (challengeId: string) => auth.sendEmailChallenge(challengeId, { storage }) };
+      for (let next = adapter.jobs.list()[0]; next !== undefined && next.runAt <= clock.now(); next = adapter.jobs.list()[0]) {
+        await adapter.jobs.runNext(runners);
+      }
+    },
     connectionAddress: { source: "connection", address: ADDRESS },
     proxyHeaders: proxySecret === undefined ? {} : { "X-Evo-Proxy-Secret": proxySecret, "X-Evo-Client-IP": ADDRESS },
     responses,

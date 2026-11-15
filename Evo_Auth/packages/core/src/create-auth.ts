@@ -4,11 +4,13 @@
 // optional { logger, clock }. It does everything that needs no storage, once: it refuses a config the validator did
 // not return and a configured provider whose credentials the environment lacks, builds the cookie jar, the token
 // verifier over the public set and the JWKS body, and arranges the keys derived from the master secret. Storage
-// arrives only with each request, as the handler's second argument, so createAuth returns { handler } and nothing else.
+// arrives only with each request, as the handler's second argument. createAuth returns { handler } and
+// sendEmailChallenge, the email job a host runs when a scheduled sendEmailChallenge job comes due (review 15 section 5).
 
 import { type AuthConfig, isValidatedConfig } from "./config/index.js";
 import { createCookies } from "./cookies/index.js";
-import { deriveClientAddressKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
+import { deriveClientAddressKey, deriveEmailChallengeKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
+import { type EmailJob, createEmailJob } from "./email/job.js";
 import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/index.js";
 import { jwksBody, publicSetOf } from "./keys/index.js";
 import { type Logger, createLogger } from "./log/index.js";
@@ -39,6 +41,12 @@ export interface AuthExtras {
 export interface Auth {
   /** The one entry for the auth endpoints: handler(request, { storage, connectionAddress? }). */
   readonly handler: AuthHandler;
+  /**
+   * The email job (review 15 section 5): sendEmailChallenge(challengeId, { storage, sendEmail? }) decides whether the
+   * challenge's address gets a message and, if so, makes the code and the link, writes their hashes and sends it. The
+   * host runs it when a scheduled sendEmailChallenge job comes due, never from a request.
+   */
+  readonly sendEmailChallenge: EmailJob;
 }
 
 const CONFIG_REFUSED = "createAuth: config must be the object validateConfig returned";
@@ -99,18 +107,21 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
   requireProviderCredentials(config, secrets);
 
   const publicSet = publicSetOf(secrets);
+  // The email-challenge key is made only while an email route is listed (ARC-0095).
+  const emailRoutes = config.emailAuth.code || config.emailAuth.link;
   let derived: Promise<DerivedKeys> | undefined;
   const keys = (): Promise<DerivedKeys> => {
     if (derived !== undefined) return derived;
     const pending = (async (): Promise<DerivedKeys> => {
       const master = secrets.masterSecret();
       try {
-        const [macKey, flowKey, addressKey] = await Promise.all([
+        const [macKey, flowKey, addressKey, emailKey] = await Promise.all([
           deriveRefreshMacKey(master),
           deriveOAuthFlowKey(master),
           deriveClientAddressKey(master),
+          emailRoutes ? deriveEmailChallengeKey(master) : undefined,
         ]);
-        return Object.freeze({ macKey, flowKey, addressKey });
+        return Object.freeze(emailKey === undefined ? { macKey, flowKey, addressKey } : { macKey, flowKey, addressKey, emailKey });
       } finally {
         master.fill(0);
       }
@@ -135,5 +146,6 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
       keys,
     }),
   );
-  return Object.freeze({ handler });
+  const sendEmailChallenge = createEmailJob({ config, logger, clock, emailKey: async () => (await keys()).emailKey ?? null });
+  return Object.freeze({ handler, sendEmailChallenge });
 }
