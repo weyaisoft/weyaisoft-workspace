@@ -5,7 +5,7 @@ This page is for a developer or security reviewer deciding whether EVO_AUTH fits
 
 ## The cookies
 
-Sign-in uses three long-lived cookies, all first-party to your app, one short-lived cookie for the sign-in in progress and, with passkeys on, one for the passkey ceremony in progress. Names are shown with the default prefix `evo`. With `cookies.devMode` on (http on localhost only) the `__Host-` and `__Secure-` prefixes and the `Secure` flag are dropped.
+Sign-in uses three long-lived cookies, all first-party to your app, one short-lived cookie for the sign-in in progress, with passkeys on one for the passkey ceremony in progress, and with an email setting on one for the emailed code or link in progress. Names are shown with the default prefix `evo`. With `cookies.devMode` on (http on localhost only) the `__Host-` and `__Secure-` prefixes and the `Secure` flag are dropped.
 
 | Cookie | Name | Holds | Script can read it | Path |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ Sign-in uses three long-lived cookies, all first-party to your app, one short-li
 | uat | `__Host-evo_uat` | `{signedInSeconds}.{sessionId}`, or `0` when signed out. Says whether a session exists, so a page knows to try the handshake. | Yes | `/` |
 | Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress (its state, PKCE verifier and OpenID Connect nonce among it), sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
 | Passkey (sealed) | `__Host-evo_passkey` | One passkey ceremony's challenge, its purpose (add, sign in or confirm) and, to add or confirm, the session id, sealed under its own name so it never opens as the sign-in cookie. Lives 120 seconds and is cleared by the ceremony's verify request, whatever its outcome. | No | `/` |
+| Email (sealed) | `__Host-evo_email` | One emailed code or link's challenge: its id, a binding to this browser and the address's rate-limit subject, sealed under its own name. Lives 600 seconds and is cleared when the sign-in, reset or address change finishes. | No (`HttpOnly`) | `/` |
 
 An access token is verified with the public keys alone: the ES256 signature, then `iss`, `aud`, `v`, the type and limits of every other claim, and `nbf` and `exp`. A claim the verifier does not know is ignored and never returned to your code, and every claim it knows is checked as before, so a newer server can add a claim without older apps refusing its tokens.
 
@@ -91,6 +92,21 @@ With `passkeys.enabled` on, a signed-in user can add a passkey and then sign in 
 - **Every passkey sign-in completion counts toward `passkey_signin`**, per client address, before the passkey is looked at.
 - **`passkeys.rpId`** may name a parent domain of `publicUrl`'s host. There is no public-suffix check: a wrong value fails safe, because the browser refuses the ceremony.
 - **The sign-in page follows only a relative way back.** On a shared sign-in server the chooser links to the hub's sign-in page with `redirect` set to the way back to its authorize request. `SignIn` follows that value only when it is a single relative path the redirect rule accepts, never an absolute address, so the link cannot send a person off the hub; anything else is ignored. With `intent=reverify` it confirms the signed-in person with their own passkey and never starts a sign-in, so the link cannot swap the hub session for another person's.
+
+## Email codes, links and passwords
+
+These apply while `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on (see [Email](email.md) and [Email and password](email-password.md)).
+
+- **Signing in by an emailed code or link is not NIST-grade.** NIST SP 800-63B-4 does not allow email for out-of-band authentication. It is offered because most sign-in products offer it and because anyone who controls a mailbox can already reset a password there. Whoever can read the mailbox, or your mail service, can sign in as that person. Leave `emailAuth.code` and `emailAuth.link` off if you must meet NIST.
+- **Only hashes are stored.** A code is hashed with a key derived from the master secret and the challenge's id, and a link token with the same key, so a copy of the database holds neither. No table, log line, event or job argument holds a code, a link token or a link, and no log line holds an address: the job that sends a message is given only the challenge's id. The one place a code and link exist is the message, so your sender must not log them.
+- **A code or link works once, for 10 minutes, in the browser that asked.** A sealed `__Host-evo_email` cookie (with the default prefix) holds the challenge's id and a binding to the browser; it lives 10 minutes and is `HttpOnly`. Five wrong codes void the challenge, and a new code voids the earlier ones for that address and purpose. A link needs a button press, so a mail scanner cannot use it up, and opened in another browser it signs nobody in. `POST {basePath}/email/verify` takes sign-in purposes only and ignores any bearer token, so a signed-in browser cannot turn a sign-in code into a confirmation.
+- **An address does not say whether it has an account.** The code, sign-up, reset and add-address routes answer the same for every address and do the same work, and the decision whether to send is made by a job after the answer has gone, so timing says nothing either. A refused password sign-in does the same work for every address too: an address with no password is checked against a fixed dummy hash, and one storage operation records the failure. The only messages that name an account are the two notices, sent to the address itself.
+- **Passwords are slow and peppered.** PBKDF2-HMAC-SHA256 at 600,000 iterations, a random salt, then an HMAC keyed by `EVO_AUTH_PASSWORD_PEPPER`. Hashing runs in the handler, never in storage. A stored hash that names more than 2,000,000 iterations is refused before anything is derived. Replacing the pepper makes every user reset their password.
+- **Guessing is throttled, then stopped.** Failed passwords count per address (10 in 15 minutes) and per client address (30 in 15 minutes), and sign-ups count per client address (10 an hour). The 100th failed password in a row turns the password off and emails the person. Only a reset by email, or a change by a signed-in person who has just confirmed their identity, turns it back on; no admin can. The refusal is the same generic `invalid_credentials` whether the password is wrong or off.
+- **A reset checks the code before it does any work.** The password rules and the hash run only for a right code, and a refusal for the rules uses one of the code's five tries. A reset or a change ends the user's other sessions with the reason `credential_changed`.
+- **One confirmation covers one change.** Setting or changing a password, and adding or changing an address, use up a recent confirmation when they start. Removals keep using the recent window.
+- **The breach check can be skipped.** A new password is checked against Pwned Passwords by the first 5 hexadecimal characters of its SHA-1 only. When the service cannot be reached the check is skipped and the password is accepted, with `password.breach_check_unavailable` in the log. Set `password.breachCheck` to `false` to turn the check off.
+- **An email account is never joined to another account because the address matches.** A user has one email address, and changing it moves the password and ends the other sessions.
 
 ## Organisations
 
@@ -199,7 +215,8 @@ The cookie rules were tested on Chromium and Firefox, where no planted value is 
 
 ## Where secrets live
 
-- `.env.local` holds the master secret, the signing key and the staged key together. Keeping those roles apart therefore depends on the deployment's own environment, not on this file.
+- `EVO_AUTH_PASSWORD_PEPPER` is its own secret, not derived from the master secret, and it belongs with the auth endpoints only. Replacing it makes every user reset their password: see [Rotating secrets](rotating-secrets.md#replacing-evo_auth_password_pepper).
+- `.env.local` holds the master secret, the password pepper, the signing key and the staged key together. Keeping those roles apart therefore depends on the deployment's own environment, not on this file.
 - A key write goes through a temporary file in the same folder, then a rename. An interrupted write (Ctrl+C, or a failed delete on Windows) can leave that temporary file holding a key. If your ignore rules do not cover it, it is unignored. Delete it.
 - If a file named by Node's own `--env-file` exists, Node loads it before `evo-auth` refuses that option. Use `--file` for the key file.
 - No command prints a secret or key value, and no log or error message carries one.

@@ -96,7 +96,7 @@ Every name and rule is on the [generated reference](reference/configuration.md#e
 | `EVO_AUTH_SECRET` | yes | no |
 | `EVO_AUTH_SIGNING_KEY` | yes | no |
 | `EVO_AUTH_PUBLIC_KEYS` | yes, before the first push | yes |
-| `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` (for each enabled provider, the pair) | yes | no |
+| `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` (for each enabled provider, the pair; `apple()` has `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`, and `x()` has the id `twitter`) | yes | no |
 | `EVO_AUTH_PROXY_SECRET` | yes, unless `cookies.devMode` is on | yes |
 | `EVO_AUTH_PASSWORD_PEPPER` | yes, while `emailAuth.password` is on (the example has it on) | no |
 
@@ -238,11 +238,35 @@ A server whose key set lacks the active key's id sees new tokens as `unknown_kid
 
 The JWKS body at `{publicUrl}/.well-known/jwks.json` is fixed when `createAuth` runs. On a host that builds `createAuth` once, a key past `removeAfter` stays published until restart.
 
+## Sending email
+
+Signing in by an emailed code or link, and by a password, needs `email.sender`: a reference to one of your own actions, such as `internal.email.send`, which Evo Auth runs with `ctx.runAction`. It also needs the email job, an action of yours that sends the messages after a request has been answered. It is two lines. In a file such as `convex/auth.ts`:
+
+```ts mount=convex
+import { createEmailJob } from "@evo-auth/convex";
+import { validateConfig } from "@evo-auth/core";
+import { components } from "./_generated/api.js";
+
+const config = validateConfig({ publicUrl: "https://app.example.com/auth" });
+
+export const emailJob = createEmailJob(components.evoauth, { config });
+```
+
+In your app `config` is the shared config of section 2. Then give the job to the call in `convex/http.ts`:
+
+```ts
+registerRoutes(http, components.evoauth, { config: authConfig, emailJob: internal.auth.emailJob });
+```
+
+`registerRoutes` refuses to run without `emailJob` while any of `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on, even when only `emailAuth.password` is on. The error names `emailJob` and every one of those settings that is on.
+
+A scheduled action on Convex runs at most once, so a storage failure inside the email job loses that one message and the person presses "Send a new code". That is an accepted limit of this adapter. Your sender action cannot be cancelled: it is passed `deadline`, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout. The sender, the messages and the rest of the limits are on [Email](email.md#on-convex).
+
 ## Signing in by email in the example
 
 `examples/tanstack-convex` has email sign-in on, by a six-digit code, by a link and by a password, with sign-up at `/sign-up`. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live. Each email is shown as it would arrive: the app's name (`appName: "Example app"` in `shared/auth-config.ts`) over a rule, a heading, the code in a box, a sign-in button and the link written out, with the plain-text part a click away.
 
-The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set `email.sender` to a real sender: an internal action of your own that calls your mail service.
+The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set `email.sender` to a real sender: an internal action of your own that calls your mail service (see [Email](email.md#the-development-mailbox)).
 
 ## Upgrading the component's tables
 

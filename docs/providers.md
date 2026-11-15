@@ -1,7 +1,28 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0094 ARC-0040 ARC-0043 IMP-0057 -->
 # Sign-in providers
 
-A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). `google()` makes one for Google: see [google()](#google). `evoHub()` makes one for the shared sign-in server, an EVO_AUTH deployment that several of your apps sign in through: see [evoHub()](#evohub-the-shared-sign-in-server). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). `google()` makes one for Google: see [google()](#google). Ten more named providers are listed in [The twelve named providers](#the-twelve-named-providers). `evoHub()` makes one for the shared sign-in server, an EVO_AUTH deployment that several of your apps sign in through: see [evoHub()](#evohub-the-shared-sign-in-server). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+
+## The twelve named providers
+
+Twelve functions in `@evo-auth/core` make a provider for one service, with its addresses, scopes and profile map written out. Nothing is discovered when one is made or when it runs, so a config cannot point sign-in at another address. The functions, ids, options and variables are:
+
+| Function | Id | Built on | Options | Variables |
+| --- | --- | --- | --- | --- |
+| `github()` | `github` | `oauth2` | `selectAccount` | `EVO_AUTH_GITHUB_CLIENT_ID`, `EVO_AUTH_GITHUB_CLIENT_SECRET` |
+| `google()` | `google` | `oidc` | `hostedDomain`, `selectAccount` | `EVO_AUTH_GOOGLE_CLIENT_ID`, `EVO_AUTH_GOOGLE_CLIENT_SECRET` |
+| `microsoft()` | `microsoft` | `oidc` | `tenant` | `EVO_AUTH_MICROSOFT_CLIENT_ID`, `EVO_AUTH_MICROSOFT_CLIENT_SECRET` |
+| `apple()` | `apple` | `oidc` | `teamId` and `keyId`, both required | `EVO_AUTH_APPLE_CLIENT_ID`, `EVO_AUTH_APPLE_PRIVATE_KEY` |
+| `gitlab()` | `gitlab` | `oidc` | `issuer` | `EVO_AUTH_GITLAB_CLIENT_ID`, `EVO_AUTH_GITLAB_CLIENT_SECRET` |
+| `slack()` | `slack` | `oidc` | none | `EVO_AUTH_SLACK_CLIENT_ID`, `EVO_AUTH_SLACK_CLIENT_SECRET` |
+| `twitch()` | `twitch` | `oidc` | none | `EVO_AUTH_TWITCH_CLIENT_ID`, `EVO_AUTH_TWITCH_CLIENT_SECRET` |
+| `linkedin()` | `linkedin` | `oidc` | none | `EVO_AUTH_LINKEDIN_CLIENT_ID`, `EVO_AUTH_LINKEDIN_CLIENT_SECRET` |
+| `discord()` | `discord` | `oauth2` | none | `EVO_AUTH_DISCORD_CLIENT_ID`, `EVO_AUTH_DISCORD_CLIENT_SECRET` |
+| `facebook()` | `facebook` | `oauth2` | none | `EVO_AUTH_FACEBOOK_CLIENT_ID`, `EVO_AUTH_FACEBOOK_CLIENT_SECRET` |
+| `x()` | `twitter` | `oauth2` | none | `EVO_AUTH_TWITTER_CLIENT_ID`, `EVO_AUTH_TWITTER_CLIENT_SECRET` |
+| `spotify()` | `spotify` | `oauth2` | none | `EVO_AUTH_SPOTIFY_CLIENT_ID`, `EVO_AUTH_SPOTIFY_CLIENT_SECRET` |
+
+The callback address to register at each service is your `publicUrl` followed by `/{id}/callback`. For `x()` that is `/twitter/callback`: see [x()](#x). `github()` is on [Register a GitHub OAuth app](github-oauth-app.md), `google()` below, the next six under [More named providers](#more-named-providers) and the last four under [discord(), facebook(), x() and spotify()](#discord-facebook-x-and-spotify). Each section says what to create at the service and which variable takes which value.
 
 ## oauth2()
 
@@ -209,11 +230,20 @@ export default validateConfig({
 
 Signs people in with a Microsoft account. In the Microsoft Entra admin center, under App registrations, register an application, choose the supported account types that match the `tenant` you give, and add the callback address as a Web redirect URI. Under Certificates & secrets, add a client secret. Set `EVO_AUTH_MICROSOFT_CLIENT_ID` to the application (client) id and `EVO_AUTH_MICROSOFT_CLIENT_SECRET` to the secret's value.
 
-`tenant` is `common` by default (work, school and personal accounts), `organizations` (work and school accounts only), `consumers` (personal accounts only) or one organisation's tenant id, a GUID in lower case. The id_token's `iss` must name the token's own tenant (`tid`), and the tenant must fit the option: `consumers` admits only the personal-account tenant `9188040d-6c67-4c5b-b112-36a304b66dad`, `organizations` refuses it, and a tenant id admits only itself. Microsoft does not verify the email it sends, so the email is always stored as not verified. The login is `preferred_username`.
+`tenant` is `common` by default (work, school and personal accounts), `organizations` (work and school accounts only), `consumers` (personal accounts only) or one organisation's tenant id, a GUID in lower case. The id_token's `iss` must be `https://login.microsoftonline.com/{tid}/v2.0` with the token's own `tid`, which must itself be a tenant id, and the `tid` must fit the option:
+
+| `tenant` | The id_token's `tid` must be |
+| --- | --- |
+| `common` | any tenant id |
+| `organizations` | any tenant id except the personal-account tenant |
+| `consumers` | the personal-account tenant, `9188040d-6c67-4c5b-b112-36a304b66dad` |
+| a tenant id | that tenant id |
+
+Any other token is refused with `oauth_failed`. Microsoft does not verify the email it sends, so the email is always stored as not verified. The login is `preferred_username`.
 
 ### apple()
 
-Signs people in with their Apple Account. It needs a paid Apple Developer membership. In Certificates, Identifiers & Profiles, create a Services ID with Sign in with Apple turned on, and give it your domain and the callback address; Apple accepts only an `https` address on a domain name, not `localhost`. Then create a key with Sign in with Apple turned on and download its `.p8` file, which Apple gives only once. Set `EVO_AUTH_APPLE_CLIENT_ID` to the Services ID and `EVO_AUTH_APPLE_PRIVATE_KEY` to the text of the `.p8` file (its line breaks may be written as `\n`). There is no `EVO_AUTH_APPLE_CLIENT_SECRET`: each sign-in signs a short-lived client secret with that key. Pass your Team ID and the key's Key ID as `teamId` and `keyId`; they are not secret.
+Signs people in with their Apple Account. It needs a paid Apple Developer membership. In Certificates, Identifiers & Profiles, create a Services ID with Sign in with Apple turned on, and give it your domain and the callback address; Apple accepts only an `https` address on a domain name, not `localhost`. Then create a key with Sign in with Apple turned on and download its `.p8` file, which Apple gives only once. Set `EVO_AUTH_APPLE_CLIENT_ID` to the Services ID and `EVO_AUTH_APPLE_PRIVATE_KEY` to the text of the `.p8` file (its line breaks may be written as `\n`). There is no `EVO_AUTH_APPLE_CLIENT_SECRET`: each sign-in signs a short-lived client secret with that key. Your Team ID and the key's Key ID are options, `teamId` and `keyId`, not variables: each is 10 upper-case letters or digits, `apple()` refuses a config without both, and neither is secret. The client id and the private key are the two variables, set where the auth endpoints run.
 
 Apple sends the user's name only the first time they sign in to your app, so that first sign-in stores it, and later sign-ins keep it. This holds for every provider: a sign-in that brings no name leaves the stored name as it is, and only a new user with no name gets the login as their name. The login is the email, which may be a private relay address. Apple answers with a form POST to the callback, which EVO_AUTH hands over to the usual callback (see [What a named provider can add](#what-a-named-provider-can-add)).
 
@@ -229,11 +259,29 @@ The account is found by Slack's `sub` alone. Slack's [users.identity page](https
 
 ### twitch()
 
-Signs people in with Twitch. In the Twitch Developer Console, register an application with the callback address as its OAuth redirect URL and the client type Confidential, then create a new secret. Set `EVO_AUTH_TWITCH_CLIENT_ID` and `EVO_AUTH_TWITCH_CLIENT_SECRET`. The sign-in asks for the `user:read:email` scope and the email, picture and display name in the id_token. Twitch has no separate name, so the display name and the login are both the Twitch display name.
+Signs people in with Twitch. In the Twitch Developer Console, register an application with the callback address as its OAuth redirect URL and the client type Confidential, then create a new secret. Set `EVO_AUTH_TWITCH_CLIENT_ID` and `EVO_AUTH_TWITCH_CLIENT_SECRET`. Twitch's discovery document lists only `client_secret_post`, so `twitch()` sends the secret in the form body. The sign-in asks for the `user:read:email` scope and the email, picture and display name in the id_token. Twitch has no separate name, so the display name and the login are both the Twitch display name.
 
 ### linkedin()
 
 Signs people in with Sign In with LinkedIn using OpenID Connect. In the LinkedIn Developer Portal, create an app, add the product Sign In with LinkedIn using OpenID Connect, and on the Auth tab add the callback address as an authorized redirect URL. Set `EVO_AUTH_LINKEDIN_CLIENT_ID` and `EVO_AUTH_LINKEDIN_CLIENT_SECRET`. LinkedIn's discovery document names no token authentication method; its documentation sends the client id and secret in the form body, so `linkedin()` does that, and `evo-auth check` accepts the missing list for it with a line saying why. A provider you make with `oidc()` gets no such allowance: a missing list means HTTP Basic only. The profile comes from LinkedIn's user-info answer, and the login is the email.
+
+### Where each preset's settings come from
+
+Nothing is discovered at run time. Each address, scope and profile field is written in code from the page named below, so a service that changes them needs a new release of `@evo-auth/core`. For the seven OpenID Connect presets (`google()` and the six above), `evo-auth check` compares the addresses with the service's discovery document on your machine and tells you when they differ. The four `oauth2()` presets below have no discovery document, so `check` does not compare them.
+
+Where a discovery document was silent, the preset follows the service's own documentation:
+
+| Provider | Settled from the service's own pages |
+| --- | --- |
+| `microsoft()` | The personal-account tenant id, and that the `email` claim is not guaranteed to be correct, from Microsoft's ID token claims reference (`learn.microsoft.com/en-us/entra/identity-platform/id-token-claims-reference`). |
+| `apple()` | The client secret's format and the form POST answer, from Apple's pages on creating a client secret and on Sign in with Apple for other platforms; the logo-only artwork, from Apple's Human Interface Guidelines. |
+| `slack()` | The discovery document lists only `sub`, `auth_time` and `iss` as claims. The name, picture, email and verified flag come from Slack's `openid.connect.userInfo` answer. |
+| `linkedin()` | The discovery document names no token authentication method. LinkedIn's authorization-code-flow page sends the client id and secret in the form body, so `linkedin()` does. |
+| `twitch()` | The id_token carries only standard claims unless the authorize request asks for more, so a fixed `claims` parameter asks for the email, its verified flag, the picture and the display name. |
+| `discord()` | Every address, scope and profile field, from Discord's OAuth2 and User object pages. Discord's pages do not say whether the authorize endpoint takes a PKCE challenge; `oauth2()` always sends one. |
+| `facebook()` | Every address, scope and profile field, from Meta's manual-flow and Graph API pages, at version `v27.0`. Meta documents the token exchange as a GET with the secret in the query; `facebook()` POSTs the form instead, so the secret never lands in a URL. Its pages do not say that endpoint accepts a POST. |
+| `x()` | Every address, scope and profile field, from X's authorization-code and get-my-user pages. X's pages do not say whether the code exchange accepts an S256 challenge, which `oauth2()` always sends. |
+| `spotify()` | Every address, scope and profile field, from Spotify's code-flow and current-user's-profile pages. Spotify's pages document the client secret and the PKCE challenge as separate flows; `oauth2()` sends both. |
 
 ## Which account: selectAccount
 
@@ -329,8 +377,8 @@ export const config = validateConfig({ publicUrl: "https://app.example.com/auth"
 The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, and the icon's `shape` says how it is drawn, whatever the picture's format. It takes one of three values:
 
 - `"mark"`, the default when you leave `shape` out: a small mark, as GitHub's is, drawn at the size of a tile's letter and centred on a plain tile with an outline. Draw it square with little or no margin.
-- `"square"`: artwork that brings its own square inside a margin of 6/56 of its width on each side, as Apple's logo-only files do. The tile draws the picture so that the square fills the tile and the margin falls outside it, with the tile's rounded corners and outline.
-- `"full"`: the picture is the whole tile, as Google's sign-in square is, drawn edge to edge exactly as it is, with no rounding, inset or outline added. Draw it square with its own margin, corners and border.
+- `"square"`: artwork that brings its own square inside a margin of 6/56 of its width on each side, as Apple's logo-only files do. The tile draws the picture so that the square fills the tile and the margin falls outside it, with the tile's rounded corners and outline. `apple()` and `gitlab()` use it: GitLab's file draws the tanuki in the middle of a canvas with about a quarter of its width as margin on each side, which as a mark would come out a few pixels wide.
+- `"full"`: the picture is the whole tile, as Google's sign-in square is, drawn edge to edge exactly as it is, with no rounding, inset or outline added. Draw it square with its own margin, corners and border. `google()` uses it.
 
 `validateConfig` refuses any other value. A picture that is a whole tile needs `shape: "full"`, a PNG included: without it, it is drawn as a mark, shrunk to the size of a letter on a plain outlined tile.
 
