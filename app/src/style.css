@@ -190,10 +190,11 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .table-pager button:disabled { opacity: 0.4; cursor: default; }
 .table-pager svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 /* A text's body (src/text-body.tsx), its filled values marked. Bare prose keeps a reading measure; a framed text (a card,
-   a notice bar) fills its frame, so its lines don't break early inside it. No line ends on a lone word. */
+   a notice bar) fills its frame, so its lines don't break early inside it. No line ends on a lone word: pretty where the
+   browser has it, balanced lines where it doesn't (Firefox), which drops the declaration it doesn't know. */
 .text-body { margin-top: 6px; color: var(--theme-text); line-height: 1.55; max-width: 72ch; }
 [data-renderer="text"]:not([data-frameless]) > .text-body { max-width: none; }
-.text-body p { margin: 0 0 0.6em; text-wrap: pretty; }
+.text-body p { margin: 0 0 0.6em; text-wrap: balance; text-wrap: pretty; }
 .text-body p:last-child { margin-bottom: 0; }
 .text-value { font-weight: 650; font-variant-numeric: tabular-nums; }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
