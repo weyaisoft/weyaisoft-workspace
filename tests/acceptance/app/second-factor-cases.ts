@@ -269,8 +269,10 @@ export function secondFactorCases(test: AnyTest, label: string): void {
         await twoStep.removeAsAdmin({ page, address });
 
         // Their session ended with the removal, and the next sign-in asks for set-up again.
+        // The page's refresh after the removal answers 401 with a body that does not finish on the Convex stack, so the
+        // network never goes quiet there: the signed-out header is what is waited for.
         await page.goto("/");
-        await settle(page);
+        await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible({ timeout: 30_000 });
         expect(await hasSession(page)).toBe(false);
         await toPasswordStep(page, address);
         await page.getByLabel("Password", { exact: true }).fill(password);
