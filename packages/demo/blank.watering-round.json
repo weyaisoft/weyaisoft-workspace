@@ -20,7 +20,7 @@
  "text": {
   "title_key": "blank.watering-round.title",
   "intent": "Mark the watering round done, or start a new one, from the buttons.",
-  "description": "Run by Mark round done and by Start a new round. Marking it done sets the last round to now, the thirsty count to 0, hides the list and shows the done note; starting a new round puts the count and list back and hides the note."
+  "description": "Run by Mark round done and by Start a new round. Marking it done sets the last round to now, the thirsty count to 0, marks the calathea, the fern and the fig watered today, hides the list and shows the done note; starting a new round puts the count, the plants and the list back and hides the note."
  },
  "home": {
   "capsule": "blank.app",
@@ -57,6 +57,11 @@
    "from": "blank.watering-round.set-watering-list-shown",
    "exit": "next",
    "to": "blank.watering-round.set-done-note-shown"
+  },
+  {
+   "from": "blank.watering-round.set-done-note-shown",
+   "exit": "next",
+   "to": "blank.watering-round.set-collection"
   }
  ],
  "wires": [
@@ -127,6 +132,16 @@
    },
    "to": {
     "capsule": "blank.watering-round.set-done-note-shown",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.plants",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.set-collection",
     "port": "value"
    }
   }

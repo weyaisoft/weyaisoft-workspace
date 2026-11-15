@@ -95,7 +95,11 @@
     }
    ],
    "lifetime": "person",
-   "audience": "shared"
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-15",
+    "zone": "Europe/London"
+   }
   }
  },
  "ports": [

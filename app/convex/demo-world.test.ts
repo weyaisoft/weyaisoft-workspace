@@ -64,4 +64,15 @@ test('the demo world loads from packages/demo as the agent built it: four pages,
   expect([output('blank.first', 'greeting'), output('blank.today.well-card', 'well'), output('blank.today.holiday', 'next_round')]).toEqual([
     { kind: 'output', ref: 'blank.today-words/greeting' }, { kind: 'output', ref: 'blank.today-words/doing_well' },
     { kind: 'output', ref: 'blank.today-words/next_round' }])
+  // #742: every seeded date is written as of 15 Nov 2026 in London, so it moves to whatever day the demo is opened.
+  const op = (id: string) => image.capsules[id].declaration?.logic?.op
+  const dated = ['blank.last-round', 'blank.collection', 'blank.collection-due', 'blank.collection-watered', 'blank.watering-list', 'blank.soil-moisture-2', 'blank.notes']
+  expect(dated.map(id => op(id)?.as_of)).toEqual(dated.map(() => ({ date: '2026-11-15', zone: 'Europe/London' })))
+  // #743: Mark round done puts the collection to the watered plants, all doing well; Start a new round back to those due.
+  const plants = op('blank.watering-round.plants'), bound = (port: string) => image.capsules['blank.watering-round.plants'].declaration?.bindings
+    ?.find((b: { port: string }) => b.port === port)?.source.ref
+  expect([plants?.name, bound('when'), bound('then'), bound('else')]).toEqual(['select', 'blank.watering-list-shown', 'blank.collection-watered', 'blank.collection-due'])
+  expect(op('blank.watering-round.set-collection')).toEqual({ name: 'set', variable: 'blank.collection' })
+  expect(op('blank.collection-watered')?.value.map((p: { state: string }) => p.state)).toEqual(Array(8).fill('healthy'))
+  expect(op('blank.collection-due')?.value).toEqual(op('blank.collection')?.value)
 })
