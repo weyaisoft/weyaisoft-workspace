@@ -533,6 +533,14 @@ failures:
     test: {file: app/src/effect-handlers.test.tsx, name: 'an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced'}
   - id: FAIL-0066
     date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The command bar''s suggestions kept the parser''s order: nothing counted which ones a person used, so nothing could rank by use (BRN-0139).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 744: each suggestion a saved command used counts once more in the command line''s person-lifetime state field suggestion_uses, saved with the command; suggestions come most used first, ties in the parser''s order'
+    test: {file: app/src/command-line.test.tsx, name: 'a suggestion used in saved commands ranks first once the app opens again on the store'}
+  - id: FAIL-0067
+    date: '2026-11-15'
     kind: schema_gap
     what_failed: 'A variable''s starting value had no way to say which day it was written for, so seeded dates (the demo''s last watering round, last-watered days, moisture readings) stayed fixed and went stale, and Fernhouse''s holiday notice named a day already past (#742).'
     concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
