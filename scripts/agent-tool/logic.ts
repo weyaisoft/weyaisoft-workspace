@@ -407,8 +407,11 @@ async function addRule(store: Store, options: Options, a: Json) {
     if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable, so ${port} can't be bound to it.`)
     return { port, source: { kind: 'variable', ref: variable.id } }
   })
+  // An op whose ports take a type variable (select, math, compare...) has them declared on the rule, fixing the type.
+  if (a.ports !== undefined && !(Array.isArray(a.ports) && a.ports.every((p: Json) => p && typeof p.name === 'string' && ['in', 'out'].includes(p.direction))))
+    throw new Refused('ports lists each port of the rule with its value type, such as [{"name": "then", "direction": "in", "value_type": {"kind": "int"}}].')
   draft.add(id, 'rule', { capsule: s.id, host: 'steps' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
-    { logic: { op }, ...(bindings.length ? { bindings } : {}) })
+    { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}) })
   const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
   if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
   const done = await send(store, world, options, 'add_rule', `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`, draft.change())
@@ -482,6 +485,7 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
       name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
       description: { type: 'string', description: '20 to 1000 characters: what it works out.' },
       op: { type: 'object', description: 'The op with its params, such as {"name": "records_put", "value_type": {...}, "key": "id"}.' },
+      ports: { type: 'array', description: 'For an op whose ports take a type variable (select, math, compare, not...): each port with its value type, such as [{"name": "when", "direction": "in", "value_type": {"kind": "bool"}}, {"name": "then", "direction": "in", "value_type": {"kind": "int"}}, ...].' },
       bind: { type: 'object', description: 'Input ports bound to variables, such as {"items": "blank.journal"}.' },
       inputs: { type: 'object', description: 'Input ports wired from ports in the script, such as {"note": {"capsule": "blank.save.on-blank-note", "port": "value"}}.' } } } },
   { name: 'wire', run: wire,
