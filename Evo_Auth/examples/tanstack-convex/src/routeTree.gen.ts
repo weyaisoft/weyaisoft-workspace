@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root.js'
 import { Route as IndexRouteImport } from './routes/index.js'
 import { Route as AcceptInvitationRouteImport } from './routes/accept-invitation.js'
 import { Route as AdminRouteImport } from './routes/admin.js'
+import { Route as MailboxRouteImport } from './routes/mailbox.js'
 import { Route as OrganizationRouteImport } from './routes/organization.js'
 import { Route as ProfileRouteImport } from './routes/profile.js'
 import { Route as ProtectedRouteImport } from './routes/protected.js'
@@ -32,6 +33,11 @@ const AcceptInvitationRoute = AcceptInvitationRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MailboxRoute = MailboxRouteImport.update({
+  id: '/mailbox',
+  path: '/mailbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizationRoute = OrganizationRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/mailbox': typeof MailboxRoute
   '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/mailbox': typeof MailboxRoute
   '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/accept-invitation': typeof AcceptInvitationRoute
   '/admin': typeof AdminRoute
+  '/mailbox': typeof MailboxRoute
   '/organization': typeof OrganizationRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invitation'
     | '/admin'
+    | '/mailbox'
     | '/organization'
     | '/profile'
     | '/protected'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invitation'
     | '/admin'
+    | '/mailbox'
     | '/organization'
     | '/profile'
     | '/protected'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invitation'
     | '/admin'
+    | '/mailbox'
     | '/organization'
     | '/profile'
     | '/protected'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AcceptInvitationRoute: typeof AcceptInvitationRoute
   AdminRoute: typeof AdminRoute
+  MailboxRoute: typeof MailboxRoute
   OrganizationRoute: typeof OrganizationRoute
   ProfileRoute: typeof ProfileRoute
   ProtectedRoute: typeof ProtectedRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mailbox': {
+      id: '/mailbox'
+      path: '/mailbox'
+      fullPath: '/mailbox'
+      preLoaderRoute: typeof MailboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/organization': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AcceptInvitationRoute: AcceptInvitationRoute,
   AdminRoute: AdminRoute,
+  MailboxRoute: MailboxRoute,
   OrganizationRoute: OrganizationRoute,
   ProfileRoute: ProfileRoute,
   ProtectedRoute: ProtectedRoute,

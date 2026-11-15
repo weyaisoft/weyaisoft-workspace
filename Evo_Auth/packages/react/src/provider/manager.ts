@@ -28,6 +28,7 @@
 //   loop-guard marker. A signed-in page's UserProfile or UserButton consumes them; left on a signed-out page they would
 //   open the delete confirmation for whoever signs in next in that tab.
 
+import { forgetAddress } from "../email/address.js";
 import { REVERIFY_MARKERS, searchWithoutMarker, uatSession } from "./browser.js";
 import type { Start } from "./config.js";
 import { type HeldToken, type TokenOrganization, decodeAccessToken, readClaims, timeToken } from "./token.js";
@@ -281,7 +282,8 @@ export class TokenManager {
   };
 
   /**
-   * POST {basePath}/signout. On 200: clear the token, broadcast the sign-out and navigate to afterSignOutUrl. On any
+   * POST {basePath}/signout. On 200: forget the address an email sign-in kept, clear the token, broadcast the sign-out
+   * and navigate to afterSignOutUrl. On any
    * other outcome the cookies are still set and the next page load would sign the user back in, so the state is kept
    * and the promise rejects for the caller to show an error.
    */
@@ -294,6 +296,8 @@ export class TokenManager {
       throw new Error("signOut: the request did not reach the server, so nothing was signed out");
     }
     if (response.status !== 200) throw new Error(`signOut: the server answered ${response.status}, so nothing was signed out`);
+    // The address an email sign-in kept for the link's page does not outlive the session on a shared computer.
+    forgetAddress();
     if (!this.#running) return;
     this.#signOutLocally(sessionId, true);
     window.location.assign(this.config.afterSignOutUrl);

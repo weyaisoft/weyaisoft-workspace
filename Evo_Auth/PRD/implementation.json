@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 110,
+  "revision": 111,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -36849,11 +36849,11 @@
     },
     {
       "id": "IMP-0102",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 15 section 4 step 2 (React): SignIn's email field, code step and link landing, the examples' mailbox page, and the three-browser cases",
       "description": "Builds: ARC-0104 for REQ-0163 and the mailbox page of ARC-0094 (review 15 sections 1 and 2, React). The mockups first: PRD/mockups/REQ-0163.html draws SignIn's email field, code step and link landing, and the examples' development mailbox page, in the approved look; the lead sets the requirement's mockup field, shows it to the owner and the build follows it. The mockup also draws the link-only and code-only steps (states B7 and B8), the two sign-in emails, one with only the link and one with only the code (E4 and E5), and the admin page's invitation form, empty and sent with its link (D3 and D4), and the build follows those states too. Known point to check while building the admin invitation form, not a requirement: the built admin page fills an invitation's \"Made by\" only from the organisation's members, so an invitation made by an app admin who is not a member reads \"former member\". Then SignIn's email field and code step, the link-only step (no code input, \"we sent you a link\", with the resend and use-a-different-address controls) and the code-only step (the line about the link left out) (review 15 section 5), the link landing with its button and the other-browser message, the removal of evo_email_link from the address bar, OrganizationProfile's invitation form with its optional address field shown only when publicConfig's emailDelivery is true, and the same optional field on the admin page's invitation form under the same rules, its create request carrying the address to the admin create-invitation route that IMP-0101 builds (ARC-0104, REQ-0162), the development-only mailbox page in both examples, each to its mockup, and the three-browser cases that read codes from the mailbox page in all three engines. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0101, IMP-0087. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0163.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and handles the link token in the browser. Tests it writes: TST-0159, TST-0160, TST-0161.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -36977,7 +36977,28 @@
           "review_note": "Read REQ-0162 r3: extends the optional address to the admin page's invitation form and the admin create route, switches the field on emailDelivery, and says the server-side createInvitation sends no email. This item's own change in this pass covers it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/emailSignIn.test.tsx",
+          "check": "pnpm test:react --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/proxy/forwarding.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-server/test/dev-mailbox.test.ts",
+          "check": "the Node example's unit tests on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/email-signin.spec.ts",
+          "check": "run by reviewer B in three engines in a virtual machine on the Ubuntu server, 15 November 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -36994,6 +37015,10 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (SignIn's steps): the link-only and code-only steps, with the mockup's states B7, B8, E4, E5, D3 and D4 named; one triage line added as a known point to check on the admin invitation form's 'Made by', not a requirement."
+        },
+        {
+          "revision": 5,
+          "summary": "Built on 2026-11-15 and merged (branch head 2292c4ee, thirteen commits). React: SignIn's email field, the code step, the link-only and code-only steps and the link landing, shown only as publicConfig's emailAuth says, with an older publicConfig read as everything off; the link's token is taken off the address bar on load, kept in memory and sent only in a POST body when the button is pressed; the optional address field on OrganizationProfile's and the admin page's invitation forms, shown only when emailDelivery is true; React's public config type and reader gained emailAuth and emailDelivery. Examples: a development-only mailbox page in both, with email sign-in on; the Convex example wires createEmailJob and registerRoutes' emailJob; the Node example's sender posts to its own /dev/mailbox; neither production build holds mailbox code. The three-browser cases (TST-0160) on both stacks. Found by the build and fixed in the security review: createAuthProxy's cookie allow-list named neither the email cookie nor the form_post cookie, so through the proxy every code was refused and Apple's posted name on a first sign-in was lost; both are now relayed, with proxy tests including apple()'s form_post sign-in through the proxy. Security findings fixed in review, as the spec's author ruled (review 15 section 5): the Convex example's mailbox was readable on a cloud dev deployment and now works only when the backend's own address is on a loopback host; the Node example's mailbox page and listMessages were readable through a tunnel and now answer only for a loopback Host with no Forwarded or X-Forwarded-For header; the address kept in localStorage for 10 minutes is removed when the link is used, when read after its 10 minutes, and on sign-out. Docs: docs/react.md, docs/organizations.md, docs/convex.md and the Node example's README. Review, security size: A fixed the proxy, the Convex mailbox and the organisations guide; B built the Node guard, the docs sentence and the localStorage cleanup and added the Apple proxy test; A's third pass was clean. The lead looked at seven of the 32 Chromium screenshots against the mockup (card, code step, link-only step, link landing, other-browser message, admin invitation, mailbox) and ran on the merged code, all exit 0 (temp/merge-email-react.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm test:react --bail 1 (the public config type guard passes again), pnpm test:convex --bail 1, pnpm test:server --bail 1, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs, the Node example's unit tests and the Convex example's convex-source and auth-config tests. The browser cases were run by reviewer B in a virtual machine on the Ubuntu server at 2292c4ee, in Chromium, Firefox and WebKit on both stacks, 4 of 4 each (25 passed with setup); the lead did not rerun them. Not exercised: expiry in a browser (neither stack's clock can be moved from a browser case; TST-0158 covers it), a real mail provider, the Convex example's start tests on the lead's PC. Open, for a later task: the link landing's title and the emails name the site by its hostname until the optional appName setting is built; core's built-in email is plainer than the mockup's E states; TST-0161's three-engine screenshots are not taken yet (Chromium only). Triage, not fixed: the admin page's invitation 'Made by' reads 'former member' for an app admin who is not a member (not exercised by the screenshots)."
         }
       ]
     },
@@ -37313,8 +37338,8 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0102 r4: the task now names the link-only and code-only steps and the mockup's states B7, B8, E4, E5, D3 and D4, and carries one triage line about the admin form's Made by. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0102 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0177",
@@ -38559,11 +38584,11 @@
     },
     {
       "id": "TST-0159",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "SignIn email step, code step and link landing in React",
       "description": "Layer: React's component tests. Proves: REQ-0163 and the invitation form of REQ-0162 (ARC-0104). How: render SignIn with publicConfig emailAuth on and off, with only the link on and with only the code on; type an address and a code; load the page with evo_email_link in the address; press the button; render the other-browser result; render OrganizationProfile's invitation form and the admin page's invitation form, each with emailDelivery true and false. Passes when: the email field and code step show only when emailAuth says so; with only the link on the step after the address has no code input and says a link was sent, with the resend and use-a-different-address controls, and with only the code on that step has no line about the link; loading with evo_email_link shows the button and nothing is sent until it is pressed; the token is removed from the address bar on load; the button sends the token in a POST body; the other-browser result shows its message; an older publicConfig without emailAuth shows the screen as before; each invitation form, OrganizationProfile's and the admin page's, shows its optional address field only when publicConfig's emailDelivery is true, sends the address with the create request when it is filled and none when it is empty, and shows the link either way; a publicConfig without emailDelivery shows no field. Written by IMP-0102.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38653,8 +38678,8 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0102 r4: the task now names the link-only and code-only steps and the mockup's states B7, B8, E4, E5, D3 and D4, and carries one triage line about the admin form's Made by. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0102 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0162",
@@ -38663,7 +38688,18 @@
           "review_note": "Read REQ-0162 r3: extends the optional address to the admin page's invitation form and the admin create route, switches the field on emailDelivery, and says the server-side createInvitation sends no email. This item's own change in this pass covers it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/emailSignIn.test.tsx",
+          "check": "pnpm test:react --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/organizations/components.test.tsx",
+          "check": "pnpm test:react --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38680,16 +38716,20 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (SignIn's steps): the link-only step has no code input and says a link was sent, with the resend and use-a-different-address controls; the code-only step has no line about the link."
+        },
+        {
+          "revision": 5,
+          "summary": "Written by IMP-0102 and merged: packages/react/test/components/emailSignIn.test.tsx covers the email field and steps shown only as emailAuth says, the link-only and code-only steps, the link landing (nothing sent until the button is pressed, the token taken off the address bar, the token sent in a POST body, the other-browser message), focus returning to the code after a wrong code, and the kept address being removed when used, expired or on sign-out; packages/react/test/organizations/components.test.tsx and test/admin/organizations.test.tsx cover both invitation forms' address field with emailDelivery true and false. The lead ran pnpm test:react --bail 1 on the merged code, exit 0 (temp/merge-email-react.log)."
         }
       ]
     },
     {
       "id": "TST-0160",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email code and link sign-in in three browsers, reading codes from the development mailbox page",
       "description": "Layer: three-browser, on both example stacks, with the mailbox page and no mail account. Proves: REQ-0160 and REQ-0163 end to end (ARC-0095, ARC-0104). How: in Chromium, Firefox and WebKit, type an address, read the code on the mailbox page and sign in; open the link in the same browser, press the button and sign in; open the link in a second browser context; reuse a code and a link; wait past expiry with the stack's clock if it has one, or void the challenge another way; type five wrong codes. Passes when: code sign-in and link sign-in after the button press each leave the person signed in; the second browser shows the open-it-where-you-asked message and is not signed in; reuse is refused; expiry is refused where the stack can move time, and its refusal is covered by TST-0158 where it cannot; five wrong codes void the challenge. Run by pnpm exec playwright test on its own spec files, in a VM on the Ubuntu server, never the whole suite. Written by IMP-0102.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38785,8 +38825,8 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0102 r4: the task now names the link-only and code-only steps and the mockup's states B7, B8, E4, E5, D3 and D4, and carries one triage line about the admin form's Made by. This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0102 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0158",
@@ -38795,11 +38835,26 @@
           "review_note": "Read TST-0158 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/email-signin.spec.ts",
+          "check": "three engines, in a virtual machine on the Ubuntu server, 15 November 2026",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-email-signin.spec.ts",
+          "check": "three engines, in a virtual machine on the Ubuntu server, 15 November 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0102 and merged: tests/acceptance/app/email-signin.spec.ts (the Convex example) and server-email-signin.spec.ts (the Node example) share four cases: a code read from the mailbox page signs in and the used code is refused; the link signs in only once its button is pressed and the used link is refused; a link opened in another browser shows the open-it-where-you-asked message and signs nobody in; five wrong codes void the challenge. Run by security reviewer B on 15 November 2026 in a virtual machine on the Ubuntu server made with the fleet-vm tool, at branch head 2292c4ee, headless, in Chromium, Firefox and WebKit on both stacks: 4 of 4 in each engine and stack, 25 passed with the setup case. The lead read the reviewer's report and did not rerun it. Expiry is not driven from a browser, because neither stack's clock can be moved from a browser case; TST-0158 covers its refusal."
         }
       ]
     },
@@ -38905,8 +38960,8 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0102 r4: the task now names the link-only and code-only steps and the mockup's states B7, B8, E4, E5, D3 and D4, and carries one triage line about the admin form's Made by. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0102 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

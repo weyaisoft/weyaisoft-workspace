@@ -6,6 +6,7 @@
 // only for http://localhost. It reads no environment variable.
 
 import { validateConfig } from "@evo-auth/core";
+import { devMailboxSender } from "./dev-mailbox.js";
 import { providers } from "./providers.js";
 
 export const authConfig = validateConfig({
@@ -15,4 +16,10 @@ export const authConfig = validateConfig({
   // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
   // is publicUrl's host name, localhost, which browsers accept on http.
   passkeys: { enabled: true },
+  // Signing in by email: a six-digit code and a link, and an address with no account yet signs up that way. The sender
+  // is the development mailbox (shared/dev-mailbox.ts), which sends nothing and hands each message to the app's Mailbox
+  // page (/mailbox, development only). An app that sends real email gives email.sender a function that calls its mail
+  // service.
+  email: { sender: devMailboxSender("http://localhost:3010") },
+  emailAuth: { code: true, link: true, signUp: true },
 });

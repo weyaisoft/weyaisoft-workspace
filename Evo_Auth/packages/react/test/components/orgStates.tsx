@@ -202,6 +202,24 @@ async function invite(data: StateData, reply: ApiReply | "hold"): Promise<Render
   return rendered;
 }
 
+/** The data with the server able to send email, so the invitation form has its address field. */
+const withEmail = (data: StateData): StateData => ({ ...data, config: { ...data.config, emailDelivery: true } });
+/** An address in the user's script, so no Latin letter of it is taken for a hard-coded string. */
+const INVITE_ADDRESS = "почта@пример.рф";
+
+/** The form with the address field, the address typed, and Create link pressed. */
+async function inviteTo(data: StateData, address: string, reply: ApiReply | null): Promise<Rendered> {
+  const rendered = await inviting(withEmail(data));
+  const dialog = q(rendered.container, "dialog");
+  await type(q(dialog, "input[type=email]"), address);
+  if (reply !== null) {
+    api.current.on("POST", "/organizations/invitations/create", reply);
+    api.current.on("GET", path("/organizations/invitations"), ok({ invitations: [madeInvitation(data), ...invitationsOf(data)], truncated: false }));
+  }
+  await click(submit(dialog));
+  return rendered;
+}
+
 const madeInvitation = (data: StateData): Record<string, unknown> => ({ id: "inv_3", role: orgs(data).roles[1].key, invitedBy: me(data), createdAt: NOW, expiresAt: NOW + 86_400_000 * 7 });
 const madeReply = (data: StateData): ApiReply => ok({ invitation: madeInvitation(data), url: orgs(data).inviteUrl });
 
@@ -416,6 +434,12 @@ export const ORG_STATES: Readonly<Record<string, (data: StateData) => Promise<Re
   "OrganizationProfile, invitation failed": (data) => invite(data, refused(503, "unavailable")),
 
   "OrganizationProfile, invitation link shown once": (data) => invite(data, madeReply(data)),
+
+  "OrganizationProfile, new invitation with an address field": (data) => inviting(withEmail(data)),
+
+  "OrganizationProfile, invitation address refused": (data) => inviteTo(data, "почта@", null),
+
+  "OrganizationProfile, invitation sent to an address": (data) => inviteTo(data, INVITE_ADDRESS, madeReply(data)),
 
   "OrganizationProfile, invitation link copied": async (data) => {
     const rendered = await invite(data, madeReply(data));

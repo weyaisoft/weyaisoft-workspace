@@ -483,7 +483,7 @@ export interface AdminApi {
   /** POST /admin/organization/members/add, /role or /remove. */
   member(write: MemberWrite, organizationId: string, userId: string, role?: string): Promise<Outcome<true> | Refusal>;
   deleteOrganization(organizationId: string): Promise<Outcome<true>>;
-  createInvitation(organizationId: string, role: string, expiresInSeconds: number): Promise<Outcome<AdminCreatedInvitation> | Refusal>;
+  createInvitation(organizationId: string, role: string, expiresInSeconds: number, email?: string): Promise<Outcome<AdminCreatedInvitation> | Refusal>;
   revokeInvitation(organizationId: string, invitationId: string): Promise<Outcome<true>>;
 }
 
@@ -518,8 +518,16 @@ export function adminApi(getToken: GetToken, basePath: string): AdminApi {
     member: async (write, organizationId, userId, role) =>
       refusalOr(await send(getToken, `${base}/organization/members/${write}`, "POST", JSON.stringify(write === "remove" ? { organizationId, userId } : { organizationId, userId, role })), readDone),
     deleteOrganization: (organizationId) => call(getToken, `${base}/organization/delete`, "POST", readDone, JSON.stringify({ organizationId })),
-    createInvitation: async (organizationId, role, expiresInSeconds) =>
-      refusalOr(await send(getToken, `${base}/organization/invitations/create`, "POST", JSON.stringify({ organizationId, role, expiresInSeconds })), readCreated),
+    createInvitation: async (organizationId, role, expiresInSeconds, email) =>
+      refusalOr(
+        await send(
+          getToken,
+          `${base}/organization/invitations/create`,
+          "POST",
+          JSON.stringify(email === undefined ? { organizationId, role, expiresInSeconds } : { organizationId, role, expiresInSeconds, email }),
+        ),
+        readCreated,
+      ),
     revokeInvitation: (organizationId, invitationId) => call(getToken, `${base}/organization/invitations/revoke`, "POST", readDone, JSON.stringify({ organizationId, invitationId })),
   };
 }

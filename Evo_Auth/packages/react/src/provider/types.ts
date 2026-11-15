@@ -77,6 +77,23 @@ export interface PublicConfig {
    * Off, with no roles, when the server says so or, being older, says nothing. No permission list: the routes decide.
    */
   readonly organizations: PublicOrganizations;
+  /**
+   * Which ways of signing in by email the server has switched on (review 15 section 2): a code to type, a link to open,
+   * and whether an unknown address may sign up that way. All false when the server says so or, being older, says nothing.
+   */
+  readonly emailAuth: PublicEmailAuth;
+  /**
+   * True when the server can send email (email.sender is configured), so the invitation forms offer an address to send
+   * the link to. False when the server says otherwise or, being older, says nothing.
+   */
+  readonly emailDelivery: boolean;
+}
+
+/** The email sign-in settings the browser receives: the booleans only. */
+export interface PublicEmailAuth {
+  readonly code: boolean;
+  readonly link: boolean;
+  readonly signUp: boolean;
 }
 
 /** An organisation role as the browser sees it: its key and the label people see. */

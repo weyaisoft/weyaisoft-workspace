@@ -3,6 +3,9 @@
 // role, who made them and when, and when they expire; Revoke on each; and Create invitation, which takes a role and an
 // expiry and shows the link once, with a copy control. The link holds the invitation's token: it is kept in this
 // dialog's state only while the dialog is open, and never logged, stored or put in an address.
+//
+// When the server can send email (publicConfig.emailDelivery, REQ-0162), the form has an optional address to send the
+// link to as well. It is delivery only: the link is still shown for copying, and nothing here ties acceptance to it.
 
 import { type FormEvent, type ReactNode, useContext, useId, useRef, useState } from "react";
 
@@ -13,6 +16,7 @@ import { Dialog } from "../dialog.js";
 import { Icon } from "../icons.js";
 import { Moment } from "../time.js";
 import { type ProfileScope, ProfileScopeContext } from "./scope.js";
+import { looksLikeAddress } from "../../email/address.js";
 import { Banner, Field, RoleBadge, roleLabel } from "./shared.js";
 
 const DAY = 86_400;
@@ -22,7 +26,7 @@ export function InvitationsTab(): ReactNode {
   const scope = useContext(ProfileScopeContext) as ProfileScope;
   const { organizationId, invitations, members, call, basePath, config, text, part, notify, refusal, reloadInvitations } = scope;
   const [creating, setCreating] = useState(false);
-  const [made, setMade] = useState<CreatedInvitation | null>(null);
+  const [made, setMade] = useState<{ readonly created: CreatedInvitation; readonly sentTo: string | null } | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<OrganizationInvitationData | null>(null);
   const [busy, setBusy] = useState(false);
@@ -137,15 +141,15 @@ export function InvitationsTab(): ReactNode {
         <CreateInvitationDialog
           returnFocus={openerRef}
           onClose={() => setCreating(false)}
-          onMade={(created) => {
+          onMade={(created, sentTo) => {
             setCreating(false);
-            setMade(created);
+            setMade({ created, sentTo });
             setFresh(created.invitation.id);
             reloadInvitations();
           }}
         />
       ) : null}
-      {made !== null ? <LinkDialog made={made} returnFocus={openerRef} onDone={() => setMade(null)} /> : null}
+      {made !== null ? <LinkDialog made={made.created} sentTo={made.sentTo} returnFocus={openerRef} onDone={() => setMade(null)} /> : null}
       {revoking !== null ? (
         <Dialog
           title={text.orgRevokeTitle}
@@ -193,12 +197,16 @@ function CreateInvitationDialog({
 }: {
   readonly returnFocus: { readonly current: HTMLElement | null };
   readonly onClose: () => void;
-  readonly onMade: (created: CreatedInvitation) => void;
+  readonly onMade: (created: CreatedInvitation, sentTo: string | null) => void;
 }): ReactNode {
   const { organizationId, detail, call, basePath, config, text, part, refusal } = useContext(ProfileScopeContext) as ProfileScope;
   const formId = useId();
   const roleId = useId();
   const expiryId = useId();
+  const toId = useId();
+  const toRef = useRef<HTMLInputElement | null>(null);
+  const [to, setTo] = useState("");
+  const [toError, setToError] = useState(false);
   const roleRef = useRef<HTMLSelectElement | null>(null);
   const roles = config.organizations.roles;
   const [role, setRole] = useState(roles.find((entry) => entry.key === "member")?.key ?? roles[roles.length - 1]?.key ?? "");
@@ -210,11 +218,17 @@ function CreateInvitationDialog({
   const submit = async (event?: FormEvent): Promise<void> => {
     event?.preventDefault();
     if (busy || role === "") return;
+    const address = config.emailDelivery ? to.trim() : "";
+    if (address !== "" && !looksLikeAddress(address)) {
+      setToError(true);
+      toRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setProblem(null);
-    const result = await createInvitation(call, basePath, organizationId, role, days * DAY);
+    const result = await createInvitation(call, basePath, organizationId, role, days * DAY, address === "" ? undefined : address);
     setBusy(false);
-    if (result.ok) onMade(result.value);
+    if (result.ok) onMade(result.value, address === "" ? null : address);
     else setProblem(refusal(result.error, text.orgInviteFailed));
   };
 
@@ -237,8 +251,8 @@ function CreateInvitationDialog({
         </>
       }
     >
-      <form id={formId} data-evo-form="" onSubmit={(event) => void submit(event)}>
-        <p data-evo-lede="">{formatMessage(text.orgInviteLede, { name: detail.organization.name })}</p>
+      <form id={formId} data-evo-form="" noValidate onSubmit={(event) => void submit(event)}>
+        <p data-evo-lede="">{formatMessage(config.emailDelivery ? text.orgInviteLedeEmail : text.orgInviteLede, { name: detail.organization.name })}</p>
         {problem !== null ? (
           <p role="alert" className={part("message")}>
             {problem}
@@ -273,12 +287,44 @@ function CreateInvitationDialog({
         <p className={part("fieldHelp")} id={`${expiryId}-note`}>
           <Moment at={now + days * DAY * 1000} withTime text={text.orgInviteExpiryHelp} />
         </p>
+        {config.emailDelivery ? (
+          <Field part={part} id={toId} label={text.orgInviteTo} optional={text.orgInviteToOptional} help={text.orgInviteToHelp} error={toError ? text.orgInviteToInvalid : null}>
+            <input
+              ref={toRef}
+              id={toId}
+              className={part("input")}
+              type="email"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={text.emailPlaceholder}
+              value={to}
+              disabled={busy}
+              aria-invalid={toError ? true : undefined}
+              aria-describedby={`${toId}-help`}
+              onChange={(event) => {
+                setTo(event.target.value);
+                if (toError) setToError(false);
+              }}
+            />
+          </Field>
+        ) : null}
       </form>
     </Dialog>
   );
 }
 
-function LinkDialog({ made, returnFocus, onDone }: { readonly made: CreatedInvitation; readonly returnFocus: { readonly current: HTMLElement | null }; readonly onDone: () => void }): ReactNode {
+function LinkDialog({
+  made,
+  sentTo,
+  returnFocus,
+  onDone,
+}: {
+  readonly made: CreatedInvitation;
+  /** The address the server was asked to send the link to, or null when none was given. */
+  readonly sentTo: string | null;
+  readonly returnFocus: { readonly current: HTMLElement | null };
+  readonly onDone: () => void;
+}): ReactNode {
   const { config, text, part } = useContext(ProfileScopeContext) as ProfileScope;
   const linkId = useId();
   const copyRef = useRef<HTMLButtonElement | null>(null);
@@ -307,9 +353,15 @@ function LinkDialog({ made, returnFocus, onDone }: { readonly made: CreatedInvit
       }
     >
       <div data-evo-form="">
-        <Banner tone="warning" title={text.orgLinkWarnTitle}>
-          {text.orgLinkWarnBody}
-        </Banner>
+        {sentTo === null ? (
+          <Banner tone="warning" title={text.orgLinkWarnTitle}>
+            {text.orgLinkWarnBody}
+          </Banner>
+        ) : (
+          <Banner tone="success" title={formatMessage(text.orgLinkSentTitle, { address: sentTo })}>
+            <span data-evo-banner-body="">{text.orgLinkSentBody}</span>
+          </Banner>
+        )}
         <div className={part("field")}>
           <span className={part("fieldLabel")} id={`${linkId}-label`}>
             {text.orgLinkField}
@@ -333,6 +385,12 @@ function LinkDialog({ made, returnFocus, onDone }: { readonly made: CreatedInvit
           <dd>
             <Moment at={made.invitation.expiresAt} withTime text={text.orgExpiresAt} />
           </dd>
+          {sentTo === null ? null : (
+            <>
+              <dt>{text.orgSentTo}</dt>
+              <dd>{sentTo}</dd>
+            </>
+          )}
         </dl>
       </div>
     </Dialog>

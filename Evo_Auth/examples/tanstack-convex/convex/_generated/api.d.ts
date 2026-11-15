@@ -9,6 +9,8 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as auth from "../auth.js";
+import type * as devMailbox from "../devMailbox.js";
 import type * as hooks from "../hooks.js";
 import type * as http from "../http.js";
 import type * as settings from "../settings.js";
@@ -22,6 +24,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  auth: typeof auth;
+  devMailbox: typeof devMailbox;
   hooks: typeof hooks;
   http: typeof http;
   settings: typeof settings;

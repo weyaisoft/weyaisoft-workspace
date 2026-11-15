@@ -2,7 +2,8 @@
 // TST-0018: every state of the three components, rendered one by one, for the scans that must hold in all of them
 // (no style attribute or inline script, classNames beside every default, every visible string from the localization).
 
-import { createElement } from "react";
+import { act, createElement } from "react";
+import { vi } from "vitest";
 
 import { SignIn, UserButton, UserProfile } from "../../src/components/index.js";
 import type { AuthContextValue, PublicConfig } from "../../src/provider/index.js";
@@ -209,6 +210,60 @@ async function remove(data: StateData, reply: Parameters<typeof api.current.on>[
 }
 
 const signedOut = (data: StateData): AuthContextValue => context(data, { isSignedIn: false, userId: null, sessionId: null, user: null });
+
+// ---- signing in by email --------------------------------------------------------------------------------------------
+
+/** An address in the user's script, so no Latin letter of it is taken for a hard-coded string. */
+const EMAIL = "почта@пример.рф";
+const LINK_TOKEN = `${"Vq7n".repeat(10)}R2x`;
+const NOT_ACCEPTED = { status: 400, body: { error: "invalid_request" } } as const;
+
+/** The data with email sign-in on as given (both by default), and passkeys on, as an app with everything would have. */
+function withEmail(data: StateData, emailAuth: { code: boolean; link: boolean } = { code: true, link: true }): StateData {
+  return { ...withPasskeys(data), config: { ...withPasskeys(data).config, emailAuth: { ...emailAuth, signUp: true }, emailDelivery: true } };
+}
+
+async function typeInto(element: Element | null, value: string): Promise<void> {
+  if (!(element instanceof HTMLInputElement)) throw new Error("typeInto: not an input");
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(element, value);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+}
+
+/** The card with an address typed and Continue pressed; reply answers POST /email/sign-in/code, or it is held. */
+async function emailSent(data: StateData, reply: Parameters<typeof api.current.on>[2] | "hold", address = EMAIL): Promise<Rendered> {
+  const tab = await mountWith(signedOut(data), () => createElement(SignIn));
+  await typeInto(tab.container.querySelector("input[type=email]"), address);
+  if (reply === "hold") api.current.hold("POST", "/email/sign-in/code");
+  else api.current.on("POST", "/email/sign-in/code", reply);
+  await click(q(tab.container, "[data-evo-email-form] button[type=submit]"));
+  return tab;
+}
+
+/** The code step with a code typed and Sign in pressed; reply answers POST /email/verify, or it is held. */
+async function codeTried(tab: Rendered, reply: Parameters<typeof api.current.on>[2] | "hold"): Promise<Rendered> {
+  await typeInto(tab.container.querySelector("input[autocomplete=one-time-code]"), "482913");
+  if (reply === "hold") api.current.hold("POST", "/email/verify");
+  else api.current.on("POST", "/email/verify", reply);
+  await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
+  return tab;
+}
+
+/** The link's page; reply, when given, answers the button's POST /email/verify-link, or it is held. */
+async function linkPage(data: StateData, reply?: Parameters<typeof api.current.on>[2] | "hold"): Promise<Rendered> {
+  locate(`/sign-in?evo_email_link=${LINK_TOKEN}`);
+  const tab = await mountWith(signedOut(data), () => createElement(SignIn));
+  if (reply === undefined) return tab;
+  if (reply === "hold") api.current.hold("POST", "/email/verify-link");
+  else api.current.on("POST", "/email/verify-link", reply);
+  await click(q(tab.container, "[data-evo-landing] > button"));
+  return tab;
+}
+
+const textButton = (root: ParentNode, index: number): HTMLElement => root.querySelectorAll<HTMLElement>("[data-evo-card-foot] button")[index] as HTMLElement;
 
 /** Each state by name. Each one leaves its component mounted; the caller unmounts it. */
 export const STATES: Readonly<Record<string, (data: StateData) => Promise<Rendered>>> = {
@@ -419,6 +474,75 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
     await click(q(tab.container, "li:last-child > .evo-provider-button"));
     return tab;
   },
+
+  "SignIn, with the email field": (data) => mountWith(signedOut(withEmail(data)), () => createElement(SignIn)),
+
+  "SignIn, email address refused": (data) => emailSent(withEmail(data), ok({ sent: true }), "почта@"),
+
+  "SignIn, sending the code": (data) => emailSent(withEmail(data), "hold"),
+
+  "SignIn, sending the link": (data) => emailSent(withEmail(data, { code: false, link: true }), "hold"),
+
+  "SignIn, too many codes asked for": (data) => emailSent(withEmail(data), refused(429, "rate_limited")),
+
+  "SignIn, email not sent": (data) => emailSent(withEmail(data), refused(503, "unavailable")),
+
+  "SignIn, code step": (data) => emailSent(withEmail(data), ok({ sent: true })),
+
+  "SignIn, code step with only the code on": (data) => emailSent(withEmail(data, { code: true, link: false }), ok({ sent: true })),
+
+  "SignIn, checking the code": async (data) => codeTried(await emailSent(withEmail(data), ok({ sent: true })), "hold"),
+
+  "SignIn, wrong code": async (data) => codeTried(await emailSent(withEmail(data), ok({ sent: true })), NOT_ACCEPTED),
+
+  "SignIn, code check failed": async (data) => codeTried(await emailSent(withEmail(data), ok({ sent: true })), refused(503, "unavailable")),
+
+  "SignIn, code void after five wrong codes": async (data) => {
+    const tab = await emailSent(withEmail(data), ok({ sent: true }));
+    for (let i = 0; i < 5; i++) await codeTried(tab, NOT_ACCEPTED);
+    return tab;
+  },
+
+  "SignIn, code expired": async (data) => {
+    const tab = await emailSent(withEmail(data), ok({ sent: true }));
+    await act(async () => {
+      vi.advanceTimersByTime(600_000);
+    });
+    await settle();
+    return tab;
+  },
+
+  "SignIn, new code sent": async (data) => {
+    const tab = await emailSent(withEmail(data), ok({ sent: true }));
+    api.current.on("POST", "/email/sign-in/code", ok({ sent: true }));
+    await click(textButton(tab.container, 1));
+    return tab;
+  },
+
+  "SignIn, link sent": (data) => emailSent(withEmail(data, { code: false, link: true }), ok({ sent: true })),
+
+  "SignIn, new link sent": async (data) => {
+    const tab = await emailSent(withEmail(data, { code: false, link: true }), ok({ sent: true }));
+    api.current.on("POST", "/email/sign-in/code", ok({ sent: true }));
+    await click(textButton(tab.container, 1));
+    return tab;
+  },
+
+  "SignIn, link page": (data) => linkPage(withEmail(data)),
+
+  "SignIn, link page naming the address": (data) => {
+    localStorage.setItem("evo-auth:email-address", JSON.stringify({ address: EMAIL, until: Date.now() + 600_000 }));
+    return linkPage(withEmail(data));
+  },
+
+  "SignIn, finishing the link": (data) => linkPage(withEmail(data), "hold"),
+
+  "SignIn, link opened in another browser": (data) => linkPage(withEmail(data), { status: 400, body: { error: "invalid_request", reason: "email_other_browser" } }),
+
+  "SignIn, link opened in another browser, codes off": (data) =>
+    linkPage(withEmail(data, { code: false, link: true }), { status: 400, body: { error: "invalid_request", reason: "email_other_browser" } }),
+
+  "SignIn, link no longer works": (data) => linkPage(withEmail(data), NOT_ACCEPTED),
 
   "SignIn on a hub, confirming with a passkey": async (data) => {
     locate("/sign-in?intent=reverify&redirect=%2Fauth%2Foidc%2Fauthorize%3Fstate%3Ds1");

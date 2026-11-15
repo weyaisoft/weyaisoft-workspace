@@ -6,7 +6,7 @@
 // them.
 
 import { type HeldToken, decodeAccessToken } from "./token.js";
-import type { PublicConfig, PublicOrganizations, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
+import type { PublicConfig, PublicEmailAuth, PublicOrganizations, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
 
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
 const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -101,7 +101,39 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   const passkeys = value.passkeys;
   if (passkeys !== undefined && typeof passkeys !== "boolean") refuse("passkeys", "must be true or false");
   const organizations = checkOrganizations(value.organizations);
-  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers, passkeys: passkeys === true, organizations });
+  const emailAuth = checkEmailAuth(value.emailAuth);
+  // An older server sends no emailDelivery field, which reads as no email sent (review 15 section 5).
+  const emailDelivery = value.emailDelivery;
+  if (emailDelivery !== undefined && typeof emailDelivery !== "boolean") refuse("emailDelivery", "must be true or false");
+  return Object.freeze({
+    basePath,
+    signInUrl,
+    afterSignOutUrl,
+    uatCookieName,
+    loopGuardParam,
+    providers,
+    passkeys: passkeys === true,
+    organizations,
+    emailAuth,
+    emailDelivery: emailDelivery === true,
+  });
+}
+
+const EMAIL_AUTH_OFF: PublicEmailAuth = Object.freeze({ code: false, link: false, signUp: false });
+
+/**
+ * publicConfig.emailAuth: { code, link, signUp }, each true or false. An older server sends none, which reads as every
+ * one off; a member a newer server leaves out reads as off too, and members it adds are ignored, as elsewhere.
+ */
+function checkEmailAuth(value: unknown): PublicEmailAuth {
+  if (value === undefined) return EMAIL_AUTH_OFF;
+  if (!isRecord(value)) refuse("emailAuth", "must be an object { code, link, signUp }");
+  const read = (name: "code" | "link" | "signUp"): boolean => {
+    const member = value[name];
+    if (member !== undefined && typeof member !== "boolean") refuse(`emailAuth.${name}`, "must be true or false");
+    return member === true;
+  };
+  return Object.freeze({ code: read("code"), link: read("link"), signUp: read("signUp") });
 }
 
 const ORGANIZATIONS_OFF: PublicOrganizations = Object.freeze({ enabled: false, roles: Object.freeze([]) });
