@@ -69,8 +69,8 @@ export function boundUserAgent(header: string | null): string {
 
 /**
  * The provider's profile bounded and filtered as the access-token claims are (ARC-0006), before anything is stored:
- * login cut by cutName, the display name the provider's name cut by cutName (the login when the provider sent no
- * name), and the avatar URL only when keptPicture keeps it.
+ * login cut by cutName, the display name the provider's name cut by cutName (the empty string when the provider sent
+ * no name, which completeSignIn reads as no name of its own), and the avatar URL only when keptPicture keeps it.
  */
 export function boundedProfile(providerId: string, profile: ProviderProfile): SignInProfile {
   const login = cutName(profile.login ?? "");
@@ -79,7 +79,7 @@ export function boundedProfile(providerId: string, profile: ProviderProfile): Si
     provider: providerId,
     providerUserId: profile.providerUserId,
     login,
-    displayName: profile.name === undefined ? login : cutName(profile.name),
+    displayName: profile.name === undefined ? "" : cutName(profile.name),
     avatarUrl: keptPicture(profile.avatarUrl ?? null) ?? null,
     ...(email === undefined ? {} : { email, emailVerified: profile.emailVerified === true }),
   };

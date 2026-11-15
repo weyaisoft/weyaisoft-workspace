@@ -148,7 +148,7 @@ When a user confirms who they are before a sensitive action, `oidc()` sends `pro
 
 ### What evo-auth check compares
 
-For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. With `tokenAuth: "post"` the list must be there and include `client_secret_post`. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
+For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. With `tokenAuth: "post"` the list must be there and include `client_secret_post`. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. For `microsoft()`, whose document gives the issuer as `https://login.microsoftonline.com/{tenantid}/v2.0` or with one tenant's id in it, check accepts either form. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
 
 ### What a named provider can add
 
@@ -184,6 +184,56 @@ The id is `google` and the button reads Google. The issuer is `https://accounts.
 - **`hostedDomain`, to admit one organisation.** `google({ hostedDomain: "example.com" })` sends `hd=example.com`, which only steers Google's account chooser, and refuses with `oauth_failed` any id_token whose `hd` claim is not exactly `example.com`, a missing one included. Google sets `hd` only for accounts of a Google Workspace or Cloud organisation. The email's domain is never read for this: a personal account can carry any address.
 
 `google()` takes `hostedDomain` and `selectAccount` (see [Which account](#which-account-selectaccount)) and nothing else, and throws a `TypeError` naming the option, never its value, for any other option, for a `hostedDomain` that is not a domain name in lower case, or for a `selectAccount` that is not `true` or `false`.
+
+## More named providers
+
+Six more providers are built the same way as `google()`: each is `oidc()` with its service's issuer and endpoints written out, nothing is looked up at run time, and `evo-auth check` compares them with the service's discovery document. Each one's callback address is your `publicUrl` followed by `/{id}/callback`, such as `https://app.example.com/auth/microsoft/callback`, and that is the address to register at the service. Every one finds a user's account by the service's `sub` only, never by email.
+
+```ts mount=node
+import { apple, gitlab, linkedin, microsoft, slack, twitch, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [
+    microsoft({ tenant: "common" }),
+    apple({ teamId: "ABCDE12345", keyId: "FGHIJ67890" }),
+    gitlab(),
+    slack(),
+    twitch(),
+    linkedin(),
+  ],
+});
+```
+
+### microsoft()
+
+Signs people in with a Microsoft account. In the Microsoft Entra admin center, under App registrations, register an application, choose the supported account types that match the `tenant` you give, and add the callback address as a Web redirect URI. Under Certificates & secrets, add a client secret. Set `EVO_AUTH_MICROSOFT_CLIENT_ID` to the application (client) id and `EVO_AUTH_MICROSOFT_CLIENT_SECRET` to the secret's value.
+
+`tenant` is `common` by default (work, school and personal accounts), `organizations` (work and school accounts only), `consumers` (personal accounts only) or one organisation's tenant id, a GUID in lower case. The id_token's `iss` must name the token's own tenant (`tid`), and the tenant must fit the option: `consumers` admits only the personal-account tenant `9188040d-6c67-4c5b-b112-36a304b66dad`, `organizations` refuses it, and a tenant id admits only itself. Microsoft does not verify the email it sends, so the email is always stored as not verified. The login is `preferred_username`.
+
+### apple()
+
+Signs people in with their Apple Account. It needs a paid Apple Developer membership. In Certificates, Identifiers & Profiles, create a Services ID with Sign in with Apple turned on, and give it your domain and the callback address; Apple accepts only an `https` address on a domain name, not `localhost`. Then create a key with Sign in with Apple turned on and download its `.p8` file, which Apple gives only once. Set `EVO_AUTH_APPLE_CLIENT_ID` to the Services ID and `EVO_AUTH_APPLE_PRIVATE_KEY` to the text of the `.p8` file (its line breaks may be written as `\n`). There is no `EVO_AUTH_APPLE_CLIENT_SECRET`: each sign-in signs a short-lived client secret with that key. Pass your Team ID and the key's Key ID as `teamId` and `keyId`; they are not secret.
+
+Apple sends the user's name only the first time they sign in to your app, so that first sign-in stores it, and later sign-ins keep it. This holds for every provider: a sign-in that brings no name leaves the stored name as it is, and only a new user with no name gets the login as their name. The login is the email, which may be a private relay address. Apple answers with a form POST to the callback, which EVO_AUTH hands over to the usual callback (see [What a named provider can add](#what-a-named-provider-can-add)).
+
+### gitlab()
+
+Signs people in with GitLab.com, or with a self-managed GitLab when you pass its address: `gitlab({ issuer: "https://gitlab.example.com" })`. In GitLab, under Edit profile and then Applications (or an instance-wide application in the Admin area), add an application with the callback address as its redirect URI, keep it Confidential, and tick the `openid`, `profile` and `email` scopes. Set `EVO_AUTH_GITLAB_CLIENT_ID` to the application id and `EVO_AUTH_GITLAB_CLIENT_SECRET` to its secret. The login is the GitLab username.
+
+### slack()
+
+Signs people in with Sign in with Slack. At api.slack.com/apps, create an app; under OAuth & Permissions add the callback address as a redirect URL and add the user token scopes `openid`, `profile` and `email`. Set `EVO_AUTH_SLACK_CLIENT_ID` and `EVO_AUTH_SLACK_CLIENT_SECRET` to the client id and secret under Basic Information. The picture comes from Slack's user-info answer, and the login is the email.
+
+The account is found by Slack's `sub` alone. Slack's [users.identity page](https://docs.slack.dev/reference/methods/users.identity/) says: "User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs." The team id is not part of the key, because Slack says it may change, and a key that changes would cut a user off from their account. In an Enterprise organisation one person keeps the same id across its workspaces, so they have one account.
+
+### twitch()
+
+Signs people in with Twitch. In the Twitch Developer Console, register an application with the callback address as its OAuth redirect URL and the client type Confidential, then create a new secret. Set `EVO_AUTH_TWITCH_CLIENT_ID` and `EVO_AUTH_TWITCH_CLIENT_SECRET`. The sign-in asks for the `user:read:email` scope and the email, picture and display name in the id_token. Twitch has no separate name, so the display name and the login are both the Twitch display name.
+
+### linkedin()
+
+Signs people in with Sign In with LinkedIn using OpenID Connect. In the LinkedIn Developer Portal, create an app, add the product Sign In with LinkedIn using OpenID Connect, and on the Auth tab add the callback address as an authorized redirect URL. Set `EVO_AUTH_LINKEDIN_CLIENT_ID` and `EVO_AUTH_LINKEDIN_CLIENT_SECRET`. LinkedIn's discovery document names no token authentication method; its documentation sends the client id and secret in the form body, so `linkedin()` does that, and `evo-auth check` accepts the missing list for it with a line saying why. A provider you make with `oidc()` gets no such allowance: a missing list means HTTP Basic only. The profile comes from LinkedIn's user-info answer, and the login is the email.
 
 ## Which account: selectAccount
 
@@ -250,7 +300,7 @@ A user who signs in through the server for the first time is a new user in the a
 
 Each provider's button, and its tile wherever a provider is named (the profile's linked accounts, the confirm-identity dialog, the admin panel and the shared sign-in server's page), shows the provider's icon when it has one, and the first letter of its label on a coloured square when it has none.
 
-`github()` and `google()` carry their official marks: the GitHub mark, black on a light page and white on a dark one, and Google's full-colour G on its sign-in square, the light square on a light page and the dark one on a dark page. Both are the owners' files unchanged. They are trademarks, not covered by the MIT licence: see `TRADEMARKS.md`, which ships in `@evo-auth/core`. `oauth2()`, `oidc()` and `evoHub()` carry none, so their buttons show the letter.
+`github()` and `google()` carry their official marks: the GitHub mark, black on a light page and white on a dark one, and Google's full-colour G on its sign-in square, the light square on a light page and the dark one on a dark page. `microsoft()` carries Microsoft's four-square logo, `apple()` Apple's logo-only Sign in with Apple square (black logo on white on a light page, white on black on a dark one) and `twitch()` Twitch's purple Glitch. All are the owners' files unchanged. They are trademarks, not covered by the MIT licence: see `TRADEMARKS.md`, which ships in `@evo-auth/core`. `gitlab()`, `slack()` and `linkedin()` carry none, because their owners' rules do not allow it here, and neither do `oauth2()`, `oidc()` and `evoHub()`, so their buttons show the letter.
 
 To give any provider an icon, add the member:
 

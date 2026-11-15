@@ -100,10 +100,16 @@ describe("account identity (TST-0013, REQ-0014)", () => {
     expect(claims.picture).toBeUndefined();
   });
 
-  it("a provider that sends no name stores the login as the display name", async () => {
+  it("a provider that sends no name stores the login for a new user and keeps the stored name for a known one", async () => {
     const w = await createWorld();
     await signInAs(w, { id: 12, login: "nameless", name: null });
     expect(w.adapter.dump("users")[0]?.displayName).toBe("nameless");
+
+    await signInAs(w, { id: 13, login: "ada", name: "Ada Lovelace" });
+    const response = await signInAs(w, { id: 13, login: "ada-renamed", name: null });
+    const ada = w.adapter.dump("users").find((user) => user._id === w.adapter.dump("accounts").find((account) => account.providerUserId === "13")?.userId);
+    expect(ada?.displayName).toBe("Ada Lovelace");
+    expect((await claimsOf(w, response)).name).toBe("Ada Lovelace");
   });
 
   it("the access token's name and picture come from the stored user row, for a new user and after the provider profile changed", async () => {

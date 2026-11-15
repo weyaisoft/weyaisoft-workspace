@@ -161,9 +161,10 @@ async function readUser(tx: Transaction, userId: string): Promise<UserDoc> {
  *    deleted: `user_refused`, nothing written.
  * 4. One hit on `sign_in_account:<accountSubject>` with the transaction's sign_in_account limit; a refusal is
  *    `rate_limited` with the seconds to wait, nothing else written.
- * 5. A new account: insert the user (displayName, avatarUrl, empty metadata, the account's email) and the account
- *    (login, email and emailVerified with loginLower and emailLower beside them), then onUserCreated. An existing
- *    one: update the user's displayName and avatarUrl, the account's login, email, emailVerified and their lowercase
+ * 5. A new account: insert the user (displayName, or the login when displayName is empty, avatarUrl, empty
+ *    metadata, the account's email) and the account (login, email and emailVerified with loginLower and emailLower
+ *    beside them), then onUserCreated. An existing one: update the user's displayName (kept as stored when the
+ *    profile's is empty) and avatarUrl, the account's login, email, emailVerified and their lowercase
  *    forms, and, when this account is the user's primary account, the user's email, where they differ; then
  *    onUserUpdated when any of them changed other than a lowercase form or an absent emailVerified filled in.
  * 6. `replaced` given: matchRefresh once on its session; reuse revokes it as refresh_reuse, a current or grace match
@@ -210,7 +211,7 @@ export async function completeSignIn(
   if (account === undefined || known === null) {
     // A new user's only account is its primary account, so the user's email is this account's.
     const userId = await tx.insert("users", {
-      displayName: given.displayName,
+      displayName: given.displayName === "" ? given.login : given.displayName,
       avatarUrl: given.avatarUrl,
       createdAt: now,
       updatedAt: now,
@@ -247,10 +248,12 @@ export async function completeSignIn(
       const [primary] = await tx.query("accounts", "by_userId", { eq: [known._id], limit: 1 });
       emailFollows = primary?._id === account._id;
     }
-    const userChanged = known.displayName !== given.displayName || known.avatarUrl !== given.avatarUrl || emailFollows;
+    // A profile with no name of its own leaves the stored name as it is.
+    const displayName = given.displayName === "" ? known.displayName : given.displayName;
+    const userChanged = known.displayName !== displayName || known.avatarUrl !== given.avatarUrl || emailFollows;
     if (userChanged) {
       await tx.patch("users", known._id, {
-        displayName: given.displayName,
+        displayName,
         avatarUrl: given.avatarUrl,
         updatedAt: now,
         ...(emailFollows ? { email: display.email } : {}),

@@ -385,15 +385,38 @@ describe("secrets stay out of errors and results", () => {
   it("the module imports no storage, log or cookie module, and logs nothing", () => {
     const folder = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "providers");
     const files = readdirSync(folder).filter((name) => name.endsWith(".ts"));
-    expect(files.sort()).toEqual(["discord.ts", "facebook.ts", "github.ts", "google.ts", "icon.ts", "id-token.ts", "index.ts", "logos.ts", "oauth2.ts", "oidc.ts", "options.ts", "request.ts", "spotify.ts", "types.ts", "x.ts"]);
+    expect(files.sort()).toEqual([
+      "apple.ts",
+      "discord.ts",
+      "facebook.ts",
+      "github.ts",
+      "gitlab.ts",
+      "google.ts",
+      "icon.ts",
+      "id-token.ts",
+      "index.ts",
+      "linkedin.ts",
+      "logos.ts",
+      "microsoft.ts",
+      "oauth2.ts",
+      "oidc.ts",
+      "options.ts",
+      "request.ts",
+      "slack.ts",
+      "spotify.ts",
+      "twitch.ts",
+      "types.ts",
+      "x.ts",
+    ]);
     for (const name of files) {
       const text = readFileSync(join(folder, name), "utf8");
       const specifiers = [...text.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)].map((match) => match[1] as string);
       for (const specifier of specifiers) {
         // The configuration definition is a table of constants with no import of its own (oauth2() reads the id pattern);
-        // the id_token check uses the crypto module's constant-time comparison and base64url, which import nothing else.
+        // the id_token check uses the crypto module's constant-time comparison and base64url, which import nothing else;
+        // apple() signs its client secret with the crypto module's ES256, which imports only those and a thumbprint.
         expect(specifier, `${name} imports ${specifier}`).toMatch(
-          /^\.\/|^\.\.\/(errors|secrets)\/index\.js$|^\.\.\/config\/definition\.js$|^\.\.\/crypto\/(digest|encoding)\.js$/,
+          /^\.\/|^\.\.\/(errors|secrets)\/index\.js$|^\.\.\/config\/definition\.js$|^\.\.\/crypto\/(digest|encoding|ecdsa)\.js$/,
         );
       }
       expect(text).not.toMatch(/\bconsole\b|\blog\w*\(/);

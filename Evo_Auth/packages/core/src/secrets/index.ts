@@ -20,9 +20,15 @@
 // object that answers those providers' ids with that client id; isEvoHubProvider, a test of function identity that
 // no id or copied property passes, decides which providers they are. Every other provider is read from the
 // environment by the naming rule, unchanged.
+//
+// A provider apple() made computes its client secret from a private key, so its second variable is
+// EVO_AUTH_APPLE_PRIVATE_KEY, not EVO_AUTH_APPLE_CLIENT_SECRET (review 15 section 5 c). Which providers those are is
+// decided, as for the hub, by function identity (secretVariableOf), never by the id: an app's own oidc() provider with
+// the id apple still reads the naming rule's two names. bindHubClients binds those names on the object the handler and
+// createAuth read, and providerCredentialNamesOf gives evo-auth check the same names.
 
-import { ENV_VARIABLES, providerCredentialNames, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
-import { isEvoHubProvider } from "../providers/oidc.js";
+import { ENV_VARIABLES, type EnvRole, type EnvVariableDefinition, type ProviderCredentialNames, providerCredentialNames } from "../config/definition.js";
+import { isEvoHubProvider, secretVariableOf } from "../providers/oidc.js";
 import { bindProviderPattern, bindVariable } from "./bind.js";
 import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
@@ -86,7 +92,20 @@ export interface SigningKeyEntry {
 /** One provider's OAuth credentials. */
 export interface ProviderCredentials {
   readonly clientId: string;
+  /**
+   * The value of the provider's secret variable: its client secret by the naming rule, or for a provider apple() made
+   * the private key it signs each exchange's client secret with.
+   */
   readonly clientSecret: string;
+}
+
+/**
+ * The two variables the provider's credentials are read from (ARC-0043): EVO_AUTH_{ID}_CLIENT_ID and
+ * EVO_AUTH_{ID}_CLIENT_SECRET, or EVO_AUTH_{ID}_PRIVATE_KEY in place of the secret for a provider apple() made, which
+ * secretVariableOf decides by function identity. A TypeError for an id outside the grammar.
+ */
+export function providerCredentialNamesOf(provider: { readonly id: string }): ProviderCredentialNames {
+  return providerCredentialNames(provider.id, secretVariableOf(provider));
 }
 
 /**
@@ -218,12 +237,11 @@ interface AuthValues {
 }
 
 /**
- * One provider's credentials from env (ARC-0043): the two names the naming rule derives from id, each read as
- * env[name]. Null when both are unset; a SecretsError naming the variable when only one is set or one is empty, as
- * fromEnv refuses a variable a role can do without. A TypeError for an id outside the grammar.
+ * One provider's credentials from env (ARC-0043): its two names, each read as env[name]. Null when both are unset; a
+ * SecretsError naming the variable when only one is set or one is empty, as fromEnv refuses a variable a role can do
+ * without.
  */
-function readProviderCredentials(env: object, id: string): ProviderCredentials | null {
-  const names = providerCredentialNames(id);
+function readProviderCredentials(env: object, names: ProviderCredentialNames): ProviderCredentials | null {
   // Each variable is read once, so the values checked are the values kept.
   const clientId = lookup(env, names.clientId);
   const clientSecret = lookup(env, names.clientSecret);
@@ -253,17 +271,33 @@ class AuthSecrets {
   readonly #credentials = new Map<string, CredentialsOutcome>();
   /** The ids of the providers evoHub() made, each with its credentials: the app's origin and no secret. */
   readonly #hubClients: ReadonlyMap<string, HubClientCredentials>;
+  /** The ids of the providers whose variables are not the naming rule's two (apple()), each with its names. */
+  readonly #names: ReadonlyMap<string, ProviderCredentialNames>;
 
-  constructor(token: symbol, values: AuthValues, hubClients: ReadonlyMap<string, HubClientCredentials> = new Map()) {
+  constructor(
+    token: symbol,
+    values: AuthValues,
+    hubClients: ReadonlyMap<string, HubClientCredentials> = new Map(),
+    names: ReadonlyMap<string, ProviderCredentialNames> = new Map(),
+  ) {
     refuseForeignConstruction(token);
     this.#values = values;
     this.#hubClients = hubClients;
+    this.#names = names;
   }
 
-  /** A new auth object over the same values that answers the given hub providers' ids. Only this module can call it. */
-  static withHubClients(token: symbol, source: AuthSecrets, hubClients: ReadonlyMap<string, HubClientCredentials>): AuthSecrets {
+  /**
+   * A new auth object over the same values that answers the given hub providers' ids and reads the given providers'
+   * credentials from their own names. Only this module can call it.
+   */
+  static withBindings(
+    token: symbol,
+    source: AuthSecrets,
+    hubClients: ReadonlyMap<string, HubClientCredentials>,
+    names: ReadonlyMap<string, ProviderCredentialNames>,
+  ): AuthSecrets {
     refuseForeignConstruction(token);
-    return new AuthSecrets(token, source.#values, hubClients);
+    return new AuthSecrets(token, source.#values, hubClients, names);
   }
 
   /** The decoded master secret, the HKDF input for every internal key; a fresh copy on each call. */
@@ -300,6 +334,7 @@ class AuthSecrets {
    * one createAuth, so nothing is kept between requests where each request builds its own. A TypeError for an id
    * outside the provider id grammar. Consumers never log the result. For a provider evoHub() made, on an object
    * bindHubClients returned, the answer is its client id, the app's origin, with no secret, and no variable is read.
+   * For a provider apple() made, on such an object, the second variable is EVO_AUTH_APPLE_PRIVATE_KEY.
    */
   providerCredentials(id: string): ProviderCredentials | null {
     const hub = this.#hubClients.get(id);
@@ -311,7 +346,7 @@ class AuthSecrets {
     let outcome = this.#credentials.get(id);
     if (outcome === undefined && !this.#credentials.has(id)) {
       try {
-        outcome = readProviderCredentials(this.#values.env, id);
+        outcome = readProviderCredentials(this.#values.env, this.#names.get(id) ?? providerCredentialNames(id));
       } catch (error) {
         if (!(error instanceof SecretsError)) throw error;
         outcome = error;
@@ -347,19 +382,23 @@ for (const type of [RenderSecrets, ProxySecrets, AuthSecrets]) {
 export type { AuthSecrets, ProxySecrets, RenderSecrets };
 
 /**
- * The auth object the handler uses (ARC-0054): `secrets` itself when no provider in the list was made by evoHub(),
- * otherwise a new auth object over the same values whose providerCredentials answers each such provider's id with
- * the origin of publicUrl as its client id and no secret, reading no variable for it. Every other id is answered from
- * the environment as before. A provider is a hub provider only when isEvoHubProvider says so; its id alone, or any
- * property an app can set, never makes it one.
+ * The auth object the handler and createAuth use (ARC-0054): `secrets` itself when every provider in the list reads
+ * the naming rule's two variables, otherwise a new auth object over the same values whose providerCredentials answers
+ * each evoHub() provider's id with the origin of publicUrl as its client id and no secret, reading no variable for it,
+ * and reads each apple() provider's credentials from EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY. Every
+ * other id is answered from the environment as before. A provider is either only when isEvoHubProvider or
+ * secretVariableOf says so; its id alone, or any property an app can set, never makes it one.
  */
 export function bindHubClients(secrets: AuthSecrets, providers: readonly unknown[], publicUrl: string): AuthSecrets {
   if (!AuthSecrets.is(secrets)) throw new TypeError("bindHubClients: secrets must be the auth-role object from fromEnv");
   const hubClients = new Map<string, HubClientCredentials>();
+  const names = new Map<string, ProviderCredentialNames>();
   const otherIds = new Set<unknown>();
   for (const provider of providers) {
     if (!isEvoHubProvider(provider)) {
-      otherIds.add((provider as { readonly id?: unknown } | null)?.id);
+      const id = (provider as { readonly id?: unknown } | null)?.id;
+      otherIds.add(id);
+      if (typeof id === "string" && secretVariableOf(provider) !== "CLIENT_SECRET") names.set(id, providerCredentialNames(id, secretVariableOf(provider)));
       continue;
     }
     hubClients.set((provider as { readonly id: string }).id, Object.freeze({ clientId: new URL(publicUrl).origin }));
@@ -369,7 +408,7 @@ export function bindHubClients(secrets: AuthSecrets, providers: readonly unknown
   for (const id of hubClients.keys()) {
     if (otherIds.has(id)) throw new TypeError("bindHubClients: a provider evoHub() made shares its id with another provider");
   }
-  return hubClients.size === 0 ? secrets : frozen(AuthSecrets.withHubClients(TOKEN, secrets, hubClients));
+  return hubClients.size === 0 && names.size === 0 ? secrets : frozen(AuthSecrets.withBindings(TOKEN, secrets, hubClients, names));
 }
 
 /** True only for an object fromEnv made for role render. */
@@ -535,10 +574,10 @@ function frozen<T extends object>(value: T): T {
 
 /**
  * The refusal for a configured provider whose two credential variables are both unset: both named, neither value.
- * createAuth throws it; evo-auth check reports the same pair.
+ * createAuth throws it; evo-auth check reports the same pair. `names` are the provider's own
+ * (providerCredentialNamesOf), the naming rule's by default.
  */
-export function unsetCredentialIssues(id: string): SecretsIssue[] {
-  const names = providerCredentialNames(id);
+export function unsetCredentialIssues(id: string, names: ProviderCredentialNames = providerCredentialNames(id)): SecretsIssue[] {
   const problem = `provider ${id} is enabled in the config, so ${names.clientId} and ${names.clientSecret} must both be set`;
   return [
     { variable: names.clientId, problem },
@@ -551,9 +590,13 @@ export function unsetCredentialIssues(id: string): SecretsIssue[] {
  * providerCredentials(id) would refuse in env, by name. Empty when both variables are usable or both are unset; the
  * values themselves are never returned.
  */
-export function providerCredentialIssues(env: SecretsEnv, id: string): readonly SecretsIssue[] {
+export function providerCredentialIssues(
+  env: SecretsEnv,
+  id: string,
+  names: ProviderCredentialNames = providerCredentialNames(id),
+): readonly SecretsIssue[] {
   try {
-    readProviderCredentials(env, id);
+    readProviderCredentials(env, names);
     return [];
   } catch (error) {
     if (error instanceof SecretsError) return error.issues;
