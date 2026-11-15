@@ -1543,6 +1543,566 @@
 - Intent: Count up once a second while the program runs.
 - Description: A cycle that steps from 0 by 1 every second, up to 9999 and round again.
 
+### cas.pages.showcase.runs
+
+- Type: panel
+- Title: Run behaviour
+- Intent: Show how script runs behave while they are under way.
+- Description: A panel of rows, each with a button whose script shows one part of how runs behave: on_retrigger queue and drop, a live wait, cancelling and a step budget.
+
+### cas.pages.showcase.runs.ask
+
+- Type: panel
+- Title: Wait for an answer
+- Intent: Show a live wait for an event.
+- Description: A row of the Run behaviour panel: show a live wait for an event.
+
+### cas.pages.showcase.runs.ask.answer
+
+- Type: control
+- Title: Answer
+- Intent: Give the press the run waits for.
+- Description: A button: give the press the run waits for.
+
+### cas.pages.showcase.runs.ask.answer_script
+
+- Type: script
+- Title: Answer
+- Intent: Make Answer pressable.
+- Description: Starts on Answer and ends at once: the press is what the waiting run hears.
+
+### cas.pages.showcase.runs.ask.answer_script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.answer_script.pressed
+
+- Type: step
+- Title: Start on Answer
+- Intent: Start on Answer.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.ask.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.ask.press
+
+- Type: control
+- Title: Ask
+- Intent: Start a run that waits for a press.
+- Description: A button: start a run that waits for a press.
+
+### cas.pages.showcase.runs.ask.script
+
+- Type: script
+- Title: Ask
+- Intent: Wait for an answer.
+- Description: Starts on Ask and waits for gesture.press; the press that comes first (Answer's) lets it go on. A press of Ask while it waits is dropped.
+
+### cas.pages.showcase.runs.ask.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.script.heard
+
+- Type: rule
+- Title: Answered
+- Intent: Say the answer came.
+- Description: The constant "The answer came while the run waited.".
+
+### cas.pages.showcase.runs.ask.script.hold
+
+- Type: step
+- Title: Wait for a press
+- Intent: Wait for a press.
+- Description: Waits up to fifteen seconds for gesture.press; a live run waits here until the app hears one.
+
+### cas.pages.showcase.runs.ask.script.late
+
+- Type: step
+- Title: Say none came
+- Intent: Say no answer came.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.ask.script.none
+
+- Type: rule
+- Title: Not answered
+- Intent: Say no answer came.
+- Description: The constant "No answer came in fifteen seconds.".
+
+### cas.pages.showcase.runs.ask.script.pressed
+
+- Type: step
+- Title: Start on Ask
+- Intent: Start on Ask.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.script.say
+
+- Type: step
+- Title: Say it was answered
+- Intent: Say the answer came.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.drop
+
+- Type: panel
+- Title: Drop
+- Intent: Show on_retrigger drop on a slow job.
+- Description: A row of the Run behaviour panel: show on_retrigger drop on a slow job.
+
+### cas.pages.showcase.runs.drop.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable and whose count badge is its finished runs.
+
+### cas.pages.showcase.runs.drop.line.badge
+
+- Type: rule
+- Title: Finished as a whole number
+- Intent: Give the count as a whole number.
+- Description: Converts the finished count to the badge's whole number.
+
+### cas.pages.showcase.runs.drop.line.done
+
+- Type: variable
+- Title: Finished
+- Intent: Count the runs that finished.
+- Description: A session count the script adds one to as each run ends.
+
+### cas.pages.showcase.runs.drop.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.drop.press
+
+- Type: control
+- Title: Start a slow job (drop)
+- Intent: Start a three-second job whose script has on_retrigger drop.
+- Description: A button: start a three-second job whose script has on_retrigger drop.
+
+### cas.pages.showcase.runs.drop.script
+
+- Type: script
+- Title: Start a slow job (drop)
+- Intent: Run a three-second job (drop).
+- Description: Starts on Start a slow job (drop), waits three seconds, adds one to the finished count and says so. A press during a run follows on_retrigger drop.
+
+### cas.pages.showcase.runs.drop.script.count
+
+- Type: step
+- Title: Count the job
+- Intent: Count the job.
+- Description: Sets the finished count one up.
+
+### cas.pages.showcase.runs.drop.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.hold
+
+- Type: step
+- Title: Wait three seconds
+- Intent: Wait three seconds.
+- Description: A wait for a duration: a live run waits here until the app's clock reaches it.
+
+### cas.pages.showcase.runs.drop.script.message
+
+- Type: rule
+- Title: What it says
+- Intent: Say the job finished.
+- Description: The constant "The job finished; presses during it were dropped.".
+
+### cas.pages.showcase.runs.drop.script.one
+
+- Type: rule
+- Title: One
+- Intent: Give one for the row.
+- Description: The constant "1", in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.plus
+
+- Type: rule
+- Title: One more
+- Intent: Add one to the count.
+- Description: The finished count plus one.
+
+### cas.pages.showcase.runs.drop.script.pressed
+
+- Type: step
+- Title: Start on Start a slow job (drop)
+- Intent: Start on Start a slow job (drop).
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.heavy
+
+- Type: panel
+- Title: Over budget
+- Intent: Show a run refused over its step budget.
+- Description: A row of the Run behaviour panel: show a run refused over its step budget.
+
+### cas.pages.showcase.runs.heavy.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.heavy.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.heavy.press
+
+- Type: control
+- Title: Count past the budget
+- Intent: Run a script that goes over its step budget.
+- Description: A button: run a script that goes over its step budget.
+
+### cas.pages.showcase.runs.heavy.script
+
+- Type: script
+- Title: Count past the budget
+- Intent: Run past a step budget.
+- Description: Its own steps fit logic.step_budget 4, which capc checks; the five nodes of the program it reads take it over at run time.
+
+### cas.pages.showcase.runs.heavy.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.heavy.script.pressed
+
+- Type: step
+- Title: Start on Count past the budget
+- Intent: Start on Count past the budget.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.heavy.script.say
+
+- Type: step
+- Title: Say the last value
+- Intent: Say the last value.
+- Description: Sets what the row says to the program's fifth value.
+
+### cas.pages.showcase.runs.heavy.script.weigh
+
+- Type: rule
+- Title: Read the five values
+- Intent: Read the five values.
+- Description: A use of the five-value program.
+
+### cas.pages.showcase.runs.heavy.weight
+
+- Type: program
+- Title: Five values
+- Intent: Work out five values.
+- Description: A program of five constants, each an output.
+
+### cas.pages.showcase.runs.heavy.weight.n0
+
+- Type: rule
+- Title: Value 1
+- Intent: Give value 1.
+- Description: The constant Counted 1.
+
+### cas.pages.showcase.runs.heavy.weight.n1
+
+- Type: rule
+- Title: Value 2
+- Intent: Give value 2.
+- Description: The constant Counted 2.
+
+### cas.pages.showcase.runs.heavy.weight.n2
+
+- Type: rule
+- Title: Value 3
+- Intent: Give value 3.
+- Description: The constant Counted 3.
+
+### cas.pages.showcase.runs.heavy.weight.n3
+
+- Type: rule
+- Title: Value 4
+- Intent: Give value 4.
+- Description: The constant Counted 4.
+
+### cas.pages.showcase.runs.heavy.weight.n4
+
+- Type: rule
+- Title: Value 5
+- Intent: Give value 5.
+- Description: The constant Counted 5.
+
+### cas.pages.showcase.runs.long
+
+- Type: panel
+- Title: Cancel a run
+- Intent: Show cancelling a waiting run.
+- Description: A row of the Run behaviour panel: show cancelling a waiting run.
+
+### cas.pages.showcase.runs.long.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.long.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.long.press
+
+- Type: control
+- Title: Start a long job
+- Intent: Start a job you can cancel.
+- Description: A button: start a job you can cancel.
+
+### cas.pages.showcase.runs.long.script
+
+- Type: script
+- Title: Start a long job
+- Intent: Run a long job that can be cancelled.
+- Description: Starts on Start a long job: notify that it started (undone by another notice), a twenty-second wait, notify that it finished.
+
+### cas.pages.showcase.runs.long.script.begin
+
+- Type: step
+- Title: Say it started
+- Intent: Say the long job started.
+- Description: notify; undone by Say it was undone.
+
+### cas.pages.showcase.runs.long.script.done
+
+- Type: rule
+- Title: What it says
+- Intent: Say the long job finished.
+- Description: The constant "The long job finished.".
+
+### cas.pages.showcase.runs.long.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.finish
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the long job finished.
+- Description: notify, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.finished
+
+- Type: rule
+- Title: Finished
+- Intent: Give the finish notice's words.
+- Description: The constant "cas.alert.runs.finished".
+
+### cas.pages.showcase.runs.long.script.hold
+
+- Type: step
+- Title: Wait twenty seconds
+- Intent: Wait twenty seconds.
+- Description: A wait for a duration; cancelled here, the run ends cancelled.
+
+### cas.pages.showcase.runs.long.script.me
+
+- Type: rule
+- Title: the owner
+- Intent: Give the person the notices are for.
+- Description: The constant "owner".
+
+### cas.pages.showcase.runs.long.script.pressed
+
+- Type: step
+- Title: Start on Start a long job
+- Intent: Start on Start a long job.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the long job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.long.script.started
+
+- Type: rule
+- Title: Started
+- Intent: Give the start notice's words.
+- Description: The constant "cas.alert.runs.started".
+
+### cas.pages.showcase.runs.long.script.undo
+
+- Type: step
+- Title: Say it was undone
+- Intent: Say the start was undone.
+- Description: notify: the undo of Say it started.
+
+### cas.pages.showcase.runs.long.script.undone
+
+- Type: rule
+- Title: Undone
+- Intent: Give the undo notice's words.
+- Description: The constant "cas.alert.runs.undone".
+
+### cas.pages.showcase.runs.queue
+
+- Type: panel
+- Title: Queue
+- Intent: Show on_retrigger queue on a slow job.
+- Description: A row of the Run behaviour panel: show on_retrigger queue on a slow job.
+
+### cas.pages.showcase.runs.queue.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable and whose count badge is its finished runs.
+
+### cas.pages.showcase.runs.queue.line.badge
+
+- Type: rule
+- Title: Finished as a whole number
+- Intent: Give the count as a whole number.
+- Description: Converts the finished count to the badge's whole number.
+
+### cas.pages.showcase.runs.queue.line.done
+
+- Type: variable
+- Title: Finished
+- Intent: Count the runs that finished.
+- Description: A session count the script adds one to as each run ends.
+
+### cas.pages.showcase.runs.queue.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.queue.press
+
+- Type: control
+- Title: Start a slow job (queue)
+- Intent: Start a three-second job whose script has on_retrigger queue.
+- Description: A button: start a three-second job whose script has on_retrigger queue.
+
+### cas.pages.showcase.runs.queue.script
+
+- Type: script
+- Title: Start a slow job (queue)
+- Intent: Run a three-second job (queue).
+- Description: Starts on Start a slow job (queue), waits three seconds, adds one to the finished count and says so. A press during a run follows on_retrigger queue.
+
+### cas.pages.showcase.runs.queue.script.count
+
+- Type: step
+- Title: Count the job
+- Intent: Count the job.
+- Description: Sets the finished count one up.
+
+### cas.pages.showcase.runs.queue.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.hold
+
+- Type: step
+- Title: Wait three seconds
+- Intent: Wait three seconds.
+- Description: A wait for a duration: a live run waits here until the app's clock reaches it.
+
+### cas.pages.showcase.runs.queue.script.message
+
+- Type: rule
+- Title: What it says
+- Intent: Say the job finished.
+- Description: The constant "A queued job finished.".
+
+### cas.pages.showcase.runs.queue.script.one
+
+- Type: rule
+- Title: One
+- Intent: Give one for the row.
+- Description: The constant "1", in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.plus
+
+- Type: rule
+- Title: One more
+- Intent: Add one to the count.
+- Description: The finished count plus one.
+
+### cas.pages.showcase.runs.queue.script.pressed
+
+- Type: step
+- Title: Start on Start a slow job (queue)
+- Intent: Start on Start a slow job (queue).
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.text
+
+- Type: text
+- Title: Press a button and watch the line under it. A run that waits shows where; you can cancel it there. A press during a run is queued or dropped, as its script says.
+- Intent: Say what the Run behaviour rows do.
+- Description: The body of the Run behaviour panel.
+
 ### cas.pages.showcase.signals
 
 - Type: program
@@ -3537,6 +4097,90 @@
 - Title: Running count test
 - Intent: Check the running program draws its count from the cycle, starting at 0.
 - Description: One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock).
+
+### cas.tests.showcase.runs.answer
+
+- Type: test
+- Title: Run behaviour: answer test
+- Intent: Check cas.pages.showcase.runs.ask.answer_script.
+- Description: A test of cas.pages.showcase.runs.ask.answer_script on a press of its button.
+
+### cas.tests.showcase.runs.ask
+
+- Type: test
+- Title: Run behaviour: ask test
+- Intent: Check cas.pages.showcase.runs.ask.script.
+- Description: A test of cas.pages.showcase.runs.ask.script on a press of its button.
+
+### cas.tests.showcase.runs.ask_line
+
+- Type: test
+- Title: Run behaviour: ask_line test
+- Intent: Check cas.pages.showcase.runs.ask.line.
+- Description: A test of cas.pages.showcase.runs.ask.line's outputs as it starts.
+
+### cas.tests.showcase.runs.drop
+
+- Type: test
+- Title: Run behaviour: drop test
+- Intent: Check cas.pages.showcase.runs.drop.script.
+- Description: A test of cas.pages.showcase.runs.drop.script on a press of its button.
+
+### cas.tests.showcase.runs.drop_line
+
+- Type: test
+- Title: Run behaviour: drop_line test
+- Intent: Check cas.pages.showcase.runs.drop.line.
+- Description: A test of cas.pages.showcase.runs.drop.line's outputs as it starts.
+
+### cas.tests.showcase.runs.heavy
+
+- Type: test
+- Title: Run behaviour: heavy test
+- Intent: Check cas.pages.showcase.runs.heavy.script.
+- Description: A test of cas.pages.showcase.runs.heavy.script on a press of its button.
+
+### cas.tests.showcase.runs.heavy_line
+
+- Type: test
+- Title: Run behaviour: heavy_line test
+- Intent: Check cas.pages.showcase.runs.heavy.line.
+- Description: A test of cas.pages.showcase.runs.heavy.line's outputs as it starts.
+
+### cas.tests.showcase.runs.long
+
+- Type: test
+- Title: Run behaviour: long test
+- Intent: Check cas.pages.showcase.runs.long.script.
+- Description: A test of cas.pages.showcase.runs.long.script on a press of its button.
+
+### cas.tests.showcase.runs.long_line
+
+- Type: test
+- Title: Run behaviour: long_line test
+- Intent: Check cas.pages.showcase.runs.long.line.
+- Description: A test of cas.pages.showcase.runs.long.line's outputs as it starts.
+
+### cas.tests.showcase.runs.queue
+
+- Type: test
+- Title: Run behaviour: queue test
+- Intent: Check cas.pages.showcase.runs.queue.script.
+- Description: A test of cas.pages.showcase.runs.queue.script on a press of its button.
+
+### cas.tests.showcase.runs.queue_line
+
+- Type: test
+- Title: Run behaviour: queue_line test
+- Intent: Check cas.pages.showcase.runs.queue.line.
+- Description: A test of cas.pages.showcase.runs.queue.line's outputs as it starts.
+
+### cas.tests.showcase.runs.weight
+
+- Type: test
+- Title: Run behaviour: weight test
+- Intent: Check cas.pages.showcase.runs.heavy.weight.
+- Description: A test of cas.pages.showcase.runs.heavy.weight's outputs as it starts.
 
 ### cas.tests.showcase.signals
 

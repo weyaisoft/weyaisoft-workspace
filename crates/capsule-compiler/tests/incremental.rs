@@ -25,8 +25,9 @@ fn report(r: Report) -> Value {
 // reach the script bundle: the shell form, the program bundle, nine single capsules and the 17-capsule script bundle,
 // 38 capsules. 500 left too little room, 600 did once the timers example's 13 capsules (goal 28d) landed, and 620 did
 // once the records example joined them; 680 stopped reaching the script bundle once the baseline grew again (core 22's
-// folders example), so 700.
-const SMALL: usize = 700;
+// folders example), so 700; and 720 stopped once main's trace examples and run behaviour's examples were both in it,
+// so 740; and 740 stopped once main's Rename, Hide, Save layout and Settings dialog capsules joined them, so 760.
+const SMALL: usize = 760;
 fn generated(size: usize) -> (PathBuf, Options) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();

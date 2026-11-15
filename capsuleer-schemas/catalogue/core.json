@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 25,
+ "version": 26,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -3605,10 +3605,11 @@
   },
   {
    "name": "wait",
-   "purpose": "Waits for one catalogued event and gives its payload; expiry fails with timeout.",
+   "purpose": "Waits for one catalogued event and gives its payload, expiry failing with timeout; or, naming no event, waits duration_ms and takes next. A live run waits until the host records the event or the time (core 26).",
    "params": {
-    "event": "The event to wait for.",
-    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms."
+    "event": "The event to wait for; or none, with duration_ms.",
+    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms. Only with event.",
+    "duration_ms": "Core 26: how long a wait with no event waits, 1 to 300000 ms."
    },
    "ports": [
     {
@@ -4429,6 +4430,8 @@
    "purpose": "A capsule of steps run in flow order from a trigger. Its ports are its own interface, declared on it.",
    "params": {
     "max_effects": "The most effects one run may take.",
+    "on_retrigger": "Core 26: a trigger during a run. queue (default) keeps it; drop drops it; restart cancels the run and starts again; parallel runs it alongside, up to max_parallel.",
+    "max_parallel": "Core 26: with parallel only, the most runs at once, 2 to 16.",
     "files": "Optional: the file effects the script may take, open (open_file, and csv_read of what it opens) and save (save_file); a script that takes one it doesn't list is refused."
    },
    "ports": [],

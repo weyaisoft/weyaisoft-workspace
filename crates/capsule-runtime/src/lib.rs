@@ -106,6 +106,7 @@
 pub mod command;
 mod digest;
 mod files;
+mod live;
 mod machine;
 mod ops;
 mod queue;
@@ -119,6 +120,7 @@ use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
+pub use live::{LiveReport, LiveRun, LiveState};
 pub use machine::MachineRun;
 pub use script::{Effect, Recording, ScriptRun};
 pub use queue::{Chain, QueueBatch};
@@ -864,6 +866,9 @@ pub struct Inputs {
     stored: BTreeMap<(String, String, String), Json>,
     /// The content of each file the person picked that the run may read, by the SHA-256 of its bytes (goal 28e).
     files: BTreeMap<String, String>,
+    /// How far the host's recording reaches (BRN-0130): a live run's host time, so a wait reads no event before it as
+    /// missing and times out only once it has passed.
+    until: Option<i64>,
     trace: bool,
 }
 impl Inputs {
@@ -898,6 +903,12 @@ impl Inputs {
     /// executions of a step consume separate completions, in timestamp order.
     pub fn effect_completed(mut self, step: &str, at: i64, outputs: Json) -> Self {
         self.completions.push((step.into(), at, outputs));
+        self
+    }
+    /// The host's time the recording reaches (BRN-0130): every event and completion up to it is recorded, so a wait
+    /// with nothing by then has none, and one whose deadline is before it has timed out.
+    pub fn recorded_until(mut self, ms: i64) -> Self {
+        self.until = Some(ms);
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -974,6 +985,11 @@ fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
             return Err(Refusal::new("R_TIME", format!("recorded time {t} is before the one recorded before it")));
         }
         last = Some(*t);
+    }
+    if let Some(until) = inputs.until {
+        if inputs.at.is_none_or(|at| until < at) || !matches!(admit(&json!({"kind":"timestamp"}), &Input::Json(json!(until))), Runtime::Known(_)) {
+            return Err(Refusal::new("R_TIME", "the recording's end (until) must be a timestamp at or after the run's start"));
+        }
     }
     for records in [&inputs.events, &inputs.completions] {
         let mut last = inputs.at.ok_or_else(|| Refusal::new("R_TIME", "timed host inputs need the run's start time (at)"));
@@ -1070,6 +1086,9 @@ struct Run {
 struct Stats {
     nodes: usize,
     wires: usize,
+    /// The program meter (BRN-0130, src/live.rs): the most nodes, and for a program the host evaluates, the most
+    /// recorded time, an evaluation may take.
+    meter: Option<live::Meter>,
 }
 
 /// The same argument expansion for a value use and a use in a script's flow.
@@ -1374,11 +1393,13 @@ pub struct Session<'a> {
     emit_budgets: Vec<std::rc::Rc<script::EffectBudget>>,
     /// The traced program evaluation's nodes so far, while one is under way (O1).
     traced: Option<Vec<trace::Traced>>,
+    /// Live runs and how the run under way waits or is cancelled (BRN-0130, src/live.rs).
+    live: live::Live,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
         Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), rate_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), emit_budgets: vec![], traced: None }
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), emit_budgets: vec![], traced: None, live: live::Live::default() }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1625,7 +1646,7 @@ impl<'a> Session<'a> {
         recorded_time(inputs)?;
         self.bytes = Some(ByteBudget::new(image,program,inputs)?);
         let interface = interface(image, program, inputs);
-        let mut stats = Stats::default();
+        let mut stats = Stats { meter: Some(live::Meter::new(self, program, inputs, true)?), ..Stats::default() };
         let path = format!("{program}/");
         self.traced = inputs.trace.then(Vec::new);
         let run = match self.byte_owned(&interface,ByteOwners::new()) {
@@ -1676,6 +1697,11 @@ impl<'a> Session<'a> {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
                 self.test_producer_outcome(id,Some(queue::CHAIN_BUDGET));
+                break;
+            }
+            if let Some((code, reason)) = stats.meter.as_ref().and_then(|meter| meter.over(stats.nodes, inputs)) {
+                self.test_producer_outcome(id,Some(code));
+                run.failure = Some((code.into(), reason));
                 break;
             }
             let c = &image.capsules[id];

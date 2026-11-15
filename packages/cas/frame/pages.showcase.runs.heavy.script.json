@@ -1,0 +1,71 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.heavy.script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.heavy.script.title",
+    "help_key": "cas.pages.showcase.runs.heavy.script.help",
+    "intent": "Run past a step budget.",
+    "description": "Its own steps fit logic.step_budget 4, which capc checks; the five nodes of the program it reads take it over at run time."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.runs.heavy.script.pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.heavy.script.say"
+    },
+    {
+      "from": "cas.pages.showcase.runs.heavy.script.say",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.heavy.script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.script.weigh",
+        "port": "o4"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.script.say",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "logic.step_budget": 4,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

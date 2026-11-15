@@ -1395,7 +1395,8 @@ impl World {
                     }
                 }
             }
-            if name == "emit" || EVENT_WAITS.contains(&name) {
+            // A wait naming no event waits for its duration_ms (core 26); logic checks it names one or the other.
+            if name == "emit" || (EVENT_WAITS.contains(&name) && !(name == "wait" && o.get("event").is_none())) {
                 self.need_matching(errors, "event", s(&o["event"]), id, &format!("{p}.event"), |e| {
                     name != "emit" || (list(&e["raised_by"]).iter().any(|v| v == "logic")
                         && (e["needs_approval"] != true || o["needs_approval"] == true))

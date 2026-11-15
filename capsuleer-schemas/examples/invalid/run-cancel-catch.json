@@ -1,0 +1,78 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-cancel-catch",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for a wait whose catch lists cancelled.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runcancel.job",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runcancel"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runcancel.job.title",
+          "intent": "Start a job and wait for a press to finish it.",
+          "description": "Cancelled while it waits, its start notice is undone and it ends cancelled; its catch takes only a timeout."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 2
+          }
+        },
+        "values": {
+          "logic.time_budget_ms": 30000
+        },
+        "flow": [
+          {
+            "from": "runcancel.job.go",
+            "exit": "next",
+            "to": "runcancel.job.begin"
+          },
+          {
+            "from": "runcancel.job.begin",
+            "exit": "next",
+            "to": "runcancel.job.hold"
+          },
+          {
+            "from": "runcancel.job.hold",
+            "exit": "next",
+            "to": "runcancel.job.end"
+          },
+          {
+            "from": "runcancel.job.hold",
+            "exit": "catch",
+            "to": "runcancel.job.end",
+            "codes": [
+              "timeout",
+              "cancelled"
+            ]
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

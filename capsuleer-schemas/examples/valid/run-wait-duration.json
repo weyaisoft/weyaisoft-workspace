@@ -1,0 +1,286 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "runwait",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.title",
+        "intent": "Show a notice, then hide it.",
+        "description": "Waits six seconds between the two notices; a live run waits there until the host's clock reaches it."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 2
+        }
+      },
+      "values": {
+        "logic.time_budget_ms": 10000
+      },
+      "flow": [
+        {
+          "from": "runwait.toast.go",
+          "exit": "next",
+          "to": "runwait.toast.show"
+        },
+        {
+          "from": "runwait.toast.show",
+          "exit": "next",
+          "to": "runwait.toast.hold"
+        },
+        {
+          "from": "runwait.toast.hold",
+          "exit": "next",
+          "to": "runwait.toast.hide"
+        },
+        {
+          "from": "runwait.toast.hide",
+          "exit": "next",
+          "to": "runwait.toast.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.go.title",
+        "intent": "Start on a call.",
+        "description": "The script's call trigger. One of the members of runwait.toast."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "runwait.toast",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast.show",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.show.title",
+        "intent": "Show the notice.",
+        "description": "notify. One of the members of runwait.toast."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "runwait.toast",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "runwait.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "runwait.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast.hold",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.hold.title",
+        "intent": "Wait six seconds.",
+        "description": "A wait for a duration. One of the members of runwait.toast."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "duration_ms": 6000
+        }
+      },
+      "home": {
+        "capsule": "runwait.toast",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast.hide",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.hide.title",
+        "intent": "Say it has gone.",
+        "description": "notify. One of the members of runwait.toast."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "runwait.toast",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "runwait.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "runwait.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runwait.toast.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runwait"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runwait.toast.end.title",
+        "intent": "End the run.",
+        "description": "Returns. One of the members of runwait.toast."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runwait.toast",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.runwait.toast.title": "toast",
+    "capsule.runwait.toast.go.title": "toast go",
+    "capsule.runwait.toast.show.title": "toast show",
+    "capsule.runwait.toast.hold.title": "toast hold",
+    "capsule.runwait.toast.hide.title": "toast hide",
+    "capsule.runwait.toast.end.title": "toast end"
+  }
+}

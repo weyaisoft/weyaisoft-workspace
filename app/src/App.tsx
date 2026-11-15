@@ -49,6 +49,7 @@ import { appHref, appTiles, openingApp } from './launcher'
 import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
+import { LiveRuns } from './live-runs'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
 import { sizeStyle } from './sizes'
@@ -1083,6 +1084,10 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} word={(key, values) => word(image, locale, key, values)} />}
+        {frame.machines?.runsFor && <LiveRuns runs={frame.machines.runsFor(id)} dropped={frame.machines.droppedFor?.(id) ?? 0}
+          cancel={run => frame.machines?.cancelRun?.(run)}
+          title={step => { try { return capsuleTitle(image, locale, step) } catch { return step } }}
+          word={(key, values) => word(image, locale, key, values)} />}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {word(image, locale, floatingLabel)}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>

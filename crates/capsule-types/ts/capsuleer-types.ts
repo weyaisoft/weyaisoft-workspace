@@ -1987,8 +1987,12 @@ export namespace capsule {
    */
   export interface OpWait {
     name: OpWaitName;
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
     timeout_ms?: number;
+    /**
+     * Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+     */
+    duration_ms?: number;
   }
 
   export type OpWaitName = "wait";
@@ -2032,10 +2036,23 @@ export namespace capsule {
   export interface OpScript {
     name: OpScriptName;
     max_effects: number;
+    /**
+     * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+     */
+    on_retrigger?: OpScriptOnRetrigger;
+    /**
+     * Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+     */
+    max_parallel?: number;
     files?: Array<OpScriptFilesItem>;
   }
 
   export type OpScriptName = "script";
+
+  /**
+   * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+   */
+  export type OpScriptOnRetrigger = "queue" | "drop" | "restart" | "parallel";
 
   export type OpScriptFilesItem = "open" | "save" | "folder" | "read" | "write";
 
@@ -3686,6 +3703,40 @@ export namespace renderer_contracts {
             };
             required: false;
             default: false;
+          };
+          checks: {
+            purpose: "A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          checks_off: {
+            purpose: "A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
           };
         };
       };

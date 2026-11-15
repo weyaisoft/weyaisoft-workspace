@@ -290,7 +290,7 @@ impl Walk<'_> {
         self.now = self.now.into_iter().chain(at).max();
     }
     fn horizon(&self) -> Option<i64> {
-        self.now.into_iter().chain(self.inputs.clock.last().copied())
+        self.now.into_iter().chain(self.inputs.clock.last().copied()).chain(self.inputs.until)
             .chain(self.inputs.events.iter().map(|(_, at, _)| *at))
             .chain(self.inputs.completions.iter().map(|(_, at, _)| *at)).max()
     }
@@ -362,6 +362,7 @@ impl<'a> Session<'a> {
             return Err(Refusal::new("R_TRIGGER", format!("{trigger} listens only to {from}, and the event came from {came}")));
         }
         let mut walk = self.walk(script, inputs)?;
+        self.live.begin_run();
         self.made_files.clear();
         let started = inputs.trace.then(|| self.started(script, trigger, inputs));
         self.start_taint();
@@ -393,6 +394,7 @@ impl<'a> Session<'a> {
             }
             let state = self.commit_state(writes.state);
             committed = !changed.is_empty() || !kept.is_empty() || !state.is_empty();
+            self.live.committed(&changed, kept.keys(), &state);
             self.kept.extend(kept);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
@@ -454,7 +456,8 @@ impl<'a> Session<'a> {
             Some(Stop::Expired(id)) => Some(Runtime::error("timeout", format!("{id} exceeded its recorded deadline"))),
             _ => None,
         };
-        let compensation_failures = if failure.is_some() { self.compensate(frame, walk) } else { vec![] };
+        // A run that waits live has not ended: nothing is undone until it does (src/live.rs).
+        let compensation_failures = if failure.is_some() && !self.live.suspended() { self.compensate(frame, walk) } else { vec![] };
         (failure, compensation_failures)
     }
 
@@ -469,7 +472,7 @@ impl<'a> Session<'a> {
             };
             crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
         };
-        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats { meter: Some(crate::live::Meter::new(self, owner, inputs, false)?), ..Stats::default() }, now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
     }
 
     /// Validates the recorded clock and every recording before a run can change session state, even an unused or
@@ -548,6 +551,8 @@ impl<'a> Session<'a> {
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
+        // A run that waits live stops where it waits; its finally path runs when it ends (src/live.rs).
+        if self.live.suspended() { return outcome; }
         if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         let cleanup = self.image.body(&f.script).finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
@@ -613,7 +618,7 @@ impl<'a> Session<'a> {
             let edge = match taken {
                 Ok(exit) => image.body(&f.script).edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
-                    if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
+                    if self.chain_exhausted() || self.live.uncaught(&code) { return Err(Stop::Fail(code, reason)); }
                     self.clear_byte_failure();
                     if image.body(&f.script).finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
@@ -791,6 +796,8 @@ impl<'a> Session<'a> {
     /// One unit of a run's work within its step, time and chain budgets: a script step, or a machine's transition
     /// dispatch or action.
     pub(crate) fn take(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
+        // A trigger that restarts the script cancels this run before its next step (on_retrigger restart, src/live.rs).
+        if let Some(stop) = self.cancel_point() { return Err(stop); }
         w.advance(w.reading(w.taken.len()));
         w.expired()?;
         if w.taken.len() as i64 >= w.step_budget {
@@ -1105,6 +1112,20 @@ impl<'a> Session<'a> {
         let deadline = start + limit;
         let c = &self.image.capsules[id];
         let kind = s(&c.op["name"]);
+        // A wait that names no event waits for its duration_ms (BRN-0130, research T3): it ends once the recording
+        // reaches that time, and has no timeout of its own.
+        if kind == "wait" && c.op["event"].is_null() {
+            let duration = crate::value::integer(&c.op["duration_ms"]).filter(|n| *n > 0)
+                .ok_or_else(|| fail(REFUSED, format!("{id}: a wait names an event or a duration_ms")))?;
+            let until = start.saturating_add(duration);
+            if w.horizon().is_some_and(|at| at >= until) {
+                w.advance(Some(until));
+                return w.expired();
+            }
+            w.advance(w.horizon());
+            w.expired()?;
+            return Err(self.undecided(id, until, format!("{id}: recording ends before its {duration} ms have passed")));
+        }
         let duration = if kind == "wait" { 0 } else {
             crate::value::integer(&c.op["duration_ms"]).filter(|n| *n > 0)
                 .ok_or_else(|| fail(REFUSED, format!("{id}: invalid duration_ms")))?
@@ -1147,10 +1168,11 @@ impl<'a> Session<'a> {
         if horizon > deadline {
             Err(fail("timeout", format!("{id}: no matching event by its recorded deadline")))
         } else {
-            // A finite recording that ends while waiting cannot prove either success or a timeout.
-            let reason = format!("{id}: recording ends before an event or timeout");
-            self.test_refuse(id,&reason);
-            Err(fail(UNKNOWN_INPUT,reason))
+            // A finite recording that ends while waiting cannot prove either success or a timeout; a live run waits
+            // there until the host has more (src/live.rs). The earliest that could decide it: a quiet period's end, else
+            // the deadline's passing.
+            let wake = end.filter(|until| *until <= deadline).unwrap_or(deadline + 1);
+            Err(self.undecided(id, wake, format!("{id}: recording ends before an event or timeout")))
         }
     }
 
@@ -1198,8 +1220,9 @@ impl<'a> Session<'a> {
         }
         let request = format!("@effect{}",w.effects.len());
         self.byte_publish(&f.path,&request,&ports,read.arguments()).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-        // An undo isn't held to the rate limit: refusing it would leave half of what the run did in place.
-        let limited = if w.compensating.is_some() { Ok(()) } else { self.rate(action, w.now) };
+        // An undo isn't held to the rate limit: refusing it would leave half of what the run did in place. Nor is an effect a
+        // live run handed over before it waited, which was counted then (src/live.rs).
+        let limited = if w.compensating.is_some() || self.live.handed_before(w.effects.len()) { Ok(()) } else { self.rate(action, w.now) };
         if let Err(error) = limited.and_then(|()| f.effect()) {
             if let Some(budget) = &mut self.bytes {
                 for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }

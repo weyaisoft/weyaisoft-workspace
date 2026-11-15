@@ -19,7 +19,7 @@
 //! token (goal 15, decision capsule_signals) works out the tokens of the capsules named, against the session's image and
 //! the stored values given: {"op":"token","session":N,"capsules":[id],"stored":[[store,capsule,setting,JSON]]} replies
 //! {"tokens":{id:hex},"refused":{id:{code,reason}}}. It keeps nothing.
-use capsule_runtime::{Chain, Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
+use capsule_runtime::{Chain, Effect, Emit, Image, Inputs, LiveReport, LiveState, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
 use serde_json::{json, Value as Json};
 use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
 
@@ -64,12 +64,14 @@ fn array<'a>(v: &'a Json, key: &str) -> Result<&'a [Json], Error> {
 struct Hosted {
     session: ManuallyDrop<Session<'static>>,
     image: *mut Image,
+    /// The run id each traced live run's trace is written under, by live run id, until the run ends (BRN-0130 O1).
+    traces: BTreeMap<u64, String>,
 }
 impl Hosted {
     fn new(image: Image, locale: &str) -> Self {
         let image = Box::into_raw(Box::new(image));
         let borrowed = unsafe { &*image };
-        Self { session: ManuallyDrop::new(Session::new(borrowed, locale)), image }
+        Self { session: ManuallyDrop::new(Session::new(borrowed, locale)), image, traces: BTreeMap::new() }
     }
     fn image(&self) -> &Image { unsafe { &*self.image } }
 }
@@ -93,9 +95,11 @@ thread_local! {
 
 fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
     let Some(v) = v else { return Ok(Inputs::new()); };
-    fields(v, &["at","clock","events","completions","ports","values","state","stored","files"])?;
+    fields(v, &["at","clock","events","completions","ports","values","state","stored","files","until"])?;
     let mut inputs = Inputs::new();
     if let Some(at) = v.get("at") { inputs = inputs.at(integer(at)?); }
+    // BRN-0130: the host time a recording reaches, as a live run that waited gives it back to make the run again.
+    if let Some(until) = v.get("until") { inputs = inputs.recorded_until(integer(until)?); }
     // Goal 28e: the content of each file the person picked that the run may read, each a string kept by its hash.
     for file in array(v,"files")? {
         let content = file.as_str().ok_or_else(|| bad("each file is its content as text"))?;
@@ -206,6 +210,39 @@ impl Held {
     }
 }
 
+/// BRN-0130: what one live-run call did, each run's news as `{id, script, trigger, tag, state, waiting, run, effects,
+/// emits, chain, reason, recorded}` (src/live.rs says what each holds), the runs still waiting or queued, and the
+/// lasting values the session then holds. A run that ends carries its trace when the host asked for one as it started.
+fn live(session: &Session, image: &Image, traces: &mut BTreeMap<u64, String>, reports: Vec<LiveReport>) -> Json {
+    let waiting = |w: &Option<(String, i64)>| w.as_ref().map_or(Json::Null, |(step, wake)| json!({"step":step,"wake":wake}));
+    let timed = |records: &[(String, i64, Json)], name: &str, data: &str| records.iter()
+        .map(|(id, at, payload)| json!({name: id, "at": at, data: payload})).collect::<Vec<_>>();
+    let reports: Vec<Json> = reports.into_iter().map(|r| {
+        let id = if matches!(r.state, LiveState::Waiting | LiveState::Queued) { None } else { traces.remove(&r.id) };
+        let run = r.run.map_or(Json::Null, |run| {
+            let (document, secret) = (id.map(|id| run.trace(image, &id)), run.reached_secret());
+            let mut json = script(run);
+            traced(&mut json, document, secret);
+            json
+        });
+        json!({
+            "id": r.id, "script": r.script, "trigger": r.trigger, "tag": r.tag,
+            "state": match r.state { LiveState::Finished => "finished", LiveState::Waiting => "waiting", LiveState::Queued => "queued",
+                LiveState::Dropped => "dropped", LiveState::Cancelled => "cancelled", LiveState::Refused => "refused" },
+            "waiting": waiting(&r.waiting),
+            "run": run,
+            "effects": effects(&r.effects), "emits": emits(&r.emits),
+            "chain": r.chain.map_or(Json::Null, |c| c.to_json()),
+            "reason": r.reason.as_ref().map_or(Json::Null, Runtime::to_json),
+            "recorded": r.recorded.map_or(Json::Null, |(at, events, completions, until)| json!({ "at": at,
+                "events": timed(&events, "event", "payload"), "completions": timed(&completions, "step", "outputs"), "until": until })),
+        })
+    }).collect();
+    let runs: Vec<Json> = session.live_runs().into_iter().map(|r| json!({"id":r.id,"script":r.script,"trigger":r.trigger,"tag":r.tag,
+        "waiting":waiting(&r.waiting)})).collect();
+    json!({"reports":reports,"runs":runs,"lasting":lasting(session)})
+}
+
 /// Gives the Session the values the host kept, each `{variable, instance?, value}` or, for a capsule's state field,
 /// `{capsule, field, value}`. A malformed or repeated entry is the host's mistake and refuses the request before any is
 /// given. One the runtime refuses (the image dropped the variable or field, or changed its type or lifetime) is left out
@@ -251,6 +288,10 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
         "run" => &["op","session","script","trigger","inputs","chain","failed_before","trace"],
+        "live_run" => &["op","session","script","trigger","inputs","chain","failed_before","tag","trace"],
+        "live_event" => &["op","session","event","at","payload"],
+        "live_time" => &["op","session","at"],
+        "live_cancel" => &["op","session","run","at"],
         "evaluate" => &["op","session","program","inputs","trace"],
         "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
@@ -285,7 +326,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     // Validate required operation fields before accessing or changing the session.
     let name = match op {
         "start_machine" | "machine_event" => text(&v,"machine")?,
-        "run" => text(&v,"script")?,
+        "run" | "live_run" => text(&v,"script")?,
+        "live_event" => text(&v,"event")?,
         "evaluate" => text(&v,"program")?,
         "command" => text(&v,"text")?,
         _ => "",
@@ -298,9 +340,14 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     } else { vec![] };
     // The time a starting value is read at (#742): a variable with as_of moves its dates to that day.
     let at = if op == "starting" { v.get("at").map(integer).transpose()? } else { None };
+    // A live call's host time, and the run a cancel names (BRN-0130).
+    let now = if ["live_event", "live_time", "live_cancel"].contains(&op) { Some(integer(v.get("at").ok_or_else(|| bad("at is required"))?)?) } else { None };
+    let live_run = if op == "live_cancel" { Some(v.get("run").and_then(Json::as_u64).ok_or_else(|| bad("run must be a live run's id"))?) } else { None };
+    let tag = if op == "live_run" { v.get("tag").map(|_| text(&v,"tag")).transpose()?.unwrap_or("") } else { "" };
+    let payload = if op == "live_event" { Some(v.get("payload").filter(|p| p.is_object()).ok_or_else(|| bad("payload must be an object"))?) } else { None };
     let argument = match op {
         "machine_event" => text(&v,"event")?,
-        "run" => text(&v,"trigger")?,
+        "run" | "live_run" => text(&v,"trigger")?,
         _ => "",
     };
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
@@ -324,7 +371,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             else { inputs(v.get("inputs"),hosted.image())? };
         let inputs = if trace.is_some() { inputs.traced() } else { inputs };
         let image: &Image = unsafe { &*hosted.image };
-        let session = &mut hosted.session;
+        let (session, traces) = (&mut hosted.session, &mut hosted.traces);
         match op {
             // Each run reports the lasting values it leaves, for the host to store, and the trace the host asked for: the
             // steps up to the one that failed, whose reason is the run's failure. The run has happened either way, so a
@@ -356,6 +403,16 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                     traced(&mut r, document, secret);
                     r
                 }),
+            // A live run the host asks to trace is traced once it ends, under the run id given here (BRN-0130 O1).
+            "live_run" => session.live_run(name,argument,&inputs,tag,chain,failed_before).map_err(refused).map(|r| {
+                if let (Some(id), Some(run)) = (trace, r.iter().filter(|r| r.script == name && r.trigger == argument && r.tag == tag).map(|r| r.id).max()) {
+                    if r.iter().all(|other| other.id <= run) { traces.insert(run, id.to_string()); }
+                }
+                live(session,image,traces,r)
+            }),
+            "live_event" => session.live_event(name,now.unwrap(),payload.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
+            "live_time" => session.live_time(now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
+            "live_cancel" => session.live_cancel(live_run.unwrap(),now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
             // An evaluation reports the lasting values too: a program's own timer is one (goal 28d).
             "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| {
                 let document = trace.map(|id| e.trace(image,id));

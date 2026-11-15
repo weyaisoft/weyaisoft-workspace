@@ -675,3 +675,43 @@ failures:
     status: closed
     fix: 'PR 787: the table renderer takes checks and checks_off, a check box per row named by its first and key columns that sends the row''s key; in a dialog a table whose rows bind to a dialog port sends it to that port''s control; a dialog can be asked with facts for its screen and the control that opened it; Roll back is the cas.rollback dialog capsule'
     test: {file: app/src/content.test.tsx, name: 'a table with checks draws a named check box per row that sends its key; checks_off turns one off'}
+  - id: FAIL-0084
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A script could not say what a trigger does while its run is under way (BRN-0130, research T5): one queue policy held for every script, there was no drop, restart or parallel, and the app never queued at all.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: core 26 adds the script on_retrigger (queue, drop, restart, parallel with max_parallel); the runtime honours it for live runs and in a recorded batch, the app runs scripts live so it does too, and capc refuses parallel on a script that writes (L_ON_RETRIGGER)'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: on_retrigger_queues_drops_restarts_or_runs_in_parallel}
+  - id: FAIL-0085
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Waits, debounce and throttle worked only from a finished recording: the app gave a script no events or time to wait on, so a wait step in the app ended unknown_input, and no wait could simply wait a duration.'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'da8a15cec6099c96fc4acefabc8fe2c704f36dad: the runtime keeps a live run waiting where its recording runs out and takes it again from its start, with the values it started from, over the events and host time the app records; the app wakes it at the time the runtime gives and hands it the events it waits for; core 26 adds a wait for a duration_ms (L_WAIT_KIND)'
+    test: {file: app/src/live-runs.test.ts, name: 'a press starts its script live: it waits at its wait and finishes when the app''s clock reaches it'}
+  - id: FAIL-0086
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A running or waiting script could not be cancelled (BRN-0130, research P3): neither the host nor a person could stop it, so nothing undid its effects or ended it with the code cancelled.'
+    concerns: {code: crates/capsule-runtime/src/live.rs}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: cancelling a run ends it where it waits with cancelled, past every catch exit, after its finally path and the undos of its completed effects, committing nothing; a queued run is removed before it starts; the app shows a Cancel link on each run under way; capc refuses a wait''s catch that lists cancelled (L_CATCH_CANCELLED)'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: cancelling_a_waiting_run_ends_it_cancelled_past_its_catch_with_its_undos_and_no_writes}
+  - id: FAIL-0087
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc did not work out a script''s worst-case step count, so a script whose loops and calls could take more steps than its logic.step_budget compiled (BRN-0130, research D1); and a program had no step or time meter at run time.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: capc counts each step along the costliest path, a loop body times its passes, a call as the called script''s worst case and an undo, and refuses a script over its declared or catalogued budget (L_STEP_BUDGET); the runtime meters a program''s nodes against logic.step_budget and its recorded time against logic.time_budget_ms'
+    test: {file: crates/capsule-compiler/tests/run_behaviour.rs, name: the_worst_case_multiplies_nested_loops_and_counts_calls_and_undos}
+  - id: FAIL-0088
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A live run is taken again from its start at each event or wake, and the rate_limit window (PR 769) counted the effects it had already handed over again each time, so a run that notified before a debounce failed rate_limited at its sixth event (PR 779 review B).'
+    concerns: {code: crates/capsule-runtime/src/live.rs}
+    status: closed
+    fix: 'eec55d2f4606a78f178123c194a16230f7eb081f: effects a resumed run handed over in an earlier attempt skip the rate check, since they were counted when handed'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: a_resumed_run_counts_its_handed_notice_once_against_the_rate_limit}
