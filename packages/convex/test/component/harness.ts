@@ -409,7 +409,8 @@ class Harness {
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
       startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
-      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) => m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash }),
+      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash, requiredCodeHash) =>
+        m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash, requiredCodeHash }),
       completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
         m("mutations.completeEmailSignIn")({
           proof: plain(proof),
@@ -421,6 +422,34 @@ class Harness {
           newNonceHash,
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
+      startAddEmail: async (userId, emailLower, binding) =>
+        m("mutations.startAddEmail")({ userId, emailLower, binding, emailJob: await this.emailJobHandle() }),
+      readPassword: (emailLower) => q("readPassword")({ emailLower }),
+      recordPasswordFailure: (accountId, verifiedHash) => m("mutations.recordPasswordFailure")({ accountId, verifiedHash }),
+      passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.passwordSignIn")({
+          accountId,
+          verifiedHash,
+          rehash,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completePasswordReset")({
+          proof: plain(proof),
+          hash,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      changePassword: (sessionId, hash) => m("mutations.changePassword")({ sessionId, hash }),
+      completeAddEmail: (proof, sessionId) => m("mutations.completeAddEmail")({ proof: plain(proof), sessionId }),
+      setDisplayName: (userId, displayName) => m("mutations.setDisplayName")({ userId, displayName }),
     };
     return adapter;
   }

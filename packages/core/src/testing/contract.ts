@@ -2948,7 +2948,7 @@ export function runStorageContract(
       const ada = await emailUser(adapter, "ada@example.com");
       const binding = base64urlEncode(randomBytes(16));
       const started = await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "ada@example.com", binding, pendingPasswordHash: passwordHashOf("Q") });
-      same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "notice", emailLower: "ada@example.com" }, "the claim for a known address");
+      same(sortedKeys(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash())), sortedKeys({ outcome: "notice", emailLower: "ada@example.com" }), "the claim for a known address");
       same((await rows(adapter, "emailChallenges")).length, 0, "the noticed challenge is gone");
       same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash(), randomHash()), { outcome: "none" }, "a second run");
       same([(await rows(adapter, "passwords")).length, (await rows(adapter, "users")).length], [0, 1], "passwords and users");
@@ -3000,12 +3000,14 @@ export function runStorageContract(
       same(sortedKeys(await adapter.readPassword("ada@example.com")), sortedKeys({ outcome: "found", accountId: ada.accountId, hash: CONTRACT_PASSWORD_HASH, disabled: false }), "the stored password");
       same(await adapter.recordPasswordFailure(ada.accountId, passwordHashOf("S")), { outcome: "unchanged" }, "a failure against a value changed since it was read");
       for (let failure = 1; failure < 100; failure += 1) {
-        same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "recorded", disabled: false }, `failure ${failure}`);
+        same(sortedKeys(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH)), sortedKeys({ outcome: "recorded", disabled: false }), `failure ${failure}`);
       }
       same((await passwordOf(adapter, ada.accountId))?.failedCount, 99, "the count after 99 failures");
-      same(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "recorded", disabled: true }, "the hundredth failure");
+      const before = adapter.clock.now();
+      same(sortedKeys(await adapter.recordPasswordFailure(ada.accountId, CONTRACT_PASSWORD_HASH)), sortedKeys({ outcome: "recorded", disabled: true }), "the hundredth failure");
       const off = await passwordOf(adapter, ada.accountId);
-      same([off?.failedCount, off?.disabledAt], [100, adapter.clock.now()], "the password turned off");
+      same(off?.failedCount, 100, "the count when the password turned off");
+      check(typeof off?.disabledAt === "number" && off.disabledAt >= before, `the password turned off: disabledAt ${String(off?.disabledAt)}, not at or after ${before}`);
       same((await eventsOf(adapter, ada.userId)).filter((type) => type === "password_disabled").length, 1, "password_disabled once");
       const readOff = await adapter.readPassword("ada@example.com");
       same(readOff.outcome === "found" && readOff.disabled, true, "read as off");

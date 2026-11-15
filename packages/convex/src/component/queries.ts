@@ -117,3 +117,10 @@ export const previewInvitation = query({
   handler: (ctx, { tokenHash, policy }) => flows.previewInvitation(queryTransaction(ctx), tokenHash, policy),
 });
 
+
+// A password sign-in's read (ARC-0100): the stored hash of the address's email account, which the HTTP action verifies.
+// Only the app's server code can call it, as for every component function.
+export const readPassword = query({
+  args: { emailLower: v.string() },
+  handler: (ctx, { emailLower }) => flows.readPassword(queryTransaction(ctx), emailLower),
+});

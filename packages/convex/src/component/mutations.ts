@@ -17,6 +17,7 @@ import {
   authCodeGrant,
   candidate,
   emailChallengeInput,
+  emailCodeProof,
   emailProof,
   invitationInput,
   metadata,
@@ -301,9 +302,16 @@ export const startEmailChallenge = mutation({
 });
 
 export const claimEmailChallenge = mutation({
-  args: { ...operationContext, challengeId: v.string(), signUp: v.boolean(), codeHash: v.union(v.string(), v.null()), linkHash: v.union(v.string(), v.null()) },
-  handler: (ctx, { settings, hooks, challengeId, signUp, codeHash, linkHash }) =>
-    flows.claimEmailChallenge(mutationTransaction(ctx, settings, hooks), challengeId, signUp, codeHash, linkHash),
+  args: {
+    ...operationContext,
+    challengeId: v.string(),
+    signUp: v.boolean(),
+    codeHash: v.union(v.string(), v.null()),
+    linkHash: v.union(v.string(), v.null()),
+    requiredCodeHash: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: (ctx, { settings, hooks, challengeId, signUp, codeHash, linkHash, requiredCodeHash }) =>
+    flows.claimEmailChallenge(mutationTransaction(ctx, settings, hooks), challengeId, signUp, codeHash, linkHash, requiredCodeHash ?? null),
 });
 
 export const completeEmailSignIn = mutation({
@@ -328,4 +336,84 @@ export const completeEmailSignIn = mutation({
       newSessionId,
       newNonceHash,
     ),
+});
+
+// Passwords and adding an address (ARC-0099 to ARC-0103). The HTTP action hashes and verifies the password; a mutation
+// receives the self-describing hash, never the password, and the keyed hash of a code, never the code. startAddEmail
+// schedules the email job as startEmailChallenge does, so it takes the same `emailJob` handle.
+export const startAddEmail = mutation({
+  args: { ...operationContext, userId: v.string(), emailLower: v.string(), binding: v.string(), emailJob: v.string() },
+  handler: (ctx, { settings, hooks, userId, emailLower, binding, emailJob }) =>
+    flows.startAddEmail(mutationTransaction(ctx, settings, hooks, { emailJob }), userId, emailLower, binding),
+});
+
+export const recordPasswordFailure = mutation({
+  args: { ...operationContext, accountId: v.string(), verifiedHash: v.string() },
+  handler: (ctx, { settings, hooks, accountId, verifiedHash }) =>
+    flows.recordPasswordFailure(mutationTransaction(ctx, settings, hooks), accountId, verifiedHash),
+});
+
+export const passwordSignIn = mutation({
+  args: {
+    ...operationContext,
+    accountId: v.string(),
+    verifiedHash: v.string(),
+    rehash: v.union(v.string(), v.null()),
+    accountSubject: v.string(),
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.passwordSignIn(
+      mutationTransaction(ctx, settings, hooks),
+      accountId,
+      verifiedHash,
+      rehash,
+      accountSubject,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const completePasswordReset = mutation({
+  args: {
+    ...operationContext,
+    proof: emailCodeProof,
+    hash: v.string(),
+    accountSubject: v.string(),
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.completePasswordReset(
+      mutationTransaction(ctx, settings, hooks),
+      proof,
+      hash,
+      accountSubject,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const changePassword = mutation({
+  args: { ...operationContext, sessionId: v.string(), hash: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, hash }) => flows.changePassword(mutationTransaction(ctx, settings, hooks), sessionId, hash),
+});
+
+export const completeAddEmail = mutation({
+  args: { ...operationContext, proof: emailCodeProof, sessionId: v.string() },
+  handler: (ctx, { settings, hooks, proof, sessionId }) => flows.completeAddEmail(mutationTransaction(ctx, settings, hooks), proof, sessionId),
+});
+
+export const setDisplayName = mutation({
+  args: { ...operationContext, userId: v.string(), displayName: v.string() },
+  handler: (ctx, { settings, hooks, userId, displayName }) => flows.setDisplayName(mutationTransaction(ctx, settings, hooks), userId, displayName),
 });

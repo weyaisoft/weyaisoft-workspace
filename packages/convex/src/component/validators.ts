@@ -181,6 +181,15 @@ export const tableFields = {
     pendingPasswordHash: v.optional(v.string()),
     expiresAt: v.number(),
   },
+  // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash, never the password.
+  passwords: {
+    userId: v.string(),
+    accountId: v.string(),
+    hash: v.string(),
+    failedCount: v.number(),
+    disabledAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  },
 } as const;
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
@@ -319,22 +328,23 @@ export const organizationChanges = v.object({
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
 /**
- * startEmailChallenge's input (ARC-0095): the normalised address and the binding. No hash: the email job sets them. The
- * code, the token and the link are never arguments of a component function.
+ * startEmailChallenge's input (ARC-0095, ARC-0099): the purpose, the normalised address and the binding, and for sign-up
+ * the hash of the chosen password, made in the HTTP action. No code or link hash: the email job sets them. The code, the
+ * token, the link and the password are never arguments of a component function.
  */
-export const emailChallengeInput = v.object({
-  purpose: v.literal("sign_in"),
-  emailLower: v.string(),
-  binding: v.string(),
-});
+export const emailChallengeInput = v.union(
+  v.object({ purpose: v.union(v.literal("sign_in"), v.literal("reset_password")), emailLower: v.string(), binding: v.string() }),
+  v.object({ purpose: v.literal("sign_up"), emailLower: v.string(), binding: v.string(), pendingPasswordHash: v.string() }),
+);
 
 /**
  * What completes a challenge: the cookie's challenge id and binding with the code's keyed hash, or the link's keyed hash,
  * and the purposes the route takes (review 15 section 5, records pass 29).
  */
 const emailPurposes = v.array(oneOf(EMAIL_CHALLENGE_PURPOSES));
+export const emailCodeProof = v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string(), purposes: emailPurposes });
 export const emailProof = v.union(
-  v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string(), purposes: emailPurposes }),
+  emailCodeProof,
   v.object({ kind: v.literal("link"), linkHash: v.string(), binding: v.union(v.string(), v.null()), purposes: emailPurposes }),
 );
 
@@ -367,7 +377,9 @@ export type TablesAgreeWithCore = Assert<
                     ? Agrees<FieldsOf<"memberships">, TableFields["memberships"]> extends true
                       ? Agrees<FieldsOf<"invitations">, TableFields["invitations"]> extends true
                         ? Agrees<FieldsOf<"emailChallenges">, TableFields["emailChallenges"]> extends true
-                          ? Equal<keyof typeof tableFields, TableName>
+                          ? Agrees<FieldsOf<"passwords">, TableFields["passwords"]> extends true
+                            ? Equal<keyof typeof tableFields, TableName>
+                            : false
                           : false
                         : false
                       : false
