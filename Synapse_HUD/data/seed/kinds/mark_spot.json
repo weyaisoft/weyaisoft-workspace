@@ -64,7 +64,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "mark_spot"
   },
   "settings": {},
   "permissions": []

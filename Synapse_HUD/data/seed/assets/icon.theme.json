@@ -1,0 +1,18 @@
+{
+  "id": "icon.theme",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Theme",
+  "description": "Theme icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-3.5 3H16a2 2 0 0 0-1.6 3.2A2 2 0 0 1 12 22z'/><circle cx='7.5' cy='10.5' r='1'/><circle cx='12' cy='7' r='1'/><circle cx='16.5' cy='10.5' r='1'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "hud.notifications.voice.press",
+  "parent_id": "hud.notifications.voice",
+  "kind": "behaviour",
+  "label": "The voice (not built yet)",
+  "description": "Says that The voice is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "The voice",
+        "message": "The voice is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

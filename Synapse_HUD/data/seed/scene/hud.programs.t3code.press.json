@@ -1,0 +1,21 @@
+{
+  "id": "hud.programs.t3code.press",
+  "parent_id": "hud.programs.t3code",
+  "kind": "behaviour",
+  "label": "Start T3 Code",
+  "description": "Starts T3 Code hidden with no shell, as the start setting says, or brings it to the front.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.start",
+    "inputs": {
+      "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe",
+      "start": {
+        "$setting": "program.start"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

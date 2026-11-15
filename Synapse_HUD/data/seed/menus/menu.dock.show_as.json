@@ -1,0 +1,33 @@
+{
+  "id": "menu.dock.show_as",
+  "parent_id": "menu.dock",
+  "kind": "menu_entry",
+  "label": "Show as",
+  "description": "The dock menu's Show as entry.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "choice",
+    "label": "Show as",
+    "icon": "icon.layout",
+    "setting": "item_style",
+    "options": [
+      {
+        "id": "icons",
+        "label": "Icon"
+      },
+      {
+        "id": "labels",
+        "label": "Label"
+      },
+      {
+        "id": "both",
+        "label": "Both"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

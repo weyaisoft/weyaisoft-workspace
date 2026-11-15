@@ -1,0 +1,447 @@
+"""What a page is handed to draw a dock (ARC-0010, REQ-0014): its records, the theme in use as theme tokens, the looks
+and the view. One function, model(), feeds both the live window and the render tool, so they draw from the same data
+with the same page code (synapse_hud/pages/draw.js).
+
+Everything that can change is a record: which function draws a kind (the kind's `render`), how it looks (style
+records in store.styles: CSS values and named looks pointing at theme tokens), the map from a theme record to theme
+tokens (style.theme, applied with the theme's skin), menus (menu and menu entry nodes) and icons (asset records).
+This module only reads records and turns their values into plain CSS values; it writes nothing.
+
+Nothing a client wrote is ever drawn as HTML or script: text goes to the page as text, an SVG icon is parsed here into
+a tree of allowed shapes and attributes (anything else makes the icon missing, so the button shows its first letter),
+image files go as data URLs of an allowed image type, and URL assets are never fetched. Every CSS value comes from the
+checked value forms of the style kind (numbers, theme tokens, token mixes, pixels, plain strings with no url or
+markup), never raw CSS.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import re
+import xml.etree.ElementTree as ET
+
+from .store import NotFound
+from .themes import theme_in_use
+from .tree import Tree
+
+STYLES = "store.styles"
+VIEW = {"states": {}, "values": {}, "force": {}, "edit": False, "menu": None, "tooltip": None, "still": False}
+SVG_NS = "{http://www.w3.org/2000/svg}"
+SVG_TAGS = {"svg", "g", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
+SVG_ATTRS = {"viewBox", "d", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "width", "height",
+             "points", "transform", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "opacity",
+             "fill-rule", "clip-rule", "fill-opacity", "stroke-opacity", "stroke-dasharray"}
+SVG_VALUE = re.compile(r"^[A-Za-z0-9 #.,\-+()%]*$")
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+SAFE = re.compile(r"^[A-Za-z0-9 #%.,/()+\-_\"']*$")
+UNSAFE = re.compile(r"(?i)url|expression|image|attr|var\(")
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+VAR = re.compile(r"^[a-z][a-z0-9-]{0,47}$")
+TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+FLAG = re.compile(r"^[a-z]{1,16}$")
+FLAG_VALUE = re.compile(r"^[a-z0-9_]{1,32}$")
+
+
+class StyleError(ValueError):
+    """A style value that cannot become a CSS value, in plain words."""
+
+
+def model(store, root_id, view=None):
+    """Everything the page needs to draw root_id (a dock) and what it holds, in the view given: states, values and
+    forced looks per node, edit mode, the open menu and tooltip, and still (no animation, for renders)."""
+    tree = Tree(store)
+    root = store.get(root_id)
+    if root is None:
+        raise NotFound(f"no node {root_id!r}")
+    kinds = store.kinds.by_name
+    styles = _styles(store)
+    theme = theme_in_use(store)
+    part = (styles.get(root["kind"], {}).get("options") or {}).get("skin_part")
+    skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
+    problems = []
+
+    drawn, order = {}, [root]
+    while order:
+        node = order.pop(0)
+        kind = kinds.get(node["kind"])
+        if not kind or not kind["fields"].get("render") or node["kind"] == "menu":
+            continue
+        settings = tree.settings(node["id"])["values"]
+        kids = [c for c in store.children(node["id"])]
+        drawn[node["id"]] = {"id": node["id"], "kind": node["kind"], "label": node["label"],
+                             "description": node["description"], "parent_id": node["parent_id"],
+                             "fields": node["fields"], "settings": settings, "children": []}
+        if node["id"] != root_id and node["parent_id"] in drawn:
+            drawn[node["parent_id"]]["children"].append(node["id"])
+        order += kids
+
+    menus = {nid: m for nid, m in ((nid, menu(store, tree, nid)) for nid in drawn) if m}
+    out_styles = {}
+    for name in sorted({n["kind"] for n in drawn.values()} | ({"menu"} if menus else set())):
+        if name in styles:
+            out_styles[name] = {"looks": styles[name]["looks"], "options": styles[name]["options"]}
+    frame = theme_vars(store, theme, skin, part)
+    for name, style in sorted(styles.items()):
+        for var, value in style["vars"].items():
+            frame.setdefault("--" + var, value)
+    icons = set()
+    for n in drawn.values():
+        f = n["fields"]
+        icons.add(f.get("icon"))
+        icons.update((s or {}).get("icon") for s in (f.get("states") or {}).values())
+    for m in menus.values():
+        icons.update(e.get("icon") for s in m["sections"] for e in s["entries"])
+    for style in out_styles.values():
+        icons.update(_option_icons(style["options"]))
+    assets = {}
+    for asset_id in sorted(i for i in icons if i):
+        drawable = asset(store, asset_id)
+        if drawable is None:
+            problems.append(f"{asset_id}: missing or not drawable; its first letter is shown")
+        else:
+            assets[asset_id] = drawable
+    return {"root": root_id, "nodes": drawn,
+            "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted({n["kind"] for n in drawn.values()})},
+            "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
+            "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
+                      "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
+            "view": {**json.loads(json.dumps(VIEW)), **(view or {})}, "problems": problems}
+
+
+def shown_docks(store):
+    """The docks drawn as windows: top-level dock nodes (templates sit in a store and are not drawn)."""
+    return [n for n in store.children(None) if n["kind"] == "dock"]
+
+
+# Menus.
+
+def menu(store, tree, node_id):
+    """A node's menu (REQ-0006): its kind's default menu, then the menus held by each ancestor of the same kind (so a
+    dock's additions reach the docks inside it), then its own; each layer adds sections and entries and its omit list
+    leaves out inherited entries. Entries show the current value of the setting they change; {label} and {dock} in
+    titles and labels are the node's label and its parent's. None when the node has no menu."""
+    node = store.get(node_id)
+    kind = store.kinds.by_name.get(node["kind"])
+    layers = []
+    default = kind["fields"].get("default_menu") if kind else None
+    if default and store.get(default) is not None:
+        layers.append(store.get(default))
+    for holder in tree.path(node_id):
+        if holder["kind"] == node["kind"]:
+            layers += [c for c in store.children(holder["id"]) if c["kind"] == "menu"]
+    if not layers:
+        return None
+    parent = store.get(node["parent_id"]) if node["parent_id"] else None
+    words = {"{label}": node["label"], "{dock}": parent["label"] if parent else ""}
+
+    def fill(text):
+        for k, v in words.items():
+            text = text.replace(k, v)
+        return text
+
+    sections, entries = {}, {}
+    for layer in layers:
+        for s in layer["fields"].get("sections", []):
+            sections[s["id"]] = s["label"]
+        for gone in layer["fields"].get("omit", []):
+            entries.pop(gone, None)
+        for e in store.children(layer["id"]):
+            if e["kind"] == "menu_entry":
+                entries[e["id"]] = e
+    values = tree.settings(node_id)["values"]
+    # The node's own sections come first, then the ones it inherits (REQ-0014's approved menu).
+    first = [s["id"] for layer in reversed(layers) for s in layer["fields"].get("sections", [])]
+    grouped = {sid: [] for sid in dict.fromkeys(first)}
+    for e in entries.values():
+        f = dict(e["fields"])
+        sid = f.get("section") if f.get("section") in sections else None
+        item = {"id": e["id"], **{k: v for k, v in f.items() if k != "section"}, "label": fill(f["label"])}
+        if f.get("confirm"):
+            item["confirm"] = fill(f["confirm"])
+        if "setting" in f:
+            item["value"] = _at(values, f["setting"])
+            if "values" in f:  # A toggle over a setting that is not true or false: on when it holds the on value.
+                item["value"] = item["value"] == f["values"]["on"]
+            v = item["value"]
+            if f["entry_type"] == "slider" and isinstance(v, (int, float)) and not isinstance(v, bool):
+                item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
+        elif f.get("shows"):
+            item["value"] = fill(item.pop("shows"))
+        grouped.setdefault(sid, []).append(item)
+    out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
+    return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
+
+
+def _at(values, dotted):
+    here = values
+    for part in dotted.split("."):
+        if not isinstance(here, dict) or part not in here:
+            return None
+        here = here[part]
+    return here
+
+
+# Assets.
+
+def asset(store, asset_id):
+    """An asset as the page draws it: {"svg": tree} or {"image": data URL}; None when it is missing or not drawable."""
+    node = store.get(asset_id)
+    if node is None or node["kind"] != "asset":
+        return None
+    source = node["fields"].get("source") or {}
+    if "svg" in source:
+        tree = svg_tree(source["svg"])
+        return {"svg": tree} if tree else None
+    if "file" in source and source.get("media_type") in IMAGE_TYPES:
+        try:
+            data = store.file_path(source["file"]).read_bytes()
+        except OSError:
+            return None
+        return {"image": f"data:{source['media_type']};base64,{base64.b64encode(data).decode('ascii')}"}
+    return None  # A URL is never fetched by a page.
+
+
+def svg_tree(text):
+    """An SVG icon as {"tag", "attrs", "children"} with only allowed shapes and attributes, or None when it holds
+    anything else (script, style, links, images, foreign content, event attributes, entities)."""
+    body = re.sub(r"^\s*<\?xml[^>]*\?>", "", text)
+    if "<!" in body or "<?" in body:  # No doctype, entity, comment, CDATA or processing instruction.
+        return None
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+
+    def walk(el):
+        tag = el.tag[len(SVG_NS):] if el.tag.startswith(SVG_NS) else el.tag
+        if tag not in SVG_TAGS or (el.text or "").strip() or (el.tail or "").strip() and el is not root:
+            raise ValueError(tag)
+        attrs = {}
+        for k, v in el.attrib.items():
+            if k == "xmlns":
+                continue
+            if k not in SVG_ATTRS or not SVG_VALUE.match(v) or "url" in v.lower():
+                raise ValueError(k)
+            attrs[k] = v
+        return {"tag": tag, "attrs": attrs, "children": [walk(c) for c in el]}
+
+    try:
+        tree = walk(root)
+    except ValueError:
+        return None
+    return tree if tree["tag"] == "svg" else None
+
+
+# Styles and theme tokens.
+
+def _styles(store):
+    """{kind name: {"vars": {name: css}, "looks": {look: {"vars", "flags"}}, "options"}} from store.styles."""
+    out = {}
+    for rec in store.children(STYLES):
+        f = rec["fields"]
+        if rec["kind"] != "style" or f["applies_to"] == ["theme"]:
+            continue  # The theme map is read by theme_vars().
+        done = {"vars": {k: css(v) for k, v in f["vars"].items()},
+                "looks": {name: _look(look) for name, look in f["looks"].items()}, "options": f["options"]}
+        for kind in f["applies_to"]:
+            if kind != "theme":
+                out[kind] = done
+    return out
+
+
+def _look(look):
+    vars_, flags = {}, []
+    for k, v in look.items():
+        if v is True:
+            flags.append(k)
+        elif v is not False:
+            vars_["--k-" + k] = css(v)
+    return {"vars": vars_, "flags": flags}
+
+
+def theme_vars(store, theme, skin=None, part=None):
+    """The theme tokens (--t-*) for a theme record with its skin's changes for a part, worked out from style.theme:
+    the skin's colours replace the palette keys they stand for (and, for a theme imported from a v1 file, the keys
+    derived from them: the old overlay's TOKEN_PALETTE_V1 rule), its radius and edge replace the shape's, its colours
+    then stand as the tokens themselves, and its opacity for the part is a token of its own."""
+    rec = store.get("style.theme")
+    if rec is None:
+        raise NotFound("no style.theme record")
+    f, opts = rec["fields"], rec["fields"]["options"].get("skin", {})
+    doc = json.loads(json.dumps(theme["fields"]))
+    over = ((skin or {}).get("fields", {}).get("parts") or {}).get(part) or {} if part else {}
+    tokens = over.get("tokens") or {}
+    v1 = _test(doc, opts["v1_when"]) if opts.get("v1_when") else False
+    for token, colour in tokens.items():
+        keys = list(opts.get("tokens_to_palette", {}).get(token, []))
+        if v1:
+            keys += opts.get("tokens_to_palette_v1", {}).get(token, [])
+        for key in keys:
+            doc["palette"][key] = colour
+    for key, dotted in (opts.get("values") or {}).items():
+        if key in over:
+            _set(doc, dotted, over[key])
+    out = {"--" + k: css(v, doc) for k, v in f["vars"].items()}
+    for token, colour in tokens.items():
+        var = (opts.get("token_vars") or {}).get(token)
+        if var:
+            out["--" + var] = css(colour, doc)
+    if opts.get("opacity_var"):
+        out["--" + opts["opacity_var"]] = css(over.get("opacity", 1), doc)
+    return out
+
+
+def theme_flags(store, theme):
+    """The theme effects drawn as switches on the frame (style.theme options.flags: name -> value form), each a
+    boolean or a plain word such as the border style or the corner (the page sets them as data-t-<name>)."""
+    rec = store.get("style.theme")
+    out = {}
+    for name, form in ((rec["fields"]["options"].get("flags") or {}) if rec else {}).items():
+        v = _eval(form, theme["fields"])
+        if not FLAG.match(name) or not (isinstance(v, bool) or isinstance(v, str) and FLAG_VALUE.match(v)):
+            raise StyleError(f"not a theme switch: {name}={str(v)[:40]!r}")
+        out[name] = v
+    return out
+
+
+def css(value, doc=None):
+    """A style value as a CSS value. doc is the theme record's fields, for the forms that read it."""
+    v = _eval(value, doc)
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, (int, float)):
+        return _num(v)
+    if not isinstance(v, str) or not SAFE.match(v) or UNSAFE.search(v.replace("var(--", "")):
+        raise StyleError(f"not a plain CSS value: {str(v)[:80]!r}")
+    return v
+
+
+def _eval(value, doc):
+    if not isinstance(value, dict):
+        return value
+    if "token" in value:
+        if not TOKEN.match(value["token"]):
+            raise StyleError(f"not a token name: {value['token']!r}")
+        return f"var(--t-{value['token'].replace('_', '-')})"
+    if "mix" in value:
+        name, pct = value["mix"]
+        if not TOKEN.match(name):
+            raise StyleError(f"not a token name: {name!r}")
+        return f"color-mix(in srgb, var(--t-{name.replace('_', '-')}) {_num(pct)}%, transparent)"
+    if "px" in value:
+        n = _eval(value["px"], doc)
+        if not isinstance(n, (int, float)) or isinstance(n, bool):
+            raise StyleError("px needs a number")
+        return f"{_num(n)}px"
+    if "path" in value:
+        got = _get(doc, value["path"])
+        if got is _MISSING:
+            if "else" in value:
+                return _eval(value["else"], doc)
+            raise StyleError(f"the theme has no {value['path']}")
+        return got
+    if "font" in value:
+        name = _get(doc, value["font"])
+        if not isinstance(name, str) or not re.match(r"^[A-Za-z0-9 ]{1,60}$", name):
+            raise StyleError(f"not a font name: {name!r}")
+        tail = [t for t in value.get("then", []) if t != name]
+        return ", ".join([f'"{name}"'] + [f'"{t}"' if " " in t else t for t in tail])
+    if "blend" in value:
+        top, under, amount = (_eval(value["blend"][0], doc), _eval(value["blend"][1], doc), value["blend"][2])
+        if not (isinstance(top, str) and HEX.match(top) and isinstance(under, str) and HEX.match(under)):
+            raise StyleError("blend needs two #rrggbb colours")
+        return _hex(_mix(_rgb(top), _rgb(under), amount))
+    if "legible" in value:
+        fg, bg, want, toward = (_eval(value["legible"][0], doc), _eval(value["legible"][1], doc),
+                                value["legible"][2], _eval(value["legible"][3], doc))
+        if not all(isinstance(c, str) and HEX.match(c) for c in (fg, bg, toward)):
+            raise StyleError("legible needs three #rrggbb colours")
+        for step in range(21):  # The fewest twentieths toward the fourth colour that reach the ratio.
+            c = _hex(_mix(_rgb(toward), _rgb(fg), step / 20))
+            if _ratio(_rgb(c), _rgb(bg)) >= want:
+                return c
+        return toward.lower()
+    if "pick" in value:
+        key, table = value["pick"]
+        got = _get(doc, key)
+        if got not in table:
+            raise StyleError(f"no value for {key} = {got!r}")
+        return table[got]
+    if "cases" in value:
+        for case in value["cases"]:
+            if all(_test(doc, t) for t in case.get("when", [])):
+                return _eval(case["then"], doc)
+        raise StyleError("no case holds")
+    raise StyleError(f"unknown value form: {sorted(value)}")
+
+
+_MISSING = object()
+
+
+def _get(doc, dotted):
+    here = doc
+    for part in dotted.split("."):
+        if not isinstance(here, dict) or part not in here:
+            return _MISSING
+        here = here[part]
+    return here
+
+
+def _set(doc, dotted, value):
+    parts = dotted.split(".")
+    here = doc
+    for part in parts[:-1]:
+        here = here.setdefault(part, {})
+    here[parts[-1]] = value
+
+
+def _test(doc, test):
+    got = _get(doc or {}, test["path"])
+    if "present" in test and (got is not _MISSING) != test["present"]:
+        return False
+    if "in" in test and got not in test["in"]:
+        return False
+    if "is" in test and got != test["is"]:
+        return False
+    return True
+
+
+def _rgb(hex_):
+    n = int(hex_[1:], 16)
+    return n >> 16, (n >> 8) & 255, n & 255
+
+
+def _mix(top, under, amount):
+    return [round(x * amount + y * (1 - amount)) for x, y in zip(top, under)]
+
+
+def _hex(rgb):
+    return "#" + "".join(f"{v:02x}" for v in rgb)
+
+
+def _ratio(a, b):
+    """The WCAG contrast ratio of two colours."""
+    def lum(c):
+        lin = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    x, y = lum(a), lum(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
+def _num(n):
+    return str(int(n)) if float(n).is_integer() else f"{n:.4f}".rstrip("0").rstrip(".")
+
+
+def _option_icons(options):
+    """Asset ids a style's options name (keys icon, icon_on or ending in _icon)."""
+    found = set()
+    if isinstance(options, dict):
+        for k, v in options.items():
+            if isinstance(v, str) and (k in ("icon", "icon_on") or k.endswith("_icon")):
+                found.add(v)
+            else:
+                found |= _option_icons(v)
+    elif isinstance(options, list):
+        for v in options:
+            found |= _option_icons(v)
+    return found

@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.screens",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Screens",
+  "description": "Opens the screens list to move a window to another monitor.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Screens",
+    "icon": "icon.screen",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.screens.press",
+    "does": "Not built yet: opens the screens list to move a window to another monitor."
+  },
+  "settings": {},
+  "permissions": []
+}

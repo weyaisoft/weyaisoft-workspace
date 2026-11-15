@@ -1,0 +1,21 @@
+{
+  "id": "hud.notifications",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Notifications",
+  "description": "Hide everything, the voice and the attention bell.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Notifications"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "offset_x": -410,
+      "offset_y": 16
+    }
+  },
+  "permissions": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "template.new_button",
+  "parent_id": "store.templates",
+  "kind": "button",
+  "label": "New button",
+  "description": "The button every new button is a copy of (REQ-0005).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "New button",
+    "icon": null,
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": null,
+    "does": "Nothing yet."
+  },
+  "settings": {},
+  "permissions": []
+}

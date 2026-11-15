@@ -1,0 +1,19 @@
+{
+  "id": "hud.programs.t3code.menu.front",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Bring to front",
+  "description": "The T3 Code menu's Bring to front entry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Bring to front",
+    "icon": "icon.open",
+    "behaviour": "hud.programs.t3code.front"
+  },
+  "settings": {},
+  "permissions": []
+}

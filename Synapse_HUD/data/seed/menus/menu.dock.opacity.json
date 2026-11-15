@@ -1,0 +1,24 @@
+{
+  "id": "menu.dock.opacity",
+  "parent_id": "menu.dock",
+  "kind": "menu_entry",
+  "label": "Opacity",
+  "description": "The dock menu's Opacity entry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "slider",
+    "label": "Opacity",
+    "icon": "icon.theme",
+    "setting": "frame.opacity",
+    "minimum": 0.2,
+    "maximum": 1,
+    "step": 0.05,
+    "unit": "%",
+    "scale": 100
+  },
+  "settings": {},
+  "permissions": []
+}

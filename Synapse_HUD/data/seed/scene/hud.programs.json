@@ -1,0 +1,21 @@
+{
+  "id": "hud.programs",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Programs",
+  "description": "Programs the owner starts often.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Programs"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "bottom",
+      "offset_x": 0,
+      "offset_y": -24
+    }
+  },
+  "permissions": []
+}

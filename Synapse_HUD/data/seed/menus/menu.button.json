@@ -1,0 +1,26 @@
+{
+  "id": "menu.button",
+  "parent_id": "store.templates",
+  "kind": "menu",
+  "label": "Button menu",
+  "description": "Every button's right-click menu (the button kind's default menu).",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "button",
+        "label": "Button"
+      },
+      {
+        "id": "remove",
+        "label": ""
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

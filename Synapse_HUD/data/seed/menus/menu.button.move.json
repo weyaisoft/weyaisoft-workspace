@@ -1,0 +1,21 @@
+{
+  "id": "menu.button.move",
+  "parent_id": "menu.button",
+  "kind": "menu_entry",
+  "label": "Move to dock",
+  "description": "Moves the button with its action, menu and permissions.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "button",
+    "entry_type": "picker",
+    "label": "Move to dock",
+    "icon": "icon.dock",
+    "tip": "Moves the button with its action, menu and permissions.",
+    "behaviour": "behaviour.move_to_dock",
+    "shows": "{dock}"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -155,6 +155,17 @@
             "$ref": "urn:synapse-hud:node#/$defs/name"
           },
           "description": "The code capabilities it may use, by name (BRN-0005)."
+        },
+        "render": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:synapse-hud:node#/$defs/name"
+            }
+          ],
+          "description": "The drawing function its nodes are drawn with (synapse_hud/pages/draw.js, ARC-0010); null: not drawn."
         }
       },
       "required": [
@@ -169,7 +180,8 @@
         "inputs",
         "outputs",
         "tools",
-        "capabilities"
+        "capabilities",
+        "render"
       ]
     },
     "declares_settings": {},
@@ -191,7 +203,8 @@
       "move",
       "delete"
     ],
-    "capabilities": []
+    "capabilities": [],
+    "render": null
   },
   "settings": {},
   "permissions": []

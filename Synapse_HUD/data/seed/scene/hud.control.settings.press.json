@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.settings.press",
+  "parent_id": "hud.control.settings",
+  "kind": "behaviour",
+  "label": "Settings (not built yet)",
+  "description": "Says that Settings is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Settings",
+        "message": "Settings is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

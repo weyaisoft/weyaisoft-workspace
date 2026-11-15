@@ -68,6 +68,25 @@
         "setting": {
           "$ref": "urn:synapse-hud:node#/$defs/name"
         },
+        "shows": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "What the entry shows as its current value when it changes no setting; {label} and {dock} are filled."
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "on",
+            "off"
+          ],
+          "properties": {
+            "on": {},
+            "off": {}
+          },
+          "description": "For a toggle over a setting that is not true or false: the setting's value when the toggle is on and when it is off."
+        },
         "minimum": {
           "type": "number"
         },
@@ -80,6 +99,11 @@
         "unit": {
           "type": "string",
           "maxLength": 20
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A slider shows its setting's value times this, then its unit (a fraction 0.2 to 1 with scale 100 and unit % shows as 20% to 100%)."
         },
         "max_length": {
           "type": "integer",
@@ -155,6 +179,23 @@
               "options"
             ]
           }
+        },
+        {
+          "if": {
+            "required": [
+              "values"
+            ]
+          },
+          "then": {
+            "required": [
+              "setting"
+            ],
+            "properties": {
+              "entry_type": {
+                "const": "toggle"
+              }
+            }
+          }
         }
       ]
     },
@@ -190,7 +231,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": null
   },
   "settings": {},
   "permissions": []

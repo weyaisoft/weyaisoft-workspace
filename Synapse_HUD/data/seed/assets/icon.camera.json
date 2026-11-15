@@ -1,0 +1,18 @@
+{
+  "id": "icon.camera",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Camera",
+  "description": "Camera icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='6' width='14' height='12' rx='2'/><path d='M16 10l6-3v10l-6-3z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

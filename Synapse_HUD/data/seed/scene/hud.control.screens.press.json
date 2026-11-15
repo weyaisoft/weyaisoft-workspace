@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.screens.press",
+  "parent_id": "hud.control.screens",
+  "kind": "behaviour",
+  "label": "Screens (not built yet)",
+  "description": "Says that Screens is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Screens",
+        "message": "Screens is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

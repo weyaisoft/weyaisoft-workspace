@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.monitor.press",
+  "parent_id": "hud.control.monitor",
+  "kind": "behaviour",
+  "label": "Stack monitor (not built yet)",
+  "description": "Says that Stack monitor is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Stack monitor",
+        "message": "Stack monitor is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

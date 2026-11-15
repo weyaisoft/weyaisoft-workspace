@@ -1,0 +1,18 @@
+{
+  "id": "hud.programs.t3code.close",
+  "parent_id": "hud.programs.t3code",
+  "kind": "behaviour",
+  "label": "Close T3 Code",
+  "description": "Asks T3 Code's windows to close as their own close button would.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.close",
+    "inputs": {
+      "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

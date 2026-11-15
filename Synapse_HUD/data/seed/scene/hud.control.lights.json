@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.lights",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Lights",
+  "description": "Opens the lights controls.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Lights",
+    "icon": "icon.light",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.lights.press",
+    "does": "Not built yet: opens the lights controls."
+  },
+  "settings": {},
+  "permissions": []
+}

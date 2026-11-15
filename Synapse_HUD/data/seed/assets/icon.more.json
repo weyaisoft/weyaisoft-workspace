@@ -1,0 +1,18 @@
+{
+  "id": "icon.more",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "More",
+  "description": "More icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 23,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='5' cy='12' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

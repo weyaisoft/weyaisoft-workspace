@@ -1,0 +1,26 @@
+{
+  "id": "menu.dock",
+  "parent_id": "store.templates",
+  "kind": "menu",
+  "label": "Dock menu",
+  "description": "Every dock's right-click menu (the dock kind's default menu).",
+  "order": 21,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "dock",
+        "label": "Dock"
+      },
+      {
+        "id": "size",
+        "label": ""
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

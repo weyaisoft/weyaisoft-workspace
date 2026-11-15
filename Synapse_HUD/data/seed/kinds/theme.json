@@ -850,7 +850,8 @@
       "move",
       "delete"
     ],
-    "capabilities": []
+    "capabilities": [],
+    "render": null
   },
   "settings": {},
   "permissions": []

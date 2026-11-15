@@ -85,7 +85,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "text_input"
   },
   "settings": {},
   "permissions": []

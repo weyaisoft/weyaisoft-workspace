@@ -77,7 +77,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "toggle"
   },
   "settings": {},
   "permissions": []
