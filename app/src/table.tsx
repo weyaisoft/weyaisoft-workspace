@@ -9,6 +9,7 @@
 // The plain prop draws a table to read: headings as labels that don't sort, no row count, and rows that are neither focus
 // stops nor selected by a press (a capsule's Help actions). More rows than a page still page. The checks prop draws a check
 // box at the start of each row (issue 752, Roll back's capsules): pressing it sends the row's key as selecting the row does.
+// The headings_row prop takes the first record as the headings (a file save's preview, whose columns are the file's own).
 import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
@@ -22,12 +23,16 @@ export function Table({ view }: { view: RendererView }) {
   const rowsPort = view.ports.find(p => p.direction === 'in' && p.name === 'rows')
   const fields = new Map(recordFields(rowsPort?.value_type))
   const listed = view.readSetting('content.table.columns')
-  const columns = (Array.isArray(listed) && listed.length ? listed as string[] : [...fields.keys()]).filter(c => fields.has(c))
+  const named = (Array.isArray(listed) && listed.length ? listed as string[] : [...fields.keys()]).filter(c => fields.has(c))
   const stated = view.readSetting('content.table.sort')
   const [sort, setSort] = useState<Sort>(() => Array.isArray(stated) ? stated as Sort : [])
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<number | undefined>(undefined)
-  const all = records(view.values?.rows)
+  const given = records(view.values?.rows)
+  // headings_row (issue 752, a file save's preview): the first record heads the columns, and the rest are the rows.
+  const headed = view.inputs.headings_row === true
+  const headings = headed ? given?.[0] : undefined
+  const all = headed ? given?.slice(1) : given
   const key = typeof view.inputs.key === 'string' ? view.inputs.key : undefined
   const pinned = typeof view.inputs.pinned === 'string' ? view.inputs.pinned : undefined
   const pinFirst = view.readSetting('content.table.pinned_first') !== false && pinned !== undefined
@@ -39,6 +44,7 @@ export function Table({ view }: { view: RendererView }) {
   const off = typeof view.inputs.checks_off === 'string' ? view.inputs.checks_off : undefined
   const cells = useId()
   const size = typeof view.readSetting('content.table.page_size') === 'number' ? view.readSetting('content.table.page_size') as number : 25
+  const columns = headed ? named.filter(c => typeof headings?.[c] === 'string' && (headings[c] as string).trim() !== '') : named
   const ordered = useMemo(() => (all ?? []).map((record, at) => ({ record, at })).sort((a, b) => {
     if (pinFirst) {
       const pa = a.record[pinned!] === true, pb = b.record[pinned!] === true
@@ -50,8 +56,9 @@ export function Table({ view }: { view: RendererView }) {
     }
     return a.at - b.at
   }), [all, sort, pinFirst, pinned, fields])
-  // No records: the frame draws the capsule's empty state (src/capsule-state.ts), while state.show_empty is on.
-  if (!all || !all.length) return null
+  // No records: the frame draws the capsule's empty state (src/capsule-state.ts), while state.show_empty is on. A table
+  // headed by its first record still draws its headings over no rows (a file save's preview of an empty file).
+  if (!all || (!all.length && !headings)) return null
   if (!columns.length) {
     let empty: string
     try { empty = view.word('cas.state.empty') } catch { empty = said('cas.state.empty') }
@@ -59,7 +66,7 @@ export function Table({ view }: { view: RendererView }) {
   }
   const pages = Math.max(1, Math.ceil(ordered.length / size)), at = Math.min(page, pages - 1)
   const shownRows = ordered.slice(at * size, at * size + size)
-  const heading = (column: string) => { try { return labels[column] ? view.word(labels[column]) : words(column) } catch { return words(column) } }
+  const heading = (column: string) => { if (headed) return String(headings?.[column] ?? ''); try { return labels[column] ? view.word(labels[column]) : words(column) } catch { return words(column) } }
   const press = (column: string) => {
     setSort(previous => previous[0]?.column === column ? [{ column, desc: !previous[0].desc }] : [{ column, desc: false }])
     setPage(0)

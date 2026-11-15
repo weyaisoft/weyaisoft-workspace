@@ -99,6 +99,21 @@ test('a table with checks draws a named check box per row that sends its key; ch
   expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
 })
 
+test('a table with headings_row heads its columns from the first record and leaves out a column with no heading', () => {
+  // A file save's preview (cas.file_save.rows): the file's own first row heads the columns.
+  const cells = (values: string[]) => Object.fromEntries(Array.from({ length: 32 }, (_, n) => [`c${String(n + 1).padStart(2, '0')}`, values[n] ?? '']))
+  const rows = [cells(['amount', 'date', 'description']), cells(['-12.50', '2026-11-01', 'Smith, J']), cells(['4.00', '2026-11-02', ''])]
+  const { container } = render(<renderers.table {...view('cas.file_save.rows', { rows })} />)
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['amount', 'date', 'description'])
+  expect([...container.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent)))
+    .toEqual([['-12.50', '2026-11-01', 'Smith, J'], ['4.00', '2026-11-02', '']])
+  // A file with no rows under its headings still shows them.
+  cleanup()
+  const empty = render(<renderers.table {...view('cas.file_save.rows', { rows: rows.slice(0, 1) })} />).container
+  expect([...empty.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['amount', 'date', 'description'])
+  expect(empty.querySelectorAll('tbody tr')).toHaveLength(0)
+})
+
 test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
   const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
   expect(container.querySelector('table')).toBeNull()

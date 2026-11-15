@@ -1,0 +1,96 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save.deny",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.deny",
+    "intent": "Deny the save.",
+    "description": "Writes nothing and ends the save refused."
+  },
+  "home": {
+    "capsule": "cas.file_save.actions",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "context",
+        "ref": "deny"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "show_deny"
+      }
+    }
+  ],
+  "values": {
+    "placement.moves": "nowhere",
+    "placement.order": 4,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "text_colour": {
+            "token": "text"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

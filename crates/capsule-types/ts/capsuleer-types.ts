@@ -3738,6 +3738,14 @@ export namespace renderer_contracts {
               "bool"
             ];
           };
+          headings_row: {
+            purpose: "True takes the first record as the headings, as a file's preview does: each column is headed by that record's value in it and a column whose heading is blank is not drawn; the rest are the rows.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
         };
       };
       text: {
