@@ -1,0 +1,173 @@
+"""The window host's logic that needs no window (IMP-0010): placement from a dock's settings and an edit-mode move
+written back; the no-activation patch matching the installed pywebview; the owner's answer reaching only the asking agent,
+its grant once; the edit capability; the ask surface's records hidden from agents. The windows themselves are proven
+in the Windows VM (TST-0007, docs/evidence/window-host.md), never on the owner's PC."""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core.answers import Answers
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.host import patch, place
+from synapse_hud.service.tools import Refused, Tools
+
+MONITORS = [{"name": "\\\\.\\DISPLAY2", "rect": [1280, 0, 1920, 1080], "work": [1280, 0, 1920, 1040], "primary": False},
+            {"name": "\\\\.\\DISPLAY1", "rect": [0, 0, 1280, 800], "work": [0, 0, 1280, 760], "primary": True}]
+
+
+class Placement(unittest.TestCase):
+    def test_anchor_offsets_region_and_a_move_written_back(self):
+        pl = {"anchor": "top_right", "offset_x": -16, "offset_y": 16}
+        where = place.area(pl, MONITORS)
+        self.assertEqual(where, [0, 0, 1280, 760])  # No monitor named: the primary's work area.
+        dock = place.dock_rect(pl, where, [120, 44])
+        self.assertEqual(dock, [1280 - 120 - 16, 16, 120, 44])
+        self.assertEqual(place.dock_rect({"anchor": "bottom", "offset_y": -24}, where, [200, 40]), [540, 696, 200, 40])
+        self.assertEqual(place.area({"monitor": "\\\\.\\display2", "region": {"x": 0.5, "y": 0, "width": 0.5,
+                                                                          "height": 1}}, MONITORS),
+                         [2240, 0, 960, 1040])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], scale=1.5)[:2], [1280 - 120 - 24, 24])
+        # Dragged 100 left and 50 down: the offsets carry it, so the dock is drawn where he let go.
+        moved = place.moved_offsets(pl, -100, 50)
+        self.assertEqual((moved["anchor"], moved["offset_x"], moved["offset_y"]), ("top_right", -116, 66))
+        self.assertEqual(place.dock_rect(moved, where, [120, 44])[:2], [dock[0] - 100, dock[1] + 50])
+        # The page is told where the dock sits on the work area; the window is the box the page reports back (the
+        # dock with a menu it opened upward, near the bottom), kept inside the work area. The dock does not move.
+        low = place.dock_rect({"anchor": "bottom", "offset_y": -24}, where, [82, 44])
+        self.assertEqual(place.frame(low, where, 1.0, {}, [82, 44]), {"width": 1280, "height": 760, "x": 599, "y": 692})
+        drawn = {"x": 599, "y": 342, "width": 272, "height": 394}  # Menu above the dock: from 342 down to the dock.
+        self.assertEqual(place.from_page(drawn, where, 1.0), [599, 342, 272, 394])
+        self.assertEqual(place.from_page({**drawn, "x": 1100}, where, 1.0)[0], 1280 - 272)
+        self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
+                                     [300, 60])["size"], {"width": 300, "height": 60})
+
+    def test_size_fit_kept_and_limits(self):
+        self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
+        kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
+        self.assertEqual(place.size(kept, [120, 44], 1.25), [375, 250])
+        self.assertEqual(place.size({"sizing": {"mode": "fit", "size": {"width": 300, "height": 200}}}, [120, 44], 1),
+                         [120, 44])  # A kept size counts only while the dock is resizable.
+        self.assertEqual(place.size({"frame": {"min_width": 150, "max_height": 30}}, [120, 44], 1), [150, 30])
+
+
+class Patch(unittest.TestCase):
+    def test_no_activation_patch_matches_the_installed_pywebview(self):
+        import importlib.metadata
+        import importlib.util
+        folder = Path(importlib.util.find_spec("webview").submodule_search_locations[0]) / "platforms"
+        texts = {n: (folder / n).read_text(encoding="utf-8") for n in ("winforms.py", "edgechromium.py")}
+        self.assertEqual(patch.check(importlib.metadata.version("pywebview"), texts), [])
+        self.assertTrue(patch.check("6.2.2", texts))
+        self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
+            "self.browser.webview.Focus()", "pass")}))
+
+
+class AsksAndEdit(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-host-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.perms = Permissions(self.store)
+        services = Services(self.store)
+        self.addCleanup(services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(System(), services))
+        self.answers = Answers(self.perms)
+        self.tools = Tools(self.store, self.perms, self.hud, self.answers)
+
+    def test_owner_answer_reaches_only_the_asking_agent_and_its_grant_works_once(self):
+        args = {"node": "hud.control.theme", "parent_id": "hud.programs"}
+        asked = self.tools.call("agent:alpha", "move", args)
+        self.assertEqual(asked["answer"], "ask")
+        ask_id = asked["ask_id"]
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "waiting")
+        self.assertEqual(self.tools.call("agent:beta", "answer", {"ask_id": ask_id})["answer"], "unknown")
+        told = []
+        self.answers.listeners.append(lambda *a: told.append(a))
+        ask = self.perms.pending()[ask_id]  # What the trusted surface does on the owner's click on Approve.
+        self.answers.give(ask, ask_id, self.perms.approve(ask_id, by="owner"))
+        self.assertEqual(told, [("agent:alpha", ask_id, "approved")])
+        self.assertEqual(self.tools.call("agent:beta", "answer", {"ask_id": ask_id})["answer"], "unknown")
+        got = self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})
+        self.assertEqual(got["answer"], "approved")
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "unknown")  # Once.
+        done = self.tools.call("agent:alpha", "move", {**args, "grant": got["grant"]})
+        self.assertEqual((done["answer"], self.store.get("hud.control.theme")["parent_id"]), ("allow", "hud.programs"))
+        again = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.control",
+                                                        "grant": got["grant"]})
+        self.assertEqual(again["answer"], "ask")  # The spent grant lets nothing through.
+
+        refused = self.tools.call("agent:alpha", "move", {"node": "hud.control.lights", "parent_id": "hud.programs"})
+        ask = self.perms.pending()[refused["ask_id"]]
+        self.perms.refuse(refused["ask_id"], by="owner")
+        self.answers.refused(ask, refused["ask_id"])
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": refused["ask_id"]})["answer"], "refused")
+        with self.assertRaises(Refused):
+            self.tools.call("agent:alpha", "answer", {"ask_id": "not-an-ask"})
+
+    def test_only_a_real_click_on_the_ask_drawn_answers_it(self):
+        """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
+        surface answer_after_s, or a press for an ask the page did not draw never answers; the owner's real click does."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host.host import Host
+        now = [100.0]
+        host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
+        seen = {}
+        host.clicks = SimpleNamespace(seen=lambda: dict(seen), start=lambda: True, stop=lambda: None)
+        first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
+        ask_id = first["ask_id"]
+        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0})
+        host.ask_shown = ask_id
+        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}})  # Drawn and shown at 100.0; counts from 101.0.
+        rect = [500, 300, 300, 120]
+
+        def click(at, injected=False, ask=ask_id):
+            seen.update(down=(at, 600, 350, injected), up=(at + 0.1, 600, 350, injected))
+            now[0] = at + 0.2
+            with mock.patch("synapse_hud.host.host.win32.rect", return_value=rect), \
+                    mock.patch("synapse_hud.host.host.win32.cursor", return_value=(600, 350)):
+                host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask})
+            return self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"]
+
+        self.assertEqual(click(105.0, injected=True), "waiting")  # Another program's made-up click.
+        self.assertEqual(click(100.5), "waiting")  # It popped up under the pointer as he clicked something else.
+        self.assertEqual(click(105.0, ask="ask-0123456789abcdef"), "waiting")  # The page drew another ask.
+        self.assertEqual(click(106.0), "approved")
+
+    def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
+        heard = []
+        self.hud.view.listeners.append(lambda view, raised: heard.append(view.edit))
+        self.assertEqual(self.hud.run("owner", "hud.control.edit")["state"], "done")
+        self.assertTrue(self.hud.view.edit)
+        self.hud.run("owner", "hud.control.edit")
+        self.assertEqual((self.hud.view.edit, heard), (False, [True, False]))
+        self.assertEqual(self.hud.run("agent:alpha", "hud.control.edit")["state"], "waiting")  # Agents ask.
+
+    def test_ask_surface_records_are_hidden_from_agents_and_closed_to_them(self):
+        changes = []
+        self.store.listeners.append(lambda: changes.append(1))
+        for name, args in (("describe", {"node": "hud.ask"}), ("delete", {"node": "hud.ask.approve"}),
+                           ("move", {"node": "hud.ask.approve", "parent_id": "hud.control"})):
+            with self.assertRaises(Refused, msg=name):
+                self.tools.call("agent:alpha", name, args)
+        found = self.tools.call("agent:alpha", "find", {"text": "Approve"})["found"]
+        self.assertTrue(found)  # The search sees other nodes (the Approve icon), never the ask surface's.
+        self.assertFalse([n for n in found if n["id"].startswith("hud.ask")])
+        self.assertTrue([n for n in self.tools.call("owner", "find", {"text": "Approve"})["found"]
+                         if n["id"] == "hud.ask.approve"])
+        self.assertEqual(changes, [])
+        self.store.update("hud.ask", {"label": "Approve this?"}, self.store.get("hud.ask")["revision"])
+        self.assertEqual(changes, [1])  # A committed write tells the store's listeners (the host redraws).
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -46,11 +46,18 @@
         "minimum": 1,
         "maximum": 86400,
         "description": "Seconds an ask waits for the owner before it ends unanswered; read from the permission defaults (store.permissions) only."
+      },
+      "answer_after_s": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Seconds an ask must have been drawn on the trusted surface before a click on it counts, so a click meant for whatever was under the pointer before never answers it; read from the permission defaults (store.permissions) only."
       }
     },
     "default_settings": {
       "grant_lapse_s": 300,
-      "ask_timeout_s": 600
+      "ask_timeout_s": 600,
+      "answer_after_s": 1
     },
     "sits_under": [
       "*"

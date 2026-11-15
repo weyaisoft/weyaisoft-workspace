@@ -1,0 +1,17 @@
+{
+  "id": "hud.test.field",
+  "parent_id": "hud.test",
+  "kind": "text_input",
+  "label": "Note",
+  "description": "VM proof only: Note.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Note",
+    "value": "",
+    "placeholder": "type here"
+  },
+  "settings": {},
+  "permissions": []
+}

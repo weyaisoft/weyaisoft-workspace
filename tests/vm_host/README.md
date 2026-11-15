@@ -1,0 +1,18 @@
+# Window host proof in a Windows VM (IMP-0010, TST-0007, TST-0014 automated)
+
+Runs only in a throwaway Cua Windows VM on linux-host, never on the owner's PC: it opens real windows and sends input.
+Evidence from the last run: `docs/evidence/window-host.md`.
+
+1. `bash tests/vm_host/pack.sh` (from the repo, on this PC): packs HEAD with the VM-only test docks in `seed/`
+   (a text field dock and a click-through dock over the click target) and copies everything to linux-host.
+2. On linux-host: `CUA_TELEMETRY_ENABLED=off cua sb create windows --name synhud-imp10 --kind vm --runtime qemu
+   --cpu 4 --memory 8`, then in `~/synhud-imp10`: make `C:/hud/ps` in the guest, `./g.sh push` each `ps/*.ps1` to
+   `C:/hud/ps/`, `app.zip` to `C:/hud/app.zip`, `agent.py` to `C:/hud/agent.py`.
+3. Guest set-up with `./g.sh run STEP`: `unzip`, `wv2install` (Microsoft's signed bootstrapper; refused unless its
+   signature is valid), `pip`, `minconsoles`, `target`, `notepad`, `layout`, `fg`.
+4. `bash final.sh > final.out`: every check on one build from a fresh database. `./g.sh shot NAME` pairs an in-guest
+   screenshot (capture exclusion applies) with a QEMU screendump (ground truth); input comes from inside the guest
+   (`SetCursorPos`, `mouse_event`, `keybd_event`) because cua's own click brings windows forward.
+5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
+
+Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.

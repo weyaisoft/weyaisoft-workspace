@@ -1,0 +1,25 @@
+{
+  "id": "hud.test.ct",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Click-through test",
+  "description": "VM proof only: Click-through test.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Click-through test"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_left",
+      "offset_x": 60,
+      "offset_y": 380
+    },
+    "frame": {
+      "click_through": true
+    },
+    "item_style": "labels"
+  },
+  "permissions": []
+}

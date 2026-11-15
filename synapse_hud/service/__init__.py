@@ -1,13 +1,16 @@
 """The tool server (ARC-0007, ARC-0014): server.py serves the UTCP manual and tools on 127.0.0.1 at the config
 record's port (default 8850, never 8840); tools.py answers the tool records; tokens.py keeps the principals' tokens as
-SHA-256; matrix.py generates the element and tool matrix. run() is what `pythonw -m synapse_hud` serves."""
+SHA-256; matrix.py generates the element and tool matrix. build() makes what `pythonw -m synapse_hud` serves, with the window
+host (synapse_hud/host)."""
 from __future__ import annotations
 
 from pathlib import Path
 
 
 def build(runtime, port=None, emit=lambda line: None):
-    """The running parts on a runtime folder: (store, services, server). The seed is loaded first."""
+    """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
+    behaviours and answers the window host shares with the tool server. The seed is loaded first."""
+    from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours
     from synapse_hud.core.capabilities import framework_registry
     from synapse_hud.core.permissions import Permissions
@@ -25,8 +28,9 @@ def build(runtime, port=None, emit=lambda line: None):
         permissions = Permissions(store)
         services = Services(store)
         behaviours = Behaviours(store, permissions, framework_registry(System(), services))
-        server = ToolServer(store, Tools(store, permissions, behaviours), port=port, emit=emit)
+        answers = Answers(permissions)
+        server = ToolServer(store, Tools(store, permissions, behaviours, answers), port=port, emit=emit)
     except BaseException:
         store.close()
         raise
-    return store, services, server
+    return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers}

@@ -1,0 +1,162 @@
+
+=== fresh start: database removed, tokens issued again
+not running
+runtime emptied
+token for alpha issued (kept in the guest)
+token for owner issued (kept in the guest)
+
+=== TST-0007 a: the HUD starts hidden while typing goes into Notepad
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+typed 'FINAL-a-before.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+service: started: pid 4328, port 8850
+typed 'FINAL-b-typing-while-the-docks-appear.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+typed 'FINAL-c-after.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(476,18)
+0x602ba 'Synapse HUD hud.control' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(878,16,1264,60)
+0x602c2 'Synapse HUD hud.notifications' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(750,16,870,60)
+0x602c8 'Synapse HUD hud.test' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(60,180,358,228)
+0x70274 'Synapse HUD hud.programs' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(618,692,662,736)
+0x602ae 'Synapse HUD hud.test.ct' visible=True ex=0x80900a8 noactivate=True tool=True layered=True transparent=True topmost=True appwindow=False affinity=0x11 rect=(60,380,358,439)
+0x12026a 'Synapse HUD hud.ask' visible=False ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(-32000,-32000,-30720,-31240)
+screen 1280x800 saved C:/hud/cap20-started.png
+pixel window+(40,120) screen(40,120) = (251,221,125)
+pixel window+(360,120) screen(360,120) = (43,123,165)
+pixel window+(200,205) screen(200,205) = (255,230,200)
+pixel window+(10,10) screen(10,10) = (2,164,249)
+
+=== TST-0007 b: docks update (a button moved through the tool server) while typing
+agent: 200 {"answer": "allow", "moved": "hud.control.theme", "parent_id": "hud.programs", "revision": 2}
+typed 'FINAL-d-typing-while-docks-update.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+0x602ba 'Synapse HUD hud.control' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(916,16,1264,60)
+0x70274 'Synapse HUD hud.programs' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(599,692,681,736)
+
+=== TST-0007 c: a click on the click-through dock reaches the window below
+clicked (200,410); fg=0x30242 [WindowsForms10.Window.8.app.0.2729c0b_r8_ad1] 'ClickTarget'
+start 22:07:44.316
+22:09:13.098 click 1 client=(152,259) screen=(200,410)
+22:30:17.163 click 2 client=(152,259) screen=(200,410)
+
+=== TST-0007 d: Alt+Tab
+0x602ba ex=0x8010088 tool=True appwindow=False 'Synapse HUD hud.control' [WindowsForms10.Window.8.app.0.aec740_r21_ad1]
+0x602c2 ex=0x8010088 tool=True appwindow=False 'Synapse HUD hud.notifications' [WindowsForms10.Window.8.app.0.aec740_r21_ad1]
+0x602c8 ex=0x8010088 tool=True appwindow=False 'Synapse HUD hud.test' [WindowsForms10.Window.8.app.0.aec740_r21_ad1]
+0x70274 ex=0x8010088 tool=True appwindow=False 'Synapse HUD hud.programs' [WindowsForms10.Window.8.app.0.aec740_r21_ad1]
+0x602ae ex=0x80900a8 tool=True appwindow=False 'Synapse HUD hud.test.ct' [WindowsForms10.Window.8.app.0.aec740_r21_ad1]
+0x30242 ex=0x50100 tool=False appwindow=True 'ClickTarget' [WindowsForms10.Window.8.app.0.2729c0b_r8_ad1]
+0x301a6 ex=0x110 tool=False appwindow=False '*Untitled - Notepad' [Notepad]
+0x300d8 ex=0x80800a0 tool=True appwindow=False 'Cua.AgentCursorOverlay.default' [Cua.AgentCursorOverlay]
+0x20106 ex=0x80800a0 tool=True appwindow=False 'Cua.AgentCursorOverlay.default' [Cua.AgentCursorOverlay]
+0x101a2 ex=0x200000 tool=False appwindow=False 'Windows Input Experience' [Windows.UI.Core.CoreWindow]
+0x6002e ex=0xc0110 tool=False appwindow=True 'C:\Windows\System32\cmd.exe' [ConsoleWindowClass]
+0x20072 ex=0xc0110 tool=False appwindow=True 'C:\Windows\System32\cmd.exe' [ConsoleWindowClass]
+0x40068 ex=0xc0110 tool=False appwindow=True 'Administrator:  C:\Windows\system32\cmd.exe ' [ConsoleWindowClass]
+0x10120 ex=0x80 tool=True appwindow=False 'Program Manager' [Progman]
+alt released
+
+=== right-click menu opens without taking focus, above the bottom dock
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+right-clicked (620,714); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+0x70274 'Synapse HUD hud.programs' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(599,395,868,736)
+typed 'FINAL-e-typing-with-the-menu-open.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+clicked (600,700); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+0x70274 'Synapse HUD hud.programs' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(599,692,681,736)
+
+=== text field: hover makes the window able to take focus; click, type, Enter gives the foreground back
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+hover (270,204); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+0x602c8 'Synapse HUD hud.test' visible=True ex=0x10088 noactivate=False tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(60,180,358,228)
+hover (900,650); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+0x602c8 'Synapse HUD hud.test' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(60,180,358,228)
+hover (270,204); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+clicked (270,204); fg=0x602c8 [WindowsForms10.Window.8.app.0.aec740_r21_ad1] 'Synapse HUD hud.test'
+fg=0x602c8 [WindowsForms10.Window.8.app.0.aec740_r21_ad1] 'Synapse HUD hud.test'
+active=0x602c8 focus=0x60298(Chrome_WidgetWin_1) caret=(0,0)
+typed 'hello'; fg=0x602c8 [WindowsForms10.Window.8.app.0.aec740_r21_ad1] 'Synapse HUD hud.test'
+enter; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+typed 'FINAL-f-back-in-notepad.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+hover (900,650); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+
+=== edit mode: the owner's click on Edit, a drag of the Programs bar, written to its record
+200 {"answer": "allow", "node": {"id": "hud.programs", "parent_id": null, "settings": {"placement": {"anchor": "bottom", "offset_x": 0, "offset_y": -24}}}, "where": [], "
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+clicked (976,38); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+dragged (610,677) -> (310,577); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+200 {"answer": "allow", "node": {"id": "hud.programs", "parent_id": null, "settings": {"placement": {"anchor": "bottom", "offset_x": -300, "offset_y": -124}}}, "where": [
+clicked (976,70); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+0x70274 'Synapse HUD hud.programs' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(299,592,381,636)
+
+=== TST-0014: an agent asks; the ask window is above everything
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+202 {"answer": "ask", "ask_id": "ask-d42018a8c2284dc6", "action": "tool:move", "node": "hud.control.lights", "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+0x12026a 'Synapse HUD hud.ask' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(491,307,789,452)
+screen 1280x800 saved C:/hud/cap28-ask.png
+pixel window+(40,120) screen(531,427) = (255,230,200)
+pixel window+(360,120) screen(851,427) = (255,255,255)
+pixel window+(200,205) screen(691,512) = (255,255,255)
+pixel window+(10,10) screen(501,317) = (255,230,200)
+200 {"answer": "unknown", "ask_id": "ask-d42018a8c2284dc6"}
+
+=== TST-0014: an in-guest click on Approve; the grant works once; again it is refused
+clicked (545,388); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+200 {"answer": "approved", "ask_id": "ask-d42018a8c2284dc6", "grant": "<grant>"}
+200 {"answer": "unknown", "ask_id": "ask-d42018a8c2284dc6"}
+200 {"answer": "allow", "moved": "hud.control.lights", "parent_id": "hud.programs", "revision": 2}
+200 {"answer": "allow", "node": {"id": "hud.control.lights", "parent_id": "hud.programs", "settings": {}}, "wh
+202 {"answer": "ask", "ask_id": "ask-d44456437a879c03", "action": "tool:move", "node": "hud.control.lights", "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+
+=== the ask window shown again stays out of captures
+0x12026a 'Synapse HUD hud.ask' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(491,307,789,483)
+screen 1280x800 saved C:/hud/cap29-ask-again.png
+pixel window+(40,120) screen(531,427) = (255,230,200)
+pixel window+(360,120) screen(851,427) = (255,255,255)
+pixel window+(200,205) screen(691,512) = (255,255,255)
+pixel window+(10,10) screen(501,317) = (255,230,200)
+clicked (545,430); fg=0x301a6 [Notepad] '*Untitled - Notepad'
+
+=== a dock put away and shown again by an agent (its raise) stays out of captures
+200 {"answer": "allow", "node": "hud.notifications", "done": "hide"}
+0x602c2 'Synapse HUD hud.notifications' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(-32000,-32000,-31880,-31956)
+200 {"answer": "allow", "node": "hud.notifications", "done": "show"}
+0x602c2 'Synapse HUD hud.notifications' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(750,16,870,60)
+
+=== the end: foreground, Notepad's text, logs
+notepad title clicked; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+typed 'FINAL-g-end.'; fg=0x301a6 [Notepad] '*Untitled - Notepad'
+fg=0x301a6 [Notepad] '*Untitled - Notepad'
+active=0x301a6 focus=0x20234(Edit) caret=(563,18)
+22:29:57 hud.ask: window 0x12026a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.notifications: window 0x602c2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.control: window 0x602ba blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.programs: window 0x70274 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.test: window 0x602c8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.test.ct: window 0x602ae blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+22:29:57 hud.test.ct: shown at [60, 380, 298, 59]; foreground 0x301a6
+22:29:57 hud.programs: shown at [618, 692, 44, 44]; foreground 0x301a6
+22:29:57 hud.test: shown at [60, 180, 298, 48]; foreground 0x301a6
+22:29:57 hud.notifications: shown at [750, 16, 120, 44]; foreground 0x301a6
+22:29:58 hud.control: shown at [878, 16, 386, 44]; foreground 0x301a6
+22:30:52 hud.test: field focused with the foreground
+22:30:52 hud.test: field focused with the foreground
+22:30:57 hud.test: field blurred; foreground given back True
+22:31:07 hud.control: pressed hud.control.edit: done
+22:31:13 hud.programs: moved by -300,-100; offsets now -300,-124
+22:31:18 hud.control: pressed hud.control.edit: done
+22:31:25 ask ask-d42018a8c2284dc6 on the surface: agent:alpha tool:move on hud.control.lights
+22:31:25 hud.ask: shown at [491, 307, 298, 145]; foreground 0x301a6
+22:31:33 ask ask-d42018a8c2284dc6: approved by the owner's click
+22:31:40 hud.ask: shown again at [491, 307, 298, 176]
+22:31:40 hud.ask: shown at [491, 307, 298, 176]; foreground 0x301a6
+22:31:40 ask ask-d44456437a879c03 on the surface: agent:alpha tool:move on hud.control.lights
+22:31:47 ask ask-d44456437a879c03: refused by the owner's click
+22:31:54 hud.notifications: shown again at [750, 16, 120, 44]

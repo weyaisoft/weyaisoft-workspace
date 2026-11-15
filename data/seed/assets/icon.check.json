@@ -1,0 +1,18 @@
+{
+  "id": "icon.check",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Check",
+  "description": "Check icon: a 24-unit line drawing in the REQ-0014 icon set's style, for Approve.",
+  "order": 40,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

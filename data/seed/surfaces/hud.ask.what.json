@@ -1,0 +1,16 @@
+{
+  "id": "hud.ask.what",
+  "parent_id": "hud.ask",
+  "kind": "heading",
+  "label": "Who asks",
+  "description": "Names the caller and the action; {caller}, {action}, {node} and {node_id} are filled in from the ask.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "text": "{caller} asks to {action}",
+    "tone": "warning"
+  },
+  "settings": {},
+  "permissions": []
+}

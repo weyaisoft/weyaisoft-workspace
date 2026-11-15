@@ -1,0 +1,54 @@
+{
+  "id": "tool.answer",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "answer",
+  "description": "the owner's answer to one of your own asks, given on the trusted ask surface: waiting, approved (with the grant, given once: call the asking tool again with the same inputs and this grant), refused, or unknown.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "answer",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ask_id": {
+          "type": "string",
+          "pattern": "^ask-[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "ask_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "waiting",
+            "approved",
+            "refused",
+            "unknown"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "grant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer",
+        "ask_id"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:answer",
+    "capability": "ask.answer"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -81,7 +81,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(status, 200)
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
-        self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix"})
+        self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer"})
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

@@ -1,0 +1,91 @@
+"""Where a dock's window goes and how big it is, from the dock's settings (REQ-0004, ARC-0011). Pure functions, no
+window code: rects are [x, y, width, height] in device pixels, sizes from the page in page pixels times the scale.
+
+- The area: the monitor the placement names (by device name, any case; else the primary), its work area, narrowed to
+  the placement's region when it has one (fractions of the work area).
+- The dock: put at the anchor inside the area, plus the offsets (page pixels). 'full' fills the area.
+- Its size: what the page drew (fit), or for a resizable dock the size the owner gave it (sizing.size), within the
+  frame's minimum and maximum.
+- The page: told the work area and where the dock sits in it (frame), so it opens a menu or tooltip where there is
+  room; the window is then the box the page reports (from_page), inside the work area. The dock never moves for it.
+"""
+from __future__ import annotations
+
+
+def area(placement, monitors):
+    if not monitors:
+        return [0, 0, 1280, 800]
+    name = (placement or {}).get("monitor")
+    monitor = next((m for m in monitors if name and m["name"].lower() == name.lower()), None) \
+        or next((m for m in monitors if m["primary"]), monitors[0])
+    x, y, w, h = monitor["work"]
+    region = (placement or {}).get("region")
+    if region:
+        return [x + round(region["x"] * w), y + round(region["y"] * h),
+                max(1, round(region["width"] * w)), max(1, round(region["height"] * h))]
+    return [x, y, w, h]
+
+
+def work(placement, monitors):
+    """The whole work area of the placement's monitor (a region does not narrow it)."""
+    return area({k: v for k, v in (placement or {}).items() if k != "region"}, monitors)
+
+
+def size(settings, drawn, scale):
+    """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within the frame's limits."""
+    sizing, frame = settings.get("sizing") or {}, settings.get("frame") or {}
+    kept = sizing.get("size") if sizing.get("mode") == "resizable" else None
+    w, h = (kept["width"], kept["height"]) if kept else drawn
+    w = min(max(w, frame.get("min_width", 1)), frame.get("max_width", 20000))
+    h = min(max(h, frame.get("min_height", 1)), frame.get("max_height", 20000))
+    return [max(1, round(w * scale)), max(1, round(h * scale))]
+
+
+def dock_rect(placement, where, dock_size, scale=1.0):
+    """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale)."""
+    placement = placement or {}
+    ax, ay, aw, ah = where
+    w, h = dock_size
+    anchor = placement.get("anchor", "top_right")
+    if anchor == "full":
+        x, y, w, h = ax, ay, aw, ah
+    else:
+        x = {"left": ax, "top_left": ax, "bottom_left": ax, "right": ax + aw - w, "top_right": ax + aw - w,
+             "bottom_right": ax + aw - w}.get(anchor, ax + (aw - w) // 2)
+        y = {"top": ay, "top_left": ay, "top_right": ay, "bottom": ay + ah - h, "bottom_left": ay + ah - h,
+             "bottom_right": ay + ah - h}.get(anchor, ay + (ah - h) // 2)
+    return [x + round(placement.get("offset_x", 0) * scale), y + round(placement.get("offset_y", 0) * scale), w, h]
+
+
+def inside(rect, bounds):
+    """rect moved (not resized, unless bigger than bounds) so it lies inside bounds."""
+    x, y, w, h = rect
+    bx, by, bw, bh = bounds
+    w, h = min(w, bw), min(h, bh)
+    return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
+
+
+def frame(dock, work, scale, sizing, size):
+    """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
+    kept size of a resizable dock."""
+    out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
+           "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
+    if sizing.get("mode") == "resizable" and sizing.get("size"):
+        out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
+    return out
+
+
+def from_page(drawn, work, scale):
+    """The window: the box the page reports (dock with its menu or tooltip, page pixels in the work area), in device
+    pixels, kept inside the work area."""
+    return inside([work[0] + round(drawn["x"] * scale), work[1] + round(drawn["y"] * scale),
+                   max(1, round(drawn["width"] * scale)), max(1, round(drawn["height"] * scale))], work)
+
+
+def moved_offsets(placement, dx, dy, scale=1.0):
+    """The placement after the owner dragged the dock by dx, dy device pixels: its offsets (page pixels) carry the move,
+    so the anchor and the rest of the placement stay his."""
+    placement = dict(placement or {})
+    placement["offset_x"] = max(-20000, min(20000, placement.get("offset_x", 0) + round(dx / scale)))
+    placement["offset_y"] = max(-20000, min(20000, placement.get("offset_y", 0) + round(dy / scale)))
+    return placement

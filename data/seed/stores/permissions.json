@@ -70,6 +70,16 @@
       "who": "provider:*",
       "what": "tool:matrix",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:answer",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:answer",
+      "answer": "allow"
     }
   ]
 }

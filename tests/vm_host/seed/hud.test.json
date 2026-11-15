@@ -1,0 +1,23 @@
+{
+  "id": "hud.test",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Field test",
+  "description": "VM proof only: Field test.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Field test"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_left",
+      "offset_x": 60,
+      "offset_y": 180
+    },
+    "orientation": "column",
+    "item_style": "labels"
+  },
+  "permissions": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "hud.ask.where",
+  "parent_id": "hud.ask",
+  "kind": "text",
+  "label": "On what",
+  "description": "Names the node the action is on; filled in like the heading.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "text": "on {node} ({node_id})"
+  },
+  "settings": {},
+  "permissions": []
+}

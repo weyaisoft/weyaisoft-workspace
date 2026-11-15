@@ -140,7 +140,8 @@
       "program.start",
       "setting.change",
       "show",
-      "tool.run"
+      "tool.run",
+      "edit"
     ],
     "render": "button"
   },

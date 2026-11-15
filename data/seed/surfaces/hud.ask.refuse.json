@@ -1,0 +1,20 @@
+{
+  "id": "hud.ask.refuse",
+  "parent_id": "hud.ask",
+  "kind": "button",
+  "label": "Refuse",
+  "description": "Refuses the ask; nothing happens.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Refuse",
+    "icon": "icon.close",
+    "tooltip": null,
+    "hotkey": null,
+    "tone": "warning",
+    "does": "Refuses this ask."
+  },
+  "settings": {},
+  "permissions": []
+}
