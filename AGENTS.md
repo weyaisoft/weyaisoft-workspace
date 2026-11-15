@@ -31,7 +31,7 @@ Load the `workflow` skill before briefing, starting a sub-agent or merging, `imp
 - **Publishing needs the owner's go-ahead each time:** a release tag, a tarball upload, npm. Never run the release script's tag-and-upload step without it.
 - **Design gaps are settled with the spec's author** (DEC-0001), from the spec and its reviews under `.design/`, not by asking the owner. Product direction is the owner's (`decisions.json`).
 - **The planning records** are `PRD/brainstorm.json`, `prd.json`, `architecture.json` and `implementation.json` (`PRD/README.md`). Check them with `scripts/validate_planning.py --base <ref>` and `scripts/validate_records.py`. Requirement tracing is retired: `PRD/traceability.json`, its scripts and `trace:` comments are unused and not maintained. Hand-kept tracking is retired too: `memory.json`, `changelog.json` and `patterns.json` are unused; progress is read from Git, durable choices go in `decisions.json` and known traps in `pitfalls.json`.
-- **UI is desktop only.** A new screen in the approved look gets a mockup under `PRD/mockups/`, is shown to the owner and built.
+- **UI is desktop only.** New screens, states and entries in the approved look are built straight into the existing components and shown to the owner as screenshots of the built screen. No mockup is drawn for them. A mockup under `PRD/mockups/` is only for a look or layout the owner has not approved yet.
 - **Servers and VMs run on the Ubuntu server**, through the `fleet-server` and `fleet-vm` skills, never on the Windows PC. Test processes are short-lived, hidden and on 127.0.0.1.
 - **Convex:** local backend only, on 127.0.0.1. No Convex login, account or cloud deployment.
 
