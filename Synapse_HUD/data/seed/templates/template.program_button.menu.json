@@ -1,0 +1,22 @@
+{
+  "id": "template.program_button.menu",
+  "parent_id": "template.program_button",
+  "kind": "menu",
+  "label": "{name} menu",
+  "description": "The program entries the {name} button adds to the button menu.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "program",
+        "label": "Program"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

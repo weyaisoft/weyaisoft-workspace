@@ -1,0 +1,6 @@
+{"answer": "allow", "node": {"id": "hud.programs.t3code", "kind": "button", "label": "T3 Code", "description": "Starts T3 Code, or brings it to the front if it is open.", "parent_id": "hud.programs", "order": 0, "owner": "synapse", "revision": 1, "fields": {"behaviour": "hud.programs.t3code.press", "does": "Starts T3 Code (Beta), or brings it to the front.", "hotkey": null, "icon": "icon.t3code", "label": "T3 Code", "states": {"idle": {"label": "T3 Code"}, "open": {"label": "T3 Code, open"}}, "tooltip": null}, "settings": {}, "permissions": []}, "where": [{"id": "hud.programs", "kind": "dock",
+move 202 {"answer": "ask", "ask_id": "ask-c0fde5577d5b3fce", "action": "tool:move", "node": "hud.programs.t3code", "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+  waiting for the owner on ask-c0fde5577d5b3fce (the ask window)
+  approved; move again with the grant: 200 {"answer": "allow", "moved": "hud.programs.t3code", "parent_id": "hud.control", "revision": 2}
+
+[exited with code 0]

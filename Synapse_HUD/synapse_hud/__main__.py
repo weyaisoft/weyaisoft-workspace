@@ -3,7 +3,8 @@ server on the config record's port, runs the window host (every dock its own win
 main thread, and runs until its stop event is set.
 
 --runtime DIR runs on another runtime folder (the tests); --port N serves on another port (0: any free one);
---no-windows runs the tool server alone (the tests, so no window ever opens on the owner's PC). The running record
+--no-windows runs the tool server alone (the tests, so no window ever opens on the owner's PC). With windows, behaviours
+marked to run once at start (the Programs dock filling itself with the apps used most) run beside the window host. The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log.
@@ -81,6 +82,13 @@ def run_host(runtime, store, parts, claim):
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log)
+
+    def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
+        from synapse_hud.core.permissions import OWNER
+        for behaviour_id, run in parts["behaviours"].run_at_start(OWNER).items():
+            log(f"at start: {behaviour_id}: {run.get('state')} {run.get('error') or run.get('result') or ''}")
+
+    threading.Thread(target=at_start, daemon=True, name="at-start").start()
 
     def stop_when_asked():
         claim.wait_for_stop()

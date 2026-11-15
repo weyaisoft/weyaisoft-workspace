@@ -1,0 +1,259 @@
+"""The Programs dock fills itself with the apps used most (REQ-0025): UserAssist values parsed and ranked as
+Synapse_Overlay ranks them, the fill run once at the first start, and a removed app kept removed on later starts. Temp
+databases and fixture UserAssist values; the stand-ins are Windows' boundaries only (the registry's and the shell's
+answers, the icon picture, the process and window calls)."""
+import codecs
+import shutil
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from synapse_hud.core import apps
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import OWNER, Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.store import Store
+
+T3 = "\\".join(["C:", "Users", "owner", "AppData", "Local", "Programs", "t3code", "T3 Code (Beta).exe"])
+WINDIR = "C:\\Windows"
+PROGRAMS_X86 = "C:\\Program Files (x86)"
+FOLDERS = {apps.FOLDERID_Windows: WINDIR, "7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E": PROGRAMS_X86}
+
+
+def value(runs, focus_count, focus_ms, last=0):
+    """A UserAssist count value as Windows writes it (72 bytes)."""
+    data = bytearray(72)
+    struct.pack_into("<4I", data, 0, 0, runs, focus_count, focus_ms)
+    struct.pack_into("<Q", data, 60, last)
+    return bytes(data)
+
+
+def entry(name, runs, focus_count, focus_ms, last=0):
+    return apps.parse_count(codecs.encode(name, "rot13"), value(runs, focus_count, focus_ms, last))
+
+
+def exe_app(name, path, args=()):
+    return {"id": path, "name": name, "program": path, "args": list(args), "folder": path.rsplit("\\", 1)[0],
+            "start": True}
+
+
+CALC = "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"
+
+
+class RankingTests(unittest.TestCase):
+    def rank(self, entries, start, limit=10, on_disk=()):
+        return apps.most_used(entries, start, limit, folder=FOLDERS.get, link=lambda p: (None, None, None),
+                              exists=lambda p: p in on_disk,
+                              record=lambda i, n, t, a, u: exe_app(n, t))
+
+    def test_value_is_parsed_from_rot13_name_and_counts(self):
+        self.assertEqual(apps.parse_count(codecs.encode("C:\\X\\a.exe", "rot13"), value(3, 4, 5000, 77)),
+                         ("C:\\X\\a.exe", 3, 4, 5000, 77))
+        self.assertIsNone(apps.parse_count("short", b"\0" * 16))  # Not a count (the version value, say).
+
+    def test_ranked_by_focus_time_then_focus_count_then_runs_one_entry_per_app(self):
+        notepad = exe_app("Notepad", WINDIR + "\\System32\\notepad.exe")
+        game = exe_app("Game", PROGRAMS_X86 + "\\Game\\game.exe")
+        calc = {"id": CALC, "name": "Calculator", "app_id": CALC, "start": True}
+        tie_a, tie_b = exe_app("Alpha", "D:\\Alpha\\a.exe"), exe_app("Beta", "D:\\Beta\\b.exe")
+        entries = [
+            entry("UEME_CTLSESSION", 99, 99, 9_999_999),  # Windows' own counter.
+            entry("{F38BF404-1D43-42F2-9305-67DE0B28FC23}\\System32\\notepad.exe", 2, 3, 60_000),
+            entry("{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\\Game\\game.exe", 1, 1, 50_000),
+            entry(CALC, 5, 1, 20_000),
+            entry("C:\\Program Files\\WindowsApps\\Microsoft.WindowsCalculator_11.2_x64__8wekyb3d8bbwe\\Calc.exe",
+                  0, 1, 45_000),  # Same app by its versioned package folder: 65 s in all.
+            entry("D:\\Alpha\\a.exe", 1, 2, 1000), entry("D:\\Beta\\b.exe", 9, 2, 1000),  # Tie on time and focus.
+            entry(WINDIR + "\\System32\\PickerHost.exe", 1, 9, 999_000),  # A part of Windows, on no Start entry.
+            entry("D:\\Gone\\gone.exe", 1, 9, 999_000),  # No longer installed.
+        ]
+        ranked = self.rank(entries, [notepad, game, calc, tie_a, tie_b])
+        self.assertEqual([a["name"] for a in ranked], ["Calculator", "Notepad", "Game", "Beta", "Alpha"])
+        self.assertEqual([a["name"] for a in self.rank(entries, [notepad, game, calc, tie_a, tie_b], limit=2)],
+                         ["Calculator", "Notepad"])
+
+    def test_exe_on_no_start_entry_counts_while_it_is_installed(self):
+        ranked = self.rank([entry("E:\\Tools\\tool.exe", 1, 1, 10)], [], on_disk={"E:\\Tools\\tool.exe"})
+        self.assertEqual([a["name"] for a in ranked], ["tool"])
+
+
+class FakeWindows:
+    """Windows' answers for the fill: the ranked apps and a one-pixel icon."""
+
+    def __init__(self, ranked):
+        self.ranked, self.asked = ranked, []
+
+    def most_used(self, limit):
+        self.asked.append(limit)
+        return self.ranked[:limit]
+
+    def icon(self, app):
+        return None if app["name"] == "No Icon" else apps._png(1, 1, b"\x10\x20\x30\xff")
+
+
+class FillTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        ranked = [exe_app(f"App {n}", f"D:\\Apps\\app{n}.exe") for n in range(1, 10)]
+        ranked.insert(2, exe_app("T3 Code", T3))  # Already on the dock: not added twice.
+        ranked.insert(4, {"id": CALC, "name": "Calculator", "app_id": CALC})
+        ranked.append(exe_app("No Icon", "D:\\Apps\\noicon.exe"))
+        self.windows = FakeWindows(ranked)
+        self.open()
+
+    def open(self):
+        self.store = Store(self.dir / "hud.db", assets=self.dir / "assets")
+        self.store.load_seed()
+        self.behaviours = Behaviours(self.store, Permissions(self.store),
+                                     framework_registry(System(), None, self.windows), spawn=lambda body: body())
+
+    def restart(self, reseed=False):
+        self.store.close()
+        if reseed:  # As if a later build shipped changed records: every shipped record is looked at again.
+            store = Store(self.dir / "hud.db", assets=self.dir / "assets")
+            with store.tx() as db:
+                db.execute("DELETE FROM meta WHERE key = 'seed_digest'")
+            store.close()
+        self.open()
+
+    def buttons(self):
+        return [b["label"] for b in self.store.children("hud.programs") if b["kind"] == "button"]
+
+    def test_first_start_fills_once_and_a_removed_app_stays_removed(self):
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.fill"]["state"], "done")
+        self.assertEqual(self.windows.asked, [10])
+        self.assertEqual(self.buttons(), ["T3 Code", "App 1", "App 2", "App 3", "Calculator", "App 4", "App 5",
+                                          "App 6", "App 7", "App 8"])  # The top 10 less T3 Code, which the dock holds.
+        self.assertIsNone(self.store.get("hud.programs.fill"))
+        # The shipped T3 Code button shows T3 Code's own icon from Windows, not a drawn one (the owner, 15 November).
+        self.assertEqual(self.store.get("hud.programs.t3code")["fields"]["icon"], "icon.app.t3code")
+        calc = self.store.get("hud.programs.calculator")
+        self.assertEqual(calc["fields"]["icon"], "icon.app.calculator")
+        self.assertEqual((calc["label"], calc["description"]),
+                         ("Calculator", "Starts Calculator, or brings it to the front if it is open."))  # Its tooltip.
+        icon = self.store.get("icon.app.calculator")["fields"]["source"]
+        self.assertTrue((self.dir / "assets" / icon["file"]).is_file())
+        self.assertEqual(calc["fields"]["behaviour"], "hud.programs.calculator.press")
+        self.assertEqual(self.store.get("hud.programs.calculator.press")["fields"]["inputs"],
+                         {"app_id": CALC, "start": {"$setting": "program.start"}})
+        app1 = self.store.get("hud.programs.app-1.restart")["fields"]["inputs"]
+        self.assertEqual(app1, {"program": "D:\\Apps\\app1.exe", "folder": "D:\\Apps",
+                                "start": {"$setting": "program.start"}})
+        self.assertEqual(self.store.get("hud.programs.app-1.menu.right")["fields"]["behaviour"],
+                         "hud.programs.app-1.right")
+        self.assertEqual(self.store.get("hud.programs.app-1.left")["fields"]["inputs"],
+                         {"target": "hud.programs.app-1", "step": -1})
+
+        moved = self.behaviours.run(OWNER, "hud.programs.app-1.menu.left")
+        self.assertEqual(moved["state"], "done")
+        self.assertEqual(self.buttons()[:2], ["App 1", "T3 Code"])
+
+        for removed in ("hud.programs.app-2", "hud.programs.t3code"):
+            run = self.behaviours.run(OWNER, "menu.button.remove", subject=removed)
+            self.assertEqual(run["state"], "done", run)
+            self.assertEqual([n for n in self.store.nodes() if n["id"].startswith(removed + ".")], [])
+        self.assertEqual(self.behaviours.run(OWNER, "menu.button.remove")["state"], "failed")  # From no menu.
+
+        for reseed in (False, True):
+            self.restart(reseed)
+            self.assertEqual(self.behaviours.run_at_start(OWNER), {})
+            self.assertEqual(self.buttons(), ["App 1", "App 3", "Calculator", "App 4", "App 5", "App 6", "App 7",
+                                              "App 8"])
+        self.assertEqual(self.store.check(), [])
+
+    def test_an_agents_at_start_behaviour_never_runs_as_owner(self):
+        shipped = self.store.get("hud.programs.fill")
+        self.store.create({**{k: v for k, v in shipped.items() if k != "revision"},
+                           "id": "hud.programs.agent_fill", "owner": "agent:x"})
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertNotIn("hud.programs.agent_fill", runs)
+        self.assertIsNotNone(self.store.get("hud.programs.agent_fill"))
+        self.assertEqual(self.windows.asked, [10])  # Only the shipped fill asked Windows.
+
+    def test_an_agents_behaviour_in_the_template_is_not_made_synapses_by_the_fill(self):
+        self.store.create({"id": "template.program_button.agent_start", "parent_id": "template.program_button",
+                           "kind": "behaviour", "label": "x", "description": "x", "order": 9, "owner": "agent:x",
+                           "lifetime": None, "settings": {}, "permissions": [],
+                           "fields": {"capability": "event.send", "inputs": {"event": "x"}, "at_start": "once"}})
+        self.behaviours.run_at_start(OWNER)  # The first start: the fill copies the template into each button.
+        copy = self.store.get("hud.programs.app-1.agent_start")
+        self.assertEqual(copy["owner"], "agent:x")  # Still the agent's, so the next start does not run it as the owner.
+        self.assertNotIn(copy["id"], self.behaviours.run_at_start(OWNER))
+
+    def test_no_record_leaves_the_fill_for_the_next_start(self):
+        self.windows.ranked = []
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.fill"]["state"], "failed")
+        self.assertEqual(runs["hud.programs.fill"]["error"], apps.NO_RECORD)
+        self.assertIsNotNone(self.store.get("hud.programs.fill"))
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
+
+class RestartTests(unittest.TestCase):
+    def test_restart_closes_waits_then_starts_again_and_not_one_that_stays(self):
+        class Desk(System):
+            def __init__(self):
+                self.calls, self.alive = [], {41}
+
+            def processes(self):
+                return [(pid, APP, []) for pid in self.alive]
+
+            def windows(self):
+                return [(1, pid) for pid in self.alive]
+
+            def tree(self, pids):
+                return list(pids)
+
+            def close_windows(self, pids):
+                self.calls.append(("close", set(pids)))
+                return 1
+
+            def wait_ended(self, procs, wait_s):
+                self.calls.append(("wait", wait_s))
+                if self.closes:
+                    self.alive = set()
+
+            def popen(self, argv, folder=None, group=False):
+                self.calls.append(("start", argv))
+
+                class Proc:
+                    pid = 42
+
+                    def wait(self):
+                        return 0
+                return Proc()
+
+        from synapse_hud.core import programs
+        APP = "\\".join(["D:", "Apps", "app.exe"])
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory, True)
+        store = Store(directory / "hud.db", assets=directory / "assets")
+        self.addCleanup(store.close)
+        store.load_seed()
+        for closes in (True, False):
+            desk = Desk()
+            desk.closes = closes
+            behaviours = Behaviours(store, Permissions(store), framework_registry(desk), spawn=lambda body: body())
+            node = store.get("hud.programs.t3code.restart")
+            store.update(node["id"], {"fields": {"capability": "program.restart",
+                                                 "inputs": {"program": APP}}},
+                         node["revision"])
+            with mock.patch.object(programs, "problem", lambda inputs: None):  # No such .exe on this PC.
+                run = behaviours.run(OWNER, "hud.programs.t3code.menu.restart")
+            if closes:
+                self.assertEqual(run["state"], "done", run)
+                self.assertEqual([c[0] for c in desk.calls], ["close", "wait", "start"])
+                self.assertEqual(desk.calls[1][1], 30)
+            else:
+                self.assertEqual(run["state"], "failed")
+                self.assertIn("did not close", run["error"])
+                self.assertEqual([c[0] for c in desk.calls], ["close", "wait"])
+
+
+if __name__ == "__main__":
+    unittest.main()

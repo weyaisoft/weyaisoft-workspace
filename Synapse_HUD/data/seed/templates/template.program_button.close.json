@@ -1,0 +1,18 @@
+{
+  "id": "template.program_button.close",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Close {name}",
+  "description": "Asks {name}'s windows to close as their own close button would.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.close",
+    "inputs": {
+      "program": "{program}"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

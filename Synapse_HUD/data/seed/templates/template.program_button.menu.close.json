@@ -1,0 +1,20 @@
+{
+  "id": "template.program_button.menu.close",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Close {label}",
+  "description": "The {name} menu's Close {label} entry.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Close {label}",
+    "icon": "icon.close",
+    "behaviour": "template.program_button.close",
+    "confirm": "Close {label}? Unsaved work still asks first."
+  },
+  "settings": {},
+  "permissions": []
+}

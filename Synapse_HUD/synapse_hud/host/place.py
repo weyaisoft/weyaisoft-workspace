@@ -31,13 +31,26 @@ def work(placement, monitors):
     return area({k: v for k, v in (placement or {}).items() if k != "region"}, monitors)
 
 
-def size(settings, drawn, scale):
-    """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within the frame's limits."""
-    sizing, frame = settings.get("sizing") or {}, settings.get("frame") or {}
+def limits(settings, bar):
+    """(min w, min h, max w, max h) in page pixels: the frame's limits, and while the title bar shows (bar) never
+    narrower than its bar_min_width, so the title and its controls fit (as Synapse_Overlay's _corner_limits)."""
+    frame = settings.get("frame") or {}
+    lo_w = max(frame.get("min_width", 1), frame.get("bar_min_width", 1) if bar else 1)
+    return lo_w, frame.get("min_height", 1), frame.get("max_width", 20000), frame.get("max_height", 20000)
+
+
+def bar_shows(settings, edit):
+    """Whether the dock's title bar shows: its title_bar setting, always or in edit mode."""
+    return settings.get("title_bar") == "always" or (settings.get("title_bar") == "edit_mode" and bool(edit))
+
+
+def size(settings, drawn, scale, bar=False):
+    """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within its limits."""
+    sizing = settings.get("sizing") or {}
     kept = sizing.get("size") if sizing.get("mode") == "resizable" else None
     w, h = (kept["width"], kept["height"]) if kept else drawn
-    w = min(max(w, frame.get("min_width", 1)), frame.get("max_width", 20000))
-    h = min(max(h, frame.get("min_height", 1)), frame.get("max_height", 20000))
+    lo_w, lo_h, hi_w, hi_h = limits(settings, bar)
+    w, h = min(max(w, lo_w), max(lo_w, hi_w)), min(max(h, lo_h), max(lo_h, hi_h))
     return [max(1, round(w * scale)), max(1, round(h * scale))]
 
 
@@ -73,13 +86,16 @@ def inside(rect, bounds):
     return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
 
 
-def frame(dock, work, scale, sizing, size):
+def frame(dock, work, scale, sizing, size, least=None):
     """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
-    kept size of a resizable dock."""
+    kept size of a resizable dock, and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
+    drawn smaller than its limits allow is drawn at them and sits where its placement put it."""
     out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
            "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
     if sizing.get("mode") == "resizable" and sizing.get("size"):
         out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
+    if least:
+        out["min"] = {"width": least[0], "height": least[1]}
     return out
 
 

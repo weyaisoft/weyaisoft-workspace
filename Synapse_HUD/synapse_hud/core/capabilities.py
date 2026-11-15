@@ -10,8 +10,9 @@ A Capability has a name, a plain description, a JSON Schema (2020-12) for its in
 other nodes a run acts on (a setting it changes, a dock it opens), whose permissions are checked as well as the
 element's, `prepare(ctx)`: checks that need the outside world (a tool's own schema from its manual, a program's file),
 returning problems, and `run(ctx)`: does the work and reports through ctx.report (behaviours.py). The framework's own
-capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode); starting and closing
-programs and scripts are in programs.py and running a service's tool is in services.py.
+capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode, remove a
+node, move a node among its siblings or to another parent, put a dock back to its fitted size); starting, restarting and closing programs and scripts are in programs.py, running
+a service's tool is in services.py, and filling a dock with the apps used most is in apps.py.
 """
 from __future__ import annotations
 
@@ -147,6 +148,95 @@ def _edit(ctx):
     ctx.report("done", result={"edit": ctx.view.set_edit(ctx.inputs["mode"])})
 
 
+def _removable(store, node_id):
+    node = store.get(node_id)
+    if node is None:
+        raise CapabilityError(f"no node {node_id!r}")
+    kind = store.kinds.by_name.get(node["kind"])
+    if "delete" not in ((kind or {}).get("fields", {}).get("tools") or []):
+        raise CapabilityError(f"a {node['kind']} cannot be removed")
+    return node
+
+
+def _remove(ctx):
+    from .tree import Tree
+    node = _removable(ctx.store, ctx.inputs["target"])
+    tree = Tree(ctx.store)
+    removed = [n["id"] for n in tree.subtree(node["id"])]
+    tree.delete(node["id"], node["revision"])  # A shipped node removed is never brought back (store.seed_removed).
+    ctx.report("done", result={"removed": removed})
+
+
+def _reorder(ctx):
+    """Swap the node with its neighbour of the same kind (step -1: towards the start), numbering that kind's
+    siblings 0, 1, 2 ... in one transaction."""
+    store, target = ctx.store, ctx.inputs["target"]
+    with store.tx():
+        node = store.get(target)
+        if node is None or node["parent_id"] is None:
+            raise CapabilityError(f"{target} has no siblings to move among")
+        row = [n for n in store.children(node["parent_id"]) if n["kind"] == node["kind"]]
+        at = next(i for i, n in enumerate(row) if n["id"] == target)
+        to = at + ctx.inputs["step"]
+        if not 0 <= to < len(row):
+            raise CapabilityError(f"{node['label'] or target} is already at the {'start' if to < 0 else 'end'}")
+        row[at], row[to] = row[to], row[at]
+        for i, n in enumerate(row):
+            if n["order"] != i:
+                store.update(n["id"], {"order": i}, n["revision"])
+    ctx.report("done", result={"moved": target, "place": to})
+
+
+def _move(ctx):
+    """Put the node under another parent, last among that parent's children of its kind, as the move tool does: it
+    keeps its own fields, settings, menu and behaviours (they sit under it). A loop or a place its kind may not go is
+    refused by the store, with nothing changed."""
+    from .tree import Tree
+    store, target, to = ctx.store, ctx.inputs["target"], ctx.inputs["to"]
+    with store.tx():
+        node, parent = store.get(target), store.get(to)
+        if node is None:
+            raise CapabilityError(f"no node {target!r}")
+        if parent is None:
+            raise CapabilityError(f"no node {to!r} to move {node['label'] or target} to")
+        kind = store.kinds.by_name.get(node["kind"])
+        if "move" not in ((kind or {}).get("fields", {}).get("tools") or []):
+            raise CapabilityError(f"a {node['kind']} cannot be moved")
+        if node["parent_id"] == to:
+            raise CapabilityError(f"{node['label'] or target} is already in {parent['label'] or to}")
+        row = [n["order"] for n in store.children(to) if n["kind"] == node["kind"]]
+        tree = Tree(store)
+        tree.move(target, to, node["revision"], order=max(row, default=-1) + 1)
+        top = tree.path(to)[0]["id"]
+    ctx.view.show([top], "show")  # The dock it went to shows, even one closed or empty and hidden till now.
+    ctx.report("done", result={"moved": target, "to": to})
+
+
+def _reset_size(ctx):
+    """A dock back to fitting what it holds: the size the owner gave it by its corner (its own sizing setting) is
+    cleared, so the cascade gives it the kind's fit again. A locked dock keeps its size, as it keeps its place."""
+    from .tree import Tree
+    store, target = ctx.store, ctx.inputs["target"]
+    for _ in range(3):  # Another write between the read and this one: read again.
+        dock = store.get(target)
+        if dock is None or dock["kind"] != "dock":
+            raise CapabilityError(f"{target} is not a dock")
+        if (Tree(store).settings(target)["values"].get("frame") or {}).get("locked"):
+            raise CapabilityError(f"{dock['label'] or target} is locked: unlock it to reset its size")
+        if "sizing" not in dock["settings"]:
+            ctx.report("done", result={"target": target, "reset": False})
+            return
+        settings = _copy(dock["settings"])
+        del settings["sizing"]
+        try:
+            store.update(target, {"settings": settings}, dock["revision"])
+        except StaleRevision:
+            continue
+        ctx.report("done", result={"target": target, "reset": True})
+        return
+    raise CapabilityError(f"{target} kept changing; its size was not reset")
+
+
 SEND_EVENT = Capability(
     "event.send", "Sends an event to the element's owner with the values of its controls.",
     {"type": "object", "additionalProperties": False, "required": ["event"],
@@ -180,15 +270,44 @@ EDIT = Capability(
      "properties": {"mode": {"enum": ["on", "off", "toggle"]}}},
     _edit)
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT)
+REMOVE = Capability(
+    "node.remove", "Removes a node and everything under it (a button with its behaviours and menu); a shipped one "
+    "is not brought back on later starts.",
+    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    _remove, targets=lambda inputs, element: [inputs["target"]])
+
+REORDER = Capability(
+    "node.reorder", "Moves a node one place towards the start (step -1) or the end (step 1) among its siblings of the "
+    "same kind.",
+    {"type": "object", "additionalProperties": False, "required": ["target", "step"],
+     "properties": {"target": NODE_ID, "step": {"enum": [-1, 1]}}},
+    _reorder, targets=lambda inputs, element: [inputs["target"]])
+
+MOVE = Capability(
+    "node.move", "Moves a node under another parent (a button to another dock) with everything under it, last among "
+    "that parent's nodes of its kind; a loop or a place its kind may not go is refused.",
+    {"type": "object", "additionalProperties": False, "required": ["target", "to"],
+     "properties": {"target": NODE_ID, "to": NODE_ID}},
+    _move, targets=lambda inputs, element: [inputs["target"], inputs["to"]])
+
+RESET_SIZE = Capability(
+    "dock.reset_size", "Puts a dock back to fitting what it holds, clearing the size the owner gave it; a locked dock "
+    "is left as it is.",
+    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    _reset_size, targets=lambda inputs, element: [inputs["target"]])
+
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER, MOVE, RESET_SIZE)
 
 
-def framework_registry(programs=None, services=None):
-    """The registry with every framework capability: the five above, starting and closing programs (programs.py, with
-    the given programs.System) and running a service's tool (services.py, with the given services.Services)."""
+def framework_registry(programs=None, services=None, apps=None):
+    """The registry with every framework capability: those above, starting, restarting and closing programs
+    (programs.py, with the given programs.System), running a service's tool (services.py, with the given
+    services.Services) and filling a dock with the apps used most (apps.py, with the given apps.Windows)."""
+    from . import apps as apps_mod
     from . import programs as programs_mod
     from . import services as services_mod
-    return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services)])
+    return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
+                     *apps_mod.capabilities(apps)])
 
 
 def _copy(value):

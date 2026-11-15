@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.menu.run",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Start",
+  "description": "The {name} menu's Start entry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Start",
+    "icon": "icon.chev",
+    "behaviour": "template.program_button.press"
+  },
+  "settings": {},
+  "permissions": []
+}

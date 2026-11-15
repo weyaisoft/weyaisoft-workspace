@@ -25,8 +25,13 @@ argument), Python's script argument is it (not a -m or -c run such as IDLE editi
 process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning
 before it is the menu entry's confirmation line (REQ-0006), not code.
 
-How long to wait for a started program's first window before bringing it to the front, and for a script to end, are
-the `program` setting's front_wait_s and end_wait_s (the behaviour kind declares it), resolved at the element.
+program.restart: a running program is closed as program.close closes it, and once none of its processes is left (within
+`program.restart_wait_s`) started again as program.start starts it; one that does not close in time (it asked to save
+work, say) is left running and not started twice. One that is not running is not started.
+
+How long to wait for a started program's first window before bringing it to the front, for a script to end, and for a
+restarted program to close are the `program` setting's front_wait_s, end_wait_s and restart_wait_s (the behaviour kind
+declares it), resolved at the element.
 """
 from __future__ import annotations
 
@@ -252,6 +257,10 @@ class System:
                 pass
         return list(procs.values())
 
+    def wait_ended(self, procs, wait_s):
+        """Wait up to wait_s for the processes taken by tree() to end."""
+        psutil.wait_procs(procs, timeout=wait_s)
+
     def end_tree(self, procs, wait_s):
         """Ask each process to end (taskkill, no /F; hidden, no shell), wait up to wait_s, then end what is left of
         them and anything they started since. Returns the pids that had to be ended."""
@@ -369,12 +378,36 @@ class Programs:
             ctx.report("done", result={"ended": sorted(p.pid for p in procs), "forced": sorted(forced)})
         ctx.spawn(end)
 
+    def restart(self, ctx):
+        inputs, settings = ctx.inputs, ctx.settings()["program"]
+        pids = self.pids_of(inputs)
+        if not pids:
+            ctx.report("failed", error="it is not running")
+            return
+        procs = self.system.tree(pids)  # Taken now, so a pid given out again later is never waited on.
+
+        def again():
+            if is_script(inputs):
+                self.system.end_tree(procs, settings["end_wait_s"])
+            else:
+                self.system.close_windows(pids)
+                self.system.wait_ended(procs, settings["restart_wait_s"])
+            if self.pids_of(inputs):
+                ctx.report("failed", error="it did not close, so it was not started again")
+                return
+            self.start(ctx)
+        ctx.report("running", closing=sorted(pids))
+        ctx.spawn(again)
+
 
 def capabilities(programs=None):
     programs = programs if isinstance(programs, Programs) else Programs(programs)
     return [
         Capability("program.start", "Starts a program or script hidden with no shell, in the background or brought "
                    "to the front; an open program is brought to the front instead.", START_SCHEMA, programs.start,
+                   prepare=programs.prepare),
+        Capability("program.restart", "Closes a running program as program.close does and, once none of its "
+                   "processes is left, starts it again as program.start does.", START_SCHEMA, programs.restart,
                    prepare=programs.prepare),
         Capability("program.close", "Asks a program's windows to close as their own close button would (never a "
                    "kill); a script's process tree is asked to end, and ended only after a wait.", CLOSE_SCHEMA,

@@ -17,6 +17,12 @@
         },
         "inputs": {
           "type": "object"
+        },
+        "at_start": {
+          "enum": [
+            "once"
+          ],
+          "description": "once: Synapse runs it at start, as the owner, until a run of it is done; then the record is removed, so it never runs again."
         }
       },
       "required": [
@@ -47,6 +53,12 @@
             "minimum": 0,
             "maximum": 120,
             "description": "How long a script asked to end has before its process tree is ended."
+          },
+          "restart_wait_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300,
+            "description": "How long a restarted program has to close before it is left running and not started again."
           }
         }
       },
@@ -61,7 +73,8 @@
       "program": {
         "start": "background",
         "front_wait_s": 10,
-        "end_wait_s": 5
+        "end_wait_s": 5,
+        "restart_wait_s": 30
       },
       "events_kept": 1000
     },

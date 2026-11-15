@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.front",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Bring {name} to the front",
+  "description": "Brings {name} to the front, starting it if it is not open.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.start",
+    "inputs": {
+      "program": "{program}",
+      "start": "front"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
