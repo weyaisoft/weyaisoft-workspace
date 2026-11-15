@@ -261,7 +261,7 @@
 - Type: command
 - Title: Command
 - Intent: Run a strict command that changes capsules' settings, saved as one change set.
-- Description: A command line in the bottom bar: Enter runs its text, which names a capsule, an action and its arguments, and can chain more with a colon, as one change set. A refused command saves nothing and says why, with the valid choices.
+- Description: A command line in the bottom bar: Enter runs its text, which names a capsule, an action and its arguments, and can chain more with a colon, as one change set. A refused command saves nothing and says why, with the valid choices. Its suggestions come most used first: each suggestion a saved command used counts once more in suggestion_uses, this person's own.
 
 ### cas.bar.right
 

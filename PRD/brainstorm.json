@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 7,
+ "revision": 8,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -508,7 +508,7 @@
   },
   {
    "id": "BRN-0124",
-   "revision": 1,
+   "revision": 2,
    "kind": "standing_rule",
    "title": "No cheating - everything in CAS is a capsule",
    "description": "Archived as BRN-0024 (kind principle). owner - everything needs to be done properly, where everything is a capsule and no cheating. Read back by the lead and approved - every visible thing is a capsule drawn by the generic renderer from its type, with no hand-written screens or one-off components; every behaviour is a program or script capsule, never hidden code state; each capsule is described in exactly one place; bars and pages are capsules, not a second system; and the result is checked on the rendered screen as well as in the data. The renderer and the rules engine are the only product code.",
@@ -521,9 +521,59 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0024 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: About and Help were hand-written React screens with English in the code (app/src/about.tsx, app/src/help.tsx), now deleted. They are the cas.about and cas.help capsules (packages/cas/frame/about*.json, help*.json), drawn by the frame, text and table renderers as dialogs (placement.target about or help, app/src/dialog.tsx), every word a text key. Other hand-written screens with English fallbacks in code remain, listed in a triage issue."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "evidence/BRN-0124/about-before.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), main at 06f66079 before the change: About as the old hand-written React panel (app/src/about.tsx), for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/help-before.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), main at 06f66079 before the change: F1 on the floating note, Help as the old hand-written React panel (app/src/help.tsx), for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/about-after.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/capsule-about-help-panels: the brand opens About, the cas.about capsule drawn by the frame and text renderers: the app's title and description, then core, setting catalogue, schema index and capsule count, every word from a text key.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/help-after.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/capsule-about-help-panels: F1 on the floating note opens Help, the cas.help capsule: its title, its help text and the What you can do table of Reset and Set with the settings each can change.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/help-tab-after.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/capsule-about-help-panels: F1 on the Settings header tab opens Help about that tab, the same capsule with that tab's title, help text and actions.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/about-tea-after.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/capsule-about-help-panels, ?app=tea.app: the Tea app's brand opens the same About capsule about Tea, in Tea's own theme.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/about.test.tsx",
+     "check": "npx vitest run --configLoader runner --bail 1 src/about.test.tsx (in app/)",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/help.test.tsx",
+     "check": "npx vitest run --configLoader runner --bail 1 src/help.test.tsx (in app/)",
+     "result": "pass"
+    },
+    {
+     "path": "app/help-browser.test.mjs",
+     "check": "vitest run --configLoader runner help-browser.test.mjs on the server host: F1 opens Help in real Chrome, it fits, keeps the frame still and gives focus back",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0125",
@@ -638,7 +688,7 @@
     {
      "id": "BRN-0124",
      "relation": "derives_from",
-     "reviewed_revision": 1,
+     "reviewed_revision": 2,
      "review_note": "Reviewed against checking the rendered screen as well as the data."
     }
    ],
