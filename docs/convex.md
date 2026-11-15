@@ -237,6 +237,12 @@ A server whose key set lacks the active key's id sees new tokens as `unknown_kid
 
 The JWKS body at `{publicUrl}/.well-known/jwks.json` is fixed when `createAuth` runs. On a host that builds `createAuth` once, a key past `removeAfter` stays published until restart.
 
+## Signing in by email in the example
+
+`examples/tanstack-convex` has email sign-in on, by a six-digit code and by a link. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live.
+
+The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set `email.sender` to a real sender: an internal action of your own that calls your mail service.
+
 ## Upgrading the component's tables
 
 Release rules are on [Upgrading](upgrading.md). One upgrade step is specific to session rows written before the fields `purgeAt` and `eventsUntil` existed. No release has been cut, so no tool runs these steps. For a deployment holding such rows:

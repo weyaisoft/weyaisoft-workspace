@@ -98,8 +98,19 @@ export function createAuthProxy<C = unknown>(
 
   const secretText = base64urlEncode(secrets.proxySecret());
   const { basePath, publicUrl, signInUrl } = config;
-  const names = createCookies(config).names;
-  const cookieNames: ReadonlySet<string> = new Set([names.session, names.refresh, names.uat, names.oauth, names.passkey]);
+  const jar = createCookies(config);
+  const { names } = jar;
+  // Every cookie an auth endpoint sets or reads: the session cookies, and the sign-in cookies of an OAuth attempt, its
+  // form_post callback, a passkey ceremony and an email challenge.
+  const cookieNames: ReadonlySet<string> = new Set([
+    names.session,
+    names.refresh,
+    names.uat,
+    names.oauth,
+    names.passkey,
+    names.email,
+    jar.formUserName,
+  ]);
   const render = (code: ErrorCode): Response =>
     renderAuthError(new AuthError(code), { navigation: false, publicUrl, signInUrl });
 

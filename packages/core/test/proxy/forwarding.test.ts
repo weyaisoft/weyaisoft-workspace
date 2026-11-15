@@ -13,7 +13,12 @@ import { AuthError, renderAuthError } from "../../src/errors/index.js";
 import { evoCookieHeader, upstreamRequestHeaders } from "../../src/proxy/headers.js";
 import { type AuthProxyOptions, createAuthProxy } from "../../src/proxy/index.js";
 import { type ProxySecrets, SecretsError, fromEnv } from "../../src/secrets/index.js";
-import { EVO_SET_COOKIES, type EchoServer, JSON_BODY, serveOverHttp, startEchoServer } from "./echo-server.js";
+import { EVO_SET_COOKIES, type EchoServer, JSON_BODY, SIGN_IN_SET_COOKIES, serveOverHttp, startEchoServer } from "./echo-server.js";
+import { createAuth } from "../../src/create-auth.js";
+import { appleAt } from "../../src/providers/apple.js";
+import { OPERATION_NAMES, type Storage, type Transaction, flows } from "../../src/storage/index.js";
+import { type FakeOidc, type FakeOidcUrls, createFakeOidc } from "../../test-support/fake-oidc.js";
+import { PUBLIC_URL, clockMs, createOidcWorld, readFormPostPage } from "../providers/oidc-support.js";
 
 const APP = "https://app.example.com";
 const config = validateConfig({ publicUrl: `${APP}/auth`, providers: [] });
@@ -292,6 +297,20 @@ describe("the Cookie header", () => {
     expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.passkey}=120.sealed`]]);
   });
 
+  it("forwards the email challenge's cookie and the form_post callback's, which the sign-in steps read back", async () => {
+    const jar = createCookies(config);
+    const record = await echoed(
+      new Request(`${APP}/auth/echo`, { headers: { Cookie: `app_session=1; ${names.email}=600.sealed; ${jar.formUserName}=1700000060.sealed` } }),
+    );
+    expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.email}=600.sealed; ${jar.formUserName}=1700000060.sealed`]]);
+  });
+
+  it("relays the Set-Cookie of the email challenge and of the form_post callback's 303, and no other", async () => {
+    const response = await proxy(new Request(`${APP}/auth/sign-in-cookies`, { method: "POST" }));
+    expect(response.status).toBe(303);
+    expect(response.headers.getSetCookie()).toEqual([...SIGN_IN_SET_COOKIES]);
+  });
+
   it("sends no Cookie header when there is no evo cookie", async () => {
     const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: "app_session=1; theme=dark" } }));
     expect(record.rawHeaders.map(([n]) => n)).not.toContain("cookie");
@@ -533,5 +552,85 @@ describe("start-up", () => {
 
   it("logged nothing in this file", () => {
     expect(lines).toEqual([]);
+  });
+});
+
+describe("apple()'s form_post callback through the proxy", () => {
+  // The whole trip runs through createAuthProxy in front of createAuth's handler served over HTTP: start, Apple's
+  // form_post page (a fake), the POST callback and the GET it hands over to. The posted name rides the form_post cookie
+  // from the POST's 303 to the GET, so it reaches the user only if the proxy relays that cookie both ways.
+  const TEAM = "TEAMID1234";
+  const KEY_ID = "KEYID56789";
+  const CLIENT_ID = "com.example.web";
+  let fake: FakeOidc;
+  let urls: FakeOidcUrls;
+  let privateKeyPem: string;
+
+  beforeAll(async () => {
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+    const body = btoa(String.fromCharCode(...der)).replace(/.{1,64}/g, "$&\n");
+    privateKeyPem = `-----BEGIN PRIVATE KEY-----\n${body}-----END PRIVATE KEY-----\n`; // pragma: allowlist secret (a key generated for this run)
+    fake = createFakeOidc({ clock: clockMs, clientId: CLIENT_ID, clientAuthMethod: "post", checkClientSecret: async () => true, user: { sub: "001234.abc.1234" } });
+    urls = await fake.start();
+  });
+  afterAll(async () => {
+    await fake.stop();
+  });
+
+  it("keeps the name Apple posts on a first sign-in", async () => {
+    fake.setFormPostUser(JSON.stringify({ name: { firstName: "Grace", lastName: "Hopper" }, email: "x7@privaterelay.example" }));
+    fake.setIdTokenClaims({ iss: "https://appleid.apple.com", name: undefined, preferred_username: undefined, email: "x7@privaterelay.example", email_verified: true });
+    const endpoints = { authorizationEndpoint: urls.authorizationEndpoint, tokenEndpoint: urls.tokenEndpoint, jwksUri: urls.jwksUri };
+    const world = await createOidcWorld(fake, [appleAt("apple", endpoints, { teamId: TEAM, keyId: KEY_ID })], {}, {
+      EVO_AUTH_ACME_CLIENT_ID: undefined,
+      EVO_AUTH_ACME_CLIENT_SECRET: undefined,
+      EVO_AUTH_APPLE_CLIENT_ID: CLIENT_ID,
+      EVO_AUTH_APPLE_PRIVATE_KEY: privateKeyPem,
+    } as never);
+    const storage = Object.fromEntries(
+      OPERATION_NAMES.map((operation) => [
+        operation,
+        (...args: unknown[]) => world.adapter.transact((tx) => (flows[operation] as unknown as (tx: Transaction, ...rest: unknown[]) => Promise<unknown>)(tx, ...args)),
+      ]),
+    ) as unknown as Storage;
+    const auth = createAuth(world.config, world.secrets, { logger: () => undefined, clock: clockMs });
+    const server = await serveOverHttp((request) => auth.handler(request, { storage, connectionAddress: { source: "connection", address: "127.0.0.1" } }));
+    try {
+      const appProxy = createAuthProxy(world.config, { target: server.origin, clientAddress: () => CLIENT }, secrets, { logger });
+      const jar = new Map<string, string>();
+      const browse = async (url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}): Promise<Response> => {
+        const headers = new Headers(init.headers);
+        if (jar.size > 0) headers.set("cookie", [...jar].map(([name, value]) => `${name}=${value}`).join("; "));
+        const response = await appProxy(new Request(url, { method: init.method ?? "GET", headers, body: init.body }), undefined);
+        for (const line of response.headers.getSetCookie()) {
+          const pair = line.slice(0, line.indexOf(";"));
+          const eq = pair.indexOf("=");
+          if (/; Max-Age=0(;|$)/.test(line)) jar.delete(pair.slice(0, eq));
+          else jar.set(pair.slice(0, eq), pair.slice(eq + 1));
+        }
+        return response;
+      };
+      const formUser = createCookies(world.config).formUserName;
+
+      const started = await browse(`${PUBLIC_URL}/apple/start`);
+      const page = await fetch(new URL(started.headers.get("location") as string), { redirect: "manual" });
+      const form = readFormPostPage(await page.text());
+      const posted = await browse(form.action, {
+        method: "POST",
+        headers: { origin: new URL(urls.issuer).origin, "content-type": "application/x-www-form-urlencoded" },
+        body: form.fields.toString(),
+      });
+      expect(posted.status).toBe(303);
+      expect(jar.has(formUser)).toBe(true);
+      const done = await browse(posted.headers.get("location") as string);
+      const location = done.headers.get("location");
+      expect(done.status).toBe(303);
+      expect(new URL(location as string, PUBLIC_URL).searchParams.has("error")).toBe(false);
+      expect(jar.has(formUser)).toBe(false);
+      expect(world.adapter.dump("users")[0]).toMatchObject({ displayName: "Grace Hopper" });
+    } finally {
+      await server.close();
+    }
   });
 });

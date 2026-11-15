@@ -6,6 +6,7 @@
 // starts empty.
 
 import { validateConfig } from "@evo-auth/core";
+import { internal } from "../convex/_generated/api.js";
 import { providers } from "./providers.js";
 
 export const authConfig = validateConfig({
@@ -20,6 +21,13 @@ export const authConfig = validateConfig({
   // who may do everything, and member, who may see the members. A link opens /accept-invitation, the page that renders
   // AcceptInvitation.
   organizations: { enabled: true, invitationUrl: "http://localhost:3000/accept-invitation" },
+  // Signing in by email: a six-digit code and a link, and an address with no account yet signs up that way. The sender is
+  // the development mailbox (convex/devMailbox.ts), which sends nothing and keeps each message for the Mailbox page
+  // (/mailbox, development only); it works only on a local Convex backend in the development cookie mode. An app that sends real email gives
+  // email.sender its own action, which calls its mail service. The same sender delivers an invitation to the address
+  // typed on the invitation form.
+  email: { sender: internal.devMailbox.send },
+  emailAuth: { code: true, link: true, signUp: true },
   // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
   // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
   // list as a string, and deploy.

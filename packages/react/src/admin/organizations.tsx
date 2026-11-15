@@ -19,6 +19,7 @@ import { Dialog } from "../components/dialog.js";
 import { Banner, Field, OrgMark, RoleBadge, memberCount, roleLabel } from "../components/organizations/shared.js";
 import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { navigation } from "../controls/navigate.js";
+import { looksLikeAddress } from "../email/address.js";
 import type { UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
 import type { AdminCreatedInvitation, AdminInvitation, AdminMember, AdminOrganizationDetail, OrganizationsPage, Outcome, Refusal } from "./api.js";
@@ -547,13 +548,17 @@ function InviteDialog({
   readonly detail: AdminOrganizationDetail;
   readonly returnFocus: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
-  readonly onMade: (made: AdminCreatedInvitation) => void;
+  readonly onMade: (made: AdminCreatedInvitation, sentTo: string | null) => void;
 }): ReactNode {
   const { api, part, basePart, base, config, lost } = usePanel();
   const problemOf = useProblemText();
   const formId = useId();
   const roleId = useId();
   const expiryId = useId();
+  const toId = useId();
+  const toRef = useRef<HTMLInputElement | null>(null);
+  const [to, setTo] = useState("");
+  const [toError, setToError] = useState(false);
   const roleRef = useRef<HTMLSelectElement | null>(null);
   const roles = config.organizations.roles;
   const [role, setRole] = useState(roles.find((entry) => entry.key === "member")?.key ?? roles[roles.length - 1]?.key ?? "");
@@ -565,11 +570,18 @@ function InviteDialog({
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     if (busy || role === "") return;
+    // The address is for delivery only, offered while the server can send email (REQ-0162).
+    const address = config.emailDelivery ? to.trim() : "";
+    if (address !== "" && !looksLikeAddress(address)) {
+      setToError(true);
+      toRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setProblem(null);
-    const outcome = await api.createInvitation(detail.organization.id, role, days * DAY);
+    const outcome = await api.createInvitation(detail.organization.id, role, days * DAY, address === "" ? undefined : address);
     setBusy(false);
-    if (outcome.kind === "ok") onMade(outcome.value);
+    if (outcome.kind === "ok") onMade(outcome.value, address === "" ? null : address);
     else if (outcome.kind === "signed-out") lost();
     else setProblem(problemOf(outcome));
   };
@@ -592,8 +604,8 @@ function InviteDialog({
         </>
       }
     >
-      <form id={formId} data-evo-form="" onSubmit={(event) => void submit(event)}>
-        <p data-evo-lede="">{formatMessage(base.orgInviteLede, { name: detail.organization.name })}</p>
+      <form id={formId} data-evo-form="" noValidate onSubmit={(event) => void submit(event)}>
+        <p data-evo-lede="">{formatMessage(config.emailDelivery ? base.orgInviteLedeEmail : base.orgInviteLede, { name: detail.organization.name })}</p>
         <div data-evo-row="">
           <Field part={basePart} id={roleId} label={base.orgInviteRole}>
             <span data-evo-select="">
@@ -623,6 +635,27 @@ function InviteDialog({
         <p className={basePart("fieldHelp")} id={`${expiryId}-note`}>
           <time dateTime={isoOf(now + days * DAY * 1000)}>{formatMessage(base.orgInviteExpiryHelp, { date: dayTime(now + days * DAY * 1000) })}</time>
         </p>
+        {config.emailDelivery ? (
+          <Field part={basePart} id={toId} label={base.orgInviteTo} optional={base.orgInviteToOptional} help={base.orgInviteToHelp} error={toError ? base.orgInviteToInvalid : null}>
+            <input
+              ref={toRef}
+              id={toId}
+              className={basePart("input")}
+              type="email"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={base.emailPlaceholder}
+              value={to}
+              disabled={busy}
+              aria-invalid={toError ? true : undefined}
+              aria-describedby={`${toId}-help`}
+              onChange={(event) => {
+                setTo(event.target.value);
+                if (toError) setToError(false);
+              }}
+            />
+          </Field>
+        ) : null}
         {problem !== null ? (
           <p role="alert" className={part("adminMessage")}>
             {problem}
@@ -634,7 +667,18 @@ function InviteDialog({
 }
 
 /** The new invitation's link, shown this once with a copy control; it is kept in this dialog's state only. */
-function LinkDialog({ made, returnFocus, onDone }: { readonly made: AdminCreatedInvitation; readonly returnFocus: RefObject<HTMLElement | null>; readonly onDone: () => void }): ReactNode {
+function LinkDialog({
+  made,
+  sentTo,
+  returnFocus,
+  onDone,
+}: {
+  readonly made: AdminCreatedInvitation;
+  /** The address the server was asked to send the link to, or null when none was given. */
+  readonly sentTo: string | null;
+  readonly returnFocus: RefObject<HTMLElement | null>;
+  readonly onDone: () => void;
+}): ReactNode {
   const { basePart, base, config } = usePanel();
   const linkId = useId();
   const copyRef = useRef<HTMLButtonElement | null>(null);
@@ -663,9 +707,15 @@ function LinkDialog({ made, returnFocus, onDone }: { readonly made: AdminCreated
       }
     >
       <div data-evo-form="">
-        <Banner tone="warning" title={base.orgLinkWarnTitle}>
-          {base.orgLinkWarnBody}
-        </Banner>
+        {sentTo === null ? (
+          <Banner tone="warning" title={base.orgLinkWarnTitle}>
+            {base.orgLinkWarnBody}
+          </Banner>
+        ) : (
+          <Banner tone="success" title={formatMessage(base.orgLinkSentTitle, { address: sentTo })}>
+            <span data-evo-banner-body="">{base.orgLinkSentBody}</span>
+          </Banner>
+        )}
         <div className={basePart("field")}>
           <span className={basePart("fieldLabel")} id={`${linkId}-label`}>
             {base.orgLinkField}
@@ -689,6 +739,12 @@ function LinkDialog({ made, returnFocus, onDone }: { readonly made: AdminCreated
           <dd>
             <time dateTime={isoOf(made.invitation.expiresAt)}>{formatMessage(base.orgExpiresAt, { date: dayTime(made.invitation.expiresAt) })}</time>
           </dd>
+          {sentTo === null ? null : (
+            <>
+              <dt>{base.orgSentTo}</dt>
+              <dd>{sentTo}</dd>
+            </>
+          )}
         </dl>
       </div>
     </Dialog>
@@ -937,7 +993,7 @@ type Open =
   | { readonly kind: "add" }
   | { readonly kind: "remove"; readonly member: AdminMember }
   | { readonly kind: "invite" }
-  | { readonly kind: "link"; readonly made: AdminCreatedInvitation }
+  | { readonly kind: "link"; readonly made: AdminCreatedInvitation; readonly sentTo: string | null }
   | { readonly kind: "revoke"; readonly invitation: AdminInvitation }
   | { readonly kind: "delete"; readonly returned: boolean };
 
@@ -1291,13 +1347,13 @@ export function OrganizationView({ organizationId, onSection, pending, onPending
           detail={detail}
           returnFocus={openerRef}
           onClose={() => setOpen(null)}
-          onMade={(made) => {
-            setOpen({ kind: "link", made });
+          onMade={(made, sentTo) => {
+            setOpen({ kind: "link", made, sentTo });
             reload();
           }}
         />
       ) : null}
-      {open?.kind === "link" ? <LinkDialog made={open.made} returnFocus={openerRef} onDone={() => setOpen(null)} /> : null}
+      {open?.kind === "link" ? <LinkDialog made={open.made} sentTo={open.sentTo} returnFocus={openerRef} onDone={() => setOpen(null)} /> : null}
       {open?.kind === "revoke" ? (
         <RevokeDialog
           detail={detail}
