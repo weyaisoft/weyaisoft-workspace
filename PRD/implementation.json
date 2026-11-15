@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 119,
+  "revision": 120,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -41306,11 +41306,11 @@
     },
     {
       "id": "TST-0169",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "SignUp, the reset screens, the profile's sections and the admin block look like the approved mockups",
       "description": "Review 15 section 2, React: the new screens need mockups first, and the build is looked at against them, as TST-0139 did for the provider marks. The screenshots are taken from the example in the three engines and looked at; it is not part of the automated suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -41410,7 +41410,28 @@
           "review_note": "Read IMP-0104 r6: SignIn's password step, the reset's last screen, the profile and the confirm-identity dialog gain the second factor; specified by ARC-0104, ARC-0123, REQ-0189 and REQ-0190, to be built by IMP-0115. This item's own text is unaffected."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/password-shots.spec.ts",
+          "check": "run in a VM on the Ubuntu server in three engines at main d2a9c880; the admin states rerun in Chromium on the wrap fix's commit 38815a4d by the fixing agent: 2 passed (its hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0170.html",
+          "check": "the built sign-in, sign-up and reset screens and the emails compared with it by the lead, light and dark",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0171.html",
+          "check": "the built profile sections, confirm-identity dialog and admin block compared with it by the lead; 0171-D1 light, D3 dark and the short-address shot looked at after the fix on 15 November 2026",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/styles.css",
+          "check": "the account line's rule wraps (flex-wrap, 2px row gap); pnpm test:react test/admin on 38815a4d: 143 passed (the fixing agent's hand-over; not rerun at the merge)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -41419,6 +41440,10 @@
         {
           "revision": 2,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the steps name the singular Email address section, the turned-off state and the confirm-identity dialog."
+        },
+        {
+          "revision": 3,
+          "summary": "Looked at on 15 November 2026 by the lead (not an owner's check): the screenshots the opt-in spec tests/acceptance/app/password-shots.spec.ts takes from the Convex example in a VM on the Ubuntu server, in Chromium, Firefox and WebKit, light and dark, against PRD/mockups/REQ-0170.html and PRD/mockups/REQ-0171.html (the set retaken at main d2a9c880, with the admin password line, the email-only person's Add a passkey dialog and the five emails added at e315dd6a). One fault was found and fixed: on the admin user page's Linked accounts card a long address broke inside a word beside the Verified badge; the account line now wraps, so a long address takes its own line with the badge below and a short address keeps the badge beside it (merge bc1bc58d; the admin states retaken in Chromium after the fix, and a short-address shot taken from a copy of the spec that is not committed; the Firefox and WebKit files of those admin states predate the fix). Differences from the mockups that the author's rulings made, not faults: the confirm-address and reset emails carry a code only, where the mockup drew a link or button; the confirm-identity email's closing line; the emails stay light on the dark page. Not shot: the password-turned-off email (it needs 100 failed sign-ins) and the admin page for a user with no account (the app cannot make one)."
         }
       ],
       "steps": [
