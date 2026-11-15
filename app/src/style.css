@@ -232,6 +232,12 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .edge-bottom { grid-area: bottom; flex-direction: column-reverse; }
 .edge-left { grid-area: left; }
 .edge-right { grid-area: right; flex-direction: row-reverse; }
+/* On a desktop screen a left or right bar stays in view while a long page scrolls: its edge sticks to the top of the
+   window, one window tall (no taller than the frame's row, and not counted when the row is sized), so its tabs never
+   scroll away. A phone moves or keeps its side bars by placement.phone, as before. */
+@media (min-width: 700px) {
+  .edge-left, .edge-right { position: sticky; top: 0; align-self: start; height: min(100dvh, 100%); }
+}
 .frame-main { grid-area: main; position: relative; display: grid; gap: var(--child-gap, 16px); align-content: start; min-width: 0; padding: var(--theme-pad); }
 .frame-float { position: absolute; display: flex; }
 /* With every bar floating (src/frame.tsx), the frame keeps its subtree, so nothing remounts, but lays out as a plain
