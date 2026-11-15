@@ -531,3 +531,11 @@ failures:
     status: closed
     fix: 'PR 738: attention.level (quiet, normal, urgent) at setting catalogue 13; an alert takes its capsule''s level, urgent first and announced at once, quiet listed unannounced, ties by capsule id'
     test: {file: app/src/effect-handlers.test.tsx, name: 'an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced'}
+  - id: FAIL-0066
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A variable''s starting value had no way to say which day it was written for, so seeded dates (the demo''s last watering round, last-watered days, moisture readings) stayed fixed and went stale, and Fernhouse''s holiday notice named a day already past (#742).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 748: core 21 gives a variable as_of {date, zone}; until it is set, the runtime moves every date and timestamp in its starting value by the days from that day to today'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: 'a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read'}

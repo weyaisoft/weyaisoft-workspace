@@ -360,10 +360,39 @@ async function addVariable(store: Store, options: Options, a: Json) {
   if (!('value' in a)) throw new Refused('value is required: the variable\'s starting value, of its value type.')
   const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
   draft.add(id, 'variable', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20), {
-    logic: { op: { name: 'variable', value_type: type, value: a.value, lifetime: a.lifetime ?? 'person', audience: a.audience ?? 'shared' } },
+    logic: { op: { name: 'variable', value_type: type, value: a.value, lifetime: a.lifetime ?? 'person', audience: a.audience ?? 'shared',
+      ...(a.as_of != null ? { as_of: asOf(a.as_of) } : {}) } },
     ports: [{ name: 'value', direction: 'out', value_type: type }] })
   const done = await send(store, world, options, 'add_variable', `Add variable "${name}" to ${titleOf(world, app)}`, draft.change())
   return { ...done, variable: id }
+}
+
+// A variable's as_of (#742): the day its starting value was written for, in a zone, so the runtime moves its dates to
+// today until something sets it. The compiler checks the date and the zone.
+const asOf = (v: unknown) => {
+  const o = v as Json
+  if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => k !== 'date' && k !== 'zone'))
+    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}: the day the starting value was written for, in that zone.')
+  return { date: o.date, zone: o.zone }
+}
+
+// An existing variable's starting value, its as_of, or both (#742): value replaces the starting value, of the same value
+// type; as_of sets the day it was written for, or null takes it away. What a person has set stays theirs.
+async function changeVariable(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const variable = capsule(world, a.variable)
+  if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable; add_variable makes one.`)
+  if (!('value' in a) && !('as_of' in a)) throw new Refused('Give value (a new starting value), as_of ({date, zone}, or null to take it away), or both.')
+  draft.edit(variable.id, next => {
+    const op = next.logic.op
+    if ('value' in a) op.value = a.value
+    if (a.as_of === null) delete op.as_of
+    else if ('as_of' in a) op.as_of = asOf(a.as_of)
+  })
+  const what = [...('value' in a ? ['starting value'] : []), ...('as_of' in a ? [a.as_of === null ? 'no as_of' : `as of ${a.as_of?.date}`] : [])].join(' and ')
+  const done = await send(store, world, options, 'change_variable', `Change ${titleOf(world, variable)}: ${what}`, draft.change())
+  return { ...done, variable: variable.id }
 }
 
 // A capsule's port bound to a variable, so it reads that variable's value: a table's rows, a chart's rows, a control's or
@@ -496,6 +525,8 @@ const STEP = { type: 'object', required: ['do', 'capsule'], description: 'What o
 const FROM = { type: 'string', description: 'The capsule the press or event comes from.' }
 const EVENT = { type: 'string', description: `A catalogued event the capsule raises (default ${PRESS}: a click, tap or Enter on it), such as input.text.` }
 const BEFORE = { type: 'string', description: 'The step it goes before (default: last).' }
+const AS_OF = { type: 'object', required: ['date', 'zone'], description: 'The day the starting value was written for, such as {"date": "2026-11-15", "zone": "Europe/London"}: until something sets the variable, every date and timestamp in it moves by the days from that day to today, so seeded data stays as recent as when it was written.',
+  properties: { date: { type: 'string' }, zone: { type: 'string' } } }
 
 /** The logic operations, joined to the server's TOOLS in tools.ts. */
 export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json; run: (store: Store, options: Options, args: Json) => Promise<unknown> }[] = [
@@ -530,7 +561,12 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
       value_type: { type: 'object', description: 'Its value type, such as {"kind": "bool"}, {"kind": "decimal", "unit": "none"} or {"kind": "list", "item": {"kind": "object", "fields": {...}, "required": [...]}, "max_items": 200}.' },
       value: { description: 'Its starting value, of its value type.' },
       lifetime: { enum: ['person', 'device', 'session'], description: 'How long a value set lasts (default person).' },
-      audience: { enum: ['shared', 'local'], description: 'shared (default): every capsule reading it sees one value.' } } } },
+      audience: { enum: ['shared', 'local'], description: 'shared (default): every capsule reading it sees one value.' },
+      as_of: AS_OF } } },
+  { name: 'change_variable', run: changeVariable,
+    description: 'Change an existing variable\'s starting value (value, of its value type), its as_of, or both. Values a person has set stay theirs.',
+    inputSchema: { type: 'object', required: ['variable'], properties: { variable: id, value: { description: 'Its new starting value, of its value type.' },
+      as_of: { ...AS_OF, type: ['object', 'null'], description: `${AS_OF.description} null takes it away.` } } } },
   { name: 'bind', run: bind,
     description: 'Bind a capsule\'s port to a variable, so it reads that value: a table\'s or chart\'s rows, a control\'s or input\'s value, shown (whether it is drawn), or a rule\'s input. Or, with output, bind a drawn capsule\'s port (a text\'s {placeholder}, a table\'s or chart\'s rows) to a program\'s output, worked out live from what the program reads. A drawn capsule gets the port, of the variable\'s or output\'s value type. variable null unbinds it.',
     inputSchema: { type: 'object', required: ['capsule', 'port'], properties: { capsule: id, port: { type: 'string', description: 'Such as rows, value, shown, or a text\'s placeholder name.' },

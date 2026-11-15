@@ -450,7 +450,58 @@ fn wire_end(capsules: &BTreeMap<String, Capsule>, owner: &str, members: &[String
     Ok(key)
 }
 
+/// Moves every date and timestamp in a value by whole civil days; a timestamp keeps its time on the zone's clock
+/// (`timestamp`). None when one would leave its range.
+fn moved_by_days(v: Value, days: i64, timestamp: &dyn Fn(i64) -> Option<i64>) -> Option<Value> {
+    let each = |x: Value| moved_by_days(x, days, timestamp);
+    Some(match v {
+        Value::Date(d) => Value::Date(value::Date::checked(d.0.checked_add(days)?)?),
+        Value::Timestamp(t) => Value::Timestamp(timestamp(t)?),
+        Value::List(items) => Value::List(items.into_iter().map(each).collect::<Option<_>>()?),
+        Value::Record(m) => Value::Record(m.into_iter().map(|(k, x)| each(x).map(|x| (k, x))).collect::<Option<_>>()?),
+        Value::Map(m) => Value::Map(m.into_iter().map(|(k, x)| each(x).map(|x| (k, x))).collect::<Option<_>>()?),
+        Value::Optional(Some(x)) => Value::Optional(Some(Box::new(each(*x)?))),
+        Value::Union { case, value } => Value::Union { case, value: Box::new(each(*value)?) },
+        Value::Interval(i) => {
+            let value::Interval { lo, hi, lo_inclusive, hi_inclusive, best } = *i;
+            let bound = |b: Option<Value>| b.map(each).map_or(Some(None), |x| x.map(Some));
+            Value::Interval(Box::new(value::Interval { lo: bound(lo)?, hi: bound(hi)?, lo_inclusive, hi_inclusive, best: bound(best)? }))
+        }
+        other => other,
+    })
+}
+
 impl Image {
+    /// A variable's starting value as read at `at` (ms since 1970), or why it has none. With as_of (#742), the day the
+    /// value was written for in a zone, every date and timestamp in it moves by the whole days from that day to the
+    /// day `at` falls on in that zone, a timestamp keeping its time on the zone's clock; so data seeded on one day
+    /// stands in the same place relative to whatever day it is read. Without `at`, or without as_of, it is as written.
+    pub fn starting(&self, variable: &str, at: Option<i64>) -> Result<Value, String> {
+        let op = &self.capsules.get(variable).filter(|c| c.op["name"] == "variable").ok_or_else(|| format!("{variable} is not a variable in the image"))?.op;
+        let written = Value::parse(&op["value_type"], &op["value"])?;
+        let (Some(at), Some(day)) = (at, op["as_of"]["date"].as_str().and_then(value::Date::parse)) else { return Ok(written) };
+        let zone = op["as_of"]["zone"].as_str().unwrap_or_default();
+        let rules = self.zones.get(zone);
+        let offset = |t: i64| time::fixed_offset(zone).or_else(|| rules.map(|r| r.offset_at(t)));
+        let now = offset(at).ok_or_else(|| format!("as_of names zone {zone}, whose rules the image doesn't pin"))?;
+        let days = at.checked_add(now).ok_or("as_of: the time read overflows")?.div_euclid(time::DAY_MS) - day.0;
+        if days == 0 { return Ok(written); }
+        // The same time on the zone's clock that many days on: one the clocks skip keeps the offset it had; one they
+        // repeat takes the earlier instant.
+        let timestamp = |t: i64| {
+            let was = offset(t)?;
+            let local = t.checked_add(was)?.checked_add(days.checked_mul(time::DAY_MS)?)?;
+            Some(match (time::fixed_offset(zone), rules) {
+                (Some(o), _) => local - o,
+                (None, Some(r)) => r.instants(local).first().copied().unwrap_or(local - was),
+                (None, None) => return None,
+            })
+        };
+        let moved = moved_by_days(written, days, &timestamp).ok_or("as_of: a date or timestamp moved to today leaves its range")?;
+        moved.conforms(&op["value_type"])?;
+        Ok(moved)
+    }
+
     pub fn load(bytes: &[u8]) -> Result<Self, Refusal> {
         let mut json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
         // The image is host data too: the whole of it is checked against the app-image schema by the shared checker,
@@ -1785,7 +1836,7 @@ impl<'a> Session<'a> {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
-        let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
+        let starting = || self.image.starting(id, inputs.at).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
         let shared = c.op["audience"] == "shared";
         let outlasts = !shared && outlasts_run(self.image, id);
         let kept = || { self.peek("kept", id); self.kept.get(id).cloned() };

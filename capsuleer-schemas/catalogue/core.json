@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 20,
+ "version": 21,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -4292,6 +4292,7 @@
    "params": {
     "value_type": "The value type it holds.",
     "value": "Its starting value.",
+    "as_of": "Optional {date, zone}: the day its starting value was written for. Until it is set, each date and timestamp in the starting value moves by the whole days from that day to today in that zone.",
     "audience": "local to its component, or shared with permitted components; person values stay with the active local profile.",
     "lifetime": "run: until run end; session: until app closes/restarts; device: on this device until cleared; person: with the local profile; world: in the store."
    },

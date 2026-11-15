@@ -263,3 +263,41 @@ fn a_machine_local_survives_exactly_its_lifetimes_boundaries_per_instance() {
     assert_eq!(started(&mut reopened, Some("c")), point(0, 0));
     assert_eq!(started(&mut Session::new(&image, "en-GB"), None), point(0, 0));
 }
+
+/// #742: a variable whose starting value is written as of a day, in a zone, and a script that returns it unset.
+fn seeded() -> Image {
+    let mut docs = compiler_support::base();
+    let vt = json!({"kind":"list","item":{"kind":"object","fields":{"day":{"kind":"date"},"at":{"kind":"timestamp"}},"required":["day","at"]},"max_items":4});
+    let mut script = probe(&docs, "script", "qa.read", json!({"name":"script","max_effects":0}), None);
+    script["ports"] = json!([{"name":"out","direction":"out","value_type":vt}]);
+    script["flow"] = json!([edge("qa.read.go", "qa.read.end")]);
+    script["wires"] = json!([wire("qa.seeded", "value", "qa.read.end", "out")]);
+    // 12 Nov 2026 08:10 in London (GMT), written three days before 15 Nov.
+    let mut v = probe(&docs, "variable", "qa.seeded", json!({"name":"variable","value_type":vt,
+        "value":[{"day":"2026-11-12","at":1_794_471_000_000_i64}],"lifetime":"person","audience":"local",
+        "as_of":{"date":"2026-11-15","zone":"Europe/London"}}), Some("qa.read"));
+    v["ports"] = json!([{"name":"value","direction":"out","value_type":vt}]);
+    let caps = [script, v, probe(&docs, "step", "qa.read.go", json!({"name":"trigger","on":"call"}), Some("qa.read")),
+        probe(&docs, "step", "qa.read.end", json!({"name":"return"}), Some("qa.read"))];
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+    compiled(&docs)
+}
+
+#[test]
+fn a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read() {
+    let image = seeded();
+    let day = |ms: i64| image.starting("qa.seeded", Some(ms)).unwrap().to_json();
+    // Read on the day it was written for, or with no time: as written.
+    let written = json!([{"day":"2026-11-12","at":1_794_471_000_000_i64}]);
+    assert_eq!(image.starting("qa.seeded", None).unwrap().to_json(), written);
+    assert_eq!(day(1_794_787_199_000), written, "23:59:59 on 15 Nov is still that day");
+    // 20 Nov 2026 10:00 GMT: five days on, so 17 Nov at 08:10.
+    assert_eq!(day(1_795_168_800_000), json!([{"day":"2026-11-17","at":1_794_471_000_000_i64 + 5 * 86_400_000}]));
+    // 1 Jul 2027 00:30 BST is still 30 Jun in UTC, but the day is London's: 228 days on, 28 Jun at 08:10 BST (07:10 UTC).
+    assert_eq!(day(1_814_398_200_000), json!([{"day":"2027-06-28","at":1_814_166_600_000_i64}]));
+    // A run reads it moved too, at the run's time; set, it would be the person's value as set.
+    let mut session = Session::new(&image, "en-GB");
+    let run = session.run("qa.read", "qa.read.go", &Inputs::new().at(1_795_168_800_000)).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.outputs["out"], Runtime::Known(image.starting("qa.seeded", Some(1_795_168_800_000)).unwrap()));
+}
