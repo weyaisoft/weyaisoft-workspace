@@ -3,7 +3,8 @@
 A tool is a record of the tool kind in store.tools: name, description, input and output schemas, the kinds it works on,
 the permission it needs and the capability it calls. Tools.call(caller, name, args) finds the record, checks args
 against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
-record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix.
+record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix;
+the render tools (core/renders.py): render, render_save, render_label and render_comment.
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -22,6 +23,10 @@ is answered for that caller and goes through the permission engine (core/permiss
   secret in one (secrets are the owner's, so tool.run would send his token to the agent's URL) and never takes the name
   of an existing service (tool.run finds a service by name).
 - Behaviours.check() runs before a behaviour, or an element that names one, is created or moved.
+- The render tools check their own permission on every node a render draws or reads (a store's entries, the scene's
+  docks, the themes, the saved renders it compares with), or on the store a render is saved in, or on the saved render
+  labelled or commented on. Their writes are fixed: render and asset records saved into a store of renders, labels on
+  a saved render (only its owner or the owner removes one) and comments under it, each owned by the caller.
 - Fields a kind's schema marks writeOnly (a principal's token hash) are never shown, and the entries of a sealed store
   are not shown to anyone but the owner.
 """
@@ -35,6 +40,7 @@ from referencing import Registry
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
+from synapse_hud.core.renders import NotOwner, Renders
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
 from synapse_hud.core.tree import Tree
 
@@ -72,12 +78,15 @@ class Call:
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours):
+    def __init__(self, store, permissions, behaviours, renders=None):
         self.store, self.permissions, self.behaviours = store, permissions, behaviours
+        self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
                              "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
-                             "matrix.read": self.matrix}
+                             "matrix.read": self.matrix, "render.make": self.render_make,
+                             "render.save": self.render_save, "render.label": self.render_label,
+                             "render.comment": self.render_comment}
 
     # Records.
 
@@ -104,6 +113,8 @@ class Tools:
             return handler(Call(caller, record, args))
         except Refused:
             raise
+        except NotOwner as e:
+            raise Refused(403, "owner_only", str(e)) from None
         except StaleRevision as e:
             raise Refused(409, "stale", str(e)) from None
         except NotFound as e:
@@ -172,13 +183,23 @@ class Tools:
         return node
 
     def visible(self, caller, node):
+        """Not inside a sealed store; a saved render, its images and the comments under it only when what the render
+        shows is too."""
         if caller == OWNER:
             return True
         try:
             path = self.tree.path(node["id"])
         except StoreError:
             return False
-        return not any(n["kind"] == "store" and n["fields"].get("sealed") for n in path[:-1])
+        shows = [n for p in path if p["kind"] in ("render", "asset") for n in self.renders.shows(p["id"])]
+        for node_id in [node["id"], *shows]:
+            try:
+                path = self.tree.path(node_id)
+            except StoreError:
+                return False
+            if any(n["kind"] == "store" and n["fields"].get("sealed") for n in path[:-1]):
+                return False
+        return True
 
     def kind_allows(self, call, node):
         kind = self.store.kinds.by_name.get(node["kind"])
@@ -417,3 +438,48 @@ class Tools:
                 return asked
             self.tree.delete(node["id"], node["revision"])
         return {"answer": "allow", "deleted": [n["id"] for n in nodes]}
+
+    # Rendering (core/renders.py).
+
+    def render_make(self, call):
+        a = call.args
+        for node_id in list(a.get("nodes") or []) + [a[k] for k in ("compare", "saved") if a.get(k)]:
+            node = self.node(call, node_id)  # The nodes named first, so planning never words a node out of sight.
+            self.kind_allows(call, node)
+            if node_id in (a.get("compare"), a.get("saved")) and node["kind"] != "render":
+                raise Refused(400, "not_a_render", f"{node_id} is not a saved render")
+        touched, plan = self.renders.touches(a)
+        for node_id in touched:
+            node = self.store.get(node_id)
+            if node is None or not self.visible(call.caller, node):  # Never the id of a node the caller cannot see.
+                raise Refused(404, "not_found", "the render would draw nodes you cannot see")
+        asked = self.permit(call, touched, [call.permission])
+        if asked:
+            return asked
+        return {"answer": "allow", **self.renders.make(call.caller, a, plan)}
+
+    def render_save(self, call):
+        store_id = call.args.get("store") or self.renders.style()["options"]["store"]
+        home = self.node(call, store_id)
+        self.kind_allows(call, home)
+        asked = self.permit(call, [home["id"]], [call.permission])
+        if asked:
+            return asked
+        return {"answer": "allow", **self.renders.save(call.caller, call.args, home["id"])}
+
+    def _saved_render(self, call):
+        """The saved render's permission, and for a comment pinned to an element, that element's too: a comment is
+        never pinned to a node the caller may not see."""
+        node = self.node(call, call.args["render"])
+        self.kind_allows(call, node)
+        nodes = [node["id"]]
+        pinned = (call.args.get("pin") or {}).get("node")
+        if pinned and self.store.get(pinned) is not None:  # An element since deleted is only a place in the image.
+            nodes.append(self.node(call, pinned)["id"])
+        return self.permit(call, nodes, [call.permission])
+
+    def render_label(self, call):
+        return self._saved_render(call) or {"answer": "allow", **self.renders.label(call.caller, call.args)}
+
+    def render_comment(self, call):
+        return self._saved_render(call) or {"answer": "allow", **self.renders.comment(call.caller, call.args)}

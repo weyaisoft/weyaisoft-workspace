@@ -43,6 +43,20 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 20000
+            },
+            "layers": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              }
+            },
+            "compare": {
+              "$ref": "urn:synapse-hud:node#/$defs/node_ref",
+              "description": "The earlier render this one was compared with."
+            },
+            "scene": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -71,6 +85,85 @@
             "maxLength": 40,
             "minLength": 1
           }
+        },
+        "compare_image": {
+          "$ref": "urn:synapse-hud:node#/$defs/asset_ref",
+          "description": "Before and after side by side with the changed areas outlined."
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caption",
+              "box",
+              "nodes"
+            ],
+            "properties": {
+              "caption": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "node",
+                  "state",
+                  "theme"
+                ],
+                "properties": {
+                  "node": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "theme": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                }
+              },
+              "box": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "x, y, width, height in the image's pixels."
+              },
+              "nodes": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "x, y, width, height in the image's pixels."
+                }
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "$ref": "urn:synapse-hud:node#/$defs/line"
+                }
+              }
+            }
+          },
+          "description": "Where each tile and each element in it sits in the image, so a comment can be pinned to an element."
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/line"
+          },
+          "description": "The problems the render found."
         }
       },
       "required": [
@@ -100,7 +193,10 @@
       "act",
       "create",
       "move",
-      "delete"
+      "delete",
+      "render",
+      "render_label",
+      "render_comment"
     ],
     "capabilities": [],
     "render": null

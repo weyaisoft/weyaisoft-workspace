@@ -1,0 +1,106 @@
+{
+  "id": "tool.render_label",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "render_label",
+  "description": "Adds labels to a saved render (short tags such as before or dock v2), or removes them (only the render's owner or the owner removes a label).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "render_label",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "render": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "uniqueItems": true
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "uniqueItems": true
+        },
+        "grant": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "render"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "add"
+          ]
+        },
+        {
+          "required": [
+            "remove"
+          ]
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "render": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "revision": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [
+      "render"
+    ],
+    "permission": "tool:render_label",
+    "capability": "render.label"
+  },
+  "settings": {},
+  "permissions": []
+}

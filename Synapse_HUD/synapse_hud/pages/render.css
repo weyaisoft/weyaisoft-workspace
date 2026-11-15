@@ -1,0 +1,80 @@
+/* The render tool's sheet (ARC-0012): tiles of HUD drawings on a desk, their captions, the layers drawn over them,
+   before and after, and a saved render with its labels and comments. Every colour, size and font is a custom property
+   render.js sets from the style record style.render (--r-*); the HUD inside each tile is drawn only by draw.css. */
+
+html, body { margin: 0; background: var(--r-sheet); }
+.sheet { position: relative; display: inline-block; min-width: 100%; box-sizing: border-box; padding: var(--r-sheet-pad);
+  font: var(--r-cap)/1.4 var(--r-font); color: var(--r-ink); background: var(--r-sheet); }
+.sheet *, .sheet *::before, .sheet *::after { box-sizing: border-box; }
+.head { display: flex; flex-direction: column; gap: var(--r-head-gap); margin-bottom: var(--r-gap-y); max-width: 120ch; }
+.head h1 { margin: 0; font-size: var(--r-title); font-weight: 600; line-height: 1.25; }
+.head p { margin: 0; color: var(--r-muted); font-size: var(--r-note); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--r-head-gap); }
+.chip { padding: var(--r-tag-pad); border-radius: var(--r-tag-radius); background: var(--r-chip-bg); color: var(--r-chip-ink);
+  font-size: var(--r-legend); font-weight: 600; }
+
+.grid { display: grid; gap: var(--r-gap-y) var(--r-gap-x); align-items: start; }
+.grid.story { column-gap: calc(var(--r-arrow-gap) * 2); }
+.tile { position: relative; margin: 0; display: flex; flex-direction: column; gap: var(--r-head-gap); }
+.cap { display: flex; flex-direction: column; }
+.cap b { font-weight: 600; font-size: var(--r-cap); }
+.cap span { color: var(--r-muted); font-size: var(--r-cap-sub); }
+.stage { position: relative; display: inline-flex; align-items: flex-start; gap: var(--r-gap-x); width: max-content;
+  padding: var(--r-tile-pad); border: var(--r-line) solid var(--r-tile-edge); border-radius: var(--r-tile-radius);
+  background: radial-gradient(120% 95% at 12% 8%, var(--r-desk-1) 0, var(--r-desk-2) 48%, var(--r-desk-3) 100%); }
+.stage.light { background: radial-gradient(120% 95% at 12% 8%, var(--r-desk-light-1) 0, var(--r-desk-light-2) 48%, var(--r-desk-light-3) 100%); }
+.stage.monitor { display: block; padding: 0; overflow: hidden; }
+.stage.monitor > .hud-frame { position: absolute; }
+.stage > .hud-frame { flex: none; }
+.layer { position: absolute; z-index: 40; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+/* Layers */
+.l-tag { position: absolute; white-space: nowrap; padding: var(--r-tag-pad); border-radius: var(--r-tag-radius);
+  font: 600 var(--r-tag)/1.3 var(--r-mono); }
+.l-id { background: var(--r-id); color: var(--r-id-ink); }
+.l-size { background: var(--r-size-bg); color: var(--r-size-ink); border: var(--r-line) solid var(--r-bounds); }
+.l-gap { background: var(--r-gap); color: var(--r-id-ink); }
+.l-bad { background: var(--r-problem); color: var(--r-problem-ink); }
+.l-wire-tag { background: var(--r-wire); color: var(--r-wire-ink); }
+.l-box { position: absolute; border: var(--r-line) dashed var(--r-bounds); }
+.l-box.bad { border: var(--r-thick) solid var(--r-problem); }
+.l-lead { position: absolute; background: var(--r-id); }
+.l-tick { position: absolute; background: var(--r-gap); }
+.l-guide { position: absolute; border: 0 dashed var(--r-guide); }
+.l-guide.h { border-top-width: var(--r-line); }
+.l-guide.v { border-left-width: var(--r-line); }
+svg.l-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+svg.l-svg .wire { fill: none; stroke: var(--r-wire); stroke-width: var(--r-thick); }
+svg.l-svg .wire-head { fill: var(--r-wire); }
+svg.l-svg .story { fill: none; stroke: var(--r-muted); stroke-width: var(--r-thick); }
+svg.l-svg .story-head { fill: var(--r-muted); }
+
+.legend { display: flex; flex-direction: column; gap: var(--r-head-gap); max-width: var(--r-legend-width); min-width: 100%;
+  width: 0; font-size: var(--r-legend); color: var(--r-muted); }
+.legend h2 { margin: 0; font-size: var(--r-legend); font-weight: 600; color: var(--r-ink); }
+.legend ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--r-line); }
+.legend code { font-family: var(--r-mono); color: var(--r-ink); }
+.legend .bad { color: var(--r-problem); }
+
+/* Before and after */
+.pair { display: flex; gap: var(--r-gap-x); align-items: flex-start; }
+.shot { position: relative; display: flex; flex-direction: column; gap: var(--r-head-gap); }
+.shot .pic { position: relative; border: var(--r-line) solid var(--r-tile-edge); border-radius: var(--r-tile-radius); overflow: hidden; }
+.shot img { display: block; }
+.change { position: absolute; border: var(--r-thick) solid var(--r-change); background: var(--r-change-fill);
+  border-radius: var(--r-tag-radius); }
+
+/* A saved render with its comments */
+.saved { display: flex; gap: var(--r-gap-x); align-items: flex-start; }
+.pin { position: absolute; display: grid; place-items: center; width: var(--r-pin-size); height: var(--r-pin-size);
+  margin: calc(var(--r-pin-size) / -2) 0 0 calc(var(--r-pin-size) / -2); border-radius: 50%;
+  background: var(--r-pin); color: var(--r-pin-ink); font: 700 var(--r-tag)/1 var(--r-font);
+  box-shadow: 0 0 0 var(--r-thick) var(--r-sheet); }
+.pinned { position: absolute; border: var(--r-thick) solid var(--r-pin); border-radius: var(--r-tag-radius); }
+.side { display: flex; flex-direction: column; gap: var(--r-gap-y); width: var(--r-side); flex: none; }
+.side ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--r-head-gap); }
+.side li { display: grid; grid-template-columns: var(--r-pin-size) 1fr; gap: var(--r-head-gap); align-items: start; }
+.side li .pin { position: static; margin: 0; box-shadow: none; }
+.side li p { margin: 0; color: var(--r-ink); font-size: var(--r-cap); }
+.side li small { display: block; color: var(--r-muted); font-size: var(--r-legend); }
+.side h2 { margin: 0 0 var(--r-head-gap); font-size: var(--r-cap); font-weight: 600; }

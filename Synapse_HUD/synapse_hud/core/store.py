@@ -402,6 +402,26 @@ class Store:
             raise StoreError(f"not a SHA-256: {sha!r}")
         return self.assets / sha
 
+    def files_in_use(self):
+        """The asset files some asset record names (fields.source.file); asset records are what hold files."""
+        return {(a["fields"].get("source") or {}).get("file") for a in self.nodes("asset")} - {None}
+
+    def drop_unused_files(self):
+        """Delete what in the assets folder no asset record names: the image of a render never saved when the service
+        stopped, the file of an asset since deleted, a write cut short. Run once at start, before anything adds a file;
+        returns how many went."""
+        if not self.assets.is_dir():
+            return 0
+        used, gone = self.files_in_use(), 0
+        for path in self.assets.iterdir():
+            if path.is_file() and path.name not in used:
+                try:
+                    path.unlink()
+                    gone += 1
+                except OSError:
+                    pass
+        return gone
+
 
 __all__ = ["Store", "StoreError", "NewerDatabase", "RecordInvalid", "StaleRevision", "NotFound", "KIND_ID",
            "content_hash", "normalise", "seed_errors"]
