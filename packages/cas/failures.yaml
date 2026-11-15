@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0057
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An alert had no attention level: every notice a script raised showed and was announced the same way, so nothing could be listed quietly or put first as urgent (BRN-0139).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 738: attention.level (quiet, normal, urgent) at setting catalogue 13; an alert takes its capsule''s level, urgent first and announced at once, quiet listed unannounced, ties by capsule id'
+    test: {file: app/src/effect-handlers.test.tsx, name: 'an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced'}
