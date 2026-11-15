@@ -97,3 +97,32 @@ def moved_offsets(placement, dx, dy, scale=1.0):
     placement["offset_x"] = max(-20000, min(20000, placement.get("offset_x", 0) + round(dx / scale)))
     placement["offset_y"] = max(-20000, min(20000, placement.get("offset_y", 0) + round(dy / scale)))
     return placement
+
+
+# An anchor as its two sides (vertical, horizontal) and back.
+SIDES = {"top_left": ("top", "left"), "top": ("top", "centre"), "top_right": ("top", "right"),
+         "left": ("middle", "left"), "centre": ("middle", "centre"), "right": ("middle", "right"),
+         "bottom_left": ("bottom", "left"), "bottom": ("bottom", "centre"), "bottom_right": ("bottom", "right")}
+ANCHOR = {sides: anchor for anchor, sides in SIDES.items()}
+
+
+def dropped(placement, dock, dx, dy, where, work, scale=1.0):
+    """The placement after the owner dragged the dock (its rect before, device px) by dx, dy and let go: the offsets carry
+    the move (moved_offsets). On each axis where the dropped dock lies flush against one edge of the work area, the
+    anchor takes that edge and the offset is its distance from it, so the dock stays flush there when its size changes
+    (the edit-mode title bar comes and goes: a bottom-anchored dock let go at the top dropped by the bar's height).
+    A dock placed beside another, or filling its area, keeps its anchor."""
+    out = moved_offsets(placement, dx, dy, scale)
+    anchor = out.get("anchor", "top_right")
+    if out.get("beside") or anchor not in SIDES:
+        return out
+    x, y, w, h = dock[0] + dx, dock[1] + dy, dock[2], dock[3]
+    ax, ay, aw, ah = where
+    wx, wy, ww, wh = work
+    v, s = SIDES[anchor]
+    if (y <= wy) != (y + h >= wy + wh):
+        v, out["offset_y"] = ("top", round((y - ay) / scale)) if y <= wy else ("bottom", round((y + h - ay - ah) / scale))
+    if (x <= wx) != (x + w >= wx + ww):
+        s, out["offset_x"] = ("left", round((x - ax) / scale)) if x <= wx else ("right", round((x + w - ax - aw) / scale))
+    out["anchor"] = ANCHOR[(v, s)]
+    return out
