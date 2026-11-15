@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { callTool, Refused, TOOLS } from './tools.ts'
 import type { Camera, SightOptions, Taken } from './sight.ts'
 import { httpStore } from './transport.ts'
-import { chooseStore, opens, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
+import { chooseStore, opens, worldFlag, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 // The world the tool changes: blank unless CAS_WORLD names another (world.ts).
@@ -60,7 +60,7 @@ async function appAddress(running: Chosen) {
   const record = join(running.dir, 'cas.json')
   const port = existsSync(record) ? (JSON.parse(readFileSync(record, 'utf8')) as { port?: number }).port : undefined
   const app = port && `http://127.0.0.1:${port}/`
-  if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${running.world === 'blank' ? ' --blank' : ''}.`)
+  if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${worldFlag(running.world)}.`)
   return `${app}?store=${running.server}&db=${running.db}&profile=${process.env.CAS_PROFILE || 'owner'}`
 }
 const SHOTS = join(ROOT, 'temp', 'agent-shots')
