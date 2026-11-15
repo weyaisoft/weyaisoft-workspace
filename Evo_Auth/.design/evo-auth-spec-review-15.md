@@ -418,3 +418,22 @@ Core's built-in HTML as first built was bare: a line of text, the code in bold, 
 5. The Node example's mailbox page gets the mockup's Refresh control, compact, in the list's footer. The Convex page updates live and needs none.
 
 Confidence: 80%.
+
+**Twelve readings from the build of gap 1 (asked on 2026-11-15).**
+
+The implementor of IMP-0103 read twelve points one way where the records did not settle them. Eight stand as built; points 1, 3, 4 and 11 change, and point 9 adds an email.
+
+1. *One email account per user, and `/email/add` on a user who has one is a change of address, not a refusal.* Changing your email is a normal thing to do, and with a `has_email` refusal someone whose only sign-in is email could never do it: they cannot remove the old address (it is their last sign-in method) and cannot add a new one. After the code for the new address is verified, one operation moves the password to the new account and removes the old row; the user's other sessions end with `credential_changed`; the recent re-verification `/email/add` already requires covers it. Several addresses sharing one password stays out. Confidence: 80%.
+2. `invalid_credentials` and the password rule refusals are `reason` values on a 400 `invalid_request`: stands. It is the one refusal shape the screens already use.
+3. *Changed:* `/email/add` and `/email/add/verify` are listed whenever any email sign-in method is on (password, code or link), so a provider-only user can add an address to sign in by code. Confidence: 80%.
+4. *Changed:* the event matches what happened to the password. A reset to an account with no password yet works and creates one, and records `password_set`; `password_reset` is recorded only when an existing password is replaced. Confidence: 75%.
+5. `/email/password/change` records `password_set` for a first password and `password_changed` otherwise, and ends the other sessions in both cases: stands.
+6. `sign_up` is recorded for every new user created by email, including by a code or link sign-in with `signUp` on: stands.
+7. The buckets stand, read as "this many pass, the next is refused": 10 failed passwords per address per 15 minutes; 30 per client address; 10 sign-ups per client address per hour. Sign-up, reset request and add also count `email_send` and `email_recipient`.
+8. `/email/add/verify` does not re-check the re-verification: stands, provided the challenge is bound to the session that passed it, so a challenge started in one session cannot be completed from another.
+9. The 100th failed password in a row turns the password off. Only a completed reset turns it back on: no admin re-enable, which would hand an attacker a way round the limit, and the reset is the proof the person controls the mailbox. The person gets an email, through the job, when it is turned off: their password was turned off after many failed attempts, and how to reset it; it is a new message type in the designed frame. The sign-in refusal stays the generic one, so an attacker cannot tell a turned-off password from a wrong one. Confidence: 80%.
+10. The missing-pepper refusal is in `createAuth`, and the server's check may report the variable as present even with passwords off, with a note that it is unused: stands.
+11. *Changed:* `passwordSet` and `passwordDisabled` appear only on email accounts in the admin user view; on a provider account `false` would suggest something about passwords that does not exist there. Confidence: 75%.
+12. `/email/add` says another user holds the address only after a correct code: stands. The person sees: "This address belongs to another account. Sign in to that account instead, or use a different address." Confidence: 85%.
+
+What the screens of IMP-0104 take from this: the profile's email section is singular, with "Change address", its code step for the new address and the line saying other devices will be signed out; the password section shows "Set a password" when there is none; the "belongs to another account" message shown after the code; the sign-in refusal stays generic with "Forgot password?" close by, since that is the way back for a turned-off password; the admin user view shows "password set" and "password turned off" on the email account's row only.
