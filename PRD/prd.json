@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 61,
+  "revision": 62,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1689,10 +1689,10 @@
     },
     {
       "id": "REQ-0023",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Account deletion",
-      "description": "deleteUser sets users.deletedAt in its first mutation, which ends access at once, then hard-deletes the user's accounts, sessions and auth events in batches (REQ-0076, review 9 ruling 9) and anonymises the user row. After the last batch, no account, session or auth event row for that user remains; the anonymised user row keeps its id and deletedAt. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code.",
+      "description": "deleteUser sets users.deletedAt in its first mutation, which ends access at once, then hard-deletes the user's accounts, sessions and auth events in batches (REQ-0076, review 9 ruling 9) and anonymises the user row. After the last batch, no account, session or auth event row for that user remains; the anonymised user row keeps its id and deletedAt. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code. Review 17 section 12 point 15 (records pass 38, REQ-0196): the anonymised user row also has no passkeyUserHandle; the row keeps its id, createdAt and deletedAt.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1731,6 +1731,10 @@
         {
           "revision": 5,
           "summary": "Account deletion also removes the user's auth events in its batches (review 9 ruling 9)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the anonymised user row also has no passkeyUserHandle (review 17 section 12 point 15, REQ-0196)"
         }
       ],
       "evidence": []
@@ -5315,10 +5319,10 @@
     },
     {
       "id": "REQ-0070",
-      "revision": 6,
+      "revision": 7,
       "kind": "constraint",
       "title": "Left out of phase 1",
-      "description": "Phase 1 does not build: a dashboard (review 11 now builds an admin component an app mounts, REQ-0091, not a hosted dashboard); Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2 until review 11, which builds it now as REQ-0092). REQ-0040 lists the Clerk features left out of v1. Review 14 (BRN-0098) now plans organisations (REQ-0137 to REQ-0155) and passkeys (REQ-0128 to REQ-0136); Review 16 (BRN-0105) then plans a second factor: authenticator codes, backup codes and a passkey as a second step (REQ-0179 to REQ-0192); the rest of MFA stays out (REQ-0191).",
+      "description": "Phase 1 does not build: a dashboard (review 11 now builds an admin component an app mounts, REQ-0091, not a hosted dashboard); Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2 until review 11, which builds it now as REQ-0092). REQ-0040 lists the Clerk features left out of v1. Review 14 (BRN-0098) now plans organisations (REQ-0137 to REQ-0155) and passkeys (REQ-0128 to REQ-0136); Review 16 (BRN-0105) then plans a second factor: authenticator codes, backup codes and a passkey as a second step (REQ-0179 to REQ-0192); the rest of MFA stays out (REQ-0191). Review 17 (BRN-0106, records pass 38) now plans passkey sign-up and autofill (REQ-0193 to REQ-0199); what REQ-0128 listed as not in this version otherwise stays out: attestation and authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5362,6 +5366,10 @@
         {
           "revision": 6,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): MFA is no longer wholly left out: the second factor of review 16 is planned, and what stays out of it is REQ-0191. Nothing built changes."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): passkey sign-up and autofill are now planned (REQ-0193 to REQ-0199, BRN-0106); what REQ-0128 listed as not in this version otherwise stays out (REQ-0198)"
         }
       ],
       "evidence": []
@@ -5932,8 +5940,8 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Account deletion also removes the user's auth events in its batches (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0023 r6 (records pass 38, review 17): the anonymised user row also has no passkeyUserHandle (review 17 section 12 point 15, REQ-0196). No change was made in this item for it."
         },
         {
           "id": "REQ-0034",
@@ -7983,8 +7991,8 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0023 r5: account deletion keeps the actor's events."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0023 r6 (records pass 38, review 17): the anonymised user row also has no passkeyUserHandle (review 17 section 12 point 15, REQ-0196). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -10579,10 +10587,10 @@
     },
     {
       "id": "REQ-0128",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys: switched on in config, and added by a signed-in user",
-      "description": "An app switches passkeys on with passkeys: { enabled: true, rpId? } (review 14 section 3). rpId defaults to publicUrl's hostname and may be set to a parent domain of it; the expected origin is publicUrl's origin, matched exactly. A passkey is not a provider. A signed-in user adds a passkey to their own account; adding one uses up a recent reverification, exactly as linking an account does, so one reverification covers one passkey. There is no sign-up by passkey: a passkey always belongs to an existing user. The browser is asked for a discoverable credential with user verification required, attestation none and the algorithms ES256 and RS256. Adding a passkey records passkey_added and sends user.updated to webhook receivers, as linking does. Not in this version (review 14 section 3): passkey autofill in the sign-in field, sign-up by passkey, attestation and authenticator-model names, telling the browser about deleted credentials, and Ed25519. Check: with passkeys on, sign in with GitHub, confirm your identity, add a passkey from the profile and see it listed; try to add a second one without confirming again and see it refused.",
+      "description": "An app switches passkeys on with passkeys: { enabled: true, rpId? } (review 14 section 3). rpId defaults to publicUrl's hostname and may be set to a parent domain of it; the expected origin is publicUrl's origin, matched exactly. A passkey is not a provider. A signed-in user adds a passkey to their own account; adding one uses up a recent reverification, exactly as linking an account does, so one reverification covers one passkey. A passkey belongs to an existing user, except that passkey sign-up (review 17, REQ-0193, only while passkeys.signUp is on) makes the user and the passkey together in one operation. The browser is asked for a discoverable credential with user verification required, attestation none and the algorithms ES256 and RS256. Adding a passkey records passkey_added and sends user.updated to webhook receivers, as linking does. Not in this version (review 14 section 3): attestation and authenticator-model names, telling the browser about deleted credentials, and Ed25519; review 17 builds passkey sign-up and autofill in the sign-in field, which this sentence first listed (REQ-0193, REQ-0195, REQ-0198). Check: with passkeys on, sign in with GitHub, confirm your identity, add a passkey from the profile and see it listed; try to add a second one without confirming again and see it refused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10660,15 +10668,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198)"
         }
       ]
     },
     {
       "id": "REQ-0129",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Passkeys: signing in with only a passkey",
-      "description": "A user with a passkey signs in with it alone, from the sign-in page, with no provider (review 14 section 3). The browser offers the user's discoverable credentials; the user is found by the credential's id only, never by email and never by the user handle alone, and the user handle the authenticator returns must be that passkey's owner. A passkey made for another rpId, an assertion without user verification, a wrong origin, an expired or reused challenge, or a sign counter that went backwards (both counters non-zero and the new one not greater) is refused with the same generic refusal; a counter of 0, as synced passkeys report, passes. Sign-in verification counts against a per-address rate-limit bucket. The session it starts is like any other sign-in's. Check: add a passkey, sign out, open the sign-in page, choose Sign in with a passkey and be signed in as yourself; replay the same response and see it refused. Review 16 section 5 (REQ-0180, REQ-0183): a passkey sign-in with user verification is already two factors, so no second step follows it, and a passkey can also pass the second step after another first factor, for the challenge's user only. This requirement's own rules are unchanged.",
+      "description": "A user with a passkey signs in with it alone, from the sign-in page, with no provider (review 14 section 3). The browser offers the user's discoverable credentials; the user is found by the credential's id only, never by email and never by the user handle alone, and the user handle the authenticator returns must be that passkey's owner. A passkey made for another rpId, an assertion without user verification, a wrong origin, an expired or reused challenge, or a sign counter that went backwards (both counters non-zero and the new one not greater) is refused with the same generic refusal; a counter of 0, as synced passkeys report, passes. Sign-in verification counts against a per-address rate-limit bucket. The session it starts is like any other sign-in's. Check: add a passkey, sign out, open the sign-in page, choose Sign in with a passkey and be signed in as yourself; replay the same response and see it refused. Review 16 section 5 (REQ-0180, REQ-0183): a passkey sign-in with user verification is already two factors, so no second step follows it, and a passkey can also pass the second step after another first factor, for the challenge's user only. This requirement's own rules are unchanged. Review 17 section 12 points 3 and 4 (records pass 38, REQ-0196, ARC-0127): the user handle the authenticator returns must be the passkey owner's expected handle, the owner's passkeyUserHandle when they have one (made by passkey sign-up) and otherwise the owner's _id; a handle equal to anything else gets the same generic refusal, and none at all is still refused at sign-in. The rule above that the handle must be that passkey's owner is read this way.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10737,8 +10749,8 @@
         {
           "id": "REQ-0128",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey being signed in with."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). This item was also revised in the same pass."
         }
       ],
       "evidence": [],
@@ -10750,15 +10762,19 @@
         {
           "revision": 2,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): a passkey sign-in is followed by no second step, and a passkey can pass the second step of another first factor (REQ-0180, REQ-0183). Its own rules are unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196)"
         }
       ]
     },
     {
       "id": "REQ-0130",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys: confirming identity with a passkey",
-      "description": "A signed-in user who has a passkey can confirm their identity with it wherever a recent reverification is needed (review 14 section 3). The browser is asked only for that user's own credentials, with user verification required; then the existing reverify flow stamps the session's lastVerifiedAt, so it stays the only code that writes it. This is the strong reverification: unlike a Google reverification (REQ-0127) it proves the person used the authenticator just now. Check: add a passkey, open the profile, start an action that needs confirmation, choose the passkey and see the action proceed; a passkey of another user offered for this session is refused.",
+      "description": "A signed-in user who has a passkey can confirm their identity with it wherever a recent reverification is needed (review 14 section 3). The browser is asked only for that user's own credentials, with user verification required; then the existing reverify flow stamps the session's lastVerifiedAt, so it stays the only code that writes it. This is the strong reverification: unlike a Google reverification (REQ-0127) it proves the person used the authenticator just now. Check: add a passkey, open the profile, start an action that needs confirmation, choose the passkey and see the action proceed; a passkey of another user offered for this session is refused. Review 17 section 12 point 4 (records pass 38, REQ-0196): when confirming identity with a passkey the response's user handle is checked against the owner's passkeyUserHandle ?? _id, as at sign-in; none at all is still accepted here.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10827,8 +10843,8 @@
         {
           "id": "REQ-0128",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey used to confirm identity."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). This item was also revised in the same pass."
         },
         {
           "id": "REQ-0097",
@@ -10842,6 +10858,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the response's handle is checked against the owner's passkeyUserHandle ?? _id when confirming identity, and a missing handle is still accepted (review 17 section 12 point 4, REQ-0196)"
         }
       ]
     },
@@ -10919,8 +10939,8 @@
         {
           "id": "REQ-0128",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey being renamed or removed."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -11009,14 +11029,14 @@
         {
           "id": "REQ-0129",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0129 r2: a passkey sign-in is followed by no second step, and a passkey can pass the second step of another first factor (REQ-0180, REQ-0183). This item's own text is unaffected."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). No change was made in this item for it."
         },
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0023 r5: REQ-0023 is account deletion, whose cleanup now removes passkeys."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0023 r6 (records pass 38, review 17): the anonymised user row also has no passkeyUserHandle (review 17 section 12 point 15, REQ-0196). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -11223,8 +11243,8 @@
         {
           "id": "REQ-0129",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0129 r2: a passkey sign-in is followed by no second step, and a passkey can pass the second step of another first factor (REQ-0180, REQ-0183). This item's own text is unaffected."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -11237,10 +11257,10 @@
     },
     {
       "id": "REQ-0135",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Passkeys in SignIn: a Sign in with a passkey button",
-      "description": "SignIn shows \"Sign in with a passkey\" when passkeys are on in the public config and the browser has PublicKeyCredential, and starts the passkey sign-in from it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0135.html; the mockup field is set when that file exists and has been shown to him. Check: with passkeys on, open the sign-in page in a browser that supports passkeys and see the button beside the providers; with passkeys off, see no button.",
+      "description": "SignIn shows \"Sign in with a passkey\" when passkeys are on in the public config and the browser has PublicKeyCredential, and starts the passkey sign-in from it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0135.html; the mockup field is set when that file exists and has been shown to him. Check: with passkeys on, open the sign-in page in a browser that supports passkeys and see the button beside the providers; with passkeys off, see no button. Review 17 section 7 (records pass 38, REQ-0195): the sign-in card's email field also offers the person's saved passkeys through the browser's own autocomplete dropdown; the \"Sign in with a passkey\" button stays and aborts the autofill request before it starts its own.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -11319,8 +11339,8 @@
         {
           "id": "REQ-0129",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0129 r2: a passkey sign-in is followed by no second step, and a passkey can pass the second step of another first factor (REQ-0180, REQ-0183). This item's own text is unaffected."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). This item was also revised in the same pass."
         }
       ],
       "evidence": [],
@@ -11332,6 +11352,10 @@
         {
           "revision": 2,
           "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the sign-in card's email field also offers saved passkeys through autofill (review 17 section 7, REQ-0195); the button stays and aborts the autofill request first"
         }
       ],
       "mockup": {
@@ -11427,8 +11451,8 @@
         {
           "id": "REQ-0128",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0128 r1: REQ-0128 is adding a passkey."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). No change was made in this item for it."
         },
         {
           "id": "REQ-0131",
@@ -11439,8 +11463,8 @@
         {
           "id": "REQ-0130",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0130 r1: REQ-0130 is confirming identity with a passkey, which the dialog offers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0130 r2 (records pass 38, review 17): the response's handle is checked against the owner's passkeyUserHandle ?? _id when confirming identity, and a missing handle is still accepted (review 17 section 12 point 4, REQ-0196). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -12193,8 +12217,8 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0023 r5: REQ-0023 is account deletion, whose cleanup now removes memberships."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0023 r6 (records pass 38, review 17): the anonymised user row also has no passkeyUserHandle (review 17 section 12 point 15, REQ-0196). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -13207,10 +13231,10 @@
     },
     {
       "id": "REQ-0158",
-      "revision": 9,
+      "revision": 10,
       "kind": "requirement",
       "title": "Email sending: the app supplies the sender, and core never sends mail",
-      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message, { signal, deadline }) is a function that returns Promise<void> (the second argument is explained below); any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify, invitation, or (review 16 sections 7, 13 and 14) second_factor_enabled, second_factor_removed, backup_code_used or second_factor_changed. expiresAt is absent only on existing_account_notice, password_disabled, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, which carry no code and nothing that expires, and present on the other six types; a made-up value on a message with nothing to expire would mislead a template that shows it. Of the four second-factor notices, second_factor_removed, backup_code_used and second_factor_changed carry url, a link to the app's signInUrl, and second_factor_enabled carries none (REQ-0159; review 16 section 15 point 4). Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password, reverify and invitation messages and absent on existing_account_notice, password_disabled, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development. The job (review 15 section 5). Where it runs: on Convex the job is the app's own scheduled action, because a Convex component cannot read the app's secrets, the job needs the email-challenge key to hash the code it makes, passing the key as a job argument is forbidden, and Convex schedules only functions the app has exported from its own files. @evo-auth/convex gives createEmailJob(components.evoauth, { config }), which the app exports, and registerRoutes takes its reference as the option emailJob. A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig is adapter-neutral and cannot know about a Convex function, so it does not do this; the docs show the two lines of set-up beside the registerRoutes call. Retries: a job that throws before the hashes are written is retried, and a job that finds the hashes already written exits without sending, so the storage steps are retried and the send never is, and a message is never sent twice; a crash between the write and the send loses that one message, and \"Send a new code\" covers it. The bound: a send is bounded at 30 seconds, because the server's runner runs one job at a time and a mail service that hangs would stop every background job behind it. The job passes the sender function an AbortSignal and stops waiting at 30 seconds, logs email.send_failed and moves on, with no retry; with that bound, one job at a time stays. On Convex the job and the HTTP action also stop waiting at 30 seconds, but the app's sender action cannot be cancelled and no shared runner exists there, so the fault the bound protects against does not exist; the sender action is passed a plain number, deadline, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout. That is a documented limit of the Convex adapter, and the docs say which adapter gives which. At most once on Convex: a scheduled action runs at most once there, so a storage failure inside the Convex job is not retried and that one message is lost, and \"Send a new code\" recovers; it is accepted and documented, because it costs the same as a crash between the hash write and the send, and a retry loop inside the action would be a second retry mechanism for a rare failure. A row voided or expired before its job ran: the job exits without making a code, writing a hash, calling the sender or logging anything, and is not kept for a retry; a voided row is the expected result of asking again, not a failure. The job's storage step is one atomic operation that re-checks the row is live, reads the account, decides whether to send, writes the hashes and returns what to send, and the send runs outside any transaction (ARC-0095). \"Verify-address\" is the message /email/add sends when a signed-in user adds an address; /email/add goes through the job, and /email/add/verify and /email/reset/complete send nothing. Check, review 15 section 5: on Convex, registerRoutes called without emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on throws, naming emailJob and every one of those flags that is on, including a call with emailAuth.password on and code and link both off, and a call with password and code on, which names both; a job that finds hashes already written sends nothing; a sender that never answers is abandoned at 30 seconds with email.send_failed logged and no second call, on the server with its signal aborted and on Convex with the sender action given a deadline number; a storage failure inside the Convex job loses that message and is not retried; a row voided or expired before its job runs makes the job exit with no code, hash, send or log line; /email/add answers before the sender is called, and /email/add/verify and /email/reset/complete call the sender never. The development mailbox exists only on the developer's own machine (review 15 section 5, point 4). The Convex example's mailbox had a public list query guarded only by devMode, which a cloud dev deployment also has, so anyone who knew a developer's deployment name could have read the codes and signed in as anyone. The mailbox's send and list therefore work only when the deployment's own address is on a loopback host; a secret would only be one more thing to set up and leak. The Node example gets the same guard on its reading side: the mailbox page and its listMessages function answer only when the request's Host is a loopback name (localhost, 127.0.0.1 or [::1]) and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1; the intake route POST /dev/mailbox stays as built. Both examples' READMEs and the Convex guide say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender. Security review size. Check: on the Convex example, the mailbox's send and list refuse when the deployment's address is not a loopback host and work when it is; on the Node example, the mailbox page and listMessages refuse a request whose Host is not localhost, 127.0.0.1 or [::1] and refuse one that carries a Forwarded or an X-Forwarded-For header, with a test for each refusal, and POST /dev/mailbox is unchanged.",
+      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message, { signal, deadline }) is a function that returns Promise<void> (the second argument is explained below); any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify, invitation, or (review 16 sections 7, 13 and 14) second_factor_enabled, second_factor_removed, backup_code_used or second_factor_changed. expiresAt is absent only on existing_account_notice, password_disabled, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, which carry no code and nothing that expires, and present on the other six types; a made-up value on a message with nothing to expire would mislead a template that shows it. Of the four second-factor notices, second_factor_removed, backup_code_used and second_factor_changed carry url, a link to the app's signInUrl, and second_factor_enabled carries none (REQ-0159; review 16 section 15 point 4). Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password, reverify and invitation messages and absent on existing_account_notice, password_disabled, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development. The job (review 15 section 5). Where it runs: on Convex the job is the app's own scheduled action, because a Convex component cannot read the app's secrets, the job needs the email-challenge key to hash the code it makes, passing the key as a job argument is forbidden, and Convex schedules only functions the app has exported from its own files. @evo-auth/convex gives createEmailJob(components.evoauth, { config }), which the app exports, and registerRoutes takes its reference as the option emailJob. A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig is adapter-neutral and cannot know about a Convex function, so it does not do this; the docs show the two lines of set-up beside the registerRoutes call. Retries: a job that throws before the hashes are written is retried, and a job that finds the hashes already written exits without sending, so the storage steps are retried and the send never is, and a message is never sent twice; a crash between the write and the send loses that one message, and \"Send a new code\" covers it. The bound: a send is bounded at 30 seconds, because the server's runner runs one job at a time and a mail service that hangs would stop every background job behind it. The job passes the sender function an AbortSignal and stops waiting at 30 seconds, logs email.send_failed and moves on, with no retry; with that bound, one job at a time stays. On Convex the job and the HTTP action also stop waiting at 30 seconds, but the app's sender action cannot be cancelled and no shared runner exists there, so the fault the bound protects against does not exist; the sender action is passed a plain number, deadline, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout. That is a documented limit of the Convex adapter, and the docs say which adapter gives which. At most once on Convex: a scheduled action runs at most once there, so a storage failure inside the Convex job is not retried and that one message is lost, and \"Send a new code\" recovers; it is accepted and documented, because it costs the same as a crash between the hash write and the send, and a retry loop inside the action would be a second retry mechanism for a rare failure. A row voided or expired before its job ran: the job exits without making a code, writing a hash, calling the sender or logging anything, and is not kept for a retry; a voided row is the expected result of asking again, not a failure. The job's storage step is one atomic operation that re-checks the row is live, reads the account, decides whether to send, writes the hashes and returns what to send, and the send runs outside any transaction (ARC-0095). \"Verify-address\" is the message /email/add sends when a signed-in user adds an address; /email/add goes through the job, and /email/add/verify and /email/reset/complete send nothing. Check, review 15 section 5: on Convex, registerRoutes called without emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on throws, naming emailJob and every one of those flags that is on, including a call with emailAuth.password on and code and link both off, and a call with password and code on, which names both; a job that finds hashes already written sends nothing; a sender that never answers is abandoned at 30 seconds with email.send_failed logged and no second call, on the server with its signal aborted and on Convex with the sender action given a deadline number; a storage failure inside the Convex job loses that message and is not retried; a row voided or expired before its job runs makes the job exit with no code, hash, send or log line; /email/add answers before the sender is called, and /email/add/verify and /email/reset/complete call the sender never. The development mailbox exists only on the developer's own machine (review 15 section 5, point 4). The Convex example's mailbox had a public list query guarded only by devMode, which a cloud dev deployment also has, so anyone who knew a developer's deployment name could have read the codes and signed in as anyone. The mailbox's send and list therefore work only when the deployment's own address is on a loopback host; a secret would only be one more thing to set up and leak. The Node example gets the same guard on its reading side: the mailbox page and its listMessages function answer only when the request's Host is a loopback name (localhost, 127.0.0.1 or [::1]) and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1; the intake route POST /dev/mailbox stays as built. Both examples' READMEs and the Convex guide say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender. Security review size. Check: on the Convex example, the mailbox's send and list refuse when the deployment's address is not a loopback host and work when it is; on the Node example, the mailbox page and listMessages refuse a request whose Host is not localhost, 127.0.0.1 or [::1] and refuse one that carries a Forwarded or an X-Forwarded-For header, with a test for each refusal, and POST /dev/mailbox is unchanged. Review 17 section 2 (records pass 38, REQ-0193, ARC-0125): registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming emailJob and every flag that is on, passkeys.signUp among them; passkey sign-up's start sends the existing sign_up and existing_account_notice messages through the same job, with no new message type.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13306,6 +13330,10 @@
         {
           "revision": 9,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): which of the four second-factor notices carry a link: three do, second_factor_enabled does not (section 15 point 4)."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125)"
         }
       ]
     },
@@ -13369,8 +13397,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. This item was revised in the same pass with that in view."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         },
         {
           "id": "REQ-0178",
@@ -13467,8 +13495,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         },
         {
           "id": "REQ-0143",
@@ -13670,8 +13698,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         },
         {
           "id": "REQ-0095",
@@ -13698,10 +13726,10 @@
     },
     {
       "id": "REQ-0163",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "SignIn: an email field, the code step, the email-link landing, and the examples' development mailbox page",
-      "description": "SignIn gains an email field and, after it, a step to type the one-time code (review 15 sections 1 and 2, React). With only emailAuth.link on there is no code input: the step says \"we sent you a link\", with the resend and use-a-different-address controls. With only emailAuth.code on, the line about the link is left out (review 15 section 5); the password step and the Forgot password link come with REQ-0170. SignIn also handles the email-link landing: when it reads evo_email_link it shows the button that completes the link, or the other-browser message (REQ-0160), and removes the token from the address bar. It shows these only when publicConfig says emailAuth is on (REQ-0164). The two example apps get the development-only mailbox page of REQ-0158. The new screens are drawn as mockups first, PRD/mockups/REQ-0163.html, shown to the owner and built to that look, as the passkey screens were (REQ-0135). The mockup draws the link-only and code-only steps (states B7 and B8), the two matching sign-in emails, one with only the link and one with only the code (E4 and E5), and the admin page's invitation form, empty and sent with its link (D3 and D4). Check: in three browsers, with the mailbox page, a person types an address, reads the code on the mailbox page, types it and is signed in; opens the link in the same browser, presses the button and is signed in; opens it in another browser and sees the message; the address bar no longer shows the token after the link page loads; with only the link on, the step after the address has no code input and says a link was sent, with the resend and use-a-different-address controls, and with only the code on, the step says nothing about a link. Review 15 section 5, points from the build and review of the email screens. The link landing's title is \"Sign in to\" followed by the app's name, which is appName (REQ-0178) with the hostname as the fallback, and the sign-in card's title does the same where it has one. The link landing names the address the link was asked for, read from an entry the sign-in card keeps in localStorage for 10 minutes. It stands: sessionStorage would not work, because the link opens in a new tab from the mail client; the token is never stored; and the address belongs to the person on that device. The entry is removed when the link is used, when it is read after its 10 minutes have passed, and on sign-out, so it does not linger on a shared computer. The Node example's mailbox page gets the mockup's Refresh control, compact, in the list's footer; the Convex example's page updates live and needs none. The development mailbox works only when the app is reached on the developer's own machine (REQ-0158), and the built-in emails it lists follow the mockup's E states (REQ-0159). Check: the address the sign-in card kept is gone after the link is used, after the landing reads it more than 10 minutes later, and after sign-out, and the token is never in localStorage or sessionStorage; the Node example's mailbox page shows a Refresh control in the list's footer that reloads the list; with appName set the link landing's title reads \"Sign in to\" and the name, and without it the hostname.",
+      "description": "SignIn gains an email field and, after it, a step to type the one-time code (review 15 sections 1 and 2, React). With only emailAuth.link on there is no code input: the step says \"we sent you a link\", with the resend and use-a-different-address controls. With only emailAuth.code on, the line about the link is left out (review 15 section 5); the password step and the Forgot password link come with REQ-0170. SignIn also handles the email-link landing: when it reads evo_email_link it shows the button that completes the link, or the other-browser message (REQ-0160), and removes the token from the address bar. It shows these only when publicConfig says emailAuth is on (REQ-0164). The two example apps get the development-only mailbox page of REQ-0158. The new screens are drawn as mockups first, PRD/mockups/REQ-0163.html, shown to the owner and built to that look, as the passkey screens were (REQ-0135). The mockup draws the link-only and code-only steps (states B7 and B8), the two matching sign-in emails, one with only the link and one with only the code (E4 and E5), and the admin page's invitation form, empty and sent with its link (D3 and D4). Check: in three browsers, with the mailbox page, a person types an address, reads the code on the mailbox page, types it and is signed in; opens the link in the same browser, presses the button and is signed in; opens it in another browser and sees the message; the address bar no longer shows the token after the link page loads; with only the link on, the step after the address has no code input and says a link was sent, with the resend and use-a-different-address controls, and with only the code on, the step says nothing about a link. Review 15 section 5, points from the build and review of the email screens. The link landing's title is \"Sign in to\" followed by the app's name, which is appName (REQ-0178) with the hostname as the fallback, and the sign-in card's title does the same where it has one. The link landing names the address the link was asked for, read from an entry the sign-in card keeps in localStorage for 10 minutes. It stands: sessionStorage would not work, because the link opens in a new tab from the mail client; the token is never stored; and the address belongs to the person on that device. The entry is removed when the link is used, when it is read after its 10 minutes have passed, and on sign-out, so it does not linger on a shared computer. The Node example's mailbox page gets the mockup's Refresh control, compact, in the list's footer; the Convex example's page updates live and needs none. The development mailbox works only when the app is reached on the developer's own machine (REQ-0158), and the built-in emails it lists follow the mockup's E states (REQ-0159). Check: the address the sign-in card kept is gone after the link is used, after the landing reads it more than 10 minutes later, and after sign-out, and the token is never in localStorage or sessionStorage; the Node example's mailbox page shows a Refresh control in the list's footer that reloads the list; with appName set the link landing's title reads \"Sign in to\" and the name, and without it the hostname. Review 17 (records pass 38): the email field's autocomplete attribute becomes \"email webauthn\" where autofill runs (REQ-0195, section 12 point 16: only where the email field already exists), and SignIn's link landing also handles a sign_up_passkey link, which carries the query parameter evo_passkey_sign_up and posts { token } to /passkeys/sign-up/options (REQ-0194, section 12 point 8); the evo_email_link landing above is unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13783,14 +13811,14 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). This item was also revised in the same pass."
         },
         {
           "id": "REQ-0135",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0135 r2: the passkey button in SignIn, the precedent for adding a way in and for mockups first."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0135 r3 (records pass 38, review 17): the sign-in card's email field also offers saved passkeys through autofill (review 17 section 7, REQ-0195); the button stays and aborts the autofill request first. This item was also revised in the same pass."
         },
         {
           "id": "REQ-0178",
@@ -13820,6 +13848,10 @@
         {
           "revision": 5,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Four points from the build and review of the email screens' (points 1 and 2) and paragraph 'The built-in emails follow the mockup's design' (point 5): the link landing's title uses appName with the hostname as the fallback; the address kept in localStorage for 10 minutes stands, with its three cleanup cases (link used, read after 10 minutes, sign-out); the Node example's mailbox page gets the Refresh control; the check gains each."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the email field's autocomplete becomes \"email webauthn\" where autofill runs (REQ-0195), and SignIn's link landing also handles a sign_up_passkey link, evo_passkey_sign_up (REQ-0194, section 12 point 8)"
         }
       ],
       "mockup": {
@@ -13833,10 +13865,10 @@
     },
     {
       "id": "REQ-0164",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Email and password: its own module, the emailAuth config, and what publicConfig gains",
-      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). Two builds share this config (review 15 section 5): the email sending task (gap 2, IMP-0101) adds emailAuth with code, link and signUp, their publicConfig fields and emailDelivery, because those decide what the sign-in routes do; the email and password task (gap 1, IMP-0103) adds emailAuth.password and the password block beside it. emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). The password sign-up route, /email/sign-up, belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted and answers the generic 404 of any route of a feature that is turned off, and nothing is sent. publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, while emailAuth.password is on a top-level member password: { minLength, breachCheck } (below), and emailDelivery, one boolean that is true when email.sender is configured and that the invitation forms' address field needs (REQ-0162, ARC-0094); it tells a signed-out visitor only that the app sends email, which is not sensitive; the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans, emailDelivery true exactly when email.sender is configured, and password: { minLength, breachCheck } only while emailAuth.password is on, and nothing else of the password settings; /email/sign-up is not mounted, answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on; a React package from before this change reads a publicConfig that carries emailAuth without failing. Review 15 section 5, \"The browser learns the password rules from publicConfig\": publicConfig carries password: { minLength, breachCheck } as a top-level member beside emailAuth, mirroring the config's password block, present only while emailAuth.password is on and absent otherwise. The screens need both values, the minimum for the rule's bar and the breach setting for the line that says a password is checked for data breaches, and neither is worth anything to an attacker: one sign-up attempt with a short password, or a known breached one, shows each, and a person is to be told why a password is refused, so the minimum is meant to be seen. Check, review 15 section 5: publicConfig carries the member with the configured values while passwords are on and leaves it out while they are off; an older React reader given the member still accepts the config; React draws the bar from minLength and shows the breach line only when breachCheck is true (REQ-0170).",
+      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). Two builds share this config (review 15 section 5): the email sending task (gap 2, IMP-0101) adds emailAuth with code, link and signUp, their publicConfig fields and emailDelivery, because those decide what the sign-in routes do; the email and password task (gap 1, IMP-0103) adds emailAuth.password and the password block beside it. emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). The password sign-up route, /email/sign-up, belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted and answers the generic 404 of any route of a feature that is turned off, and nothing is sent. publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, while emailAuth.password is on a top-level member password: { minLength, breachCheck } (below), and emailDelivery, one boolean that is true when email.sender is configured and that the invitation forms' address field needs (REQ-0162, ARC-0094); it tells a signed-out visitor only that the app sends email, which is not sensitive; the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans, emailDelivery true exactly when email.sender is configured, and password: { minLength, breachCheck } only while emailAuth.password is on, and nothing else of the password settings; /email/sign-up is not mounted, answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on; a React package from before this change reads a publicConfig that carries emailAuth without failing. Review 15 section 5, \"The browser learns the password rules from publicConfig\": publicConfig carries password: { minLength, breachCheck } as a top-level member beside emailAuth, mirroring the config's password block, present only while emailAuth.password is on and absent otherwise. The screens need both values, the minimum for the rule's bar and the breach setting for the line that says a password is checked for data breaches, and neither is worth anything to an attacker: one sign-up attempt with a short password, or a known breached one, shows each, and a person is to be told why a password is refused, so the minimum is meant to be seen. Check, review 15 section 5: publicConfig carries the member with the configured values while passwords are on and leaves it out while they are off; an older React reader given the member still accepts the config; React draws the bar from minLength and shows the breach line only when breachCheck is true (REQ-0170). Review 17 section 2 (records pass 38, REQ-0193, ARC-0125): publicConfig also gains passkeySignUp, a boolean that is always present, true when passkeys.signUp is on; React reads a missing member as false and an older React ignores it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13908,8 +13940,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). This item was also revised in the same pass."
         },
         {
           "id": "REQ-0125",
@@ -13920,8 +13952,8 @@
         {
           "id": "REQ-0128",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0128 r1: passkeys are switched on in config and are not a Provider; this module sits beside them the same way."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). This item was also revised in the same pass."
         }
       ],
       "evidence": [],
@@ -13941,6 +13973,10 @@
         {
           "revision": 4,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): publicConfig names the password member; the check no longer says nothing of the password settings is sent; paragraph 'The browser learns the password rules from publicConfig': the password member, where it is present, and its check."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): publicConfig also gains passkeySignUp, a boolean that is always present (review 17 section 2, REQ-0193, ARC-0125)"
         }
       ]
     },
@@ -14144,8 +14180,8 @@
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item's own text does not state what changed."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0164 r5 (records pass 38, review 17): publicConfig also gains passkeySignUp, a boolean that is always present (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         },
         {
           "id": "REQ-0033",
@@ -14243,8 +14279,8 @@
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item's own text does not state what changed."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0164 r5 (records pass 38, review 17): publicConfig also gains passkeySignUp, a boolean that is always present (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         },
         {
           "id": "REQ-0166",
@@ -14500,10 +14536,10 @@
     },
     {
       "id": "REQ-0170",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Email and password in React: SignIn's password step and Forgot password, and a SignUp component",
-      "description": "SignIn, which REQ-0163 gives an email field and a code step, gains a password step and a Forgot password? link (review 15 section 2, React). A new SignUp component takes an address and a password, shows why a password is refused, and moves to the code step to verify the address (REQ-0165). The reset has its own screens for asking and for choosing a new password. All of it shows only when publicConfig says emailAuth is on (REQ-0164). The password rule's bar follows password.minLength, that many segments with the words \"At least {minLength} characters\", and 15 is only the default; the line \"Checked for data breaches before it's saved\" shows only when breachCheck is on. Both values come from publicConfig's password member while emailAuth.password is on, and when the member is absent the bar uses 15 and the breach line is not shown (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 5, and \"The browser learns the password rules from publicConfig\"). Code sign-in is offered from the password step as \"Email me a code\" in the card's footer. The sign-in refusal stays the generic one, with \"Forgot password?\" close by, since that is the way back for a turned-off password. The new screens are drawn as mockups first, PRD/mockups/REQ-0170.html, shown to the owner and built to that look. Check: in three browsers, a person signs up with an address and a password, enters the code from the development mailbox page and is signed in; signs out and signs in with the password; asks for a reset, follows the code or link, chooses a new password and is signed in; a refused password shows its reason. Check, review 15 section 5: the screens are run once with minLength 10 and the bar has 10 segments and says \"At least 10 characters\"; the breach line shows with breachCheck true and not with false; with the password member absent the bar has 15 segments and no breach line shows; a wrong password shows the generic refusal with Forgot password? beside it. Review 16 section 2 (REQ-0180, REQ-0189): when a second step applies to the user, SignIn's password step and the reset's last screen lead to the second step instead of signing in; REQ-0189 describes the step.",
+      "description": "SignIn, which REQ-0163 gives an email field and a code step, gains a password step and a Forgot password? link (review 15 section 2, React). A new SignUp component takes an address and a password, shows why a password is refused, and moves to the code step to verify the address (REQ-0165). The reset has its own screens for asking and for choosing a new password. All of it shows only when publicConfig says emailAuth is on (REQ-0164). The password rule's bar follows password.minLength, that many segments with the words \"At least {minLength} characters\", and 15 is only the default; the line \"Checked for data breaches before it's saved\" shows only when breachCheck is on. Both values come from publicConfig's password member while emailAuth.password is on, and when the member is absent the bar uses 15 and the breach line is not shown (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 5, and \"The browser learns the password rules from publicConfig\"). Code sign-in is offered from the password step as \"Email me a code\" in the card's footer. The sign-in refusal stays the generic one, with \"Forgot password?\" close by, since that is the way back for a turned-off password. The new screens are drawn as mockups first, PRD/mockups/REQ-0170.html, shown to the owner and built to that look. Check: in three browsers, a person signs up with an address and a password, enters the code from the development mailbox page and is signed in; signs out and signs in with the password; asks for a reset, follows the code or link, chooses a new password and is signed in; a refused password shows its reason. Check, review 15 section 5: the screens are run once with minLength 10 and the bar has 10 segments and says \"At least 10 characters\"; the breach line shows with breachCheck true and not with false; with the password member absent the bar has 15 segments and no breach line shows; a wrong password shows the generic refusal with Forgot password? beside it. Review 16 section 2 (REQ-0180, REQ-0189): when a second step applies to the user, SignIn's password step and the reset's last screen lead to the second step instead of signing in; REQ-0189 describes the step. Review 17 section 12 point 9 (records pass 38, REQ-0194): SignUp renders, and the sign-in card's \"Create an account\" shows, while (password || passkeySignUp) && signUp, not only while password is on; a missing passkeySignUp reads as false. With passkeySignUp true the card starts at the passkey state S1, and the password screens of this requirement are reached from it by \"Use a password instead\" and lead back by \"Use a passkey instead\", the address kept.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14580,8 +14616,8 @@
         {
           "id": "REQ-0163",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0163 r5: the link landing's title uses appName; the address kept in localStorage for 10 minutes stands, with its three cleanup cases; the Node example's mailbox page gets a Refresh control. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0163 r6 (records pass 38, review 17): the email field's autocomplete becomes \"email webauthn\" where autofill runs (REQ-0195), and SignIn's link landing also handles a sign_up_passkey link, evo_passkey_sign_up (REQ-0194, section 12 point 8). This item was also revised in the same pass."
         },
         {
           "id": "REQ-0169",
@@ -14613,6 +14649,10 @@
         {
           "revision": 4,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): SignIn's password step and the reset's last screen lead to the second step when one applies (REQ-0189). The rest is unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): SignUp renders while (password || passkeySignUp) && signUp, and with passkeySignUp true starts at the passkey state S1, from which the password screens are reached by \"Use a password instead\" (review 17 section 12 point 9, REQ-0194)"
         }
       ],
       "mockup": {
@@ -15147,10 +15187,10 @@
     },
     {
       "id": "REQ-0176",
-      "revision": 2,
+      "revision": 3,
       "kind": "constraint",
       "title": "The order of stage 1: the spike, email sending, email and password, with the providers alongside",
-      "description": "Stage 1 of the gap list is built in this order (review 15 section 4). (1) A spike on PBKDF2 and Pwned Passwords on Convex, which gap 1 depends on (IMP-0100). (2) Gap 2, sending, codes and links, before gap 1, which needs the sender for verification and reset. (3) Gap 1, email and password, which reuses gap 2's email account and challenges. (4) Gap 5, the providers: the machinery and the presets touch provider files only, so they can run alongside 2 and 3. Then three gaps that are not yet designed and have no requirement, task or test: (5) gap 3, the second factor: authenticator codes and backup codes, with the secret sealed under its own HKDF label; a passkey as second factor; and a step-up an app can demand for its own actions by exposing requireRecentVerification, after gap 1 because a second factor mostly protects passwords, and it lets apps lower the minimum to 8; (6) gap 4, passkey sign-up and autofill, after gap 2 so that sign-up by passkey can verify an address first and autofill lives on the new email field; (7) gap 6, username sign-in, after gap 1, as a second identifier for the same password account. The author designs each of those before it is built. Review 16 (BRN-0105) has since designed gap 3: its requirements are REQ-0179 to REQ-0192, its order is REQ-0192 and its tasks are IMP-0109 to IMP-0116. Gap 4 (6) and gap 6 (7) are still not designed, and the words 'not yet designed' above now hold for them alone.",
+      "description": "Stage 1 of the gap list is built in this order (review 15 section 4). (1) A spike on PBKDF2 and Pwned Passwords on Convex, which gap 1 depends on (IMP-0100). (2) Gap 2, sending, codes and links, before gap 1, which needs the sender for verification and reset. (3) Gap 1, email and password, which reuses gap 2's email account and challenges. (4) Gap 5, the providers: the machinery and the presets touch provider files only, so they can run alongside 2 and 3. Then three gaps that are not yet designed and have no requirement, task or test: (5) gap 3, the second factor: authenticator codes and backup codes, with the secret sealed under its own HKDF label; a passkey as second factor; and a step-up an app can demand for its own actions by exposing requireRecentVerification, after gap 1 because a second factor mostly protects passwords, and it lets apps lower the minimum to 8; (6) gap 4, passkey sign-up and autofill, after gap 2 so that sign-up by passkey can verify an address first and autofill lives on the new email field; (7) gap 6, username sign-in, after gap 1, as a second identifier for the same password account. The author designs each of those before it is built. Review 16 (BRN-0105) has since designed gap 3: its requirements are REQ-0179 to REQ-0192, its order is REQ-0192 and its tasks are IMP-0109 to IMP-0116. Review 17 (BRN-0106) has since designed gap 4 (6): its requirements are REQ-0193 to REQ-0199, its order is REQ-0199 and its tasks are IMP-0117 and IMP-0118. Gap 6 (7) is still not designed, and the words 'not yet designed' above now hold for it alone.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15199,6 +15239,10 @@
         {
           "revision": 2,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): gap 3 is designed and its order is REQ-0192; gaps 4 and 6 are still not designed."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): gap 4 is now designed by review 17: REQ-0193 to REQ-0199, order REQ-0199, tasks IMP-0117 and IMP-0118; only gap 6 is still not designed"
         }
       ]
     },
@@ -15370,8 +15414,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0158 r9 (records pass 36, review 16 section 15): which of the four second-factor notices carry a link: three do and second_factor_enabled does not. No change to this item's own text was needed."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0158 r10 (records pass 38, review 17): on Convex registerRoutes also refuses a call without emailJob while passkeys.signUp is on, naming it among the flags (review 17 section 2, REQ-0193, ARC-0125). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -15458,8 +15502,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). No change was made in this item for it."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0167",
@@ -15486,10 +15530,10 @@
     },
     {
       "id": "REQ-0180",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Second step: it follows every first factor except a passkey, as a pending challenge that gives no session",
-      "description": "Review 16 section 2 (75%). A second step follows every first factor except a passkey: a password, an email code or link, and a provider. A passkey sign-in with user verification is already two factors (REQ-0129). Providers are included on purpose: a taken-over GitHub account is exactly what a second factor on this app should stop. A signed-in person who links a provider account, adds an address or adds a passkey is asked for no second step; they confirm identity as REQ-0186 says (review 16 section 13 point 25). An app that signs in through the hub with evoHub() applies its own secondFactor setting, and the hub applies its own to the sign-ins made at the hub; the guides say that a client that relies on the hub's second step should leave its own off. The hub's own second step runs before the hub hands the person to the client, with nothing for the client to do; that is the whole rule (section 13 point 26). Who is asked is REQ-0183's rule: with enabled only, a user who has set up an authenticator; under required, every user. The step between the two factors is a pending challenge, not a half session. A signInChallenges row holds the user, which first factor passed and the provider account when there was one, the redirect the first factor was heading to (the second step lands there; section 13 point 7), the binding, the attempt count and the expiry. It lasts 10 minutes and allows 5 wrong attempts. It is bound to the browser that passed the first factor by a sealed cookie, __Host-evo_signin, carrying the challenge's id and the binding. It can do nothing except complete, cancel, be read by the GET below and, under required, set up a factor: it gives no token, writes no session row and opens nothing that needs a session. Under required, the two set-up routes accept the pending cookie in place of a session, and a correct code at confirm signs the person in: the session is made at confirm and its answer carries the ten backup codes, which the page shows with copy and download before it goes on to the redirect. A person who reloads or closes the tab before continuing is signed in and does not see the codes again; they make new ones from the profile, where their authenticator confirms identity (section 14 point 10). Set-up during sign-in offers the authenticator only, not a passkey instead (point 11). A completed second step creates the session exactly as the first factor would have, with the replaced session revoked as it is then (REQ-0007). A JSON first factor's answer (password sign-in, an email code, the end of a reset) carries secondFactor: { step, methods, expiresAt, account }, the whole shape of the GET below, built by the same function as the GET, so the two cannot drift apart and no second request is needed (review 16 section 15 point 3), and a first factor that ends in a redirect sends the browser to signInUrl with one marker, ?evo_step=second_factor, and never method names (section 13 point 4). After a redirect SignIn asks GET {basePath}/signin/second-factor, which is what the page asks whenever it has no answer in hand. With the pending cookie the answer is { step, methods, expiresAt, account }: step is verify or set_up; for verify, methods lists those open to this user, from authenticator, backup_code and passkey, and for set_up it is [\"authenticator\"]; expiresAt is the challenge's expiry; account says whom the step is for, the user's email address masked as its first character, then â€¢â€¢â€¢, then the @ and the domain, or the display name when the user has no email address (section 14 points 4 and 5). Without the pending cookie, or with one that is expired or belongs to another browser, the answer is the generic 404 and the page shows the normal sign-in, so the server stays the one source of truth and a crafted link cannot fake a step. The answer is given only after a correct first factor, so it tells an attacker nothing they did not already have, and the masked address is the only part of the account it shows. POST {basePath}/signin/second-factor/verify answers a wrong code with 400 invalid_request and the reason wrong_code, an expired challenge with 400 and the reason challenge_expired, a challenge whose attempts are used up with 400 and the reason too_many_attempts, and a rate-limited request with 429 rate_limited and Retry-After (section 14 point 6; REQ-0184). The 5th wrong attempt itself answers too_many_attempts; a cookie that opens but whose row is gone or past its 10 minutes answers challenge_expired; a missing, unopenable or other-browser cookie answers the generic 404; and a refused passkey response at this step answers wrong_code and counts as an attempt (section 15 point 2). A password reset while a second factor is on no longer signs the person in at the end: it leads to the second step, and the browser that completed the reset is signed in only when the second step is passed (REQ-0169). The new password is saved and the other sessions are ended at the reset itself, and the step opens with \"Password saved. One more step to sign in.\" (section 14 point 12). Check: with secondFactor.enabled on and a user who has an authenticator, a correct password, a correct email code, a followed email link and a provider callback each give no session cookie, no refresh cookie, no access token and no session row, only the pending cookie and, for the JSON ones, secondFactor: { step, methods, expiresAt, account } in the answer, equal to what the GET then answers, and for the redirecting ones the marker; a first factor that ends in a redirect lands on signInUrl with ?evo_step=second_factor and no method name; GET /signin/second-factor with that cookie answers { step, methods, expiresAt, account } with the masked address, and without it, with an expired one or from another browser answers the generic 404; a wrong first factor gives the usual refusal and no marker; a passkey sign-in gives a session at once; the pending cookie from one browser is refused from another; the challenge is refused after 10 minutes and after the 5th wrong attempt; a pending challenge cannot reach /me, /sessions or an admin route; a completed second step gives the session, the sign_in event and the replaced session revoked, as at a first-factor sign-in; a password reset saves the new password, ends the other sessions and leads to the second step, and signs nobody in before it; a wrong code at verify answers 400 wrong_code, an expired challenge 400 challenge_expired, the 5th wrong attempt itself 400 too_many_attempts, a refused passkey response 400 wrong_code that counts as an attempt, a missing, unopenable or other-browser cookie the generic 404 and a full bucket 429 with Retry-After; under required a correct code at set-up signs the person in and its answer carries the ten backup codes, and a person who reloads before continuing is signed in and does not see them again; a signed-in person who links an account or adds an address or a passkey is asked for no second step; with a hub and a client that each have it on, the person is asked at the hub and the client's own setting applies on its own. Review 16 section 17 (records pass 37). Point 1: every operation that ends a user's sessions for a credential or access reason also deletes that user's signInChallenges rows in the same operation: a password reset and a password change; a second factor removed (by the person, an admin or the command line) or replaced; a ban; revoke-all, by the person, an admin or the command line; user deletion; and unlinking an account, removing a passkey and an address change, which end only the user's other sessions but still cancel, because a pending sign-in belongs to no session and could be an intruder's. A reset that completes under a pending second step deletes the old rows first, then keeps the challenge it has just made. A later verify on a deleted challenge answers challenge_expired. Without this, someone who typed the old password just before a reset would keep a live pending sign-in and, under required, a user with no factor yet could finish it with their own authenticator. Point 4: the user row is created or updated at the first factor, so profile writes, onUserCreated, onUserUpdated and the user-updated webhook slot run there; only the session, the sign_in event and the onSignIn hook wait for the second step. Point 3: the server stays as built, so while a pending cookie that offers a passkey is present, /passkeys/signin/options answers the second step's options; the sign-in screen calls cancel before it starts an ordinary passkey sign-in or any other first factor, and its \"Start again\" link does the same (REQ-0189). Point 12: an app that signs in through the hub gets a two-step user's \"sign in again\" as a fresh sign-in at the hub with the hub's own second step (REQ-0112). Check: after each operation of point 1 the user's pending challenge is gone and a verify on it answers challenge_expired; a reset under a pending step leaves one challenge, the new one; a first factor for a user with an authenticator runs onUserCreated or onUserUpdated and the user-updated webhook slot while no session, sign_in event or onSignIn call exists yet.",
+      "description": "Review 16 section 2 (75%). A second step follows every first factor except a passkey: a password, an email code or link, and a provider. A passkey sign-in with user verification is already two factors (REQ-0129). Providers are included on purpose: a taken-over GitHub account is exactly what a second factor on this app should stop. A signed-in person who links a provider account, adds an address or adds a passkey is asked for no second step; they confirm identity as REQ-0186 says (review 16 section 13 point 25). An app that signs in through the hub with evoHub() applies its own secondFactor setting, and the hub applies its own to the sign-ins made at the hub; the guides say that a client that relies on the hub's second step should leave its own off. The hub's own second step runs before the hub hands the person to the client, with nothing for the client to do; that is the whole rule (section 13 point 26). Who is asked is REQ-0183's rule: with enabled only, a user who has set up an authenticator; under required, every user. The step between the two factors is a pending challenge, not a half session. A signInChallenges row holds the user, which first factor passed and the provider account when there was one, the redirect the first factor was heading to (the second step lands there; section 13 point 7), the binding, the attempt count and the expiry. It lasts 10 minutes and allows 5 wrong attempts. It is bound to the browser that passed the first factor by a sealed cookie, __Host-evo_signin, carrying the challenge's id and the binding. It can do nothing except complete, cancel, be read by the GET below and, under required, set up a factor: it gives no token, writes no session row and opens nothing that needs a session. Under required, the two set-up routes accept the pending cookie in place of a session, and a correct code at confirm signs the person in: the session is made at confirm and its answer carries the ten backup codes, which the page shows with copy and download before it goes on to the redirect. A person who reloads or closes the tab before continuing is signed in and does not see the codes again; they make new ones from the profile, where their authenticator confirms identity (section 14 point 10). Set-up during sign-in offers the authenticator only, not a passkey instead (point 11). A completed second step creates the session exactly as the first factor would have, with the replaced session revoked as it is then (REQ-0007). A JSON first factor's answer (password sign-in, an email code, the end of a reset) carries secondFactor: { step, methods, expiresAt, account }, the whole shape of the GET below, built by the same function as the GET, so the two cannot drift apart and no second request is needed (review 16 section 15 point 3), and a first factor that ends in a redirect sends the browser to signInUrl with one marker, ?evo_step=second_factor, and never method names (section 13 point 4). After a redirect SignIn asks GET {basePath}/signin/second-factor, which is what the page asks whenever it has no answer in hand. With the pending cookie the answer is { step, methods, expiresAt, account }: step is verify or set_up; for verify, methods lists those open to this user, from authenticator, backup_code and passkey, and for set_up it is [\"authenticator\"]; expiresAt is the challenge's expiry; account says whom the step is for, the user's email address masked as its first character, then â€¢â€¢â€¢, then the @ and the domain, or the display name when the user has no email address (section 14 points 4 and 5). Without the pending cookie, or with one that is expired or belongs to another browser, the answer is the generic 404 and the page shows the normal sign-in, so the server stays the one source of truth and a crafted link cannot fake a step. The answer is given only after a correct first factor, so it tells an attacker nothing they did not already have, and the masked address is the only part of the account it shows. POST {basePath}/signin/second-factor/verify answers a wrong code with 400 invalid_request and the reason wrong_code, an expired challenge with 400 and the reason challenge_expired, a challenge whose attempts are used up with 400 and the reason too_many_attempts, and a rate-limited request with 429 rate_limited and Retry-After (section 14 point 6; REQ-0184). The 5th wrong attempt itself answers too_many_attempts; a cookie that opens but whose row is gone or past its 10 minutes answers challenge_expired; a missing, unopenable or other-browser cookie answers the generic 404; and a refused passkey response at this step answers wrong_code and counts as an attempt (section 15 point 2). A password reset while a second factor is on no longer signs the person in at the end: it leads to the second step, and the browser that completed the reset is signed in only when the second step is passed (REQ-0169). The new password is saved and the other sessions are ended at the reset itself, and the step opens with \"Password saved. One more step to sign in.\" (section 14 point 12). Check: with secondFactor.enabled on and a user who has an authenticator, a correct password, a correct email code, a followed email link and a provider callback each give no session cookie, no refresh cookie, no access token and no session row, only the pending cookie and, for the JSON ones, secondFactor: { step, methods, expiresAt, account } in the answer, equal to what the GET then answers, and for the redirecting ones the marker; a first factor that ends in a redirect lands on signInUrl with ?evo_step=second_factor and no method name; GET /signin/second-factor with that cookie answers { step, methods, expiresAt, account } with the masked address, and without it, with an expired one or from another browser answers the generic 404; a wrong first factor gives the usual refusal and no marker; a passkey sign-in gives a session at once; the pending cookie from one browser is refused from another; the challenge is refused after 10 minutes and after the 5th wrong attempt; a pending challenge cannot reach /me, /sessions or an admin route; a completed second step gives the session, the sign_in event and the replaced session revoked, as at a first-factor sign-in; a password reset saves the new password, ends the other sessions and leads to the second step, and signs nobody in before it; a wrong code at verify answers 400 wrong_code, an expired challenge 400 challenge_expired, the 5th wrong attempt itself 400 too_many_attempts, a refused passkey response 400 wrong_code that counts as an attempt, a missing, unopenable or other-browser cookie the generic 404 and a full bucket 429 with Retry-After; under required a correct code at set-up signs the person in and its answer carries the ten backup codes, and a person who reloads before continuing is signed in and does not see them again; a signed-in person who links an account or adds an address or a passkey is asked for no second step; with a hub and a client that each have it on, the person is asked at the hub and the client's own setting applies on its own. Review 16 section 17 (records pass 37). Point 1: every operation that ends a user's sessions for a credential or access reason also deletes that user's signInChallenges rows in the same operation: a password reset and a password change; a second factor removed (by the person, an admin or the command line) or replaced; a ban; revoke-all, by the person, an admin or the server API's revokeAllSessions; user deletion; and unlinking an account, removing a passkey and an address change, which end only the user's other sessions but still cancel, because a pending sign-in belongs to no session and could be an intruder's. A reset that completes under a pending second step deletes the old rows first, then keeps the challenge it has just made. A later verify on a deleted challenge answers challenge_expired. Without this, someone who typed the old password just before a reset would keep a live pending sign-in and, under required, a user with no factor yet could finish it with their own authenticator. Point 4: the user row is created or updated at the first factor, so profile writes, onUserCreated, onUserUpdated and the user-updated webhook slot run there; only the session, the sign_in event and the onSignIn hook wait for the second step. Point 3: the server stays as built, so while a pending cookie that offers a passkey is present, /passkeys/signin/options answers the second step's options; the sign-in screen calls cancel before it starts an ordinary passkey sign-in or any other first factor, and its \"Start again\" link does the same (REQ-0189). Point 12: an app that signs in through the hub gets a two-step user's \"sign in again\" as a fresh sign-in at the hub with the hub's own second step (REQ-0112). Check: after each operation of point 1 the user's pending challenge is gone and a verify on it answers challenge_expired; a reset under a pending step leaves one challenge, the new one; a first factor for a user with an authenticator runs onUserCreated or onUserUpdated and the user-updated webhook slot while no session, sign_in event or onSignIn call exists yet.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15556,8 +15600,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. This item was also revised in the same pass."
         },
         {
           "id": "REQ-0179",
@@ -15568,8 +15612,8 @@
         {
           "id": "REQ-0129",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0129 r2: a passkey sign-in with user verification is already two factors."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). This item was also revised in the same pass."
         }
       ],
       "evidence": [],
@@ -15589,6 +15633,10 @@
         {
           "revision": 4,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): a credential or access change deletes the user's pending sign-ins (section 17 point 1); the user's hooks and the user-updated event run at the first factor (point 4); the sign-in screen cancels a pending step before another first factor (point 3); at the hub a two-step user's \"sign in again\" is a fresh sign-in (point 12)."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): revoke-all is by the person, an admin or the server API's revokeAllSessions: the command line has no such command (review 16 section 17 point 1, corrected here)"
         }
       ]
     },
@@ -15664,8 +15712,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0179",
@@ -15772,8 +15820,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). No change was made in this item for it."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0181",
@@ -15796,10 +15844,10 @@
     },
     {
       "id": "REQ-0183",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "A passkey as a second step, and what turns two-step on: an authenticator, or under required either one",
-      "description": "Review 16 section 5 (75%). At the second step a passkey assertion is accepted only for the challenge's user, with allowCredentials set to that user's passkeys and user verification required, as at sign-in (REQ-0129); it goes through the existing passkey options with that purpose (ARC-0117). An existing passkey counts automatically as a way to pass the second step, but having one does not turn two-step on: someone who added a passkey for sign-in should not suddenly be asked for one after their password. With enabled only, two-step is on for a user when they have set up an authenticator. Under required, an authenticator or a passkey satisfies the requirement, so a user with a passkey and no authenticator is not taken through set-up and is asked for the passkey, and a user with neither is taken through set-up (REQ-0180). A person with a passkey and no authenticator under required is asked for the passkey every time after their password; SignIn does not offer them \"Set up an authenticator app\", which the profile alone offers, to keep the step focused (review 16 section 13 point 23). Their step reads \"Can't use your passkey? Contact whoever runs {app}.\", and the admin removes their passkey with the existing admin passkey route, which the last-method rule allows because the password remains; their next sign-in then takes them through set-up (section 14 point 7). The methods a user is offered are authenticator and backup_code when they have set up an authenticator, and passkey when passkeys are on and they have one. Check: with enabled only, a user with a passkey and no authenticator signs in with a password and gets a session at once; with enabled only, a user with an authenticator is asked, and is also offered the passkey when they have one; under required, a user with a passkey and no authenticator is asked for the passkey and is not taken through set-up; under required, a user with neither is taken through set-up and gets no session before it; under required, an admin removes the passkey of a person who has a passkey and no authenticator, and that person's next sign-in takes them through set-up; a passkey assertion for another user's passkey, one without user verification, one for another purpose and a replayed one are each refused and count as a wrong attempt.",
+      "description": "Review 16 section 5 (75%). At the second step a passkey assertion is accepted only for the challenge's user, with allowCredentials set to that user's passkeys and user verification required, as at sign-in (REQ-0129); it goes through the existing passkey options with that purpose (ARC-0117). An existing passkey counts automatically as a way to pass the second step, but having one does not turn two-step on: someone who added a passkey for sign-in should not suddenly be asked for one after their password. With enabled only, two-step is on for a user when they have set up an authenticator. Under required, an authenticator or a passkey satisfies the requirement, so a user with a passkey and no authenticator is not taken through set-up and is asked for the passkey, and a user with neither is taken through set-up (REQ-0180). A person with a passkey and no authenticator under required is asked for the passkey every time after their password; SignIn does not offer them \"Set up an authenticator app\", which the profile alone offers, to keep the step focused (review 16 section 13 point 23). Their step reads \"Can't use your passkey? Contact whoever runs {app}.\", and the admin removes their passkey with the existing admin passkey route, which the last-method rule allows because the password remains; their next sign-in then takes them through set-up (section 14 point 7). The methods a user is offered are authenticator and backup_code when they have set up an authenticator, and passkey when passkeys are on and they have one. Check: with enabled only, a user with a passkey and no authenticator signs in with a password and gets a session at once; with enabled only, a user with an authenticator is asked, and is also offered the passkey when they have one; under required, a user with a passkey and no authenticator is asked for the passkey and is not taken through set-up; under required, a user with neither is taken through set-up and gets no session before it; under required, an admin removes the passkey of a person who has a passkey and no authenticator, and that person's next sign-in takes them through set-up; a passkey assertion for another user's passkey, one without user verification, one for another purpose and a replayed one are each refused and count as a wrong attempt. Review 17 section 12 point 4 (records pass 38, REQ-0196): the passkey accepted at the second step has its response's user handle checked against the challenge's user's passkeyUserHandle ?? _id; none at all is still accepted here. A person made by passkey sign-up who later signs in by code is offered the passkey at the second step as before.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15866,20 +15914,20 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). No change was made in this item for it."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. This item was also revised in the same pass."
         },
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0180 r4 (records pass 37, review 16 sections 16 and 17): a credential or access change deletes the user's pending sign-ins (section 17 point 1); the user's hooks and the user-updated event run at the first factor (point 4); the sign-in screen cancels a pending step before another first factor (point 3); at the hub a two-step user's \"sign in again\" is a fresh sign-in (point 12). No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0180 r5 (records pass 38, review 16 section 17): revoke-all is by the person, an admin or the server API's revokeAllSessions: the command line has no such command (review 16 section 17 point 1, corrected here). This item was also revised in the same pass."
         },
         {
           "id": "REQ-0129",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0129 r2: the passkey assertion and its rules are those of passkey sign-in."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). This item was also revised in the same pass."
         }
       ],
       "evidence": [],
@@ -15891,6 +15939,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): what a passkey-only person under required sees and does (section 13 point 23, section 14 point 7)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 38 (review 17, the spec author's design of 15 November 2026 and its rulings in section 12, DEC-0001): the passkey at the second step is checked against the owner's passkeyUserHandle ?? _id, and a missing handle is still accepted (review 17 section 12 point 4, REQ-0196)"
         }
       ]
     },
@@ -15966,14 +16018,14 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0180 r4 (records pass 37, review 16 sections 16 and 17): a credential or access change deletes the user's pending sign-ins (section 17 point 1); the user's hooks and the user-updated event run at the first factor (point 4); the sign-in screen cancels a pending step before another first factor (point 3); at the hub a two-step user's \"sign in again\" is a fresh sign-in (point 12). This item was revised in the same pass with that in view."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0180 r5 (records pass 38, review 16 section 17): revoke-all is by the person, an admin or the server API's revokeAllSessions: the command line has no such command (review 16 section 17 point 1, corrected here). No change was made in this item for it."
         },
         {
           "id": "REQ-0168",
@@ -16000,10 +16052,10 @@
     },
     {
       "id": "REQ-0185",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Recovery: email is not a way back; an admin or the command line removes the second factor",
-      "description": "Review 16 section 7 (80%). Email is not a way back: if the mailbox could remove the second factor, the second factor would add nothing against a mailbox takeover, and NIST also bars email as an authenticator. A user who has lost both the authenticator and the backup codes contacts an admin. The admin route POST {basePath}/admin/user/second-factor/remove needs the admin's own recent confirmation of identity (REQ-0186), ends all of the user's sessions, records second_factor_removed with the admin as actor and sends the user the second_factor_removed notice, \"by an administrator\" (REQ-0188, REQ-0159). A target who has no second factor answers 404 and changes nothing (review 16 section 13 point 14). A person who has a passkey and no authenticator under required, and cannot use the passkey, contacts the admin, who removes the passkey with the existing admin passkey route, which the last-method rule allows because the password remains; their next sign-in then takes them through set-up (section 14 point 7). evo-auth-server users second-factor remove <id> does the same from the command line. The route follows the admin routes' protections (REQ-0099, REQ-0101): anyone who is not an admin gets 404, and a write that names the caller or another admin is refused. Check: an admin with a recent confirmation removes a user's second factor, and the user's authenticator and backup codes are gone, all their sessions are ended, second_factor_removed is recorded with the admin as actor and the user is sent the notice; without a recent confirmation the route answers 403 reverification_required and changes nothing; a person who is not an admin gets 404; a user with no second factor gets 404 and nothing changes; the command line does the same for the id it is given, and its notice also says \"by an administrator\" (section 14 point 14); an admin removes a passkey-only person's passkey and that person's next sign-in under required takes them through set-up; no email link, code or reset removes a second factor.",
+      "description": "Review 16 section 7 (80%). Email is not a way back: if the mailbox could remove the second factor, the second factor would add nothing against a mailbox takeover, and NIST also bars email as an authenticator. A user who has lost both the authenticator and the backup codes contacts an admin. The admin route POST {basePath}/admin/user/second-factor/remove needs the admin's own recent confirmation of identity (REQ-0186), ends all of the user's sessions, records second_factor_removed with the admin as actor and sends the user the second_factor_removed notice, \"by an administrator\" (REQ-0188, REQ-0159). A target who has no second factor answers 404 and changes nothing (review 16 section 13 point 14). A person who has a passkey and no authenticator under required, and cannot use the passkey, contacts the admin, who removes the passkey with the existing admin passkey route, which the last-method rule allows because the password remains; their next sign-in then takes them through set-up (section 14 point 7). evo-auth-server users second-factor remove <id> does the same from the command line. The route follows the admin routes' protections (REQ-0099, REQ-0101): anyone who is not an admin gets 404, and a write that names the caller or another admin is refused. Check: an admin with a recent confirmation removes a user's second factor, and the user's authenticator and backup codes are gone, all their sessions are ended, second_factor_removed is recorded with the admin as actor and the user is sent the notice; without a recent confirmation the route answers 403 reverification_required and changes nothing; a person who is not an admin gets 404; a user with no second factor gets 404 and nothing changes; the command line does the same for the id it is given, and its notice also says \"by an administrator\" (section 14 point 14); an admin removes a passkey-only person's passkey and that person's next sign-in under required takes them through set-up; no email link, code or reset removes a second factor. Review 16 section 17 point 13 (records pass 38): with secondFactor.enabled off the admin removal route stays unmounted, as all the second-factor routes do; the command line (evo-auth-server users second-factor remove) and the server API's removeSecondFactor cover removal, and docs/second-factor.md says so beside the WARNING: line of evo-auth-server check (REQ-0186).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16070,8 +16122,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). No change was made in this item for it."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. This item was also revised in the same pass."
         },
         {
           "id": "REQ-0181",
@@ -16101,15 +16153,19 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the removal notice (section 13 point 3, section 14 point 14), 404 for a user with no factor (section 13 point 14) and the passkey-only person's route back (section 14 point 7)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): with secondFactor.enabled off the admin removal route stays unmounted; the command line and the server API's removeSecondFactor cover removal, and the guide says so beside the WARNING: line (review 16 section 17 point 13, a9cb6b45)"
         }
       ]
     },
     {
       "id": "REQ-0186",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Confirming identity for a user with a second factor: a passkey, an authenticator code or a backup code",
-      "description": "Review 16 section 8 (70%; what holds it down is whether dropping password confirmation for these users surprises anyone). For a user who has a second factor, confirming identity needs a passkey, an authenticator code or a backup code. A password, a provider and an email code alone are not offered, since they would be weaker than signing in. The dialog's order is passkey, authenticator code, backup code. A user has a second factor when they have a confirmed authenticator; a user with only a passkey confirms identity as before (REQ-0136): under enabled only, a person with a passkey but no authenticator has no second factor and keeps gap 1's four methods, passkey, password, provider and emailed code (review 16 section 13 point 20). Enrolment, replacing the authenticator and regeneration use the reverification up, under the principle that adding or replacing a way in uses it up (review 15 section 5, ARC-0037). Removal keeps the recent window, and ends the user's other sessions with credential_removed, as removing any other way in does (REQ-0157). The admin's own confirmation for the admin route (REQ-0185) is the same confirmation and keeps the window, as the admin's ban, unban and delete do. Check: for a user with a confirmed authenticator, confirming by password, by a provider and by an emailed code are each refused and stamp nothing, and the dialog offers only passkey, authenticator code and backup code in that order; each of the three stamps the verification when it is right; for a user with only a passkey the dialog is as before; starting an authenticator's set-up, starting its replacement or regenerating the backup codes uses the confirmation up, so a second change needs a new one; removing the second factor keeps the window and ends the user's other sessions with credential_removed; a backup code used to confirm identity is used up. Review 16 section 17 points 7 to 9 (records pass 37). Point 7: the passkey, password, emailed-code and second-factor reverify routes check the caller's own refresh cookie before any work and answer 401 invalid_refresh without it; they answer { done, accessToken, expiresAt } through a token refresh, so the new token carries the new vat. Point 8: POST {basePath}/second-factor/reverify answers 404 not_found for a person with no confirmed authenticator, and counts only the two second-step buckets, not self_service. Point 9: a request for a new emailed reverify code from a person who has an authenticator answers the existing no_email_account refusal and sends nothing; there is no new error code, and the dialog for such a person never offers the emailed code. Check: each of the four JSON reverify routes without the caller's refresh cookie answers 401 invalid_refresh and changes nothing, and with it answers { done, accessToken, expiresAt } with a token whose vat is current; the second-factor route for a person with no authenticator answers 404 not_found and counts nothing in self_service; the emailed-code route for a person with an authenticator answers no_email_account and the sender is not called.",
+      "description": "Review 16 section 8 (70%; what holds it down is whether dropping password confirmation for these users surprises anyone). For a user who has a second factor, confirming identity needs a passkey, an authenticator code or a backup code. A password, a provider and an email code alone are not offered, since they would be weaker than signing in. The dialog's order is passkey, authenticator code, backup code. A user has a second factor when they have a confirmed authenticator; a user with only a passkey confirms identity as before (REQ-0136): under enabled only, a person with a passkey but no authenticator has no second factor and keeps gap 1's four methods, passkey, password, provider and emailed code (review 16 section 13 point 20). Enrolment, replacing the authenticator and regeneration use the reverification up, under the principle that adding or replacing a way in uses it up (review 15 section 5, ARC-0037). Removal keeps the recent window, and ends the user's other sessions with credential_removed, as removing any other way in does (REQ-0157). The admin's own confirmation for the admin route (REQ-0185) is the same confirmation and keeps the window, as the admin's ban, unban and delete do. Check: for a user with a confirmed authenticator, confirming by password, by a provider and by an emailed code are each refused and stamp nothing, and the dialog offers only passkey, authenticator code and backup code in that order; each of the three stamps the verification when it is right; for a user with only a passkey the dialog is as before; starting an authenticator's set-up, starting its replacement or regenerating the backup codes uses the confirmation up, so a second change needs a new one; removing the second factor keeps the window and ends the user's other sessions with credential_removed; a backup code used to confirm identity is used up. Review 16 section 17 points 7 to 9 (records pass 37). Point 7: the passkey, password, emailed-code and second-factor reverify routes check the caller's own refresh cookie before any work and answer 401 invalid_refresh without it; they answer { done, accessToken, expiresAt } through a token refresh, so the new token carries the new vat. Point 8: POST {basePath}/second-factor/reverify answers 404 not_found for a person with no confirmed authenticator, and counts only the two second-step buckets, not self_service. Point 9: a request for a new emailed reverify code from a person who has an authenticator answers the existing no_email_account refusal and sends nothing; there is no new error code, and the dialog for such a person never offers the emailed code. Check: each of the four JSON reverify routes without the caller's refresh cookie answers 401 invalid_refresh and changes nothing, and with it answers { done, accessToken, expiresAt } with a token whose vat is current; the second-factor route for a person with no authenticator answers 404 not_found and counts nothing in self_service; the emailed-code route for a person with an authenticator answers no_email_account and the sender is not called. Review 16 section 17 point 13 (records pass 38; built and merged as a9cb6b45): with secondFactor.enabled off, a leftover confirmed authenticator restricts nothing. The three weaker ways of confirming identity, a password, a provider and an emailed code, apply the two-step restriction only while secondFactor.enabled is on; with the setting off a password alone signs a person in, so a password alone confirming identity is no weaker, and the product reports this state only as a warning. The factor rows stay, so a person's factor is back in force when the setting is turned on again. POST {basePath}/second-factor/reverify and the other second-factor routes stay unmounted while the setting is off, and so does the admin removal route; the command line (evo-auth-server users second-factor remove) and the server API's removeSecondFactor cover removal, docs/second-factor.md says so beside the WARNING: line of evo-auth-server check, and that line stays. Check: with the setting off and a confirmed authenticator present, confirming identity succeeds by password, by provider and by emailed code (one test each); with the setting turned back on, all three are refused again.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16181,8 +16237,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. This item was also revised in the same pass."
         },
         {
           "id": "REQ-0181",
@@ -16216,6 +16272,10 @@
         {
           "revision": 3,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): the JSON reverify routes need the caller's refresh cookie and answer { done, accessToken, expiresAt } (section 17 point 7); the second-factor reverify route answers 404 not_found for a person with no confirmed authenticator and uses only the two second-step buckets (point 8); a new emailed reverify code for a person with an authenticator answers no_email_account and sends nothing (point 9)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45)"
         }
       ]
     },
@@ -16296,8 +16356,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0010",
@@ -16314,8 +16374,8 @@
         {
           "id": "REQ-0186",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0186 r3 (records pass 37, review 16 sections 16 and 17): the JSON reverify routes need the caller's refresh cookie and answer { done, accessToken, expiresAt } (section 17 point 7); the second-factor reverify route answers 404 not_found for a person with no confirmed authenticator and uses only the two second-step buckets (point 8); a new emailed reverify code for a person with an authenticator answers no_email_account and sends nothing (point 9). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0186 r4 (records pass 38, review 16 section 17): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -16406,8 +16466,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0179",
@@ -16525,20 +16585,20 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0180 r4 (records pass 37, review 16 sections 16 and 17): a credential or access change deletes the user's pending sign-ins (section 17 point 1); the user's hooks and the user-updated event run at the first factor (point 4); the sign-in screen cancels a pending step before another first factor (point 3); at the hub a two-step user's \"sign in again\" is a fresh sign-in (point 12). This item was revised in the same pass with that in view."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0180 r5 (records pass 38, review 16 section 17): revoke-all is by the person, an admin or the server API's revokeAllSessions: the command line has no such command (review 16 section 17 point 1, corrected here). No change was made in this item for it."
         },
         {
           "id": "REQ-0170",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0170 r4: SignIn's steps and the reset screens, which now lead to the second step."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0170 r5 (records pass 38, review 17): SignUp renders while (password || passkeySignUp) && signUp, and with passkeySignUp true starts at the passkey state S1, from which the password screens are reached by \"Use a password instead\" (review 17 section 12 point 9, REQ-0194). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -16646,8 +16706,8 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0181",
@@ -16658,8 +16718,8 @@
         {
           "id": "REQ-0186",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0186 r3 (records pass 37, review 16 sections 16 and 17): the JSON reverify routes need the caller's refresh cookie and answer { done, accessToken, expiresAt } (section 17 point 7); the second-factor reverify route answers 404 not_found for a person with no confirmed authenticator and uses only the two second-step buckets (point 8); a new emailed reverify code for a person with an authenticator answers no_email_account and sends nothing (point 9). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0186 r4 (records pass 38, review 16 section 17): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45). No change was made in this item for it."
         },
         {
           "id": "REQ-0171",
@@ -16737,14 +16797,14 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). No change was made in this item for it."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0070",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0070 r6: what the product leaves out; the second factor's exclusion of MFA is lifted for the three ways above and no further."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0070 r7 (records pass 38, review 17): passkey sign-up and autofill are now planned (REQ-0193 to REQ-0199, BRN-0106); what REQ-0128 listed as not in this version otherwise stays out (REQ-0198). No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -16797,14 +16857,14 @@
         {
           "id": "BRN-0105",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0105 r3 (records pass 37, review 16 sections 16 and 17): sections 15, 16 and 17 of review 16 are named, with the items that state each point, and the mockup-first steps of sections 10 and 12 are marked as no longer applying (the owner's ruling of 15 November 2026). This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0105 r4 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
         },
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0176 r2: the order of stage 1, which names the second factor as the next gap."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0176 r3 (records pass 38, review 17): gap 4 is now designed by review 17: REQ-0193 to REQ-0199, order REQ-0199, tasks IMP-0117 and IMP-0118; only gap 6 is still not designed. No change was made in this item for it."
         }
       ],
       "evidence": [],
@@ -16816,6 +16876,730 @@
         {
           "revision": 2,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001, and the owner's no-mockup rule of 15 November 2026): the mockups are reference only and the screens of step 7 are built straight into the existing components and shown as screenshots, with no mockup step before them (the owner's ruling of 15 November 2026)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0193",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkey sign-up: a new person signs up with an email address and a passkey, with no password, and the account exists only once the passkey is stored",
+      "description": "Review 17 sections 1, 2, 4, 5 and 8, and section 12 points 1, 2, 10, 11, 12, 13 and 14 (80%). A new person signs up with an email address and a passkey and never sets a password. The address is proved first by a code, or a link while emailAuth.link is on; the account is created only in the same storage operation that stores the passkey, so a half-finished sign-up never leaves an account behind. Setting: passkeys.signUp, a boolean that is false until the app sets it. validateConfig refuses it unless all four hold: passkeys.enabled is on; emailAuth.signUp is on, so one switch still stops every kind of sign-up; email.sender is set; and at least one of emailAuth.code, emailAuth.link and emailAuth.password is on, so every account made this way has a way back by email if the passkey is lost (with password only, the way back is a reset, which creates the first password). On Convex, registerRoutes refuses a call without emailJob while passkeys.signUp is on, naming emailJob among the flags (REQ-0158). publicConfig carries passkeySignUp, a boolean that is always present; an older React ignores it (REQ-0125). Autofill has no setting (REQ-0195). The flow, in three POST routes with fixed paths, mounted only while passkeys.signUp is on (ARC-0128). Start takes { email } and does the same work for every address, with no account lookup, as the code route does (REQ-0160): it counts email_sign_up, email_send and email_recipient, in that order (point 14), voids every earlier sign_up_passkey row of that address, verified or not and in any browser, inserts the row with its binding, schedules the job with the row's id, sets the email cookie and answers { sent: true }; a full limit answers 429 rate_limited with Retry-After. The job sends the existing_account_notice to an address that has an email account and otherwise the sign_up message, \"Your {app} sign-up code\", which always carries a code and carries a link while emailAuth.link is on (ARC-0129). Point 1: every answer from options is the same whether or not the address has an account. For an address with an email account the job sends the notice but keeps the row, with no hashes and with noticedAt set, so a rerun does not resend; every code then counts as wrong and the fifth deletes the row, exactly as for an address with no account; a banned or deleted owner gets nothing sent, and the row is kept the same way. Options takes { code }, { token } or {} and answers registration options once the proof is right; the first correct proof sets verifiedAt, makes the handle (REQ-0196), removes both hashes and sets the row's life to 5 minutes from then (point 2: a verified row lives 5 minutes, which is enough for the name step because the card fetches fresh options with {} right before create(), REQ-0194). Verify takes { name, credential }, checks the registration, and in one storage operation creates the user, the verified email account, the passkey and the session, and deletes the row; the answer is the ordinary sign-in answer. Point 10: verify makes no second-step decision: it creates the user, the email account and the passkey, runs onUserCreated, starts the signed-in session directly and counts no sign_in_account, as passkey sign-in already does; a passkey sign-in needs no second step and satisfies secondFactor.required, and reusing signInWithProfile would send a new person under secondFactor.required to authenticator set-up before the passkey row exists. A later sign-in by code offers the passkey at the second step as before (REQ-0183). Point 13: a duplicate is an answer, not a crash: an address that has an email account by then answers address_taken and a credential already stored answers passkey_exists (the existing reason), neither counted. Events (ARC-0129): on completion sign_up, passkey_added and sign_in, and the user.created webhook through onUserCreated; nothing is recorded at start or options. Limits: code or link, 5 wrong attempts per row, and a registration that fails verify counts toward the same 5; no new bucket. Check: with passkeys.signUp on, a person signs up in either example with an address and a passkey, is signed in, and signs in again with that passkey; validateConfig refuses passkeys.signUp with each of the four conditions missing in turn and accepts it with each of emailAuth.code, emailAuth.link and emailAuth.password alone; publicConfig carries passkeySignUp true and false; on Convex registerRoutes without emailJob throws naming emailJob; start for a known and an unknown address makes the same storage calls and answers the same, and five wrong codes for each answer alike and leave no row (point 1's test, written first); the other checks are those of TST-0199 to TST-0201.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design of passkey sign-up and autofill, sections 1, 2, 4, 5, 8 and the points of section 12 named here."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). passkeys are switched on in config and added by a signed-in user; this requirement adds the one way a passkey is made before the user exists."
+        },
+        {
+          "id": "REQ-0160",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0160 r7: email codes and links: the challenge, its limits and the same work for every address."
+        },
+        {
+          "id": "REQ-0165",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: email sign-up creates nothing until the address is verified, and the account's display name is the local part."
+        },
+        {
+          "id": "REQ-0176",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0176 r3 (records pass 38, review 17): gap 4 is now designed by review 17: REQ-0193 to REQ-0199, order REQ-0199, tasks IMP-0117 and IMP-0118; only gap 6 is still not designed. the order of stage 1, which puts gap 4 after gap 2 so that sign-up by passkey can verify an address first."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md sections 1, 2, 4, 5 and 8 and section 12 points 1, 2, 10 to 14 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0194",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkey sign-up in React: the sign-up card's four states, the link landing, and every string",
+      "description": "Review 17 section 6 (75%) and section 12 points 7, 8, 9 and 19. The screens are states in the approved look, built straight into the existing components, the sign-up card (signUp.tsx) and SignIn's link landing, and shown to the owner as screenshots of the built screens (TST-0204): there is no mockup, no mockup field and no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Where an existing string says the same thing, the existing one wins: S2's field \"Code\", its links \"Send a new code\" and \"Use a different address\", its wrong-code line, S3's field label, hint and default names, and S4's two lines are the sign-in card's existing emailCodeLabel, emailResendCode, emailDifferentAddress, emailCodeWrong, namePasskeyField, passkeyNameHint, passkeyDefaultName, passkeyDefaultNameUnknown, passkeyWaiting and passkeyWaitNote, unchanged; S2's expired and too-many-attempts lines say what the existing emailCodeExpired and emailCodeVoid say, so those are used (a reading of the records, the author's to correct). Where the card shows. SignUp renders, and the sign-in card's \"Create an account\" shows, while (password || passkeySignUp) && signUp, where password and signUp are publicConfig's emailAuth members; a missing passkeySignUp reads as false (point 9). While passkeySignUp is true the sign-up card starts at S1. S1, the address: title \"Create an account\". Lede, with password sign-up also on: \"Sign up for {app} with your email address.\" (with no app name: \"Sign up with your email address.\"). Lede, passkey only: \"Sign up for {app} with your email address and a passkey.\" (with no app name: \"Sign up with your email address and a passkey.\"). Field \"Email address\". Button \"Continue with a passkey\". Hint: \"A passkey lets you sign in with your fingerprint, face or screen lock. There's no password to remember.\" With password sign-up on, a link \"Use a password instead\" opens the existing password state, and that state gains a link \"Use a passkey instead\"; the address is kept either way. The button posts /passkeys/sign-up/start. S2, code sent: title \"Check your email\". Body: \"We sent a code to {address}. Enter it to continue creating your account. It works for 10 minutes.\" With emailAuth.link on, a second line: \"The email also holds a link. Opening it in this browser works too.\" Field \"Code\". Button \"Continue\", which posts options with { code }. Links \"Send a new code\" (start again; the new row voids the old) and \"Use a different address\". Inline refusals: wrong code \"That code isn't right. Check it and try again.\"; expired \"That code has expired. Send a new one.\"; too many attempts \"Too many wrong tries. Send a new code.\"; rate-limited \"Too many requests. Wait {n} minutes, then try again.\", n being the wait in whole minutes as the second-step screens show it (REQ-0189). S3, name the passkey: title \"Create your passkey\". Body \"Your address is confirmed. Name your passkey, then your browser asks you to create it.\" Field \"Name your new passkey\", defaulting to \"Passkey on {system}\" (\"Passkey\" when the system can't be read). Hint \"Only you see this name.\" Button \"Create passkey\". Link \"Use a different address\". S4, waiting: \"Waiting for your passkey…\" with \"Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue.\" Point 7: S3 does not run on the challenge clock. \"Create passkey\" checks the name with the existing isPasskeyName rule first, so a refused name never leaves an orphan passkey on the device (the card shows the profile's existing passkeyNameRefused line and asks for nothing), then always fetches fresh options with {} immediately before create(); a missing, expired or foreign passkey cookie at verify is not counted as an attempt, and the row's attempts go back to 0 when the code is accepted (ARC-0128). A cancelled prompt (NotAllowedError) returns quietly to S3, which gets fresh options with {} again. S3's refusals: generic \"Couldn't create your passkey. Try again.\"; address_taken \"This address already has an account.\" with a link \"Sign in instead\"; expired \"This sign-up has expired.\" with a link \"Start again\", back to S1. Done: the card goes to the redirect, with no extra screen. The link landing (point 8), for a sign_up_passkey link, which carries the query parameter evo_passkey_sign_up: SignIn reads it, removes it from the address bar as it does evo_email_link, and shows: title \"Finish creating your account\"; body \"Continue to confirm {address} and create your passkey.\" (the address comes from localStorage, as now; when it is missing: \"Continue to confirm your address and create your passkey.\"); button \"Continue\", which posts { token } (the member's name on the existing link route, not linkToken) to /passkeys/sign-up/options and opens S3 in this tab through the sign-up card SignIn already embeds. In another browser the answer is 400 email_other_browser and the landing shows the existing other-browser message (emailLinkOtherTitle and emailLinkOtherBody). Point 19: a dead, used or expired link shows the existing link page's dead-link wording (emailLinkDeadTitle, \"This link no longer works\", and emailLinkDeadBody, \"It has already been used, or it has expired.\"). The sign-in card's email field, profile and admin page have no new string for this requirement, and the emails reuse sign_up and existing_account_notice. Check: S1 to S4, each refusal and the link landing, with every string above, in React tests; the sign-up in three browsers (TST-0203); screenshots of S1 to S4 and the landing, light and dark, shown to the owner (TST-0204).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 6 and section 12 points 7, 8, 9 and 19; the owner's no-mockup ruling is recorded there."
+        },
+        {
+          "id": "REQ-0193",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0193 r1: the flow these screens drive: start, options, verify and their refusals."
+        },
+        {
+          "id": "REQ-0170",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0170 r5 (records pass 38, review 17): SignUp renders while (password || passkeySignUp) && signUp, and with passkeySignUp true starts at the passkey state S1, from which the password screens are reached by \"Use a password instead\" (review 17 section 12 point 9, REQ-0194). the sign-up card and its password state, which gain the passkey state and the links between them."
+        },
+        {
+          "id": "REQ-0163",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0163 r6 (records pass 38, review 17): the email field's autocomplete becomes \"email webauthn\" where autofill runs (REQ-0195), and SignIn's link landing also handles a sign_up_passkey link, evo_passkey_sign_up (REQ-0194, section 12 point 8). SignIn's email field, code step and link landing, whose existing strings and other-browser and dead-link pages are reused."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 6 and section 12 points 7, 8, 9 and 19 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0195",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Autofill: the browser offers the person's saved passkeys in the sign-in card's email field",
+      "description": "Review 17 section 7 (75%) and section 12 points 5, 6 and 16 (the by-hand parts, 70%). On the sign-in card's email field the browser offers the person's saved passkeys in its own autocomplete dropdown (WebAuthn's conditional mediation), and picking one signs them in. The existing \"Sign in with a passkey\" button stays (REQ-0135). Autofill has no setting: it runs whenever publicConfig's passkeys is true and the browser supports it. The email field's autocomplete attribute becomes \"email webauthn\". It starts when the email field mounts, if publicConfig's passkeys is true, PublicKeyCredential.isConditionalMediationAvailable() resolves true and the card is not showing a second step; it then posts /passkeys/signin/options with { conditional: true } (point 5: for that request the options route always answers ordinary sign-in options and leaves a pending second-step cookie alone, ARC-0128) and calls navigator.credentials.get({ mediation: \"conditional\" }). Point 16: autofill runs only where the email field already exists, which is while an email sign-in method is on; no field is added for it. Refreshing: the challenge cookie lasts 120 seconds, so the hook aborts and restarts the request every 110 seconds, only while the tab is visible, and the timed refresh is skipped while the field has focus, so it does not close an open prompt. Point 6, when autofill restarts: when the tab becomes visible again; when the field gains focus, if the request is older than about 90 seconds; and quietly after a refusal. Options writes nothing and counts no bucket, so a refresh costs only a request. One request at a time: the \"Sign in with a passkey\" button, starting any other way to sign in, and unmounting the card each abort the request first. Picking a passkey posts to the existing signin verify, with the same limits and refusals (the passkey_signin bucket, ARC-0078); after a refusal autofill restarts. A failure shows the existing \"Couldn't sign you in with a passkey. Try again, or use another way to sign in.\" (passkeySignInFailed); there is no new string. Where it is not: the shared sign-in server's chooser page, which has no script (ARC-0079); the hub's own React sign-in page gets it; the sign-up card has nothing to fill. What the reviewer could not check, and the build must: that browsers offer passkeys on a field with autocomplete=\"email webauthn\" (the WebAuthn specification says only that the token goes on a form field); that an abort closes an open prompt in each browser (point 6's by-hand check, TST-0209); and whether Playwright's credentials API answers conditional mediation (the first check of IMP-0118). Check: the hook's start conditions, its refresh at 110 seconds only while visible and not while focused, its abort by the button, by any other way to sign in and by unmounting, its restart on visibility, on focus past about 90 seconds and after a refusal (TST-0205); the options route with { conditional: true } beside a pending cookie (TST-0206); autofill in three browsers if Playwright can do it, otherwise the by-hand check (TST-0207, TST-0209).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 7 and section 12 points 5, 6 and 16."
+        },
+        {
+          "id": "REQ-0135",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0135 r3 (records pass 38, review 17): the sign-in card's email field also offers saved passkeys through autofill (review 17 section 7, REQ-0195); the button stays and aborts the autofill request first. SignIn's Sign in with a passkey button, which stays."
+        },
+        {
+          "id": "REQ-0163",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0163 r6 (records pass 38, review 17): the email field's autocomplete becomes \"email webauthn\" where autofill runs (REQ-0195), and SignIn's link landing also handles a sign_up_passkey link, evo_passkey_sign_up (REQ-0194, section 12 point 8). SignIn's email field, which autofill attaches to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 7 and section 12 points 5, 6 and 16 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0196",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The passkey user handle: a person made by passkey sign-up has their own handle, and every later passkey of theirs uses it",
+      "description": "Review 17 section 3 (75%, the part a reviewer should press) and section 12 points 3, 4 and 15. A person made by passkey sign-up has a user handle of their own, passkeyUserHandle on their users row. Every later registration, adding a passkey from the profile included, sends it as WebAuthn's user.id, so all of a person's passkeys show as one account in a passkey manager. Point 3, the handle is text: it is the 22-character base64url text of 16 random bytes, stored as that text, sent through the registration options as the UTF-8 bytes of the text exactly as an id is today, and compared as text; sent as 16 raw bytes it would almost never be valid UTF-8, and readUserHandle would refuse every sign-in, confirmation and second step made with a sign-up passkey. Point 4, the expected handle is passkeyUserHandle ?? _id: sign-in, confirming identity and the second step compare the response's userHandle with the passkey owner's passkeyUserHandle, falling back to the owner's _id when there is none. passkeyUserHandle is written only by passkey sign-up's verify, when it creates the user, and is never added or changed afterwards, so an existing user's older passkeys, made with _id as the handle, keep matching, and nothing changes for users who do not have one. A handle equal to anything else gets the generic refusal. No handle at all is still refused at sign-in and still accepted at confirming identity and the second step, as now (REQ-0129, REQ-0130, REQ-0183). Point 15, deletion clears the handle: deleting a user clears passkeyUserHandle with the rest of what the anonymising write clears, and the anonymised check covers it; the users row itself stays, so section 9's first sentence on this, that deleting a user removes the row's handle, was wrong as written. A synced passkey left on the person's device then gets the generic refusal. A later sign-up with the same address gets a new handle (REQ-0197). Check: a passkey made by sign-up signs in, confirms identity and passes the second step with the handle as the response's userHandle; the second passkey added from the profile carries the same handle as user.id; the handle is 22 base64url characters and travels as the UTF-8 bytes of that text; an existing user's passkey made with _id still signs in, confirms identity and passes the second step; a response whose handle is neither is refused with the generic refusal; after deleteUser's cleanup the users row has no passkeyUserHandle.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 3 and section 12 points 3, 4 and 15."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0129 r3 (records pass 38, review 17): the user handle the authenticator returns must be the owner's expected handle, passkeyUserHandle ?? _id (review 17 section 12 points 3 and 4, REQ-0196). signing in with only a passkey: the handle the authenticator returns must be the passkey owner's, now passkeyUserHandle ?? _id."
+        },
+        {
+          "id": "REQ-0193",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0193 r1: passkey sign-up, the only place the handle is made."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 3 and section 12 points 3, 4 and 15 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0197",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkey sign-up and autofill at every change of state: each setting turned off or on, each credential change, each race, expiry and another browser",
+      "description": "Review 17 section 9, with section 12 points 1, 5, 7, 13 and 15 where they correct it. What the feature holds: the sign_up_passkey row (unverified, then verified with its handle), the email cookie, the passkey cookie, the queued job, the user's passkeyUserHandle, and the page's open autofill request with its signin cookie. passkeys.signUp off after on: the three routes unmount, rows in progress cannot complete and the sweep removes them, accounts already made are ordinary users, and turning it back on carries nothing over. passkeys.enabled off: passkeys.signUp cannot stay on, since validateConfig refuses it (REQ-0193); passkey-made users sign in by their email way back, which the config rule guaranteed while sign-up was on; if the operator later turns every email method off too, those users are locked out, as any passkey-only person is today, and the guide says so (IMP-0117). emailAuth.signUp off: validateConfig refuses passkeys.signUp, so all sign-up stops together. emailAuth.code, emailAuth.link and emailAuth.password: the message always carries a code and a link only while emailAuth.link is on; turning all three off with passkeys.signUp on is refused; turning them off later with sign-up off is the passkeys.enabled case above. secondFactor.enabled or required: sign-up by passkey creates the session directly, because a passkey sign-in needs no second step and a passkey satisfies required; a later sign-in by code offers the passkey at the second step (REQ-0183). The person's credentials change during a half-finished sign-up: nothing happens, because no user exists yet; if another user's address change or sign-up takes the address first, verify answers address_taken, because the operation reads the email account before it inserts (point 13, which replaces section 9's wording that the unique index refuses the insert); after completion the usual rules apply, and removing the passkey is allowed because the email account counts as a way in (leavesAWayIn), which the config rule guarantees works. An admin's ban, delete or end of every session: nothing pending belongs to a user; deleting a user removes their passkeys and clears their passkeyUserHandle while the users row stays (point 15; REQ-0196), and a synced passkey left on the person's device then gets the generic refusal, since telling the device is ruled out (REQ-0198); a later sign-up with the same address gets a new handle. The same address twice at once: the second start voids the first, in any browser; if both reach verify anyway, one operation creates the account and the other answers address_taken, and a password sign-up racing a passkey sign-up behaves the same. The address already has an account: with an email account the notice is sent instead of a code, start's answer is identical, and so is every answer from options, because the row is kept with noticedAt and counts every code as wrong (point 1); with only a provider account of the same address, a separate user is created, by the email rule, as code sign-up does today. Expiry: an expired row answers challenge_expired and the card offers \"Send a new code\"; a verified row lives 5 minutes (point 2); an expired, missing or foreign passkey cookie at verify is not counted as an attempt, and the card gets fresh options with {} on the still-verified row (point 7). Used in another browser: the binding refuses before any code counts (the generic 404 for a code or {}), and the link answers 400 email_other_browser with nothing counted, which the landing shows as the existing other-browser message (point 8). A stale pending second-step cookie beside autofill: the autofill request carries { conditional: true }, for which the options route answers ordinary sign-in options and leaves the pending cookie alone, so a person who reloads the sign-in page during a second step is not handed the second step's options and a second step in another tab is not cancelled (point 5); a request without it still answers second-step options only while the cookie's row is live, and otherwise clears the cookie and answers ordinary options (section 4, which point 5 adds to and does not withdraw; a reading of the records). The hub: passkey sign-up works at the hub's own page like any app, client apps see nothing new, and the chooser keeps its plain link (REQ-0134). Check: one test or case for each line above that a storage or route test can reach, on the three adapters where storage changes (TST-0199 to TST-0201, TST-0206), and the browser cases of TST-0203.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 9 and the points of section 12 that correct it."
+        },
+        {
+          "id": "REQ-0193",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0193 r1: the flow each state change is walked against."
+        },
+        {
+          "id": "REQ-0196",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0196 r1: the handle and what deleting a user clears."
+        },
+        {
+          "id": "REQ-0195",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0195 r1: autofill's open request and the stale pending cookie."
+        },
+        {
+          "id": "REQ-0134",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0134 r1: passkeys at the hub: client apps see nothing new."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 9 and section 12 points 1, 5, 7, 13 and 15 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0198",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "What passkey sign-up and autofill leave out, each with its reason",
+      "description": "Review 17 section 10 and section 12 point 2. They do not include: passkey accounts with no email address (no way back if the passkey is lost); sign-up without proving the address (squatting someone else's address); autofill on the sign-up card (nothing to fill there); autofill on the shared sign-in server's chooser page (the page has no script); an \"add a passkey\" prompt after other sign-ins (a separate feature, not in gap 4); telling devices about deleted passkeys (ruled out earlier, REQ-0128); attestation and authenticator-model names (ruled out earlier, REQ-0128); and Ed25519 (REQ-0128). Accepted and listed here by point 2: someone at an unattended browser at the sign-up card's name step (S3) can create the account with their own passkey, which is no worse than leaving any sign-up unattended; a verified row lives 5 minutes, not 10, which is enough for S3 because \"Create passkey\" fetches fresh options right before create() (REQ-0194). The earlier exclusion of passkey sign-up and autofill (REQ-0128, REQ-0070) is lifted only for what REQ-0193 and REQ-0195 describe; every other exclusion in them stands. Check: no setting, route, message, event or screen exists for any of the exclusions above, and the guides list them with their reasons.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 10 and section 12 point 2."
+        },
+        {
+          "id": "REQ-0070",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0070 r7 (records pass 38, review 17): passkey sign-up and autofill are now planned (REQ-0193 to REQ-0199, BRN-0106); what REQ-0128 listed as not in this version otherwise stays out (REQ-0198). what phase 1 leaves out, which names passkeys."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0128 r2 (records pass 38, review 17): there is now a sign-up by passkey, only while passkeys.signUp is on (REQ-0193, section 1), and autofill (REQ-0195); the not-in-this-version list keeps attestation, authenticator-model names, telling the browser about deleted credentials and Ed25519 (REQ-0198). the earlier 'not in this version' list for passkeys, which this requirement narrows."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 10 and section 12 point 2 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0199",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The order of passkey sign-up and autofill: two usable steps, each a back-end piece with the screen that uses it, at security review",
+      "description": "Review 17 section 11 and section 12 point 17 and its closing paragraph (complexity medium, confidence 75%; what holds it down is the user-handle change touching sign-in paths already built, and whether autofill can be tested in the browser suite). The author's recommendation is that a reviewer presses hardest on sections 3 and 4, the user handle and the account created only at verify, the two choices that differ from anything already built (REQ-0196, ARC-0128). Gap 4 is built in two steps, each delivering something a person can use, and the records give each as one task. (1) IMP-0117, passkey sign-up end to end: config and publicConfig; the storage fields and SQLite schema version 8; the handle change in sign-in, confirming identity, the second step and add-passkey options; the three routes and the job's message choice; the Convex registerRoutes refusal; the sign-up card S1 to S4 and the link landing; both examples with it on; the guides (configuration and the guides' sign-up page). Usable result: sign up with an address and a passkey in either example, then sign in with that passkey. Review: security. Point 17: step 1 starts after the two-step sign-in screens merge (IMP-0115), since it builds on the sign-in card's second step and the button's cancel-first behaviour. (2) IMP-0118, autofill: the hook on the sign-in card's email field in both examples, the options route's { conditional: true } rule and its handling of a stale pending cookie, and the guides. Review: security (the closing paragraph of section 12 moves step 2 from normal to security, because point 5 changes how the options route answers beside a pending second step). Its first check is whether Playwright 1.65's credentials API answers isConditionalMediationAvailable and a conditional get: if it does, a three-browser run in a VM on the Ubuntu server; if not, a unit test of the hook against a stubbed navigator.credentials with an injected clock for the refresh and abort cases, plus a by-hand check in a real browser with Windows Hello (TST-0209), and one test of the stale-pending-cookie case. There is no spike step: the only unknown, Playwright's conditional mediation, is step 2's first check, and its answer changes only how that step is tested. Step 1's first test is point 1's: a known and an unknown address, five wrong codes each, with identical answers and storage calls (TST-0199). The checks of each step are scoped, named in the task and never the whole workspace's tests or the full suite (DEC-0011). Check: IMP-0117 and IMP-0118 each meet their done-when line, in this order.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0106"
+      ],
+      "links": [
+        {
+          "id": "BRN-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0106 r1: the author's design, section 11 and section 12 point 17 and its closing paragraph."
+        },
+        {
+          "id": "REQ-0176",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0176 r3 (records pass 38, review 17): gap 4 is now designed by review 17: REQ-0193 to REQ-0199, order REQ-0199, tasks IMP-0117 and IMP-0118; only gap 6 is still not designed. the order of stage 1, whose sixth item is gap 4."
+        },
+        {
+          "id": "REQ-0193",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0193 r1: what step 1 builds."
+        },
+        {
+          "id": "REQ-0195",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0195 r1: what step 2 builds."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 11 and section 12 point 17 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
         }
       ]
     }
