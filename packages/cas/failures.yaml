@@ -587,7 +587,7 @@ failures:
     status: closed
     fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
     test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set'}
-  - id: FAIL-0073
+  - id: FAIL-0072
     date: '2026-11-15'
     kind: platform_code
     what_failed: 'A table could not be drawn as a plain list to read: every table had sort buttons and marks on each heading, a row count under it and pressable rows, so Help''s two actions looked like a data grid (PR 755 orchestrator review of evidence/BRN-0124/help-after.png).'
@@ -603,7 +603,7 @@ failures:
     status: closed
     fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
     test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}
-  - id: FAIL-0073
+  - id: FAIL-0072
     date: '2026-11-15'
     kind: platform_code
     what_failed: 'A log step ended its run refused ("runs in a later stage"), program evaluations could not be traced, a failed script run in the app showed its reason but no trace, traces held no step times, and test capsules ran only under cargo test, not when CAS was built (BRN-0130 O1-O3, D5).'
