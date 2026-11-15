@@ -33,11 +33,14 @@ Claude and Codex variable.
   is queued and a worker sends it hidden, ending the whole process tree at the record's timeout, and checks whether a
   timed-out send arrived before sending again. The line carries the answer and the ask id, never the grant. Only
   provider records in `store.principals` owned by owner or synapse are used, because their command is run.
-- **Delivery bound to the token** (review A loop 1): the identity header is the agent's own claim, so an answer is
-  sent, and a host's status read, only when the caller's principal record binds answers to exactly that provider and
-  thread or pane (`answer_to`, set only by the owner with `scripts/hud_tokens.py issue NAME --answer-to PROVIDER
-  TARGET`). Anything else is logged `unbound` and the agent collects the answer through the answer tool. Host commands
-  get the service's environment without `SYNAPSE_HUD_*`/`hud_*`, so the token never reaches t3 or herdr.
+- **Where an answer goes** (review A loop 2, replacing loop 1's token-only binding; the orchestrator's decision
+  `provider-answer-back`): to the thread or pane the asking agent claims in its identity header, as the old overlay
+  trusted `reply_to`. The claim is bound when the ask is made, from that call's own header, and only for the caller's
+  own pending ask; a later header, or the same ask named again with another claim, never moves it. The line names
+  the asking agent (`{agent}`, its principal name), so an answer that reaches the wrong thread shows whose it is. A
+  principal's `answer_to` (set only by the owner with `scripts/hud_tokens.py issue NAME --answer-to PROVIDER TARGET`)
+  overrides the claim when present. A revoked token's queued answer is dropped. Host commands get the service's
+  environment without `SYNAPSE_HUD_*`/`hud_*`, so the token never reaches t3 or herdr.
   `bridge/.npmrc` sets `ignore-scripts=true` (no locked package has an install script).
 - **Review B loop 1**: `hud_tokens.py issue --answer-to` refuses, in plain words, a provider that sends no answers
   (or does not exist) and a thread or pane id its record's `target_pattern` does not take. A batch-file host (t3 is
@@ -65,7 +68,7 @@ Claude and Codex variable.
 
 ## Checks run
 
-`.venv/Scripts/python.exe -m unittest tests.test_bridge -f`: 7 tests OK.
+`.venv/Scripts/python.exe -m unittest tests.test_bridge -f`: 14 tests OK (review A loop 2).
 
 - `test_manual_through_the_bridge_lists_exactly_the_tool_records_and_answers_per_agent`: `list_tools` through the
   bridge is exactly `hud.<name>` for every tool record; describe through two bridges answers `agent:alpha` and
@@ -79,6 +82,14 @@ Claude and Codex variable.
   not sent again (two sends in all for two asks).
 - `test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once` (TST-0010): tied to `provider.herdr`, pane
   `w1:p1`; held while the agent is working (no prompt), sent once when it is idle, then nothing.
+- `test_an_answer_goes_to_the_thread_the_asking_agent_claimed_and_names_it`: alpha's token binds nothing; the owner's
+  Approve gives one `thread send thread-test-1 -` (the thread alpha claimed) whose line says `from agent alpha` and
+  holds no grant.
+- `test_a_later_header_cannot_redirect_an_answer`: alpha asks from `thread-test-1`, then calls with a header claiming
+  `thread-test-2` and the same ask is named again with that claim; the one send goes to `thread-test-1`. It fails
+  (the send goes to `thread-test-2`) when `asked()` records the ask again.
+- `test_answer_to_overrides_the_claimed_thread_or_pane`: `in_herdr` (bound to pane `w1:p1`) claims a T3 thread and
+  `in_t3` (bound to `thread-test-1`) claims the herdr pane; each answer goes where its token is bound, naming its agent.
 - `test_claude_code_and_codex_alone_get_nothing_sent_and_wait_through_the_answer_tool`: no host command runs; the
   answer tool gives waiting, then approved.
 - `test_an_agent_uses_the_hud_through_the_bridge` (TST-0015's automated precursor): through the bridge an agent
@@ -96,8 +107,8 @@ matrix.md matches the records. `scripts/hud_bridge.py check`: the bridge config 
 
 ## Not exercised here; the final proof on the owner's PC must
 
-1. Install the bridge in the main checkout (`npm ci --prefix bridge`), issue a token (`scripts/hud_tokens.py`; a token
-   for answer-back into a thread or pane is issued for it with `--answer-to`), set
+1. Install the bridge in the main checkout (`npm ci --prefix bridge`), issue a token (`scripts/hud_tokens.py`;
+   `--answer-to` only to send its answers somewhere other than the thread or pane its agent claims), set
    `SYNAPSE_HUD_TOKEN` in his user environment, and, with his yes, add the user-level entries
    (`scripts/hud_bridge.py install --claude --codex --write`).
 2. In a real Claude Code session (TST-0015), check that `${VAR:-}` in `.mcp.json` and the user-level entry is filled

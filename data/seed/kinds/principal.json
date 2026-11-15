@@ -66,7 +66,7 @@
               }
             }
           ],
-          "description": "Where the owner's answers to this principal's asks may be sent (a provider record and its thread or pane), set only by the owner with scripts/hud_tokens.py issue --answer-to; an agent's own X-Synapse-Identity must name exactly this, or nothing is sent and the agent collects the answer through the answer tool."
+          "description": "Where the owner's answers to this principal's asks are sent (a provider record and its thread or pane), set only by the owner with scripts/hud_tokens.py issue --answer-to; when set it overrides the thread or pane the agent claims in its X-Synapse-Identity, which is used otherwise."
         }
       },
       "required": [

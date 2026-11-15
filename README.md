@@ -20,7 +20,7 @@ only (`SYNAPSE_HUD_TOKEN`, issued with `scripts/hud_tokens.py`), never written i
 from the records by `scripts/hud_bridge.py write` (`check` compares them). `scripts/hud_bridge.py snippet` prints the
 user-level entries for Claude Code and Codex, and `install --claude --codex --write` adds them; that writes outside the
 repo, so it runs only with the owner's yes. The owner's answers go back to T3 threads and herdr panes as the provider records
-in `data/seed/providers/` say, but only to the one thread or pane the agent's token was issued for
-(`scripts/hud_tokens.py issue NAME --answer-to provider.t3 <thread id>`, or `provider.herdr <pane id>`): what an agent
-says about itself never decides where an answer goes. An agent whose token names no thread or pane collects the answer
-through the answer tool. Outcomes are logged to `runtime/providers.log`.
+in `data/seed/providers/` say, to the thread or pane the asking agent claimed when it asked (a later claim never
+moves it); the line names the asking agent, so one that lands in the wrong thread shows whose it is. A token issued
+with `scripts/hud_tokens.py issue NAME --answer-to provider.t3 <thread id>` (or `provider.herdr <pane id>`) sends its
+answers there instead of the claimed one. The agent always collects the grant through the answer tool. Outcomes are logged to `runtime/providers.log`.

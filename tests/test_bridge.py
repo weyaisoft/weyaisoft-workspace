@@ -227,7 +227,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.providers.step(), {})
         sends = [c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
         self.assertEqual([c["argv"] for c in sends], [["thread", "send", "thread-test-1", "-"]])
-        self.assertIn(f"approved your ask {ask_id}", sends[0]["stdin"])
+        self.assertIn(f"approved ask {ask_id} from agent in_t3.", sends[0]["stdin"])
         got = bridge.call("answer", {"ask_id": ask_id})  # The grant comes only through the tool, once.
         self.assertNotIn(got["grant"], sends[0]["stdin"])
         self.assertEqual(self.providers.status("agent:in_t3", identity), "done")
@@ -243,7 +243,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.providers.step(), {second: "sent"})
         sends = [c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
         self.assertEqual(len(sends), 2)
-        self.assertIn(f"refused your ask {second}", sends[1]["stdin"])
+        self.assertIn(f"refused ask {second} from agent in_t3.", sends[1]["stdin"])
 
     def test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once(self):
         bridge = self.bridge(self.in_herdr, {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1", "HERDR_WORKSPACE_ID": "w1",
@@ -265,28 +265,57 @@ class BridgeTests(unittest.TestCase):
         prompts = [c["argv"] for c in self.calls("herdr") if c["argv"][:2] == ["agent", "prompt"]]
         self.assertEqual(len(prompts), 1)
         self.assertEqual(prompts[0][:3], ["agent", "prompt", "w1:p1"])
-        self.assertIn(f"refused your ask {ask_id}", prompts[0][3])
+        self.assertIn(f"refused ask {ask_id} from agent in_herdr.", prompts[0][3])
         self.assertEqual(bridge.call("answer", {"ask_id": ask_id})["answer"], "refused")
 
-    def test_an_agent_naming_another_agents_thread_or_pane_gets_nothing_sent_there(self):
-        """The identity header is the agent's own claim: alpha (no binding) and in_herdr (bound to its pane) both
-        claim in_t3's thread, and in_t3 claims in_herdr's pane; nothing reaches either and no host status is read."""
-        claims = ((self.alpha, "agent:alpha", {"T3CODE_THREAD_ID": "thread-test-1"}),
-                  (self.in_herdr, "agent:in_herdr", {"T3CODE_THREAD_ID": "thread-test-1"}),
-                  (self.in_t3, "agent:in_t3", {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1", "HERDR_WORKSPACE_ID": "w1"}))
+    def test_an_answer_goes_to_the_thread_the_asking_agent_claimed_and_names_it(self):
+        """alpha's token binds nothing: its answer goes to the thread it claimed, as the old overlay trusted reply_to,
+        and the line names alpha, so a misdirected answer shows whose it is."""
+        bridge = self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-1"})
+        ask_id = self.ask(bridge)
+        self.owner(ask_id)
+        self.assertEqual(self.providers.step(), {ask_id: "sent"})
+        sends = [c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
+        self.assertEqual([c["argv"] for c in sends], [["thread", "send", "thread-test-1", "-"]])
+        self.assertIn(f"approved ask {ask_id} from agent alpha.", sends[0]["stdin"])
+        got = bridge.call("answer", {"ask_id": ask_id})
+        self.assertNotIn(got["grant"], sends[0]["stdin"])
+
+    def test_a_later_header_cannot_redirect_an_answer(self):
+        """The claim is bound with the ask: alpha asks from thread-test-1, then claims thread-test-2 on its next
+        calls and on the same ask; the answer still goes to thread-test-1, once."""
+        state = json.loads(self.state.read_text(encoding="utf-8"))
+        state["t3"]["threads"]["thread-test-2"] = {"active": False, "messages": []}
+        self.state.write_text(json.dumps(state), encoding="utf-8")
+        ask_id = self.ask(self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-1"}))
+        later = self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-2"})
+        self.assertEqual(later.call("answer", {"ask_id": ask_id})["answer"], "waiting")
+        other = {**self.providers.asks[ask_id]["identity"], "target": "thread-test-2"}
+        self.providers.asked(ask_id, "agent:alpha", other)  # The same ask named again with another claim.
+        self.owner(ask_id)
+        self.assertEqual(self.providers.step(), {ask_id: "sent"})
+        sends = [c["argv"] for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
+        self.assertEqual(sends, [["thread", "send", "thread-test-1", "-"]])
+
+    def test_answer_to_overrides_the_claimed_thread_or_pane(self):
+        """in_herdr (answer_to its pane) claims in_t3's thread, and in_t3 (answer_to its thread) claims in_herdr's
+        pane: each answer goes where the owner bound it."""
         state = json.loads(self.state.read_text(encoding="utf-8"))
         state["herdr"]["agents"]["w1:p1"]["status"] = "idle"
         self.state.write_text(json.dumps(state), encoding="utf-8")
-        for token, caller, env in claims:
-            bridge = self.bridge(token, env)
-            ask_id = self.ask(bridge)
-            identity = self.providers.asks[ask_id]["identity"]
-            self.owner(ask_id)
-            self.assertEqual(self.providers.step(), {})
-            self.assertEqual(self.outcomes[-1]["outcome"], "unbound")
-            self.assertEqual(self.providers.status(caller, identity), "unknown")
-            self.assertEqual(bridge.call("answer", {"ask_id": ask_id})["answer"], "approved")
-        self.assertEqual(self.calls("t3") + self.calls("herdr"), [])
+        herdr_ask = self.ask(self.bridge(self.in_herdr, {"T3CODE_THREAD_ID": "thread-test-1"}))
+        self.owner(herdr_ask)
+        self.assertEqual(self.providers.step(), {herdr_ask: "sent"})
+        t3_ask = self.ask(self.bridge(self.in_t3, {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1",
+                                                   "HERDR_WORKSPACE_ID": "w1"}))
+        self.owner(t3_ask)
+        self.assertEqual(self.providers.step(), {t3_ask: "sent"})
+        prompts = [c["argv"] for c in self.calls("herdr") if c["argv"][:2] == ["agent", "prompt"]]
+        sends = [c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
+        self.assertEqual([p[:3] for p in prompts], [["agent", "prompt", "w1:p1"]])
+        self.assertIn(f"ask {herdr_ask} from agent in_herdr.", prompts[0][3])
+        self.assertEqual([c["argv"] for c in sends], [["thread", "send", "thread-test-1", "-"]])
+        self.assertIn(f"ask {t3_ask} from agent in_t3.", sends[0]["stdin"])
 
     def test_host_commands_never_get_the_token(self):
         probe = [sys.executable, "-c", "import os, sys; sys.stdout.write(repr(sorted(k for k in os.environ "
@@ -316,27 +345,30 @@ class BridgeTests(unittest.TestCase):
             state["herdr"].update({"hang_prompt": hang} if hang else {})
             self.state.write_text(json.dumps(state), encoding="utf-8")
 
-        def answer(ask_id):
+        def answer():
+            ask_id = self.server.tools.call("agent:in_herdr", "create", {"record": node(
+                "button.asked", "button", "dock.control", {"label": "Asked", "does": "Asks."})})["ask_id"]
             self.providers.asked(ask_id, "agent:in_herdr", identity)
             self.providers.answered("agent:in_herdr", ask_id, "approved")
             self.assertEqual(self.providers.step(), {ask_id: "unsure"})  # The prompt hung and was ended.
             self.providers.queue[ask_id]["due"] = 0
+            return ask_id
 
         def prompts():
             return [c["argv"][3] for c in self.calls("herdr") if c["argv"][:2] == ["agent", "prompt"]]
 
         # It got there, the agent worked, and its output scrolled the line past what agent read shows.
         herdr(status="idle", hang_prompt="kept")
-        answer("ask-00000000000000a1")
+        first = answer()
         herdr(status="idle", screen=json.loads(self.state.read_text(encoding="utf-8"))["herdr"]["agents"]["w1:p1"]
               ["screen"] + "".join(f"output line {n}\n" for n in range(250)))
-        self.assertEqual(self.providers.step(), {"ask-00000000000000a1": "dropped"})
+        self.assertEqual(self.providers.step(), {first: "dropped"})
         self.assertEqual(len(prompts()), 1)
 
         # It never got there, and the pane's whole recent history shows so: sent again, once.
         herdr(status="idle", screen="ready\n", hang_prompt="lost")
-        answer("ask-00000000000000a2")
-        self.assertEqual(self.providers.step(), {"ask-00000000000000a2": "sent"})
+        second = answer()
+        self.assertEqual(self.providers.step(), {second: "sent"})
         self.assertEqual(self.providers.step(), {})
         self.assertEqual(len(prompts()), 3)
         self.assertEqual(prompts()[1], prompts()[2])

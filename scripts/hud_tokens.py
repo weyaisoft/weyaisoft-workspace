@@ -3,7 +3,7 @@
   issue NAME --type agent|provider|screen|owner   makes a token, keeps only its SHA-256 in the principal record
         [--answer-to PROVIDER TARGET]              principal.NAME and prints the token this once; --answer-to (for
                                                    example provider.t3 <thread id>, provider.herdr <pane id>) is the
-                                                   one thread or pane the owner's answers to its asks may be sent to
+                                                   thread or pane the owner's answers to its asks go to, over the one the agent claims
   list                                             names, types, callers, issue dates and revoked; never a token
   revoke NAME                                      ends the token at once
 

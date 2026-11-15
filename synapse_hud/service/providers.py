@@ -5,9 +5,10 @@ Identity. The bridge launcher (bridge/start.mjs) sends X-Synapse-Identity on GET
 identify() checks it and picks the agent's host: the first provider record (by order, then id) whose identity_env are
 all set; the answer goes to the value of its target_env, which must match its target_pattern. The server echoes the
 checked identity, re-encoded, into every tool's call template, so each call from that bridge carries it. The header is
-the agent's own claim (any client can send any thread or pane), so it never decides alone where an answer goes: an
-answer is sent, and a host's status read, only when the caller's own principal record (its token) binds answers to
-exactly that provider and target (answer_to, set only by the owner with scripts/hud_tokens.py issue --answer-to). Who calls
+the agent's own claim, trusted for where its answers go as the old overlay trusted reply_to: an answer goes to the
+thread or pane claimed by the call that made the ask, bound then and never changed by a later header; the line names
+the asking agent (its principal name), so an answer that reaches the wrong thread shows whose it is. A principal's
+answer_to (set only by the owner with scripts/hud_tokens.py issue --answer-to) overrides the claim when present. Who calls
 is always the token's caller, and only that caller's own asks are ever sent.
 
 Answer-back. When a call answers ask, the server calls asked(). When the owner answers on the trusted surface,
@@ -16,7 +17,7 @@ ask. step() works the queue with no lock held while a host command runs: a host 
 line itself (T3: the thread's next turn), so it is sent at once; otherwise it is held until the agent's status is
 ready (herdr: idle or done). A send that timed out is not sent again until arrived() says it never got there (the line
 is not in the host's whole recent history); when the host can no longer show whether, it is dropped, never sent twice.
-Each ask is delivered once; the line carries the answer and the ask id, never the grant, which the agent collects once
+Each ask is delivered once; the line carries the answer, the ask id and the asking agent's name, never the grant, which the agent collects once
 through the answer tool. A host with no answer capability (Claude Code, Codex alone) gets nothing sent: its agent
 waits through the answer tool.
 
@@ -58,6 +59,11 @@ WITHHELD = ("SYNAPSE_HUD_", "HUD_")  # The token's variables (start.mjs copies i
 
 class IdentityError(ValueError):
     pass
+
+
+def agent_name(caller):
+    """The principal name a caller (owner or <type>:<name>) calls as: what an answer line names."""
+    return caller.partition(":")[2] or caller
 
 
 # Running host commands.
@@ -195,7 +201,7 @@ class Providers:
         self.store, self.permissions, self.run, self.clock, self.emit = store, permissions, run, clock, emit
         self.environ = dict(os.environ if environ is None else environ)
         self.lock = threading.Lock()
-        self.asks = {}  # ask_id -> {caller, identity}, while the owner has not answered
+        self.asks = {}  # ask_id -> {caller, identity}: the claim made with the ask, while the owner has not answered
         self.queue = {}  # ask_id -> {caller, provider, target, text, unsure, due}
         self.wake, self.stopping, self.thread = threading.Event(), threading.Event(), None
 
@@ -251,24 +257,30 @@ class Providers:
         return {"provider": record["id"] if record else None, "target": target, "repo": repo, "env": env,
                 "header": canonical.rstrip("=")}
 
-    def bound(self, caller, identity):
-        """The identity's target when the caller's live principal record binds answers to exactly its provider and
-        target, else None."""
-        if not identity or not identity.get("provider") or not identity.get("target"):
-            return None
+    def destination(self, caller, identity):
+        """(provider id, target) an answer to caller goes to: its live principal record's answer_to when set, else the
+        thread or pane identity claims; None when the caller is no longer live or neither names one."""
         record = tokens.record_for(self.store, caller)
-        answer_to = record["fields"].get("answer_to") if record else None
-        return identity["target"] if answer_to == {"provider": identity["provider"], "target": identity["target"]}             else None
+        if record is None:
+            return None
+        answer_to = record["fields"].get("answer_to")
+        if answer_to:
+            return answer_to["provider"], answer_to["target"]
+        if identity and identity.get("provider") and identity.get("target"):
+            return identity["provider"], identity["target"]
+        return None
 
     # Answer-back.
 
     def asked(self, ask_id, caller, identity):
-        """A call by caller, from the agent identity names, is waiting for the owner on ask_id."""
+        """A call by caller, from the agent identity names, is waiting for the owner on ask_id. The claim is bound here,
+        once: only caller's own pending ask is recorded, and never again with another identity."""
         pending = self.permissions.pending()  # Read before our lock; asks that ended unanswered are dropped here.
         with self.lock:
             for gone in [k for k in self.asks if k not in pending]:
                 del self.asks[gone]
-            self.asks[ask_id] = {"caller": caller, "identity": identity}
+            if ask_id in pending and pending[ask_id]["caller"] == caller:
+                self.asks.setdefault(ask_id, {"caller": caller, "identity": identity})
 
     def answered(self, caller, ask_id, answer):
         """the owner answered ask_id (core/answers.py's listener): queue one delivery when the asker's host takes one."""
@@ -276,19 +288,16 @@ class Providers:
             asked = self.asks.pop(ask_id, None)
         if asked is None or asked["caller"] != caller:
             return
-        identity = asked["identity"]
-        record = self.record(identity["provider"]) if identity["provider"] else None
-        if record is None or record["fields"]["answer_capability"] not in ANSWER or not identity["target"]:
+        where = self.destination(caller, asked["identity"])
+        record = self.record(where[0]) if where else None
+        if record is None or record["fields"]["answer_capability"] not in ANSWER:
             return  # No answer-back for this host: the agent waits through the answer tool.
-        if self.bound(caller, identity) is None:
-            self.emit({"ask_id": ask_id, "provider": record["id"], "outcome": "unbound",
-                       "why": "the caller's token does not bind answers to this thread or pane"})
-            return  # The agent waits through the answer tool.
-        text = record["fields"]["answer_text"].replace("{answer}", answer).replace("{ask_id}", ask_id)
+        text = (record["fields"]["answer_text"].replace("{agent}", agent_name(caller)).replace("{answer}", answer)
+                .replace("{ask_id}", ask_id))
         with self.lock:
             if ask_id in self.queue:
                 return
-            self.queue[ask_id] = {"caller": caller, "provider": record["id"], "target": identity["target"],
+            self.queue[ask_id] = {"caller": caller, "provider": record["id"], "target": where[1],
                                   "text": text, "unsure": False, "due": self.clock()}
         self.wake.set()
 
@@ -300,11 +309,11 @@ class Providers:
             mine = [k for k, v in self.asks.items() if v["caller"] == caller and v["identity"] == identity]
         if any(k in pending for k in mine):
             return "waiting"
-        record = self.record(identity["provider"]) if identity and identity["provider"] else None
-        target = self.bound(caller, identity)
-        if record is None or target is None:
+        where = self.destination(caller, identity)
+        record = self.record(where[0]) if where else None
+        if record is None:
             return "unknown"
-        return self._host_status(record, target)
+        return self._host_status(record, where[1])
 
     def _host_status(self, record, target):
         f = record["fields"]
@@ -338,8 +347,8 @@ class Providers:
         record = self.record(d["provider"])
         if record is None or record["fields"]["answer_capability"] not in ANSWER:
             return "dropped", "the provider record is gone or sends nothing"
-        if self.bound(d["caller"], {"provider": d["provider"], "target": d["target"]}) is None:
-            return "dropped", "the caller's token no longer binds answers to this thread or pane"
+        if tokens.record_for(self.store, d["caller"]) is None:
+            return "dropped", "the caller's token was revoked"
         f, cmd = record["fields"], self.command(record)
         if cmd is None:
             return "dropped", "the provider record names no command"

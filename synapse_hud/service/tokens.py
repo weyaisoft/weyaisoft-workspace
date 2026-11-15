@@ -3,7 +3,7 @@
 A principal is a record of the principal kind in store.principals with the id principal.<name>; it calls as owner
 (principal_type owner) or <type>:<name>. issue() makes a random token, keeps only its SHA-256 and returns the token
 this once; revoke() ends it at once. answer_to, given only at issue (by the owner, through scripts/hud_tokens.py), is the
-one provider and thread or pane the owner's answers to this principal's asks may be sent to (service/providers.py). caller_for() finds the caller for an Authorization header: the SHA-256 of the
+provider and thread or pane the owner's answers to this principal's asks go to, over the one its agent claims (service/providers.py). caller_for() finds the caller for an Authorization header: the SHA-256 of the
 bearer token is compared with every live principal's in constant time (hmac.compare_digest), so neither a match nor
 its place in the list shows in the timing. These work on the store directly, so scripts/hud_tokens.py works while the
 service is stopped (SQLite WAL lets both open the database).

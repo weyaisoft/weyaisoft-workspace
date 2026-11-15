@@ -148,7 +148,7 @@
           "minLength": 1,
           "maxLength": 500,
           "pattern": "^[^\\u0000-\\u001f]*$",
-          "description": "The line sent; {answer} and {ask_id} are filled in. It never carries the grant: the agent collects that once through the answer tool."
+          "description": "The line sent; {answer}, {ask_id} and {agent} (the asking agent's principal name, so a line that reaches the wrong thread or pane shows whose it is) are filled in. It never carries the grant: the agent collects that once through the answer tool."
         },
         "timeout_s": {
           "type": "number",

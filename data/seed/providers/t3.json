@@ -27,7 +27,7 @@
       "idle": "done"
     },
     "ready_statuses": [],
-    "answer_text": "[Synapse HUD] the owner {answer} your ask {ask_id}. Call the answer tool with ask_id {ask_id} to collect it.",
+    "answer_text": "[Synapse HUD] the owner {answer} ask {ask_id} from agent {agent}. If you are {agent}, call the answer tool with ask_id {ask_id} to collect it.",
     "timeout_s": 30,
     "recheck_s": 15
   },
