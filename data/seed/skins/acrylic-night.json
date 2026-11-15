@@ -1,0 +1,15 @@
+{
+  "id": "skin.acrylic-night",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Acrylic Night",
+  "description": "The Acrylic Night skin: the acrylic-night theme.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.acrylic-night"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,82 @@
+{
+  "id": "theme.terminal",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Terminal",
+  "description": "The Terminal theme: imported from the old overlay's v1 theme.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": false,
+    "palette": {
+      "surface": "#050805",
+      "raised": "#0f1f0d",
+      "ink": "#b8f5b0",
+      "muted": "#6d9a68",
+      "line": "#2e5a2a",
+      "accent": "#39ff14",
+      "accent_2": "#39ff14",
+      "on_accent": "#050805",
+      "ok": "#39ff14",
+      "warn": "#ff4040",
+      "bad": "#ff4040",
+      "info": "#39ff14"
+    },
+    "categories": {
+      "interview": "#39ff14",
+      "practice": "#39ff14",
+      "study": "#5ee7ff",
+      "pc": "#ffd400",
+      "tools": "#b8f5b0",
+      "apps": "#b8f5b0"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 0,
+      "control_radius": 0.0,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Consolas",
+      "heading": "Consolas",
+      "mono": "Consolas",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/terminal.json",
+      "schema_version": 1,
+      "sha256": "8ca38e4b82c65b3fb17d05bae60a099c44fa29f4f0b411a0abf9b2e61e97ce3c",
+      "unmapped": {
+        "code": "#0b140a"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

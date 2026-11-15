@@ -11,10 +11,10 @@ from pathlib import Path
 from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInvalid, StaleRevision, Store,
                                     seed_errors)
 
-SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin arrive with IMP-0008.
+SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
-    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot"}
+    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}
@@ -57,6 +57,10 @@ class StoreAndKinds(unittest.TestCase):
             with self.subTest(name), self.assertRaises(RecordInvalid):
                 self.store.create(record)
         self.assertIsNone(self.store.get("button.t3"))
+        kind = self.store.kind("button")  # Deleting a kind other kinds refer to is refused (no button nodes yet).
+        with self.assertRaises(RecordInvalid):
+            self.store.delete("kind.button", kind["revision"])
+        self.assertEqual(self.store.check(), [])
         kind = self.store.kind("button")  # A kind change that would break a stored node is refused too.
         self.store.create(BUTTON)
         tighter = json.loads(json.dumps(kind["fields"]))

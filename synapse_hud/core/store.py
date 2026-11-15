@@ -143,7 +143,9 @@ class Store:
 
     @contextmanager
     def tx(self):
-        """One transaction: committed when the block ends, rolled back if it raises. Nested use joins the outer one."""
+        """One transaction: committed when the block ends, rolled back if it raises. Nested use joins the outer one.
+        A write that also sets self.kinds holds self.lock around both, so a concurrent write never sees or leaves an
+        older kind set."""
         with self.lock:
             if self.db.in_transaction:
                 yield self.db
@@ -215,47 +217,52 @@ class Store:
     def create(self, record):
         """Add a new node at revision 1; returns it as stored."""
         rec = normalise(record)
-        with self.tx() as db:
-            if db.execute("SELECT 1 FROM nodes WHERE id = ?", (rec.get("id"),)).fetchone():
-                raise StoreError(f"{rec['id']} already exists")
-            kinds = self._checked(db, rec, adding=True)
-            now = time.time()
-            db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, body, '
-                       'revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, ?, ?)',
-                       (rec["id"], *_columns(rec), now, now))
-            kinds = self._recheck_kinds(db, rec, kinds)
-        self.kinds = kinds
-        return self.get(rec["id"])
+        with self.lock:
+            with self.tx() as db:
+                if db.execute("SELECT 1 FROM nodes WHERE id = ?", (rec.get("id"),)).fetchone():
+                    raise StoreError(f"{rec['id']} already exists")
+                kinds = self._checked(db, rec, adding=True)
+                now = time.time()
+                db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, '
+                           'body, revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, '
+                           '?, ?)',
+                           (rec["id"], *_columns(rec), now, now))
+                kinds = self._recheck_kinds(db, rec, kinds)
+            self.kinds = kinds
+            return self.get(rec["id"])
 
     def update(self, node_id, changes, revision):
         """Change a node read at `revision`; changes replace whole keys (fields, settings and so on)."""
         if "id" in changes and changes["id"] != node_id:
             raise StoreError("a node's id cannot change")
-        with self.tx() as db:
-            current = self._current(db, node_id, revision)
-            rec = normalise({**current, **changes})
-            kinds = self._checked(db, rec)
-            db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, "order" = ?, owner = ?, '
-                       'lifetime = ?, body = ?, revision = revision + 1, updated = ? WHERE id = ? AND revision = ?',
-                       (*_columns(rec), time.time(), node_id, revision))
-            kinds = self._recheck_kinds(db, rec, kinds, was_kind=current["kind"] == "kind")
-        self.kinds = kinds
-        return self.get(node_id)
+        with self.lock:
+            with self.tx() as db:
+                current = self._current(db, node_id, revision)
+                rec = normalise({**current, **changes})
+                kinds = self._checked(db, rec)
+                db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, "order" = ?, '
+                           'owner = ?, lifetime = ?, body = ?, revision = revision + 1, updated = ? WHERE id = ? AND '
+                           'revision = ?',
+                           (*_columns(rec), time.time(), node_id, revision))
+                kinds = self._recheck_kinds(db, rec, kinds, was_kind=current["kind"] == "kind")
+            self.kinds = kinds
+            return self.get(node_id)
 
     def delete(self, node_id, revision):
         """Remove a node read at `revision`. Refused while it has children or, for a kind, nodes of that kind."""
-        with self.tx() as db:
-            current = self._current(db, node_id, revision)
-            if db.execute("SELECT 1 FROM nodes WHERE parent_id = ?", (node_id,)).fetchone():
-                raise StoreError(f"{node_id} still holds other nodes")
-            if current["kind"] == "kind" and db.execute("SELECT 1 FROM nodes WHERE kind = ?",
-                                                        (node_id[len("kind."):],)).fetchone():
-                raise StoreError(f"{node_id} still has nodes of its kind")
-            if db.execute("SELECT seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()["seed_hash"]:
-                db.execute("INSERT OR IGNORE INTO seed_removed (id) VALUES (?)", (node_id,))
-            db.execute("DELETE FROM nodes WHERE id = ?", (node_id,))
-            kinds = self._load_kinds(db) if current["kind"] == "kind" else self.kinds
-        self.kinds = kinds
+        with self.lock:
+            with self.tx() as db:
+                current = self._current(db, node_id, revision)
+                if db.execute("SELECT 1 FROM nodes WHERE parent_id = ?", (node_id,)).fetchone():
+                    raise StoreError(f"{node_id} still holds other nodes")
+                if current["kind"] == "kind" and db.execute("SELECT 1 FROM nodes WHERE kind = ?",
+                                                            (node_id[len("kind."):],)).fetchone():
+                    raise StoreError(f"{node_id} still has nodes of its kind")
+                if db.execute("SELECT seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()["seed_hash"]:
+                    db.execute("INSERT OR IGNORE INTO seed_removed (id) VALUES (?)", (node_id,))
+                db.execute("DELETE FROM nodes WHERE id = ?", (node_id,))
+                kinds = self._recheck_kinds(db, current, self.kinds)  # A kind others refer to cannot go.
+            self.kinds = kinds
 
     def _current(self, db, node_id, revision):
         row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
@@ -341,40 +348,41 @@ class Store:
         if errors:
             raise RecordInvalid(errors)
         report = {"added": [], "updated": [], "kept": [], "unchanged": []}
-        with self.tx() as db:
-            known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
-            if known and known["value"] == digest.hexdigest():
-                return report
-            removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
-            now = time.time()
-            for node_id, rec in records.items():
-                shipped = content_hash(rec)
-                row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
-                if row is None:
-                    if node_id in removed:
-                        report["kept"].append(node_id)
-                        continue
-                    db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, '
-                               'body, revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '
-                               '?, ?)', (node_id, *_columns(rec), shipped, now, now))
-                    report["added"].append(node_id)
-                elif row["seed_hash"] == shipped:
-                    report["unchanged"].append(node_id)
-                elif row["seed_hash"] is not None and content_hash(_row_record(row)) == row["seed_hash"]:
-                    db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, "order" = ?, '
-                               'owner = ?, lifetime = ?, body = ?, revision = revision + 1, seed_hash = ?, updated = ? '
-                               'WHERE id = ?', (*_columns(rec), shipped, now, node_id))
-                    report["updated"].append(node_id)
-                else:
-                    report["kept"].append(node_id)  # the owner changed it (or made his own with this id): his wins.
-            kinds = self._load_kinds(db)
-            errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
-            if errors:
-                raise RecordInvalid(errors)
-            db.execute("INSERT INTO meta (key, value) VALUES ('seed_digest', ?) "
-                       "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (digest.hexdigest(),))
-        self.kinds = kinds
-        return report
+        with self.lock:
+            with self.tx() as db:
+                known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
+                if known and known["value"] == digest.hexdigest():
+                    return report
+                removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
+                now = time.time()
+                for node_id, rec in records.items():
+                    shipped = content_hash(rec)
+                    row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
+                    if row is None:
+                        if node_id in removed:
+                            report["kept"].append(node_id)
+                            continue
+                        db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, '
+                                   'lifetime, body, revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, '
+                                   '?, ?, ?, 1, ?, ?, ?)', (node_id, *_columns(rec), shipped, now, now))
+                        report["added"].append(node_id)
+                    elif row["seed_hash"] == shipped:
+                        report["unchanged"].append(node_id)
+                    elif row["seed_hash"] is not None and content_hash(_row_record(row)) == row["seed_hash"]:
+                        db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, '
+                                   '"order" = ?, owner = ?, lifetime = ?, body = ?, revision = revision + 1, '
+                                   'seed_hash = ?, updated = ? WHERE id = ?', (*_columns(rec), shipped, now, node_id))
+                        report["updated"].append(node_id)
+                    else:
+                        report["kept"].append(node_id)  # the owner changed it (or made his own with this id): his wins.
+                kinds = self._load_kinds(db)
+                errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
+                if errors:
+                    raise RecordInvalid(errors)
+                db.execute("INSERT INTO meta (key, value) VALUES ('seed_digest', ?) "
+                           "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (digest.hexdigest(),))
+            self.kinds = kinds
+            return report
 
     # Asset files.
 

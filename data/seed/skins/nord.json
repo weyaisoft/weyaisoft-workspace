@@ -1,0 +1,15 @@
+{
+  "id": "skin.nord",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Nord",
+  "description": "The Nord skin: the nord theme.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.nord"
+  },
+  "settings": {},
+  "permissions": []
+}

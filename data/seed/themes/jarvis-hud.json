@@ -1,0 +1,78 @@
+{
+  "id": "theme.jarvis-hud",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Jarvis HUD",
+  "description": "The Jarvis HUD theme: Rainmeter Jarvis and sci-fi HUD suites.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Rainmeter Jarvis and sci-fi HUD suites",
+    "palette": {
+      "surface": "#03141c",
+      "raised": "#072634",
+      "ink": "#d4f7ff",
+      "muted": "#6fb3c6",
+      "line": "#1d6a7e",
+      "accent": "#22d3ee",
+      "accent_2": "#fbbf24",
+      "on_accent": "#00161d",
+      "ok": "#34f5a6",
+      "warn": "#fbbf24",
+      "bad": "#ff5470",
+      "info": "#22d3ee"
+    },
+    "categories": {
+      "interview": "#22d3ee",
+      "practice": "#fbbf24",
+      "study": "#a78bfa",
+      "pc": "#34f5a6"
+    },
+    "material": {
+      "kind": "hud",
+      "opacity": 0.62,
+      "blur": 6,
+      "saturate": 1.2,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 0,
+      "control_radius": 0,
+      "border": 1,
+      "border_style": "bracket",
+      "corner": "notch"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0.7
+    },
+    "type": {
+      "ui": "Bahnschrift",
+      "heading": "Bahnschrift SemiCondensed",
+      "mono": "Cascadia Mono",
+      "heading_case": "uppercase",
+      "heading_tracking": 0.18,
+      "heading_weight": 600,
+      "label_style": "caps"
+    },
+    "controls": {
+      "button": "outline",
+      "active": "glow"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": true,
+      "grid": true,
+      "text_glow": 0.6,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/jarvis-hud.json",
+      "schema_version": 2,
+      "sha256": "8128b6621ca3c9b110a05440330d10bc7e9b4f5efff49e6910496e6a6bd46d2d"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

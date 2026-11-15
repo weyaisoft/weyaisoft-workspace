@@ -1,0 +1,79 @@
+{
+  "id": "theme.acrylic-night",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Acrylic Night",
+  "description": "The Acrylic Night theme: KDE blur themes and Windows acrylic glass.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "KDE blur themes and Windows acrylic glass",
+    "palette": {
+      "surface": "#14122b",
+      "raised": "#ffffff",
+      "ink": "#f4f2ff",
+      "muted": "#c3bdf0",
+      "line": "#ffffff",
+      "accent": "#a5b4fc",
+      "accent_2": "#f0abfc",
+      "on_accent": "#15103a",
+      "ok": "#86efac",
+      "warn": "#fde68a",
+      "bad": "#fda4af",
+      "info": "#7dd3fc"
+    },
+    "categories": {
+      "interview": "#7dd3fc",
+      "practice": "#fdba74",
+      "study": "#f0abfc",
+      "pc": "#86efac"
+    },
+    "material": {
+      "kind": "glass",
+      "opacity": 0.28,
+      "blur": 26,
+      "saturate": 1.9,
+      "noise": 0.03,
+      "highlight": 0.45
+    },
+    "shape": {
+      "radius": 18,
+      "control_radius": 12,
+      "border": 1,
+      "border_style": "gradient",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "deep",
+      "glow": 0.25
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Segoe UI Variable Display",
+      "mono": "Cascadia Code",
+      "heading_case": "none",
+      "heading_tracking": 0.01,
+      "heading_weight": 600,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1.05,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/acrylic-night.json",
+      "schema_version": 2,
+      "sha256": "161482ef23aef077e4427cd22d05b2619ca07961970af86c4f2b3fccf0951e07"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

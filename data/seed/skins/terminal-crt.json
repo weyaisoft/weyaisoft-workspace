@@ -1,0 +1,15 @@
+{
+  "id": "skin.terminal-crt",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Terminal CRT",
+  "description": "The Terminal CRT skin: the terminal-crt theme.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.terminal-crt"
+  },
+  "settings": {},
+  "permissions": []
+}

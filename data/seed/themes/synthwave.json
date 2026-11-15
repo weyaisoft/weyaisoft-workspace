@@ -1,0 +1,78 @@
+{
+  "id": "theme.synthwave",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Synthwave",
+  "description": "The Synthwave theme: Outrun and Synthwave '84 neon.",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Outrun and Synthwave '84 neon",
+    "palette": {
+      "surface": "#1b0b33",
+      "raised": "#2a1452",
+      "ink": "#fff0fb",
+      "muted": "#c9a7e8",
+      "line": "#5b2a99",
+      "accent": "#ff2a6d",
+      "accent_2": "#05d9e8",
+      "on_accent": "#16001f",
+      "ok": "#72f1b8",
+      "warn": "#fede5d",
+      "bad": "#fe4450",
+      "info": "#36f9f6"
+    },
+    "categories": {
+      "interview": "#05d9e8",
+      "practice": "#ff8b39",
+      "study": "#ff2a6d",
+      "pc": "#72f1b8"
+    },
+    "material": {
+      "kind": "glass",
+      "opacity": 0.62,
+      "blur": 14,
+      "saturate": 1.6,
+      "highlight": 0.15
+    },
+    "shape": {
+      "radius": 10,
+      "control_radius": 6,
+      "border": 1,
+      "border_style": "gradient",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "deep",
+      "glow": 0.55
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Bahnschrift",
+      "mono": "Cascadia Code",
+      "heading_case": "uppercase",
+      "heading_tracking": 0.12,
+      "heading_weight": 700,
+      "label_style": "caps"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "glow"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0.5,
+      "gradient_header": true
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/synthwave.json",
+      "schema_version": 2,
+      "sha256": "fb7bcf144251d787cd775c0aa701313d91e93e5effe9b33c42aa6c54a07100b8"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

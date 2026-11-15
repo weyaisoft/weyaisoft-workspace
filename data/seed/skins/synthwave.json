@@ -1,0 +1,15 @@
+{
+  "id": "skin.synthwave",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Synthwave",
+  "description": "The Synthwave skin: the synthwave theme.",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.synthwave"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "skin.jarvis-hud",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Jarvis HUD",
+  "description": "The Jarvis HUD skin: the jarvis-hud theme.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.jarvis-hud"
+  },
+  "settings": {},
+  "permissions": []
+}

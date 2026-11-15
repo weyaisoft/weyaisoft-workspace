@@ -1,0 +1,78 @@
+{
+  "id": "theme.gruvbox",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Gruvbox Retro",
+  "description": "The Gruvbox Retro theme: Gruvbox palette with chunky 90s bevels.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Gruvbox palette with chunky 90s bevels",
+    "palette": {
+      "surface": "#282828",
+      "raised": "#3c3836",
+      "ink": "#ebdbb2",
+      "muted": "#a89984",
+      "line": "#504945",
+      "accent": "#fabd2f",
+      "accent_2": "#fe8019",
+      "on_accent": "#282828",
+      "ok": "#b8bb26",
+      "warn": "#fabd2f",
+      "bad": "#fb4934",
+      "info": "#83a598"
+    },
+    "categories": {
+      "interview": "#83a598",
+      "practice": "#fe8019",
+      "study": "#d3869b",
+      "pc": "#b8bb26"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "noise": 0.06,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 2,
+      "control_radius": 2,
+      "border": 2,
+      "border_style": "bevel",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "hard",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Consolas",
+      "heading": "Consolas",
+      "mono": "Consolas",
+      "heading_case": "uppercase",
+      "heading_tracking": 0.06,
+      "heading_weight": 700,
+      "label_style": "mono"
+    },
+    "controls": {
+      "button": "bevel",
+      "active": "invert"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": true
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/gruvbox.json",
+      "schema_version": 2,
+      "sha256": "7968122d90475c51bdb21aad2433d4d4038b9df79fda38d9683978a6b823aa1f"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "skin.fluent-mica",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Fluent Mica",
+  "description": "The Fluent Mica skin: the fluent-mica theme.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.fluent-mica"
+  },
+  "settings": {},
+  "permissions": []
+}
