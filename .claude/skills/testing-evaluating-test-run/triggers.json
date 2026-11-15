@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "work": "running tests",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "test commands",
+    "which tests",
+    "tests to run",
+    "run the tests",
+    "run tests"
+  ],
+  "prompt": [
+    "test commands",
+    "which tests",
+    "tests to run",
+    "run the tests",
+    "run tests"
+  ]
+}
