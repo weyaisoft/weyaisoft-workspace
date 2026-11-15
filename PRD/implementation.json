@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 125,
+  "revision": 126,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38535,11 +38535,11 @@
     },
     {
       "id": "IMP-0111",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 16 section 12 step 3: the settings and key, storage on three adapters, enrolment, regeneration and removal, and admin and command-line removal",
       "description": "Builds ARC-0111, ARC-0115, ARC-0119 and ARC-0122 apart from the sign-in routes (review 16 sections 1, 3, 4, 7, 10, 13 and 14; REQ-0179, REQ-0181, REQ-0182, REQ-0185, REQ-0186, REQ-0188). The secondFactor rows of the definition and validateConfig; EVO_AUTH_SECOND_FACTOR_KEY in fromEnv with secondFactorKey(), createAuth's refusal, evo-auth init, with or without --server (there is no evo-auth-server init), evo-auth check, and evo-auth-server check, which, while secondFactor.enabled is off and users still have a second factor, prints a WARNING: line with the count and exits 0, not a problem line (review 16 section 13 point 12, section 15 point 6); publicConfig's secondFactor member; the two rateLimits rows (the limiter itself is IMP-0112's); the secondFactors table on all three adapters with SCHEMA_VERSION 6 and its migration step; startSecondFactor, confirmSecondFactor, acceptTotpStep, consumeBackupCode, regenerateBackupCodes, removeSecondFactor and the sweep, where start is allowed while an authenticator exists and stores a pending replacement in the optional fields pendingSecretSealed and pendingCreatedAt, the old secret working until confirm swaps the new one in, with confirmedAt, so enabledAt, and the backup-code hashes kept, a second start overwriting the pending pair, confirm refusing a pending secret more than an hour old with no sweep for it, and a confirmed replacement recording second_factor_replaced (section 13 point 6, section 14 point 17, section 15 point 1; ARC-0115); otpauthUri's cut of the label and the issuer to 64 UTF-8 bytes each on a code-point boundary with the issuer prefix kept, which IMP-0110 built without (section 14 point 1; ARC-0112); the routes /second-factor/totp/start, /second-factor/totp/confirm, /second-factor/backup-codes/regenerate, /second-factor/remove and /admin/user/second-factor/remove, mounted while secondFactor.enabled is on; the five audit event types, second_factor_replaced among them (section 15 point 1); GET /me's, with enabledAt (left out when there is no authenticator, section 15 point 7) and whether or not the setting is on, and the admin read's secondFactor member; removeSecondFactor on the server API and evo-auth-server users second-factor remove; the four notice types second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, their built-in templates with the subjects and bodies word for word of REQ-0159, the notice rows that the storage operations write in the same transaction and the job that sends them (ARC-0094, REQ-0158, REQ-0159, ARC-0119): sent to the user's email account only, with no code and no expiresAt, for the first confirmation of an authenticator, for every removal (the person's own, an administrator's and the command line's, in two wordings), for a used backup code (the row and the job carry n, the count at the use, and the notice is sent even if the factor has been removed by then; section 15 point 5) and for a confirmed replacement or new backup codes, with a link to the sign-in page on second_factor_removed, backup_code_used and second_factor_changed and none on second_factor_enabled, and the heading of each being its subject line (section 15 point 4), and nothing sent when there is no email account or no email.sender. The /signin/second-factor routes, the GET read among them, and the pending challenge are IMP-0112's, and the route that confirms identity with a code is IMP-0113's; the second step and confirming identity call consumeBackupCode, whose backup_code_used notice this task writes. On Convex the component gains the table and the operations and the app's emailJob sends the notice. Build order (review 16 section 12, REQ-0192): IMP-0109, IMP-0110, then this task, then IMP-0112 and IMP-0113, with IMP-0114 alongside the spike, then IMP-0115 and IMP-0116. Depends on: IMP-0110. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when, each with --bail 1: pnpm test:core test/second-factor test/storage test/handler test/config test/secrets test/public-config test/cli test/cli-check test/admin test/revoke test/email test/audit; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/email-job.test.ts test/client/server-api.test.ts test/client/email.test.ts; pnpm test:server test/storage test/cli test/jobs test/server. These include runStorageContract on all three adapters and a version 5 file migrated to 6, which run because this is a storage-contract and schema change, the one case where the storage folders of all three adapters run. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes secrets, sessions, ways into an account, an admin route and the command line; a security finding is never dismissed as an edge case. Tests it writes: TST-0182, TST-0183, TST-0184, TST-0185, TST-0198.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -38704,7 +38704,28 @@
           "review_note": "Read ARC-0094 r10 (records pass 36, review 16 section 15): second_factor_changed also links to the sign-in page, each notice's heading is its subject line, and backup_code_used's n is fixed when the code is used and the notice is sent even if the factor is gone. This item was revised in the same pass with that in view."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/second-factor.ts",
+          "check": "the item's three done-when test commands on 01868168: core 69 files and 1761 tests, Convex 5 files and 196 tests, server 17 files and 317 tests with 1 skipped (the implementor's hand-over; not rerun at the merge, since main moved under the branch only in the planning records and a mockup)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/second-factor.ts",
+          "check": "the storage contract on the in-memory adapter, the Convex component and SQLite, in those same runs; reviewer A read the operations and found them sound",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/migrations.ts",
+          "check": "a version 5 file migrated to 6, in pnpm test:server test/storage on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/cli/users.ts",
+          "check": "pnpm test:server test/cli --bail 1 on the merged tree with the lead's message fix, 15 November 2026: 7 files, 70 tests passed; pnpm build and pnpm lint on the merged tree: exit 0",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38717,6 +38738,10 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): its text follows the ruling: the pending pair and second_factor_replaced (section 15 point 1), second_factor_changed's link and the headings (point 4), backup_code_used's n fixed at the use (point 5), check's WARNING: line with exit 0 (point 6) and enabledAt left out of /me without an authenticator (point 7); its paths and done-when are unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Built on branch t3/second-factor-storage (01868168) and merged into main on 15 November 2026 (merge commit 83a0a565), reviewed at security size: reviewer A read the whole diff and found nothing to fix, so no second reviewer was needed; the lead read the four session routes. All of the item is built on the three adapters: the settings, the key, publicConfig's member, the secondFactors table with SQLite schema version 6 and its migration, start (with the pending replacement), confirm, acceptTotpStep, consumeBackupCode, regeneration, removal and the sweep, the four session routes and the admin route, the command line's removal, five audit events (second_factor_replaced among them), the four notices and their job, the reads, and otpauthUri's cut to 64 UTF-8 bytes. Choices the build made where the records left it open: the route answers are start { secret, uri, qrSvg }, first confirm { enabled: true, backupCodes }, a replacement's confirm { replaced: true }, regenerate { backupCodes } and remove { done: true }; confirm refuses with 400 invalid_request and the reason wrong_code or challenge_expired; the backup-code notice's count is stored on the notice row and the job reads it through the claim; lastUsedStep is set to the matched step at a replacement; every start from a session needs a recent verification and uses it up; the sweep uses the index by_confirmedAt_createdAt; a notice is sent only while the email account still belongs to the user and the user is not banned or deleted; on Convex registerRoutes needs emailJob while secondFactor.enabled is on with a sender; packages/server/src/jobs/runner.ts gained the failure log name job.sweep_second_factors.failed. Review triage (reviewer A's ledger): L1, a user with no email account and an empty display name cannot set up an authenticator because the label is empty, and the verification is used up first: ruled in review 16 section 16 point 1 (a label fallback ending in the word account, the URI built before the storage call) and built in IMP-0112. L2, the command line's removal printed that the person is emailed even when no notice is queued: fixed by the lead in 75762c53, the line now states the condition. L3, a removal notice queued while email sign-in and two-step sign-in are both off is never sent: left as it is by section 16 point 2, with a line for the guides (IMP-0116). L4, a notice row expires after 10 minutes, so a removal made while the server is stopped for longer tells nobody: ruled in section 16 point 3 (notice rows last 7 days) and built in IMP-0112. Not checked: a real authenticator app scanning the code; React and any browser test; Convex on the real local backend (convex-test only); the command line's notice sent by a running server; docs/server.md, which still says schema version 5 and lacks the new command, the WARNING line and the new log event (IMP-0116)."
         }
       ]
     },
@@ -38851,8 +38876,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -38985,8 +39010,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0112",
@@ -39246,8 +39271,8 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0112",
@@ -43084,11 +43109,11 @@
     },
     {
       "id": "TST-0182",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "secondFactors on three adapters: one row per user, atomic replay refusal, single-use hashes, the sweep, and SQLite version 5 to 6",
       "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0181 and REQ-0182 at the storage layer (ARC-0115). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 5 SQLite file; read every view after enrolment. Passes when, on all three: a second row for one (userId, kind) is never made; two simultaneous acceptTotpStep calls with one step accept exactly one and a step at or before lastUsedStep is refused; two simultaneous consumeBackupCode calls for one hash accept exactly one; confirm refuses a row whose secret was replaced in between; start with a confirmed row stores a pending replacement and leaves the working secret and the hashes as they were, and start with an unconfirmed row replaces it; a second start overwrites the pending secret and only the latest can be confirmed; confirm of the replacement makes it the working secret, clears the pending pair, keeps confirmedAt and the hashes, records second_factor_replaced, and a second confirm for the same secret, one for a secret replaced in between and one older than an hour are refused; the old secret passes acceptTotpStep until the swap and fails after it; removal deletes a pending replacement with the row; a pending secret more than an hour old is refused at confirm and no sweep touches it; the sweep removes an unconfirmed row an hour old and keeps a confirmed one; deleting the user removes the row; the version 5 file is backed up and migrated to 6 with its rows intact; no view, event, payload or log line holds a secret, a sealed secret, a code or a hash. Run by pnpm test:core test/storage, pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts and pnpm test:server test/storage. Written by IMP-0111.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43183,11 +43208,17 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/second-factor.ts",
+          "check": "pnpm test:core test/storage, pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts and pnpm test:server test/storage on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43200,16 +43231,20 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): a second start overwriting the pending pair, the pair cleared at confirm, the audit event second_factor_replaced and no sweep of a pending secret are checked (section 15 point 1)."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0111: the secondFactors contract cases run by runStorageContract on the in-memory adapter, the Convex component and SQLite, and the version 5 to 6 migration. Passed on the branch commit 01868168 in the implementor's runs; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0183",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Enrolment, regeneration and removal: the routes, the reverification used up or kept, and sessions ending on removal",
       "description": "Layer: core handler tests over the in-memory adapter, with the Convex and SQLite adapters through the contract. Proves: REQ-0181, REQ-0182 and REQ-0186 through the routes (ARC-0119). How: with a signed-in user and a controlled clock, call start without a recent verification, then with one, then confirm with a wrong and a right code, regenerate, and remove; keep a second session open. Passes when: start and regenerate without a recent verification answer 403 reverification_required and change nothing, and with one they work and use it up, so an immediate second start or regeneration is refused; the secret is in the start response alone; the ten codes are in the confirm and regenerate responses alone, each once; a wrong code at confirm leaves the factor unconfirmed and issues none; remove needs a recent verification, keeps it, ends the second session with credential_removed and spares the caller's, and records second_factor_removed; a start while a confirmed authenticator exists, with a recent verification, answers like the first start, uses the verification up, leaves the old authenticator working and keeps the backup codes, and a confirm with a right code for the new secret swaps it in, answers no codes and leaves enabledAt as it was, while a wrong code leaves the old authenticator in place; the otpauth URI in the start answer cuts a label or issuer of more than 64 UTF-8 bytes to 64 on a code-point boundary, keeps the issuer prefix, stays under 700 characters for the longest allowed inputs and its QR code decodes; the events second_factor_enabled, second_factor_replaced (at the swap) and backup_codes_regenerated are written, a second start overwrites the waiting secret so that only the latest confirms, and the notices are queued by the same actions: second_factor_enabled at the first confirm, second_factor_changed with its replaced-authenticator line at the swap and with its new-codes line at regeneration, and second_factor_removed in the person's own wording at remove. Run by pnpm test:core test/second-factor and test/handler. Written by IMP-0111.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43310,11 +43345,17 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/second-factor.ts",
+          "check": "pnpm test:core test/second-factor test/handler on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43327,16 +43368,20 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): the swap writes second_factor_replaced and a second start overwrites the waiting secret (section 15 point 1)."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0111: set-up, confirmation, replacement, regeneration and removal through the routes, with the verification used up where the item says and the byte cap on the otpauth URI. Passed on the branch commit 01868168 in the implementor's runs; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0184",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Removal by an admin and by the command line: all sessions end, the actor is recorded, and the notice is queued",
       "description": "Layer: core handler tests for the admin route, and the server's command-line tests for the command. Proves: REQ-0185 (ARC-0119). How: with an admin and a user who has a confirmed authenticator and two sessions, call the admin route with and without the admin's recent verification, as a non-admin, and on the caller and on another admin; run evo-auth-server users second-factor remove against a test database; read the events, the sessions, the job queue and the webhook outbox. Passes when: with a recent verification the factor is gone, both sessions end with credential_removed, second_factor_removed carries the admin as actor, and a second_factor_removed challenge row is queued for the user's email account, sent by the job through the sender, with no code in it and a link to the sign-in page, the subject \"Two-step sign-in was turned off for your {app} account\" and the wording \"by an administrator\" and \"You were signed out on every device.\"; without it the route answers 403 reverification_required and changes nothing; a non-admin gets 404; a target with no second factor gets 404 and nothing changes; the caller and another admin are refused; a user with no email account or an app with no email.sender gets no notice and the removal still happens; the command line does the same with no actor and the same administrator wording in the notice, runs no job and takes no lease; nothing reaches the webhook outbox; no email link, code or reset removes a second factor. Run by pnpm test:core test/handler and test/admin and pnpm test:server test/cli. Written by IMP-0111.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43425,11 +43470,22 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. No change to this item's own text was needed."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/cli/users.ts",
+          "check": "pnpm test:server test/cli --bail 1 on the merged tree, 15 November 2026: 70 passed (run by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/admin/index.ts",
+          "check": "pnpm test:core test/admin test/revoke on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43438,16 +43494,20 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the removal notice has a link to the sign-in page and the administrator wording for the command line too, and a target with no factor gets 404 (section 13 point 14, section 14 points 14 to 16)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0111: an administrator's removal through the admin route and the command line's removal, with every session ended, the event written and no webhook delivery. Passed on the branch commit 01868168 in the implementor's runs; the lead ran the command-line folder on the merged tree after the message fix."
         }
       ]
     },
     {
       "id": "TST-0185",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The settings, the key, publicConfig's member, the reads and the events, with no secret in any view",
       "description": "Layer: core config, secrets, public-config, handler and cli tests. Proves: REQ-0179 and REQ-0188 (ARC-0111, ARC-0122). How: validate configs with and without secondFactor; call createAuth with and without the key; run init, evo-auth check and evo-auth-server check; call every route with enabled on and off; read publicConfig, GET /me, the admin user read, the events, a webhook payload and the log after enrolment, use, regeneration and removal. Passes when: both members default to false; required without enabled is refused naming secondFactor.required; any other member is refused naming it; createAuth refuses a missing key while enabled is on and does not read it while off; a key that is not base64url or decodes to fewer than 32 bytes is refused by name; evo-auth init, with or without --server, writes the key and check reports it missing while enabled is on; evo-auth-server check prints a WARNING: line with the count of users who still have a second factor while enabled is off, saying those factors are not being enforced, and exits 0, and prints nothing when none is left behind; secondFactorKey() returns a fresh copy each call; password.minLength still defaults to 15; every route answers its section's result while enabled is on and the generic 404 while off; publicConfig carries secondFactor: { enabled, required } while enabled is on and leaves it out while off, and an older React reader accepts it; GET /me carries secondFactor: { authenticator, backupCodesRemaining } for a user with and without an authenticator; the admin read carries it with enabledAt, and GET /me carries enabledAt for a user with an authenticator, leaves it out for one without, and carries the member while enabled is off; the five event types (with second_factor_replaced at the swap of an authenticator) are written by the actions that name them; a scan of every read, event, payload and log line finds no secret, sealed secret, code or hash; a webhook user payload has no second-factor member. Run by pnpm test:core test/config test/secrets test/public-config test/handler test/cli test/cli-check and pnpm test:server test/cli. Written by IMP-0111.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -43542,11 +43602,17 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/config/definition.ts",
+          "check": "pnpm test:core test/config test/secrets test/public-config test/cli test/cli-check on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -43559,6 +43625,10 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): five event types, second_factor_replaced added (section 15 point 1); check's WARNING: line and exit 0 for factors left behind (section 15 point 6); GET /me leaving out enabledAt without an authenticator is checked as before (point 7)."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0111: the settings and the key (validateConfig, fromEnv, createAuth's refusal, init and check with the WARNING line), publicConfig's member, GET /me's and the admin read's member with enabledAt only while an authenticator exists. Passed on the branch commit 01868168 in the implementor's runs; not rerun by the lead."
         }
       ]
     },
@@ -45023,11 +45093,11 @@
     },
     {
       "id": "TST-0198",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The four second-factor notices: their words, links and count forms, the actions that send them, and nothing sent without an email account or a sender",
       "description": "Layer: core email and handler tests with memorySender, and the server's job tests. Proves: REQ-0159 and REQ-0188 for the notices, with REQ-0182 and REQ-0185 where they send one (ARC-0094, ARC-0119). How: with memorySender and a user who has an email account, confirm a first authenticator, replace it, make new backup codes, use a backup code with several, with one and with none left (and use one, then remove the factor before the job sends, and use two in a row before their jobs run), and remove the factor as the person, as an admin and from the command line (through the running server's job); read each message; repeat with a user who has no email account and with no email.sender. Passes when: second_factor_enabled has the subject \"Two-step sign-in is on for your {app} account\" and the body of REQ-0159 and no link; second_factor_removed has the subject \"Two-step sign-in was turned off for your {app} account\", in the person's own removal the body \"...Your other devices were signed out. If you didn't expect this, reset your password and turn two-step sign-in on again.\" and in an administrator's or the command line's the words \"by an administrator\" and \"You were signed out on every device.\", and a link to the sign-in page; backup_code_used has the subject \"A backup code was used for your {app} account\", the count \"{n} codes are left.\", \"1 code is left.\" or \"No codes are left. Create new backup codes from your account page.\", and a link to the sign-in page, and is sent for a code used at the second step and for one used to confirm identity, with the count n of that use even when the factor has been removed before the job runs or another code has been used since; second_factor_changed has the subject \"Two-step sign-in was changed for your {app} account\" and the line \"Your authenticator app was replaced.\" after a confirmed replacement or \"New backup codes were made; the old ones no longer work.\" after new codes, and a link to the sign-in page; a replacement does not send second_factor_enabled; none of the four holds a code or an expiresAt, each is in the built-in frame with the app's name escaped and its subject line as its heading, and the links, on three of the four (not second_factor_enabled), start with the app's signInUrl; a user with no email account, or an app with no email.sender, gets none and the action still happens. Run by pnpm test:core test/email test/second-factor test/handler and pnpm test:server test/jobs test/cli. Written by IMP-0111.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45134,11 +45204,17 @@
         {
           "id": "IMP-0111",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0111 r3 (records pass 36, review 16 section 15): its text follows section 15: the pending pair and second_factor_replaced, three linking notices, n fixed at the use, check's WARNING: line and enabledAt left out of /me; its paths and done-when are unchanged. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0111 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/email/message.ts",
+          "check": "pnpm test:core test/email, pnpm test:convex test/component/email-job.test.ts test/client/email.test.ts and pnpm test:server test/jobs on 01868168 (the implementor's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -45147,6 +45223,10 @@
         {
           "revision": 2,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): second_factor_changed is checked with its link, three notices link and second_factor_enabled does not, each heading is its subject line (section 15 point 4); the backup_code_used count is fixed at the use and the notice is sent after the factor is removed (point 5)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0111: the four notices' subjects, bodies and links word for word, the backup-code notice's three count forms with the count fixed when the code is used, and nothing queued without an email account or a sender. Passed on the branch commit 01868168 in the implementor's runs; not rerun by the lead."
         }
       ]
     }
