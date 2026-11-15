@@ -1,0 +1,19 @@
+10:17:38 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint']}
+10:17:39 hud.ask: window 0x3019a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:17:39 hud.notifications: window 0x20194 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:17:39 hud.control: window 0x20176 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:17:39 hud.programs: window 0x20244 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:17:42 hud.notifications: shown at [484, 24, 180, 66]; foreground 0x2002e
+10:17:42 hud.programs: shown at [550, 638, 180, 66]; foreground 0x2002e
+10:17:42 raw mouse input on
+10:17:42 hud.control: shown at [676, 24, 579, 66]; foreground 0x2002e
+10:20:31 hud.programs: chose menu.button.move (hud.control) for hud.programs.paint: done
+10:20:57 hud.control: pressed hud.programs.paint: running
+10:22:03 hud.programs: chose menu.button.remove for hud.programs.snipping-tool: done
+10:23:17 hud.programs: chose menu.button.move (hud.control) for hud.programs.t3code: done
+10:24:28 hud.control: chose menu.button.move (hud.programs) for hud.programs.t3code: done
+10:24:28 hud.programs: shown again at [608, 638, 66, 66]
+10:24:59 hud.control: pressed hud.control.edit: done
+10:25:31 hud.programs: resized to {'width': 291, 'height': 76}
+10:26:13 hud.programs: chose menu.dock.reset for hud.programs: done
+10:27:52 hud.programs: chose menu.dock.reset for hud.programs: failed Programs is locked: unlock it to reset its size

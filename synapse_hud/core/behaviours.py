@@ -13,6 +13,8 @@ Inputs are data, and any value in them, at any depth, may instead be bound:
   change to the button, its behaviour or code.
 - {"$subject": "id"}: the id of the node whose menu the entry was chosen from (a shared entry such as the button
   menu's Remove acts on the button it was opened for). Only a run from a menu has one; anywhere else it cannot be read.
+- {"$choice": "id"}: the id of the node picked in a picker entry's list (Move to dock's dock). Only a run from a menu
+  pick has one; anywhere else it cannot be read.
 
 check() is the check "when set" (the tools layer calls it before writing a behaviour or an element that names one,
 IMP-0012): the capability exists, the element's kind may use it, bindings are well formed and name real controls and
@@ -43,7 +45,10 @@ from .store import NotFound
 from .tree import Tree
 
 TERMINAL = ("done", "failed", "cancelled")
-BINDINGS = ("$control", "$setting", "$subject")
+BINDINGS = ("$control", "$setting", "$subject", "$choice")
+PICKED = {"$subject": "subject", "$choice": "choice"}  # Bindings read from the menu pick, not the tree.
+UNREAD = {"$subject": "names the node a menu was opened for, and this run is from no menu",
+          "$choice": "names the node picked from a menu's list, and this run picked none"}
 EVENTS_NODE = "store.principals"  # Events belong to owners, who are principals: their settings resolve here.
 
 
@@ -266,11 +271,13 @@ class Behaviours:
                 out.append(node)
         return out
 
-    def bind(self, element, inputs, subject=None):
-        """(inputs with every binding replaced by its value, top-level keys whose binding could not be read, problems).
-        element None: nothing is read (a behaviour not yet under an element), only the bindings' shapes are checked.
-        subject: the node a menu was opened for, which {"$subject": "id"} reads; None leaves that binding unread."""
-        problems, unresolved = [], set()
+    def bind(self, element, inputs, subject=None, choice=None):
+        """(inputs with every binding replaced by its value, {top-level key: binding} for bindings that could not be
+        read, problems). element None: nothing is read (a behaviour not yet under an element), only the bindings'
+        shapes are checked. subject: the node a menu was opened for, which {"$subject": "id"} reads; choice: the node
+        picked from a picker's list, which {"$choice": "id"} reads; None leaves that binding unread."""
+        problems, unresolved = [], {}
+        picked = {"subject": subject, "choice": choice}
         controls = {c["id"]: c for c in self.controls(element)} if element else {}
         settings = None
 
@@ -283,14 +290,14 @@ class Behaviours:
                 if set(value) != {key} or not isinstance(ref, str) or not ref:
                     problems.append(f"{where}: a binding is exactly {{\"{key}\": \"<name>\"}}")
                     return value
-                if key == "$subject" and ref != "id":
-                    problems.append(f"{where}: $subject reads only \"id\"")
+                if key in PICKED and ref != "id":
+                    problems.append(f"{where}: {key} reads only \"id\"")
                     return value
-                if element is None or (key == "$subject" and subject is None):
-                    unresolved.add(path[0])
+                if element is None or (key in PICKED and picked[PICKED[key]] is None):
+                    unresolved.setdefault(path[0], key)
                     return value
-                if key == "$subject":
-                    return subject
+                if key in PICKED:
+                    return picked[PICKED[key]]
                 if key == "$control":
                     control = controls.get(ref)
                     if control is None:
@@ -361,19 +368,18 @@ class Behaviours:
 
     # When run.
 
-    def run(self, caller, node_id, grant=None, subject=None):
+    def run(self, caller, node_id, grant=None, subject=None, choice=None):
         """Run node_id's behaviour for caller (owner, agent:<id>, provider:<id>, screen:<id>); subject is the node
-        whose menu node_id was chosen from, if any. Returns the run as it stands when this returns: running (started;
-        its result follows as events), waiting (an ask for the owner, with ask_id), done or failed. The node that is not
-        there, or not runnable, raises (nothing to report to)."""
+        whose menu node_id was chosen from, if any, and choice the node picked from its list. Returns the run as it
+        stands when this returns: running (started; its result follows as events), waiting (an ask for the owner, with
+        ask_id), done or failed. The node that is not there, or not runnable, raises (nothing to report to)."""
         element, behaviour = self.target(node_id)
         name = behaviour["fields"].get("capability")
         run_id = self.runs.new(caller, element, behaviour, name)
         try:
             cap = self._capability(behaviour, element)
-            inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject)
-            problems += [f"inputs.{k}: names the node a menu was opened for, and this run is from no menu"
-                         for k in sorted(unresolved)]
+            inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject, choice)
+            problems += [f"inputs.{k}: {UNREAD.get(b, 'cannot be read here')}" for k, b in sorted(unresolved.items())]
             problems += cap.problems(inputs)
             if problems:
                 return self.runs.report(run_id, "failed", error="; ".join(problems))

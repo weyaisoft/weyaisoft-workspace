@@ -761,16 +761,24 @@ class Host:
     def choose(self, window, message):
         node, entry_id = self._own_node(window, message.get("node")), message.get("entry")
         menu = (window.model or {}).get("menus", {}).get(node["id"]) if node else None
-        if not menu or not any(e["id"] == entry_id for s in menu["sections"] for e in s["entries"]):
+        drawn = next((e for s in (menu or {}).get("sections", []) for e in s["entries"] if e["id"] == entry_id), None)
+        if drawn is None:
             return
+        option = message.get("option")
+        if "options" in drawn and option not in [o["id"] for o in drawn["options"]]:
+            self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: {option!r} is not in the list it drew")
+            return  # A picker runs only for an entry of the list the page was given.
         entry = self.store.get(entry_id)
         f = entry["fields"]
         if f.get("setting") and f.get("entry_type") == "toggle":
             now = drawing._at(self.settings(node["id"]), f["setting"])
             self.set_setting(node["id"], f["setting"], not now)
         elif f.get("behaviour"):
-            run = self.behaviours.run(OWNER, entry_id, subject=node["id"])
-            self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: {run.get('state')}")
+            choice = option if "options" in drawn else None
+            run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice)
+            picked = f" ({choice})" if choice else ""
+            self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
+                     f"{run.get('error') or ''}".rstrip())
 
     def control(self, window, message):
         control = message.get("control")

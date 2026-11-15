@@ -11,7 +11,7 @@ other nodes a run acts on (a setting it changes, a dock it opens), whose permiss
 element's, `prepare(ctx)`: checks that need the outside world (a tool's own schema from its manual, a program's file),
 returning problems, and `run(ctx)`: does the work and reports through ctx.report (behaviours.py). The framework's own
 capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode, remove a
-node, move a node among its siblings); starting, restarting and closing programs and scripts are in programs.py, running
+node, move a node among its siblings or to another parent, put a dock back to its fitted size); starting, restarting and closing programs and scripts are in programs.py, running
 a service's tool is in services.py, and filling a dock with the apps used most is in apps.py.
 """
 from __future__ import annotations
@@ -187,6 +187,56 @@ def _reorder(ctx):
     ctx.report("done", result={"moved": target, "place": to})
 
 
+def _move(ctx):
+    """Put the node under another parent, last among that parent's children of its kind, as the move tool does: it
+    keeps its own fields, settings, menu and behaviours (they sit under it). A loop or a place its kind may not go is
+    refused by the store, with nothing changed."""
+    from .tree import Tree
+    store, target, to = ctx.store, ctx.inputs["target"], ctx.inputs["to"]
+    with store.tx():
+        node, parent = store.get(target), store.get(to)
+        if node is None:
+            raise CapabilityError(f"no node {target!r}")
+        if parent is None:
+            raise CapabilityError(f"no node {to!r} to move {node['label'] or target} to")
+        kind = store.kinds.by_name.get(node["kind"])
+        if "move" not in ((kind or {}).get("fields", {}).get("tools") or []):
+            raise CapabilityError(f"a {node['kind']} cannot be moved")
+        if node["parent_id"] == to:
+            raise CapabilityError(f"{node['label'] or target} is already in {parent['label'] or to}")
+        row = [n["order"] for n in store.children(to) if n["kind"] == node["kind"]]
+        tree = Tree(store)
+        tree.move(target, to, node["revision"], order=max(row, default=-1) + 1)
+        top = tree.path(to)[0]["id"]
+    ctx.view.show([top], "show")  # The dock it went to shows, even one closed or empty and hidden till now.
+    ctx.report("done", result={"moved": target, "to": to})
+
+
+def _reset_size(ctx):
+    """A dock back to fitting what it holds: the size the owner gave it by its corner (its own sizing setting) is
+    cleared, so the cascade gives it the kind's fit again. A locked dock keeps its size, as it keeps its place."""
+    from .tree import Tree
+    store, target = ctx.store, ctx.inputs["target"]
+    for _ in range(3):  # Another write between the read and this one: read again.
+        dock = store.get(target)
+        if dock is None or dock["kind"] != "dock":
+            raise CapabilityError(f"{target} is not a dock")
+        if (Tree(store).settings(target)["values"].get("frame") or {}).get("locked"):
+            raise CapabilityError(f"{dock['label'] or target} is locked: unlock it to reset its size")
+        if "sizing" not in dock["settings"]:
+            ctx.report("done", result={"target": target, "reset": False})
+            return
+        settings = _copy(dock["settings"])
+        del settings["sizing"]
+        try:
+            store.update(target, {"settings": settings}, dock["revision"])
+        except StaleRevision:
+            continue
+        ctx.report("done", result={"target": target, "reset": True})
+        return
+    raise CapabilityError(f"{target} kept changing; its size was not reset")
+
+
 SEND_EVENT = Capability(
     "event.send", "Sends an event to the element's owner with the values of its controls.",
     {"type": "object", "additionalProperties": False, "required": ["event"],
@@ -233,7 +283,20 @@ REORDER = Capability(
      "properties": {"target": NODE_ID, "step": {"enum": [-1, 1]}}},
     _reorder, targets=lambda inputs, element: [inputs["target"]])
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER)
+MOVE = Capability(
+    "node.move", "Moves a node under another parent (a button to another dock) with everything under it, last among "
+    "that parent's nodes of its kind; a loop or a place its kind may not go is refused.",
+    {"type": "object", "additionalProperties": False, "required": ["target", "to"],
+     "properties": {"target": NODE_ID, "to": NODE_ID}},
+    _move, targets=lambda inputs, element: [inputs["target"], inputs["to"]])
+
+RESET_SIZE = Capability(
+    "dock.reset_size", "Puts a dock back to fitting what it holds, clearing the size the owner gave it; a locked dock "
+    "is left as it is.",
+    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    _reset_size, targets=lambda inputs, element: [inputs["target"]])
+
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER, MOVE, RESET_SIZE)
 
 
 def framework_registry(programs=None, services=None, apps=None):
