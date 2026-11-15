@@ -144,7 +144,8 @@ body { margin: 0; }
 .file-save-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .file-save-actions > span { color: var(--theme-text_2); margin-right: auto; }
 .file-save-problem { color: var(--theme-text_2); }
-.effect-notice-dismiss { margin-left: auto; min-width: 24px; min-height: 24px; padding: 2px 6px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+.effect-notice-dismiss { margin-left: auto; min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; padding: 2px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+.effect-notice-dismiss svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 /* Goal 28a: a chart's plot (src/chart.tsx), drawn from theme tokens; a capsule's design.parts restyle its chart, grid,
    axis, series, legend and crosshair parts. */
 .chart-view { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; line-height: 1.45; }
@@ -445,23 +446,6 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .launcher-here { font-size: 0.75em; color: var(--theme-accent); }
 .launcher-purpose { color: var(--theme-text_2); line-height: 1.4; overflow-wrap: anywhere; }
 .launcher-none { color: var(--theme-text_2); }
-/* Issue #648 (src/launcher.tsx AppMissing): an address naming an app the store doesn't hold, in the launcher app's theme. */
-.app-missing { min-height: 100dvh; display: grid; place-items: center; padding: 24px; color: var(--theme-text);
-  background: var(--theme-wallpaper, none), var(--theme-surface); font-family: var(--theme-body_font); }
-.app-missing-card { width: min(540px, 100%); padding: 32px 32px 28px; background: var(--theme-surface_2);
-  border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); box-shadow: var(--theme-panel_shadow); }
-.app-missing-mark { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 20px; border-radius: 14px;
-  color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, transparent); }
-.app-missing-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.app-missing-title { margin: 0 0 10px; font-size: calc(var(--theme-title_size) * 1.4); font-weight: 600; line-height: 1.25; }
-.app-missing-asked, .app-missing-hint { margin: 0 0 10px; line-height: 1.5; overflow-wrap: anywhere; }
-.app-missing-hint { color: var(--theme-text_2); margin-bottom: 20px; }
-.app-missing-asked code { padding: 1px 6px; border-radius: 6px; background: var(--theme-surface); border: 1px solid var(--theme-line_2);
-  font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
-.app-missing-all { display: inline-flex; align-items: center; gap: 4px; color: var(--theme-accent); font-weight: 600; text-decoration: none; }
-.app-missing-all:hover { text-decoration: underline; }
-.app-missing-all:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 3px; border-radius: 4px; }
-.app-missing-all svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* A script as text (BRN-0111, src/script-text-view.tsx): the script chooser, the text beside its line numbers, any
    refusal with the line it names, then Save, Discard edits and what happened. The text is code, so it is monospaced and
    never wraps; a long line scrolls inside the editor rather than widening the page. */
@@ -523,13 +507,6 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .rollback-note, .rollback-refusal { margin: 0 0 6px; }
 .rollback-status:empty { margin: 0; }
 .rollback-refusal { color: var(--theme-loss); }
-/* Goal 24d: the app redrawn as of a revision (src/redraw.tsx). The banner is outside the themed app, so it takes the
-   system's colours, and sits fixed over the bottom edge, centred, wrapping at phone width. */
-.redraw-banner { position: fixed; inset-inline: 8px; bottom: 8px; z-index: 2147483646; width: fit-content; max-width: calc(100vw - 16px);
-  box-sizing: border-box; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px;
-  padding: 6px 12px; background: Canvas; color: CanvasText; border: 1px solid CanvasText; border-radius: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
-.redraw-banner-text { margin: 0; overflow-wrap: anywhere; }
-.redraw-back { color: inherit; }
 .rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .rollback-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
 .rollback-row input { margin: 0; width: 18px; height: 18px; }

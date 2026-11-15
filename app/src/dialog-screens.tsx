@@ -2,8 +2,8 @@
 // The open dialog capsule with its screen (BRN-0124, issue 752). About and Help need none: they show the subject's
 // text. Rename, Hide, Save layout and Settings each have one (src/dialog.tsx, Screen): what the person typed, why it
 // can't be done, and what each control does. One component per target, so each screen's hooks keep their order.
-import { useCallback, useState, type ComponentProps } from 'react'
-import { CapsuleDialog } from './dialog'
+import { useCallback, useMemo, useState, type ComponentProps } from 'react'
+import { CapsuleDialog, type Screen } from './dialog'
 import { dialogTarget } from './image'
 import { useRenameScreen } from './rename'
 import { drawnHost, useHideScreen } from './hide-confirm'
@@ -14,12 +14,16 @@ type Props = Omit<ComponentProps<typeof CapsuleDialog>, 'screen' | 'close'> & {
   close: (to?: string) => void; root: string; elements: ReadonlyMap<string, HTMLElement>
   // Gives focus to a capsule once another is no longer drawn (src/menu.tsx useMenu).
   follow: (capsule: string, after?: string) => void
+  // What closes a dialog the app shows by itself (useDialog's forced): the missing app's question, the redraw banner.
+  dismiss?: () => void
+  // The address named an app the store doesn't hold; the redraw's revision.
+  asked?: string; revision?: number
 }
 
-const Rename = ({ root: _, elements: __, follow: ___, ...props }: Props) =>
+const Rename = ({ root: _, elements: __, follow: ___, dismiss: _d, asked: _a, revision: _r, ...props }: Props) =>
   <CapsuleDialog {...props} screen={useRenameScreen(props.image, props.locale, props.open.subject, props.close)} />
 
-function Hide({ root: _, elements, follow, ...props }: Props) {
+function Hide({ root: _, elements, follow, dismiss: _d, asked: _a, revision: _r, ...props }: Props) {
   // Where focus goes once it is hidden: the drawn capsule it sits in, found while it is still drawn, once the hidden
   // capsule is gone from the store's next image.
   const [host] = useState(() => drawnHost(elements, props.open.subject))
@@ -28,18 +32,35 @@ function Hide({ root: _, elements, follow, ...props }: Props) {
   return <CapsuleDialog {...props} close={closed} screen={useHideScreen(props.image, props.locale, subject, closed, host)} />
 }
 
-const SaveLayout = ({ root: _, elements: __, follow: ___, ...props }: Props) =>
+const SaveLayout = ({ root: _, elements: __, follow: ___, dismiss: _d, asked: _a, revision: _r, ...props }: Props) =>
   <CapsuleDialog {...props} screen={useSaveLayoutScreen(props.image, props.locale, props.close)} />
 
-const Settings = ({ root, elements: __, follow: ___, ...props }: Props) =>
+const Settings = ({ root, elements: __, follow: ___, dismiss: _d, asked: _a, revision: _r, ...props }: Props) =>
   <CapsuleDialog {...props} screen={useSettingsScreen(props.image, props.locale, root, props.open.subject, props.close)} />
 
-const SCREENS = { rename: Rename, hide: Hide, save_layout: SaveLayout, settings: Settings }
+// The address names an app this store doesn't hold (issue 648): over the app holding the launcher, what it asked for and
+// All apps, which (as the close button and Escape do) shows that app and puts its address in place of the one asked.
+function Missing({ root: _, elements: __, follow: ___, dismiss, asked, revision: ____, ...props }: Props) {
+  const done = useCallback(() => dismiss?.(), [dismiss])
+  const screen = useMemo((): Screen => ({ facts: port => port === 'asked' ? asked : port === 'all' ? true : undefined,
+    controls: { all: { press: done } }, focus: 'all' }), [asked, done])
+  return <CapsuleDialog {...props} close={done} screen={screen} />
+}
+
+// History's redraw (goal 24d): the banner names the revision shown, with Back to now; Escape does the same.
+function Redraw({ root: _, elements: __, follow: ___, dismiss, asked: ____, revision, ...props }: Props) {
+  const done = useCallback(() => dismiss?.(), [dismiss])
+  const screen = useMemo((): Screen => ({ facts: port => port === 'revision' ? String(revision ?? '') : port === 'back' ? true : undefined,
+    controls: { back: { press: done } }, focus: 'back', describe: ['revision'] }), [revision, done])
+  return <CapsuleDialog {...props} close={done} screen={screen} />
+}
+
+const SCREENS = { rename: Rename, hide: Hide, save_layout: SaveLayout, settings: Settings, missing: Missing, redraw: Redraw }
 
 export function OpenDialog(props: Props) {
   const target = dialogTarget(props.image.capsules[props.open.id])
   const Screen = target && target in SCREENS ? SCREENS[target as keyof typeof SCREENS] : undefined
   if (Screen) return <Screen {...props} />
-  const { root: _, elements: __, follow: ___, ...rest } = props
+  const { root: _, elements: __, follow: ___, dismiss: _d, asked: _a, revision: _r, ...rest } = props
   return <CapsuleDialog {...rest} />
 }

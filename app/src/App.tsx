@@ -23,7 +23,7 @@ import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, fra
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, portInput, useFrame, useFrameState, type Form, type Frame } from './frame'
-import { useDialog } from './dialog'
+import { useDialog, type DialogAsk } from './dialog'
 import { OpenDialog } from './dialog-screens'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
@@ -39,13 +39,13 @@ import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { boundProgram, contentValues, readsPorts } from './content'
 import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
-import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
+import { RedrawContext, useRedraw, withBanner } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
-import { AppMissing, appTiles, openingApp } from './launcher'
+import { appHref, appTiles, openingApp } from './launcher'
 import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
@@ -349,7 +349,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const source = fitted.image
   // The app drawn is the one the address names (?app=); with none, the one holding the store's launcher (src/launcher.tsx).
   const roots = useMemo(() => appRoots(source), [source])
-  const root = appId ?? openingApp(source, locale, roots)
+  // Issue #648: an address naming an app the store doesn't hold, with no refused entry to say why, is a link that went
+  // stale or was mistyped: the app holding the launcher is drawn, with the cas.app_missing dialog naming what was asked
+  // (src/dialog-screens.tsx). Closing it puts that app's address in place of the one asked.
+  const opening = openingApp(source, locale, roots)
+  const asked = appId !== undefined && !roots.includes(appId) && roots.includes(opening)
+    && !refusedEntriesOf(compiled ?? saved).some(entry => entry.id === appId) ? appId : undefined
+  const root = asked !== undefined ? opening : appId ?? opening
+  const [answered, setAnswered] = useState(false)
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
@@ -500,7 +507,16 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
-  const dialog = useDialog(image, root, elements.current)
+  // Goal 24d: while History's redraw shows, its banner (the cas.redraw dialog capsule) is open over the app.
+  const redraw = useContext(RedrawContext)
+  const forced: DialogAsk | undefined = redraw?.state?.drawn ? { target: 'redraw', subject: root }
+    : asked !== undefined && !answered ? { target: 'missing', subject: root } : undefined
+  const dismiss = useCallback(() => {
+    if (forced?.target === 'redraw') { redraw?.back(); return }
+    setAnswered(true)
+    window.history.replaceState(window.history.state, '', appHref(root))
+  }, [forced?.target, redraw, root])
+  const dialog = useDialog(image, root, elements.current, forced)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) {
@@ -510,11 +526,6 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     const raw = (id: string) => { const entry = table[id]; return object(entry) ? entry : undefined }
     const why = refusedEntriesOf(compiled ?? saved).filter(entry => appId !== undefined ? entry.id === appId
       : !object(raw(entry.id)?.home)).map(entry => ` ${entry.message}`).join('')
-    // Issue #648: an address naming an app the store doesn't hold, with nothing refused to say why, is a link that went
-    // stale or was mistyped: it says so and leads to the store's launcher.
-    const home = appId === undefined || why ? undefined : openingApp(source, locale, roots)
-    if (home !== undefined && home !== appId && roots.includes(home))
-      return <>{notices}<AppMissing image={source} locale={locale} asked={appId!} home={home} /></>
     return <>{notices}<p role="alert">{said('cas.app.none', { why })}</p></>
   }
   if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
@@ -531,7 +542,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
           every capsule, with its screen (src/dialog.tsx, src/dialog-screens.tsx). */}
       {dialog.open && <OpenDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
         frame={frame} style={theme.style} close={dialog.close} root={root} elements={elements.current}
-        follow={menu.follow}>
+        follow={menu.follow} dismiss={forced ? dismiss : undefined} asked={asked} revision={redraw?.state?.revision}>
         <Draw id={dialog.open.id} ancestors={[root]} /></OpenDialog>}
     </ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
@@ -1150,7 +1161,8 @@ export function App() {
   // read-only (src/redraw.tsx); live updates keep reaching now, drawn again on Back.
   const redraw = useRedraw(live.active ? live.view?.store?.address : undefined)
   const then = redraw.state?.drawn
-  const shown = then ? { ...view, image: then.image, compiled: then.compiled, errors: then.errors } : view
+  // The banner over it is the platform's cas.redraw capsule as now has it, which an image from before it may lack.
+  const shown = then ? { ...view, image: withBanner(then.image, view.image), compiled: then.compiled, errors: then.errors } : view
   // Goal 28f: the app the page draws, as ImageView picks it, so only that app's scripts start (src/launcher.tsx).
   const opened = useMemo(() => shown.image && (query.get('app') ?? openingApp(shown.image, locale, appRoots(shown.image))),
     [shown.image, query, locale])
@@ -1209,6 +1221,5 @@ export function App() {
     <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
       compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
       appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
-    {then && <RedrawBanner revision={redraw.state!.revision} words={imageWords(view.image, locale)} back={redraw.back} />}
   </RedrawContext.Provider> : null
 }

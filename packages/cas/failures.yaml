@@ -370,7 +370,7 @@ failures:
     concerns: {code: app/src/launcher.tsx}
     status: closed
     fix: 'PR 641: the page says there is no such app and links to All apps'
-    test: {file: app/src/App.test.tsx, name: 'an address naming no app of the store says so and links to All apps'}
+    test: {file: app/src/App.test.tsx, name: 'an address naming no app of the store says so over the launcher app, and All apps takes its address'}
   - id: FAIL-0046
     date: '2026-11-14'
     kind: platform_code
@@ -643,3 +643,11 @@ failures:
     status: closed
     fix: 'PR 778: a switch inside a dialog capsule (one up its homes whose placement.target names a dialog) may bind its value by context to one of the dialog''s ports; anywhere else it still needs a shared variable'
     test: {file: crates/capsule-compiler/tests/dialog_controls.rs, name: 'a_switch_in_a_dialog_binds_by_context_and_outside_one_is_still_refused'}
+  - id: FAIL-0080
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A dialog capsule opened only when a person asked for one and was always modal, so the page an address naming a missing app showed and History''s redraw banner stayed hand-written React with their own words and styles (BRN-0124, issue 752).'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 780: the app opens a dialog by itself while it lasts (missing, over the app holding the launcher; redraw, during History''s redraw), its screen closing it; redraw is a banner, not modal, with the app inert beside it and Escape anywhere returning; the redraw draws now''s banner capsule into the image of then; they are the cas.app_missing and cas.redraw capsules'
+    test: {file: app/src/redraw.test.tsx, name: 'How it looked… draws the app as of that revision, read-only, and Back to now returns focus to it'}
