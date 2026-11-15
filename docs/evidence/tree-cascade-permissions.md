@@ -85,3 +85,21 @@ core, so the store tests and the project's small set ran too).
   only replaces the answer when stricter); `$ref`s to `https:` and `file:` URIs are refused without any fetch; the
   `$ref` check runs on seed load, kind create, update and delete and template copies (all go through `check_all` or
   `Store.create`); the injected test clock still drives every expiry.
+
+## Review A (security size, loop 2)
+
+No findings to fix in B's change. Checked: the node hash is taken the same way at ask and redeem (both from
+`store.get`, so seed and edited records alike, own settings only, canonical sorted JSON, revision left out); a missing
+node raises `NotFound` from `resolve` before any grant is looked at, so a grant never redeems against a node that is
+gone; a rule change on an ancestor is read fresh on every call (a deny there refuses without spending the grant, an
+allow needs no grant); adding a sibling or editing the parent leaves the grant usable (probed, not kept as a test).
+Placement, loop and cascade tests still pass.
+
+Left for triage:
+- Moving an ancestor, or adding or moving nodes under the granted node, does not void the grant. The rules are still
+  read on the new path, so nothing is allowed past them, but what a move or delete takes with it can differ from what
+  the owner saw. (`synapse_hud/core/permissions.py:121`)
+- Any edit to the granted node's own record by another caller voids the owner's approval; repeated, it would make his
+  approvals for that node useless. Needs update rights on the node. Nuisance only.
+- A node deleted between `resolve` and the hash in `request` gives `AttributeError` instead of `NotFound`. Race only.
+- Nodes named inside the inputs (a move's target) are bound by id only, not by content.
