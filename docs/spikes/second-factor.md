@@ -87,13 +87,26 @@ The recommendation is **`jsqr` 1.4.0, pinned to that exact version**. The `otpau
 
 So the tarball never contains the decoder either way (the test folder is outside `files` and outside the compile), but only the root placement keeps it out of the packed manifest, which is what ARC-0113 says the manifest must never list. Core's tests, which live under `packages/core/test/`, find a root dependency the way they already find `vitest`: Node looks in the parent folders' `node_modules`. The decoder import was not run from `packages/core/test/` here, because nothing was installed in the repository; that resolution is how every existing core test reaches `vitest`.
 
+### The four limits the spec's author added
+
+After the spike started the spec's author ruled that the decoder must be a development dependency only (a decoder kept in the repository is out), under MIT, Apache-2.0 or ISC, pinned to an exact version, and must make no network access. That removes the third column of the comparison table. `jsqr` 1.4.0 meets all four, so the pick stands. `qr` 0.7.2 meets the first three; its network behaviour was not checked.
+
+| Limit | What shows `jsqr` 1.4.0 meets it |
+|---|---|
+| Development dependency only | It is declared in the repository's root `package.json` `devDependencies`, not in core's; nothing is kept in the repository. The packing table above shows the root placement leaves the tarball and the packed manifest without it. It has no `dependencies`, `peerDependencies` or `optionalDependencies` of its own (checked in its `package.json`). |
+| Permissive licence | Apache-2.0: its `package.json` says `Apache-2.0`, the npm lock entry says `Apache-2.0`, and its `LICENSE` file is the Apache License, Version 2.0 text. |
+| Exact version | `"jsqr": "1.4.0"` with no `^` or `~`, and the lock file fixes the tarball by integrity hash (`sha512-dxLob7q6…zU/A==`, from the registry file `jsqr-1.4.0.tgz`). The probe folder's own `package.json` used `^1.4.0`; that was only a scratch install, and the version under test was the 1.4.0 the lock file recorded. |
+| No network access | Three checks. (a) In the 257 KB bundle there is no `XMLHttpRequest`, `fetch(`, `WebSocket`, `EventSource`, `require(`, `import(`, `node:` or `child_process`; the only URL is `http://en.wikipedia.org/wiki/Bresenham`, inside a comment. (b) At run time every network entry point (`fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource`, `net`, `tls`, `http`, `https`, `dns`, `dgram`) was replaced by a trap that records the call; `jsqr` then decoded the 121-character URI exactly, and the traps recorded 0 calls. (c) The same decode ran under Node 26.3's permission model (`node --permission`, which denies network use), also exact, 0 calls. The one network use is `npm install` fetching the tarball, which is not the decoder running. |
+
+Limits of that proof: the trap list covers Node's network entry points, not every possible way (a native addon could bypass it, but the package has none: it is one JavaScript bundle with no dependencies and no install scripts).
+
 ## What I could not check
 
 - Hosted Convex: timings, and whether its runtime allows HMAC-SHA1 (this repository uses the local backend only). The runtime on the local backend is the real default runtime, but the hosted service may differ.
 - Convex's Node runtime (`"use node"`), as noted above.
 - Any real authenticator app scanning a QR code, and core's own encoder, which does not exist yet: the decoder was proved on a different encoder's output, and the SVG route on an SVG I generated in the shape ARC-0113 describes (one path of dark modules). Core's real SVG may differ in the path syntax, so the helper that turns the path into pixels will need to match it.
 - `pnpm check:docs`: it compares two generated configuration pages with the committed ones and needs a built core; it does not read `docs/spikes/`, so it was not run. No repository test suite was run (the brief excludes them).
-- Whether a hand-written small decoder is the harder route: not built, so the comparison on it rests on the reasoning above.
+- Whether a hand-written small decoder is the harder route: not built, so the comparison on it rests on the reasoning above (the ruling above has since excluded it).
 - The jsqr import from `packages/core/test/`, as above.
 
 ## What came from where
