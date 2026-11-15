@@ -63,7 +63,7 @@ export async function readCodes(scope: Locator): Promise<string[]> {
 }
 
 /** In the open confirm-identity dialog: one choice, then what it asks for, then Confirm; waits for the dialog to close. */
-async function confirmIn(page: Page, choice: "password" | "authenticator", answer: string): Promise<void> {
+export async function confirmIn(page: Page, choice: "password" | "authenticator", answer: string): Promise<void> {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible({ timeout: 30_000 });
   if (choice === "password") {
@@ -106,7 +106,7 @@ export async function toSecondStep(page: Page, address: string, password: string
 }
 
 /** On the second step: a code from the authenticator, Sign in, and the signed-in header. */
-async function finishWithCode(page: Page, address: string, code: string): Promise<void> {
+export async function finishWithCode(page: Page, address: string, code: string): Promise<void> {
   await page.getByLabel("Code", { exact: true }).fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(accountMenuOf(page, address)).toBeVisible({ timeout: 30_000 });
@@ -114,7 +114,7 @@ async function finishWithCode(page: Page, address: string, code: string): Promis
 }
 
 /** On the second step: "Use a backup code", the code as typed, Sign in. */
-async function tryBackupCode(page: Page, code: string): Promise<void> {
+export async function tryBackupCode(page: Page, code: string): Promise<void> {
   await page.getByRole("button", { name: "Use a backup code" }).click();
   await page.getByLabel("Backup code", { exact: true }).fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
