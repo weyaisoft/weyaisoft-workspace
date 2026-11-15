@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "work": "opening a pull request",
+  "files": [],
+  "commands": [
+    "gh pr create"
+  ],
+  "tools": [
+    "mcp__plugin_github_github__create_pull_request"
+  ],
+  "brief": [
+    "open a pr",
+    "open a pull request"
+  ],
+  "prompt": [
+    "open a pr",
+    "pull request"
+  ]
+}

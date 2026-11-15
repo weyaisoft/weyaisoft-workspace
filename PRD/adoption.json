@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "D:\\Projects\\fleet-source\\prd-kit",
   "version": "1.1.0",
-  "status": "in_progress",
+  "status": "verified",
   "baseline": "2b852ff",
   "rule_decisions": [
     {
@@ -64,8 +64,8 @@
     {
       "name": "fleet_hook_upgrade_review",
       "command": "Review changed files; run fleet.py --check and the hook checks on each seat",
-      "result": "not_run",
-      "evidence": "Upgrade applied; current validation and review are pending. Earlier check results are retained as historical evidence, not proof of this upgrade."
+      "result": "pass",
+      "evidence": "2026-11-15, after the owner ran /fleet --adopt: the lead read the diffs of .claude/settings.json and .codex/hooks.json (three hook timeouts from 5 to 15 seconds and skillListingBudgetFraction 0.04; the repository's own test-scope guard hook and the .env read deny rule are still there), .env.example (one name added, no value), scripts/fleet_hook.sh (shell builtins only before the Python worker starts) and the new workflow skill; fleet.py --check reports the launcher checked on this seat, the git hook active and no retired hooks installed; the pre-tool hooks ran on this seat after the upgrade. The refreshed skill files (the testing skill replaced by testing-evaluating and its children, with implementation, reviewing, research, ops, cleanup, core and data-schemas skills added for both hosts) are the kit's payload and were not each read. AGENTS.md's line naming the skills to load was brought in line; AGENTS.md, CLAUDE.md, PRD/README.md and the four edited skills (wwud, prd-records, prd-lead, prd-developer) were kept as they are. Not done: GitHub's delete-branch-after-merge setting, which gh could not change for the monorepo (HTTP 404)."
     },
     {
       "name": "records",
@@ -137,6 +137,16 @@
       "date": "2026-11-14",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Added scripts/code_map.py; the SessionStart brief rebuilds the git-ignored .fleet/codemap.md. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-15",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Set skillListingBudgetFraction 0.04 in .claude/settings.json. Requirement tracing is retired; its files were left in place, unused: PRD/traceability.json, scripts/validate_traceability.py, scripts/update_trace_hashes.py, scripts/merge_trace_map.py, scripts/map_new_files.py, scripts/tests/test_traceability.py, scripts/tests/test_merge_trace_map.py, scripts/tests/test_map_new_files.py, templates/schemas/traceability.schema.json. The retired tracking records were left in place, unused: memory.json, changelog.json, patterns.json, templates/schemas/memory.schema.json, templates/schemas/changelog.schema.json, templates/schemas/patterns.schema.json. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-15",
+      "version": "1.1.0",
+      "summary": "Content review of the 15 November upgrade done by the lead: settings, hook launcher and env template diffs read, fleet.py --check run, record checks passed, and AGENTS.md's skills line updated for the testing skill's replacement by testing-evaluating."
     }
   ]
 }
