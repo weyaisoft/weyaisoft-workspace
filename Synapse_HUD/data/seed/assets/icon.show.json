@@ -1,0 +1,18 @@
+{
+  "id": "icon.show",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Show",
+  "description": "Show icon: an open eye, as Synapse_Overlay's show icon (host/panel.html ICONS.show), for Show everything.",
+  "order": 42,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><path d='M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
