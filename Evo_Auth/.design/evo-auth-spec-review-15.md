@@ -371,3 +371,22 @@ The ruling above gave `google()` the shape `"square"`. That was wrong: Apple's a
 - The check: Google's tile matches the earlier render pixel for pixel and Apple's matches its re-render, in three engines, light and dark, rendered in a VM; a test covers an app's own provider with `shape: "full"`; `validateConfig` refuses any fourth value.
 
 Normal review size. Confidence: 80%.
+
+**The email job's refusal covers `emailAuth.password` (asked on 2026-11-15, from records pass 31).**
+
+On Convex, `registerRoutes` refuses when `emailAuth.password` is on without `emailJob`, even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when `signUp` is on, so without the job those flows would accept the request and never send, with nothing to show it. The message names every flag that is on and needs the job, not only the first, so that one fix does not lead to a second refusal with the same cure. Check: a test for password on with code and link off. Confidence: 90%.
+
+**Three marks whose official files do not fit: the official PNG, scaled down (asked on 2026-11-15, after the owner's logo rule).**
+
+The owner's rule of 15 November 2026 (`decisions.json`): a named provider ships its brand's official logo wherever an app may use its sign-in, and wherever the brand's rules do not mention a sign-in button. GitLab, Slack, Discord and Spotify ship their official SVGs unmodified. LinkedIn (PNG only, the smallest 8,375 bytes), Facebook (PNG of 47,324 and 54,771 bytes, and Illustrator files) and X (a white-only SVG of 430 bytes and a black PNG of 103,375 bytes) have no official file that fits the 8 KB limit unmodified. Ruled, one mechanism for all three:
+
+- A preset's built-in mark may be the brand's official PNG resampled to 64 px on its longest side, with the aspect ratio kept, no cropping, recolouring or effects, saved as lossless PNG. A mark is drawn at about 10 CSS px and a full tile at 20, so 64 px stays sharp at three times pixel density. Scaling changes neither the mark's shape nor its colour.
+- The 8 KB limit stays. The result must still be a data URI of at most 8 KB; one that comes out over is reported, and the limit is not raised.
+- LinkedIn: the official [in] PNG, resampled. Facebook: the official PNG from Meta's pack, resampled. X: the official white SVG, unmodified, for dark, and the official black PNG, resampled the same way, for light; no recolouring, because both colourways are X's own files. All three draw as `shape: "mark"`.
+- Rejected: raising the limit (up to 103 KB in every page's public config); an SVG exported from a brand's vector file (fits only Facebook, needs a vector editor, and is not the brand's file); recolouring X's SVG.
+- `logos.ts` and `TRADEMARKS.md` record for each resampled file: the brand page and the file name, the source file's SHA-256 and the date fetched, and the exact change ("resampled to 64 px longest side, aspect kept, lossless PNG, nothing else") with the tool and command, so anyone can repeat it.
+- The test pins the shipped bytes' SHA-256 as now and, for a resampled file, that the PNG header's longest side is 64 and that the record carries the source hash and the transformation line.
+- No change to `validateConfig` or the React reader.
+- The check: a VM render in three engines, light and dark; the three new marks sit at the same weight as the others and are sharp, and the nine marks already shipped are unchanged pixel for pixel.
+
+Normal review size. Confidence: 80%.
