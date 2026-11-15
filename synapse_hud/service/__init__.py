@@ -10,7 +10,8 @@ from pathlib import Path
 def build(runtime, port=None, emit=lambda line: None):
     """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
     behaviours and answers the window host shares with the tool server, and the providers (answer-back), whose worker
-    the caller starts. The seed is loaded first."""
+    the caller starts. The seed is loaded first, then the asset files no record names are deleted (unsaved renders live
+    only in the service's memory, so theirs end with it)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours
     from synapse_hud.core.capabilities import framework_registry
@@ -27,6 +28,7 @@ def build(runtime, port=None, emit=lambda line: None):
     store = Store(runtime / "hud.db", assets=runtime / "assets")
     try:
         store.load_seed()
+        store.drop_unused_files()
         permissions = Permissions(store)
         services = Services(store)
         behaviours = Behaviours(store, permissions, framework_registry(System(), services))

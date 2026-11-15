@@ -46,16 +46,23 @@ class StyleError(ValueError):
     """A style value that cannot become a CSS value, in plain words."""
 
 
-def model(store, root_id, view=None):
+def model(store, root_id, view=None, theme=None):
     """Everything the page needs to draw root_id (a dock) and what it holds, in the view given: states, values and
-    forced looks per node, edit mode, the open menu and tooltip, and still (no animation, for renders)."""
+    forced looks per node, edit mode, the open menu and tooltip, and still (no animation, for renders). theme: a theme
+    record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
     tree = Tree(store)
     root = store.get(root_id)
     if root is None:
         raise NotFound(f"no node {root_id!r}")
     kinds = store.kinds.by_name
     styles = _styles(store)
-    theme = theme_in_use(store)
+    if theme is None:
+        theme = theme_in_use(store)
+    else:
+        found = store.get(theme)
+        if found is None or found["kind"] != "theme":
+            raise NotFound(f"no theme {theme!r}")
+        theme = found
     part = (styles.get(root["kind"], {}).get("options") or {}).get("skin_part")
     skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
     problems = []

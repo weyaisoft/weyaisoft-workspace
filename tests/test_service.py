@@ -81,7 +81,8 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(status, 200)
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
-        self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer"})
+        self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
+                                        "render", "render_save", "render_label", "render_comment"})  # render*: IMP-0011.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
@@ -150,13 +151,13 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(reply["behaviour"]["capability"], "event.send")
 
         self.assertEqual(answers["alpha"]["caller"], "agent:alpha")
-        self.assertEqual(set(answers["alpha"]["can"]), {"describe", "find", "act"})
+        self.assertEqual(set(answers["alpha"]["can"]), {"describe", "find", "act", "render"})  # render: IMP-0011.
         self.assertEqual(set(answers["alpha"]["needs_approve"]), {"create", "move", "delete", "act press"})
         self.assertEqual(answers["alpha"]["cannot"], [])
         self.assertIn("delete", answers["beta"]["cannot"])  # The dock refuses beta's deletes.
         self.assertNotIn("delete", answers["beta"]["needs_approve"])
         self.assertEqual(set(answers["owner"]["can"]),
-                         {"describe", "find", "act", "create", "move", "delete", "act press"})
+                         {"describe", "find", "act", "create", "move", "delete", "act press", "render"})
 
         status, reply = self.tool("describe", {"node": "principal.alpha"}, self.beta)
         self.assertEqual(status, 200)

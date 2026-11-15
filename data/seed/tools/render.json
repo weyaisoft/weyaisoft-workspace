@@ -1,0 +1,423 @@
+{
+  "id": "tool.render",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "render",
+  "description": "Renders part of the HUD to a PNG off-screen, from its records and the HUD's own drawing code, with nothing shown on the owner's screen: an asset sheet of captioned tiles, one per subject, state and theme, with the layers asked for; or before and after against a saved render; or a saved render with its labels and pinned comments. The image is kept until render_save saves it.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "render",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Docks, elements (drawn in their dock), stores (every entry) or icons (asset records)."
+        },
+        "scene": {
+          "type": "boolean",
+          "description": "The whole scene: every shown dock placed on a monitor."
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "normal, hover, pressed, menu, tooltip, edit, or a button state such as on, off, open, waiting (style.render options.states)."
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Theme record ids, or * for every theme; default the theme in use."
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "states": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+              }
+            },
+            "values": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            },
+            "force": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "hover",
+                  "pressed"
+                ]
+              }
+            },
+            "edit": {
+              "type": "boolean"
+            },
+            "menu": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                }
+              ]
+            },
+            "tooltip": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                }
+              ]
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ids",
+              "bounds",
+              "storyboard",
+              "wiring",
+              "sources",
+              "problems"
+            ]
+          },
+          "description": "ids; bounds (sizes, gaps, alignment guides); storyboard (arrows from state to state along a row); wiring (what each element triggers, which control feeds which input); sources (where each setting comes from); problems (cut off, clipped, overlapping, missing icon, low contrast). Problems are always reported."
+        },
+        "monitor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 20000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 20000
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4
+            }
+          }
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "compare": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "description": "A saved render to set beside this one, the changed areas outlined."
+        },
+        "saved": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "description": "Draw this saved render with its labels and pinned comments."
+        },
+        "grant": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [],
+      "anyOf": [
+        {
+          "required": [
+            "nodes"
+          ]
+        },
+        {
+          "required": [
+            "scene"
+          ],
+          "properties": {
+            "scene": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "saved"
+          ]
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "render": {
+          "type": "string"
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "media_type": {
+              "type": "string"
+            }
+          }
+        },
+        "compare_image": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "media_type": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "saved": {
+          "type": "boolean"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "states": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "themes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "compare": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scene": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "caption": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "theme": {
+                    "type": "string"
+                  }
+                }
+              },
+              "box": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "nodes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [
+      "dock",
+      "button",
+      "heading",
+      "text",
+      "list",
+      "code",
+      "status",
+      "toggle",
+      "choice",
+      "text_input",
+      "number_input",
+      "mark_box",
+      "mark_arrow",
+      "mark_label",
+      "mark_spot",
+      "store",
+      "asset",
+      "render"
+    ],
+    "permission": "tool:render",
+    "capability": "render.make"
+  },
+  "settings": {},
+  "permissions": []
+}
