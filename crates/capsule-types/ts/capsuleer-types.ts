@@ -27,6 +27,10 @@ export namespace trace {
 
   export interface TraceStepsItem {
     capsule: value_types.DottedId;
+    /**
+     * The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+     */
+    at?: number;
     op: capsule.OpName;
     inputs: Record<string, TraceStepsItemInputsValue>;
     outputs: Record<string, TraceStepsItemOutputsValue>;
@@ -745,6 +749,7 @@ export namespace app_image {
      */
     wires: Array<Wire>;
     verdict?: ProgramVerdict;
+    access?: Access;
     source: Source;
   }
 
@@ -772,6 +777,11 @@ export namespace app_image {
     port: value_types.Token;
     source: Source;
   }
+
+  /**
+   * Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+   */
+  export type Access = Array<CapsuleId>;
 
   export interface Script {
     revision: number;
@@ -820,11 +830,6 @@ export namespace app_image {
     revision: number;
     source: Source;
   }
-
-  /**
-   * Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-   */
-  export type Access = Array<CapsuleId>;
 
   /**
    * A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
@@ -2674,6 +2679,10 @@ export namespace core_schema {
      * How long an approval request stays open; 3600000 (one hour) when absent.
      */
     request_lifetime_ms?: number;
+    /**
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     */
+    rate_limit?: EffectActionRateLimit;
   }
 
   /**
@@ -2683,6 +2692,14 @@ export namespace core_schema {
     name: value_types.Token;
     value_type: value_types.PortType;
     purpose?: string;
+  }
+
+  /**
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   */
+  export interface EffectActionRateLimit {
+    count: number;
+    per_ms: number;
   }
 
   /**

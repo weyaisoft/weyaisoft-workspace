@@ -2334,6 +2334,90 @@
 - Intent: Show the toolbar form.
 - Description: A control drawn in the toolbar form: its parts laid out as one row.
 
+### cas.pages.showcase.trace
+
+- Type: panel
+- Title: Trace
+- Intent: Show the trace of a script run that fails.
+- Description: A panel with one button whose script logs a note, checks the stock and fails; the failure shows with its trace.
+
+### cas.pages.showcase.trace.order
+
+- Type: control
+- Title: Order more
+- Intent: Run the traced script.
+- Description: A button whose press runs the stock-check script.
+
+### cas.pages.showcase.trace.run
+
+- Type: script
+- Title: Order more
+- Intent: Check the stock before ordering, and fail with a reason when there is none.
+- Description: Starts on Order more; logs a note to its trace, compares the stock with zero and, with none left, fails with refused.
+
+### cas.pages.showcase.trace.run.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Returns once there is stock to order.
+
+### cas.pages.showcase.trace.run.enough
+
+- Type: step
+- Title: Enough?
+- Intent: Branch on whether any are left.
+- Description: A boolean branch on Any left.
+
+### cas.pages.showcase.trace.run.has
+
+- Type: rule
+- Title: Any left
+- Intent: Compare the stock with zero.
+- Description: True when the stock left is more than zero.
+
+### cas.pages.showcase.trace.run.none
+
+- Type: rule
+- Title: Zero
+- Intent: Give zero.
+- Description: A constant zero to compare the stock with.
+
+### cas.pages.showcase.trace.run.note
+
+- Type: step
+- Title: Note
+- Intent: Log that the stock is being checked.
+- Description: An info log step: it writes only to the trace.
+
+### cas.pages.showcase.trace.run.pressed
+
+- Type: step
+- Title: Order more pressed
+- Intent: Start on Order more.
+- Description: The button trigger for Order more.
+
+### cas.pages.showcase.trace.run.refuse
+
+- Type: step
+- Title: Refuse
+- Intent: Fail when there is no stock.
+- Description: A fail step with code refused.
+
+### cas.pages.showcase.trace.run.stock
+
+- Type: rule
+- Title: Stock left
+- Intent: Give the stock left.
+- Description: A constant stock of zero.
+
+### cas.pages.showcase.trace.text
+
+- Type: text
+- Title: Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the time it took each, the note it logged and the values it read and gave.
+- Intent: Say what the Trace button does.
+- Description: The body of the Trace panel.
+
 ### cas.pages.showcase.transient
 
 - Type: panel
@@ -3986,6 +4070,13 @@
 - Intent: Check an item typed with nothing picked is added.
 - Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
 
+### cas.tests.showcase.alerts_raise
+
+- Type: test
+- Title: Raise an alert
+- Intent: Check an Alerts button raises its alert.
+- Description: Urgent pressed takes the notify effect, stubbed here, and ends.
+
 ### cas.tests.showcase.compact
 
 - Type: test
@@ -4111,6 +4202,13 @@
 - Title: No signal yet test
 - Intent: Check the signals program shows the waiting line before any flip.
 - Description: No stored signals give the waiting line.
+
+### cas.tests.showcase.trace
+
+- Type: test
+- Title: Order more fails
+- Intent: Check Order more fails with refused after its note.
+- Description: Order more pressed: the note goes on, the branch takes else with no stock, and the run fails with refused.
 
 ### cas.tests.showcase.where
 
@@ -4300,6 +4398,13 @@
 - Title: Order picked test
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
+
+### cas.tests.wholesale.probe
+
+- Type: test
+- Title: Roaster probe test
+- Intent: Check the roaster probe's line asks for the probe to be checked when no reading has come.
+- Description: With no reading the probe program gives the stale line, which says to check the probe.
 
 ### shop.app
 

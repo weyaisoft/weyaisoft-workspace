@@ -232,7 +232,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     enter,
     setVariable,
     token,
-    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
+    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean)
+      ?? Object.values(machines?.scriptTraces[id] ?? {})[0],
     runsFor: id => machines?.runs(id) ?? [],
     droppedFor: id => machines?.dropped(id) ?? 0,
     cancelRun: id => run(current => current.cancel(id)),

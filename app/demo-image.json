@@ -2381,6 +2381,16 @@
    "source": {"capsule":"errorcases.failure.queue_full","path":""},
    "text": {"description":"A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime.","intent":"Declares the error-handling contract for failure.queue_full.","title_key":"capsule.errorcases.failure.queue_full.title"}
   },
+  "errorcases.failure.rate_limited": {
+   "capabilities": ["focus","hide","move","rename","reset","set","show"],
+   "declaration": {"id":"errorcases.failure.rate_limited","logic":{"op":{"code":"rate_limited","name":"fail","reason_key":"errorcases.reason.rate_limited"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"errorcases","kind":"package"}},"owner":{"id":"errorcases","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime.","intent":"Declares the error-handling contract for failure.rate_limited.","title_key":"capsule.errorcases.failure.rate_limited.title"},"type":{"id":"rule","version":1}},
+   "execution": {"op":{"code":"rate_limited","name":"fail","reason_key":"errorcases.reason.rate_limited"},"source":{"capsule":"errorcases.failure.rate_limited","path":"/logic/op"}},
+   "ports": [{"direction":"out","name":"error_code","source":{"catalogue":"core","path":"/ops/fail"},"value_type":{"format":"token","kind":"text","max_bytes":64}},{"direction":"out","name":"error_reason","source":{"catalogue":"core","path":"/ops/fail"},"value_type":{"format":"plain","kind":"text","max_bytes":200}}],
+   "renderer": "logic_node",
+   "settings": {"behaviour.closed":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.closed"}},"behaviour.expand":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.expand"}},"behaviour.opens":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.opens"}},"behaviour.push":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.push"}},"behaviour.show":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.show"}},"behaviour.splittable":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/behaviour.splittable"}},"content.chart.crosshair":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.chart.crosshair"}},"content.chart.height":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.chart.height"}},"content.chart.legend":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.chart.legend"}},"content.chart.max_lines":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.chart.max_lines"}},"content.chart.range":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.chart.range"}},"content.keymap.bindings":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.keymap.bindings"}},"content.keymap.show_hints":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.keymap.show_hints"}},"content.menu.items":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.menu.items"}},"content.menu.opens":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.menu.opens"}},"content.table.columns":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.table.columns"}},"content.table.page_size":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.table.page_size"}},"content.table.pinned_first":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.table.pinned_first"}},"content.table.sort":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/content.table.sort"}},"layout.align":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.align"}},"layout.edge":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.edge"}},"layout.edge_order":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.edge_order"}},"layout.layer":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.layer"}},"layout.length":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.length"}},"layout.length_px":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.length_px"}},"layout.max_thickness":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.max_thickness"}},"layout.min_thickness":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.min_thickness"}},"layout.on_top":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.on_top"}},"layout.space_above":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.space_above"}},"layout.space_below":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.space_below"}},"layout.thickness":{"policy":"off","source":{"catalogue":"core","path":"/types/rule/policy/layout.thickness"}}},
+   "source": {"capsule":"errorcases.failure.rate_limited","path":""},
+   "text": {"description":"A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime.","intent":"Declares the error-handling contract for failure.rate_limited.","title_key":"capsule.errorcases.failure.rate_limited.title"}
+  },
   "errorcases.failure.refused": {
    "capabilities": ["focus","hide","move","rename","reset","set","show"],
    "declaration": {"id":"errorcases.failure.refused","logic":{"op":{"code":"refused","name":"fail","reason_key":"errorcases.reason.refused"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"errorcases","kind":"package"}},"owner":{"id":"errorcases","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime.","intent":"Declares the error-handling contract for failure.refused.","title_key":"capsule.errorcases.failure.refused.title"},"type":{"id":"rule","version":1}},
@@ -7784,6 +7794,7 @@
  },
  "programs": {
   "climate.guard": {
+   "access": ["climate.guard","climate.guard.check","climate.guard.checks","climate.guard.default","climate.guard.limit","climate.guard.pick","climate.guard.tight","climate.max_humidity"],
    "order": [{"capsule":"climate.guard.checks","revision":1,"source":{"capsule":"climate.guard.checks","path":""}},{"capsule":"climate.guard.default","revision":1,"source":{"capsule":"climate.guard.default","path":""}},{"capsule":"climate.guard.limit","revision":1,"source":{"capsule":"climate.guard.limit","path":""}},{"capsule":"climate.guard.tight","revision":1,"source":{"capsule":"climate.guard.tight","path":""}},{"capsule":"climate.guard.pick","revision":1,"source":{"capsule":"climate.guard.pick","path":""}},{"capsule":"climate.guard.check","revision":1,"source":{"capsule":"climate.guard.check","path":""}}],
    "revision": 1,
    "source": {"capsule":"climate.guard","path":""},
@@ -7791,12 +7802,14 @@
    "wires": [{"from":{"capsule":"climate.guard.pick","port":"out","revision":1},"source":{"capsule":"climate.guard","path":"/wires/3"},"to":{"capsule":"climate.guard.check","port":"b","revision":1}},{"from":{"capsule":"climate.guard.default","port":"out","revision":1},"source":{"capsule":"climate.guard","path":"/wires/0"},"to":{"capsule":"climate.guard.limit","port":"otherwise","revision":1}},{"from":{"capsule":"climate.guard.tight","port":"out","revision":1},"source":{"capsule":"climate.guard","path":"/wires/2"},"to":{"capsule":"climate.guard.pick","port":"else","revision":1}},{"from":{"capsule":"climate.guard.limit","port":"out","revision":1},"source":{"capsule":"climate.guard","path":"/wires/1"},"to":{"capsule":"climate.guard.pick","port":"then","revision":1}}]
   },
   "datatypes.p": {
+   "access": ["datatypes.p","datatypes.p.date","datatypes.p.date_cache","datatypes.p.interval","datatypes.p.interval_cache","datatypes.p.interval_duration","datatypes.p.interval_duration_cache","datatypes.p.interval_int","datatypes.p.interval_int_cache","datatypes.p.interval_precision","datatypes.p.interval_precision_cache","datatypes.p.interval_timestamp","datatypes.p.interval_timestamp_cache","datatypes.p.kind_choice","datatypes.p.kind_choice_cache","datatypes.p.kind_colour","datatypes.p.kind_colour_cache","datatypes.p.kind_keymap","datatypes.p.kind_keymap_cache","datatypes.p.kind_length","datatypes.p.kind_length_cache","datatypes.p.kind_ref","datatypes.p.kind_ref_cache","datatypes.p.kind_style","datatypes.p.kind_style_cache","datatypes.p.kind_timestamp","datatypes.p.kind_timestamp_cache","datatypes.p.list","datatypes.p.list_cache","datatypes.p.map","datatypes.p.map_cache","datatypes.p.optional_absent","datatypes.p.optional_absent_cache","datatypes.p.optional_present","datatypes.p.optional_present_cache","datatypes.p.record","datatypes.p.record_cache","datatypes.p.time","datatypes.p.time_cache","datatypes.p.union","datatypes.p.union_cache","datatypes.p.zone","datatypes.p.zone_cache"],
    "order": [{"capsule":"datatypes.p.date","revision":1,"source":{"capsule":"datatypes.p.date","path":""}},{"capsule":"datatypes.p.date_cache","revision":1,"source":{"capsule":"datatypes.p.date_cache","path":""}},{"capsule":"datatypes.p.interval","revision":1,"source":{"capsule":"datatypes.p.interval","path":""}},{"capsule":"datatypes.p.interval_cache","revision":1,"source":{"capsule":"datatypes.p.interval_cache","path":""}},{"capsule":"datatypes.p.interval_duration","revision":1,"source":{"capsule":"datatypes.p.interval_duration","path":""}},{"capsule":"datatypes.p.interval_duration_cache","revision":1,"source":{"capsule":"datatypes.p.interval_duration_cache","path":""}},{"capsule":"datatypes.p.interval_int","revision":1,"source":{"capsule":"datatypes.p.interval_int","path":""}},{"capsule":"datatypes.p.interval_int_cache","revision":1,"source":{"capsule":"datatypes.p.interval_int_cache","path":""}},{"capsule":"datatypes.p.interval_precision","revision":1,"source":{"capsule":"datatypes.p.interval_precision","path":""}},{"capsule":"datatypes.p.interval_precision_cache","revision":1,"source":{"capsule":"datatypes.p.interval_precision_cache","path":""}},{"capsule":"datatypes.p.interval_timestamp","revision":1,"source":{"capsule":"datatypes.p.interval_timestamp","path":""}},{"capsule":"datatypes.p.interval_timestamp_cache","revision":1,"source":{"capsule":"datatypes.p.interval_timestamp_cache","path":""}},{"capsule":"datatypes.p.kind_choice","revision":1,"source":{"capsule":"datatypes.p.kind_choice","path":""}},{"capsule":"datatypes.p.kind_choice_cache","revision":1,"source":{"capsule":"datatypes.p.kind_choice_cache","path":""}},{"capsule":"datatypes.p.kind_colour","revision":1,"source":{"capsule":"datatypes.p.kind_colour","path":""}},{"capsule":"datatypes.p.kind_colour_cache","revision":1,"source":{"capsule":"datatypes.p.kind_colour_cache","path":""}},{"capsule":"datatypes.p.kind_keymap","revision":1,"source":{"capsule":"datatypes.p.kind_keymap","path":""}},{"capsule":"datatypes.p.kind_keymap_cache","revision":1,"source":{"capsule":"datatypes.p.kind_keymap_cache","path":""}},{"capsule":"datatypes.p.kind_length","revision":1,"source":{"capsule":"datatypes.p.kind_length","path":""}},{"capsule":"datatypes.p.kind_length_cache","revision":1,"source":{"capsule":"datatypes.p.kind_length_cache","path":""}},{"capsule":"datatypes.p.kind_ref","revision":1,"source":{"capsule":"datatypes.p.kind_ref","path":""}},{"capsule":"datatypes.p.kind_ref_cache","revision":1,"source":{"capsule":"datatypes.p.kind_ref_cache","path":""}},{"capsule":"datatypes.p.kind_style","revision":1,"source":{"capsule":"datatypes.p.kind_style","path":""}},{"capsule":"datatypes.p.kind_style_cache","revision":1,"source":{"capsule":"datatypes.p.kind_style_cache","path":""}},{"capsule":"datatypes.p.kind_timestamp","revision":1,"source":{"capsule":"datatypes.p.kind_timestamp","path":""}},{"capsule":"datatypes.p.kind_timestamp_cache","revision":1,"source":{"capsule":"datatypes.p.kind_timestamp_cache","path":""}},{"capsule":"datatypes.p.list","revision":1,"source":{"capsule":"datatypes.p.list","path":""}},{"capsule":"datatypes.p.list_cache","revision":1,"source":{"capsule":"datatypes.p.list_cache","path":""}},{"capsule":"datatypes.p.map","revision":1,"source":{"capsule":"datatypes.p.map","path":""}},{"capsule":"datatypes.p.map_cache","revision":1,"source":{"capsule":"datatypes.p.map_cache","path":""}},{"capsule":"datatypes.p.optional_absent","revision":1,"source":{"capsule":"datatypes.p.optional_absent","path":""}},{"capsule":"datatypes.p.optional_absent_cache","revision":1,"source":{"capsule":"datatypes.p.optional_absent_cache","path":""}},{"capsule":"datatypes.p.optional_present","revision":1,"source":{"capsule":"datatypes.p.optional_present","path":""}},{"capsule":"datatypes.p.optional_present_cache","revision":1,"source":{"capsule":"datatypes.p.optional_present_cache","path":""}},{"capsule":"datatypes.p.record","revision":1,"source":{"capsule":"datatypes.p.record","path":""}},{"capsule":"datatypes.p.record_cache","revision":1,"source":{"capsule":"datatypes.p.record_cache","path":""}},{"capsule":"datatypes.p.time","revision":1,"source":{"capsule":"datatypes.p.time","path":""}},{"capsule":"datatypes.p.time_cache","revision":1,"source":{"capsule":"datatypes.p.time_cache","path":""}},{"capsule":"datatypes.p.union","revision":1,"source":{"capsule":"datatypes.p.union","path":""}},{"capsule":"datatypes.p.union_cache","revision":1,"source":{"capsule":"datatypes.p.union_cache","path":""}},{"capsule":"datatypes.p.zone","revision":1,"source":{"capsule":"datatypes.p.zone","path":""}},{"capsule":"datatypes.p.zone_cache","revision":1,"source":{"capsule":"datatypes.p.zone_cache","path":""}}],
    "revision": 1,
    "source": {"capsule":"datatypes.p","path":""},
    "wires": [{"from":{"capsule":"datatypes.p.date","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/11"},"to":{"capsule":"datatypes.p.date_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.interval","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/6"},"to":{"capsule":"datatypes.p.interval_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.interval_duration","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/8"},"to":{"capsule":"datatypes.p.interval_duration_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.interval_int","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/7"},"to":{"capsule":"datatypes.p.interval_int_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.interval_precision","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/10"},"to":{"capsule":"datatypes.p.interval_precision_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.interval_timestamp","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/9"},"to":{"capsule":"datatypes.p.interval_timestamp_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_choice","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/14"},"to":{"capsule":"datatypes.p.kind_choice_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_colour","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/15"},"to":{"capsule":"datatypes.p.kind_colour_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_keymap","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/20"},"to":{"capsule":"datatypes.p.kind_keymap_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_length","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/16"},"to":{"capsule":"datatypes.p.kind_length_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_ref","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/18"},"to":{"capsule":"datatypes.p.kind_ref_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_style","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/19"},"to":{"capsule":"datatypes.p.kind_style_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.kind_timestamp","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/17"},"to":{"capsule":"datatypes.p.kind_timestamp_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.list","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/4"},"to":{"capsule":"datatypes.p.list_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.map","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/5"},"to":{"capsule":"datatypes.p.map_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.optional_absent","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/0"},"to":{"capsule":"datatypes.p.optional_absent_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.optional_present","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/1"},"to":{"capsule":"datatypes.p.optional_present_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.record","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/3"},"to":{"capsule":"datatypes.p.record_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.time","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/12"},"to":{"capsule":"datatypes.p.time_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.union","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/2"},"to":{"capsule":"datatypes.p.union_cache","port":"value","revision":1}},{"from":{"capsule":"datatypes.p.zone","port":"out","revision":1},"source":{"capsule":"datatypes.p","path":"/wires/13"},"to":{"capsule":"datatypes.p.zone_cache","port":"value","revision":1}}]
   },
   "feed.watch": {
+   "access": ["feed.watch","feed.watch.above","feed.watch.humidity","feed.watch.limit"],
    "order": [{"capsule":"feed.watch.humidity","revision":1,"source":{"capsule":"feed.watch.humidity","path":""}},{"capsule":"feed.watch.limit","revision":1,"source":{"capsule":"feed.watch.limit","path":""}},{"capsule":"feed.watch.above","revision":1,"source":{"capsule":"feed.watch.above","path":""}}],
    "revision": 1,
    "source": {"capsule":"feed.watch","path":""},
@@ -7804,6 +7817,7 @@
    "wires": [{"from":{"capsule":"feed.watch.humidity","port":"out","revision":1},"source":{"capsule":"feed.watch","path":"/wires/0"},"to":{"capsule":"feed.watch.above","port":"a","revision":1}},{"from":{"capsule":"feed.watch.limit","port":"out","revision":1},"source":{"capsule":"feed.watch","path":"/wires/1"},"to":{"capsule":"feed.watch.above","port":"b","revision":1}}]
   },
   "follow.check": {
+   "access": ["follow.check","follow.check.minlevel","follow.min_level","follow.min_level.cmp","follow.min_level.floor"],
    "order": [{"capsule":"follow.check.minlevel","revision":1,"source":{"capsule":"follow.check.minlevel","path":""}}],
    "revision": 1,
    "source": {"capsule":"follow.check","path":""},
@@ -7811,12 +7825,14 @@
    "wires": []
   },
   "follow.min_level": {
+   "access": ["follow.min_level","follow.min_level.cmp","follow.min_level.floor"],
    "order": [{"capsule":"follow.min_level.floor","revision":1,"source":{"capsule":"follow.min_level.floor","path":""}},{"capsule":"follow.min_level.cmp","revision":1,"source":{"capsule":"follow.min_level.cmp","path":""}}],
    "revision": 2,
    "source": {"capsule":"follow.min_level","path":""},
    "wires": [{"from":{"capsule":"follow.min_level.cmp","port":"out","revision":1},"source":{"capsule":"follow.min_level","path":"/wires/2"},"to":{"capsule":"follow.min_level","port":"ok","revision":2}},{"from":{"capsule":"follow.min_level","port":"level","revision":2},"source":{"capsule":"follow.min_level","path":"/wires/0"},"to":{"capsule":"follow.min_level.cmp","port":"a","revision":1}},{"from":{"capsule":"follow.min_level.floor","port":"out","revision":1},"source":{"capsule":"follow.min_level","path":"/wires/1"},"to":{"capsule":"follow.min_level.cmp","port":"b","revision":1}}]
   },
   "lib.check": {
+   "access": ["lib.check","lib.check.minlevel","lib.min_level","lib.min_level.cmp","lib.min_level.floor"],
    "order": [{"capsule":"lib.check.minlevel","revision":1,"source":{"capsule":"lib.check.minlevel","path":""}}],
    "revision": 1,
    "source": {"capsule":"lib.check","path":""},
@@ -7824,18 +7840,21 @@
    "wires": []
   },
   "lib.min_level": {
+   "access": ["lib.min_level","lib.min_level.cmp","lib.min_level.floor"],
    "order": [{"capsule":"lib.min_level.floor","revision":1,"source":{"capsule":"lib.min_level.floor","path":""}},{"capsule":"lib.min_level.cmp","revision":1,"source":{"capsule":"lib.min_level.cmp","path":""}}],
    "revision": 1,
    "source": {"capsule":"lib.min_level","path":""},
    "wires": [{"from":{"capsule":"lib.min_level.cmp","port":"out","revision":1},"source":{"capsule":"lib.min_level","path":"/wires/2"},"to":{"capsule":"lib.min_level","port":"ok","revision":1}},{"from":{"capsule":"lib.min_level","port":"level","revision":1},"source":{"capsule":"lib.min_level","path":"/wires/0"},"to":{"capsule":"lib.min_level.cmp","port":"a","revision":1}},{"from":{"capsule":"lib.min_level.floor","port":"out","revision":1},"source":{"capsule":"lib.min_level","path":"/wires/1"},"to":{"capsule":"lib.min_level.cmp","port":"b","revision":1}}]
   },
   "matrixports.program": {
+   "access": ["matrixports.any","matrixports.clamp","matrixports.clock","matrixports.cycle","matrixports.disabled","matrixports.emit","matrixports.input","matrixports.latch","matrixports.member","matrixports.not","matrixports.peak","matrixports.program","matrixports.range","matrixports.round","matrixports.sample"],
    "order": [{"capsule":"matrixports.any","revision":1,"source":{"capsule":"matrixports.any","path":""}},{"capsule":"matrixports.clamp","revision":1,"source":{"capsule":"matrixports.clamp","path":""}},{"capsule":"matrixports.clock","revision":1,"source":{"capsule":"matrixports.clock","path":""}},{"capsule":"matrixports.cycle","revision":1,"source":{"capsule":"matrixports.cycle","path":""}},{"capsule":"matrixports.disabled","revision":1,"source":{"capsule":"matrixports.disabled","path":""}},{"capsule":"matrixports.emit","revision":1,"source":{"capsule":"matrixports.emit","path":""}},{"capsule":"matrixports.input","revision":1,"source":{"capsule":"matrixports.input","path":""}},{"capsule":"matrixports.latch","revision":1,"source":{"capsule":"matrixports.latch","path":""}},{"capsule":"matrixports.member","revision":1,"source":{"capsule":"matrixports.member","path":""}},{"capsule":"matrixports.not","revision":1,"source":{"capsule":"matrixports.not","path":""}},{"capsule":"matrixports.peak","revision":1,"source":{"capsule":"matrixports.peak","path":""}},{"capsule":"matrixports.range","revision":1,"source":{"capsule":"matrixports.range","path":""}},{"capsule":"matrixports.round","revision":1,"source":{"capsule":"matrixports.round","path":""}},{"capsule":"matrixports.sample","revision":1,"source":{"capsule":"matrixports.sample","path":""}}],
    "revision": 1,
    "source": {"capsule":"matrixports.program","path":""},
    "wires": []
   },
   "monitor.damp": {
+   "access": ["cells.humidity","monitor.damp","monitor.damp.gate","monitor.damp.minimum"],
    "order": [{"capsule":"cells.humidity","revision":1,"source":{"capsule":"cells.humidity","path":""}},{"capsule":"monitor.damp.minimum","revision":1,"source":{"capsule":"monitor.damp.minimum","path":""}},{"capsule":"monitor.damp.gate","revision":1,"source":{"capsule":"monitor.damp.gate","path":""}}],
    "revision": 1,
    "source": {"capsule":"monitor.damp","path":""},
@@ -7843,54 +7862,63 @@
    "wires": [{"from":{"capsule":"cells.humidity","port":"value","revision":1},"source":{"capsule":"monitor.damp","path":"/wires/0"},"to":{"capsule":"monitor.damp.gate","port":"a","revision":1}},{"from":{"capsule":"monitor.damp.minimum","port":"out","revision":1},"source":{"capsule":"monitor.damp","path":"/wires/1"},"to":{"capsule":"monitor.damp.gate","port":"b","revision":1}}]
   },
   "observability.data_program": {
+   "access": ["observability.data_program","observability.data_program.value"],
    "order": [{"capsule":"observability.data_program.value","revision":1,"source":{"capsule":"observability.data_program.value","path":""}}],
    "revision": 1,
    "source": {"capsule":"observability.data_program","path":""},
    "wires": [{"from":{"capsule":"observability.data_program.value","port":"out","revision":1},"source":{"capsule":"observability.data_program","path":"/wires/0"},"to":{"capsule":"observability.data_program","port":"out","revision":1}}]
   },
   "observability.emitter": {
+   "access": ["observability.emitter","observability.emitter.raise"],
    "order": [{"capsule":"observability.emitter.raise","revision":1,"source":{"capsule":"observability.emitter.raise","path":""}}],
    "revision": 1,
    "source": {"capsule":"observability.emitter","path":""},
    "wires": []
   },
   "observability.program": {
+   "access": ["observability.program","observability.program.derived","observability.program.invert","observability.program.private","observability.program.setting"],
    "order": [{"capsule":"observability.program.invert","revision":1,"source":{"capsule":"observability.program.invert","path":""}},{"capsule":"observability.program.private","revision":1,"source":{"capsule":"observability.program.private","path":""}},{"capsule":"observability.program.derived","revision":1,"source":{"capsule":"observability.program.derived","path":""}},{"capsule":"observability.program.setting","revision":1,"source":{"capsule":"observability.program.setting","path":""}}],
    "revision": 1,
    "source": {"capsule":"observability.program","path":""},
    "wires": [{"from":{"capsule":"observability.program.derived","port":"out","revision":1},"source":{"capsule":"observability.program","path":"/wires/3"},"to":{"capsule":"observability.program","port":"hidden","revision":1}},{"from":{"capsule":"observability.program.invert","port":"out","revision":1},"source":{"capsule":"observability.program","path":"/wires/1"},"to":{"capsule":"observability.program","port":"out","revision":1}},{"from":{"capsule":"observability.program.private","port":"out","revision":1},"source":{"capsule":"observability.program","path":"/wires/2"},"to":{"capsule":"observability.program.derived","port":"in","revision":1}},{"from":{"capsule":"observability.program","port":"value","revision":1},"source":{"capsule":"observability.program","path":"/wires/0"},"to":{"capsule":"observability.program.invert","port":"in","revision":1}}]
   },
   "relayuse.pass": {
+   "access": ["relayuse.pass"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"relayuse.pass","path":""},
    "wires": [{"from":{"capsule":"relayuse.pass","port":"key","revision":1},"source":{"capsule":"relayuse.pass","path":"/wires/0"},"to":{"capsule":"relayuse.pass","port":"passed","revision":1}}]
   },
   "reviewchecks.emitter": {
+   "access": ["reviewchecks.emitter","reviewchecks.emitter.raise","reviewchecks.emitter.value"],
    "order": [{"capsule":"reviewchecks.emitter.raise","revision":1,"source":{"capsule":"reviewchecks.emitter.raise","path":""}},{"capsule":"reviewchecks.emitter.value","revision":1,"source":{"capsule":"reviewchecks.emitter.value","path":""}}],
    "revision": 1,
    "source": {"capsule":"reviewchecks.emitter","path":""},
    "wires": [{"from":{"capsule":"reviewchecks.emitter.value","port":"out","revision":1},"source":{"capsule":"reviewchecks.emitter","path":"/wires/0"},"to":{"capsule":"reviewchecks.emitter","port":"out","revision":1}}]
   },
   "reviewchecks.mapper": {
+   "access": ["reviewchecks.mapper","reviewchecks.mapper.raise","reviewchecks.mapper.value"],
    "order": [{"capsule":"reviewchecks.mapper.raise","revision":1,"source":{"capsule":"reviewchecks.mapper.raise","path":""}},{"capsule":"reviewchecks.mapper.value","revision":1,"source":{"capsule":"reviewchecks.mapper.value","path":""}}],
    "revision": 1,
    "source": {"capsule":"reviewchecks.mapper","path":""},
    "wires": [{"from":{"capsule":"reviewchecks.mapper.value","port":"out","revision":1},"source":{"capsule":"reviewchecks.mapper","path":"/wires/0"},"to":{"capsule":"reviewchecks.mapper","port":"out","revision":1}}]
   },
   "reviewchecks.nested_script.program": {
+   "access": ["reviewchecks.nested_script.program","reviewchecks.nested_script.program.raise","reviewchecks.nested_script.program.value"],
    "order": [{"capsule":"reviewchecks.nested_script.program.raise","revision":1,"source":{"capsule":"reviewchecks.nested_script.program.raise","path":""}},{"capsule":"reviewchecks.nested_script.program.value","revision":1,"source":{"capsule":"reviewchecks.nested_script.program.value","path":""}}],
    "revision": 1,
    "source": {"capsule":"reviewchecks.nested_script.program","path":""},
    "wires": [{"from":{"capsule":"reviewchecks.nested_script.program.value","port":"out","revision":1},"source":{"capsule":"reviewchecks.nested_script.program","path":"/wires/0"},"to":{"capsule":"reviewchecks.nested_script.program","port":"out","revision":1}}]
   },
   "reviewchecks.secret_program": {
+   "access": ["reviewchecks.secret_program","reviewchecks.secret_program.input","reviewchecks.shared"],
    "order": [{"capsule":"reviewchecks.secret_program.input","revision":1,"source":{"capsule":"reviewchecks.secret_program.input","path":""}}],
    "revision": 1,
    "source": {"capsule":"reviewchecks.secret_program","path":""},
    "wires": []
   },
   "runrules.p": {
+   "access": ["runrules.p","runrules.p.all","runrules.p.cache","runrules.p.source","runrules.p.timer","runrules.p.window"],
    "order": [{"capsule":"runrules.p.cache","revision":1,"source":{"capsule":"runrules.p.cache","path":""}},{"capsule":"runrules.p.source","revision":1,"source":{"capsule":"runrules.p.source","path":""}},{"capsule":"runrules.p.all","revision":1,"source":{"capsule":"runrules.p.all","path":""}},{"capsule":"runrules.p.timer","revision":1,"source":{"capsule":"runrules.p.timer","path":""}},{"capsule":"runrules.p.window","revision":1,"source":{"capsule":"runrules.p.window","path":""}}],
    "revision": 1,
    "source": {"capsule":"runrules.p","path":""},
@@ -7898,42 +7926,49 @@
    "wires": [{"from":{"capsule":"runrules.p.source","port":"out","revision":1},"source":{"capsule":"runrules.p","path":"/wires/1"},"to":{"capsule":"runrules.p.all","port":"in","revision":1}},{"from":{"capsule":"runrules.p.cache","port":"out","revision":1},"source":{"capsule":"runrules.p","path":"/wires/2"},"to":{"capsule":"runrules.p.all","port":"in","revision":1}},{"from":{"capsule":"runrules.p.source","port":"out","revision":1},"source":{"capsule":"runrules.p","path":"/wires/0"},"to":{"capsule":"runrules.p.cache","port":"value","revision":1}}]
   },
   "runrules.u1": {
+   "access": ["runrules.p","runrules.p.all","runrules.p.cache","runrules.p.source","runrules.p.timer","runrules.p.window","runrules.u1","runrules.u1.use"],
    "order": [{"capsule":"runrules.u1.use","revision":1,"source":{"capsule":"runrules.u1.use","path":""}}],
    "revision": 1,
    "source": {"capsule":"runrules.u1","path":""},
    "wires": []
   },
   "runrules.u2": {
+   "access": ["runrules.p","runrules.p.all","runrules.p.cache","runrules.p.source","runrules.p.timer","runrules.p.window","runrules.u1","runrules.u1.use","runrules.u2","runrules.u2.use"],
    "order": [{"capsule":"runrules.u2.use","revision":1,"source":{"capsule":"runrules.u2.use","path":""}}],
    "revision": 1,
    "source": {"capsule":"runrules.u2","path":""},
    "wires": []
   },
   "sales.monthly": {
+   "access": ["sales.monthly","sales.monthly.figures"],
    "order": [{"capsule":"sales.monthly.figures","revision":1,"source":{"capsule":"sales.monthly.figures","path":""}}],
    "revision": 1,
    "source": {"capsule":"sales.monthly","path":""},
    "wires": [{"from":{"capsule":"sales.monthly.figures","port":"out","revision":1},"source":{"capsule":"sales.monthly","path":"/wires/0"},"to":{"capsule":"sales.monthly","port":"months","revision":1}}]
   },
   "spatial.p": {
+   "access": ["spatial.p","spatial.p.box","spatial.p.box_cache","spatial.p.point","spatial.p.point_cache","spatial.p.vector","spatial.p.vector_cache"],
    "order": [{"capsule":"spatial.p.box","revision":1,"source":{"capsule":"spatial.p.box","path":""}},{"capsule":"spatial.p.box_cache","revision":1,"source":{"capsule":"spatial.p.box_cache","path":""}},{"capsule":"spatial.p.point","revision":1,"source":{"capsule":"spatial.p.point","path":""}},{"capsule":"spatial.p.point_cache","revision":1,"source":{"capsule":"spatial.p.point_cache","path":""}},{"capsule":"spatial.p.vector","revision":1,"source":{"capsule":"spatial.p.vector","path":""}},{"capsule":"spatial.p.vector_cache","revision":1,"source":{"capsule":"spatial.p.vector_cache","path":""}}],
    "revision": 1,
    "source": {"capsule":"spatial.p","path":""},
    "wires": [{"from":{"capsule":"spatial.p.box","port":"out","revision":1},"source":{"capsule":"spatial.p","path":"/wires/2"},"to":{"capsule":"spatial.p.box_cache","port":"value","revision":1}},{"from":{"capsule":"spatial.p.point","port":"out","revision":1},"source":{"capsule":"spatial.p","path":"/wires/0"},"to":{"capsule":"spatial.p.point_cache","port":"value","revision":1}},{"from":{"capsule":"spatial.p.vector","port":"out","revision":1},"source":{"capsule":"spatial.p","path":"/wires/1"},"to":{"capsule":"spatial.p.vector_cache","port":"value","revision":1}}]
   },
   "statusline.panel.main": {
+   "access": ["statusline.panel.main","statusline.panel.main.message"],
    "order": [{"capsule":"statusline.panel.main.message","revision":1,"source":{"capsule":"statusline.panel.main.message","path":""}}],
    "revision": 1,
    "source": {"capsule":"statusline.panel.main","path":""},
    "wires": [{"from":{"capsule":"statusline.panel.main.message","port":"out","revision":1},"source":{"capsule":"statusline.panel.main","path":"/wires/0"},"to":{"capsule":"statusline.panel.main","port":"status","revision":1}}]
   },
   "timers.left": {
+   "access": ["timers.left","timers.left.between","timers.left.now","timers.left.until"],
    "order": [{"capsule":"timers.left.now","revision":1,"source":{"capsule":"timers.left.now","path":""}},{"capsule":"timers.left.until","revision":1,"source":{"capsule":"timers.left.until","path":""}},{"capsule":"timers.left.between","revision":1,"source":{"capsule":"timers.left.between","path":""}}],
    "revision": 1,
    "source": {"capsule":"timers.left","path":""},
    "wires": [{"from":{"capsule":"timers.left.between","port":"out","revision":1},"source":{"capsule":"timers.left","path":"/wires/2"},"to":{"capsule":"timers.left","port":"left","revision":1}},{"from":{"capsule":"timers.left.now","port":"out","revision":1},"source":{"capsule":"timers.left","path":"/wires/0"},"to":{"capsule":"timers.left.between","port":"from","revision":1}},{"from":{"capsule":"timers.left.until","port":"out","revision":1},"source":{"capsule":"timers.left","path":"/wires/1"},"to":{"capsule":"timers.left.between","port":"to","revision":1}}]
   },
   "typeduse.caller_program": {
+   "access": ["typeduse.caller_program","typeduse.caller_program.use","typeduse.leaf_program"],
    "order": [{"capsule":"typeduse.caller_program.use","revision":1,"source":{"capsule":"typeduse.caller_program.use","path":""}}],
    "revision": 1,
    "source": {"capsule":"typeduse.caller_program","path":""},
@@ -7941,36 +7976,42 @@
    "wires": []
   },
   "typeduse.leaf_program": {
+   "access": ["typeduse.leaf_program"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"typeduse.leaf_program","path":""},
    "wires": [{"from":{"capsule":"typeduse.leaf_program","port":"value","revision":1},"source":{"capsule":"typeduse.leaf_program","path":"/wires/0"},"to":{"capsule":"typeduse.leaf_program","port":"out","revision":1}}]
   },
   "typeops.keyer": {
+   "access": ["typeops.keyer"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"typeops.keyer","path":""},
    "wires": []
   },
   "typeops.mapper": {
+   "access": ["typeops.mapper"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"typeops.mapper","path":""},
    "wires": []
   },
   "typeops.p": {
+   "access": ["typeops.keyer","typeops.mapper","typeops.p","typeops.p.date_add","typeops.p.each","typeops.p.filter","typeops.p.format","typeops.p.group","typeops.p.interval_contains","typeops.p.interval_make","typeops.p.interval_math","typeops.p.interval_read","typeops.p.map","typeops.p.open_interval","typeops.p.optional_field","typeops.p.optional_make","typeops.p.optional_read","typeops.p.record_alias","typeops.p.record_constructor","typeops.p.record_get","typeops.p.record_make","typeops.p.reduce","typeops.p.sort","typeops.p.time_add","typeops.p.time_at","typeops.p.time_parts","typeops.p.union_make","typeops.p.union_read","typeops.predicate","typeops.reducer"],
    "order": [{"capsule":"typeops.p.date_add","revision":1,"source":{"capsule":"typeops.p.date_add","path":""}},{"capsule":"typeops.p.each","revision":1,"source":{"capsule":"typeops.p.each","path":""}},{"capsule":"typeops.p.filter","revision":1,"source":{"capsule":"typeops.p.filter","path":""}},{"capsule":"typeops.p.format","revision":1,"source":{"capsule":"typeops.p.format","path":""}},{"capsule":"typeops.p.group","revision":1,"source":{"capsule":"typeops.p.group","path":""}},{"capsule":"typeops.p.interval_make","revision":1,"source":{"capsule":"typeops.p.interval_make","path":""}},{"capsule":"typeops.p.interval_contains","revision":1,"source":{"capsule":"typeops.p.interval_contains","path":""}},{"capsule":"typeops.p.interval_math","revision":1,"source":{"capsule":"typeops.p.interval_math","path":""}},{"capsule":"typeops.p.interval_read","revision":1,"source":{"capsule":"typeops.p.interval_read","path":""}},{"capsule":"typeops.p.map","revision":1,"source":{"capsule":"typeops.p.map","path":""}},{"capsule":"typeops.p.open_interval","revision":1,"source":{"capsule":"typeops.p.open_interval","path":""}},{"capsule":"typeops.p.optional_field","revision":1,"source":{"capsule":"typeops.p.optional_field","path":""}},{"capsule":"typeops.p.optional_make","revision":1,"source":{"capsule":"typeops.p.optional_make","path":""}},{"capsule":"typeops.p.optional_read","revision":1,"source":{"capsule":"typeops.p.optional_read","path":""}},{"capsule":"typeops.p.record_alias","revision":1,"source":{"capsule":"typeops.p.record_alias","path":""}},{"capsule":"typeops.p.record_constructor","revision":1,"source":{"capsule":"typeops.p.record_constructor","path":""}},{"capsule":"typeops.p.record_make","revision":1,"source":{"capsule":"typeops.p.record_make","path":""}},{"capsule":"typeops.p.record_get","revision":1,"source":{"capsule":"typeops.p.record_get","path":""}},{"capsule":"typeops.p.reduce","revision":1,"source":{"capsule":"typeops.p.reduce","path":""}},{"capsule":"typeops.p.sort","revision":1,"source":{"capsule":"typeops.p.sort","path":""}},{"capsule":"typeops.p.time_add","revision":1,"source":{"capsule":"typeops.p.time_add","path":""}},{"capsule":"typeops.p.time_at","revision":1,"source":{"capsule":"typeops.p.time_at","path":""}},{"capsule":"typeops.p.time_parts","revision":1,"source":{"capsule":"typeops.p.time_parts","path":""}},{"capsule":"typeops.p.union_make","revision":1,"source":{"capsule":"typeops.p.union_make","path":""}},{"capsule":"typeops.p.union_read","revision":1,"source":{"capsule":"typeops.p.union_read","path":""}}],
    "revision": 1,
    "source": {"capsule":"typeops.p","path":""},
    "wires": [{"from":{"capsule":"typeops.p.interval_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/4"},"to":{"capsule":"typeops.p.interval_contains","port":"interval","revision":1}},{"from":{"capsule":"typeops.p.interval_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/5"},"to":{"capsule":"typeops.p.interval_math","port":"a","revision":1}},{"from":{"capsule":"typeops.p.interval_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/6"},"to":{"capsule":"typeops.p.interval_math","port":"b","revision":1}},{"from":{"capsule":"typeops.p.interval_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/3"},"to":{"capsule":"typeops.p.interval_read","port":"value","revision":1}},{"from":{"capsule":"typeops.p.optional_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/1"},"to":{"capsule":"typeops.p.optional_read","port":"value","revision":1}},{"from":{"capsule":"typeops.p.record_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/0"},"to":{"capsule":"typeops.p.record_get","port":"record","revision":1}},{"from":{"capsule":"typeops.p.map","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/7"},"to":{"capsule":"typeops.p.sort","port":"items","revision":1}},{"from":{"capsule":"typeops.p.union_make","port":"out","revision":1},"source":{"capsule":"typeops.p","path":"/wires/2"},"to":{"capsule":"typeops.p.union_read","port":"value","revision":1}}]
   },
   "typeops.predicate": {
+   "access": ["typeops.predicate"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"typeops.predicate","path":""},
    "wires": []
   },
   "typeops.reducer": {
+   "access": ["typeops.reducer"],
    "order": [],
    "revision": 1,
    "source": {"capsule":"typeops.reducer","path":""},
@@ -8658,6 +8699,7 @@
    "capsule.errorcases.failure.overflow.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.overflow.title"},"text":"failure overflow"},
    "capsule.errorcases.failure.parse_failed.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.parse_failed.title"},"text":"failure parse_failed"},
    "capsule.errorcases.failure.queue_full.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.queue_full.title"},"text":"failure queue_full"},
+   "capsule.errorcases.failure.rate_limited.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.rate_limited.title"},"text":"failure rate_limited"},
    "capsule.errorcases.failure.refused.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.refused.title"},"text":"failure refused"},
    "capsule.errorcases.failure.step_budget.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.step_budget.title"},"text":"failure step_budget"},
    "capsule.errorcases.failure.time_budget.title": {"source":{"package":"errorcases","path":"/text/capsule.errorcases.failure.time_budget.title"},"text":"failure time_budget"},
@@ -9711,6 +9753,7 @@
    "errorcases.reason.overflow": {"source":{"package":"errorcases","path":"/text/errorcases.reason.overflow"},"text":"The run failed with overflow."},
    "errorcases.reason.parse_failed": {"source":{"package":"errorcases","path":"/text/errorcases.reason.parse_failed"},"text":"The run failed with parse failed."},
    "errorcases.reason.queue_full": {"source":{"package":"errorcases","path":"/text/errorcases.reason.queue_full"},"text":"The run failed with queue full."},
+   "errorcases.reason.rate_limited": {"source":{"package":"errorcases","path":"/text/errorcases.reason.rate_limited"},"text":"The run failed with rate limited."},
    "errorcases.reason.refused": {"source":{"package":"errorcases","path":"/text/errorcases.reason.refused"},"text":"The run failed with refused."},
    "errorcases.reason.step_budget": {"source":{"package":"errorcases","path":"/text/errorcases.reason.step_budget"},"text":"The run failed with step budget."},
    "errorcases.reason.time_budget": {"source":{"package":"errorcases","path":"/text/errorcases.reason.time_budget"},"text":"The run failed with time budget."},

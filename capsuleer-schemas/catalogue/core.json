@@ -111,6 +111,10 @@
    "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
   },
   {
+   "id": "rate_limited",
+   "description": "An effect action was taken more often than its rate_limit allows, so the step was refused and nothing was handed on."
+  },
+  {
    "id": "file_unavailable",
    "description": "A run read a file whose content the host didn't give it with the run, or gave content that doesn't match the file's hash or size."
   }
@@ -7096,7 +7100,11 @@
    ],
    "moves_money": false,
    "needs_approval": false,
-   "request_lifetime_ms": 3600000
+   "request_lifetime_ms": 3600000,
+   "rate_limit": {
+    "count": 5,
+    "per_ms": 10000
+   }
   },
   {
    "id": "open_capsule",

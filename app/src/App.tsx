@@ -1058,7 +1058,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
-          hide={image.text[locale]?.['cas.trace.hide']?.text} />}
+          hide={image.text[locale]?.['cas.trace.hide']?.text} words={key => image.text[locale]?.[key]?.text ?? key} />}
         {frame.machines?.runsFor && <LiveRuns runs={frame.machines.runsFor(id)} dropped={frame.machines.droppedFor?.(id) ?? 0}
           cancel={run => frame.machines?.cancelRun?.(run)}
           title={step => { try { return capsuleTitle(image, locale, step) } catch { return step } }}

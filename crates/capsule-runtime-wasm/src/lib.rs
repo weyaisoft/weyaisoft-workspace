@@ -64,12 +64,14 @@ fn array<'a>(v: &'a Json, key: &str) -> Result<&'a [Json], Error> {
 struct Hosted {
     session: ManuallyDrop<Session<'static>>,
     image: *mut Image,
+    /// The run id each traced live run's trace is written under, by live run id, until the run ends (BRN-0130 O1).
+    traces: BTreeMap<u64, String>,
 }
 impl Hosted {
     fn new(image: Image, locale: &str) -> Self {
         let image = Box::into_raw(Box::new(image));
         let borrowed = unsafe { &*image };
-        Self { session: ManuallyDrop::new(Session::new(borrowed, locale)), image }
+        Self { session: ManuallyDrop::new(Session::new(borrowed, locale)), image, traces: BTreeMap::new() }
     }
     fn image(&self) -> &Image { unsafe { &*self.image } }
 }
@@ -210,23 +212,32 @@ impl Held {
 
 /// BRN-0130: what one live-run call did, each run's news as `{id, script, trigger, tag, state, waiting, run, effects,
 /// emits, chain, reason, recorded}` (src/live.rs says what each holds), the runs still waiting or queued, and the
-/// lasting values the session then holds.
-fn live(session: &Session, reports: Vec<LiveReport>) -> Json {
+/// lasting values the session then holds. A run that ends carries its trace when the host asked for one as it started.
+fn live(session: &Session, image: &Image, traces: &mut BTreeMap<u64, String>, reports: Vec<LiveReport>) -> Json {
     let waiting = |w: &Option<(String, i64)>| w.as_ref().map_or(Json::Null, |(step, wake)| json!({"step":step,"wake":wake}));
     let timed = |records: &[(String, i64, Json)], name: &str, data: &str| records.iter()
         .map(|(id, at, payload)| json!({name: id, "at": at, data: payload})).collect::<Vec<_>>();
-    let reports: Vec<Json> = reports.into_iter().map(|r| json!({
-        "id": r.id, "script": r.script, "trigger": r.trigger, "tag": r.tag,
-        "state": match r.state { LiveState::Finished => "finished", LiveState::Waiting => "waiting", LiveState::Queued => "queued",
-            LiveState::Dropped => "dropped", LiveState::Cancelled => "cancelled", LiveState::Refused => "refused" },
-        "waiting": waiting(&r.waiting),
-        "run": r.run.map_or(Json::Null, script),
-        "effects": effects(&r.effects), "emits": emits(&r.emits),
-        "chain": r.chain.map_or(Json::Null, |c| c.to_json()),
-        "reason": r.reason.as_ref().map_or(Json::Null, Runtime::to_json),
-        "recorded": r.recorded.map_or(Json::Null, |(at, events, completions, until)| json!({ "at": at,
-            "events": timed(&events, "event", "payload"), "completions": timed(&completions, "step", "outputs"), "until": until })),
-    })).collect();
+    let reports: Vec<Json> = reports.into_iter().map(|r| {
+        let id = if matches!(r.state, LiveState::Waiting | LiveState::Queued) { None } else { traces.remove(&r.id) };
+        let run = r.run.map_or(Json::Null, |run| {
+            let (document, secret) = (id.map(|id| run.trace(image, &id)), run.reached_secret());
+            let mut json = script(run);
+            traced(&mut json, document, secret);
+            json
+        });
+        json!({
+            "id": r.id, "script": r.script, "trigger": r.trigger, "tag": r.tag,
+            "state": match r.state { LiveState::Finished => "finished", LiveState::Waiting => "waiting", LiveState::Queued => "queued",
+                LiveState::Dropped => "dropped", LiveState::Cancelled => "cancelled", LiveState::Refused => "refused" },
+            "waiting": waiting(&r.waiting),
+            "run": run,
+            "effects": effects(&r.effects), "emits": emits(&r.emits),
+            "chain": r.chain.map_or(Json::Null, |c| c.to_json()),
+            "reason": r.reason.as_ref().map_or(Json::Null, Runtime::to_json),
+            "recorded": r.recorded.map_or(Json::Null, |(at, events, completions, until)| json!({ "at": at,
+                "events": timed(&events, "event", "payload"), "completions": timed(&completions, "step", "outputs"), "until": until })),
+        })
+    }).collect();
     let runs: Vec<Json> = session.live_runs().into_iter().map(|r| json!({"id":r.id,"script":r.script,"trigger":r.trigger,"tag":r.tag,
         "waiting":waiting(&r.waiting)})).collect();
     json!({"reports":reports,"runs":runs,"lasting":lasting(session)})
@@ -258,6 +269,17 @@ fn keep(session: &mut Session, v: &Json) -> Result<Vec<Json>, Error> {
     }.err().map(|r| { let mut e = held.json(); e["code"] = json!(r.code); e["reason"] = json!(r.message); e })).collect())
 }
 
+/// Adds the trace the host asked for to a reply, or why it couldn't be written, and whether a secret decided the run.
+fn traced(r: &mut Json, document: Option<Result<Json, capsule_runtime::Refusal>>, secret: bool) {
+    let asked = document.is_some();
+    match document {
+        Some(Ok(document)) => r["trace"] = document,
+        Some(Err(e)) => r["trace_refused"] = json!({"code":e.code,"reason":e.message}),
+        None => {}
+    }
+    if asked { r["secret"] = json!(secret); }
+}
+
 fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let v: Json = serde_json::from_slice(bytes).map_err(|e| bad(format!("request isn't JSON: {e}")))?;
     let op = text(&v,"op")?;
@@ -265,12 +287,12 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
-        "run" => &["op","session","script","trigger","inputs","chain","failed_before"],
-        "live_run" => &["op","session","script","trigger","inputs","chain","failed_before","tag"],
+        "run" => &["op","session","script","trigger","inputs","chain","failed_before","trace"],
+        "live_run" => &["op","session","script","trigger","inputs","chain","failed_before","tag","trace"],
         "live_event" => &["op","session","event","at","payload"],
         "live_time" => &["op","session","at"],
         "live_cancel" => &["op","session","run","at"],
-        "evaluate" => &["op","session","program","inputs"],
+        "evaluate" => &["op","session","program","inputs","trace"],
         "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
         "keep" => &["op","session","kept"],
@@ -329,7 +351,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         _ => "",
     };
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
-    // A machine run the host asks to trace (goal 13) replies with its trace document under this run id.
+    // A machine or script run, or a program evaluation, the host asks to trace (goal 13, BRN-0130 O1) replies with its
+    // trace document under this run id.
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
     // A command may name the capsule that has focus (goal 25a).
     let focus = v.get("focus").map(|_| text(&v,"focus")).transpose()?;
@@ -348,7 +371,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             else { inputs(v.get("inputs"),hosted.image())? };
         let inputs = if trace.is_some() { inputs.traced() } else { inputs };
         let image: &Image = unsafe { &*hosted.image };
-        let session = &mut hosted.session;
+        let (session, traces) = (&mut hosted.session, &mut hosted.traces);
         match op {
             // Each run reports the lasting values it leaves, for the host to store, and the trace the host asked for: the
             // steps up to the one that failed, whose reason is the run's failure. The run has happened either way, so a
@@ -371,13 +394,33 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 Ok(r)
             }
             "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
-                .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
-            "live_run" => session.live_run(name,argument,&inputs,tag,chain,failed_before).map_err(refused).map(|r| live(session,r)),
-            "live_event" => session.live_event(name,now.unwrap(),payload.unwrap()).map_err(refused).map(|r| live(session,r)),
-            "live_time" => session.live_time(now.unwrap()).map_err(refused).map(|r| live(session,r)),
-            "live_cancel" => session.live_cancel(live_run.unwrap(),now.unwrap()).map_err(refused).map(|r| live(session,r)),
+                .map(|(run,chain)| {
+                    let document = trace.map(|id| run.trace(image,id));
+                    let secret = run.reached_secret();
+                    let mut r = script(run);
+                    r["lasting"] = lasting(session);
+                    r["chain"] = chain.map_or(Json::Null,|c| c.to_json());
+                    traced(&mut r, document, secret);
+                    r
+                }),
+            // A live run the host asks to trace is traced once it ends, under the run id given here (BRN-0130 O1).
+            "live_run" => session.live_run(name,argument,&inputs,tag,chain,failed_before).map_err(refused).map(|r| {
+                if let (Some(id), Some(run)) = (trace, r.iter().filter(|r| r.script == name && r.trigger == argument && r.tag == tag).map(|r| r.id).max()) {
+                    if r.iter().all(|other| other.id <= run) { traces.insert(run, id.to_string()); }
+                }
+                live(session,image,traces,r)
+            }),
+            "live_event" => session.live_event(name,now.unwrap(),payload.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
+            "live_time" => session.live_time(now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
+            "live_cancel" => session.live_cancel(live_run.unwrap(),now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
             // An evaluation reports the lasting values too: a program's own timer is one (goal 28d).
-            "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| { let mut r = e.to_json(); r["lasting"] = lasting(session); r }),
+            "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| {
+                let document = trace.map(|id| e.trace(image,id));
+                let mut r = e.to_json();
+                r["lasting"] = lasting(session);
+                traced(&mut r, document, e.reached_secret(image));
+                r
+            }),
             "command" => { let (result,on) = session.command_on(name,&inputs,focus); Ok(capsule_runtime::command::reply_on(&result,&on)) }
             "token" => {
                 let (mut tokens, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());

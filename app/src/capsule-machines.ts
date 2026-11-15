@@ -247,6 +247,9 @@ export interface CapsuleMachines {
   // the value doesn't fit the variable.
   setVariable(id: string, value: unknown): void
   scriptFailures: Record<string, Record<string, string>>
+  // BRN-0130 O1: the trace of each script's failed run, by capsule then script, beside its failure; none when a secret
+  // decided the run, since the trace withholds what the failure would say.
+  scriptTraces: Record<string, Record<string, Trace>>
   // BRN-0130: the runs of scripts for the capsule still under way, waiting at a step or queued behind one, oldest first;
   // how many of its triggers were dropped since it was last idle (on_retrigger drop, or a full queue); and cancelling one
   // by its id, as its owner. A runtime without live runs has none.
@@ -354,8 +357,10 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           Object.keys(definition.states).length !== contracts[kind].length ||
           !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
         throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind,
-        again(scratch => scratch.start(machine, inputsFor(machine, id), id)))
+      // Recorded at the wall clock's time, as a script run is; made again, at the same time.
+      const at = now()
+      checked(session.start(machine, inputsFor(machine, id), id, traced(), at), id, kind,
+        again(scratch => scratch.start(machine, inputsFor(machine, id), id, undefined, at)))
       active.set(id, { ...active.get(id), [kind]: machine })
     } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
   }
@@ -389,12 +394,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot = undefined
     // A person's event is an input no raised run caused, so the layout runs after it start fresh chains.
     chains.clear()
-    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind, again((scratch, kept) => {
-      scratch.start(machine, inputsFor(machine, id), id)
-      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id)
+    const at = now()
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced(), at), id, kind, again((scratch, kept) => {
+      scratch.start(machine, inputsFor(machine, id), id, undefined, at)
+      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id, undefined, at)
       if (scratch.state(machine, id) !== had || !scratch.keep) return undefined
       scratch.keep(kept)
-      return scratch.event(machine, event, inputsFor(machine, id, allowed), id)
+      return scratch.event(machine, event, inputsFor(machine, id, allowed), id, undefined, at)
     }))
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
@@ -508,6 +514,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (heard === listeners && Array.isArray(op!.from)) sources.set(trigger!, op!.from)
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
+  const scriptTraces: Record<string, Record<string, Trace>> = {}
+  // A failure no trace explains (the run was refused, or the app couldn't take its effects) is said without one.
+  function untraced(id: string, script: string, said: string) {
+    (scriptFailures[id] ??= {})[script] = said
+    delete scriptTraces[id]?.[script]
+    if (scriptTraces[id] && !Object.keys(scriptTraces[id]).length) delete scriptTraces[id]
+  }
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false, files?: string[]) {
     const hearing = (listeners.get(event) ?? []).filter(([, trigger]) => sources.get(trigger)?.includes(payload.capsule) ?? true)
     const delivered = deliver(event, payload)
@@ -537,7 +550,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       if (report.state === 'waiting' || report.state === 'queued') {
         if (report.effects.length) {
           try { handle?.(report.effects, id) }
-          catch (cause) { (scriptFailures[id] ??= {})[script] = `The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}` }
+          catch (cause) { untraced(id, script, `The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}`) }
         }
         continue
       }
@@ -545,7 +558,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       if (report.state === 'dropped') { droppedFor[id] = (droppedFor[id] ?? 0) + 1; continue }
       if (report.state === 'refused') {
         const reason = report.reason?.reason ?? JSON.stringify(report.reason)
-        ;(scriptFailures[id] ??= {})[script] = `The script ${script} could not run on ${event}: ${reason}`
+        untraced(id, script, `The script ${script} could not run on ${event}: ${reason}`)
         continue
       }
       const recorded = report.recorded
@@ -593,10 +606,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       try { handle?.(run.effects, id, run.files) }
       catch (cause) { said = `${said ? `${said} ` : ''}The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}` }
     }
+    delete scriptTraces[id]?.[script]
     if (said === undefined) {
       delete scriptFailures[id]?.[script]
       if (scriptFailures[id] && !Object.keys(scriptFailures[id]).length) delete scriptFailures[id]
-    } else (scriptFailures[id] ??= {})[script] = said
+    } else {
+      (scriptFailures[id] ??= {})[script] = said
+      if (run?.failure != null && run.trace && !run.secret) (scriptTraces[id] ??= {})[script] = run.trace
+    }
+    if (scriptTraces[id] && !Object.keys(scriptTraces[id]).length) delete scriptTraces[id]
   }
   // Each run is recorded at the wall clock's time (a wake's at its timer's due time, if that is later), so the timers
   // and clock reads in a script see the time it ran at.
@@ -610,9 +628,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         if (!liveRuns.some(run => run.tag === id)) delete droppedFor[id]
         let reply: LiveReply
         try {
-          reply = session.live.run(script, trigger, inputs(trigger), at, id, chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, files)
+          reply = session.live.run(script, trigger, inputs(trigger), at, id, chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, files, traced())
         } catch (cause) {
-          (scriptFailures[id] ??= {})[script] = `The script ${script} could not run on ${event}: ${(cause as Error).message}`
+          untraced(id, script, `The script ${script} could not run on ${event}: ${(cause as Error).message}`)
           continue
         }
         for (const report of reply.reports) if (!runStarts.has(report.id) && report.trigger === trigger && report.script === script && report.tag === id)
@@ -621,7 +639,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         continue
       }
       let said: string | undefined, run: ScriptRun | undefined
-      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at, files) }
+      // Every run is traced, as a machine's is, so a failed one can show where and why (BRN-0130 O1).
+      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at, files, undefined, traced()) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
       ended(id, script, event, run, run?.chain, run?.lasting, said, run ? again(scratch => scratch.run(script, trigger, inputs(trigger), undefined, false, at, files)) : undefined)
     }
@@ -716,7 +735,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }))
     if (refused) throw Error(`${refused.code}: ${refused.reason}`)
   }
-  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
+  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures, scriptTraces,
     pressed, pressable: id => buttons.has(id), enter, setVariable,
     runs: capsule => liveRuns.filter(run => run.tag === capsule),
     dropped: capsule => droppedFor[capsule] ?? 0,

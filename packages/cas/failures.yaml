@@ -627,6 +627,22 @@ failures:
     status: closed
     fix: 'PR 772: while a step is refused, the command line previews the steps before its colon and says Enter waits for this one to finish'
     test: {file: app/src/command-line.test.tsx, name: 'a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts'}
+  - id: FAIL-0078
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A log step ended its run refused ("runs in a later stage"), program evaluations could not be traced, a failed script run in the app showed its reason but no trace, traces held no step times, and test capsules ran only under cargo test, not when CAS was built (BRN-0130 O1-O3, D5).'
+    concerns: {code: crates/capsule-runtime/src/script.rs}
+    status: closed
+    fix: '86a25129dc1ff5a4f2790fffc1cb4ee594241372: the log step goes on and writes only to the trace; each traced step records its recorded time; Evaluation::trace traces a program; the app traces script runs and shows a failed one''s trace under its alert; capt runs the test capsules on every CAS build'
+    test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'a_log_step_goes_on_and_writes_its_message_to_the_trace'}
+  - id: FAIL-0079
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Effect limits held only in capc: at run time an emit counted against no max_effects (a program''s or its script''s), and no action had a rate limit, so a script could raise notices as fast as a person pressed (BRN-0130 J5).'
+    concerns: {code: crates/capsule-runtime/src/script.rs}
+    status: closed
+    fix: 'cac95174f93f17d9a9e17bc018892b4feee3d63c: the runtime counts each emit against every max_effects around it (a program declaring none may emit nothing), and core 25 lets an action declare rate_limit (notify: 5 in 10 s); one more fails its step with the new rate_limited code, compensations excepted'
+    test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'an_action_over_its_rate_limit_is_refused_across_the_sessions_runs'}
   - id: FAIL-0080
     date: '2026-11-15'
     kind: schema_gap
