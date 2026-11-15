@@ -36,32 +36,54 @@ export const GOOGLE_ICON: ProviderIcon = Object.freeze({
   shape: "full",
 });
 
-// discord(), facebook(), x() and spotify() carry no mark: each shows the letter tile (review 15 section 3, REQ-0175). For each
-// brand the rules were read from the brand's own page on 15 November 2026, and none says a sign-in button may carry its
-// mark. A mark ships unmodified or not at all, and each rule below either asks for permission before any use it does not
-// list or is silent on a sign-in button, so the letter tile stays until the brand's rule or its permission says otherwise.
-// Nothing was downloaded: no file is shipped, so there is nothing to compare byte for byte.
-//
-//   Discord   discord.com/branding. Lists the marks as free to use "in color, black or white" to say you are a Discord user or
-//             have a server, "Please do not edit, change, distort, recolor, or reconfigure the Discord logo", and "You must have
-//             permission from Discord before using any of the Discord Marks or Brand Assets except as permitted here." Says
-//             nothing of a sign-in button.
-//   Facebook  meta.com/brand/resources/facebook/logo (the Facebook logo page; its download is behind a box saying the
-//             guidelines were read and accepted). Lists the complete, unaltered logo in Facebook Blue with a white f, "Do not
-//             recolor", "Do not connect any other words to the logo", and Meta's marks used "as provided in these guidelines or
-//             with Meta's permission". Says nothing of a login button; the Facebook Login button page
-//             (developers.facebook.com/docs/facebook-login/web/login-button) gives the SDK's own button, not a file.
-//   X         about.x.com/en/who-we-are/brand-toolkit lists a black or white logo; the toolkit page and its partner PDF
-//             (about.x.com/content/dam/about-twitter/x/brand-toolkit/x-brand-guidelines.pdf) did not open to this reader
-//             (HTTP 403 and 402), so no rule was read and nothing was downloaded.
-//   Spotify   developer.spotify.com/documentation/design. The full logo (icon and wordmark) is for Spotify metadata and
-//             playback, "The logo should not be misinterpreted, modified, or added to", it must not be "paired with other
-//             brands", and the page has no rule or file for a sign-in button.
+/**
+ * Discord's Clyde mark in Blurple. Source: Discord-Symbol-Blurple.svg, 1,242 bytes, from the "Discord Symbol Color" zip on
+ * https://discord.com/branding (https://cdn.discordapp.com/assets/content/a736b95923ddbc155e828651c92471292e40727655d770a06cec89c48ba0b41f.zip,
+ * downloaded 2026-11-15), unmodified. Rule: the owner's rule of 15 November 2026 (decisions.json, provider-logos): a named provider ships its brand's official logo
+ * whenever an app may use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button.
+ * Discord's page says nothing of a sign-in button and asks that the logo not be edited, distorted or recoloured. One file, drawn
+ * on both light and dark pages.
+ */
+export const DISCORD_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJEaXNjb3JkLUxvZ28iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEyNi42NDQgOTYiPjxkZWZzPjxzdHlsZT4uY2xzLTF7ZmlsbDojNTg2NWYyO308L3N0eWxlPjwvZGVmcz48cGF0aCBpZD0iRGlzY29yZC1TeW1ib2wtQmx1cnBsZSIgY2xhc3M9ImNscy0xIiBkPSJNODEuMTUsMGMtMS4yMzc2LDIuMTk3My0yLjM0ODksNC40NzA0LTMuMzU5MSw2Ljc5NC05LjU5NzUtMS40Mzk2LTE5LjM3MTgtMS40Mzk2LTI4Ljk5NDUsMC0uOTg1LTIuMzIzNi0yLjEyMTYtNC41OTY3LTMuMzU5MS02Ljc5NC05LjAxNjYsMS41NDA3LTE3LjgwNTksNC4yNDMxLTI2LjE0MDUsOC4wNTY4QzIuNzc5LDMyLjUzMDQtMS42OTE0LDU2LjM3MjUuNTMxMiw3OS44ODYzYzkuNjczMiw3LjE0NzYsMjAuNTA4MywxMi42MDMsMzIuMDUwNSwxNi4wODg0LDIuNjAxNC0zLjQ4NTQsNC44OTk4LTcuMTk4MSw2Ljg2OTgtMTEuMDYyMy0zLjczOC0xLjM4OTEtNy4zNDk3LTMuMTMxOC0xMC44MDk4LTUuMTUyMy45MDkyLS42NTY3LDEuNzkzMi0xLjMzODYsMi42NTE5LTEuOTk1MywyMC4yODEsOS41NDcsNDMuNzY5Niw5LjU0Nyw2NC4wNzU4LDAsLjg1ODcuNzA3MiwxLjc0MjcsMS4zODkxLDIuNjUxOSwxLjk5NTMtMy40NjAxLDIuMDQ1Ny03LjA3MTgsMy43NjMyLTEwLjgzNSw1LjE3NzYsMS45NywzLjg2NDIsNC4yNjgzLDcuNTc2OSw2Ljg2OTgsMTEuMDYyMywxMS41NDE5LTMuNDg1NCwyMi4zNzY5LTguOTE1NiwzMi4wNTA5LTE2LjA2MzEsMi42MjYtMjcuMjc3MS00LjQ5Ni01MC45MTcyLTE4LjgxNy03MS44NTQ4Qzk4Ljk4MTEsNC4yNjg0LDkwLjE5MTgsMS41NjU5LDgxLjE3NTIuMDUwNWwtLjAyNTItLjA1MDVaTTQyLjI4MDIsNjUuNDE0NGMtNi4yMzgzLDAtMTEuNDE1OS01LjY1NzUtMTEuNDE1OS0xMi42NTM1czQuOTc1NS0xMi42Nzg4LDExLjM5MDctMTIuNjc4OCwxMS41MTY5LDUuNzA4LDExLjQxNTksMTIuNjc4OGMtLjEwMSw2Ljk3MDgtNS4wMjYsMTIuNjUzNS0xMS4zOTA3LDEyLjY1MzVaTTg0LjM1NzYsNjUuNDE0NGMtNi4yNjM3LDAtMTEuMzkwNy01LjY1NzUtMTEuMzkwNy0xMi42NTM1czQuOTc1NS0xMi42Nzg4LDExLjM5MDctMTIuNjc4OCwxMS40OTE3LDUuNzA4LDExLjM5MDYsMTIuNjc4OGMtLjEwMSw2Ljk3MDgtNS4wMjYsMTIuNjUzNS0xMS4zOTA2LDEyLjY1MzVaIi8+PC9zdmc+",
+});
 
-// The six OpenID Connect presets of IMP-0106 (review 15 section 3, REQ-0175). Each brand's mark was downloaded from the
-// brand's own page on 2026-11-14 and its usage rules read; where they allow it on a sign-in button and an official file
-// fits, the file's bytes are below unchanged, and otherwise the preset sets no icon and its button shows the letter tile.
-// TRADEMARKS.md records the same, owner by owner.
+/**
+ * Spotify's icon in Spotify Green. Source: Primary_Logo_Green_RGB.svg, 1,255 bytes, from 2024-spotify-logo-icon.zip on
+ * https://developer.spotify.com/documentation/design (https://developer.spotify.com/images/guidelines/design/2024-spotify-logo-icon.zip,
+ * downloaded 2026-11-15), unmodified. Rule: the owner's rule of 15 November 2026 (decisions.json, provider-logos): a named provider ships its brand's official logo
+ * whenever an app may use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button.
+ * Spotify's design page has no rule for a sign-in button; it says the logo must not be modified or paired with other brands. One
+ * file, drawn on both light and dark pages.
+ */
+export const SPOTIFY_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzYuMDUgMjI1LjI1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzFlZDc2MDtzdHJva2Utd2lkdGg6MHB4O308L3N0eWxlPjwvZGVmcz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Im0xMjIuMzcsMy4zMUM2MS45OS45MSwxMS4xLDQ3LjkxLDguNzEsMTA4LjI5Yy0yLjQsNjAuMzgsNDQuNjEsMTExLjI2LDEwNC45OCwxMTMuNjYsNjAuMzgsMi40LDExMS4yNi00NC42LDExMy42Ni0xMDQuOThDMjI5Ljc0LDU2LjU5LDE4Mi43NCw1LjcsMTIyLjM3LDMuMzFabTQ2LjE4LDE2MC4yOGMtMS4zNiwyLjQtNC4wMSwzLjYtNi41OSwzLjI0LS43OS0uMTEtMS41OC0uMzctMi4zMi0uNzktMTQuNDYtOC4yMy0zMC4yMi0xMy41OS00Ni44NC0xNS45My0xNi42Mi0yLjM0LTMzLjI1LTEuNTMtNDkuNDIsMi40LTMuNTEuODUtNy4wNC0xLjMtNy44OS00LjgxLS44NS0zLjUxLDEuMy03LjA0LDQuODEtNy44OSwxNy43OC00LjMyLDM2LjA2LTUuMjEsNTQuMzItMi42NCwxOC4yNiwyLjU3LDM1LjU4LDguNDYsNTEuNDksMTcuNTEsMy4xMywxLjc5LDQuMjMsNS43NywyLjQ1LDguOTFabTE0LjM4LTI4LjcyYy0yLjIzLDQuMTItNy4zOSw1LjY2LTExLjUxLDMuNDMtMTYuOTItOS4xNS0zNS4yNC0xNS4xNi01NC40NS0xNy44Ni0xOS4yMS0yLjctMzguNDctMS45Ny01Ny4yNiwyLjE2LTEuMDIuMjItMi4wMy4yNi0zLjAxLjEyLTMuNDEtLjQ4LTYuMzMtMy4wMi03LjExLTYuNTktMS4wMS00LjU4LDEuODktOS4xMSw2LjQ3LTEwLjEyLDIwLjc3LTQuNTcsNDIuMDYtNS4zOCw2My4yOC0yLjQsMjEuMjEsMi45OCw0MS40Niw5LjYyLDYwLjE2LDE5Ljc0LDQuMTMsMi4yMyw1LjY2LDcuMzgsMy40MywxMS41MVptMTUuOTQtMzIuMzhjLTIuMSw0LjA0LTYuNDcsNi4xMy0xMC43Myw1LjUzLTEuMTUtLjE2LTIuMjgtLjUyLTMuMzctMS4wOC0xOS43LTEwLjI1LTQwLjkyLTE3LjAyLTYzLjA3LTIwLjEzLTIyLjE1LTMuMTEtNDQuNDItMi40NS02Ni4xOCwxLjk3LTUuNjYsMS4xNS0xMS4xNy0yLjUxLTEyLjMyLTguMTYtMS4xNS01LjY2LDIuNTEtMTEuMTcsOC4xNi0xMi4zMiwyNC4xLTQuODksNDguNzQtNS42Miw3My4yNS0yLjE4LDI0LjUxLDMuNDQsNDcuOTksMTAuOTQsNjkuODEsMjIuMjksNS4xMiwyLjY2LDcuMTEsOC45Nyw0LjQ1LDE0LjA5WiIvPjwvc3ZnPg==",
+});
+
+// linkedin(), facebook() and x() carry no mark: for each the brand's own site gives no official icon-only file that fits the
+// icon rule, and a mark ships unmodified or not at all, so the button shows the letter tile. Checked on 2026-11-15; each
+// brand's rule on a sign-in button is as the owner's rule (see the marks above) reads it, and is not the obstacle.
+//
+// linkedin(): no icon, the letter tile. Source looked at: the [in] Logo download linked on https://brand.linkedin.com/downloads
+// (https://content.linkedin.com/content/dam/me/business/en-us/amp/xbu/linkedin-revised-brand-guidelines/logos/in-logo.zip). It holds
+// PNG files only, no SVG: InBug-Black.png 11,287 bytes, InBug-White.png 10,621, LI-In-Bug.png 8,375 and LI-China-In-Bug.png 22,790.
+// The smallest is 11,190 characters as a data URI, over the 8,192 limit.
+//
+// facebook(): no icon, the letter tile. Source looked at: the Facebook Brand Asset Pack linked on
+// https://www.meta.com/brand/resources/facebook/logo/. It holds PNG and Illustrator files only, no SVG:
+// Facebook_Logo_Primary.png 54,771 bytes and Facebook_Logo_Secondary.png 47,324. The smaller is 63,122 characters as a data URI.
+//
+// x(): no icon, the letter tile. Source looked at: X's brand toolkit, whose page (https://about.x.com/en/who-we-are/brand-toolkit)
+// is behind a bot check that refused this reader (HTTP 403), so only the files on about.x.com/content/dam/about-twitter/x/brand-toolkit/
+// were fetched. Its Brand Quick Guide for External Partners (x-brand-guidelines.pdf there, read) says the logo is black or white,
+// white on dark and black on light, and says nothing of a sign-in button. The only SVG, logo.svg (430 bytes), is white, which
+// cannot be seen on the light tile; the black logo is logo-black.png, 2400 by 2453 pixels and 103,375 bytes, over the limit.
+
+// The six OpenID Connect presets of IMP-0106 (review 15 section 3, REQ-0175), and the marks added on 2026-11-15 under the
+// owner's rule. Each brand's mark was downloaded from the brand's own site and its file's bytes are below unchanged; where no
+// official file fits, the preset sets no icon and its button shows the letter tile. TRADEMARKS.md records the same, owner by owner.
 
 /**
  * Microsoft's four-square logo. Source: ms-symbollockup_mssymbol_19.svg, the "Microsoft logo" SVG of
@@ -105,18 +127,33 @@ export const TWITCH_ICON: ProviderIcon = Object.freeze({
     "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDIzLjAuNiwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCAyNDAwIDI4MDAiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI0MDAgMjgwMDsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOiNGRkZGRkY7fQoJLnN0MXtmaWxsOiM5MTQ2RkY7fQo8L3N0eWxlPgo8dGl0bGU+QXNzZXQgMjwvdGl0bGU+CjxnPgoJPHBvbHlnb24gY2xhc3M9InN0MCIgcG9pbnRzPSIyMjAwLDEzMDAgMTgwMCwxNzAwIDE0MDAsMTcwMCAxMDUwLDIwNTAgMTA1MCwxNzAwIDYwMCwxNzAwIDYwMCwyMDAgMjIwMCwyMDAgCSIvPgoJPGc+CgkJPGcgaWQ9IkxheWVyXzEtMiI+CgkJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MDAsMEwwLDUwMHYxODAwaDYwMHY1MDBsNTAwLTUwMGg0MDBsOTAwLTkwMFYwSDUwMHogTTIyMDAsMTMwMGwtNDAwLDQwMGgtNDAwbC0zNTAsMzUwdi0zNTBINjAwVjIwMGgxNjAwCgkJCQlWMTMwMHoiLz4KCQkJPHJlY3QgeD0iMTcwMCIgeT0iNTUwIiBjbGFzcz0ic3QxIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjYwMCIvPgoJCQk8cmVjdCB4PSIxMTUwIiB5PSI1NTAiIGNsYXNzPSJzdDEiIHdpZHRoPSIyMDAiIGhlaWdodD0iNjAwIi8+CgkJPC9nPgoJPC9nPgo8L2c+Cjwvc3ZnPgo=",
 });
 
-// gitlab(): no icon, the letter tile. Source: https://about.gitlab.com/press/press-kit/ (2026-11-14) offers the tanuki,
-// but GitLab's Trademark Guidelines (https://handbook.gitlab.com/handbook/marketing/brand-experience/trademark-guidelines/)
-// permit no use of the Logos beyond distributing unmodified GitLab software and say requests to use them on
-// "website/application sign-in buttons" will generally be refused.
-//
-// slack(): no icon, the letter tile. Slack's button guidelines (https://docs.slack.dev/authentication/sign-in-with-slack/,
-// 2026-11-14) allow an icon button of the Slack logo alone, and its brand terms
-// (https://slack.com/terms-of-service/slack-brand) allow only the files of the Slack Brand folder, but that folder
-// (https://salesforce.widencollective.com/c/yn6bxnam, linked from https://slack.com/media-kit) hands out files only
-// after a download licence is accepted, which this task did not do; Slack's own sign-in assets are text buttons that do
-// not fit a tile. The mark can be added from that folder once its licence is accepted.
-//
-// linkedin(): no icon, the letter tile. LinkedIn's brand guidelines (https://brand.linkedin.com/policies and
-// https://brand.linkedin.com/in-logo, 2026-11-14) allow developers the [in] logo only as a Share button or a
-// follow-company widget, and any other use only with LinkedIn's written permission.
+/**
+ * GitLab's tanuki in its colours. Source: gitlab-logo-500-rgb.svg, 2,116 bytes, from https://about.gitlab.com/images/press/
+ * (linked on https://about.gitlab.com/press/press-kit/, downloaded 2026-11-15), unmodified. Rule: the owner's rule of 15 November 2026 (decisions.json, provider-logos): a named provider ships its brand's official logo
+ * whenever an app may use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button.
+ * GitLab's Trademark Guidelines (https://handbook.gitlab.com/handbook/marketing/brand-experience/trademark-guidelines/) say a
+ * request to use its logos on a sign-in button will generally be refused: the mark ships under the owner's rule, not on GitLab's
+ * permission. One file, drawn on both light and dark pages. Shape "square": the file draws the tanuki in the middle of a 380 by
+ * 380 canvas with about a quarter of the width as margin on each side, so as a "mark" it would be about 5 px wide on the
+ * tile; "square" draws the canvas at 56/44 of the tile, clipped to it, which puts the tanuki at about 12 px with none of
+ * its drawing cut off.
+ */
+export const GITLAB_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzODAiIGhlaWdodD0iMzgwIiB2aWV3Qm94PSIwIDAgMzgwIDM4MCI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbDogI2ZjYTMyNjsKICAgICAgfQoKICAgICAgLmNscy0yIHsKICAgICAgICBmaWxsOiAjZmM2ZDI2OwogICAgICB9CgogICAgICAuY2xzLTMgewogICAgICAgIGZpbGw6ICNlMjQzMjk7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJjbHMtMyIgZD0iTTI2NS4yNjQxNiwxNzQuMzcyNDNsLS4yMTM0LS41NTgyMi0yMS4xOTg5OS01NS4zMDkwOGMtLjQyMzYtMS4wODM1OS0xLjE4NTQyLTEuOTk2NDItMi4xNzY5OS0yLjYyNjg5LS45ODgzNy0uNjMzNzMtMi4xNDc0OS0uOTMyNTMtMy4zMjMwNS0uODcwMTQtMS4xNjg5LjA2MjM5LTIuMjkxOTUuNDg5MjUtMy4yMDgwOSwxLjIxODIxLS45MDk1Ny43MzU1NC0xLjU2NjI5LDEuNzMwNDctMS44NzQ5MywyLjg1MzQ2bC0xNC4zMTMyNyw0My44MDY2MmgtNTcuOTA5NjVsLTE0LjMxMzI3LTQzLjgwNjYyYy0uMzA4NjQtMS4xMjI5OS0uOTY1MzYtMi4xMTc5MS0xLjg3NDkzLTIuODUzNDYtLjkxNjE0LS43Mjg5NS0yLjAzOTExLTEuMTU1ODItMy4yMDgwOS0xLjIxODIxLTEuMTc1NDgtLjA2MjM5LTIuMzM0NjguMjM2NDEtMy4zMjI5Ny44NzAxNC0uOTkxNjYuNjMwNDctMS43NTM0OCwxLjU0MzMtMi4xNzcwNywyLjYyNjg5bC0yMS4xOTg5MSw1NS4zMTIzNy0uMjEzNDguNTU0OTNjLTYuMjgxNTgsMTYuMzg1MjEtLjkyOTI5LDM0LjkwODAzLDEzLjA1ODkxLDQ1LjQ4NzgyLjAyNjIxLjAxNjQxLjA0OTIyLjAzNjExLjA3NTUyLjA1NTgybC4xODcxOS4xNDExOSwzMi4yOTA5NCwyNC4xNzM5MiwxNS45NzE1MSwxMi4wOTAyNCw5LjcxOTUxLDcuMzQ4NzFjMi4zNDExNywxLjc3MzE2LDUuNTc4NzcsMS43NzMxNiw3LjkyMDAyLDBsOS43MTk0My03LjM0ODcxLDE1Ljk2ODIyLTEyLjA5MDI0LDMyLjQ4MTQyLTI0LjMxNTExYy4wMjk1OC0uMDIyOTkuMDU1ODgtLjA0MjY5LjA4NTM4LS4wNjU2OCwxMy45NzgzNC0xMC41Nzk3NywxOS4zMjczNS0yOS4wOTYwNCwxMy4wNDkwNS00NS40Nzc5NloiLz4KICA8cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0yNjUuMjY0MTYsMTc0LjM3MjQzbC0uMjEzNC0uNTU4MjJjLTEwLjUxNzQsMi4xNjA2Mi0yMC4yMDQwNSw2LjYwOTktMjguNDk4NDQsMTIuODE1OTMtLjEzNDYuMDk4NS0yNS4yMDQ5NywxOS4wNTgwNS00Ni41NTE3MSwzNS4xOTY5OSwxNS44NDk5OCwxMS45ODUxNywyOS42NDc3LDIyLjQwNDA1LDI5LjY0NzcsMjIuNDA0MDVsMzIuNDgxNDItMjQuMzE1MTFjLjAyOTU4LS4wMjI5OS4wNTU4OC0uMDQyNjkuMDg1MzgtLjA2NTY4LDEzLjk3ODM0LTEwLjU3OTc3LDE5LjMyNzM1LTI5LjA5NjA0LDEzLjA0OTA1LTQ1LjQ3Nzk2WiIvPgogIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE2MC4zNDk2MiwyNDQuMjMxMTdsMTUuOTcxNTEsMTIuMDkwMjQsOS43MTk1MSw3LjM0ODcxYzIuMzQxMTcsMS43NzMxNiw1LjU3ODc3LDEuNzczMTYsNy45MjAwMiwwbDkuNzE5NDMtNy4zNDg3MSwxNS45NjgyMi0xMi4wOTAyNHMtMTMuNzk3NzItMTAuNDE4ODgtMjkuNjQ3Ny0yMi40MDQwNWMtMTUuODUzMjcsMTEuOTg1MTctMjkuNjUwOTksMjIuNDA0MDUtMjkuNjUwOTksMjIuNDA0MDVaIi8+CiAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTQzLjQ0NTYxLDE4Ni42MzAxNGMtOC4yOTExMS02LjIwMjc0LTE3Ljk3NDQ2LTEwLjY1NTMxLTI4LjQ5NTA3LTEyLjgxMjY0bC0uMjEzNDguNTU0OTNjLTYuMjgxNTgsMTYuMzg1MjEtLjkyOTI5LDM0LjkwODAzLDEzLjA1ODkxLDQ1LjQ4NzgyLjAyNjIxLjAxNjQxLjA0OTIyLjAzNjExLjA3NTUyLjA1NTgybC4xODcxOS4xNDExOSwzMi4yOTA5NCwyNC4xNzM5MnMxMy43OTc3Mi0xMC40MTg4OCwyOS42NTA5OS0yMi40MDQwNWMtMjEuMzQ2NzMtMTYuMTM4OTQtNDYuNDIwMzEtMzUuMDk4NDgtNDYuNTU0OTktMzUuMTk2OTlaIi8+Cjwvc3ZnPg==",
+  shape: "square",
+});
+
+/**
+ * Slack's hash mark in its four colours. Source: SLA-Slack-icon-RGB.svg, 1,827 bytes, from the Slack Media Kit Logos folder
+ * (https://salesforce.widencollective.com/c/yn6bxnam, linked on https://slack.com/media-kit, downloaded 2026-11-15), unmodified;
+ * the download showed no terms box. Rule: the owner's rule of 15 November 2026 (decisions.json, provider-logos): a named provider ships its brand's official logo
+ * whenever an app may use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button.
+ * Slack's Sign in with Slack page (https://docs.slack.dev/authentication/sign-in-with-slack/) allows an icon button of the
+ * Slack logo alone, and its brand terms (https://slack.com/terms-of-service/slack-brand) allow only files of that folder. One
+ * file, drawn on both light and dark pages.
+ */
+export const SLACK_ICON: ProviderIcon = Object.freeze({
+  light:
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCA0MDAgNDAwIj4KICA8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMzAuNC4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogMi4xLjQgQnVpbGQgMjI2KSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6ICM0MWI2NTg7CiAgICAgIH0KCiAgICAgIC5zdDEgewogICAgICAgIGZpbGw6ICMwMGIzZmY7CiAgICAgIH0KCiAgICAgIC5zdDIgewogICAgICAgIGZpbGw6ICNlMzA2NmE7CiAgICAgIH0KCiAgICAgIC5zdDMgewogICAgICAgIGZpbGw6ICNmY2MwMDM7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxnPgogICAgPHBhdGggY2xhc3M9InN0MiIgZD0iTTg0LjAzOSwyNTIuNzY5YzAsMjMuMTI3LTE4Ljg5Myw0Mi4wMi00Mi4wMiw0Mi4wMlMwLDI3NS44OTYsMCwyNTIuNzY5czE4Ljg5My00Mi4wMiw0Mi4wMi00Mi4wMmg0Mi4wMnY0Mi4wMloiLz4KICAgIDxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0xMDUuMjEyLDI1Mi43NjljMC0yMy4xMjcsMTguODkzLTQyLjAyLDQyLjAyLTQyLjAyczQyLjAyLDE4Ljg5Myw0Mi4wMiw0Mi4wMnYxMDUuMjEyYzAsMjMuMTI3LTE4Ljg5Myw0Mi4wMi00Mi4wMiw0Mi4wMnMtNDIuMDItMTguODkzLTQyLjAyLTQyLjAyYzAsMCwwLTEwNS4yMTIsMC0xMDUuMjEyWiIvPgogIDwvZz4KICA8Zz4KICAgIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xNDcuMjMxLDg0LjAzOWMtMjMuMTI3LDAtNDIuMDItMTguODkzLTQyLjAyLTQyLjAyUzEyNC4xMDQsMCwxNDcuMjMxLDBzNDIuMDIsMTguODkzLDQyLjAyLDQyLjAydjQyLjAyaC00Mi4wMloiLz4KICAgIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xNDcuMjMxLDEwNS4yMTJjMjMuMTI3LDAsNDIuMDIsMTguODkzLDQyLjAyLDQyLjAycy0xOC44OTMsNDIuMDItNDIuMDIsNDIuMDJINDIuMDJjLTIzLjEyNywwLTQyLjAyLTE4Ljg5My00Mi4wMi00Mi4wMnMxOC44OTMtNDIuMDIsNDIuMDItNDIuMDJjMCwwLDEwNS4yMTIsMCwxMDUuMjEyLDBaIi8+CiAgPC9nPgogIDxnPgogICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNS45NjEsMTQ3LjIzMWMwLTIzLjEyNywxOC44OTMtNDIuMDIsNDIuMDItNDIuMDJzNDIuMDIsMTguODkzLDQyLjAyLDQyLjAyLTE4Ljg5Myw0Mi4wMi00Mi4wMiw0Mi4wMmgtNDIuMDJ2LTQyLjAyWiIvPgogICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTI5NC43ODgsMTQ3LjIzMWMwLDIzLjEyNy0xOC44OTMsNDIuMDItNDIuMDIsNDIuMDJzLTQyLjAyLTE4Ljg5My00Mi4wMi00Mi4wMlY0Mi4wMmMwLTIzLjEyNywxOC44OTMtNDIuMDIsNDIuMDItNDIuMDJzNDIuMDIsMTguODkzLDQyLjAyLDQyLjAydjEwNS4yMTJaIi8+CiAgPC9nPgogIDxnPgogICAgPHBhdGggY2xhc3M9InN0MyIgZD0iTTI1Mi43NjksMzE1Ljk2MWMyMy4xMjcsMCw0Mi4wMiwxOC44OTMsNDIuMDIsNDIuMDJzLTE4Ljg5Myw0Mi4wMi00Mi4wMiw0Mi4wMi00Mi4wMi0xOC44OTMtNDIuMDItNDIuMDJ2LTQyLjAyaDQyLjAyWiIvPgogICAgPHBhdGggY2xhc3M9InN0MyIgZD0iTTI1Mi43NjksMjk0Ljc4OGMtMjMuMTI3LDAtNDIuMDItMTguODkzLTQyLjAyLTQyLjAyczE4Ljg5My00Mi4wMiw0Mi4wMi00Mi4wMmgxMDUuMjEyYzIzLjEyNywwLDQyLjAyLDE4Ljg5Myw0Mi4wMiw0Mi4wMnMtMTguODkzLDQyLjAyLTQyLjAyLDQyLjAyaC0xMDUuMjEyWiIvPgogIDwvZz4KPC9zdmc+",
+});

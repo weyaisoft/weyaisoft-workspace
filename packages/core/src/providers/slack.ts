@@ -11,7 +11,7 @@
 // email_verified, name, given_name and family_name but no picture, and the user-info answer carries those and picture.
 // So slack() asks the user-info endpoint, whose sub must equal the id_token's, and reads name, picture, email and
 // email_verified from it first. Slack has no username claim, so login is the email, display data like every login. The
-// credentials come from EVO_AUTH_SLACK_CLIENT_ID and EVO_AUTH_SLACK_CLIENT_SECRET. It carries no icon (logos.ts).
+// credentials come from EVO_AUTH_SLACK_CLIENT_ID and EVO_AUTH_SLACK_CLIENT_SECRET. Its button carries Slack's mark (SLACK_ICON in logos.ts).
 //
 // The account is found by sub alone, as for every provider. Slack's users.identity page
 // (https://docs.slack.dev/reference/methods/users.identity/, the page about sign-in) says: "User IDs are now globally
@@ -20,6 +20,7 @@
 // that changes would orphan the account. In an Enterprise organisation one person keeps one id across its workspaces,
 // so they have one account.
 
+import { SLACK_ICON } from "./logos.js";
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
 import type { OidcProvider } from "./types.js";
@@ -60,7 +61,7 @@ export function slackAt(caller: string, endpoints: SlackEndpoints): OidcProvider
   for (const name of ENDPOINTS) settings[name] = at[name];
   settings["scopes"] = ["openid", "profile", "email"];
   settings["profile"] = { login: "email" };
-  return oidcPreset(checks, settings, { otherIssuers: [], reauthenticate: "login", hostedDomain: null, selectAccount: false, icon: null });
+  return oidcPreset(checks, settings, { otherIssuers: [], reauthenticate: "login", hostedDomain: null, selectAccount: false, icon: SLACK_ICON });
 }
 
 /** The provider for Slack. It takes no options: its endpoints are fixed, so a config cannot point it elsewhere. */
