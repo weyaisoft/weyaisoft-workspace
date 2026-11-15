@@ -1,0 +1,55 @@
+{
+  "id": "store.permissions",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Permission defaults",
+  "description": "The permission rules every node starts from; nodes below can only tighten them (REQ-0008, BRN-0009).",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "permission"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "owner",
+      "what": "*",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "ask"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "ask"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:describe",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:find",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:describe",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:find",
+      "answer": "allow"
+    }
+  ]
+}
