@@ -491,3 +491,11 @@ failures:
     status: closed
     fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
     test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
+  - id: FAIL-0061
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every text''s body was held to 72ch, framed or not, so a notice in a full-width bar broke at about 620 px; and a paragraph or a wrapped heading could end on one word.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
+    test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
