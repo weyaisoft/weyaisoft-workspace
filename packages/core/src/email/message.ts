@@ -194,7 +194,8 @@ function wordsOf(context: EmailTemplateContext): Words {
       return {
         subject: `Your ${app} account already exists`,
         heading: "You already have an account",
-        lead: `Someone tried to create a ${app} account with this address. There is already an account for it, so nothing was created.`,
+        // No article before the app's name: it reads right whatever the name starts with.
+        lead: `Someone tried to sign up for ${app} with this address. There is already an account for it, so nothing was created.`,
         linkIntro: "To use it, sign in:",
         button: `Sign in to ${app}`,
         closing: "If this wasn’t you, you can ignore this email. Nothing has changed on your account.",
