@@ -79,8 +79,15 @@ pub(crate) struct Live {
     committed: Option<(Vec<String>, Vec<String>, Vec<String>)>,
     runs: BTreeMap<u64, Pending>,
     next: u64,
+    /// How many effects the run under way handed to the host in earlier attempts; each was counted against its action's
+    /// rate_limit then, so asking for it again isn't counted again.
+    handed: usize,
 }
 impl Live {
+    /// The run under way's effect at `index` was handed to the host in an earlier attempt.
+    pub(crate) fn handed_before(&self, index: usize) -> bool {
+        self.mode != Mode::Off && index < self.handed
+    }
     pub(crate) fn begin_run(&mut self) {
         self.suspended = None;
         self.unwinding = false;
@@ -426,8 +433,10 @@ impl Session<'_> {
             std::mem::replace(&mut self.kept, snapshot.kept.clone()), std::mem::replace(&mut self.state_held, snapshot.state_held.clone())));
         let inputs = p.inputs.clone().recorded_until(p.until);
         self.live.mode = if cancel { Mode::Cancel } else { Mode::Live };
+        self.live.handed = p.handed;
         let result = self.run_in_chain(&p.script, &p.trigger, &inputs, p.chain.clone(), p.failed_before);
         self.live.mode = Mode::Off;
+        self.live.handed = 0;
         self.live.unwinding = false;
         let suspended = self.live.suspended.take();
         let committed = self.live.committed.take();

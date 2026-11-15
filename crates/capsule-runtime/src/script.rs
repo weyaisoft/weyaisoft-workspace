@@ -1220,8 +1220,9 @@ impl<'a> Session<'a> {
         }
         let request = format!("@effect{}",w.effects.len());
         self.byte_publish(&f.path,&request,&ports,read.arguments()).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-        // An undo isn't held to the rate limit: refusing it would leave half of what the run did in place.
-        let limited = if w.compensating.is_some() { Ok(()) } else { self.rate(action, w.now) };
+        // An undo isn't held to the rate limit: refusing it would leave half of what the run did in place. Nor is an effect a
+        // live run handed over before it waited, which was counted then (src/live.rs).
+        let limited = if w.compensating.is_some() || self.live.handed_before(w.effects.len()) { Ok(()) } else { self.rate(action, w.now) };
         if let Err(error) = limited.and_then(|()| f.effect()) {
             if let Some(budget) = &mut self.bytes {
                 for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }

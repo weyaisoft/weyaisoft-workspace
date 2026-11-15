@@ -151,6 +151,22 @@ fn a_live_wait_and_debounce_go_on_from_the_events_the_host_records() {
     assert_eq!(run.value(HOLD, "error_code"), Some(&Runtime::Known(Value::Text("timeout".into()))), "its catch exit took it");
 }
 
+/// A waiting run is taken again from its start at each event, so the notice it handed over before its wait was counted
+/// against notify's rate_limit (core 25: 5 in any 10 s) once per event: the sixth event failed the run rate_limited at a
+/// notice it had already handed over once. Its rate window is put back like its throttle windows.
+#[test]
+fn a_resumed_run_counts_its_handed_notice_once_against_the_rate_limit() {
+    let image = self::image(script(None, None), json!({"name":"debounce","event":"gesture.press","duration_ms":50,"timeout_ms":5000}), false);
+    let mut session = Session::new(&image, "en-GB");
+    start(&mut session, AT);
+    for t in 1..=6 {
+        let waiting = session.live_event("gesture.press", AT + t * 10, &json!({"capsule":"qa.a"})).unwrap();
+        assert_eq!(states(&waiting), [(1, LiveState::Waiting)], "event {t}: {:?}", waiting[0].run);
+    }
+    let run = session.live_time(AT + 110).unwrap().remove(0).run.unwrap();
+    assert_eq!(run.failure, None, "{run:?}");
+}
+
 #[test]
 fn on_retrigger_queues_drops_restarts_or_runs_in_parallel() {
     // queue (the default): the second trigger waits for the first run, and starts on its own clock when it ends.
