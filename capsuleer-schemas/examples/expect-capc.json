@@ -3032,7 +3032,7 @@
  "variable-two-writers.json": {
   "code": "L_VARIABLE_WRITERS",
   "path": "examples/valid/logic-script.json.capsules[0]",
-  "message": "set by more than one script; one script writes a variable"
+  "message": "alerts.count is set by more than one script, alerts.on_alert and vw.a; one script writes a variable"
  },
  "verdict-not-bool.json": {
   "code": "L_VERDICT_TYPE",
