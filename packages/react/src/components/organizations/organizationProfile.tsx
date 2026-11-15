@@ -38,6 +38,7 @@ import { IdentityChoices } from "../confirmIdentity.js";
 import { Dialog } from "../dialog.js";
 import { Icon } from "../icons.js";
 import { useIdentity } from "../identity.js";
+import { useIdentityConfirm } from "../identityConfirm.js";
 import { readMarkers, removeMarkers, reverifyProvider, reverifyUrl } from "../reverify.js";
 import { Moment } from "../time.js";
 import { OrganizationProfileHostContext } from "./host.js";
@@ -382,7 +383,9 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
   const scope = useContext(ProfileScopeContext) as ProfileScope;
   const { organizationId, me, detail, call, basePath, config, text, part, notify, refusal } = scope;
   const { organization } = detail;
-  const accounts = useUser().user?.accounts;
+  const { getToken } = useAuthContext();
+  const user = useUser().user;
+  const accounts = user?.accounts;
   const passkeys = usePasskeys();
   const [supported, setSupported] = useState(false);
   const [open, setOpen] = useState(resume);
@@ -413,6 +416,19 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
   const providerId = reverifyProvider(accounts, config);
   const providerLabel = config.providers.find((provider) => provider.id === providerId)?.label ?? config.providers[0]?.label ?? "";
   const providerChoice = providerId === null ? null : { label: providerLabel, index: config.providers.findIndex((provider) => provider.id === providerId) };
+  // A person with an authenticator confirms in place with it, a backup code or a passkey, never the provider, which the
+  // server refuses for them (review 16 section 8), as in UserProfile.
+  const twoStep = user?.secondFactor?.authenticator === true;
+  const retry = useRef<() => void>(() => undefined);
+  const codeConfirm = useIdentityConfirm({
+    methods: { passkey: passkeyOffered, password: null, provider: null, code: null, secondFactor: true },
+    intro: text.confirmIdentityNeeded,
+    getToken,
+    basePath,
+    reverifyWithPasskey: passkeys.reverify,
+    onConfirmed: () => retry.current(),
+    onProvider: () => undefined,
+  });
 
   const startReverification = (): void => {
     const provider = reverifyProvider(accounts, config);
@@ -442,7 +458,10 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
       return;
     }
     if (result.error === "reverification_required") {
-      if (passkeyOffered) setChoosing(true);
+      if (twoStep) {
+        codeConfirm.reset();
+        setChoosing(true);
+      } else if (passkeyOffered) setChoosing(true);
       else if (returned) setProblem("again");
       else startReverification();
       return;
@@ -463,8 +482,13 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
     } else if (result.error !== "cancelled") setPasskeyFailed(true);
   };
 
+  retry.current = () => {
+    setChoosing(false);
+    void confirm();
+  };
+
   const close = (): void => {
-    if (waiting || busy) return;
+    if (waiting || busy || codeConfirm.busy) return;
     setOpen(false);
     setProblem(null);
     setChoosing(false);
@@ -500,15 +524,19 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
           returnFocus={openerRef}
           initialFocus={cancelRef}
           footer={
-            choosing ? undefined : (
+            choosing && !twoStep ? undefined : (
               <>
                 <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={close}>
                   {text.cancel}
                 </button>
-                <button type="button" className={part("confirmButton")} aria-disabled={busy ? true : undefined} aria-busy={busy ? true : undefined} onClick={() => void confirm()}>
-                  <Icon name={busy ? "spinner" : "trash"} size={14} />
-                  {busy ? text.orgDeleting : text.orgDelete}
-                </button>
+                {choosing ? codeConfirm.footerStart : null}
+                {choosing ? codeConfirm.footerEnd : null}
+                {choosing ? null : (
+                  <button type="button" className={part("confirmButton")} aria-disabled={busy ? true : undefined} aria-busy={busy ? true : undefined} onClick={() => void confirm()}>
+                    <Icon name={busy ? "spinner" : "trash"} size={14} />
+                    {busy ? text.orgDeleting : text.orgDelete}
+                  </button>
+                )}
               </>
             )
           }
@@ -526,7 +554,8 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
           {returned && problem === null && !choosing ? (
             <p className={part("notice")}>{formatMessage(text.orgDeleteReturned, { provider: providerLabel, name: organization.name })}</p>
           ) : null}
-          {choosing ? (
+          {choosing && twoStep ? codeConfirm.body : null}
+          {choosing && !twoStep ? (
             <IdentityChoices intro={text.confirmIdentityNeeded} provider={providerChoice} waiting={waiting} failed={passkeyFailed} onPasskey={() => void withPasskey()} onProvider={() => !waiting && startReverification()} />
           ) : null}
           {problem === "failed" ? (
