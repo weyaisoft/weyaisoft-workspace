@@ -6,8 +6,8 @@ window code: rects are [x, y, width, height] in device pixels, sizes from the pa
 - The dock: put at the anchor inside the area, plus the offsets (page pixels). 'full' fills the area.
 - Its size: what the page drew (fit), or for a resizable dock the size the owner gave it (sizing.size), within the
   frame's minimum and maximum.
-- The window: the dock's place, as big as the page needs with an open menu or tooltip, moved back inside the monitor's
-  work area so nothing is lost off the screen.
+- The page: told the work area and where the dock sits in it (frame), so it opens a menu or tooltip where there is
+  room; the window is then the box the page reports (from_page), inside the work area. The dock never moves for it.
 """
 from __future__ import annotations
 
@@ -65,9 +65,21 @@ def inside(rect, bounds):
     return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
 
 
-def window_rect(dock, extent, bounds):
-    """The window: at the dock's place, as big as extent (with an open menu or tooltip), kept inside bounds."""
-    return inside([dock[0], dock[1], max(dock[2], extent[0]), max(dock[3], extent[1])], bounds)
+def frame(dock, work, scale, sizing, size):
+    """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
+    kept size of a resizable dock."""
+    out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
+           "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
+    if sizing.get("mode") == "resizable" and sizing.get("size"):
+        out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
+    return out
+
+
+def from_page(drawn, work, scale):
+    """The window: the box the page reports (dock with its menu or tooltip, page pixels in the work area), in device
+    pixels, kept inside the work area."""
+    return inside([work[0] + round(drawn["x"] * scale), work[1] + round(drawn["y"] * scale),
+                   max(1, round(drawn["width"] * scale)), max(1, round(drawn["height"] * scale))], work)
 
 
 def moved_offsets(placement, dx, dy, scale=1.0):

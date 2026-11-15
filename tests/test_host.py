@@ -37,8 +37,15 @@ class Placement(unittest.TestCase):
         moved = place.moved_offsets(pl, -100, 50)
         self.assertEqual((moved["anchor"], moved["offset_x"], moved["offset_y"]), ("top_right", -116, 66))
         self.assertEqual(place.dock_rect(moved, where, [120, 44])[:2], [dock[0] - 100, dock[1] + 50])
-        # A window wider than the screen allows (an open menu) is moved back inside the work area.
-        self.assertEqual(place.window_rect(dock, [272, 342], where), [1280 - 272, 16, 272, 342])
+        # The page is told where the dock sits on the work area; the window is the box the page reports back (the
+        # dock with a menu it opened upward, near the bottom), kept inside the work area. The dock does not move.
+        low = place.dock_rect({"anchor": "bottom", "offset_y": -24}, where, [82, 44])
+        self.assertEqual(place.frame(low, where, 1.0, {}, [82, 44]), {"width": 1280, "height": 760, "x": 599, "y": 692})
+        drawn = {"x": 599, "y": 342, "width": 272, "height": 394}  # Menu above the dock: from 342 down to the dock.
+        self.assertEqual(place.from_page(drawn, where, 1.0), [599, 342, 272, 394])
+        self.assertEqual(place.from_page({**drawn, "x": 1100}, where, 1.0)[0], 1280 - 272)
+        self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
+                                     [300, 60])["size"], {"width": 300, "height": 60})
 
     def test_size_fit_kept_and_limits(self):
         self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])

@@ -53,6 +53,7 @@ APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
 DRAG_STEP_S = 0.015
 DRAG_LIMIT_S = 120
+FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
 
 
@@ -80,6 +81,8 @@ class Window:
         self.model = None  # The model last handed to the page.
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px).
+        self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
+        self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
         self.click_through = False
         self.hover = self.focused = False
         self.prev = 0  # The foreground window before a field took focus.
@@ -187,15 +190,27 @@ class Window:
 
     def page_focus(self):
         with self.lock:
-            if win32.foreground() == self.hwnd:
+            self.blur_seq += 1
+            front = win32.foreground()
+            if front == self.hwnd:
                 self.focused = True
-                return
-        self.host.log(f"{self.node_id}: page focus without the foreground; blurred")
+        if front == self.hwnd:
+            self.host.log(f"{self.node_id}: field focused with the foreground")
+            return
+        self.host.log(f"{self.node_id}: page focus without the foreground (0x{front:x}); blurred")
         self.jobs.put(("js", "document.activeElement && document.activeElement.blur()"))
 
     def page_blur(self):
+        """A field lost focus. While the window activates WebView2 blurs the field and focuses it again at once, so the
+        blur decides only if no focus follows within FOCUS_SETTLE_S."""
         with self.lock:
-            if not self.focused:
+            self.blur_seq += 1
+            seq = self.blur_seq
+        threading.Timer(FOCUS_SETTLE_S, self._blur_settled, args=(seq,)).start()
+
+    def _blur_settled(self, seq):
+        with self.lock:
+            if seq != self.blur_seq or not self.focused:
                 return
             self.focused = self.hover = False
             win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
@@ -312,9 +327,15 @@ class Host:
         except (NotFound, StoreError):
             return False
 
-    def view_for(self, dock_id):
+    def model_for(self, window):
+        if window.ask:
+            pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
+            return self.ask_model(pending, window) if pending else window.model
         states = {b: ("on" if self.view.edit else "off") for b in self._edit_buttons()}
-        return {"edit": self.view.edit, "states": states}
+        view = {"edit": self.view.edit, "states": states}
+        if window.frame:
+            view["frame"] = window.frame
+        return drawing.model(self.store, window.node_id, view)
 
     def _edit_buttons(self):
         out = []
@@ -341,7 +362,7 @@ class Host:
             window.want = dock_id in wanted
             window.set_click_through(self.wants_click_through(window))
             if window.want:
-                self.present(window, drawing.model(self.store, dock_id, self.view_for(dock_id)))
+                self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
                 win32.hide(window.hwnd)
                 window.visible = False
@@ -383,17 +404,25 @@ class Host:
             self.fit(window, window.drawn)
 
     def fit(self, window, drawn):
+        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
+        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
+        (the dock with its open menu or tooltip), so the dock stays put whatever opens."""
         if not window.hwnd or window.dragging:
             return
         settings = self.settings(window.node_id)
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
+        work = place.work(placement, monitors)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale)
-        dock = place.dock_rect(placement, place.area(placement, monitors), size, scale)
-        extent = [round(drawn["width"] * scale), round(drawn["height"] * scale)]
-        rect = place.window_rect(dock, extent, place.work(placement, monitors))
-        window.dock = [rect[0], rect[1], dock[2], dock[3]]
+        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale), work)
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
+        window.dock = dock
+        if frame != window.frame:
+            window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
+            self.present(window, self.model_for(window))
+            return
+        rect = place.from_page(drawn, work, scale)
         if not window.want:
             return
         win32.place(window.hwnd, rect)
@@ -418,8 +447,8 @@ class Host:
                 window.ready.set()
                 self.dirty.set()
             elif kind == "drawn":
-                if all(isinstance(message.get(k), (int, float)) for k in ("width", "height", "dock_width",
-                                                                        "dock_height")):
+                if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
+                                                                        "dock_width", "dock_height")):
                     window.drawn = message
                     self.fit(window, message)
             elif kind == "down":
@@ -553,18 +582,19 @@ class Host:
             return
         window.want = True
         if fresh or changed:
-            self.present(window, self.ask_model(pending[shown]))
+            self.present(window, self.ask_model(pending[shown], window))
             if fresh:
                 self.log(f"ask {shown} on the surface: {pending[shown]['caller']} {pending[shown]['action']} "
                          f"on {pending[shown]['node_id']}")
         if fresh and window.visible:
             self.raise_(window)
 
-    def ask_model(self, ask):
+    def ask_model(self, ask, window):
         node = self.store.get(ask["node_id"])
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
-        model = drawing.model(self.store, ASK_DOCK, {"edit": False})
+        model = drawing.model(self.store, ASK_DOCK, {"edit": False, **({"frame": window.frame} if window.frame
+                                                                        else {})})
         for text_id in ASK_TEXTS:
             if text_id in model["nodes"]:
                 text = model["nodes"][text_id]["fields"]["text"]
