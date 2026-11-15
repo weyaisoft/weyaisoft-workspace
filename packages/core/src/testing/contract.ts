@@ -3836,12 +3836,14 @@ export function runStorageContract(
       const asked = await firstFactor(adapter, ada.accountId, slot);
       check(asked.outcome === "second_factor", `a user with an authenticator: expected second_factor, got ${asked.outcome}`);
       same(
-        [asked.pending.challengeId, asked.pending.step, asked.pending.methods, asked.pending.firstFactor, asked.pending.email, asked.pending.expiresAt - adapter.clock.now()],
-        [slot.challengeId, "verify", ["authenticator", "backup_code"], "password", "ada@example.com", 600_000],
+        [asked.pending.challengeId, asked.pending.step, asked.pending.methods, asked.pending.firstFactor, asked.pending.email],
+        [slot.challengeId, "verify", ["authenticator", "backup_code"], "password", "ada@example.com"],
         "the pending challenge",
       );
       same([(await sessionsOf(adapter, ada.userId)).length, await signInEventsOf(adapter, ada.userId)], [sessionsBefore, eventsBefore], "no session and no sign_in event");
       const [stored] = await challengeRows(adapter);
+      // Measured against the row's own creation time: an adapter's clock may move on between the call and this read.
+      same([asked.pending.expiresAt, (stored?.expiresAt ?? 0) - (stored?.createdAt ?? 0)], [stored?.expiresAt, 600_000], "ten minutes from the first factor");
       same(
         [stored?.userId, stored?.firstFactor, stored?.attempts, stored?.redirect, stored?.setupOnly, stored?.bindingHash === slot.bindingHash],
         [ada.userId, "password", 0, "/after", false, true],
@@ -3881,11 +3883,14 @@ export function runStorageContract(
       same((await challengeRows(adapter))[0]?.attempts, 0, "another browser counts no attempt");
       same((await rows(adapter, "rateLimits")).length, (await rows(adapter, "rateLimits")).filter((row) => !row.key.startsWith("second_factor")).length, "and hits no bucket");
       same(await adapter.cancelSignInChallenge(slot.challengeId, randomHash()), { outcome: "not_found" }, "another browser cannot cancel");
-      adapter.clock.advance(600_000);
+      // To the row's own expiry, ten minutes after it was written: an adapter's clock may have moved on since the call.
+      const [written] = await challengeRows(adapter);
+      same(written === undefined ? null : written.expiresAt - written.createdAt, 600_000, "a challenge lasts ten minutes");
+      adapter.clock.advance((written?.expiresAt ?? 0) - adapter.clock.now());
       same(await adapter.readSignInChallenge(slot.challengeId, slot.bindingHash), { outcome: "expired" }, "after ten minutes");
       same(await secondStep(adapter, slot, { method: "authenticator", secretSealed, step: 2000 }, ada.userId), { outcome: "expired" }, "a right code after ten minutes");
       same((await rows(adapter, "cleanupJobs")).some((row) => row.key === "signin_challenges_sweep"), true, "the sweep started when the row was made");
-      same(await adapter.sweepSignInChallenges(), { outcome: "swept", deleted: 1, more: false }, "the sweep");
+      same(swept(await adapter.sweepSignInChallenges()), ["swept", 1, false], "the sweep");
       same(await challengeRows(adapter), [], "swept");
       same((await rows(adapter, "cleanupJobs")).some((row) => row.key === "signin_challenges_sweep"), false, "the guard cleared with none left");
     });
@@ -4035,14 +4040,23 @@ export function runStorageContract(
     contractCase("TST-0187: no view, event or notice row holds a challenge's binding hash, and notice rows last 7 days while a code row keeps 10 minutes", [...CHALLENGE_FLOWS, ...EMAIL_FLOWS], async () => {
       const adapter = createAdapter(twoStep());
       const ada = await passwordUser(adapter, "ada@example.com");
+      // An expiry is checked against the clock read before and after the call that wrote it, with a second's allowance:
+      // an adapter may give a function a time a little past the test's clock (convex-test's runs a millisecond ahead).
+      const lasts = (expiresAt: number | undefined, lifetime: number, before: number, after: number): boolean =>
+        expiresAt !== undefined && expiresAt - lifetime >= before && expiresAt - lifetime <= after + 1_000;
+      const beforeEnrol = adapter.clock.now();
       const { secretSealed } = await enrolled(adapter, ada);
+      const afterEnrol = adapter.clock.now();
       const [enabledNotice] = (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "second_factor_enabled");
-      same(enabledNotice === undefined ? null : enabledNotice.expiresAt - adapter.clock.now(), 7 * 24 * 3_600_000, "a notice row lasts 7 days");
+      same(lasts(enabledNotice?.expiresAt, 7 * 24 * 3_600_000, beforeEnrol, afterEnrol), true, "a notice row lasts 7 days");
+      const beforeStart = adapter.clock.now();
       const started = await adapter.startEmailChallenge({ purpose: "sign_in", emailLower: "ada@example.com", binding: base64urlEncode(randomBytes(16)) });
-      same(started.outcome === "started" ? started.expiresAt - adapter.clock.now() : null, 600_000, "a code row lasts 10 minutes");
+      same(lasts(started.outcome === "started" ? started.expiresAt : undefined, 600_000, beforeStart, adapter.clock.now()), true, "a code row lasts 10 minutes");
+      const beforeFailures = adapter.clock.now();
       for (let failure = 0; failure < 100; failure += 1) await failOnce(adapter, ada.accountId);
+      const afterFailures = adapter.clock.now();
       const [disabled] = (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "password_disabled");
-      same(disabled === undefined ? null : disabled.expiresAt - adapter.clock.now(), 7 * 24 * 3_600_000, "the password_disabled notice lasts 7 days");
+      same(lasts(disabled?.expiresAt, 7 * 24 * 3_600_000, beforeFailures, afterFailures), true, "the password_disabled notice lasts 7 days");
       const fresh = await passwordUser(adapter, "bob@example.com");
       await enrolled(adapter, fresh);
       const slot = slotOf();
