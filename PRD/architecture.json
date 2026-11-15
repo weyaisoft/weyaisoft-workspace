@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 5,
+  "revision": 6,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -477,10 +477,10 @@
     },
     {
       "id": "ARC-0011",
-      "revision": 4,
+      "revision": 5,
       "kind": "component",
       "title": "Window host on Windows",
-      "description": "Each dock is its own frameless WinForms form hosting WebView2 through pywebview, with a see-through page (WebView2's background transparent, per-pixel DWM blending on a black back colour, never a whole-window alpha). Through ctypes on the form's handle, in this order (the old overlay's proven set, and confirmed in the IMP-0003 VM spike for the affinity order): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE set once while the window is not layered; WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile) and topmost; click-through by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_TRANSPARENT. pywebview carries the old overlay's patch so it never takes focus. A window takes focus only while the owner's pointer is over a text field, and gives the previous foreground back after. Only a first show, his mouse-down or an agent's raise brings a window to the front; redraws keep their place. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
+      "description": "Each dock is its own frameless WinForms form hosting WebView2 through pywebview, with a see-through page (WebView2's background transparent, per-pixel DWM blending on a black back colour, never a whole-window alpha). Through ctypes on the form's handle, in this order (the old overlay's proven set, confirmed on WebView2 in the IMP-0003 VM spike): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE set once while the window is not layered; WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile) and topmost; click-through by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_TRANSPARENT. pywebview carries the old overlay's patch so it never takes focus. A window takes focus only while the owner's pointer is over a text field, and gives the previous foreground back after; a field counts as focused only while its window is the foreground, because WebView2 moves page focus into a field when any part of a non-activating window is clicked. Only a first show, his mouse-down or an agent's raise brings a window to the front; redraws keep their place. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -524,6 +524,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 5,
+          "summary": "The IMP-0003 spike on WebView2 in a Windows VM (15 November 2026) confirmed the flag order and found one added rule: a field counts as focused only while its window is the foreground (docs/evidence/vm-and-window-spikes.md)."
         }
       ],
       "evidence": []
