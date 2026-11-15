@@ -94,6 +94,8 @@ export interface RuntimeSession {
   // Goal 15 (decision capsule_signals): each named capsule's token, the hash of its resolved state against the stored
   // values given, or why it has none. The session keeps nothing.
   token(capsules: string[], stored?: StoredRow[]): TokenReply
+  // #742: each variable's starting value read at at (ms since 1970); one with as_of has its dates moved to that day.
+  starting?(variables: string[], at: number): { values: Record<string, unknown>; refused: Record<string, { code: string; reason: string }> }
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
@@ -177,6 +179,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = [], focus) => request<CommandReply>('command', { text, stored, ...focus !== undefined && { focus } }),
       token: (capsules, stored = []) => request<TokenReply>('token', { capsules, stored }),
+      starting: (variables, at) => request('starting', { variables, at }),
       keep(kept) {
         const { kept_refused: keptRefused, lasting } = request<{ kept_refused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }>(
           'keep', { kept: given(kept) })

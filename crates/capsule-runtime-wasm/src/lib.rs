@@ -244,6 +244,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
         "keep" => &["op","session","kept"],
+        "starting" => &["op","session","variables","at"],
         "inspect" | "close" => &["op","session"],
         _ => return Err(bad("unknown op")),
     };
@@ -278,10 +279,14 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "command" => text(&v,"text")?,
         _ => "",
     };
-    let capsules: Vec<&str> = if op == "token" {
-        v.get("capsules").and_then(Json::as_array).ok_or_else(|| bad("capsules must be an array of capsule ids"))?
-            .iter().map(|c| c.as_str().ok_or_else(|| bad("capsules must be an array of capsule ids"))).collect::<Result<_,_>>()?
+    let capsules: Vec<&str> = if op == "token" || op == "starting" {
+        let key = if op == "token" { "capsules" } else { "variables" };
+        let wrong = || bad(format!("{key} must be an array of capsule ids"));
+        v.get(key).and_then(Json::as_array).ok_or_else(wrong)?
+            .iter().map(|c| c.as_str().ok_or_else(wrong)).collect::<Result<_,_>>()?
     } else { vec![] };
+    // The time a starting value is read at (#742): a variable with as_of moves its dates to that day.
+    let at = if op == "starting" { v.get("at").map(integer).transpose()? } else { None };
     let argument = match op {
         "machine_event" => text(&v,"event")?,
         "run" => text(&v,"trigger")?,
@@ -361,6 +366,17 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 }
                 json!({"kept_refused":refused,"lasting":lasting(session)})
             }),
+            // Each variable's starting value read at `at` (#742), as written JSON, or why it has none.
+            "starting" => {
+                let (mut values, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());
+                for variable in capsules {
+                    match image.starting(variable,at) {
+                        Ok(value) => { values.insert(variable.to_string(),value.to_json()); }
+                        Err(reason) => { refusals.insert(variable.to_string(),json!({"code":"R_STARTING","reason":reason})); }
+                    }
+                }
+                Ok(json!({"values":values,"refused":refusals}))
+            }
             "inspect" => {
                 let mut machines = serde_json::Map::new();
                 for (id,instance,state,locals) in session.machine_instances() {

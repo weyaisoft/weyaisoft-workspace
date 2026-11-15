@@ -144,7 +144,10 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   removes a step, a trigger, a rule or the whole script. Every script, step, trigger, constant and variable is a capsule.
   Changing a capsule's `type` moves its children into the new type's host (a panel's children to a page's `main`).
 - Data and rules (`logic.ts`): `add_variable` makes a named, typed variable with a starting value in the app's logic
-  (lifetime `person`, the default, keeps what is set in the store for the person across reloads); `bind` binds a
+  (lifetime `person`, the default, keeps what is set in the store for the person across reloads), and with `as_of`
+  (`{"date", "zone"}`, the day the starting value was written for) its dates and timestamps move to today until something
+  sets it, so seeded data stays as recent as when it was written; `change_variable` changes an existing variable's
+  starting value or `as_of`; `bind` binds a
   capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
   `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its

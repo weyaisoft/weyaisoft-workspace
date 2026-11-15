@@ -248,3 +248,30 @@ test('an agent makes a program whose output a text shows: rules in its nodes, an
   held = (await world(t)).capsules
   expect([held.has(`${program}.twice`), held.get(program).wires]).toEqual([false, wires])
 })
+
+test('#742: an agent dates a variable\'s starting value as of a day, changes it, and takes it away; a zone tzdata lacks is refused', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const op = async (id: string) => (await world(t)).capsules.get(id).logic.op
+  const DAYS = { kind: 'list', item: { kind: 'date' }, max_items: 10 }
+  const LONDON = { date: '2026-11-15', zone: 'Europe/London' }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  const days = (await ok('add_variable', { attach_to: 'blank.first', name: 'Watered', value_type: DAYS, value: ['2026-11-12'], as_of: LONDON,
+    intent: 'Remember the days the plants were watered.', description: 'Each day a watering round was done, seeded three days back.' })).variable
+  expect(await op(days)).toMatchObject({ value: ['2026-11-12'], as_of: LONDON })
+  await ok('change_variable', { variable: days, value: ['2026-11-10', '2026-11-13'], as_of: { date: '2026-11-14', zone: 'UTC' } })
+  expect(await op(days)).toMatchObject({ value: ['2026-11-10', '2026-11-13'], as_of: { date: '2026-11-14', zone: 'UTC' } })
+  const before = await revision(t)
+  const refused = await call('change_variable', { variable: days, as_of: { date: '2026-11-15', zone: 'Mars/Olympus' } })
+  expect([refused.isError, refused.content[0].text]).toEqual([true, expect.stringContaining('zone Mars/Olympus is not in tzdata')])
+  expect(await revision(t)).toBe(before)
+  await ok('change_variable', { variable: days, as_of: null })
+  expect((await op(days)).as_of).toBeUndefined()
+  expect((await call('change_variable', { variable: days })).isError).toBe(true)
+})
