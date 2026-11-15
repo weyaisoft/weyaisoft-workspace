@@ -254,3 +254,86 @@ test('the save picker opens in the press of Choose where to save, so a slow appr
 test('csvRows reads quoted cells, doubled quotes and either line end', () => {
   expect(csvRows('a,"b,c"\r\n"say ""hi""",\nlast')).toEqual([['a', 'b,c'], ['say "hi"', ''], ['last']])
 })
+
+// BRN-0141: a folder the person picks, as Chromium's showDirectoryPicker gives it: its files on a pretend disk, a folder
+// inside it, and the browser's write permission.
+function folderOf(name: string, files: Record<string, string>, permission: PermissionState = 'granted') {
+  const disk = { ...files }
+  const handle = (file: string) => ({
+    getFile: async () => new File([disk[file]], file, { type: file.endsWith('.csv') ? 'text/csv' : 'text/plain' }),
+    createWritable: async () => ({ write: async (blob: Blob) => { disk[file] = await blobText(blob) }, close: async () => {} }),
+  })
+  return { name, disk, requestPermission: vi.fn(async () => permission),
+    async *values() {
+      yield { kind: 'directory' as const, name: 'old' }
+      for (const file of Object.keys(disk)) yield { kind: 'file' as const, name: file, getFile: handle(file).getFile }
+    },
+    getFileHandle: vi.fn(async (file: string, options?: { create?: boolean }) => {
+      if (!(file in disk)) { if (!options?.create) throw new DOMException('A requested file could not be found.', 'NotFoundError'); disk[file] = '' }
+      return handle(file)
+    }) }
+}
+type Folders = { showDirectoryPicker?: unknown }
+const grant = (picked: ReturnType<typeof folderOf>) => {
+  const picker = vi.fn(async () => picked)
+  ;(window as Folders).showDirectoryPicker = picker
+  return picker
+}
+afterEach(() => { delete (window as Folders).showDirectoryPicker })
+
+test('open_folder grants the folder picked to its group capsule and lists the files directly in it, by name', async () => {
+  const picker = grant(folderOf('Statements', { 'notes.txt': 'hi', 'march.csv': STATEMENT }))
+  const { hand, raise } = setUp()
+  hand({ action: 'open_folder', ports: { folder: known('app.folder') } })
+  await waitFor(() => expect(raise).toHaveBeenCalled())
+  expect(picker).toHaveBeenCalledWith({ mode: 'read' })
+  expect(raise).toHaveBeenCalledWith('folder.listed', { capsule: 'app.folder', name: 'Statements', files: [
+    { name: 'march.csv', type: 'text/csv', size: STATEMENT.length }, { name: 'notes.txt', type: 'text/plain', size: 2 }] }, true)
+})
+
+test('read_folder_file reads only a file directly in the folder granted to that capsule', async () => {
+  const picked = folderOf('Statements', { 'march.csv': STATEMENT })
+  grant(picked)
+  const { hand, raise } = setUp()
+  const read = (folder: string, name: string) => hand({ action: 'read_folder_file', ports: { capsule: known('app.script'), folder: known(folder), name: known(name) } })
+  read('app.folder', 'march.csv')
+  expect(await screen.findByText('No folder is granted here yet; choose the folder first.')).toBeInTheDocument()
+  hand({ action: 'open_folder', ports: { folder: known('app.folder') } })
+  await waitFor(() => expect(raise).toHaveBeenCalledTimes(1))
+  read('app.folder', '../march.csv')
+  expect(await screen.findByText("That isn't a file in the folder, so it wasn't opened: ../march.csv")).toBeInTheDocument()
+  read('app.other', 'march.csv')
+  expect(picked.getFileHandle).not.toHaveBeenCalled()
+  read('app.folder', 'march.csv')
+  await waitFor(() => expect(raise).toHaveBeenCalledTimes(2))
+  expect(raise).toHaveBeenLastCalledWith('file.opened', { capsule: 'app.script', file: { name: 'march.csv', type: 'text/csv', size: STATEMENT.length,
+    hash: await contentHash(STATEMENT) } }, true, [STATEMENT])
+  expect(picked.getFileHandle).toHaveBeenCalledTimes(1)
+})
+
+test('save_to_folder waits for approval of a preview saying where it goes; Approve asks the browser, then writes it there', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  const picked = folderOf('Statements', { 'expenses.csv': 'the old export' })
+  grant(picked)
+  const { hand, raise } = setUp()
+  hand({ action: 'open_folder', ports: { folder: known('app.folder') } })
+  await waitFor(() => expect(raise).toHaveBeenCalled())
+  const save = () => hand({ action: 'save_to_folder', ports: { folder: known('app.folder'), file: known(file) }, files: { [hash]: WRITTEN } })
+  save()
+  const preview = await screen.findByRole('region', { name: /Save this file into the folder\? expenses.csv in Statements/ })
+  expect(preview).toHaveTextContent('A file of this name is in the folder already; saving replaces it.')
+  expect(picked.disk['expenses.csv']).toBe('the old export')
+  fireEvent.click(screen.getByRole('button', { name: 'Approve and save' }))
+  expect(await screen.findByText('Saved expenses.csv in Statements')).toBeInTheDocument()
+  expect(picked.requestPermission).toHaveBeenCalledWith({ mode: 'readwrite' })
+  expect(picked.disk['expenses.csv']).toBe(WRITTEN)
+  await waitFor(() => expect(screen.queryByRole('region', { name: /Save this file/ })).toBeNull())
+  // The browser not allowed to change the folder: nothing is written.
+  picked.disk['expenses.csv'] = 'kept'
+  picked.requestPermission.mockResolvedValue('denied')
+  save()
+  fireEvent.click(await screen.findByRole('button', { name: 'Approve and save' }))
+  expect(await screen.findByText("Not saved: the browser wasn't allowed to change the folder.")).toBeInTheDocument()
+  expect(picked.disk['expenses.csv']).toBe('kept')
+})

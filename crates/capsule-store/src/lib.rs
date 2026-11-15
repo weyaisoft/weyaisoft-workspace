@@ -2026,16 +2026,18 @@ fn run_requestable(id: &str) -> Option<Value> {
     requestable(id).filter(|effect| effect["handler"] == "files")
 }
 /// Whether a port's value fits its declared type, for the shapes a run's request carries: text within max_bytes, a whole
-/// number within its range, and a record holding exactly its fields, each required one present and fitting.
-fn run_port_fits(vt: &Value, value: &Value) -> bool {
+/// number within its range, a record holding exactly its fields, each required one present and fitting, and a capsule
+/// the store holds (a folder save's group capsule, BRN-0141).
+fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
     match vt["kind"].as_str() {
+        Some("ref") if vt["to"] == "capsule" => value.as_str().is_some_and(|id| store.capsule(id).is_some()),
         Some("text") => value.as_str().is_some_and(|text| vt["max_bytes"].as_u64().is_none_or(|max| text.len() as u64 <= max)),
         Some("int") => value.as_i64().is_some_and(|n| vt["min"].as_i64().is_none_or(|min| n >= min) && vt["max"].as_i64().is_none_or(|max| n <= max)),
         Some("object") => {
             let (Some(fields), Some(given)) = (vt["fields"].as_object(), value.as_object()) else { return false };
             given.keys().all(|k| fields.contains_key(k))
                 && list(&vt["required"]).iter().all(|r| r.as_str().is_some_and(|r| given.contains_key(r)))
-                && given.iter().all(|(k, v)| run_port_fits(&fields[k], v))
+                && given.iter().all(|(k, v)| run_port_fits(store, &fields[k], v))
         }
         _ => false,
     }
@@ -2066,7 +2068,7 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
             let value = &ports[name];
             let hex = |h: &str| h.len() == 64 && h.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
             let hash_ok = value.get("hash").is_none_or(|h| h.as_str().is_some_and(hex));
-            if !run_port_fits(&port["value_type"], value) || !hash_ok {
+            if !run_port_fits(store, &port["value_type"], value) || !hash_ok {
                 return Err(format!("Request {at}: {value} doesn't fit {id}'s {name}."));
             }
         }
@@ -2080,10 +2082,11 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
 /// reason when it ran and failed, refused when they denied it. Only its profile settles it, only while it awaits, and not
 /// once it has expired. A file save settled done may still turn failed, with the reason: the app settles it done before
 /// it opens the save picker, so that one denied or expired elsewhere touches no file (goal 28e), and a save then not
-/// chosen or not written says so. Any other effect settled done stays done.
+/// chosen or not written says so; a save into a granted folder likewise, before it writes (BRN-0141). Any other effect
+/// settled done stays done.
 pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
     let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
-    let failed_after = row.effect == "save_file" && row.state == "done" && state == "failed";
+    let failed_after = matches!(row.effect.as_str(), "save_file" | "save_to_folder") && row.state == "done" && state == "failed";
     if row.state != "awaiting" && !failed_after { return Err(format!("Effect request {id} is already {}.", row.state)); }
     let now = store.now_ms();
     if now > row.expires_ms && !failed_after { return Err(format!("Effect request {id} expired before it was settled.")); }

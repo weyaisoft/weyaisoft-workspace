@@ -1,0 +1,69 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder.status",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder.status.title",
+    "help_key": "cas.pages.spending.folder.status.help",
+    "intent": "Say which folder is granted.",
+    "description": "A text whose body names the folder granted to the page, filled from a session variable."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.folder",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.pages.spending.folder.status.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "name",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.spending.folder_name"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 1,
+    "behaviour.foldable": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

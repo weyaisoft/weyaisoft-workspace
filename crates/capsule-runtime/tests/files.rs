@@ -92,3 +92,14 @@ fn save_file_hands_the_written_content_by_hash_and_waits_for_approval() {
     assert_eq!(run.files.get(&sha(written)).map(String::as_str), Some(written));
     assert_eq!(run.files.len(), 1);
 }
+
+/// BRN-0141: the Spending page's script grants a folder, keeps its listing, reads a file in it and saves into it; each
+/// path's test capsule passes, beside the page's earlier ones whose stubs now cover the folder effects.
+#[test]
+fn the_spending_pages_folder_paths_pass_their_cas_test_capsules() {
+    let image = capsule_runtime::Image::load(include_bytes!("../../../app/cas-image.json")).unwrap();
+    for test in ["folder_choose", "folder_listed", "folder_refresh", "folder_read", "folder_save", "choose", "open", "refused", "import", "export"] {
+        let report = capsule_runtime::Session::new(&image, "en-GB").run_test(&format!("cas.tests.spending.{test}"));
+        assert_eq!(report["status"], "pass", "{test}: {report}");
+    }
+}

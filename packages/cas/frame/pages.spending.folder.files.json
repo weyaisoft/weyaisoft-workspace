@@ -1,0 +1,126 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder.files",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder.files.title",
+    "help_key": "cas.pages.spending.folder.files.help",
+    "intent": "List the folder's files.",
+    "description": "A table of the files directly in the granted folder, by name; picking a row reads that file into the preview."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.folder",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "label_keys": {
+        "name": "cas.pages.spending.folder.files.name",
+        "type": "cas.pages.spending.folder.files.type",
+        "size": "cas.pages.spending.folder.files.size"
+      },
+      "key": "name"
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "name": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "type": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "size": {
+              "kind": "int",
+              "min": 0,
+              "max": 1099511627776,
+              "unit": "count"
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "size"
+          ]
+        },
+        "max_items": 1000
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.spending.folder_files"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 3,
+    "content.table.columns": [
+      "name",
+      "type",
+      "size"
+    ],
+    "content.table.page_size": 10,
+    "design.parts": {
+      "title": {
+        "base": {
+          "font_size": 15,
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "row": {
+        "hover": {
+          "background": {
+            "token": "surface"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

@@ -571,3 +571,11 @@ failures:
     status: closed
     fix: '70c12427735e6921d85ca180b2e4221dc5c967bd: the floating note declares state.history (off), state.history_keep and state.history_count, with a Settings field for each that its own Settings shows too'
     test: {file: app/src/live-history.test.tsx, name: 'CAS offers Keep history: the floating note''s settings switch it on with its retention, for the person alone'}
+  - id: FAIL-0071
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An app could reach the person''s files only one picked file at a time: no effect granted a folder, listed it, read a file in it or saved into it, so a folder of statements had to be picked file by file (BRN-0141).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 762: core 22 adds open_folder, list_folder, read_folder_file and save_to_folder and the folder.listed event; capc checks a script declares them and that a folder is a group capsule; the app holds the grant per group capsule while the page is open, reads only plain names in it and previews a save before it writes'
+    test: {file: app/src/file-effects.test.tsx, name: 'read_folder_file reads only a file directly in the folder granted to that capsule'}

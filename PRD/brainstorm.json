@@ -1248,7 +1248,7 @@
   },
   {
    "id": "BRN-0141",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "File operations for apps built with Capsuleer - per-item grants, content as handles, previewed writes",
    "description": "Archived as BRN-0041 (kind product_idea). owner asked what happens when an app built with Capsuleer needs file operations, then asked the lead to decide (wwud). The platform gives every app one safe way. Files are touched only through platform effects (pick, read, save, list in a granted folder) that an app declares and the checkers permission like any effect; access is granted per file or folder by the person picking it, never ambient disk access. A read yields a file capsule holding a handle to the content, stored once by hash beside the capsule store, with name, type and size; logic turns content into data only through explicit, checked parse ops, as secrets are handles that logic can't read (BRN-0038). Writing is an outside action previewed before it commits, on the same path as other outside effects (BRN-0035). A read is recorded with the run (hash and handle) so replays stay exact. A granted folder is a group capsule (BRN-0016). Out of scope until a real app needs them - sync, watching files and background access. First use - people opening and saving their own files in an app; importing and exporting capsule worlds use the same effects. Not in CAS's first release (REQ-0022); it comes in the release after CAS, beside connectors (REQ-0052). Target - Chromium browsers on Windows, whose file pickers give per-item access that lasts while the app is open. A short spike settles where content is stored, within the Fork's limits, before requirements.",
@@ -1293,9 +1293,79 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0041 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: folder access is built (PR 762, core 22). A person grants a folder by picking it; the app lists its files, reads one by name and saves into it only through the open_folder, list_folder, read_folder_file and save_to_folder effects a script declares (capc refuses an undeclared one, L_FILE_UNDECLARED, and a folder that isn't a group capsule, L_FOLDER_GROUP). The granted folder is a group capsule; the grant lives in the page only. A read's content is kept by hash and given with the run, so replays read the same bytes; a save waits as a request with a preview and Chromium's own write prompt before it writes. Seen on the Expenses page in Chromium. Per-file grants were already built (Goal 28e)."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "app/src/file-effects.test.tsx",
+     "check": "npm test -- src/file-effects.test.tsx",
+     "result": "pass"
+    },
+    {
+     "path": "crates/capsule-runtime/tests/files.rs",
+     "check": "cargo test --offline -p capsule-runtime --test files the_spending_pages_folder_paths_pass_their_cas_test_capsules",
+     "result": "pass"
+    },
+    {
+     "path": "crates/capsule-store/tests/effect_requests.rs",
+     "check": "cargo test --offline -p capsule-store --test effect_requests a_runs_folder_save_waits_for_approval_naming_a_capsule_the_store_holds",
+     "result": "pass"
+    },
+    {
+     "path": "capsuleer-schemas/examples/expect-capc.json",
+     "check": "cargo test --offline -p capsule-compiler --test corpus (folders.json valid; folders-not-group.json L_FOLDER_GROUP; folders-save-undeclared.json L_FILE_UNDECLARED)",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/spending-folder-before-grant.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/folder-access-capsules, Expenses page: the Folder group capsule with no folder granted, its buttons and an empty file table.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/vm-folder-picker.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules: Choose a folder opens Chromium's native folder picker, Select a folder this site can view.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/vm-grant-prompt.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules: after picking Statements, Chromium asks Allow this site to view and copy files? for that folder only.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/folder-granted-listed.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules, page captured at 1440x900 through DevTools: Folder granted: Statements.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/folder-files-and-read.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules, 1440x900 through DevTools: the table lists the files directly in Statements (its old/ folder is not listed); Last file names march.csv, read from the folder, with its refused row.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/vm-folder-read.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules: picking march.csv in the folder's table previews its two fitting rows and lists the row with no description.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/save-into-folder-preview.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules, 1440x900 through DevTools: Save expenses to folder waits as a preview naming expenses.csv in Statements, its rows, and that it replaces the file there.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/vm-write-prompt.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules: Approve and save brings Chromium's Save changes to Statements? prompt before anything is written.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0141/vm-saved.png",
+     "check": "Chromium on Ubuntu 24.04 in a fleet VM, the built app served on localhost in the VM (no store), branch t3/folder-access-capsules: after Save changes, Saved expenses.csv in Statements; the file on disk held the two expense rows as CSV, and a later Deny left it unchanged.",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0142",
