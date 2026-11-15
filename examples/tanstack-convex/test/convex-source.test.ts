@@ -106,8 +106,21 @@ describe("the example's Convex source", () => {
         .filter((fn) => publicConstructors.has(fn.constructor))
         .map((fn) => `${path}:${fn.name}`),
     );
-    // devMailbox:list returns nothing outside the development cookie mode, which core allows only on a loopback host.
+    // devMailbox:list returns nothing except on a local backend in the development cookie mode (the next case).
     expect(exposed.sort()).toEqual(["convex/devMailbox.ts:list", "convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
+  });
+
+  it("opens the development mailbox only on a local backend, checked first in send and list", () => {
+    const mailbox = code("convex/devMailbox.ts");
+    const firstLines = [...mailbox.matchAll(/handler: async \(ctx(?:, [^)]*)?\) => \{\s*([^;]*;)/g)].map((match) => match[1]);
+    expect(firstLines).toEqual([
+      'if (!localDevelopment()) throw new Error("the development mailbox works only on a local backend in the development cookie mode");',
+      "await ctx.db.insert(\"devMailbox\", kept);",
+      "if (!localDevelopment()) return [];",
+    ]);
+    // The cookie mode alone is not the guard: a cloud deployment made by npx convex dev has it too.
+    expect(mailbox).toMatch(/if \(!authConfig\.cookies\.devMode\) return false;/);
+    expect(mailbox).toMatch(/LOOPBACK_HOSTS\.has\(new URL\(process\.env\.CONVEX_CLOUD_URL \?\? ""\)\.hostname\)/);
   });
 
   it("checks the settings permission with requireMembership first in each settings function", () => {

@@ -23,7 +23,7 @@ export const authConfig = validateConfig({
   organizations: { enabled: true, invitationUrl: "http://localhost:3000/accept-invitation" },
   // Signing in by email: a six-digit code and a link, and an address with no account yet signs up that way. The sender is
   // the development mailbox (convex/devMailbox.ts), which sends nothing and keeps each message for the Mailbox page
-  // (/mailbox, development only); it works only in the development cookie mode. An app that sends real email gives
+  // (/mailbox, development only); it works only on a local Convex backend in the development cookie mode. An app that sends real email gives
   // email.sender its own action, which calls its mail service. The same sender delivers an invitation to the address
   // typed on the invitation form.
   email: { sender: internal.devMailbox.send },
