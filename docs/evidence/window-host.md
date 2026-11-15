@@ -104,6 +104,30 @@ are QEMU screendumps.
   about every half second (62 draws logged), losing real clicks that straddled a draw.
 - Not exercised: two monitors (cua's QEMU machine has one display and no PCIe port to add one), a precision touchpad.
 
+## Review B loop 2: each real click once, drags by real movement only (fresh Windows VM)
+
+Run with `tests/vm_host/host/meddle.sh` (another program, `meddle.py`, clicking or moving the cursor inside the guest)
+and `rawclick.sh` on build e66a65f, WebView2 157.0.4341.60 from Microsoft's signed bootstrapper; output in
+`window-host/b2-run.txt`, screenshots are QEMU screendumps.
+
+- Windows posts a raw mouse report with the cursor where it was before that report moved it (`rawprobe.py`: the
+  made-up move to (500,500) arrives with the point (100,100)). A drag that counted each report's move up to its own
+  point credited a made-up move to the next real report: on the PS/2 mouse the dock moved 782 px for about 440 by
+  hand. Now a mouse report's move runs to the next report's point and a tablet's comes from its own position.
+- A hardware click on Edit with another program clicking at the same spot the moment it was let go: Edit ran once,
+  the made-up click was ignored.
+- Hardware drags with another program moving the cursor during them: on QEMU's tablet (positions) the dock moved
+  -300,-100, the hand's drag, although the cursor was pushed 287 px; on its PS/2 mouse (moves), a control drag moved
+  444 px and the same drag back with a 381 px made-up move moved -442 px (`b2-t3-mouse-qemu.png`).
+- Not stopped: SetCursorPos makes no raw input at all, so a jump made with it during a mouse drag is counted (a drag
+  of 444 px moved 593 px after a 150 px SetCursorPos jump). Triage.
+- Edit's tooltip follows its state: "Stop editing / Turns edit mode off: docks stay where they were moved." in edit
+  mode, "Edit: move and resize parts / Turns edit mode on, ..." out of it (`b2-t4-tooltip-on-qemu.png`,
+  `b2-t4-tooltip-off-qemu.png`).
+- Review A's checks again on the new click matching, at 100% and 125%: `mouse_event` and SendInput clicks on Edit and
+  on Approve ignored, hardware clicks accepted. 150% (a reboot) was not rerun: the matching's scale arithmetic did
+  not change.
+
 ## What was not checked here
 
 - TST-0014 and TST-0011 are the owner's checks on his PC (IMP-0014). Only their automated equivalents ran here.

@@ -1,0 +1,65 @@
+Review B loop 2, IMP-0010: fresh Cua Windows VM (Server 2022, 1280x800), WebView2 157.0.4341.60, guest clock times.
+
+== rawprobe.py (build 89b3e89): the point a raw report is posted with is the cursor before that report moves it
+-- making up an absolute move to (100,100)
+274.546 injected=True pt=(938,38) flags=0x1 last=(5124,8202) buttons=0x0 cursor_now=(938, 38)
+-- making up an absolute move to (500,500)
+275.046 injected=True pt=(100,100) flags=0x1 last=(25620,41011) buttons=0x0 cursor_now=(100, 100)
+-- making up an absolute move to (200,300)
+275.562 injected=True pt=(500,500) flags=0x1 last=(10248,24606) buttons=0x0 cursor_now=(500, 500)
+-- making up a relative move by (40,0)
+276.062 injected=True pt=(200,300) flags=0x0 last=(40,0) buttons=0x0 cursor_now=(200, 300)
+(QEMU tablet drag 640,400 -> 700,400; each report's pt is the previous report's position)
+279.218 injected=False pt=(640,400) flags=0x1 last=(32920,32768) buttons=0x0 cursor_now=(642, 400)
+279.265 injected=False pt=(642,400) flags=0x1 last=(33074,32768) buttons=0x0 cursor_now=(645, 400)
+(QEMU PS/2 mouse, 10 mickeys a report)
+281.500 injected=False pt=(640,599) flags=0x0 last=(10,0) buttons=0x0 cursor_now=(651, 599)
+281.546 injected=False pt=(651,599) flags=0x0 last=(10,0) buttons=0x0 cursor_now=(662, 599)
+
+== meddle.sh on build 89b3e89 (before the fix above): the PS/2 drag counted the made-up move
+01:09:56 down at (310, 576)
+01:09:57 moved the cursor from (532, 650) to (914, 650): 382,0 made up
+01:09:58 hud.programs: moved by 782,119; offsets now 497,0
+
+== meddle.sh on build e66a65f
+== T2: a hardware click on Edit, and another program clicks there the moment it is let go: Edit runs once
+01:17:16 down at (937, 37)
+01:17:16 up at (937, 37); clicking there with mouse_event
+01:17:16 hud.control: pressed hud.control.edit: done
+01:17:16 hud.control: press ignored: not the owner's own mouse click on this dock
+
+== T3: a hardware drag on the tablet by -300,-100; another program moves the cursor 150 px right near the end
+hardware drag at (588,675) to (288, 575)
+01:17:27 down at (587, 674)
+01:17:28 moved the cursor from (288, 574) to (575, 574): 287,0 made up
+01:17:29 hud.programs: moved by -300,-100; offsets now -300,-124
+
+== control: a hardware drag on the PS/2 mouse by 300,100 mickeys with nobody meddling (Windows' ballistics)
+01:17:37 hud.programs: moved by 444,124; offsets now 144,0
+
+== T3: the same drag back by -300,-100 mickeys; another program moves the cursor 150 px right half way
+01:17:44 moved the cursor from (510, 625) to (891, 625): 381,0 made up
+01:17:45 hud.programs: moved by -442,-148; offsets now -298,-148
+
+== SetCursorPos (no raw input at all) half way through the PS/2 drag by 300,100: what the dock does
+01:17:54 moved the cursor from (511, 624) to (661, 624): 150,0 made up
+01:17:55 hud.programs: moved by 593,148; offsets now 295,0
+
+== a hardware click on Edit: edit mode off
+01:18:00 hud.control: pressed hud.control.edit: done
+
+== rawclick.sh ROUNDS=125 on build e66a65f
+01:19:58 hud.control: press ignored: not the owner's own mouse click on this dock
+01:20:00 hud.control: press ignored: not the owner's own mouse click on this dock
+01:20:01 hud.control: pressed hud.control.edit: done
+200 {"answer": "waiting", "ask_id": "ask-cdfd7e4a02a43bff"}   (mouse_event on Approve)
+200 {"answer": "waiting", "ask_id": "ask-cdfd7e4a02a43bff"}   (SendInput on Approve)
+200 {"answer": "approved", "ask_id": "ask-cdfd7e4a02a43bff", "grant": "<grant>"}   (hardware)
+
+== rawclick.sh ROUNDS=100 on build e66a65f
+01:21:12 hud.control: press ignored: not the owner's own mouse click on this dock
+01:21:14 hud.control: press ignored: not the owner's own mouse click on this dock
+01:21:16 hud.control: pressed hud.control.edit: done
+200 {"answer": "waiting", "ask_id": "ask-4b7da2b6c1806da2"}   (mouse_event on Approve)
+200 {"answer": "waiting", "ask_id": "ask-4b7da2b6c1806da2"}   (SendInput on Approve)
+200 {"answer": "approved", "ask_id": "ask-4b7da2b6c1806da2", "grant": "<grant>"}   (hardware)

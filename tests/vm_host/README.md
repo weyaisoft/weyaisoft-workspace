@@ -20,7 +20,10 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    them. `bash rawclick.sh VMNAME` (push `lagprobe.py` to `C:/hud/lagprobe.py` first) checks that SendInput and
    `mouse_event` clicks are ignored and hardware clicks accepted at 100% and 125% scaling, the click delay with the HUD
    off and on, and typing; for 150%, `./g.sh run dpi150`, reboot the guest, rerun the `target`, `notepad`, `layout`
-   and `fg` steps, then `ROUNDS=150 LAG=0 bash rawclick.sh VMNAME`.
+   and `fg` steps, then `ROUNDS=150 LAG=0 bash rawclick.sh VMNAME`. `bash meddle.sh VMNAME` (push `meddle.py` to
+   `C:/hud/meddle.py` first) has another program in the guest click right after a hardware click and move the cursor
+   during hardware drags on QEMU's tablet and its PS/2 mouse (`qclick.py ... --rel DX DY`); `rawprobe.py` logs each
+   raw mouse report's point and data.
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.

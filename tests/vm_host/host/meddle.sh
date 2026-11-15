@@ -36,16 +36,20 @@ sleep 2
 meddled 3
 log 1
 $G shot b2-t3-tablet
-step "T3: a hardware drag on the PS/2 mouse; another program moves the cursor 150 px right half way"
-$G run meddle move 0.7 150
+step "control: a hardware drag on the PS/2 mouse by 300,100 mickeys with nobody meddling (Windows' ballistics)"
 read -r X Y < <(bar); python3 qclick.py "$VM" "$X" "$Y" --rel 300 100
+sleep 2
+log 1
+step "T3: the same drag back by -300,-100 mickeys; another program moves the cursor 150 px right half way"
+$G run meddle move 0.7 150
+read -r X Y < <(bar); python3 qclick.py "$VM" "$X" "$Y" --rel -300 -100
 sleep 2
 meddled 3
 log 1
 $G shot b2-t3-mouse
-step "SetCursorPos during a PS/2 mouse drag (no raw input at all): what the dock does"
+step "SetCursorPos (no raw input at all) half way through the PS/2 drag by 300,100: what the dock does"
 $G run meddle setpos 0.7 150
-read -r X Y < <(bar); python3 qclick.py "$VM" "$X" "$Y" --rel -300 -100
+read -r X Y < <(bar); python3 qclick.py "$VM" "$X" "$Y" --rel 300 100
 sleep 2
 meddled 3
 log 1
