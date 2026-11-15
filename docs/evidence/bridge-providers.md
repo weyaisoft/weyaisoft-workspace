@@ -1,0 +1,93 @@
+# Evidence: MCP bridge and providers (IMP-0013, TST-0010, TST-0008 through the bridge, TST-0015 precursor)
+
+Built and tested on the owner's PC inside the repo only: the repo `.venv`, `bridge/node_modules` from
+`npm install` in `bridge/` (exact versions in `bridge/package-lock.json`, nothing global), temp databases under the
+system temp folder, the tool server on a free loopback port the OS picks (never 8840 or 8850). The real bridge runs as
+`node bridge/start.mjs`, started hidden (`CREATE_NO_WINDOW`) and driven over stdio as an MCP client would. No thread on
+the owner's T3 and no pane in his herdr was created or touched: the host commands are `tests/doubles/host_double.py`,
+named in the provider records' `command` field, and the bridge's environment is cleared of every real T3, herdr,
+Claude and Codex variable.
+
+## What was built
+
+- **Bridge config** (`bridge/`): `package.json` pins `@utcp/mcp-bridge` 1.1.0; `start.mjs` runs it on
+  `hud.utcp.json` (the manual `hud` at `http://127.0.0.1:8850/utcp`, the config record's port). UTCP looks a manual's
+  variables up with the manual's name in front, so `start.mjs` hands `SYNAPSE_HUD_TOKEN` to it as
+  `hud_SYNAPSE_HUD_TOKEN`, in its own process only; the token is never in a file. It sends the bridge's own log lines
+  to stderr so stdout carries only MCP.
+- **Project `.mcp.json`**: Claude Code sessions in this repo start the bridge with `${SYNAPSE_HUD_TOKEN:-}` and the
+  identity variables filled from Claude Code's environment.
+- **`scripts/hud_bridge.py`**: `write`/`check` make both files from the records (port from `config.service`, identity
+  variables from the provider records); `snippet` prints the user-level entries for Claude Code and Codex; `install
+  --claude --codex` prints what it would do and writes only with `--write` (the owner's yes needed).
+- **Provider records** (`data/seed/providers/`, `kind.provider` extended): T3 Code (`T3CODE_THREAD_ID`; answer by
+  `t3 thread send <thread> -`, which T3 queues as the thread's next turn; status by `t3 thread show --json`), herdr
+  (`HERDR_ENV`, `HERDR_PANE_ID`, `HERDR_WORKSPACE_ID`; answer held until `herdr agent get` reports idle or done, then
+  `herdr agent prompt <pane> <line>`; arrival checked with `herdr agent read`), Claude Code (`CLAUDECODE`) and Codex
+  (token and repo only): no answer sent, the agent waits through the answer tool. Status words map to working, done,
+  waiting (on the owner) or unknown in data.
+- **Identity and answer-back** (`synapse_hud/service/providers.py`, `server.py`): the bridge sends
+  `X-Synapse-Identity` (its identity variables and working folder) on `GET /utcp`; the server checks it (400
+  `bad_identity` otherwise), picks the host from the records and puts the checked identity into each tool's call
+  template, so the agent's calls carry it. An ask is remembered with that identity; when the owner answers, one delivery
+  is queued and a worker sends it hidden, ending the whole process tree at the record's timeout, and checks whether a
+  timed-out send arrived before sending again. The line carries the answer and the ask id, never the grant. Only
+  provider records in `store.principals` owned by owner or synapse are used, because their command is run.
+
+## Host commands on this PC (read-only checks: `--help`, `--version`, `herdr api schema --json`)
+
+- herdr 0.9.5 on PATH (`~/.herdr/packages/standalone/releases/0.9.5-fork.ee5bfb5-x86_64-pc-windows-msvc`). `agent
+  prompt <TARGET> <TEXT>` rejects a blocked agent with `agent_blocked` and does not queue; targets are a pane id
+  (`w1:p1`) or a live agent name. Its bundled API schema gives `agent get` as `result.agent.agent_status` (idle,
+  working, blocked, done, unknown) and `agent read` as `result.read.text`.
+- t3 v0.1.7 at `T3CODE_CLI_PATH` (`%USERPROFILE%\.t3\bin\t3.cmd`), not on PATH. `thread send <thread> <message|->`:
+  "A busy thread gets it as its next turn; nothing is interrupted." `thread show --json --messages N <thread>`; the JSON
+  shape (`thread.threadId`, `thread.activeRunId`, `messages[].role/text`) is the one Synapse_Overlay's delivery.py reads.
+
+## Checks run
+
+`.venv/Scripts/python.exe -m unittest tests.test_bridge -f`: 6 tests OK.
+
+- `test_manual_through_the_bridge_lists_exactly_the_tool_records_and_answers_per_agent`: `list_tools` through the
+  bridge is exactly `hud.<name>` for every tool record; describe through two bridges answers `agent:alpha` and
+  `agent:beta`.
+- `test_no_token_a_forged_token_or_a_web_page_is_refused`: a bridge with no token or a forged one registers no tools
+  and its calls fail; `GET /utcp` with an `Origin` is 403 and with a malformed identity 400.
+- `test_t3_answer_reaches_the_asking_thread_once` (TST-0010): the ask is tied to `provider.t3`, thread
+  `thread-test-1` and the bridge's working folder (T3 wins over `CLAUDECODE` by order); status is waiting while the
+  ask is open, then done; the owner's Approve gives exactly one `thread send thread-test-1 -` whose line names the ask and
+  holds no grant; a second step sends nothing. A send that hangs is ended at the timeout, then found in the thread and
+  not sent again (two sends in all for two asks).
+- `test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once` (TST-0010): tied to `provider.herdr`, pane
+  `w1:p1`; held while the agent is working (no prompt), sent once when it is idle, then nothing.
+- `test_claude_code_and_codex_alone_get_nothing_sent_and_wait_through_the_answer_tool`: no host command runs; the
+  answer tool gives waiting, then approved.
+- `test_an_agent_uses_the_hud_through_the_bridge` (TST-0015's automated precursor): through the bridge an agent
+  describes a dock (where, holds, kind inputs and outputs, for_you), finds a button, presses it, creates a button,
+  moves it to another dock and deletes it (each after the owner's Approve and the grant collected through the answer
+  tool), and reads the matrix.
+- `test_the_bridge_config_files_match_the_records`.
+
+Each provider test failed with its behaviour patched out (arrival check always false: a second send; the herdr hold
+removed: sent while working; the identity not echoed into the manual: no answer-back).
+
+Impacted modules: `unittest tests.test_service tests.test_service_control tests.test_store tests.test_host
+tests.test_smoke tests.test_bridge -f`: 37 tests OK (TST-0008 unchanged and passing). `scripts/hud_matrix.py --check`:
+matrix.md matches the records. `scripts/hud_bridge.py check`: the bridge config matches the records.
+
+## Not exercised here; the final proof on the owner's PC must
+
+1. Install the bridge in the main checkout (`npm ci --prefix bridge`), issue a token (`scripts/hud_tokens.py`), set
+   `SYNAPSE_HUD_TOKEN` in his user environment, and, with his yes, add the user-level entries
+   (`scripts/hud_bridge.py install --claude --codex --write`).
+2. In a real Claude Code session (TST-0015), check that `${VAR:-}` in `.mcp.json` and the user-level entry is filled
+   from Claude Code's environment, the bridge starts from the project root (`bridge/start.mjs` is relative) and the
+   agent can describe, find, act, create, move, delete and read the matrix with each change on screen.
+3. In a real T3 thread: `T3CODE_THREAD_ID` reaches the bridge, the HUD service (started by `scripts/hud_service.py`,
+   which may not have `T3CODE_CLI_PATH`) finds `t3.cmd` at `%USERPROFILE%\.t3\bin\t3.cmd`, and the owner's Approve lands
+   once in that thread as its next turn.
+4. In a real herdr pane: `herdr` resolves from the HUD service's PATH and reaches his herdr server outside a pane,
+   `agent get <pane>` gives `result.agent.agent_status` as the schema says, the answer waits for the turn to end, and
+   `agent read` output is JSON or text (both are read).
+5. Codex: whether its MCP server environment has `SYNAPSE_HUD_TOKEN` through `env_vars` (Codex's app-server daemon
+   builds MCP environments from its own process, not the thread's), and that a Codex agent is seen as `provider.codex`.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 8,
+  "revision": 9,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -871,11 +871,11 @@
     },
     {
       "id": "IMP-0013",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "MCP bridge and providers",
       "description": "The bridge config, the project .mcp.json, and the T3, herdr, Claude Code and Codex providers with answer-back (ARC-0008, ARC-0009).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -934,9 +934,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0013-bridge (on feat/imp-0012-service with feat/imp-0010-host merged): bridge/ (@utcp/mcp-bridge 1.1.0 pinned in package.json and package-lock.json, installed in the repo only; start.mjs hands the token over by variable name and sends the agent's identity; hud.utcp.json), the project .mcp.json, scripts/hud_bridge.py (both files made from the records; the user-level Claude Code and Codex entries printed, written only with --write and the owner's yes), kind.provider extended and the T3 Code, herdr, Claude Code and Codex provider records as data, synapse_hud/service/providers.py (identity, answer-back once, held until the turn ends where the host does not queue, hidden adapters for t3 and herdr) and the server's X-Synapse-Identity handling."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/bridge-providers.md",
+          "check": "unittest tests.test_bridge -f ran 6 tests OK through the real bridge (node bridge/start.mjs, hidden) on a temp database and a free loopback port, with test doubles of the t3 and herdr commands named in the provider records; unittest tests.test_service tests.test_service_control tests.test_store tests.test_host tests.test_smoke tests.test_bridge -f ran 37 tests OK; hud_matrix.py --check and hud_bridge.py check passed; each provider test failed with its behaviour patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0014",
@@ -1513,11 +1523,11 @@
     },
     {
       "id": "TST-0010",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Providers",
       "description": "An answer reaches a test T3 thread and a test herdr pane, once.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1558,9 +1568,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 by tests/test_bridge.py with test doubles of the t3 and herdr commands (IMP-0013); the real host commands on the owner's PC are left to the final proof (IMP-0014)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/bridge-providers.md",
+          "check": "unittest tests.test_bridge -f: test_t3_answer_reaches_the_asking_thread_once and test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once passed through the real bridge: the agent is identified by its thread or pane and repo, the owner's answer reaches the test thread and the test pane exactly once (herdr only after the turn ended; a hung t3 send is ended and not sent again once it is found in the thread); each failed with its behaviour patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0011",

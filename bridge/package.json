@@ -1,0 +1,8 @@
+{
+  "name": "synapse-hud-bridge",
+  "private": true,
+  "description": "The UTCP-to-MCP bridge MCP agents use to reach the HUD's UTCP manual (ARC-0008). Installed here only: npm ci --prefix bridge.",
+  "dependencies": {
+    "@utcp/mcp-bridge": "1.1.0"
+  }
+}

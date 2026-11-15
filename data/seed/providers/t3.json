@@ -1,0 +1,36 @@
+{
+  "id": "provider.t3",
+  "parent_id": "store.principals",
+  "kind": "provider",
+  "label": "T3 Code",
+  "description": "An agent in a T3 Code thread: identified by T3CODE_THREAD_ID and its repo; the owner's answer is queued into its thread with t3 thread send (T3 gives it as the thread's next turn, interrupting nothing); its status is read with t3 thread show.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "T3 Code",
+    "identity_env": [
+      "T3CODE_THREAD_ID"
+    ],
+    "target_env": "T3CODE_THREAD_ID",
+    "target_pattern": "[A-Za-z0-9][A-Za-z0-9-]{0,99}",
+    "command": {
+      "env": "T3CODE_CLI_PATH",
+      "argv": [
+        "%USERPROFILE%\\.t3\\bin\\t3.cmd"
+      ]
+    },
+    "answer_capability": "t3.thread_send",
+    "status_capability": "t3.thread_show",
+    "status_map": {
+      "running": "working",
+      "idle": "done"
+    },
+    "ready_statuses": [],
+    "answer_text": "[Synapse HUD] the owner {answer} your ask {ask_id}. Call the answer tool with ask_id {ask_id} to collect it.",
+    "timeout_s": 30,
+    "recheck_s": 15
+  },
+  "settings": {},
+  "permissions": []
+}

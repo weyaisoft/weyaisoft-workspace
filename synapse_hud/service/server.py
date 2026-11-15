@@ -7,6 +7,10 @@
                        shape as Synapse_Overlay's manual, so the stock utcp-http client and @utcp/mcp-bridge read it.
   POST /tools/<name>   one tool (tools.py); the JSON body is its args, the reply JSON.
 
+An agent connected through the bridge (bridge/start.mjs) sends X-Synapse-Identity on GET /utcp (providers.py checks
+it, 400 bad_identity otherwise); the manual then gives every tool's call template that checked identity as a header,
+so its calls carry it, and a call that answers ask is handed to the providers for answer-back when the owner answers.
+
 A request whose Host header is not this server's own loopback address (127.0.0.1:<port> or localhost:<port>) is refused
 with 403 first, so a web page that rebinds a name of its own to 127.0.0.1 reaches nothing. A request carrying an Origin
 header (a web page) is refused with 403 before anything else, unless the config record's
@@ -32,6 +36,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from synapse_hud.core.store import StoreError
 
 from . import tokens
+from .providers import HEADER as IDENTITY_HEADER
+from .providers import IdentityError
 from .tools import Refused
 
 HOST = "127.0.0.1"
@@ -91,8 +97,8 @@ def _depth(value):
 
 
 class ToolServer:
-    def __init__(self, store, tools, port=None, emit=lambda line: None):
-        self.store, self.tools, self.emit = store, tools, emit
+    def __init__(self, store, tools, port=None, emit=lambda line: None, providers=None):
+        self.store, self.tools, self.emit, self.providers = store, tools, emit, providers
         self.server = ThreadingHTTPServer((HOST, config(store)["port"] if port is None else port), _Handler)
         self.server.daemon_threads = True
         self.server.service = self
@@ -114,7 +120,7 @@ class ToolServer:
     def allowed_origins(self):
         return set(config(self.store)["allowed_origins"])
 
-    def manual(self):
+    def manual(self, identity=None):
         auth = {"auth_type": "api_key", "api_key": "Bearer ${" + TOKEN_VARIABLE + "}", "var_name": "Authorization",
                 "location": "header"}
         tools = []
@@ -125,7 +131,9 @@ class ToolServer:
                           "outputs": f["output_schema"],
                           "tool_call_template": {"call_template_type": "http", "url": f"{self.base_url}/tools/{name}",
                                                  "http_method": "POST", "content_type": "application/json",
-                                                 "body_field": "args", "auth": auth}})
+                                                 "body_field": "args", "auth": auth,
+                                                 **({"headers": {IDENTITY_HEADER: identity["header"]}}
+                                                    if identity else {})}})
         return {"utcp_version": UTCP_VERSION, "manual_version": config(self.store)["manual_version"], "tools": tools}
 
     def handle(self, method, path, headers, read_body):
@@ -147,8 +155,16 @@ class ToolServer:
         caller = tokens.caller_for(self.store, headers.get("Authorization"))
         if caller is None:
             return 401, _error("bad_token", "a valid bearer token is needed"), None
+        identity = None
+        if self.providers is not None and headers.get(IDENTITY_HEADER) is not None:
+            try:
+                identity = self.providers.identify(headers.get(IDENTITY_HEADER))
+            except IdentityError as e:
+                return 400, _error("bad_identity", str(e)), caller
         if path == "/utcp":
-            return (200, self.manual(), caller) if method == "GET" else (405, _error("get_only", "GET /utcp"), caller)
+            if method != "GET":
+                return 405, _error("get_only", "GET /utcp"), caller
+            return 200, self.manual(identity), caller
         name = path[len("/tools/"):]
         if method != "POST":
             return 405, _error("post_only", f"POST /tools/{name[:64]}"), caller
@@ -176,6 +192,8 @@ class ToolServer:
             return e.status, _error(e.code, e.detail), caller
         except Exception as e:  # noqa: BLE001 - reported by type only: no stack trace, nothing the caller sent.
             return 500, _error("internal", type(e).__name__), caller
+        if reply.get("answer") == "ask" and identity is not None:
+            self.providers.asked(reply["ask_id"], caller, identity)
         return (202 if reply.get("answer") == "ask" else 200), reply, caller
 
 
