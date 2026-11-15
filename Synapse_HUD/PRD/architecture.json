@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 1,
+  "revision": 5,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -28,6 +28,744 @@
         {
           "revision": 1,
           "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0002",
+      "revision": 3,
+      "kind": "constraint",
+      "title": "Stack: Python, pywebview and WebView2, as Synapse_Overlay",
+      "description": "CPython 3.12 in a repo .venv with exact pins (as Synapse_Overlay's requirements.txt); pywebview with WebView2 through pythonnet, including the old overlay's source patch so its windows never take focus; ctypes for the Win32 calls; jsonschema; unittest run fail-fast. Folders: synapse_hud/core (store, kinds, tree, cascade, permissions; no window code), synapse_hud/service (tool server), synapse_hud/pages (drawing engine: JavaScript and CSS), synapse_hud/host (windows), data/seed (records shipped in the repo), scripts (maintained tools), tests. Every child process starts hidden. Decision BRN-0021.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "The kinds and engine are written in this stack."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "The window host needs the Win32 flags."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0003",
+      "revision": 3,
+      "kind": "data_model",
+      "title": "Node and record store",
+      "description": "One SQLite database (runtime/hud.db, WAL, outside Git) through Python's sqlite3 holds every node as a record: id, parent_id, kind, label, description, order, owner, revision, lifetime, and a JSON body with its own fields, setting overrides and permissions. Stores, assets, themes, tools, providers, principals, renders and comments are nodes too. Shipped records live in data/seed as JSON and are validated, then loaded on first start and on upgrade without overwriting the owner's own changes. Edits carry the revision they read and a stale one is refused. Migrations only move forward and a newer database is refused. Asset files sit in runtime/assets named by the SHA-256 of their content.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "REQ-0002",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Every element is a node record."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Stores and assets live here."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0004",
+      "revision": 2,
+      "kind": "data_model",
+      "title": "Kinds and their schemas",
+      "description": "Every kind is a record holding a JSON Schema (2020-12) for its nodes' fields, the kinds it may sit under and hold, default settings, default menu, actions, inputs, outputs, the tools that work on it and the capabilities it may use. Ajv validates every record on write. Shipped kinds: dock, button, menu, menu entry, behaviour, permission, tool, provider, store, asset, theme, skin, principal, render, comment, the content kinds (heading, text, list, code, status, toggle, choice, text input, number input) and the mark kinds (box, arrow, label, spot). A new kind is a new record; code changes only for a new capability.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Kinds are records."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Content kinds share the button shape."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Mark kinds."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0005",
+      "revision": 3,
+      "kind": "component",
+      "title": "Tree, cascade and permission engine",
+      "description": "A pure Python library (no window code) for: create from a template, move by parent ID, delete, with a move into the node's own subtree refused in plain words; resolving every setting by cascade with where each value came from; resolving permissions (allow, ask, deny) for a caller with children only able to tighten; asks on the trusted surface; grants that are random tokens stored only as SHA-256, bound to caller, tool and the canonical-JSON SHA-256 of the inputs, single use, lapsing after 5 minutes, never echoed; approval modes ask and bypass, bypass only from the owner with a standing warning; and the permission defaults REQ-0008 lists, as data.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "REQ-0002",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Tree and cascade."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Permissions, asks and grants."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Moves keep the button's own settings."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0006",
+      "revision": 2,
+      "kind": "component",
+      "title": "Behaviours and capabilities",
+      "description": "A registry of named code capabilities that behaviour records call with inputs: run a tool from a service's UTCP manual (inputs checked against its schema when set and when run, bound to sibling controls), start a program or script hidden with no shell (background or front, open state, close by asking its windows, scripts ended only after a wait), send an event to the element's owner, open a menu or dock, change a setting, show or hide parts. Each run reports started or failed and its result. Feature capabilities (speak, lights and so on) are added later as new registry entries.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Behaviours call capabilities by name."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0007",
+      "revision": 3,
+      "kind": "component",
+      "title": "Service and tool server",
+      "description": "A hidden Python service (one per Windows session) serves HTTP with the standard library server on 127.0.0.1 only, on the port in the config record (default 8850; never 8840, which Synapse_Overlay holds). Every call needs a bearer token looked up by SHA-256 in the principals store with a constant-time compare; a request with an Origin header is refused unless the config lists it; inputs are checked against the tool's schema; errors and logs never carry tokens or inputs. Tool records become POST /tools/<name>. Generic tools: describe, find, act, create, move, delete, render, render_save, render_label, render_comment, matrix; each answers for the calling agent. scripts/hud_tokens issues, lists and revokes tokens.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Tools are records served here."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Each call goes through the permission engine."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0008",
+      "revision": 2,
+      "kind": "interface",
+      "title": "UTCP manual and the MCP bridge",
+      "description": "GET /utcp returns the UTCP manual generated from the tool records (http call templates, bearer auth from an environment variable). MCP agents reach it through @utcp/mcp-bridge 1.1.0 with a UTCP config file kept in the repo. A project .mcp.json in the repo connects Claude Code sessions here; entries in the owner's user-level Claude Code and Codex configs, so agents in any repo can use it, are written only with his yes.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "The manual is generated from tool records."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Every host connects through the same manual."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0009",
+      "revision": 2,
+      "kind": "component",
+      "title": "Providers",
+      "description": "Provider records for T3 Code, herdr, Claude Code and Codex say how an agent is identified (T3: T3CODE_THREAD_ID; herdr: HERDR_ENV with HERDR_PANE_ID and HERDR_WORKSPACE_ID; plus its repo), how an answer reaches it (T3: t3 thread send; herdr: herdr agent prompt; Claude Code and Codex alone: none, the agent waits through a tool) and how its status is read. Adapters run hidden, end their whole process tree on timeout and check whether a timed-out send already arrived before sending again.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "One record per host."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0010",
+      "revision": 3,
+      "kind": "component",
+      "title": "Drawing engine",
+      "description": "One set of web pages (plain JavaScript and CSS, no build step) draws every node: a render function per kind, named in the kind record; theme tokens turned into CSS custom properties from the theme record; the approved REQ-0014 look held as style records, with each button state a look that points at tokens. A page is given a scene, node, state, theme and size, and draws the same way in a live WebView2 window and in the render tool. No HTML or script from clients is ever drawn.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Draws docks."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Draws buttons and states."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Draws menus."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Draws content."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Draws marks."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "In the approved look."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0011",
+      "revision": 4,
+      "kind": "component",
+      "title": "Window host on Windows",
+      "description": "Each dock is its own frameless WinForms form hosting WebView2 through pywebview, with a see-through page (WebView2's background transparent, per-pixel DWM blending on a black back colour, never a whole-window alpha). Through ctypes on the form's handle, in this order (the old overlay's proven set, and confirmed in the IMP-0003 VM spike for the affinity order): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE set once while the window is not layered; WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile) and topmost; click-through by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_TRANSPARENT. pywebview carries the old overlay's patch so it never takes focus. A window takes focus only while the owner's pointer is over a text field, and gives the previous foreground back after. Only a first show, his mouse-down or an agent's raise brings a window to the front; redraws keep their place. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Docks as windows."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "The trusted ask surface."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Window flag sequence corrected from the IMP-0003 spike in a Windows VM (15 November 2026): affinity set once before layering, click-through off removes only WS_EX_TRANSPARENT, focus controlled by Electron's focusable; GPU path still to check."
+        },
+        {
+          "revision": 3,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 4,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0012",
+      "revision": 3,
+      "kind": "component",
+      "title": "Render tool",
+      "description": "Renders with WebView2 itself, as the old overlay's scene_snapshot did: each page is loaded in an off-screen WebView2 window and captured with WebView2's own capture, so the image is drawn by the same engine as the live window, with nothing changing on screen: any node, dock or scene in any state, theme and size, as PNG. Asset sheets are pages of captioned tiles. Layers are drawn over the page from the records and the page's own measurements: node IDs, bounds and spacing, storyboards, wiring, where each setting came from, problem highlights (overflow, clipping, cut-off text, overlap, missing icon, low contrast) and before and after with changed areas outlined. A saved render is a render record with its image as an asset, plus labels and comments pinned to a point or an element.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0017"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "The render tool."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0013",
+      "revision": 2,
+      "kind": "data_model",
+      "title": "Theme store with all 21 themes",
+      "description": "scripts/import_themes reads Synapse_Overlay's 21 theme files (read only) and writes each as a theme record under data/seed/themes with every token group (palette, categories, material, shape, depth, type, controls, density, effects), validated by the theme kind's schema; skins are records pointing at a theme. Switching theme changes only which theme record the cascade resolves.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0014",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "All 21 themes."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Theme tokens are a store."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0014",
+      "revision": 2,
+      "kind": "component",
+      "title": "Generated element and tool matrix",
+      "description": "The matrix of every kind's inputs, outputs, actions, tools and permissions is generated from the kind and tool records, served by the matrix tool and written to docs/generated/matrix.md, which is never edited by hand.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read from the kind records."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Lists the tools per kind."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0015",
+      "revision": 2,
+      "kind": "constraint",
+      "title": "Where each step runs",
+      "description": "Development runs of the HUD, its screenshots and renders, focus, capture and click-through checks, installs and like-for-like comparisons with Synapse_Overlay run in a Windows VM on linux-host, created with Cua's windows image over ssh (fleet-vm makes Ubuntu VMs only). Ordinary coding and scoped unit tests run in the repo. Only the final proof runs on the owner's PC, with his yes. Synapse_Overlay is never stopped, restarted or edited, and its port 8840 and hotkeys are never taken.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Visual inspection happens before the owner sees anything."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Window behaviour is checked in the VM first."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0016",
+      "revision": 2,
+      "kind": "data_model",
+      "title": "Shipped scene and templates",
+      "description": "Seed records for the control dock (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings), the Notifications dock (Hide everything, Mute the voice, the bell), a program dock with a T3 Code button, the templates new docks, buttons and menus copy, the default menus, the default permissions, the provider records and the tool records. Buttons whose features come later are present with their look and menu and a behaviour that says the feature is not built yet.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0016"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "The docks the owner sees."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Their buttons."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Their menus."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "In the approved look."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
