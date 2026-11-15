@@ -305,7 +305,12 @@ describe("the Cookie header", () => {
     expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.email}=600.sealed; ${jar.formUserName}=1700000060.sealed`]]);
   });
 
-  it("relays the Set-Cookie of the email challenge and of the form_post callback's 303, and no other", async () => {
+  it("forwards the pending sign-in's cookie, which the second step reads back", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: `app_session=1; ${names.signin}=600.sealed-pending` } }));
+    expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.signin}=600.sealed-pending`]]);
+  });
+
+  it("relays the Set-Cookie of the email challenge, of the form_post callback's 303 and of a pending sign-in, and no other", async () => {
     const response = await proxy(new Request(`${APP}/auth/sign-in-cookies`, { method: "POST" }));
     expect(response.status).toBe(303);
     expect(response.headers.getSetCookie()).toEqual([...SIGN_IN_SET_COOKIES]);
