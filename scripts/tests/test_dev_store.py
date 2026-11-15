@@ -382,7 +382,8 @@ class DevStoreTests(unittest.TestCase):
     def test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back(self):
         """What an agent built in a running world (its capsules, text and themes, not what the world loads) is written as
         a seed folder, and seeding a new world from that folder puts the same capsules, text and themes in again. Text
-        no exported capsule or theme names (a deleted capsule's) stays out."""
+        no exported capsule or theme names (a deleted capsule's) stays out, and so does a theme CAS ships, which a refresh
+        brings in and a seed can't put once CAS ships a newer version of it."""
         capsule = lambda id, revision, **more: {"schema": "capsuleer/capsule@1", "id": id, "type": {"id": "text", "version": 1},
                                                 "revision": revision, **more}
         theme = lambda version, accent: {"schema": "capsuleer/theme@1", "id": "fern", "version": version, "label_key": "theme.fern",
@@ -396,7 +397,9 @@ class DevStoreTests(unittest.TestCase):
                 {"ordinal": 4, "name": "agent.create@2.put[0].capsule", "template": "{}", "active": True},
                 {"ordinal": 5, "name": "agent.add_theme@3.themes[0].theme", "template": json.dumps(theme(1, "#111111")), "active": True},
                 {"ordinal": 6, "name": "agent.add_theme@4.themes[0].theme", "template": json.dumps(theme(2, "#2c6a4c")), "active": True},
-                {"ordinal": 7, "name": "agent.add_theme@4.text.en-GB", "template": "{}", "active": True}],
+                {"ordinal": 7, "name": "agent.add_theme@4.text.en-GB", "template": "{}", "active": True},
+                # A shipped theme a catalogue refresh brought in after the world was made: it ships with CAS, so it stays out.
+                {"ordinal": 8, "name": "capsuleer-schemas/catalogue/refresh@5.themes[0].theme", "template": json.dumps(shipped), "active": True}],
             "capsule": [
                 {"id": "base.thing", "document": 1, "body": json.dumps(capsule("base.thing", 1))},
                 {"id": "blank.first", "document": 3, "body": json.dumps(capsule("blank.first", 4, text={"title_key": "blank.first.title"}))},

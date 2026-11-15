@@ -700,12 +700,15 @@ def world_package(rows, loaded):
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
+    shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
     themes = {}
     for row in rows["document"]:
         if row["name"] in loaded or not row["active"]:
             continue
         doc = json.loads(row["template"])
-        if isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1" and doc["version"] > themes.get(doc["id"], {}).get("version", 0):
+        if (isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1" and doc["id"] not in shipped
+                and doc["version"] > themes.get(doc["id"], {}).get("version", 0)):
             themes[doc["id"]] = doc
     for theme_id, doc in themes.items():
         files[f"theme.{theme_id}.json"] = doc
