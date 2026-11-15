@@ -83,6 +83,7 @@
 .menu { position: absolute; z-index: 30; width: var(--m-width); padding: var(--m-pad); color: var(--t-ink);
   background: var(--m-fill); border: var(--t-edge) solid var(--t-line);
   border-radius: var(--t-radius); backdrop-filter: blur(var(--t-blur)); box-shadow: var(--t-shadow); font-size: var(--m-text); }
+.menu.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
 .menu .mt { display: flex; align-items: center; gap: var(--m-gap); padding: var(--m-title-pad); font-weight: var(--m-title-weight); }
 .menu .mt .ic { color: var(--t-accent-fg); font-size: var(--m-icon); }
 .menu .mt small { margin-left: auto; padding: 0 var(--m-chip-pad); border-radius: var(--d-pill);

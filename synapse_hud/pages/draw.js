@@ -343,6 +343,16 @@
     left = Math.max(edge, Math.min(left, Math.max(edge, c.width - w - edge)));
     var below = mode === "tip" ? a.bottom - c.top + tipGap : dk.bottom - c.top + gap;
     var up = c.height > 0 && below + h > c.height - edge && dk.top - c.top - h - gap >= 0;
+    // On the screen (the live window's frame), a menu taller than the room both below and above the dock takes the
+    // larger room and scrolls, so it is never cut off and the dock never moves for it (seen with the theme picker
+    // on a 760 px work area). A render has no frame and draws the menu whole.
+    var roomBelow = c.height - edge - below, roomAbove = dk.top - c.top - gap - edge;
+    if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove) {
+      up = roomAbove > roomBelow;
+      box.style.setProperty("max-height", Math.max(0, Math.floor(up ? roomAbove : roomBelow)) + "px");
+      box.classList.add("scroll");
+      h = box.offsetHeight;
+    }
     box.style.setProperty("left", left + "px");
     box.style.setProperty("top", (up ? dk.top - c.top - h - gap : below) + "px");
   }
