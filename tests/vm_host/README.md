@@ -15,7 +15,9 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    (`SetCursorPos`, `mouse_event`, `keybd_event`) because cua's own click brings windows forward.
    The ask surface counts only real (not injected) clicks, so `bash realclick.sh VMNAME` (copy `host/realclick.sh`
    and `host/qclick.py` too) answers asks with hardware clicks through QEMU's USB tablet (`qclick.py VM X Y`) and
-   checks that the in-guest click is ignored.
+   checks that the in-guest click is ignored. Docks too act as the owner only on real input: `bash dockclick.sh VMNAME`
+   clicks Edit and drags a dock both ways (`qclick.py VM X Y --to X2 Y2` drags), and `final.sh` uses `qclick.py` for
+   them.
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.

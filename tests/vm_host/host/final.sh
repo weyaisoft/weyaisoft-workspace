@@ -60,14 +60,14 @@ $G run hover 900 650
 step "edit mode: the owner's click on Edit, a drag of the Programs bar, written to its record"
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G run focusnotepad
-$G run click 976 38
+python3 qclick.py synhud-imp10 938 38  # Real input: an in-guest click on a dock acts as nobody.
 sleep 2
 $G shot 25-edit
-$G run drag 610 677 310 577
+python3 qclick.py synhud-imp10 610 677 --to 310 577
 $G run fgnow
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G shot 26-moved
-$G run click 976 70
+python3 qclick.py synhud-imp10 938 70
 sleep 2
 $G run huds | grep programs
 $G shot 27-edit-off

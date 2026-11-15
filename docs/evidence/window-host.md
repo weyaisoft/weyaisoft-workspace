@@ -55,6 +55,29 @@ the guest (capture exclusion applies) and `*-qemu.png` is QEMU's own framebuffer
 - **A click could answer an ask it was not meant for.** The host answered whatever ask was current when the press
   arrived; the page now names the ask it drew, and a click counts only from `answer_after_s` (permission defaults,
   1 s) after that ask was drawn on the surface.
+- **Another program's click on a dock ran as the owner (review B).** Dock buttons, menu entries, title-bar controls and
+  edit-mode drags now act as the owner only on a press and release the hook saw as real, inside that dock, where the page
+  got the click; the hook is on while any HUD window shows. The page's click names where it was, so an injected press
+  read after a real click elsewhere in the window no longer counts, and the ask's `answer_after_s` wait starts again
+  when the ask is drawn differently or moves.
+
+## Review B loop 1: real input on docks (fresh Windows VM)
+
+Run with `tests/vm_host/host/dockclick.sh` steps and `realclick.sh` on build da8551a; log and outputs in
+`window-host/b1-dock-realclick-run.txt`, screenshots are QEMU screendumps (ground truth).
+
+- In-guest (injected) click on Edit: `press ignored`, edit mode stays off. Hardware click through QEMU: `pressed
+  hud.control.edit: done`, edit mode on (`b1-edit-real-click-qemu.png`).
+- In edit mode, an in-guest drag of the Programs title bar: `drag ignored`, placement unchanged. Hardware drag: moved
+  by -300,-100 and written to the record (`b1-moved-real-drag-qemu.png`).
+- A menu entry: in-guest click `choose ignored`; hardware click passes the check.
+- The ask (A's checks, re-run on the new code): injected click ignored, hardware click approves, a click as the next
+  ask pops up ignored, a later hardware click on Refuse refuses.
+- With the hook on, typing (in-guest keys) lands in Notepad and an in-guest click reaches the ClickTarget window: the
+  hook only watches (`b1-hook-on-input-passes-qemu.png`).
+- Not exercised in the VM: Windows removing a slow hook (the log line and new hook are unit-tested), an injected press
+  racing a real click (unit-tested), a redrawn or moved ask (unit-tested), monitors above 100% scaling or more than one
+  monitor (the VM has one 1280x800 screen at 100%).
 
 ## What was not checked here
 
