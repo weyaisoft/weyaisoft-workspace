@@ -15,7 +15,7 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
   button and menu new ones are copied from; all sit in `store.templates`.
 - `tools/`: the tool records (`tool.<name>`, REQ-0009) the UTCP manual and the matrix are generated from. A new tool is
   a new file here, plus code only for a capability that does not exist yet.
-- `config/`: the service's config record (`config.service`: port, allowed web pages, manual version).
+- `config/`: the service's config record (`config.service`: port, allowed web pages, manual version, request limits).
 - `surfaces/`: Synapse's own surfaces in the sealed `store.surfaces`, which agents can neither see nor change: the
   trusted ask window (`hud.ask`) the window host draws for each ask, with its wording and its Approve and Refuse buttons.
 
