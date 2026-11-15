@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 50,
+  "revision": 51,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -13171,8 +13171,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0143",
@@ -13247,8 +13247,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0158",
@@ -13267,10 +13267,10 @@
     },
     {
       "id": "REQ-0160",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "One-time code and link: one message, 10 minutes, single use, bound to the browser that asked",
-      "description": "One email carries both a 6-digit code and a link (review 15 section 1). The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. An unknown and a known address get the same answer; the check asserts that the same code path runs, never timing. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password.",
+      "description": "One email carries a 6-digit code, a link or both (review 15 sections 1 and 5): with emailAuth.code and emailAuth.link both on, a sign-in message carries both; with only one on, it carries only that one and the route for the other is not mounted (the generic 404). Those booleans govern sign-in only: the verify-address and reset messages of gap 1 always carry a code. The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. An unknown and a known address get the same answer; the check asserts that the same code path runs, never timing. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password. With only emailAuth.code on, a sign-in message holds a code and no link and /email/verify-link is not mounted; with only emailAuth.link on, it holds a link and no code and the route that takes a code is not mounted; the verify-address and reset messages of gap 1 hold a code whichever of the two is on.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13319,8 +13319,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0158",
@@ -13344,6 +13344,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a new challenge voids every earlier unused one for the same purpose and address; and what a code or link does for an unknown address with signUp false and with signUp true, with the checks."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\": a sign-in message carries only the code or the link that is switched on, and the route for the other is not mounted; the verify-address and reset messages of gap 1 always carry a code. Check added."
         }
       ]
     },
@@ -13411,8 +13415,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0019",
@@ -13423,8 +13427,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Read REQ-0160 r3: a sign-in message carries only what is switched on. The three limits apply whichever half is sent and are unchanged."
         }
       ],
       "evidence": [],
@@ -13441,10 +13445,10 @@
     },
     {
       "id": "REQ-0162",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "An invitation may be sent to an address, as delivery only",
-      "description": "An invitation may now be sent to an address (review 15 section 1), which lifts the exclusion of email sending in review 14. The invitation form of OrganizationProfile gains an optional address field (review 15 section 5), shown only when email.sender is configured. The field is delivery only: with an address the invitation message is sent as described below; with or without one the link is still shown for copying, the onInvitationCreated hook still fires, and acceptance is never bound to the address. It is delivery only: the invitation message (type invitation) carries the link to the invitation page and is sent through the app's sender after the invitation is committed. Acceptance stays a bearer link plus sign-in, never matched or bound to the address, so the email rule holds (REQ-0095, REQ-0143). Sending counts against the email limits (REQ-0161). The onInvitationCreated hook keeps working as before. Check: creating an invitation with an address sends one invitation message to that address through memorySender, carrying the link; a user signed in under any address who opens the link and accepts joins, so the address plays no part in acceptance; the invitation form shows the optional address field when email.sender is configured and no field when it is not, an empty field makes the invitation as before with the link shown, and a filled one also sends the message and still shows the link and fires the hook; no log line, event or job argument holds the token or the URL.",
+      "description": "An invitation may now be sent to an address (review 15 section 1), which lifts the exclusion of email sending in review 14. The invitation form of OrganizationProfile gains an optional address field (review 15 section 5), shown only when publicConfig's emailDelivery is true (REQ-0164), and the admin page's invitation form, on the organisation page of AdminPanel, gets the same optional field under the same rules; the admin create-invitation route takes the address as the member's route does. The field is delivery only: with an address the invitation message is sent as described below; with or without one the link is still shown for copying, the onInvitationCreated hook still fires, and acceptance is never bound to the address. It is delivery only: the invitation message (type invitation) carries the link to the invitation page and is sent through the app's sender after the invitation is committed. Acceptance stays a bearer link plus sign-in, never matched or bound to the address, so the email rule holds (REQ-0095, REQ-0143). Sending counts against the email limits (REQ-0161). The onInvitationCreated hook keeps working as before. Only the two HTTP create routes, the member's and the admin's, take an address: the app's own server-side createInvitation takes none, sends no email and runs no hook, as ruled in review 14, because the caller holds the link and delivers it itself. Check: creating an invitation with an address sends one invitation message to that address through memorySender, carrying the link; a user signed in under any address who opens the link and accepts joins, so the address plays no part in acceptance; each invitation form, OrganizationProfile's and the admin page's, shows the optional address field when publicConfig's emailDelivery is true and no field when it is not, the admin create route takes the address as the member's does, an empty field makes the invitation as before with the link shown, and a filled one also sends the message and still shows the link and fires the hook; no log line, event or job argument holds the token or the URL. The server-side createInvitation takes no address, sends no message and runs no hook, with a sender configured or not.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13496,8 +13500,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0143",
@@ -13527,6 +13531,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the invitation form gets an optional address field, shown only when email.sender is configured; it is delivery only, so the link is still shown, the hook still fires and acceptance is never bound to the address; with the check."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": the address field is shown when publicConfig's emailDelivery is true; the admin page's invitation form gets the same optional field and the admin create-invitation route takes the address; the app's own server-side createInvitation sends no email, so the address is on the two HTTP routes only. Checks added."
         }
       ]
     },
@@ -13605,14 +13613,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Read REQ-0160 r3: a sign-in message carries only what is switched on and the route for the other is not mounted. This item's text on SignIn's steps is not changed by the ruling."
         },
         {
           "id": "REQ-0158",
@@ -13649,10 +13657,10 @@
     },
     {
       "id": "REQ-0164",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Email and password: its own module, the emailAuth config, and what publicConfig gains",
-      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, and one more boolean saying whether email.sender is configured, which the invitation form's address field needs (REQ-0162, ARC-0094); the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans and nothing else of the password settings; a React package from before this change reads a publicConfig that carries emailAuth without failing.",
+      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). Two builds share this config (review 15 section 5): the email sending task (gap 2, IMP-0101) adds emailAuth with code, link and signUp, their publicConfig fields and emailDelivery, because those decide what the sign-in routes do; the email and password task (gap 1, IMP-0103) adds emailAuth.password and the password block beside it. emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). The password sign-up route, /email/sign-up, belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted and answers the generic 404 of any route of a feature that is turned off, and nothing is sent. publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, and emailDelivery, one boolean that is true when email.sender is configured and that the invitation forms' address field needs (REQ-0162, ARC-0094); it tells a signed-out visitor only that the app sends email, which is not sensitive; the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans, emailDelivery true exactly when email.sender is configured, and nothing else of the password settings; /email/sign-up is not mounted, answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on; a React package from before this change reads a publicConfig that carries emailAuth without failing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13718,8 +13726,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0158",
@@ -13749,15 +13757,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): every emailAuth boolean defaults to false, the password settings sit beside emailAuth and apply only when emailAuth.password is true, emailAuth.signUp decides what a code or link does for an unknown address, and publicConfig tells React whether a sender is configured for the invitation form; with the checks."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\": the unnamed boolean is emailDelivery, true when email.sender is configured; gap 2 adds emailAuth.code, link and signUp with their publicConfig fields and emailDelivery, and gap 1 adds emailAuth.password and the password block; /email/sign-up belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on. Checks added."
         }
       ]
     },
     {
       "id": "REQ-0165",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "One account per verified address: the email rule stands, and no account exists until the address is verified",
-      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. A code or link asked for an unknown address is the sign-up too when emailAuth.signUp is true (REQ-0160): verifying it creates the user, the email account and the session with no password, and one can be set from the profile afterwards (REQ-0171); with signUp false it creates nothing. Adding an address to a signed-in account needs reverification and says the address belongs to someone else only after the code proves the person controls the mailbox. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131). Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another; with signUp true a code for an unknown address creates the user, the email account and a session and no password row once it is verified, and with signUp false it creates nothing.",
+      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. A new email user's display name is the local part of the address, the text before the @: it is what most products show, it is not the whole address, which other users of the app would then see, and it is never empty, which matters because getEvoIdentity refuses an empty name claim. The user can change it afterwards (REQ-0177). A code or link asked for an unknown address is the sign-up too when emailAuth.signUp is true (REQ-0160): verifying it creates the user, the email account and the session with no password, and one can be set from the profile afterwards (REQ-0171); with signUp false it creates nothing. Adding an address to a signed-in account needs reverification and says the address belongs to someone else only after the code proves the person controls the mailbox. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131). Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another; with signUp true a code for an unknown address creates the user, the email account and a session and no password row once it is verified, and with signUp false it creates nothing. A new email user's display name is the local part of the address: ada for ada@example.com.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13823,8 +13835,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0095",
@@ -13841,8 +13853,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0131",
@@ -13860,6 +13872,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a code or link for an unknown address with signUp true is the sign-up too, and creates the user and the email account with no password, which can be set from the profile; with signUp false it creates nothing."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\": a new email user's display name is the local part of the address. Check added."
         }
       ]
     },
@@ -13934,14 +13950,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. Read REQ-0164 r3: splits the config rows between the two builds and names emailDelivery. Password hashing does not depend on which task adds the rows."
         },
         {
           "id": "REQ-0033",
@@ -14033,14 +14049,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. Read REQ-0164 r3: splits the config rows between the two builds and names emailDelivery. The password rules still apply only when emailAuth.password is true."
         },
         {
           "id": "REQ-0166",
@@ -14128,8 +14144,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0019",
@@ -14140,8 +14156,8 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. Throttling and the sign-in answers are unchanged."
         },
         {
           "id": "REQ-0166",
@@ -14230,8 +14246,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0157",
@@ -14242,8 +14258,8 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The sessions-ending and event rules of sign-up, reset and change are unchanged."
         },
         {
           "id": "REQ-0168",
@@ -14346,8 +14362,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0163",
@@ -14452,14 +14468,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The Email addresses and Password sections are unchanged; REQ-0177 adds the Name section."
         },
         {
           "id": "REQ-0166",
@@ -14554,8 +14570,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0092",
@@ -14586,10 +14602,10 @@
     },
     {
       "id": "REQ-0173",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Six named OpenID Connect presets: microsoft(), apple(), gitlab(), slack(), twitch() and linkedin()",
-      "description": "Six presets on oidc() (review 15 section 3); their auth details come from each provider's discovery document where one exists, and the items marked confirm are confirmed from the provider's own documentation by the preset's task. microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 is a template; option tenant is common by default, or organizations, consumers or a tenant id; iss must equal the template with the token's tid, and tid must also equal a fixed tenant id (review 15 section 5): a tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the preset's task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so it is always stored as not verified. apple(): client_secret_post only; the client secret is an ES256 JWT built per exchange from a team key, EVO_AUTH_APPLE_PRIVATE_KEY, with team id and key id options, which are options and not variables because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names, EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY (ARC-0043); asking for name or email forces response_mode=form_post; Apple sends the name only on the first sign-in. gitlab(): issuer https://gitlab.com, and an issuer option for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are to be confirmed. twitch(): client_secret_post only, and its claims are requested through the claims authorize parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so that is to be confirmed. Every preset finds accounts by (provider, sub) only. Proof without ten real apps: one fake provider per preset in the test suite reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint); evo-auth check run against the real discovery documents of the six agrees with the presets; real-account checks only for the presets the owner chooses, and Apple needs a paid Apple Developer membership, which is a purchase and his call. Check: each preset's fake sign-in creates a session and maps the profile; Microsoft refuses an iss that does not match the token's tid and checks tid per tenant option, so consumers accepts only the personal-account tenant id, organizations refuses it and a tenant id accepts only itself; Apple's exchange sends a client secret the fake verifies; evo-auth check agrees with the six live discovery documents.",
+      "description": "Six presets on oidc() (review 15 section 3); their auth details come from each provider's discovery document where one exists, and the items marked confirm are confirmed from the provider's own documentation by the preset's task. microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 is a template; option tenant is common by default, or organizations, consumers or a tenant id; iss must equal the template with the token's tid, and tid must also equal a fixed tenant id (review 15 section 5): a tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the preset's task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so it is always stored as not verified. apple(): client_secret_post only; the client secret is an ES256 JWT built per exchange from a team key, EVO_AUTH_APPLE_PRIVATE_KEY, with team id and key id options, which are options and not variables because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names, EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY (ARC-0043); asking for name or email forces response_mode=form_post; Apple sends the name only on the first sign-in, so a sign-in whose profile carries no name keeps the stored name, for every provider and not only Apple, and only a new user falls back to the login (ARC-0009); that rule is built with this requirement's task because Apple's test needs it. gitlab(): issuer https://gitlab.com, and an issuer option for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are to be confirmed. It keys the account on sub alone: Slack's users.identity page says user IDs are globally unique outside an Enterprise organisation, and its user object page warns that team_id may change at any time, so a team_id in the key would orphan accounts. In an Enterprise organisation one person keeps one id across its workspaces, which gives them one account. twitch(): client_secret_post only, and its claims are requested through the claims authorize parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so that is to be confirmed. evo-auth check accepts a discovery document with no token_endpoint_auth_methods_supported for a preset inside the package whose method was settled from the provider's documentation, linkedin() being that preset, and prints a line saying it did; an app's own oidc() keeps the strict reading (ARC-0043). Every preset finds accounts by (provider, sub) only. Proof without ten real apps: one fake provider per preset in the test suite reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint); evo-auth check run against the real discovery documents of the six agrees with the presets; real-account checks only for the presets the owner chooses, and Apple needs a paid Apple Developer membership, which is a purchase and his call. Check: each preset's fake sign-in creates a session and maps the profile; Microsoft refuses an iss that does not match the token's tid and checks tid per tenant option, so consumers accepts only the personal-account tenant id, organizations refuses it and a tenant id accepts only itself; Apple's exchange sends a client secret the fake verifies; a later sign-in without a name keeps the stored name, for Apple and for GitHub with no name, and a new user with none gets the login; slack() finds the account by sub whatever team_id the profile carries; evo-auth check agrees with the six live discovery documents, accepts linkedin()'s document with no token auth list and prints a line saying so, and still reports an app's own oidc() set to post against such a document.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14658,8 +14674,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0172",
@@ -14689,15 +14705,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): microsoft()'s tid rule per tenant option (a tenant id, consumers, organizations, common); Apple's team id and key id are options, and the credentials reader returns the client id and the private key under Apple's variable names; with the checks."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": a sign-in without a name keeps the stored name, for every provider; evo-auth check accepts linkedin()'s discovery document with no token auth list and says so, while an app's own oidc() keeps the strict reading; slack() keys on sub alone. Checks added."
         }
       ]
     },
     {
       "id": "REQ-0174",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Four named OAuth 2 presets: discord(), facebook(), x() and spotify()",
-      "description": "Four presets on oauth2() (review 15 section 3). They have no discovery document, so each item marked confirm is confirmed from the provider's own documentation by the preset's task. discord(): the profile comes from /users/@me and the avatar URL is built from the id and the avatar hash (confirm). facebook(): the profile comes from Graph /me?fields=id,name,email,picture (confirm); Facebook's OpenID Connect is iOS-only, so oauth2() is used. x(): PKCE, the profile from /2/users/me, and email is not requested (confirm). spotify(): the profile from /v1/me (confirm). Every preset finds accounts by (provider, providerUserId) only, and an email an oauth2 profile returns stays display data (REQ-0095). Proof: one fake provider per preset reproduces its quirk, such as Discord's avatar URL; real-account checks only for the presets the owner chooses. Check: each preset's fake sign-in creates a session and maps the profile, Discord's avatar URL is built from the id and hash, and X sends a PKCE challenge.",
+      "description": "Four presets on oauth2() (review 15 section 3). They have no discovery document, so each item marked confirm is confirmed from the provider's own documentation by the preset's task. discord(): the profile comes from /users/@me and the avatar URL is built from the id and the avatar hash (confirm). facebook(): the profile comes from Graph /me?fields=id,name,email,picture (confirm); Facebook's OpenID Connect is iOS-only, so oauth2() is used. x(): PKCE, the profile from /2/users/me, and email is not requested (confirm). Its provider id stays twitter: a provider id is two characters or more, and widening that rule would touch config, the credential naming, the route table and evo-auth check for one preset. The function is x() and the button reads X; the callback path to register at X, {publicUrl}/twitter/callback, and the variable prefix, EVO_AUTH_TWITTER_, use twitter; the id is permanent once account rows store it; the docs for x() say so. spotify(): the profile from /v1/me (confirm). It keys the account on account_id, because Spotify's reference page for /v1/me says of id \"Do not use this field for account linking\" and gives account_id as the immutable identifier, and Evo Auth finds accounts by provider and subject only, so a subject that can change would orphan the account. id stays the login, for display only. The email stays display data and is never marked verified; Spotify marks it deprecated and unverified. A profile without account_id gets the generic sign-in refusal, never a fallback to id, because a fallback would create accounts keyed two ways for one person. Every preset finds accounts by (provider, providerUserId) only, and an email an oauth2 profile returns stays display data (REQ-0095). Proof: one fake provider per preset reproduces its quirk, such as Discord's avatar URL; real-account checks only for the presets the owner chooses. Check: each preset's fake sign-in creates a session and maps the profile, Discord's avatar URL is built from the id and hash, and X sends a PKCE challenge. spotify() finds the account by account_id, shows id as the login, never marks the email verified, and refuses a profile without account_id with the generic refusal; x() has the provider id twitter, the callback {publicUrl}/twitter/callback and the variables EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14758,8 +14778,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0172",
@@ -14779,6 +14799,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Two points from the build of the four OAuth 2 presets\": spotify() keys the account on account_id, with id as the login for display only, the email never verified and no fallback; x() keeps the provider id twitter, and the docs say so. Checks added."
         }
       ]
     },
@@ -14839,8 +14863,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         },
         {
           "id": "REQ-0156",
@@ -14898,8 +14922,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: adds readings g to j, the four later paragraphs of section 5, each pointing at the item that owns the ruling. This item is not named as an owner there, so nothing in it changes."
         }
       ],
       "evidence": [],
@@ -14907,6 +14931,106 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0177",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Change your name: a route and a Name section in UserProfile",
+      "description": "A signed-in user can change their own display name (review 15 section 5, \"Three choices from the build of gap 2\"). A new email user's display name is the local part of the address (REQ-0165), and no self-service route changes a display name, so an email user would be stuck with it. Gap 1's profile work therefore adds a \"change your name\" route, POST {basePath}/account/name, a self-service route in the style of the others (REQ-0044, ARC-0103), and a Name section in UserProfile beside the Email addresses and Password sections (REQ-0171, ARC-0104). An empty name is refused, because getEvoIdentity refuses an empty name claim. Known, accepted and stated only here: a sign-in through a linked provider that sends a name still overwrites the name the user chose; changing that would alter the sign-in rule that a provider's data replaces the stored data when the provider sends it (ARC-0009), whose only exception is a sign-in that carries no name. Check: on all adapters, a signed-in user changes their name and GET {basePath}/me returns the new one, and an empty name is refused with the stored name unchanged; in React, UserProfile shows the Name section beside the other two and a changed name shows in the profile; a later sign-in through a linked provider that sends a name replaces it, as stated.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104"
+      ],
+      "links": [
+        {
+          "id": "BRN-0104",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0104 r3: its reading (j) records the choice that gap 1's profile work adds a change-your-name route and a name field in UserProfile, with the accepted limit."
+        },
+        {
+          "id": "REQ-0165",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: a new email user's display name is the local part of the address, which is why the name needs a way to change."
+        },
+        {
+          "id": "REQ-0171",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0171 r1: the Name section sits in UserProfile beside the Email addresses and Password sections that requirement adds; this requirement owns the section's behaviour."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): added from section 5, \"Three choices from the build of gap 2\": the change-your-name route, the Name section in UserProfile and the accepted limit that a linked provider's name still overwrites. REQ-0165, REQ-0171, ARC-0103, ARC-0104, IMP-0103, IMP-0104, TST-0164 and TST-0167 carry it."
         }
       ]
     }

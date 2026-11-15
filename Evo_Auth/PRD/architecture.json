@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 51,
+  "revision": 52,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -1076,10 +1076,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 13,
+      "revision": 14,
       "kind": "component",
       "title": "Provider interface and the GitHub OAuth flow",
-      "description": "A provider is an object with six members and an optional seventh: id, label, the display name, required non-empty text with no control character (github() gives \"GitHub\"; there is no per-provider override in core, review 10 section 18 ruling 2), kind ('oauth2' or 'oidc', review 11, ARC-0040), authorizationUrl({clientId, state, codeChallenge, redirectUri, reauthenticate}) (reauthenticate is true or false and replaced prompt? in IMP-0057; review 11 adds nonce, built by IMP-0059), exchangeCode({code, codeVerifier, redirectUri, credentials}) and fetchProfile(tokens), whose profile is {providerUserId, login?, name?, avatarUrl?}; and, optionally, endpoints, a frozen list of the URLs the provider sends requests or the browser to, which oauth2() sets and validateConfig holds to the endpoint rule of ARC-0040; exchangeCode returns {ok: true, tokens} or {ok: false, error} and fetchProfile {ok: true, profile} or {ok: false, error}, and neither throws on anything the provider or the network can do (a non-200 status, a body that is not a JSON object, an error member, a missing field, a redirect, a network error, a timeout): each is the one oauth_failed error, which carries no code, verifier, secret, token or response text (lead ruling). Core names no provider; config.providers lists the enabled ones and its client id and secret are the variables the naming rule of ARC-0043 derives from its id (review 11 A4). github() is the first: authorize at https://github.com/login/oauth/authorize with no scope (public profile only, no email scope), token exchange with client_id, client_secret, code, redirect_uri and code_verifier, profile from GET https://api.github.com/user with the numeric id as a string, login, name and avatar_url. Its env names are EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The provider token is discarded after the profile read and never stored. The root of @evo-auth/core exports github(options?: GithubOptions), whose one option is selectAccount (review 14 section 15.4: true when left out, which adds prompt=select_account to every authorize request, false to keep it for reverification only; a value that is not a boolean is a TypeError naming selectAccount); endpoint base URLs can be overridden only for the fake GitHub, through githubForTesting({ loginBase, apiBase }) of @evo-auth/core/testing; the provider interface stayed internal (review 10 section 14) until review 11, which makes it public (ARC-0040). Every provider request uses redirect: \"error\" and one fixed 10-second timeout (AbortSignal.timeout), and the API call sends an explicit User-Agent, which GitHub's API requires (lead ruling): the provider holds the client secret and the access token, so a redirect must not carry them to another address, and a provider that hangs must not hold a callback open. These rules live in one shared module, packages/core/src/providers/request.ts, not exported from the package, which github() and oauth2() both use (IMP-0058): one request uses only an HTTP 200 answer whose body is a JSON object, the timeout covers the body read, and every other outcome is the same failure; a token answer is used only when it has no error member, a non-empty access_token and a token_type of bearer in any case. A response body is capped at 1 MiB in that module, for github(), oauth2() and oidc(), the JWKS included, and a larger body is the same failure (BRN-0080 ruling 3, built by IMP-0059): an endpoint an app configured, if hostile or broken, could otherwise exhaust memory within the timeout. The overrides githubForTesting({loginBase, apiBase}) must each be an origin, https or http on a loopback host, or githubForTesting throws a TypeError naming the option and not the value, so a typing mistake cannot send the client secret over plain HTTP to another machine. exchangeCode returns oauth_failed for a missing, non-text or empty code, which is request input from the callback query, and makes no request for it; any other argument fault is a TypeError naming the argument (lead ruling). Unverified, until the local backend checks (IMP-0041) or a real sign-in show them: that the Convex runtime supports AbortSignal.timeout and fetch redirect: \"error\" in an HTTP action; that GitHub refuses a wrong PKCE verifier; that prompt=select_account shows GitHub's account chooser; and what GitHub does on a redirect_uri mismatch. The callback is {publicUrl}/{id}/callback. Start: validate the redirect (ARC-0033), make the state and code_verifier in the action, seal the attempt into the oauth cookie (ARC-0035, ARC-0032), store nothing, count toward no bucket, for a plain start or a reverify start (ARC-0011; a reverify start with a refresh candidate whose MAC verifies runs reverifyStart's read and acts on its outcome in full, and one with none makes no storage call, review 8 ruling Q1, which replaces review 5 item a, and review 7 ruling B), and redirect to the provider, passing reauthenticate true when intent is reverify (github() adds prompt=select_account). Callback: require the oauth cookie and open it (ARC-0035), which refuses an expired, tampered or malformed value; refuse if its provider differs from the route's or its state differs from the query's in constant time. Then exchange the code, sending the redirect_uri of the authorize request, read the profile and run completeSignIn, which finds or creates the account by (provider, providerUserId) only, never by email, creates or updates the user, refuses a banned or deleted user, runs the hooks, revokes the session named in uat with reason replaced only when one of the request's refresh values passes the MAC check in the handler and is a live token of it, or as refresh_reuse when one is a valid superseded token, receiving the session id and the verified candidates (ARC-0032, ARC-0008), and creates the session with the session id and nonce hash made in step 1 of ARC-0034. exchangeCode always sends redirect_uri. What GitHub does when it differs from the authorize request's is unverified, so the docs and check warn that wildcard redirect matching must be off on the GitHub OAuth app (ARC-0023), and the fake GitHub refuses a mismatch (ARC-0025). A provider error parameter on the callback refuses with one code. login, name and avatarUrl arrive from the provider unbounded and unfiltered; the access-token claims are bounded (ARC-0006), and the callback bounds and filters them by the same rules before completeSignIn writes the user record, so the user record and GET /me are bounded too. Every failure clears the oauth cookie and creates no session. Sign-in completion as ruled and built (review 10 section 9 ruling 1; lead rulings): a refused sign-in, a banned or deleted user (user_refused) or a session id that already exists (session_exists), answers the generic oauth_failed and sets and clears no session, refresh or uat cookie, clearing only the oauth cookie. completeSignIn(tx, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) checks the session id first, then the account and user, onUserCreated or onUserUpdated (which fires when the display name, avatar or login changes), the replaced revocation, createSession, onSignIn and the sign_in event; flows/signin.ts exports SIGN_IN_ACCOUNT_BUCKET and signInAccountKey. The route functions take ctx {pipeline, flowKey, provider, addressHash}, where provider is the config's own frozen provider object. Every refusal is a 303 to signInUrl?error=<code> with no body, and the responses carry Cache-Control: no-store. The stored user agent is cut to 256 UTF-16 units after control characters are removed, in the route. callback_refusal counts, after the oauth cookie opened, a provider mismatch, a provider error parameter, an exchange or profile failure, user_refused, session_exists and a tripped sign_in_account bucket, and not a signing or storage failure. A reverify start takes a relative redirect only, and one the rule refuses falls back to afterSignInUrl with no event and no bucket; reuse at reverify start answers refresh_reuse with the signed-out cookies. Review 11: authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate} in place of prompt? (reauthenticate built by IMP-0057; the nonce and fetchProfile's context come with IMP-0059), and github() turns reauthenticate into prompt=select_account; fetchProfile takes a second argument, the context of ARC-0040; a provider function that throws or returns the wrong shape is caught by core as oauth_failed; the callback also handles intent link (ARC-0048). Review 14 section 15: the provider gains an optional eighth member, icon (ARC-0092), which github() sets from the official GitHub mark, black on light and white on dark; and github() sends prompt=select_account on every authorize request unless selectAccount is false, where this item's earlier lines say it adds it for reauthenticate only.",
+      "description": "A provider is an object with six members and an optional seventh: id, label, the display name, required non-empty text with no control character (github() gives \"GitHub\"; there is no per-provider override in core, review 10 section 18 ruling 2), kind ('oauth2' or 'oidc', review 11, ARC-0040), authorizationUrl({clientId, state, codeChallenge, redirectUri, reauthenticate}) (reauthenticate is true or false and replaced prompt? in IMP-0057; review 11 adds nonce, built by IMP-0059), exchangeCode({code, codeVerifier, redirectUri, credentials}) and fetchProfile(tokens), whose profile is {providerUserId, login?, name?, avatarUrl?}; and, optionally, endpoints, a frozen list of the URLs the provider sends requests or the browser to, which oauth2() sets and validateConfig holds to the endpoint rule of ARC-0040; exchangeCode returns {ok: true, tokens} or {ok: false, error} and fetchProfile {ok: true, profile} or {ok: false, error}, and neither throws on anything the provider or the network can do (a non-200 status, a body that is not a JSON object, an error member, a missing field, a redirect, a network error, a timeout): each is the one oauth_failed error, which carries no code, verifier, secret, token or response text (lead ruling). Core names no provider; config.providers lists the enabled ones and its client id and secret are the variables the naming rule of ARC-0043 derives from its id (review 11 A4). github() is the first: authorize at https://github.com/login/oauth/authorize with no scope (public profile only, no email scope), token exchange with client_id, client_secret, code, redirect_uri and code_verifier, profile from GET https://api.github.com/user with the numeric id as a string, login, name and avatar_url. Its env names are EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The provider token is discarded after the profile read and never stored. The root of @evo-auth/core exports github(options?: GithubOptions), whose one option is selectAccount (review 14 section 15.4: true when left out, which adds prompt=select_account to every authorize request, false to keep it for reverification only; a value that is not a boolean is a TypeError naming selectAccount); endpoint base URLs can be overridden only for the fake GitHub, through githubForTesting({ loginBase, apiBase }) of @evo-auth/core/testing; the provider interface stayed internal (review 10 section 14) until review 11, which makes it public (ARC-0040). Every provider request uses redirect: \"error\" and one fixed 10-second timeout (AbortSignal.timeout), and the API call sends an explicit User-Agent, which GitHub's API requires (lead ruling): the provider holds the client secret and the access token, so a redirect must not carry them to another address, and a provider that hangs must not hold a callback open. These rules live in one shared module, packages/core/src/providers/request.ts, not exported from the package, which github() and oauth2() both use (IMP-0058): one request uses only an HTTP 200 answer whose body is a JSON object, the timeout covers the body read, and every other outcome is the same failure; a token answer is used only when it has no error member, a non-empty access_token and a token_type of bearer in any case. A response body is capped at 1 MiB in that module, for github(), oauth2() and oidc(), the JWKS included, and a larger body is the same failure (BRN-0080 ruling 3, built by IMP-0059): an endpoint an app configured, if hostile or broken, could otherwise exhaust memory within the timeout. The overrides githubForTesting({loginBase, apiBase}) must each be an origin, https or http on a loopback host, or githubForTesting throws a TypeError naming the option and not the value, so a typing mistake cannot send the client secret over plain HTTP to another machine. exchangeCode returns oauth_failed for a missing, non-text or empty code, which is request input from the callback query, and makes no request for it; any other argument fault is a TypeError naming the argument (lead ruling). Unverified, until the local backend checks (IMP-0041) or a real sign-in show them: that the Convex runtime supports AbortSignal.timeout and fetch redirect: \"error\" in an HTTP action; that GitHub refuses a wrong PKCE verifier; that prompt=select_account shows GitHub's account chooser; and what GitHub does on a redirect_uri mismatch. The callback is {publicUrl}/{id}/callback. Start: validate the redirect (ARC-0033), make the state and code_verifier in the action, seal the attempt into the oauth cookie (ARC-0035, ARC-0032), store nothing, count toward no bucket, for a plain start or a reverify start (ARC-0011; a reverify start with a refresh candidate whose MAC verifies runs reverifyStart's read and acts on its outcome in full, and one with none makes no storage call, review 8 ruling Q1, which replaces review 5 item a, and review 7 ruling B), and redirect to the provider, passing reauthenticate true when intent is reverify (github() adds prompt=select_account). Callback: require the oauth cookie and open it (ARC-0035), which refuses an expired, tampered or malformed value; refuse if its provider differs from the route's or its state differs from the query's in constant time. Then exchange the code, sending the redirect_uri of the authorize request, read the profile and run completeSignIn, which finds or creates the account by (provider, providerUserId) only, never by email, creates or updates the user (a profile that carries no name leaves the stored name as it is, for every provider; only a new user falls back to the login), refuses a banned or deleted user, runs the hooks, revokes the session named in uat with reason replaced only when one of the request's refresh values passes the MAC check in the handler and is a live token of it, or as refresh_reuse when one is a valid superseded token, receiving the session id and the verified candidates (ARC-0032, ARC-0008), and creates the session with the session id and nonce hash made in step 1 of ARC-0034. exchangeCode always sends redirect_uri. What GitHub does when it differs from the authorize request's is unverified, so the docs and check warn that wildcard redirect matching must be off on the GitHub OAuth app (ARC-0023), and the fake GitHub refuses a mismatch (ARC-0025). A provider error parameter on the callback refuses with one code. login, name and avatarUrl arrive from the provider unbounded and unfiltered; the access-token claims are bounded (ARC-0006), and the callback bounds and filters them by the same rules before completeSignIn writes the user record, so the user record and GET /me are bounded too. Every failure clears the oauth cookie and creates no session. Sign-in completion as ruled and built (review 10 section 9 ruling 1; lead rulings): a refused sign-in, a banned or deleted user (user_refused) or a session id that already exists (session_exists), answers the generic oauth_failed and sets and clears no session, refresh or uat cookie, clearing only the oauth cookie. completeSignIn(tx, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) checks the session id first, then the account and user, onUserCreated or onUserUpdated (which fires when the display name, avatar or login changes), the replaced revocation, createSession, onSignIn and the sign_in event; flows/signin.ts exports SIGN_IN_ACCOUNT_BUCKET and signInAccountKey. The route functions take ctx {pipeline, flowKey, provider, addressHash}, where provider is the config's own frozen provider object. Every refusal is a 303 to signInUrl?error=<code> with no body, and the responses carry Cache-Control: no-store. The stored user agent is cut to 256 UTF-16 units after control characters are removed, in the route. callback_refusal counts, after the oauth cookie opened, a provider mismatch, a provider error parameter, an exchange or profile failure, user_refused, session_exists and a tripped sign_in_account bucket, and not a signing or storage failure. A reverify start takes a relative redirect only, and one the rule refuses falls back to afterSignInUrl with no event and no bucket; reuse at reverify start answers refresh_reuse with the signed-out cookies. Review 11: authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate} in place of prompt? (reauthenticate built by IMP-0057; the nonce and fetchProfile's context come with IMP-0059), and github() turns reauthenticate into prompt=select_account; fetchProfile takes a second argument, the context of ARC-0040; a provider function that throws or returns the wrong shape is caught by core as oauth_failed; the callback also handles intent link (ARC-0048). Review 14 section 15: the provider gains an optional eighth member, icon (ARC-0092), which github() sets from the official GitHub mark, black on light and white on dark; and github() sends prompt=select_account on every authorize request unless selectAccount is false, where this item's earlier lines say it adds it for reauthenticate only. Review 15 section 5, the profile update on sign-in, for every provider: a sign-in whose profile carries no name of its own leaves the stored name as it is, and only a new user, who has none, falls back to the login. Data a provider leaves out must not overwrite data it sent before: Apple sends the name only on the first sign-in, and any provider that sometimes omits the name would wipe a real name the same way. The cost is harmless: a user who never had a name, whose stored name is their old login, keeps that login as their name after renaming the account at the provider. A name the provider does send still replaces the stored one, as before. The rule is built with the OpenID Connect presets' task (IMP-0106), because Apple's test needs it, with a test for an existing provider too: GitHub with no name (TST-0172).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1247,6 +1247,10 @@
         {
           "revision": 13,
           "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): github() takes the option selectAccount and asks which account on every authorize request by default; the provider gains the optional member icon."
+        },
+        {
+          "revision": 14,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": a sign-in whose profile carries no name keeps the stored name, for every provider; only a new user falls back to the login. Built with the OpenID Connect presets' task (IMP-0106), with a test for an existing provider too."
         }
       ],
       "evidence": []
@@ -1346,8 +1350,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "ARC-0011",
@@ -3724,8 +3728,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "ARC-0010",
@@ -4285,8 +4289,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "ARC-0010",
@@ -5313,8 +5317,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "REQ-0081",
@@ -5734,8 +5738,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "ARC-0004",
@@ -5982,10 +5986,10 @@
     },
     {
       "id": "ARC-0043",
-      "revision": 5,
+      "revision": 6,
       "kind": "interface",
       "title": "Credential naming rule: definition, secrets, createAuth, init and check",
-      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without the method the provider uses, client_secret_basic or, for a provider set to post, client_secret_post (review 11 section D; review 15 section 3, ARC-0105), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials. Review 15 section 3 (ARC-0105): a provider that computes its client secret for each exchange asks for its own variables in place of the secret's; for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check. providerCredentials for such a provider returns the client id and the private key read under those names, not a client secret, and a missing or empty one is reported by its own name and never as EVO_AUTH_APPLE_CLIENT_SECRET (review 15 section 5, reading c). The team id and key id are not secret, so they are options of apple() and not variables. evo-auth check compares an issuer that the discovery document itself gives as a template, as Microsoft's does (ARC-0105), as that template, and does not report it as differing.",
+      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without the method the provider uses, client_secret_basic or, for a provider set to post, client_secret_post (review 11 section D; review 15 section 3, ARC-0105), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; one exception, for a preset inside the package whose token auth method was settled from the provider's own documentation because its discovery document names none, linkedin() (review 15 section 3): a document with no token_endpoint_auth_methods_supported is not reported for it, and check prints one line naming the preset and saying that the list is absent and the method comes from the provider's documentation (review 15 section 5); the package marks such a preset itself and no option lets an app mark its own provider, so an app's own oidc() keeps the strict reading, in which an absent list means client_secret_basic alone and a provider set to post needs the list present and naming client_secret_post; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials. Review 15 section 3 (ARC-0105): a provider that computes its client secret for each exchange asks for its own variables in place of the secret's; for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check. providerCredentials for such a provider returns the client id and the private key read under those names, not a client secret, and a missing or empty one is reported by its own name and never as EVO_AUTH_APPLE_CLIENT_SECRET (review 15 section 5, reading c). The team id and key id are not secret, so they are options of apple() and not variables. evo-auth check compares an issuer that the discovery document itself gives as a template, as Microsoft's does (ARC-0105), as that template, and does not report it as differing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6097,6 +6101,10 @@
         {
           "revision": 5,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): point c: the credentials reader returns the client id and the private key of a provider that computes its secret, under that provider's own variable names, and apple()'s team id and key id are options; and evo-auth check compares an issuer the discovery document gives as a template as that template. Built behaviour is unchanged until IMP-0106, which took these two things over from IMP-0105."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": evo-auth check accepts a discovery document with no token_endpoint_auth_methods_supported for a preset inside the package whose method was settled from the provider's documentation (linkedin()) and prints a line saying so; an app's own oidc() keeps the strict reading, which this item now states for a provider set to post."
         }
       ]
     },
@@ -6721,8 +6729,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: github() takes selectAccount and the provider gains the optional icon (records pass 25, review 14). This item's own contract needs no change; IMP-0093 and IMP-0095 builds the change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         },
         {
           "id": "ARC-0018",
@@ -7535,8 +7543,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0043 r6: adds that evo-auth check accepts a discovery document with no token auth list for linkedin(), the one package preset settled from documentation, with a printed line, and states that an app's own oidc() keeps the strict reading. Read ARC-0043 r6: adds the linkedin() exception for a missing token auth list. evoHub() still needs none in the list, which stays strict, so nothing here changes."
         },
         {
           "id": "ARC-0023",
@@ -12196,10 +12204,10 @@
     },
     {
       "id": "ARC-0094",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Email sender: the email config, the message, after-commit sending, templates, memorySender and the development mailbox page",
-      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation, and expiresAt present on every type but existing_account_notice, which has no code and no link and so nothing to expire (review 15 section 5); core builds it from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The create-invitation route takes an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The invitation form's address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, whose name IMP-0101 fixes once when it adds emailAuth (ARC-0098) and which carries nothing else of the email config; with no sender the form has no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
+      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation, and expiresAt present on every type but existing_account_notice, which has no code and no link and so nothing to expire (review 15 section 5). A sign-in message carries only the code or the link that emailAuth.code and emailAuth.link switch on, and the route for the other is not mounted (ARC-0097); those booleans govern sign-in only, so the verify-address and reset messages of gap 1 always carry a code (review 15 section 5). Core builds the message from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The two HTTP create-invitation routes, the member's and the admin's (/admin/organization/invitations/create, ARC-0086), each take an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The app's own server-side createInvitation takes no address, sends no email and runs no hook, as ARC-0084 says: the caller holds the link and delivers it itself, so the delivery address is on the two HTTP routes only (review 15 section 5). The invitation forms' address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, emailDelivery, true when email.sender is configured, which the email sending task (IMP-0101) adds with emailAuth (ARC-0098) and which carries nothing else of the email config; it tells a signed-out visitor only that the app sends email, which is not sensitive, and an older React ignores it (ARC-0070); with no sender the forms have no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12286,8 +12294,8 @@
         {
           "id": "REQ-0162",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0162 r3: extends the optional address to the admin page's invitation form and the admin create route, switches the field on emailDelivery, and says the server-side createInvitation sends no email. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0004",
@@ -12311,6 +12319,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): expiresAt is optional on the message, absent only on existing_account_notice; the invitation form's address field is shown only when email.sender is configured, which publicConfig tells React with one boolean. Built behaviour is unchanged until IMP-0101."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": the boolean is named emailDelivery and is added by gap 2 with emailAuth; both HTTP create-invitation routes, the member's and the admin's, take the address, and the server-side createInvitation sends no email; a sign-in message carries only the code or the link that is switched on, and the verify-address and reset messages always carry a code."
         }
       ]
     },
@@ -12398,8 +12410,8 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Nothing in this item needs to change."
         },
         {
           "id": "REQ-0163",
@@ -12410,8 +12422,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0094 r3: names publicConfig's boolean emailDelivery and has the email sending task add it, extends the optional address to the admin create-invitation route, says the server-side createInvitation sends no email, and says a sign-in message carries only what is switched on. Read ARC-0094 r3: names emailDelivery, extends the address to the admin route and says a sign-in message carries only what is switched on. The challenge, its keyed hashes and the cookie are not touched by which half the message carries."
         },
         {
           "id": "ARC-0035",
@@ -12428,8 +12440,8 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0009 r13: completeSignIn, which completing a sign-in challenge runs."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0009 r14: adds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider, and only a new user falls back to the login. This item does not read or write a user's display name at sign-in, so nothing in it changes."
         }
       ],
       "evidence": [],
@@ -12524,14 +12536,14 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Read REQ-0160 r3: a sign-in message carries only what is switched on. The emailChallenges table's columns are unchanged."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The challenge table is unchanged."
         },
         {
           "id": "ARC-0005",
@@ -12578,10 +12590,10 @@
     },
     {
       "id": "ARC-0097",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Email code and link routes: sign-in code, verify and verify-link, and the email_send and email_recipient buckets",
-      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code and the link, /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. With emailAuth.signUp false, /email/sign-in/code for an address with no account sends no mail and gives the answer a known address gets, so the route cannot be used to mail arbitrary addresses through the app; with signUp true it starts the sign-up (ARC-0099, review 15 section 5). Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The createInvitation send to an address passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
+      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code, the link or both, as emailAuth.code and emailAuth.link say: the message carries only what is switched on, and the route for the other is not mounted (the generic 404), so with only emailAuth.code on /email/verify-link is not mounted, and with only emailAuth.link on the route that takes a code is not (review 15 section 5). Those booleans govern sign-in only: the verify-address and reset messages of gap 1 always carry a code. /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. With emailAuth.signUp false, /email/sign-in/code for an address with no account sends no mail and gives the answer a known address gets, so the route cannot be used to mail arbitrary addresses through the app; with signUp true it starts the sign-up (ARC-0099, review 15 section 5). Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The invitation send to an address, by either HTTP create route (ARC-0094), passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12661,8 +12673,8 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0161",
@@ -12704,15 +12716,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): with signUp false /email/sign-in/code sends no mail for an unknown address and gives the same answer; with signUp true it starts the sign-up. Built behaviour is unchanged until IMP-0101."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\" and \"Four points found by records pass 28\": /email/sign-in/code sends only the code or the link that is switched on and the route for the other is not mounted; the invitation send by either HTTP create route passes the same two buckets."
         }
       ]
     },
     {
       "id": "ARC-0098",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Email and password: the emailAuth and password config rows, the pepper variable and the public config field",
-      "description": "Review 15 section 2. The definition table (packages/core/src/config/definition.ts) gains rows for emailAuth.password, emailAuth.code, emailAuth.link and emailAuth.signUp, all booleans that are false until the app sets them, opt-in like organisations and passkeys (emailAuth.signUp decides what a code or link does for an address with no account, ARC-0099), and for password.minLength (an integer, 15 by default, refused below 8, naming password.minLength) and password.breachCheck (a boolean, true by default), the password block placed beside emailAuth as the author wrote it, applying only when emailAuth.password is true; the generated reference lists them (REQ-0064). validateConfig refuses any of emailAuth switched on without email.sender, naming email.sender, and emailAuth.password switched on without EVO_AUTH_PASSWORD_PEPPER, naming the variable. The pepper is read through fromEnv like the other secrets (ARC-0031); evo-auth init and evo-auth-server init generate it into the env file they write and .env.example lists it, and evo-auth check reports it missing when passwords are on (ARC-0023, ARC-0067). It is its own variable and is not derived from EVO_AUTH_SECRET (ARC-0100). Email and password is not a Provider: PROVIDER_KINDS stays oauth2 and oidc, and the module lives in its own folder beside packages/core/src/passkeys/. publicConfig gains emailAuth: { password, code, link, signUp }, the booleans only, so React knows what to offer, and one more boolean saying whether email.sender is configured, for the invitation form's address field (ARC-0094); an older React ignores it (ARC-0070, REQ-0125).",
+      "description": "Review 15 section 2. The definition table (packages/core/src/config/definition.ts) gains rows for emailAuth.password, emailAuth.code, emailAuth.link and emailAuth.signUp, all booleans that are false until the app sets them, opt-in like organisations and passkeys, in two builds (review 15 section 5): the email sending task (IMP-0101) adds emailAuth.code, emailAuth.link and emailAuth.signUp (emailAuth.signUp decides what a code or link does for an address with no account, ARC-0099), and the email and password task (IMP-0103) adds emailAuth.password and, for password.minLength (an integer, 15 by default, refused below 8, naming password.minLength) and password.breachCheck (a boolean, true by default), the password block placed beside emailAuth as the author wrote it, applying only when emailAuth.password is true; the generated reference lists them (REQ-0064). validateConfig refuses any of emailAuth switched on without email.sender, naming email.sender, and emailAuth.password switched on without EVO_AUTH_PASSWORD_PEPPER, naming the variable. The pepper is read through fromEnv like the other secrets (ARC-0031); evo-auth init and evo-auth-server init generate it into the env file they write and .env.example lists it, and evo-auth check reports it missing when passwords are on (ARC-0023, ARC-0067). It is its own variable and is not derived from EVO_AUTH_SECRET (ARC-0100). Email and password is not a Provider: PROVIDER_KINDS stays oauth2 and oidc, and the module lives in its own folder beside packages/core/src/passkeys/. publicConfig gains emailAuth, the booleans only, so React knows what to offer, and emailDelivery, one boolean that is true when email.sender is configured, for the invitation forms' address field (ARC-0094). The email sending task (IMP-0101) adds emailAuth: { code, link, signUp } and emailDelivery; the email and password task (IMP-0103) adds password to the object, which is then { password, code, link, signUp }. An older React ignores both (ARC-0070, REQ-0125).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12788,8 +12804,8 @@
         {
           "id": "REQ-0164",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0167",
@@ -12818,8 +12834,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0094 r3: names publicConfig's boolean emailDelivery and has the email sending task add it, extends the optional address to the admin create-invitation route, says the server-side createInvitation sends no email, and says a sign-in message carries only what is switched on. This item's own change in this pass covers it."
         }
       ],
       "evidence": [],
@@ -12831,15 +12847,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the password settings apply only when emailAuth.password is true, every emailAuth boolean is opt-in, emailAuth.signUp decides what a code or link does for an unknown address, and publicConfig gains one boolean for whether a sender is configured. Built behaviour is unchanged until IMP-0103."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\": the boolean is named emailDelivery; the email sending task (IMP-0101) adds emailAuth.code, link and signUp with their publicConfig fields and emailDelivery, and the email and password task (IMP-0103) adds emailAuth.password and the password block."
         }
       ]
     },
     {
       "id": "ARC-0099",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Email accounts: normalising, the email provider row, sign-up that creates nothing until verified, and adding an address",
-      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up) stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge. A code or link asked for an address with no account depends on emailAuth.signUp (review 15 section 5). With it false nothing is created and no mail is sent, and the answer is the one a known address gets. With it true the request is the sign-up, whether emailAuth.password is on or off: verifying the code or link creates the user, the email account and the session and no password row, and a password can be set from the profile afterwards (ARC-0102). A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
+      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up), through /email/sign-up, which exists only when emailAuth.password and emailAuth.signUp are both on (ARC-0103), stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge; the new user's display name is the local part of the address, never empty and never the whole address (REQ-0165, review 15 section 5). A code or link asked for an address with no account depends on emailAuth.signUp (review 15 section 5). With it false nothing is created and no mail is sent, and the answer is the one a known address gets. With it true the request is the sign-up, whether emailAuth.password is on or off: verifying the code or link creates the user, the email account and the session and no password row, and a password can be set from the profile afterwards (ARC-0102). A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12919,8 +12939,8 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0096",
@@ -12956,6 +12976,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a code or link for an unknown address depends on emailAuth.signUp: false creates nothing and sends no mail, true is the sign-up and creates the user and the email account with no password row. Built behaviour is unchanged until IMP-0101."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\" and \"Four points found by records pass 28\": a new email user's display name is the local part of the address; the password sign-up goes through /email/sign-up, which exists only when emailAuth.password and emailAuth.signUp are both on."
         }
       ]
     },
@@ -13064,8 +13088,8 @@
         {
           "id": "ARC-0098",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0098 r2: the password settings apply only when emailAuth.password is true, and publicConfig gains a boolean for whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0098 r3: splits the config rows between the email sending task (emailAuth.code, link, signUp and emailDelivery) and the email and password task (emailAuth.password and the password block), and names emailDelivery. Read ARC-0098 r3: splits the config rows between the two builds. The pepper variable and the hashing do not depend on which task adds the rows."
         }
       ],
       "evidence": [],
@@ -13278,8 +13302,8 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The passwords table is unchanged."
         },
         {
           "id": "REQ-0169",
@@ -13316,10 +13340,10 @@
     },
     {
       "id": "ARC-0103",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Email and password routes, other sessions ending on reset and change, and the audit events",
-      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5; the reason is a parameter of the operation, ARC-0093, and credential_changed is added to the audit writer's list, ARC-0014); a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
+      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. /email/sign-up belongs to gap 1 and is mounted only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted, answers the generic 404 of a route of a feature that is turned off, and sends nothing (review 15 section 5). publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (ARC-0097, ARC-0099). A signed-in user changes their display name through POST {basePath}/account/name with { name }, a self-service route in the style of POST {basePath}/account/unlink (REQ-0044) with the same Bearer, Origin and self_service rules; it refuses an empty name, because getEvoIdentity refuses an empty name claim (REQ-0177). Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). The verify-address and reset messages these routes send always carry a code, whatever emailAuth.code and emailAuth.link say, because those booleans govern sign-in only (ARC-0094, review 15 section 5). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5; the reason is a parameter of the operation, ARC-0093, and credential_changed is added to the audit writer's list, ARC-0014); a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13406,8 +13430,8 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0168",
@@ -13418,8 +13442,8 @@
         {
           "id": "ARC-0099",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0099 r2: a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0099 r3: adds that a new email user's display name is the local part of the address and that the password sign-up goes through /email/sign-up, which needs both emailAuth.password and emailAuth.signUp. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0101",
@@ -13436,8 +13460,8 @@
         {
           "id": "ARC-0097",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0097 r2: with signUp false the code route sends no mail for an unknown address. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0097 r3: says /email/sign-in/code sends only the code or the link that is switched on with the route for the other not mounted, and that the invitation send by either HTTP create route passes the same two buckets. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0093",
@@ -13450,6 +13474,12 @@
           "relation": "depends_on",
           "reviewed_revision": 16,
           "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item is changed in the same pass to agree."
+        },
+        {
+          "id": "REQ-0177",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0177 r1: the change-your-name route, POST {basePath}/account/name, is specified in this item and refuses an empty name."
         }
       ],
       "evidence": [],
@@ -13461,15 +13491,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a reset and a change record the new reason credential_changed instead of credential_removed. Built behaviour is unchanged until IMP-0103."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": /email/sign-up is mounted only when emailAuth.password and emailAuth.signUp are both on and otherwise answers the generic 404; the change-your-name route (REQ-0177); the verify-address and reset messages always carry a code."
         }
       ]
     },
     {
       "id": "ARC-0104",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Email in React and on the admin page: SignIn's steps, SignUp, the profile's sections and the admin block",
-      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. OrganizationProfile's invitation form (ARC-0090) gains an optional address field, shown only when publicConfig says email.sender is configured (ARC-0094): with an address the create request carries it, and with or without one the link is still shown for copying and nothing in the screen ties acceptance to the address (REQ-0162, review 15 section 5). A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
+      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. OrganizationProfile's invitation form (ARC-0090) gains an optional address field, shown only when publicConfig's emailDelivery is true (ARC-0094): with an address the create request carries it, and with or without one the link is still shown for copying and nothing in the screen ties acceptance to the address (REQ-0162, review 15 section 5). The admin page's invitation form, on AdminPanel's organisation page (ARC-0090), gets the same optional field under the same rules, and its create request carries the address to the admin create-invitation route (ARC-0086, ARC-0094). A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do, and a Name section (change your name, over the route of ARC-0103; REQ-0177) beside them. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13575,14 +13609,14 @@
         {
           "id": "ARC-0103",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0103 r2: a reset and a change record credential_changed. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0103 r3: adds /email/sign-up's two switches, the change-your-name route POST {basePath}/account/name, and that verify-address and reset messages always carry a code. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0098",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0098 r2: the password settings apply only when emailAuth.password is true, and publicConfig gains a boolean for whether a sender is configured. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0098 r3: splits the config rows between the email sending task (emailAuth.code, link, signUp and emailDelivery) and the email and password task (emailAuth.password and the password block), and names emailDelivery. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0018",
@@ -13605,8 +13639,14 @@
         {
           "id": "REQ-0162",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item builds, verifies or serves it, so the link is added in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0162 r3: extends the optional address to the admin page's invitation form and the admin create route, switches the field on emailDelivery, and says the server-side createInvitation sends no email. This item's own change in this pass covers it."
+        },
+        {
+          "id": "REQ-0177",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0177 r1: UserProfile's Name section is specified in this item, over the route of ARC-0103."
         }
       ],
       "evidence": [],
@@ -13618,6 +13658,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): OrganizationProfile's invitation form gains the optional address field, shown only when email.sender is configured. Built behaviour is unchanged until IMP-0102."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": the invitation forms' address field follows emailDelivery, the admin page's invitation form gets it too, and UserProfile gains a Name section (REQ-0177)."
         }
       ]
     },
@@ -13718,8 +13762,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0043 r6: adds that evo-auth check accepts a discovery document with no token auth list for linkedin(), the one package preset settled from documentation, with a printed line, and states that an app's own oidc() keeps the strict reading. Read ARC-0043 r6: adds the linkedin() exception for a missing token auth list. The machinery's tokenAuth rules are unchanged; the exception concerns only an absent list for a package preset."
         },
         {
           "id": "ARC-0054",
@@ -13847,10 +13891,10 @@
     },
     {
       "id": "ARC-0107",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "The six OpenID Connect presets: microsoft(), apple(), gitlab(), slack(), twitch() and linkedin()",
-      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oidc() provider with its endpoints written in code, as google() does (ARC-0072); nothing is discovered at run time, and evo-auth check compares the endpoints with the live discovery document, as for any oidc() provider (ARC-0043). Credentials follow the naming rule, EVO_AUTH_<ID>_CLIENT_ID and EVO_AUTH_<ID>_CLIENT_SECRET, except apple(). microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 as a template with the claim tid (ARC-0105); option tenant, common by default, or organizations, consumers or a tenant id, with tid also required to equal a fixed tenant id (review 15 section 5): the tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so the email is always stored as not verified. apple(): tokenAuth post only; clientSecret builds an ES256 JWT from the team key in EVO_AUTH_APPLE_PRIVATE_KEY with the team id and key id options, which are options because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names (ARC-0043); asking for name or email sets response_mode=form_post (ARC-0106); the name arrives only on the first sign-in. gitlab(): issuer https://gitlab.com, option issuer for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are confirmed from Slack's documentation by the task. twitch(): tokenAuth post only; the claims it needs are requested through authorizationParams' claims parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so the task confirms it from LinkedIn's documentation. Every item marked confirm is settled the same way, from the provider's own documentation, by the task that builds the preset, and the source is recorded. Every preset finds accounts by (provider, sub) only (ARC-0009), keeps the id_token checks of ARC-0041, and carries a logo or the letter tile by ARC-0109. evo-auth check agrees with the live discovery documents of all six.",
+      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oidc() provider with its endpoints written in code, as google() does (ARC-0072); nothing is discovered at run time, and evo-auth check compares the endpoints with the live discovery document, as for any oidc() provider (ARC-0043). Credentials follow the naming rule, EVO_AUTH_<ID>_CLIENT_ID and EVO_AUTH_<ID>_CLIENT_SECRET, except apple(). microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 as a template with the claim tid (ARC-0105); option tenant, common by default, or organizations, consumers or a tenant id, with tid also required to equal a fixed tenant id (review 15 section 5): the tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so the email is always stored as not verified. apple(): tokenAuth post only; clientSecret builds an ES256 JWT from the team key in EVO_AUTH_APPLE_PRIVATE_KEY with the team id and key id options, which are options because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names (ARC-0043); asking for name or email sets response_mode=form_post (ARC-0106); the name arrives only on the first sign-in. gitlab(): issuer https://gitlab.com, option issuer for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are confirmed from Slack's documentation by the task. It keys the account on sub alone, as the account rule says (ARC-0009), and the docs quote Slack's users.identity sentence as the reason: \"User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs.\" Slack's user object page says to use the id together with team_id as a unique key, but warns that team_id may change at any time, and a value that can change in the key would orphan accounts, so team_id is never part of the key. In an Enterprise organisation the same person keeps one id across its workspaces, which gives them one account. The two Slack pages read differently, and this relies on the identity page as the one about sign-in. twitch(): tokenAuth post only; the claims it needs are requested through authorizationParams' claims parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so the task confirms it from LinkedIn's documentation, and evo-auth check accepts that missing list for this preset and prints a line saying so (ARC-0043). Every item marked confirm is settled the same way, from the provider's own documentation, by the task that builds the preset, and the source is recorded. Every preset finds accounts by (provider, sub) only (ARC-0009), keeps the id_token checks of ARC-0041, and carries a logo or the letter tile by ARC-0109. evo-auth check agrees with the live discovery documents of all six.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13929,8 +13973,8 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0173 r3: now states the stored-name rule, slack() keyed on sub alone and the check's acceptance of linkedin()'s missing token auth list. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0105",
@@ -13966,15 +14010,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): microsoft()'s tid rule per tenant option; Apple's team id and key id are options and the credentials reader returns the client id and the private key under Apple's variable names. Built behaviour is unchanged until IMP-0106."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": slack() keys on sub alone, and the docs quote Slack's users.identity sentence as the reason; check accepts linkedin()'s document with no token auth list and says so."
         }
       ]
     },
     {
       "id": "ARC-0108",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The four OAuth 2 presets: discord(), facebook(), x() and spotify()",
-      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oauth2() provider with its endpoints and profile map written in code and its credentials by the naming rule. None has a discovery document, so each item marked confirm is settled from the provider's own documentation by the task that builds the preset, and the source is recorded. discord(): the profile from /users/@me, with the avatar URL derived from the id and the avatar hash by the profile map of ARC-0105. facebook(): the profile from Graph /me?fields=id,name,email,picture; Facebook's OpenID Connect is iOS-only, so oauth2() is used. x(): PKCE, the profile from /2/users/me, and the email is not requested. spotify(): the profile from /v1/me. Each finds accounts by (provider, providerUserId) only (ARC-0009), keeps an email the profile returns as display data (ARC-0044), and carries a logo or the letter tile by ARC-0109.",
+      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oauth2() provider with its endpoints and profile map written in code and its credentials by the naming rule. None has a discovery document, so each item marked confirm is settled from the provider's own documentation by the task that builds the preset, and the source is recorded. discord(): the profile from /users/@me, with the avatar URL derived from the id and the avatar hash by the profile map of ARC-0105. facebook(): the profile from Graph /me?fields=id,name,email,picture; Facebook's OpenID Connect is iOS-only, so oauth2() is used. x(): PKCE, the profile from /2/users/me, and the email is not requested. Its provider id is twitter, because a provider id is two characters or more and widening that rule would touch config, the credential naming, the route table and evo-auth check for one preset: the callback is {publicUrl}/twitter/callback, the variables are EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET, the exported function is x() and the button reads X; the id is permanent once account rows store it, and the docs for x() say all of this. spotify(): the profile from /v1/me, with providerUserId taken from account_id and never from id, which stays the login for display only (Spotify says of id \"Do not use this field for account linking\"); the email stays display data and is never marked verified; a profile without account_id is refused with the generic sign-in refusal and never falls back to id, which would key accounts two ways for one person. Each finds accounts by (provider, providerUserId) only (ARC-0009), keeps an email the profile returns as display data (ARC-0044), and carries a logo or the letter tile by ARC-0109.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14048,8 +14096,8 @@
         {
           "id": "REQ-0174",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0174 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0174 r2: now states spotify()'s account_id key and x()'s provider id twitter. This item's own change in this pass covers it."
         },
         {
           "id": "ARC-0105",
@@ -14075,6 +14123,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Two points from the build of the four OAuth 2 presets\": spotify() keys the account on account_id, with id as the login for display only, the email never verified and no fallback; x() keeps the provider id twitter."
         }
       ]
     },
@@ -14179,10 +14231,10 @@
     },
     {
       "id": "ARC-0110",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "Preset proof: one fake provider per preset, unit tests for each machinery piece, and evo-auth check against the live documents",
-      "description": "Review 15 section 3, proof without ten real apps. The fake OIDC provider and the fake OAuth 2 provider of the test suite (ARC-0049) each gain a mode that reproduces one preset's quirk: Microsoft's tenant issuer, Apple's form_post with its client-secret JWT, which the fake verifies, Twitch's post-only token endpoint, and Discord's avatar URL, with the equivalent for the others. The provider conformance suite of ARC-0049 runs for each preset against its fake, and each preset's test signs in and checks the profile it maps. Each of the six machinery pieces has unit tests (ARC-0105, ARC-0106). evo-auth check is run against the real discovery documents of the six OpenID Connect presets by an agent with network access, which is not part of the automated suite; its result is the check. Real-account checks are made only for the presets the owner chooses, and Apple's needs a paid Apple Developer membership, which is a purchase and his call.",
+      "description": "Review 15 section 3, proof without ten real apps. The fake OIDC provider and the fake OAuth 2 provider of the test suite (ARC-0049) each gain a mode that reproduces one preset's quirk: Microsoft's tenant issuer, Apple's form_post with its client-secret JWT, which the fake verifies, Twitch's post-only token endpoint, and Discord's avatar URL, with the equivalent for the others. The provider conformance suite of ARC-0049 runs for each preset against its fake, and each preset's test signs in and checks the profile it maps. Each of the six machinery pieces has unit tests (ARC-0105, ARC-0106). evo-auth check is run against the real discovery documents of the six OpenID Connect presets by an agent with network access, which is not part of the automated suite; its result is the check. linkedin()'s document names no token auth list, which the check accepts for that preset with one printed line (ARC-0043), so its entry in the result reads as accepted with that line and not as agreeing; an app's own oidc() against the same document keeps the strict reading. Real-account checks are made only for the presets the owner chooses, and Apple's needs a paid Apple Developer membership, which is a purchase and his call.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14263,14 +14315,14 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0173 r3: now states the stored-name rule, slack() keyed on sub alone and the check's acceptance of linkedin()'s missing token auth list. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0174",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0174 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0174 r2: now states spotify()'s account_id key and x()'s provider id twitter. This item's own change in this pass covers it."
         },
         {
           "id": "REQ-0172",
@@ -14302,6 +14354,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\": check's result for linkedin() reads as accepted with its line, not as agreeing, because its discovery document names no token auth list."
         }
       ]
     }
