@@ -1,0 +1,82 @@
+{
+  "id": "theme.daylight",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Daylight",
+  "description": "The Daylight theme: imported from the old overlay's v1 theme.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": true,
+    "palette": {
+      "surface": "#ffffff",
+      "raised": "#eef3ff",
+      "ink": "#1d2433",
+      "muted": "#5b6475",
+      "line": "#d9dde5",
+      "accent": "#2f5bd3",
+      "accent_2": "#2f5bd3",
+      "on_accent": "#ffffff",
+      "ok": "#2e7d32",
+      "warn": "#c62828",
+      "bad": "#c62828",
+      "info": "#2f5bd3"
+    },
+    "categories": {
+      "interview": "#00838f",
+      "practice": "#2f5bd3",
+      "study": "#7b3fc4",
+      "pc": "#c26a00",
+      "tools": "#2e7d32",
+      "apps": "#1d2433"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 0,
+      "control_radius": 0.0,
+      "border": 2,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI",
+      "heading": "Segoe UI",
+      "mono": "Consolas",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/daylight.json",
+      "schema_version": 1,
+      "sha256": "3811a0b6f98e93b490a9d6151408a599b1d7cfef4b41b2b847fc238e1f5da6a8",
+      "unmapped": {
+        "code": "#f3f5f8"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "skin.frost",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Frost",
+  "description": "The Frost skin: the frost theme with changes for some parts.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "panel": {
+        "opacity": 0.92
+      },
+      "dock": {
+        "opacity": 0.92
+      },
+      "hud": {
+        "opacity": 0.87
+      },
+      "launcher": {
+        "opacity": 0.95
+      }
+    },
+    "theme": "theme.frost"
+  },
+  "settings": {},
+  "permissions": []
+}

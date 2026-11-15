@@ -1,0 +1,20 @@
+{
+  "id": "skin.terminal",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Terminal",
+  "description": "The Terminal skin: the terminal theme with changes for some parts.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "hud": {
+        "opacity": 0.9
+      }
+    },
+    "theme": "theme.terminal"
+  },
+  "settings": {},
+  "permissions": []
+}

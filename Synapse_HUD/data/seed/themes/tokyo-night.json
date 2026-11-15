@@ -1,0 +1,78 @@
+{
+  "id": "theme.tokyo-night",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Tokyo Night",
+  "description": "The Tokyo Night theme: Tokyo Night Storm editor and desktop theme.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Tokyo Night Storm editor and desktop theme",
+    "palette": {
+      "surface": "#1a1b26",
+      "raised": "#24283b",
+      "ink": "#c0caf5",
+      "muted": "#7a83b0",
+      "line": "#2f3549",
+      "accent": "#7aa2f7",
+      "accent_2": "#bb9af7",
+      "on_accent": "#16161e",
+      "ok": "#9ece6a",
+      "warn": "#e0af68",
+      "bad": "#f7768e",
+      "info": "#7dcfff"
+    },
+    "categories": {
+      "interview": "#7dcfff",
+      "practice": "#ff9e64",
+      "study": "#bb9af7",
+      "pc": "#9ece6a"
+    },
+    "material": {
+      "kind": "acrylic",
+      "opacity": 0.93,
+      "blur": 10,
+      "saturate": 1.3,
+      "highlight": 0.04
+    },
+    "shape": {
+      "radius": 6,
+      "control_radius": 4,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "deep",
+      "glow": 0.1
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Cascadia Code",
+      "mono": "Cascadia Code",
+      "heading_case": "lowercase",
+      "heading_tracking": 0,
+      "heading_weight": 600,
+      "label_style": "mono"
+    },
+    "controls": {
+      "button": "ghost",
+      "active": "underline"
+    },
+    "density": 0.95,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/tokyo-night.json",
+      "schema_version": 2,
+      "sha256": "f0c684ee68de3dd547ad33058c0e029d0870ba94fe4b631b9aaa4f4423b64132"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

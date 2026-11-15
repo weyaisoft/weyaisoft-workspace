@@ -1,0 +1,23 @@
+{
+  "id": "skin.daylight",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Daylight",
+  "description": "The Daylight skin: the daylight theme with changes for some parts.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "hud": {
+        "opacity": 0.92
+      },
+      "dock": {
+        "radius": 8
+      }
+    },
+    "theme": "theme.daylight"
+  },
+  "settings": {},
+  "permissions": []
+}
