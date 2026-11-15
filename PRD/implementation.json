@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 115,
+  "revision": 116,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -2364,8 +2364,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0022 r16: a GET /me entry of an email account carries passwordSet, passwordChangedAt and passwordDisabled. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0007",
@@ -6100,8 +6100,8 @@
         {
           "id": "ARC-0037",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0037 r11: start carries a pending hub rerun's start time, and the callback seals the rerun again after such an attempt (section 10 point 6); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0037 r12: the email routes join the ways to reverify, and one reverification covers one change and is used up when the change starts. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0010",
@@ -19726,8 +19726,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0022 r16: a GET /me entry of an email account carries passwordSet, passwordChangedAt and passwordDisabled. This item's own text does not state what changed."
         },
         {
           "id": "ARC-0010",
@@ -34037,8 +34037,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0022 r16: a GET /me entry of an email account carries passwordSet, passwordChangedAt and passwordDisabled. This item's own text does not state what changed."
         },
         {
           "id": "ARC-0079",
@@ -36596,14 +36596,14 @@
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0100 r3: sign-up hashes the submitted password for every address before inserting, so its work is equal for an address with an account. This item is built and its own text is unchanged by this pass: a link review only."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0100 r4: the dummy hash also serves /email/reverify/password, and /email/add/verify hashes nothing. This item's own text does not state what changed."
         },
         {
           "id": "ARC-0101",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0101 r1: the range request this tries from a Convex action."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0101 r2: every refused sign-in is one storage operation, a correct password resets the count, the 100th failure starts the turned-off email, and a confirmed change turns the password back on. This item's own text does not state what changed."
         }
       ],
       "evidence": [
@@ -36626,10 +36626,10 @@
     },
     {
       "id": "IMP-0101",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Review 15 section 4 step 2: email sending, challenges, codes and links in core, storage, the three adapters and the routes",
-      "description": "Builds: ARC-0094, ARC-0095, ARC-0096 and ARC-0097 (review 15 section 1), the part of ARC-0098 for emailAuth.code, link and signUp and emailDelivery, and the part of ARC-0099 that sign-in by code needs (REQ-0158 to REQ-0162, REQ-0165, and REQ-0164 for those config rows). The email.sender and email.templates config rows and the message builder with its templates, expiresAt present on every type but existing_account_notice, and a sign-in message that carries only the code or the link that emailAuth.code and emailAuth.link switch on, the sign_up message carrying a code always and a link only when emailAuth.link is on (review 15 section 5); the emailAuth rows code, link and signUp (false until set, refused without email.sender, naming it) with their fields in publicConfig and emailDelivery, true when email.sender is configured, while emailAuth.password and the password block are IMP-0103's (review 15 section 5); sending after commit, with /email/sign-in/code never looking up the account and doing the same work for every address (the limits, voiding earlier challenges, inserting a challenge row with its binding and no hashes, scheduling one job whose only argument is the challenge's id, setting the cookie and answering { sent: true }) and the job looking up the account, deciding whether anything is sent, making the code and the link token, writing their hashes onto the row and calling the sender, as a scheduled action holding only the id on Convex and as a job in the durable jobs runner, woken on commit, on the server (a sixth job kind in ARC-0062), with email.send_failed logged and no retry, a row left without hashes refusing every code and link until the sweep removes it, and the two invitation routes still sending in the request (review 15 section 5, the code route's timing); the job is built so that gap 1's sign-up, reset-request and verify-address routes (IMP-0103) use it unchanged; memorySender in @evo-auth/core/testing; the emailChallenges table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 4 and its migration step, the contract cases and the sweep; the code and link hashing with its own HKDF label, only the hash of what was sent written (a link-only sign-in challenge gets no code hash and a code-only one no link hash, so codeHash and linkHash are optional); the sealed __Host-evo_email cookie; the challenge operations with the attempts rule and the voiding of every earlier unused challenge of the same purpose and address in the operation that creates a new one; /email/sign-in/code, /email/verify and /email/verify-link with the email_send and email_recipient buckets, /email/verify mounted whenever any flow that sends a code is on and /email/verify-link whenever any flow that sends a link is on, each accepting a challenge only if its purpose is one whose code or link was sent; normalizeEmail and the email account that a verified sign-in challenge finds or makes, made only when emailAuth.signUp is true and with no password (with signUp false an unknown address gets the answer a known one gets and no mail), its user's display name the lower-case local part of the address as normalised; and the invitation message to an address, sent after commit by the member's create route and the admin's (/admin/organization/invitations/create) and by no server-side call, which counts against the buckets; the app's own createInvitation takes no address and sends no email. The checks the timing ruling lists are in its tests: with a sender that waits a fixed time the route answers before the sender is called for a known, an unknown and a banned address (asserted as ordering, never timings); the job's arguments hold only the challenge's id on both adapters; an unknown address gets a row, a job and the cookie and its code is refused; a known address gets a working code; no table, log, event or job argument holds a code, token or URL (TST-0156, TST-0157, TST-0158). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0088 (schema version 3 comes first), IMP-0096. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/jobs/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, storage, handler, config, public-config, cookies, testing), pnpm test:convex and pnpm test:server test/storage test/server test/jobs pass, including runStorageContract on all three adapters and a version 3 file migrated to 4; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies and keys. Tests it writes: TST-0156, TST-0157, TST-0158.",
+      "description": "Builds: ARC-0094, ARC-0095, ARC-0096 and ARC-0097 (review 15 section 1), the part of ARC-0098 for emailAuth.code, link and signUp and emailDelivery, and the part of ARC-0099 that sign-in by code needs (REQ-0158 to REQ-0162, REQ-0165, and REQ-0164 for those config rows). The email.sender and email.templates config rows and the message builder with its templates, expiresAt present on every type but existing_account_notice and password_disabled (the second added by the later rulings of review 15 section 5), and a sign-in message that carries only the code or the link that emailAuth.code and emailAuth.link switch on, the sign_up message carrying a code always and a link only when emailAuth.link is on (review 15 section 5); the emailAuth rows code, link and signUp (false until set, refused without email.sender, naming it) with their fields in publicConfig and emailDelivery, true when email.sender is configured, while emailAuth.password and the password block are IMP-0103's (review 15 section 5); sending after commit, with /email/sign-in/code never looking up the account and doing the same work for every address (the limits, voiding earlier challenges, inserting a challenge row with its binding and no hashes, scheduling one job whose only argument is the challenge's id, setting the cookie and answering { sent: true }) and the job looking up the account, deciding whether anything is sent, making the code and the link token, writing their hashes onto the row and calling the sender, as a scheduled action holding only the id on Convex and as a job in the durable jobs runner, woken on commit, on the server (a sixth job kind in ARC-0062), with email.send_failed logged and no retry, a row left without hashes refusing every code and link until the sweep removes it, and the two invitation routes still sending in the request (review 15 section 5, the code route's timing); the job is built so that gap 1's sign-up, reset-request and verify-address routes (IMP-0103) use it unchanged; memorySender in @evo-auth/core/testing; the emailChallenges table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 4 and its migration step, the contract cases and the sweep; the code and link hashing with its own HKDF label, only the hash of what was sent written (a link-only sign-in challenge gets no code hash and a code-only one no link hash, so codeHash and linkHash are optional); the sealed __Host-evo_email cookie; the challenge operations with the attempts rule and the voiding of every earlier unused challenge of the same purpose and address in the operation that creates a new one; /email/sign-in/code, /email/verify and /email/verify-link with the email_send and email_recipient buckets, /email/verify mounted only while emailAuth.code is on, or emailAuth.password and emailAuth.signUp are both on, taking sign-in purposes only and ignoring any bearer token, and /email/verify-link while emailAuth.link is on, each accepting a challenge only if its purpose is one whose code or link was sent (as built with IMP-0103 after review 15 section 5, the third security review, point 2); normalizeEmail and the email account that a verified sign-in challenge finds or makes, made only when emailAuth.signUp is true and with no password (with signUp false an unknown address gets the answer a known one gets and no mail), its user's display name the lower-case local part of the address as normalised; and the invitation message to an address, sent after commit by the member's create route and the admin's (/admin/organization/invitations/create) and by no server-side call, which counts against the buckets; the app's own createInvitation takes no address and sends no email. The checks the timing ruling lists are in its tests: with a sender that waits a fixed time the route answers before the sender is called for a known, an unknown and a banned address (asserted as ordering, never timings); the job's arguments hold only the challenge's id on both adapters; an unknown address gets a row, a job and the cookie and its code is refused; a known address gets a working code; no table, log, event or job argument holds a code, token or URL (TST-0156, TST-0157, TST-0158). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0088 (schema version 3 comes first), IMP-0096. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/jobs/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, storage, handler, config, public-config, cookies, testing), pnpm test:convex and pnpm test:server test/storage test/server test/jobs pass, including runStorageContract on all three adapters and a version 3 file migrated to 4; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies and keys. Tests it writes: TST-0156, TST-0157, TST-0158.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -36713,20 +36713,20 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0159 r2: the built-in emails follow the mockup's E states in one frame, with a ruled subject per type, light-only inline styles at most 560 px wide, the relative expiry sentence and appName with the hostname as the fallback. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0159 r3: the words of the password-turned-off and confirm-identity emails are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item records work already built and merged, so nothing in it changes."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0161",
@@ -36743,38 +36743,38 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0094 r6: the refusal of a missing emailJob covers emailAuth.password; the one email frame, appName and siteNameOf; the mailbox works only on the developer's own machine, and the Node page gets a Refresh control. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0094 r7: the message types gain password_disabled and reverify, and /email/reverify/code uses the job. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0095",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0095 r4: the job's storage step is one atomic operation with the send outside any transaction, the quiet exit for a dead row, and the code's hash keyed on the challenge id with its two conditions. This item records work already built and merged, so nothing in it changes."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0095 r5: reverify challenges are bound to the session and completed only at /email/reverify/verify. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0096",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0096 r3: codeHash and linkHash are optional, written by the job, and only the hash of what was sent is written; the storage contract covers rows without hashes. This item was brought in line in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0096 r4: the purposes, sessionId and the by_userId index are added, a new /email/add voids the user's earlier verify-address rows, and the version 5 step adds the user column. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0097",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0097 r5: the verify-address message is sent by /email/add; /email/add/verify and /email/reset/complete send nothing. This item records work already built and merged, so nothing in it changes."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0097 r6: /email/verify takes sign-in purposes only and is mounted as REQ-0160 says, and /email/reverify/verify is added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0099",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0099 r4: the sign-up route inserts its pending challenge with no hashes and the job sends the code or the existing_account_notice; a new email user's display name is the lower-case local part as normalised. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0099 r5: adding an address is a change of address for a user who has an email account, with the reverification checked and cleared when it starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0088",
@@ -36791,14 +36791,14 @@
         {
           "id": "REQ-0164",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0164 r3: this task adds the emailAuth rows code, link and signUp with their publicConfig fields and emailDelivery; the password row and block stay IMP-0103's."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0098",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0098 r3: this task builds the rows for emailAuth.code, link and signUp and emailDelivery; the password row and block are IMP-0103's."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0098 r4: publicConfig's password member and React's read of it are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0062",
@@ -36844,6 +36844,10 @@
         {
           "revision": 5,
           "summary": "Built on 2026-11-15 and merged (branch head 6d0a7b01, five commits): email sign-in by code and link in core, storage and the three adapters. The config rows email.sender and email.templates and the message builder; emailAuth.code, link and signUp with their fields in publicConfig, and emailDelivery; the emailChallenges table on the in-memory adapter, the Convex component and SQLite (schema version 4, migrated from 3 with a backup); the sealed cookie __Host-evo_email; the routes POST /email/sign-in/code, /email/verify and /email/verify-link; the buckets email_send and email_recipient; invitations to an address. As ruled in review 15 section 5 after the first security review found that the code route's timing told which addresses have accounts: the route never reads the account and does the same work for every address (limits, voiding earlier challenges, a row with its binding and no hashes, one job holding only the challenge id, the cookie, the answer), and the job (auth.sendEmailChallenge) makes the code and link, re-checks the row, reads the account, decides and writes the hashes in one atomic storage operation (claimEmailChallenge), then sends outside any transaction, bounded at 30 seconds, with a failed send logged as email.send_failed and never retried. The code's hash is keyed on the challenge id; a challenge is found only by the id in the cookie, and a binding mismatch is refused before any try is counted. On Convex the job is the app's own scheduled action (createEmailJob, the registerRoutes option emailJob, refused with a message naming it when a flag that sends is on without it) and the sender action is given a plain deadline number; on the Node server it runs in the durable jobs runner and the sender is given an AbortSignal and the deadline. Only the hash of what was sent is written, and each verify route accepts only a purpose whose code or link was sent. Review, security size: reviewer A found the timing leak; the rework built the job; reviewer B made the claim atomic and added the send bound; reviewer A's second pass built the Convex deadline, the at-most-once sentence in the docs and a contract case for the binding rule; reviewer B's last pass was clean. The lead read the routes, the job and the send code, merged against main keeping both sides in four files (cookies, the route table, the export test and the export list), and ran on the merged code, all exit 0 (temp/merge-email-sending.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm test:convex --bail 1, pnpm test:server --bail 1, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs. Not exercised: the email routes and job on the real local Convex backend (its 43 tests do not cover them), any browser (the React screens are IMP-0102), and a real mail provider. Triage, not fixed: packages/core/src/storage/flows/email.ts the address's earlier challenges are read with no limit; packages/server/src/jobs/runner.ts email jobs run one at a time; packages/core/src/email/job.ts a crash between the hash write and the send loses that one message; packages/convex/src/client/http-actions.ts a failure setting up the Convex job leaves only the log line register_routes.setup_failed; a Convex scheduled action runs at most once, so a storage failure in the Convex job loses that message (accepted by the spec's author and documented)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Four points from the third security review' (point 2): when /email/verify is mounted; expiresAt is absent on the two notices."
         }
       ]
     },
@@ -36943,26 +36947,26 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item's own text does not state what changed."
         },
         {
           "id": "ARC-0104",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0104 r5: the link landing's title reads appName with the hostname as the fallback, and the address kept in localStorage for 10 minutes has its three cleanup cases. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0104 r6: the email section is singular, the password section's states, the dialog's order, the admin list's login and the rule bar are added. This item's own text does not state what changed."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0094 r6: the refusal of a missing emailJob covers emailAuth.password; the one email frame, appName and siteNameOf; the mailbox works only on the developer's own machine, and the Node page gets a Refresh control. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0094 r7: the message types gain password_disabled and reverify, and /email/reverify/code uses the job. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0087",
@@ -37024,10 +37028,10 @@
     },
     {
       "id": "IMP-0103",
-      "revision": 7,
+      "revision": 8,
       "kind": "task",
       "title": "Review 15 section 4 step 3: email and password in core, storage, the three adapters and the routes",
-      "description": "Builds: ARC-0098 apart from IMP-0101's share, the rest of ARC-0099, ARC-0100, ARC-0101, ARC-0102 and ARC-0103 (review 15 section 2; REQ-0164 to REQ-0169, and REQ-0177). The emailAuth.password row and the password block (false until set, the password settings applying only when emailAuth.password is true), and emailAuth.password in publicConfig's emailAuth, whose code, link and signUp members and emailDelivery are IMP-0101's (review 15 section 5); the pepper variable in fromEnv, evo-auth init, evo-auth-server init and evo-auth check; sign-up with a pending challenge that creates nothing until verified; hashPassword and verifyPassword with the count fixed at 600,000 in core and never a setting, the refusal of a stored hash whose count is above 2,000,000, the dummy hash and rehash on sign-in; checkPassword with the Pwned Passwords check; the passwords table on all three adapters with SCHEMA_VERSION 5 and its migration step, the contract cases and the failure and disable operations; the routes /email/sign-up (mounted only when both emailAuth.password and emailAuth.signUp are on, otherwise not mounted and the generic 404 with nothing sent), /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change, /email/add and /email/add/verify, whose sign-up, verify-address and reset messages always carry a code whatever emailAuth.code and emailAuth.link say, the sign_up message carrying a link only when emailAuth.link is on, and which send through IMP-0101's job from the start: the route never looks up the account, inserts the challenge row, schedules the job with the challenge's id only and answers, and /email/sign-up still runs PBKDF2 for every address before inserting (review 15 section 5, the code route's timing); the routes that send are /email/sign-up, /email/reset/request and /email/add (verify-address is the message /email/add sends), while /email/add/verify and /email/reset/complete send nothing; on Convex these routes need the app's emailJob (ARC-0094, built by IMP-0101), so registerRoutes' refusal of a missing emailJob (ARC-0094, built by IMP-0101 for code and link) covers emailAuth.password too: it refuses when emailAuth.password is on without emailJob even with emailAuth.code and emailAuth.link both off, and its message names every flag that is on and needs the job, not only the first (review 15 section 5); IMP-0103 adds that case and its test, in TST-0164; the job's storage step is one atomic operation, a row voided or expired before its job ran makes the job exit quietly, and the code's hash is keyed on the challenge's id (ARC-0095), all built by IMP-0101 and used here unchanged; and POST {basePath}/account/name, which changes a signed-in user's display name: the value is trimmed, then 1 to 128 UTF-16 units, control characters and lone surrogates are refused with a plain message and not removed, there is no confirm-identity step, it fires user.updated through the webhook slot and records no auth event, and it uses the existing self_service bucket (REQ-0177, ARC-0103); the three buckets; reset and change ending the user's other sessions with the new revoke reason credential_changed (added to the audit writer's list, ARC-0014, and passed as the reason of ARC-0093's operation); the audit events; and the admin read's password state. Its four message types, sign_up, verify_address, reset_password and existing_account_notice, use the same designed frame and appName as the sign-in and invitation messages, each with its ruled subject (none holding a code) and its names escaped (REQ-0159, REQ-0178, ARC-0094); the frame, appName and their config and publicConfig rows are built before it by one small task on core, so IMP-0103 adds only these four types (review 15 section 5). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0100 (the spike's result comes first and is read with the author if Convex is slow), IMP-0101. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, passwords, storage, handler, config, public-config, cli, admin, revoke), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 4 file migrated to 5; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, passwords, sessions and keys; the security finding is never dismissed as an edge case. Tests it writes: TST-0162, TST-0163, TST-0164, TST-0165, TST-0166.",
+      "description": "Builds: ARC-0098 apart from IMP-0101's share, the rest of ARC-0099, ARC-0100, ARC-0101, ARC-0102 and ARC-0103 (review 15 section 2; REQ-0164 to REQ-0169, and REQ-0177). The emailAuth.password row and the password block (false until set, the password settings applying only when emailAuth.password is true), and emailAuth.password in publicConfig's emailAuth, whose code, link and signUp members and emailDelivery are IMP-0101's (review 15 section 5); the pepper variable in fromEnv, evo-auth init, evo-auth-server init and evo-auth check; sign-up with a pending challenge that creates nothing until verified; hashPassword and verifyPassword with the count fixed at 600,000 in core and never a setting, the refusal of a stored hash whose count is above 2,000,000, the dummy hash and rehash on sign-in; checkPassword with the Pwned Passwords check; the passwords table on all three adapters with SCHEMA_VERSION 5 and its migration step, the contract cases and the failure and disable operations; the routes /email/sign-up (mounted only when both emailAuth.password and emailAuth.signUp are on, otherwise not mounted and the generic 404 with nothing sent), /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change, /email/reverify/password, /email/add, /email/add/verify, /email/reverify/code and /email/reverify/verify (the last four mounted while any of emailAuth.password, emailAuth.code and emailAuth.link is on, and the rest while emailAuth.password is on, ARC-0103), whose sign-up, verify-address and reset messages always carry a code whatever emailAuth.code and emailAuth.link say, the sign_up message carrying a link only when emailAuth.link is on, and which send through IMP-0101's job from the start: the route never looks up the account, inserts the challenge row, schedules the job with the challenge's id only and answers, and /email/sign-up still runs PBKDF2 for every address before inserting (review 15 section 5, the code route's timing); the routes that send are /email/sign-up, /email/reset/request, /email/add (verify-address is the message /email/add sends) and /email/reverify/code (reverify is the message it sends), while /email/add/verify, /email/reverify/verify and /email/reset/complete send nothing; on Convex these routes need the app's emailJob (ARC-0094, built by IMP-0101), so registerRoutes' refusal of a missing emailJob (ARC-0094, built by IMP-0101 for code and link) covers emailAuth.password too: it refuses when emailAuth.password is on without emailJob even with emailAuth.code and emailAuth.link both off, and its message names every flag that is on and needs the job, not only the first (review 15 section 5); IMP-0103 adds that case and its test, in TST-0164; the job's storage step is one atomic operation, a row voided or expired before its job ran makes the job exit quietly, and the code's hash is keyed on the challenge's id (ARC-0095), all built by IMP-0101 and used here unchanged; and POST {basePath}/account/name, which changes a signed-in user's display name: the value is trimmed, then 1 to 128 UTF-16 units, control characters and lone surrogates are refused with a plain message and not removed, there is no confirm-identity step, it fires user.updated through the webhook slot and records no auth event, and it uses the existing self_service bucket (REQ-0177, ARC-0103); the three buckets; reset and change ending the user's other sessions with the new revoke reason credential_changed (added to the audit writer's list, ARC-0014, and passed as the reason of ARC-0093's operation); the audit events; and the admin read's password state, on the email account's row only. Its six message types, sign_up, verify_address, reset_password, existing_account_notice, password_disabled and reverify, use the same designed frame and appName as the sign-in and invitation messages, each with its ruled subject (none holding a code) and its names escaped (REQ-0159, REQ-0178, ARC-0094); the frame, appName and their config and publicConfig rows are built before it by one small task on core, so IMP-0103 adds only these types (review 15 section 5). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0100 (the spike's result comes first and is read with the author if Convex is slow), IMP-0101. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, passwords, storage, handler, config, public-config, cli, admin, revoke), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 4 file migrated to 5; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, passwords, sessions and keys; the security finding is never dismissed as an edge case. Tests it writes: TST-0162, TST-0163, TST-0164, TST-0165, TST-0166. As built after review 15 section 5, the last seven parts (ARC-0096, ARC-0097, ARC-0099 to ARC-0103): /email/add on a user who has an email account is a change of address (the password moves, the old account is removed, the other sessions end with credential_changed), one address per user; a reset on an account with no password sets one and records password_set, password_reset only replacing an existing password; the 100th failure in a row turns the password off and starts the password-turned-off message through the job, and a change by a signed-in person on a turned-off password sets a new one; every refused password sign-in makes the same single storage operation, and a reset checks the cookie's binding, the challenge and the code before the rules and the hash, a rule refusal using up an attempt; /email/reverify/password, /email/reverify/code and the separate /email/reverify/verify confirm identity, /email/verify taking sign-in purposes only and ignoring bearer tokens and being mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on; the reverification is checked and used up in the storage operation behind /email/add and in the one that writes the password, a new /email/add voiding the user's earlier unused verify-address challenges, with an emailChallenges index by user on all three adapters and a version 5 step that adds that column to a version 4 SQLite file; the buckets are 10 failed passwords per address per 15 minutes, 30 per client address and 10 sign-ups an hour; GET /me carries passwordSet, passwordChangedAt and passwordDisabled on the email account only. publicConfig's password member (ARC-0098) is not part of this item: it is built by its own small task before the screens.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -37112,14 +37116,14 @@
         {
           "id": "REQ-0164",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -37136,50 +37140,50 @@
         {
           "id": "REQ-0168",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item was brought in line in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0168 r3: every refused sign-in is one storage operation, a correct password sets the count back to 0, the 100th failure sends the turned-off email, and a turned-off password has two ways back. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0169",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0169 r3: the confirm-identity routes, password_set against password_reset, a change on a turned-off password and one reverification per change are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0098",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0098 r3: splits the config rows between the email sending task (emailAuth.code, link, signUp and emailDelivery) and the email and password task (emailAuth.password and the password block), and names emailDelivery. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0098 r4: publicConfig's password member and React's read of it are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0099",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0099 r4: the sign-up route inserts its pending challenge with no hashes and the job sends the code or the existing_account_notice; a new email user's display name is the lower-case local part as normalised. This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0099 r5: adding an address is a change of address for a user who has an email account, with the reverification checked and cleared when it starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0100 r3: sign-up hashes the submitted password for every address before inserting, so its work is equal for an address with an account. This item was brought in line in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0100 r4: the dummy hash also serves /email/reverify/password, and /email/add/verify hashes nothing. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0101",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0101 r1: the rules, the breach check and the buckets."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0101 r2: every refused sign-in is one storage operation, a correct password resets the count, the 100th failure starts the turned-off email, and a confirmed change turns the password back on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0102",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0102 r1: the passwords table and version 5."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0102 r2: the password's state appears on the email account only, the version 5 step adds the emailChallenges user column, and the password moves on a change of address. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0103",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0103 r5: the routes that use the job are /email/sign-up, /email/reset/request and /email/add; /email/add/verify and /email/reset/complete send nothing. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0103 r6: the routes as built with when each is mounted, and the check order of reset, change, add and the confirm-identity routes, are written down. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0100",
@@ -37190,32 +37194,32 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0177",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item was brought in line in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0159 r2: the built-in emails follow the mockup in one frame, with a ruled subject per type; IMP-0103's four types use that frame."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0159 r3: the words of the password-turned-off and confirm-identity emails are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0178",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0178 r1: appName with the hostname as the fallback; the four types show it, and the setting itself is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0178 r2: IMP-0103's message types are no longer counted as four. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0094 r6: the one email frame, siteNameOf and the job with its refusal; IMP-0103 adds its four types in that frame and extends the refusal to emailAuth.password."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0094 r7: the message types gain password_disabled and reverify, and /email/reverify/code uses the job. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -37268,15 +37272,19 @@
         {
           "revision": 7,
           "summary": "Built on branch t3/email-password and merged into main on 15 November 2026 (merge commit 89fa5f31) after five security review loops, A and B alternating, the limit the workflow sets; every ledger line L1 to L20 is closed. As built it follows review 15 section 5 from 'Twelve readings from the build of gap 1' to 'A reverification is used up when a change starts', which rule beyond this item's own text: a change of address as a flow (/email/add on a user who has an email account replaces it); the routes /email/reverify/password, /email/reverify/code and the separate /email/reverify/verify, with /email/verify ignoring bearer tokens; every refused password sign-in making the same single storage operation; the reset checking binding, challenge and code before the rules and the hash; the 100th failure in a row turning the password off with an email; a change on a turned-off password setting a new one; GET /me carrying passwordSet, passwordChangedAt and passwordDisabled on the email account; the reverification checked and used up in the storage operation that starts an address change or writes a password, and a new /email/add voiding the user's earlier unused verify-address challenges, for which emailChallenges gains an index by user on all three adapters (SQLite's version 5 step adds the column when a version 4 file lacks it). In the merge the lead added emailAuth.password to React's reader of the public config, so core's and React's PublicConfig stay assignable. The lead ran on the merged tree: the core, React, Convex and server packages whole, the local backend suite, docs, snippets, lint, the exports check and both examples' unit tests; all passed (one core CLI test timed out in the first run and passed when rerun alone and with the package). Triage, not fixed: the admin list's 'No login' text for an email-only user is chosen in packages/react/src/admin/users.tsx and goes to the screens task (IMP-0104); no example sends the sign-up, verify-address, reset, turned-off or confirm-identity emails until the screens are built; record sentences the reviewers listed as behind the rulings (in this item, ARC-0022, ARC-0037, ARC-0094, ARC-0096, ARC-0097, ARC-0100, ARC-0102, ARC-0103, REQ-0168, TST-0164 and TST-0166) wait for the records pass over those parts of review 15."
+        },
+        {
+          "revision": 8,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the routes as built; /email/reverify/code sends through the job; the six message types; the count of message types; the password state appears on the email account only; the last seven parts of section 5 as built."
         }
       ]
     },
     {
       "id": "IMP-0104",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 15 section 4 step 3 (React): SignIn's password step, SignUp, the profile's sections, the admin page, and the three-browser cases",
-      "description": "Builds: ARC-0104 for REQ-0170 and REQ-0171 (review 15 section 2, React). The mockups first: PRD/mockups/REQ-0170.html draws SignIn's password step, Forgot password? and the reset screens, and SignUp; PRD/mockups/REQ-0171.html draws UserProfile's Email addresses and Password sections, a Name section beside them (REQ-0177) and the admin user page's email block; the lead sets each requirement's mockup field, shows them to the owner and the build follows them. Then SignIn's password step and Forgot password? link, the reset screens, the SignUp component and its export, UserProfile's Email addresses and Password sections with their confirm-identity dialogs and its Name section, which changes the display name through the route of ARC-0103 with no confirm-identity step and shows the route's plain message when a name is refused (empty, longer than 128 UTF-16 units, or holding a control character or a lone surrogate), the admin page's email account block, and the three-browser cases for sign-up, sign-in, reset and adding an address. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0103, IMP-0102. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0170.html (new), PRD/mockups/REQ-0171.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and password entry screens. Tests it writes: TST-0167, TST-0168, TST-0169.",
+      "description": "Builds: ARC-0104 for REQ-0170 and REQ-0171 (review 15 section 2, React). The mockups first: PRD/mockups/REQ-0170.html draws SignIn's password step, Forgot password? and the reset screens, and SignUp; PRD/mockups/REQ-0171.html draws UserProfile's Email address and Password sections, a Name section beside them (REQ-0177) and the admin user page's email block; the lead sets each requirement's mockup field, shows them to the owner and the build follows them. Then SignIn's password step and Forgot password? link, the reset screens, the SignUp component and its export, UserProfile's Email address section (the address with \"Change address\", its code step for the new address and the line saying other devices will be signed out, an offer to add one for a user with none, a state for removing the address, and \"This address belongs to another account. Sign in to that account instead, or use a different address.\" shown after the code) and its Password section (\"Set a password\" or \"Change password\" with the date, and for a turned-off password the line, the link to the reset and \"Set a new password\" in place), with a confirm-identity dialog that offers what the person has in this order, passkey, password, providers, email code, and never a turned-off password, and its Name section, which changes the display name through the route of ARC-0103 with no confirm-identity step and shows the route's plain message when a name is refused (empty, longer than 128 UTF-16 units, or holding a control character or a lone surrogate), the admin page's email account block, with \"password set\" and \"password turned off\" on the email account's row only, and the admin user list showing the address as the login of a user whose only account is an email one, \"No login\" only for a user with no account at all (the list's text is chosen in packages/react/src/admin, which this task changes), and the three-browser cases for sign-up, sign-in, reset and changing an address. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0103, IMP-0102. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0170.html (new), PRD/mockups/REQ-0171.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and password entry screens. Tests it writes: TST-0167, TST-0168, TST-0169. Review 15 section 5, the last seven parts, as the screens take them (ARC-0103, ARC-0104): the sign-in refusal stays the generic one with \"Forgot password?\" close by, since that is the way back for a turned-off password from the sign-in page; code sign-in is offered from the password step as \"Email me a code\" in the card's footer; the dialog's password method posts to /email/reverify/password and its email-code method to /email/reverify/code and /email/reverify/verify; the profile reads passwordSet, passwordChangedAt and passwordDisabled from GET /me, which the email account's entry alone carries; the password rule's bar follows publicConfig's password.minLength, that many segments with \"At least {minLength} characters\", and \"Checked for data breaches before it's saved\" shows only when password.breachCheck is true, the screens using 15 and no breach line when the member is absent. publicConfig's password member (ARC-0098) is built by its own small task before this one is briefed, and the screens read it; this task does not add it. The screens are run once with minLength 10 to see that the bar follows it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -37361,26 +37369,26 @@
         {
           "id": "REQ-0170",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0170 r3: the rule bar follows minLength, the breach line follows breachCheck, and Email me a code is in the card's footer. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0171",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0171 r3: the email section is singular with Change address, the password section's states, the dialog's order and the admin list's login are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0104",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read ARC-0104 r5: the link landing's title reads appName with the hostname as the fallback, and the address kept in localStorage for 10 minutes has its three cleanup cases. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0104 r6: the email section is singular, the password section's states, the dialog's order, the admin list's login and the rule bar are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0102",
@@ -37391,8 +37399,8 @@
         {
           "id": "REQ-0177",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item was brought in line in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -37408,6 +37416,10 @@
         {
           "revision": 3,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (the name route): the Name section asks for no confirm-identity step and shows the route's plain message for a refused name (empty, over 128 UTF-16 units, a control character or a lone surrogate)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the email section is singular; paragraphs 'Twelve readings', 'Five points found while the screens of gap 1 were drawn' and 'A change on a turned-off password sets a new one': the profile's sections and the dialog; the admin list's login and the cases name a change of address; the last seven parts of section 5 as the screens take them."
         }
       ]
     },
@@ -37862,10 +37874,10 @@
     },
     {
       "id": "IMP-0108",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Review 15 section 4: the guides for email sending, codes and links, email and password, and the ten providers",
-      "description": "Builds the guides for ARC-0092, ARC-0094, ARC-0095, ARC-0100, ARC-0105, ARC-0107 and ARC-0108 as built (REQ-0156, REQ-0158, REQ-0160, REQ-0166, REQ-0172, REQ-0173, REQ-0174). docs/email.md (new): the sender, with an example for a plain function and for a Convex action, the message and its types, memorySender and the development mailbox page, the limits, what stays out, and the plain statement that signing in by email code is not NIST-grade (NIST SP 800-63B-4: email shall not be used for out-of-band authentication) and why it is offered. docs/email-password.md (new): the emailAuth and password settings, the 15-character default, the breached-password check and what happens when the service is unreachable, throttling and the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, the spike's result on Convex, and what stays out. docs/providers.md: the ten presets with their variables and options, Apple's team key and paid membership, Microsoft's tenant, the confirm items and their sources, and that nothing is discovered at run time. docs/security-model.md, docs/configuration.md, docs/command-line.md (the pepper in init), docs/server.md, docs/convex.md and docs/upgrading.md (SQLite schema versions 4 and 5) say what changed. Review 15 section 5 adds to the guides: docs/email.md says what a code or link does for an unknown address with signUp false (the same answer and no mail) and with signUp true (the sign-up, with no password), that a new code voids the earlier unused ones for that address and purpose, that expiresAt is absent only on existing_account_notice, and that the optional address field of the invitation forms, OrganizationProfile's and the admin page's, shows only when publicConfig's emailDelivery is true, which means email.sender is configured, and is delivery only, that the app's own server-side createInvitation sends no email, that with only emailAuth.code or only emailAuth.link on a sign-in message carries only that one and the challenge holds only the hash of what was sent, that /email/sign-in/code never looks up the account and does the same work for every address, so a known address does not answer later than an unknown one, because a job holding only the challenge id decides, makes the code and the link token and calls the sender (gap 1's sign-up, reset and verify-address routes use the same job, and the two invitation routes send in the request), that a send failure is logged as email.send_failed and not retried, so the person presses \"Send a new code\", that /email/verify is mounted whenever any flow that sends a code is on and /email/verify-link whenever any flow that sends a link is on, and that a new email user's display name is the local part of the address as normalised, in lower case, which the user can change in UserProfile's Name section; docs/email-password.md says that every emailAuth boolean defaults to false, that the password settings apply only when emailAuth.password is true, that the iteration count is fixed by core at 600,000 and never a setting and a stored hash above 2,000,000 is refused, and that a reset or change ends the other sessions with the reason credential_changed, that /email/sign-up exists only when both emailAuth.password and emailAuth.signUp are on, that sign-up still hashes the password for every address before it inserts, and that the sign-up, verify-address and reset messages always carry a code, the sign_up message carrying a link only when emailAuth.link is on; docs/providers.md says Microsoft's tid rule for each tenant option and that Apple's team id and key id are options while its client id and private key are variables, that x()'s provider id is twitter, which is the callback path to register at X and the variable prefix, while the function is x() and the button reads X, and that slack() keys the account on sub alone, quoting Slack's users.identity sentence \"User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs.\" as the reason. Review 15 section 5 (the job and the icon) also adds: docs/email.md and docs/convex.md show the two lines of set-up for the email job on Convex, `export const emailJob = createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts and `emailJob: internal.auth.emailJob` in the registerRoutes call, and say that registerRoutes refuses a missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on, even when only emailAuth.password is on, naming emailJob and every flag that is on; docs/email.md says that a send is bounded at 30 seconds and which adapter gives what: on the Node server the sender function is given an AbortSignal, and on Convex the job and the HTTP action stop waiting at 30 seconds but the app's sender action cannot be cancelled and is passed deadline, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout; that retries cover the job's storage steps and never the send, so a crash between the hash write and the send loses that one message and \"Send a new code\" covers it; that on Convex a scheduled action runs at most once, so a storage failure inside the job loses that message, an accepted limit of that adapter; and that verify-address is the message /email/add sends. docs/email.md and docs/convex.md also say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender (review 15 section 5). docs/providers.md says how an app sets a provider's icon with its shape, \"mark\" (the default), \"square\" or \"full\", what each draws, that apple() and gitlab() use \"square\" and google() \"full\", and that an app's own whole-tile PNG should set shape: \"full\", because with no shape it is drawn as a mark. Depends on: IMP-0101, IMP-0103, IMP-0106, IMP-0107. Paths it may change: docs/email.md (new), docs/email-password.md (new), docs/providers.md, docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0177.",
+      "description": "Builds the guides for ARC-0092, ARC-0094, ARC-0095, ARC-0100, ARC-0105, ARC-0107 and ARC-0108 as built (REQ-0156, REQ-0158, REQ-0160, REQ-0166, REQ-0172, REQ-0173, REQ-0174). docs/email.md (new): the sender, with an example for a plain function and for a Convex action, the message and its types, memorySender and the development mailbox page, the limits, what stays out, and the plain statement that signing in by email code is not NIST-grade (NIST SP 800-63B-4: email shall not be used for out-of-band authentication) and why it is offered. docs/email-password.md (new): the emailAuth and password settings, the 15-character default, the breached-password check and what happens when the service is unreachable, throttling and the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, the spike's result on Convex, and what stays out. docs/providers.md: the ten presets with their variables and options, Apple's team key and paid membership, Microsoft's tenant, the confirm items and their sources, and that nothing is discovered at run time. docs/security-model.md, docs/configuration.md, docs/command-line.md (the pepper in init), docs/server.md, docs/convex.md and docs/upgrading.md (SQLite schema versions 4 and 5) say what changed. Review 15 section 5 adds to the guides: docs/email.md says what a code or link does for an unknown address with signUp false (the same answer and no mail) and with signUp true (the sign-up, with no password), that a new code voids the earlier unused ones for that address and purpose, that expiresAt is absent only on existing_account_notice, and that the optional address field of the invitation forms, OrganizationProfile's and the admin page's, shows only when publicConfig's emailDelivery is true, which means email.sender is configured, and is delivery only, that the app's own server-side createInvitation sends no email, that with only emailAuth.code or only emailAuth.link on a sign-in message carries only that one and the challenge holds only the hash of what was sent, that /email/sign-in/code never looks up the account and does the same work for every address, so a known address does not answer later than an unknown one, because a job holding only the challenge id decides, makes the code and the link token and calls the sender (gap 1's sign-up, reset and verify-address routes use the same job, and the two invitation routes send in the request), that a send failure is logged as email.send_failed and not retried, so the person presses \"Send a new code\", that /email/verify takes sign-in purposes only, ignores any bearer token and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on, while /email/verify-link is mounted while emailAuth.link is on, and that a new email user's display name is the local part of the address as normalised, in lower case, which the user can change in UserProfile's Name section; docs/email-password.md says that every emailAuth boolean defaults to false, that the password settings apply only when emailAuth.password is true, that the iteration count is fixed by core at 600,000 and never a setting and a stored hash above 2,000,000 is refused, and that a reset or change ends the other sessions with the reason credential_changed, that /email/sign-up exists only when both emailAuth.password and emailAuth.signUp are on, that sign-up still hashes the password for every address before it inserts, and that the sign-up, verify-address and reset messages always carry a code, the sign_up message carrying a link only when emailAuth.link is on, and (review 15 section 5, the last seven parts) that a user has one email address and /email/add on a user who has one is a change of address, with the password moved, the old account removed and the other sessions ended; the routes and when each is mounted, as ARC-0103 lists them; that a person who signs in only by email confirms identity at /email/reverify/password or by a code sent to their address, at /email/reverify/code and /email/reverify/verify, and that the dialog offers passkey, password, providers, email code in that order; that the 100th failed password in a row turns the password off and emails the person, that only a reset or a password change by a signed-in person who has confirmed their identity turns it back on and that no admin can, and that the sign-in refusal is the generic one either way; that one confirmation covers one change and is used up when the change starts, a new /email/add voiding the user's earlier verify-address challenges, while removals keep using the recent window; that every refused password sign-in does the same work for every address; that publicConfig carries password: { minLength, breachCheck } only while emailAuth.password is on, and that those two values are not secret; and the buckets, 10 failed passwords per address per 15 minutes, 30 per client address and 10 sign-ups an hour per client address; docs/providers.md says Microsoft's tid rule for each tenant option and that Apple's team id and key id are options while its client id and private key are variables, that x()'s provider id is twitter, which is the callback path to register at X and the variable prefix, while the function is x() and the button reads X, and that slack() keys the account on sub alone, quoting Slack's users.identity sentence \"User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs.\" as the reason. Review 15 section 5 (the job and the icon) also adds: docs/email.md and docs/convex.md show the two lines of set-up for the email job on Convex, `export const emailJob = createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts and `emailJob: internal.auth.emailJob` in the registerRoutes call, and say that registerRoutes refuses a missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on, even when only emailAuth.password is on, naming emailJob and every flag that is on; docs/email.md says that a send is bounded at 30 seconds and which adapter gives what: on the Node server the sender function is given an AbortSignal, and on Convex the job and the HTTP action stop waiting at 30 seconds but the app's sender action cannot be cancelled and is passed deadline, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout; that retries cover the job's storage steps and never the send, so a crash between the hash write and the send loses that one message and \"Send a new code\" covers it; that on Convex a scheduled action runs at most once, so a storage failure inside the job loses that message, an accepted limit of that adapter; and that verify-address is the message /email/add sends. docs/email.md and docs/convex.md also say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender (review 15 section 5). docs/providers.md says how an app sets a provider's icon with its shape, \"mark\" (the default), \"square\" or \"full\", what each draws, that apple() and gitlab() use \"square\" and google() \"full\", and that an app's own whole-tile PNG should set shape: \"full\", because with no shape it is drawn as a mark. Depends on: IMP-0101, IMP-0103, IMP-0106, IMP-0107. Paths it may change: docs/email.md (new), docs/email-password.md (new), docs/providers.md, docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0177.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -37951,14 +37963,14 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item was brought in line in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -37987,20 +37999,20 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0094 r6: the refusal of a missing emailJob covers emailAuth.password; the one email frame, appName and siteNameOf; the mailbox works only on the developer's own machine, and the Node page gets a Refresh control. This item was brought in line in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0094 r7: the message types gain password_disabled and reverify, and /email/reverify/code uses the job. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0095",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0095 r4: the job's storage step is one atomic operation with the send outside any transaction, the quiet exit for a dead row, and the code's hash keyed on the challenge id with its two conditions. This item is changed in the same pass and now states it."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0095 r5: reverify challenges are bound to the session and completed only at /email/reverify/verify. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0100 r3: sign-up hashes the submitted password for every address before inserting, so its work is equal for an address with an account. This item was brought in line in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0100 r4: the dummy hash also serves /email/reverify/password, and /email/add/verify hashes nothing. This item is changed in the same pass and was read against it."
         },
         {
           "id": "ARC-0105",
@@ -38023,14 +38035,14 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0106",
@@ -38082,6 +38094,10 @@
         {
           "revision": 6,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The email job's refusal covers emailAuth.password': the docs say the refusal covers emailAuth.password and names every flag that is on. paragraph 'Three marks whose official files do not fit: the official PNG, scaled down': the guide says apple() and gitlab() use shape \"square\". paragraph 'Four points from the build and review of the email screens' (point 4): the guides carry the development mailbox's sentence."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): when /email/verify is mounted; the guide's statements for the last seven parts."
         }
       ]
     },
@@ -38208,10 +38224,10 @@
     },
     {
       "id": "TST-0156",
-      "revision": 5,
+      "revision": 6,
       "kind": "automated_test",
       "title": "Email sender: sending after commit, a failing sender, the content rules and memorySender",
-      "description": "Layer: core's handler on the in-memory adapter, the Convex component, and the server's handler with its jobs runner on SQLite. Proves: REQ-0158 and REQ-0159 (ARC-0094, and ARC-0062 for the job). How: run each flow that sends (sign-in code, an invitation to an address) with memorySender and with a sender that throws, and run the sign-in code route with a sender that waits a fixed time for a known, an unknown and a banned address and read the scheduled job's arguments; read each built-in message; override one template field. Passes when: the sender is called only after the operation has committed (a failure in the operation sends nothing); the sign-in code route returns before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing), and the two invitation routes send in the request after the commit; the scheduled job's arguments hold only the challenge's id, on Convex's scheduler and on the server's jobs runner; a throwing sender logs email.send_failed without a code, token or URL, is not called again, and the route answers as it does on success; every type has a text part and an html part, and expiresAt is present on all of them but existing_account_notice, where it is absent; no subject holds the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no image or pixel is in any message; templates[type] replaces only the field it names; memorySender returns the captured messages and the configuration without email.sender is refused where emailAuth needs it; a sign-in message holds only the code with only emailAuth.code on, only the link with only emailAuth.link on, and both with both on; publicConfig's emailDelivery is true exactly when email.sender is configured, and its emailAuth carries the code, link and signUp booleans. Written by IMP-0101.",
+      "description": "Layer: core's handler on the in-memory adapter, the Convex component, and the server's handler with its jobs runner on SQLite. Proves: REQ-0158 and REQ-0159 (ARC-0094, and ARC-0062 for the job). How: run each flow that sends (sign-in code, an invitation to an address) with memorySender and with a sender that throws, and run the sign-in code route with a sender that waits a fixed time for a known, an unknown and a banned address and read the scheduled job's arguments; read each built-in message; override one template field. Passes when: the sender is called only after the operation has committed (a failure in the operation sends nothing); the sign-in code route returns before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing), and the two invitation routes send in the request after the commit; the scheduled job's arguments hold only the challenge's id, on Convex's scheduler and on the server's jobs runner; a throwing sender logs email.send_failed without a code, token or URL, is not called again, and the route answers as it does on success; every type has a text part and an html part, and expiresAt is present on all of them but existing_account_notice and password_disabled, where it is absent; no subject holds the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no image or pixel is in any message; templates[type] replaces only the field it names; memorySender returns the captured messages and the configuration without email.sender is refused where emailAuth needs it; a sign-in message holds only the code with only emailAuth.code on, only the link with only emailAuth.link on, and both with both on; publicConfig's emailDelivery is true exactly when email.sender is configured, and its emailAuth carries the code, link and signUp booleans. Written by IMP-0101.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -38295,20 +38311,20 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0159",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0159 r2: the built-in emails follow the mockup's E states in one frame, with a ruled subject per type, light-only inline styles at most 560 px wide, the relative expiry sentence and appName with the hostname as the fallback. This item is built work and its own text does not restate it; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0159 r3: the words of the password-turned-off and confirm-identity emails are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -38348,6 +38364,10 @@
         {
           "revision": 5,
           "summary": "Written by IMP-0101 and merged: packages/core/test/email/messages.test.ts and codes.test.ts on the in-memory adapter, packages/convex/test/component/email-job.test.ts and client/email-codes.test.ts on the Convex component, and packages/server/test/jobs/email-job.test.ts on the server's jobs runner cover the sender being called only after the operation commits, a failing and a slow sender, the job's arguments holding only the challenge id, and the built-in messages with a template override. The lead ran pnpm test:core, pnpm test:convex and pnpm test:server with --bail 1 on the merged code, exit 0 (temp/merge-email-sending.log)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): expiresAt is absent on the two notices."
         }
       ]
     },
@@ -38440,14 +38460,14 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item records work already built and merged, so nothing in it changes."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item's own text does not state what changed."
         }
       ],
       "evidence": [
@@ -38483,10 +38503,10 @@
     },
     {
       "id": "TST-0158",
-      "revision": 5,
+      "revision": 6,
       "kind": "automated_test",
       "title": "Email codes and links: sign-in, the binding, reuse, expiry, five wrong codes, the limits and invitations to an address",
-      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0160, REQ-0161 and REQ-0162 (ARC-0095, ARC-0097), and REQ-0165 for a new email user's name. How: drive the routes with memorySender: ask for a code, sign in with the code, with the link's token through /email/verify-link with and without the __Host-evo_email cookie, with a cookie of another challenge; reuse a code and a link; move the clock past 10 minutes; send five wrong codes then the right one; ask 11 times from one client address and 6 times for one normalised address; ask for a known, an unknown and a banned address with a sender that waits a fixed time, with signUp false and with signUp true; ask twice for one address and purpose, once from each of two browser contexts; create an invitation with an address through the member's create route and the admin's, and through the server-side createInvitation; switch on only emailAuth.code and then only emailAuth.link and call both verify routes; read every table row, log line, auth event and job argument. Passes when: the code and the link each sign in once and create a session as a provider sign-in does (new session id, the replaced session revoked, sign_in recorded); a link without the matching cookie signs nobody in and answers the other-browser result; reuse and expiry are refused; the fifth wrong code voids the challenge and the right code then fails; the eleventh send from one address and the sixth to one recipient are refused; the route returns before the sender is called for a known, an unknown and a banned address; an unknown address gets a challenge row without hashes, a scheduled job and the cookie, any code typed against it is refused and the sweep removes the row; a known address gets a working code; the known and the unknown address get the same answer, and with signUp false no message is sent for the unknown one; with signUp true verifying a code for an unknown address creates the user, the email account and a session and no password row; a second request for one address and purpose voids the first code and link, which then get the generic refusal whichever browser asked, and the cookie names the newest; the invitation message reaches memorySender with the link, from the member's create route and from the admin's, and the address plays no part in acceptance; the server-side createInvitation sends no message and runs no hook; with only emailAuth.code on /email/verify-link is not mounted, and with only emailAuth.link on and no gap 1 flow /email/verify is not, each answering the generic 404; with emailAuth.code off a sign-in challenge is refused at /email/verify; a link-only challenge has no code hash and a code-only one no link hash, so a code or link nobody was sent completes nothing on any route; the user that a verified sign-in code creates is named by the lower-case local part of the address as normalised (ada for Ada@Example.com); nothing stored, logged, recorded or queued holds a code, a token or a URL, and the job's arguments hold only the challenge's id. Written by IMP-0101.",
+      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0160, REQ-0161 and REQ-0162 (ARC-0095, ARC-0097), and REQ-0165 for a new email user's name. How: drive the routes with memorySender: ask for a code, sign in with the code, with the link's token through /email/verify-link with and without the __Host-evo_email cookie, with a cookie of another challenge; reuse a code and a link; move the clock past 10 minutes; send five wrong codes then the right one; ask 11 times from one client address and 6 times for one normalised address; ask for a known, an unknown and a banned address with a sender that waits a fixed time, with signUp false and with signUp true; ask twice for one address and purpose, once from each of two browser contexts; create an invitation with an address through the member's create route and the admin's, and through the server-side createInvitation; switch on only emailAuth.code and then only emailAuth.link and call both verify routes; read every table row, log line, auth event and job argument. Passes when: the code and the link each sign in once and create a session as a provider sign-in does (new session id, the replaced session revoked, sign_in recorded); a link without the matching cookie signs nobody in and answers the other-browser result; reuse and expiry are refused; the fifth wrong code voids the challenge and the right code then fails; the eleventh send from one address and the sixth to one recipient are refused; the route returns before the sender is called for a known, an unknown and a banned address; an unknown address gets a challenge row without hashes, a scheduled job and the cookie, any code typed against it is refused and the sweep removes the row; a known address gets a working code; the known and the unknown address get the same answer, and with signUp false no message is sent for the unknown one; with signUp true verifying a code for an unknown address creates the user, the email account and a session and no password row; a second request for one address and purpose voids the first code and link, which then get the generic refusal whichever browser asked, and the cookie names the newest; the invitation message reaches memorySender with the link, from the member's create route and from the admin's, and the address plays no part in acceptance; the server-side createInvitation sends no message and runs no hook; with only emailAuth.code on /email/verify-link is not mounted, and with only emailAuth.link on and not both emailAuth.password and emailAuth.signUp, /email/verify is not, each answering the generic 404; with emailAuth.code off a sign-in challenge is refused at /email/verify; a link-only challenge has no code hash and a code-only one no link hash, so a code or link nobody was sent completes nothing on any route; the user that a verified sign-in code creates is named by the lower-case local part of the address as normalised (ada for Ada@Example.com); nothing stored, logged, recorded or queued holds a code, a token or a URL, and the job's arguments hold only the challenge's id. Written by IMP-0101.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -38570,8 +38590,8 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item records work already built and merged, so nothing in it changes."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0161",
@@ -38588,14 +38608,14 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0101 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0101 r6: the sentence on when /email/verify is mounted and the expiresAt rule are corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0165",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -38630,6 +38650,10 @@
         {
           "revision": 5,
           "summary": "Written by IMP-0101 and merged: packages/core/test/email/codes.test.ts drives the routes on the in-memory adapter and packages/convex/test/client/email-codes.test.ts on the Convex component: sign-in by code and by link, the binding, reuse, expiry, five wrong codes, the two limits, a known, an unknown and a banned address, and invitations to an address. The storage contract adds the case that wrong codes and the right code sent without the binding use up no tries. The lead ran pnpm test:core and pnpm test:convex with --bail 1 on the merged code, exit 0 (temp/merge-email-sending.log)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the mounting check for /email/verify."
         }
       ]
     },
@@ -38864,8 +38888,8 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0163",
@@ -38882,8 +38906,8 @@
         {
           "id": "TST-0158",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read TST-0158 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read TST-0158 r6: the mounting check for /email/verify is corrected. This item's own text does not state what changed."
         }
       ],
       "evidence": [
@@ -39005,8 +39029,8 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0102",
@@ -39050,10 +39074,10 @@
     },
     {
       "id": "TST-0162",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Passwords: the table on three adapters, SQLite version 4 to 5, and no hash in any view",
-      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0165 and REQ-0166 at the storage layer (ARC-0102). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 4 SQLite file; read every account view, the admin read, a webhook payload, the auth events and the log after a sign-up and a change. Passes when: the unique refusal on a second password row for one account, reads through by_accountId, the failure count, the disable and deletion with the account or user hold on all three; the version 4 file is backed up and migrated to 5 with its rows intact; no view, payload, event or log line holds a hash, only whether a password is set and whether it is disabled. Written by IMP-0103.",
+      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0165 and REQ-0166 at the storage layer (ARC-0102). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 4 SQLite file; read every account view, the admin read, a webhook payload, the auth events and the log after a sign-up and a change. Passes when: the unique refusal on a second password row for one account, reads through by_accountId, the failure count, the disable and deletion with the account or user hold on all three; the version 4 file is backed up and migrated to 5 with its rows intact, and its emailChallenges table gains the userId column and its index when the file lacks them, so a read through by_userId finds a version 4 row's user; no view, payload, event or log line holds a hash, only whether a password is set and whether it is disabled. Written by IMP-0103.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -39138,8 +39162,8 @@
         {
           "id": "REQ-0165",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -39150,8 +39174,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -39174,6 +39198,10 @@
         {
           "revision": 2,
           "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the storage contract's password cases on the in-memory adapter, the Convex component and the SQLite adapter, and the version 4 to 5 migration, passed. Beyond this item's text the contract also proves the rulings of review 15 section 5: the reverification used up when an address change starts or a password is written, and a new add voiding the user's earlier one."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the version 5 step adds the emailChallenges user column and index."
         }
       ]
     },
@@ -39273,14 +39301,14 @@
         {
           "id": "REQ-0168",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item already agrees; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0168 r3: every refused sign-in is one storage operation, a correct password sets the count back to 0, the 100th failure sends the turned-off email, and a turned-off password has two ways back. This item's own text does not state what changed."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item's own text does not state what changed."
         }
       ],
       "evidence": [
@@ -39312,10 +39340,10 @@
     },
     {
       "id": "TST-0164",
-      "revision": 7,
+      "revision": 8,
       "kind": "automated_test",
       "title": "Email and password flows on every adapter: sign-up, sign-in, reset, change, adding an address, and other sessions ending",
-      "description": "Layer: core's handler on the in-memory adapter, the Convex component, and Convex's registerRoutes for the emailJob refusal. Proves: REQ-0164, REQ-0165, REQ-0169 and REQ-0177 (ARC-0098, ARC-0099, ARC-0103). How: drive the routes with memorySender: sign up, with a sender that waits a fixed time, and read the stores before the code; verify the code; sign in with the password; sign up again with the same address; make a GitHub user and an email address that match; reset with two other sessions live; change the password signed in; add an address with and without reverification, one held by another user, then remove it; read the auth events, the webhook slot and publicConfig. Passes when: sign-up creates no user, account, password or session before the code and all four after it; an existing address gets the existing_account_notice and the same answer; the sign-up, reset-request and /email/add routes (verify-address is the message /email/add sends) answer before the sender is called, for a known and an unknown address, and the job's arguments hold only the challenge's id; /email/add/verify and /email/reset/complete never call the sender; the sign-up route runs the password hash for an address that already has an account as for a new one (the same code path, never timing); the GitHub user and the email account stay two users; a reset ends the other sessions and signs in the completing browser; a change ends the others and keeps the caller's; both record session_revoked with the reason credential_changed; an address held by another user is reported only after its code; Ada@Example.com and ada@example.com are one address and a.da@example.com another; sign_up, password_set, password_changed, password_reset, account_linked and account_unlinked (provider email) are recorded; a password change sends no webhook; publicConfig carries the emailAuth booleans, emailDelivery, and nothing of the password settings; with nothing set every emailAuth boolean is false, and password.minLength and password.breachCheck change nothing while emailAuth.password is false; /email/sign-up answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on, tried with password on and signUp off and with signUp on and password off, where a code for an unknown address is the sign-up; a sign_up, a verify_address and a reset_password message hold a code whichever of emailAuth.code and emailAuth.link is on, and the sign_up message holds a link only when emailAuth.link is on; a signed-in user changes their display name through the name route and GET {basePath}/me returns it trimmed, user.updated reaches the webhook slot and no auth event is recorded; an empty name, one of 129 UTF-16 units, one with a control character and one with a lone surrogate are each refused with a plain message and the name unchanged; the route asks for no confirm-identity step and counts against the self_service bucket; the built-in message of each of the four types (sign_up, verify_address, reset_password and existing_account_notice) is in the designed frame with its ruled subject from REQ-0159, none of which holds a code, escapes an appName that carries markup, and shows the hostname when appName is unset; on Convex, registerRoutes called without emailJob with emailAuth.password on and emailAuth.code and emailAuth.link both off throws, naming emailJob and emailAuth.password, and called with password and code on throws naming both, so the message lists every flag that is on and needs the job. Written by IMP-0103.",
+      "description": "Layer: core's handler on the in-memory adapter, the Convex component, and Convex's registerRoutes for the emailJob refusal. Proves: REQ-0164, REQ-0165, REQ-0169 and REQ-0177 (ARC-0098, ARC-0099, ARC-0103). How: drive the routes with memorySender: sign up, with a sender that waits a fixed time, and read the stores before the code; verify the code; sign in with the password; sign up again with the same address; make a GitHub user and an email address that match; reset with two other sessions live; change the password signed in; add an address with and without reverification, change it to a second address, try one held by another user, then remove it; read the auth events, the webhook slot and publicConfig. Passes when: sign-up creates no user, account, password or session before the code and all four after it; an existing address gets the existing_account_notice and the same answer; the sign-up, reset-request and /email/add routes (verify-address is the message /email/add sends) answer before the sender is called, for a known and an unknown address, and the job's arguments hold only the challenge's id; /email/add/verify and /email/reset/complete never call the sender; the sign-up route runs the password hash for an address that already has an account as for a new one (the same code path, never timing); the GitHub user and the email account stay two users; a reset ends the other sessions and signs in the completing browser; a change ends the others and keeps the caller's; both record session_revoked with the reason credential_changed; an address held by another user is reported only after its code; Ada@Example.com and ada@example.com are one address and a.da@example.com another; sign_up, password_set, password_changed, password_reset, account_linked and account_unlinked (provider email) are recorded; a password change sends no webhook; publicConfig carries the emailAuth booleans and emailDelivery (its password: { minLength, breachCheck } member, ARC-0098, is added and tested by its own small task, and until it lands nothing of the password settings is sent); with nothing set every emailAuth boolean is false, and password.minLength and password.breachCheck change nothing while emailAuth.password is false; /email/sign-up answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on, tried with password on and signUp off and with signUp on and password off, where a code for an unknown address is the sign-up; a sign_up, a verify_address and a reset_password message hold a code whichever of emailAuth.code and emailAuth.link is on, and the sign_up message holds a link only when emailAuth.link is on; a signed-in user changes their display name through the name route and GET {basePath}/me returns it trimmed, user.updated reaches the webhook slot and no auth event is recorded; an empty name, one of 129 UTF-16 units, one with a control character and one with a lone surrogate are each refused with a plain message and the name unchanged; the route asks for no confirm-identity step and counts against the self_service bucket; the built-in message of each of the four types of the first build (sign_up, verify_address, reset_password and existing_account_notice; the password_disabled and reverify messages are checked the same way in the message tests of TST-0156) is in the designed frame with its ruled subject from REQ-0159, none of which holds a code, escapes an appName that carries markup, and shows the hostname when appName is unset; on Convex, registerRoutes called without emailJob with emailAuth.password on and emailAuth.code and emailAuth.link both off throws, naming emailJob and emailAuth.password, and called with password and code on throws naming both, so the message lists every flag that is on and needs the job. Written by IMP-0103. As built after review 15 section 5, the last seven parts (core's handler on the in-memory adapter, packages/core/test/email/passwords.test.ts and reverify.test.ts, and the storage contract): a user with an email account who adds another address ends with the new account only, the password moved, the old row gone and the other sessions ended with credential_changed; a reset on an account with no password sets one and records password_set; the routes are listed as ARC-0103 says, adding an address and the confirm-identity code routes while any email sign-in setting is on, the other password routes only while emailAuth.password is on; a wrong code at /email/reset/complete runs neither the breach service nor the hash, also after the fifth attempt, a correct code with a breached password uses up an attempt, and after five the challenge is gone; an unknown address, an address with no password and a wrong password make the same one storage call; an email-only user with a password confirms identity at /email/reverify/password and changes it, a wrong password counts and makes sign-in's one storage call, a turned-off password is refused; one without a password confirms by code and changes their address, and a code from another session is refused; a signed-in browser holding a sign-in challenge submits each kind of code to the other route and both are refused; a turned-off password with identity confirmed by passkey is changed and a sign-in with the new password works; GET /me carries passwordSet, passwordChangedAt and passwordDisabled on the email account only; of two password changes sent at once on one reverification exactly one succeeds; with one reverification, a second /email/add is refused and a password change after the first is refused; after a new /email/add the earlier challenge's code is refused.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -39400,44 +39428,44 @@
         {
           "id": "REQ-0164",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0165",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0169 r3: the confirm-identity routes, password_set against password_reset, a change on a turned-off password and one reverification per change are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0177",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item was brought in line in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0159",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0159 r2: the designed frame, the ruled subject per type and the escaping rule; this test checks them on IMP-0103's four types."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0159 r3: the words of the password-turned-off and confirm-identity emails are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0178",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0178 r1: appName and its hostname fallback; this test checks the four types show it escaped and fall back."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0178 r2: IMP-0103's message types are no longer counted as four. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -39485,6 +39513,10 @@
         {
           "revision": 7,
           "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the sign-up, sign-in, reset, change and add-address flows passed on the in-memory adapter and the Convex component. As ruled in review 15 section 5 after this item was written, an add on a user who has an email account is a change of address, each add and each password change needs its own reverification, and confirming identity by password or emailed code is covered in packages/core/test/email/reverify.test.ts."
+        },
+        {
+          "revision": 8,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): a change of address is driven; the password member is built apart; the checks of the last seven parts, as built; the two later message types are checked in the message tests."
         }
       ]
     },
@@ -39584,8 +39616,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item's own text does not state what changed."
         }
       ],
       "evidence": [
@@ -39608,10 +39640,10 @@
     },
     {
       "id": "TST-0166",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Password throttling and lockout: the buckets, the 100-failure disable, and the same answer for unknown and wrong",
-      "description": "Layer: core, on the in-memory adapter and the Convex component. Proves: REQ-0168 (ARC-0101, ARC-0103). How: fail password sign-in 10 times for one account, and 30 times from one client address across accounts; fail 100 times in a row with the clock moved so the buckets do not stop it; sign in correctly after 5 failures; reset by email; sign up 11 times from one address in an hour; request a reset for a known and an unknown address. Passes when: the tenth failure trips password_sign_in_account and the thirtieth trips password_sign_in_address; the hundredth consecutive failure sets disabledAt and sign-in then refuses even the right password with the generic answer; a success after 5 failures sets failedCount back to 0; a reset by email enables the password again; the eleventh sign-up is refused; the reset request answers before the sender is called and gives the same answer for both addresses, schedules the same job and runs the same code path for both. Written by IMP-0103.",
+      "description": "Layer: core, on the in-memory adapter and the Convex component. Proves: REQ-0168 (ARC-0101, ARC-0103). How: fail password sign-in 10 times for one account, and 30 times from one client address across accounts; fail 100 times in a row with the clock moved so the buckets do not stop it; sign in correctly after 5 failures; reset by email; sign up 11 times from one address in an hour; request a reset for a known and an unknown address. Passes when: the tenth failure trips password_sign_in_account and the thirtieth trips password_sign_in_address; the hundredth consecutive failure sets disabledAt and sign-in then refuses even the right password with the generic answer; a success after 5 failures sets failedCount back to 0; a reset by email enables the password again (a password change by a signed-in person who has confirmed their identity does too, which TST-0164 covers); the hundredth failure also records password_disabled and starts the password-turned-off message once, with no code and no expiry; the eleventh sign-up is refused; the reset request answers before the sender is called and gives the same answer for both addresses, schedules the same job and runs the same code path for both. Written by IMP-0103.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -39696,20 +39728,20 @@
         {
           "id": "REQ-0168",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item was brought in line in the same pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0168 r3: every refused sign-in is one storage operation, a correct password sets the count back to 0, the 100th failure sends the turned-off email, and a turned-off password has two ways back. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0169 r3: the confirm-identity routes, password_set against password_reset, a change on a turned-off password and one reverification per change are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0103 r8: the routes, the six message types and the last seven parts of section 5 are written down as built. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [
@@ -39736,15 +39768,19 @@
         {
           "revision": 3,
           "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the buckets, the 100-failure turn-off and the same answer for unknown and wrong passed. As ruled in review 15 section 5 after this item was written, the buckets are 10 per 15 minutes per address, 30 per client and 10 sign-ups an hour, the 100th failure sends the password-turned-off email, and a correct password when confirming identity resets the count."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the ways back from a turned-off password and the password-turned-off message."
         }
       ]
     },
     {
       "id": "TST-0167",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
-      "title": "SignIn's password step, SignUp, the profile's email and password sections and the admin block in React",
-      "description": "Layer: React's component tests. Proves: REQ-0170, REQ-0171 and REQ-0177 (ARC-0104). How: render SignIn with the password step and Forgot password?; render SignUp with a refused password; render UserProfile with the two sections, the Name section and the confirm dialog; render the admin user page for a user with a password set, one disabled and one with none. Passes when: the password step and SignUp show only when emailAuth says so; a refused password shows its reason; Forgot password? starts the reset screens; the profile's sections add and remove an address and set and change a password behind the confirm-identity dialog, and removing an address says the other devices will be signed out; the admin page shows the email account and the password's state and never a hash; UserProfile shows a Name section beside the other two, changing the name sends the new name and shows it, and an empty name is refused with its reason. Written by IMP-0104.",
+      "title": "SignIn's password step, SignUp, the profile's email address and password sections and the admin block in React",
+      "description": "Layer: React's component tests. Proves: REQ-0170, REQ-0171 and REQ-0177 (ARC-0104). How: render SignIn with the password step and Forgot password?; render SignUp with a refused password; render UserProfile with the Email address and Password sections, the Name section and the confirm dialog, for a user with a password, one with none and one with a turned-off password; render the admin user page and its user list for a user with a password set, one turned off, one with none and one whose only account is an email one; render SignUp and the reset screens with publicConfig's password member at minLength 10 and absent. Passes when: the password step and SignUp show only when emailAuth says so; a refused password shows its reason; Forgot password? starts the reset screens; the profile's email section shows the address with Change address and a code step for the new address that says the other devices will be signed out, offers to add one when there is none, and removing the address says the same; the password section shows Set a password or Change password with the date, and for a turned-off password the line, the link to the reset and Set a new password in place; each action is behind the confirm-identity dialog, which offers passkey, password, providers, email code in that order and never a turned-off password; an address held by another user shows \"This address belongs to another account. Sign in to that account instead, or use a different address.\" after the code; the rule bar has minLength segments and says \"At least {minLength} characters\" (15 when the member is absent) and the breach line shows only when breachCheck is true; the admin page shows the email account and the password's state, on that row only, and never a hash, and the user list shows an email-only user's address as the login and \"No login\" only for a user with no account; UserProfile shows a Name section beside the other two, changing the name sends the new name and shows it, and an empty name is refused with its reason. Written by IMP-0104.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -39829,26 +39865,26 @@
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0170 r3: the rule bar follows minLength, the breach line follows breachCheck, and Email me a code is in the card's footer. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0171 r3: the email section is singular with Change address, the password section's states, the dialog's order and the admin list's login are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0104 r3: the Name section asks for no confirm-identity step and shows the route's plain message when a name is refused. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0177",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item already agrees; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -39860,15 +39896,19 @@
         {
           "revision": 2,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\": the test checks UserProfile's Name section (REQ-0177). It now verifies REQ-0177."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the cases name the singular email section, a turned-off password, the admin list and the rule bar; the profile, the dialog and the rule bar as ruled; the admin list's login; the title names the email address section in the singular."
         }
       ]
     },
     {
       "id": "TST-0168",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
-      "title": "Email and password in three browsers: sign-up, sign-in, reset and adding an address",
-      "description": "Layer: three-browser, on both example stacks, with the development mailbox page. Proves: REQ-0169, REQ-0170 and REQ-0171 end to end (ARC-0103, ARC-0104). How: in Chromium, Firefox and WebKit, sign up with an address and a password and enter the code from the mailbox page; sign out and sign in with the password; ask for a reset with a second browser context signed in, follow the code, choose a new password; add an address in the profile with its code; read the admin page. Passes when: each step ends signed in or with the stated result; the second context is signed out after the reset; the new address is listed and the admin page shows the email account with the password's state and no hash. Run by pnpm exec playwright test on its own spec files, in a VM on the Ubuntu server, never the whole suite. Written by IMP-0104.",
+      "title": "Email and password in three browsers: sign-up, sign-in, reset and changing an address",
+      "description": "Layer: three-browser, on both example stacks, with the development mailbox page. Proves: REQ-0169, REQ-0170 and REQ-0171 end to end (ARC-0103, ARC-0104). How: in Chromium, Firefox and WebKit, sign up with an address and a password and enter the code from the mailbox page; sign out and sign in with the password; ask for a reset with a second browser context signed in, follow the code, choose a new password; in the profile confirm identity by password and by an emailed code, change the address with the code for the new one, and set a new password on a turned-off password; read the admin page and its user list. Passes when: each step ends signed in or with the stated result; the second context is signed out after the reset; the new address replaces the old one and the second context is signed out again; the admin page shows the email account with the password's state and no hash, and the user list shows the address as the login of an email-only user. Run by pnpm exec playwright test on its own spec files, in a VM on the Ubuntu server, never the whole suite. Written by IMP-0104.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -39953,32 +39993,32 @@
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0169 r3: the confirm-identity routes, password_set against password_reset, a change on a turned-off password and one reverification per change are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0170 r3: the rule bar follows minLength, the breach line follows breachCheck, and Email me a code is in the card's footer. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0171 r3: the email section is singular with Change address, the password section's states, the dialog's order and the admin list's login are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0104 r3: the Name section asks for no confirm-identity step and shows the route's plain message when a name is refused. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
         },
         {
           "id": "TST-0164",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read TST-0164 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read TST-0164 r8: the checks of the last seven parts are added as built. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -39986,12 +40026,16 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the flow is a change of address with the confirm-identity methods; the passing condition for a change of address and the admin login; the title names changing an address."
         }
       ]
     },
     {
       "id": "TST-0169",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "SignUp, the reset screens, the profile's sections and the admin block look like the approved mockups",
       "description": "Review 15 section 2, React: the new screens need mockups first, and the build is looked at against them, as TST-0139 did for the provider marks. The screenshots are taken from the example in the three engines and looked at; it is not part of the automated suite.",
@@ -40079,20 +40123,20 @@
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0170 r3: the rule bar follows minLength, the breach line follows breachCheck, and Email me a code is in the card's footer. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0171 r3: the email section is singular with Change address, the password section's states, the dialog's order and the admin list's login are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0104 r3: the Name section asks for no confirm-identity step and shows the route's plain message when a name is refused. This item already agrees; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -40100,11 +40144,15 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the steps name the singular Email address section, the turned-off state and the confirm-identity dialog."
         }
       ],
       "steps": [
         "Open PRD/mockups/REQ-0170.html and PRD/mockups/REQ-0171.html, the approved mockups.",
-        "Run the example in a VM on the Ubuntu server and take screenshots of the password step, Forgot password?, the reset screens, SignUp, the profile's Email addresses and Password sections and the admin user page at desktop size.",
+        "Run the example in a VM on the Ubuntu server and take screenshots of the password step, Forgot password?, the reset screens, SignUp, the profile's Email address and Password sections, with its turned-off state and the confirm-identity dialog and the admin user page at desktop size.",
         "See that each screen matches its mockup in layout, wording and states, in light and dark, including a refused password and a disabled password."
       ]
     },
@@ -41075,14 +41123,14 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item was brought in line in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0166",
@@ -41099,8 +41147,8 @@
         {
           "id": "IMP-0108",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0108 r6: the guides carry the refusal covering emailAuth.password, gitlab()'s shape and the development mailbox's sentence. This item was brought in line in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0108 r7: the guides' statements cover the last seven parts of section 5. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0156",
