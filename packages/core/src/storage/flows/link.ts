@@ -158,6 +158,9 @@ export async function unlinkAccount(tx: Transaction, userId: string, account: Pr
   const spared = current !== undefined && current.userId === user._id && sessionIsLive(user, current, tx.now()) ? current : null;
 
   await tx.delete("accounts", row._id);
+  // An email account's password goes with it (ARC-0099, ARC-0102).
+  const [password] = await tx.query("passwords", "by_accountId", { eq: [row._id], limit: 1 });
+  if (password !== undefined) await tx.delete("passwords", password._id);
   // users.email follows the primary account: the earliest-linked account that remains (ARC-0044).
   const [primary] = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 1 });
   const email = primary?.email;

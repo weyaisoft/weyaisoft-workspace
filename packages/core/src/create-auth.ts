@@ -92,7 +92,8 @@ function requireProviderCredentials(config: AuthConfig, secrets: AuthSecrets): v
  * Builds the auth endpoints. Checks, in this order and all at the call: config is an object validateConfig returned
  * (one generic TypeError, before any member of it is read); secrets is the auth-role object fromEnv made (a
  * SecretsError naming EVO_AUTH_SECRET); the optional third argument; every enabled provider's credentials (a
- * SecretsError naming the provider and its two variables). A public set that does not read is refused here too.
+ * SecretsError naming the provider and its two variables); with emailAuth.password on, the password pepper (a
+ * SecretsError naming EVO_AUTH_PASSWORD_PEPPER). A public set that does not read is refused here too.
  *
  * The refresh MAC key, the oauth cookie key and the client-address key are derived from the decoded master secret on
  * the first request, once, and every request shares that one promise. If the derivation fails, the request that met
@@ -105,10 +106,15 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
   }
   const { logger, clock } = readExtras(extras);
   requireProviderCredentials(config, secrets);
+  // Passwords need their pepper (ARC-0098, ARC-0100): refused at start-up, naming the variable, never a value.
+  const pepper = config.emailAuth.password ? secrets.passwordPepper() : null;
+  if (config.emailAuth.password && pepper === null) {
+    throw new SecretsError([{ variable: "EVO_AUTH_PASSWORD_PEPPER", problem: "is not set; emailAuth.password is true, so the password pepper must be set" }]);
+  }
 
   const publicSet = publicSetOf(secrets);
-  // The email-challenge key is made only while an email route is listed (ARC-0095).
-  const emailRoutes = config.emailAuth.code || config.emailAuth.link;
+  // The email-challenge key is made only while an email setting is on (ARC-0095).
+  const emailRoutes = config.emailAuth.code || config.emailAuth.link || config.emailAuth.password;
   let derived: Promise<DerivedKeys> | undefined;
   const keys = (): Promise<DerivedKeys> => {
     if (derived !== undefined) return derived;
@@ -144,6 +150,7 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
       proxySecret: secrets.proxySecret(),
       jwks: jwksBody(publicSet),
       keys,
+      pepper,
     }),
   );
   const sendEmailChallenge = createEmailJob({ config, logger, clock, emailKey: async () => (await keys()).emailKey ?? null });

@@ -409,7 +409,8 @@ class Harness {
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
       startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
-      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) => m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash }),
+      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash, requiredCodeHash) =>
+        m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash, requiredCodeHash }),
       completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
         m("mutations.completeEmailSignIn")({
           proof: plain(proof),
@@ -421,6 +422,44 @@ class Harness {
           newNonceHash,
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
+      startAddEmail: async (sessionId, emailLower, binding, maxAgeSeconds) =>
+        m("mutations.startAddEmail")({ sessionId, emailLower, binding, maxAgeSeconds, emailJob: await this.emailJobHandle() }),
+      readPassword: (emailLower) => q("readPassword")({ emailLower }),
+      recordPasswordFailure: async (buckets, password) =>
+        m("mutations.recordPasswordFailure")({
+          buckets: buckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+          password: password === null ? null : { accountId: password.accountId, verifiedHash: password.verifiedHash },
+          emailJob: await this.emailJobHandle(),
+        }),
+      checkResetCode: (proof, spend) => m("mutations.checkResetCode")({ proof: plain(proof), spend }),
+      passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.passwordSignIn")({
+          accountId,
+          verifiedHash,
+          rehash,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completePasswordReset")({
+          proof: plain(proof),
+          hash,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      changePassword: (sessionId, hash, maxAgeSeconds) => m("mutations.changePassword")({ sessionId, hash, maxAgeSeconds }),
+      completeAddEmail: (proof, sessionId) => m("mutations.completeAddEmail")({ proof: plain(proof), sessionId }),
+      startReverifyCode: async (sessionId, emailLower, binding) =>
+        m("mutations.startReverifyCode")({ sessionId, emailLower, binding, emailJob: await this.emailJobHandle() }),
+      reverifyWithPassword: (sessionId, accountId, verifiedHash) => m("mutations.reverifyWithPassword")({ sessionId, accountId, verifiedHash }),
+      reverifyWithCode: (proof, sessionId) => m("mutations.reverifyWithCode")({ proof: plain(proof), sessionId }),
+      setDisplayName: (userId, displayName) => m("mutations.setDisplayName")({ userId, displayName }),
     };
     return adapter;
   }

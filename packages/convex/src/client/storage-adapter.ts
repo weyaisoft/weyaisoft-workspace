@@ -21,13 +21,13 @@
 // The email job (review 15 section 5, the code route's timing): startEmailChallenge passes the component the handle of
 // the app's email job action, which the caller gives as `emailJob`, so the component's mutation can schedule it with
 // the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
-// that action calls.
+// that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
 // component's admin queries.
 
-import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+import type { EmailCodeProof, ReplacedSession, RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
@@ -35,6 +35,16 @@ import { plainActor, plainPolicy, serverOperations, type Binding, type EvoAuthCo
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
+}
+
+/** A replaced session with its candidates as plain values, or null. */
+function plainReplaced(replaced: ReplacedSession | null): { sessionId: string; candidates: { generation: number; nonceHash: string }[] } | null {
+  return replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) };
+}
+
+/** A code proof copied member by member. */
+function plainCodeProof(proof: EmailCodeProof): { kind: "code"; challengeId: string; binding: string; codeHash: string; purposes: EmailCodeProof["purposes"][number][] } {
+  return { kind: "code", challengeId: proof.challengeId, binding: proof.binding, codeHash: proof.codeHash, purposes: [...proof.purposes] };
 }
 
 /** A verified assertion copied member by member, so nothing else rides along. */
@@ -63,6 +73,13 @@ async function internalJob(operation: string): Promise<never> {
  */
 export function createStorageAdapter(component: EvoAuthComponent, binding: Binding, emailJob?: () => Promise<string>): Storage {
   const { mutations, queries } = component;
+  /** The handle of the app's email job, which startEmailChallenge and startAddEmail schedule; refused without it. */
+  const jobHandle = async (operation: string): Promise<string> => {
+    if (emailJob === undefined) {
+      throw new TypeError(`convex storage adapter: ${operation} needs the app's email job: give registerRoutes emailJob, such as internal.auth.emailJob`);
+    }
+    return emailJob();
+  };
   return Object.freeze({
     ...serverOperations(component, binding),
     completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
@@ -184,17 +201,22 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     previewInvitation: (tokenHash, policy) => binding.query(queries.previewInvitation, { tokenHash, policy: plainPolicy(policy) }),
     acceptInvitation: (userId, tokenHash, policy) =>
       binding.mutate("acceptInvitation", mutations.acceptInvitation, { userId, tokenHash, policy: plainPolicy(policy) }),
-    startEmailChallenge: async (input) => {
-      if (emailJob === undefined) {
-        throw new TypeError("convex storage adapter: startEmailChallenge needs the app's email job: give registerRoutes emailJob, such as internal.auth.emailJob");
-      }
-      return binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
-        input: { purpose: input.purpose, emailLower: input.emailLower, binding: input.binding },
-        emailJob: await emailJob(),
-      });
-    },
-    claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) =>
-      binding.mutate("claimEmailChallenge", mutations.claimEmailChallenge, { challengeId, signUp, codeHash, linkHash }),
+    startEmailChallenge: async (input) =>
+      binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
+        input:
+          input.purpose === "sign_up"
+            ? { purpose: "sign_up", emailLower: input.emailLower, binding: input.binding, pendingPasswordHash: input.pendingPasswordHash }
+            : { purpose: input.purpose, emailLower: input.emailLower, binding: input.binding },
+        emailJob: await jobHandle("startEmailChallenge"),
+      }),
+    claimEmailChallenge: (challengeId, signUp, codeHash, linkHash, requiredCodeHash) =>
+      binding.mutate("claimEmailChallenge", mutations.claimEmailChallenge, {
+        challengeId,
+        signUp,
+        codeHash,
+        linkHash,
+        ...(requiredCodeHash === undefined ? {} : { requiredCodeHash }),
+      }),
     completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
       binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
         proof:
@@ -208,6 +230,46 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         newSessionId,
         newNonceHash,
       }),
+    startAddEmail: async (sessionId, emailLower, bindingValue, maxAgeSeconds) =>
+      binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, maxAgeSeconds, emailJob: await jobHandle("startAddEmail") }),
+    readPassword: (emailLower) => binding.query(queries.readPassword, { emailLower }),
+    // Schedules the email job when the failure turns the password off, so it takes the same handle.
+    recordPasswordFailure: async (buckets, password) =>
+      binding.mutate("recordPasswordFailure", mutations.recordPasswordFailure, {
+        buckets: buckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+        password: password === null ? null : { accountId: password.accountId, verifiedHash: password.verifiedHash },
+        emailJob: await jobHandle("recordPasswordFailure"),
+      }),
+    checkResetCode: (proof, spend) => binding.mutate("checkResetCode", mutations.checkResetCode, { proof: plainCodeProof(proof), spend }),
+    passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("passwordSignIn", mutations.passwordSignIn, {
+        accountId,
+        verifiedHash,
+        rehash,
+        accountSubject,
+        userAgent,
+        replaced: plainReplaced(replaced),
+        newSessionId,
+        newNonceHash,
+      }),
+    completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("completePasswordReset", mutations.completePasswordReset, {
+        proof: plainCodeProof(proof),
+        hash,
+        accountSubject,
+        userAgent,
+        replaced: plainReplaced(replaced),
+        newSessionId,
+        newNonceHash,
+      }),
+    changePassword: (sessionId, hash, maxAgeSeconds) => binding.mutate("changePassword", mutations.changePassword, { sessionId, hash, maxAgeSeconds }),
+    completeAddEmail: (proof, sessionId) => binding.mutate("completeAddEmail", mutations.completeAddEmail, { proof: plainCodeProof(proof), sessionId }),
+    startReverifyCode: async (sessionId, emailLower, bindingValue) =>
+      binding.mutate("startReverifyCode", mutations.startReverifyCode, { sessionId, emailLower, binding: bindingValue, emailJob: await jobHandle("startReverifyCode") }),
+    reverifyWithPassword: (sessionId, accountId, verifiedHash) =>
+      binding.mutate("reverifyWithPassword", mutations.reverifyWithPassword, { sessionId, accountId, verifiedHash }),
+    reverifyWithCode: (proof, sessionId) => binding.mutate("reverifyWithCode", mutations.reverifyWithCode, { proof: plainCodeProof(proof), sessionId }),
+    setDisplayName: (userId, displayName) => binding.mutate("setDisplayName", mutations.setDisplayName, { userId, displayName }),
     sweepEmailChallenges: () => internalJob("sweepEmailChallenges"),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),

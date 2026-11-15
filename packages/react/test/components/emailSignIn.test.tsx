@@ -14,9 +14,9 @@ import { type ApiReply, CONFIG, api, assign, click, currentPath, installComponen
 
 installComponents();
 
-const BOTH: PublicConfig = { ...CONFIG, emailAuth: { code: true, link: true, signUp: true }, emailDelivery: true };
-const LINK_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: false, link: true, signUp: true } };
-const CODE_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: true, link: false, signUp: true } };
+const BOTH: PublicConfig = { ...CONFIG, emailAuth: { password: false, code: true, link: true, signUp: true }, emailDelivery: true };
+const LINK_ONLY: PublicConfig = { ...BOTH, emailAuth: { password: false, code: false, link: true, signUp: true } };
+const CODE_ONLY: PublicConfig = { ...BOTH, emailAuth: { password: false, code: true, link: false, signUp: true } };
 const ADDRESS = "maren.holloway@example.test";
 const ADDRESS_KEY = "evo-auth:email-address";
 // A made-up link token in the shape core writes: 43 base64url characters.
@@ -68,7 +68,7 @@ describe("SignIn's email field", () => {
   it("is not there while emailAuth is off, and an older publicConfig without emailAuth reads as off", async () => {
     const { emailAuth: _emailAuth, emailDelivery: _emailDelivery, ...older } = BOTH;
     const read = checkPublicConfig(older);
-    expect(read.emailAuth).toEqual({ code: false, link: false, signUp: false });
+    expect(read.emailAuth).toEqual({ password: false, code: false, link: false, signUp: false });
     expect(read.emailDelivery).toBe(false);
     const tab = await signedOut(read);
     expect(tab.container.querySelector("input")).toBeNull();

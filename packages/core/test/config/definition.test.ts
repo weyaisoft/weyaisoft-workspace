@@ -51,6 +51,12 @@ const EXPECTED_SETTINGS = [
   "rateLimits.email_send.windowSeconds",
   "rateLimits.email_recipient.limit",
   "rateLimits.email_recipient.windowSeconds",
+  "rateLimits.password_sign_in_account.limit",
+  "rateLimits.password_sign_in_account.windowSeconds",
+  "rateLimits.password_sign_in_address.limit",
+  "rateLimits.password_sign_in_address.windowSeconds",
+  "rateLimits.email_sign_up.limit",
+  "rateLimits.email_sign_up.windowSeconds",
   "authEvents.retentionSeconds",
   "admins.userIds",
   "hub.enabled",
@@ -67,10 +73,13 @@ const EXPECTED_SETTINGS = [
   "emailAuth.code",
   "emailAuth.link",
   "emailAuth.signUp",
+  "emailAuth.password",
+  "password.minLength",
+  "password.breachCheck",
   "providers",
 ];
 
-/** The fifteen rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
+/** The eighteen rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],
@@ -87,11 +96,15 @@ const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["organization_create", 10, 600],
   ["email_send", 10, 3_600],
   ["email_recipient", 5, 3_600],
+  ["password_sign_in_account", 10, 900],
+  ["password_sign_in_address", 30, 900],
+  ["email_sign_up", 10, 3_600],
 ];
 
 const EXPECTED_ENV = [
   "EVO_AUTH_SECRET",
   "EVO_AUTH_PROXY_SECRET",
+  "EVO_AUTH_PASSWORD_PEPPER",
   "EVO_AUTH_SIGNING_KEY",
   "EVO_AUTH_STAGED_SIGNING_KEY",
   "EVO_AUTH_PUBLIC_KEYS",
@@ -136,7 +149,17 @@ describe("configuration definition", () => {
     expect(by.get("authEvents.retentionSeconds")).toMatchObject({ default: 7_776_000, min: 86_400, max: 34_560_000 });
   });
 
-  it("names the fifteen rate-limit buckets with their defaults and limits", () => {
+  it("states the password settings of ARC-0098: off by default, 15 characters down to 8, the breach check on, and no iteration count", () => {
+    const by = new Map(SETTINGS.map((s) => [s.name, s]));
+    expect(by.get("emailAuth.password")).toMatchObject({ type: "boolean", default: false });
+    expect(by.get("password.minLength")).toMatchObject({ type: "integer", default: 15, min: 8, max: 128 });
+    expect(by.get("password.breachCheck")).toMatchObject({ type: "boolean", default: true });
+    expect(SETTINGS.some((s) => /iteration/i.test(s.name))).toBe(false);
+    const pepper = ENV_VARIABLES.find((v) => v.name === "EVO_AUTH_PASSWORD_PEPPER");
+    expect([pepper?.roles, pepper?.requiredIn, pepper?.secret]).toEqual([["auth"], [], true]);
+  });
+
+  it("names the eighteen rate-limit buckets with their defaults and limits", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
     for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
@@ -152,7 +175,7 @@ describe("configuration definition", () => {
 
   it("makes every seconds setting a whole number with a range", () => {
     const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
-    expect(seconds.length).toBe(21);
+    expect(seconds.length).toBe(24);
     for (const s of seconds) {
       expect(s.type, s.name).toBe("integer");
       expect(s.min, s.name).toBeTypeOf("number");

@@ -78,8 +78,9 @@ export interface PublicConfig {
    */
   readonly organizations: PublicOrganizations;
   /**
-   * Which ways of signing in by email the server has switched on (review 15 section 2): a code to type, a link to open,
-   * and whether an unknown address may sign up that way. All false when the server says so or, being older, says nothing.
+   * Which ways of signing in by email the server has switched on (review 15 section 2): a password, a code to type, a
+   * link to open, and whether an unknown address may sign up. All false when the server says so or, being older, says
+   * nothing.
    */
   readonly emailAuth: PublicEmailAuth;
   /**
@@ -96,6 +97,7 @@ export interface PublicConfig {
 
 /** The email sign-in settings the browser receives: the booleans only. */
 export interface PublicEmailAuth {
+  readonly password: boolean;
   readonly code: boolean;
   readonly link: boolean;
   readonly signUp: boolean;

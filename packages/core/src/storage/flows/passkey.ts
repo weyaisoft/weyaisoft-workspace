@@ -98,7 +98,8 @@ function requireBoolean(value: unknown, caller: string, name: string): boolean {
   return value;
 }
 
-function requireMaxAge(value: unknown, caller: string): number {
+/** reverification.maxAgeSeconds as a flow takes it: a positive whole number of seconds; otherwise a TypeError. */
+export function requireMaxAge(value: unknown, caller: string): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) throw fault(caller, "maxAgeSeconds", "a positive whole number of seconds");
   return value;
 }
@@ -195,7 +196,7 @@ export function passkeyUse(passkey: PasskeyDoc, given: PasskeyAssertion, now: nu
 }
 
 /** True when a session's last reverification time is set and from 0 up to maxAgeSeconds before now. */
-function recentlyVerified(verifiedAt: number | undefined, now: number, maxAgeSeconds: number): boolean {
+export function recentlyVerified(verifiedAt: number | undefined, now: number, maxAgeSeconds: number): boolean {
   return typeof verifiedAt === "number" && now - verifiedAt >= 0 && now - verifiedAt <= maxAgeSeconds * 1000;
 }
 

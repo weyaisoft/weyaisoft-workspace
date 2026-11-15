@@ -15,7 +15,7 @@ const SIGN_IN_LINK = "https://app.example.com/sign-in?evo_email_link=abc";
 const INVITATION_LINK = "https://app.example.com/invite?evo_invitation=xyz";
 
 function input(type: EmailMessageType) {
-  if (type === "existing_account_notice") return { type, to: "ada@example.com", siteName: "app.example.com", url: "https://app.example.com/sign-in", now: NOW };
+  if (type === "existing_account_notice" || type === "password_disabled") return { type, to: "ada@example.com", siteName: "app.example.com", url: "https://app.example.com/sign-in", now: NOW };
   if (type === "invitation") {
     return { type, to: "ada@example.com", siteName: "app.example.com", url: INVITATION_LINK, expiresAt: NOW + 7 * 86_400_000, now: NOW, organizationName: "Acme <Labs> & \"Co\"" };
   }
@@ -43,13 +43,14 @@ describe("TST-0156: email messages and the sender", () => {
     }
   });
 
-  it("carries expiresAt on every type but existing_account_notice, and refuses it given the wrong way", () => {
+  it("carries expiresAt on every type but the two notices, and refuses it given the wrong way", () => {
     for (const type of EMAIL_MESSAGE_TYPES) {
       const message = buildEmailMessage(input(type), null);
-      if (type === "existing_account_notice") expect("expiresAt" in message).toBe(false);
+      if (type === "existing_account_notice" || type === "password_disabled") expect("expiresAt" in message, type).toBe(false);
       else expect(message.expiresAt, type).toBe(input(type).expiresAt);
     }
     expect(() => buildEmailMessage({ ...input("existing_account_notice"), expiresAt: NOW + 1 }, null)).toThrow(TypeError);
+    expect(() => buildEmailMessage({ ...input("password_disabled"), expiresAt: NOW + 1 }, null)).toThrow(TypeError);
     const { expiresAt: _dropped, ...noExpiry } = input("sign_in");
     expect(() => buildEmailMessage(noExpiry, null)).toThrow(TypeError);
   });
@@ -97,7 +98,7 @@ describe("TST-0156: email messages and the sender", () => {
     const fn = (): undefined => undefined;
     const github = { id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn };
     const base = { publicUrl: "https://app.example.com/auth", providers: [github] };
-    for (const name of ["code", "link", "signUp"] as const) {
+    for (const name of ["code", "link", "signUp", "password"] as const) {
       const result = checkConfig({ ...base, emailAuth: { [name]: true } });
       expect(result.ok, name).toBe(false);
       if (!result.ok) expect(result.issues).toEqual([{ setting: `emailAuth.${name}`, problem: "needs email.sender, the function that sends the email" }]);
@@ -129,6 +130,8 @@ describe("review 15 section 5: the built-in emails in the mockup's design, with 
       verify_address: "Confirm your email address for Fernhill",
       reset_password: "Reset your Fernhill password",
       existing_account_notice: "Your Fernhill account already exists",
+      password_disabled: "Your Fernhill password was turned off",
+      reverify: "Confirm it’s you in Fernhill",
       invitation: "You’re invited to join Acme <Labs> & \"Co\" on Fernhill",
     });
     expect(buildEmailMessage({ ...codeOnly, siteName: APP }, null).subject).toBe("Your Fernhill sign-in code");
@@ -148,6 +151,7 @@ describe("review 15 section 5: the built-in emails in the mockup's design, with 
       expect(`${message.text}${message.html}`, sentence).not.toMatch(/\b\d{1,2}:\d{2}\b/);
     }
     expect(named("existing_account_notice").text).not.toMatch(/works? once/);
+    expect(named("password_disabled").text).not.toMatch(/works? once/);
   });
 
   it("draws the app's name over a rule, the heading, the code in a box, the button and the address written out", () => {

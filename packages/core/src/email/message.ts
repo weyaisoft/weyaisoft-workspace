@@ -7,20 +7,37 @@
 //   - display names (the app's name, an organisation's name, the inviter's name) are escaped in the HTML;
 //   - the only link is the `url` the caller gives, the app's own signInUrl with the link token or the invitation page;
 //   - no image, pixel or style from another site, and no password, ever;
-//   - no message says whether an address has an account, apart from existing_account_notice, sent to that address.
+//   - no message says whether an address has an account, apart from existing_account_notice and password_disabled,
+//     each sent to that address.
 // An override is the app's own function and must escape what it puts in its HTML.
 // The built-in HTML follows the approved mockup's E states (PRD/mockups/REQ-0163.html, review 15 section 5): one shared
 // frame (the app's name over a rule, a heading, a sentence, the code in a box, the button, the address written out,
 // the expiry and a closing line), which each type fills with its own words.
 
-/** The six message types (review 15 section 1). */
-export const EMAIL_MESSAGE_TYPES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "existing_account_notice", "invitation"] as const);
+/**
+ * The message types (review 15 section 1), password_disabled, the notice that a password was turned off after 100 failed
+ * sign-ins in a row (review 15 section 5, the twelve readings, point 9), and reverify, the code a signed-in person
+ * confirms their identity with (the five points found while the screens of gap 1 were drawn, point 1).
+ */
+export const EMAIL_MESSAGE_TYPES = Object.freeze([
+  "sign_in",
+  "sign_up",
+  "verify_address",
+  "reset_password",
+  "existing_account_notice",
+  "password_disabled",
+  "reverify",
+  "invitation",
+] as const);
 export type EmailMessageType = (typeof EMAIL_MESSAGE_TYPES)[number];
+
+/** The notices: they carry no code and no link that expires, so they have no expiresAt. */
+const NOTICE_TYPES: readonly EmailMessageType[] = Object.freeze(["existing_account_notice", "password_disabled"]);
 
 /**
  * What the app's sender receives. `code` and `url` are present only in the messages that carry them; `expiresAt` is when
- * the code, link or invitation stops working, in milliseconds since the epoch, and is absent only on
- * existing_account_notice, which carries neither a code nor a link (review 15 section 5). The code and the URL are secrets until
+ * the code, link or invitation stops working, in milliseconds since the epoch, and is absent only on the two notices,
+ * existing_account_notice and password_disabled, which carry neither a code nor a link (review 15 section 5). The code and the URL are secrets until
  * used: a sender must not log them.
  */
 export interface EmailMessage {
@@ -53,7 +70,7 @@ export interface EmailTemplateContext {
   readonly to: string;
   readonly code?: string;
   readonly url?: string;
-  /** Absent only on existing_account_notice. */
+  /** Absent only on existing_account_notice and password_disabled. */
   readonly expiresAt?: number;
   /** Whole minutes from now until expiresAt, rounded up; absent with expiresAt. */
   readonly expiresInMinutes?: number;
@@ -83,7 +100,7 @@ export interface EmailMessageInput {
   readonly siteName: string;
   readonly code?: string;
   readonly url?: string;
-  /** Given for every type but existing_account_notice, and never for that one. */
+  /** Given for every type but existing_account_notice and password_disabled, and never for those. */
   readonly expiresAt?: number;
   readonly now: number;
   readonly organizationName?: string;
@@ -182,6 +199,27 @@ function wordsOf(context: EmailTemplateContext): Words {
         button: `Sign in to ${app}`,
         closing: "If this wasn’t you, you can ignore this email. Nothing has changed on your account.",
       };
+    case "password_disabled":
+      // The words of review 15 section 5, the five points found while the screens of gap 1 were drawn, point 3, in order.
+      return {
+        subject: `Your ${app} password was turned off`,
+        heading: "Your password was turned off",
+        lead: `We turned off your ${app} password after 100 failed attempts in a row to sign in with it. None of those attempts signed in.`,
+        linkIntro: "To use a password again, reset it from the sign-in page.",
+        button: "Open the sign-in page",
+        closing: "Resetting it also signs out your other devices.",
+      };
+    case "reverify":
+      // The words of review 15 section 5, the third security review of gap 1, point 1: only a signed-in session can ask
+      // for this code, so an unexpected one is evidence someone else is signed in, and the closing says so.
+      return {
+        subject: `Confirm it’s you in ${app}`,
+        heading: "Confirm it’s you",
+        lead: `Enter this code in ${app} to confirm it’s you.`,
+        button: `Go to ${app}`,
+        expiring,
+        closing: "If you didn’t ask for this, someone else may be signed in to your account. Don’t share this code, and sign out your other devices from your account page.",
+      };
     case "invitation": {
       const organization = context.organizationName ?? "an organisation";
       const inviter = context.inviterName?.trim() ? context.inviterName : null;
@@ -220,7 +258,7 @@ function linkIntroOf(context: EmailTemplateContext, words: Words): string | unde
 
 /** The line above the address written out. A sign-in style link works only in the browser that asked for it. */
 function fallbackOf(context: EmailTemplateContext): string {
-  const where = context.type === "invitation" || context.type === "existing_account_notice" ? "your browser" : "that browser";
+  const where = context.type === "invitation" || NOTICE_TYPES.includes(context.type) ? "your browser" : "that browser";
   return `If the button doesn’t work, copy this into ${where}:`;
 }
 
@@ -328,10 +366,10 @@ function minutesLeft(expiresAt: number, now: number): number {
  * caught here: the caller sends after the commit and logs the failure as a failed send.
  */
 export function buildEmailMessage(input: EmailMessageInput, templates: EmailTemplates | null): EmailMessage {
-  // existing_account_notice has no code or link, so nothing of it expires; every other type has an expiry.
-  const notice = input.type === "existing_account_notice";
+  // A notice has no code or link, so nothing of it expires; every other type has an expiry.
+  const notice = NOTICE_TYPES.includes(input.type);
   if (notice ? input.expiresAt !== undefined : typeof input.expiresAt !== "number") {
-    throw new TypeError("buildEmailMessage: expiresAt is given for every type but existing_account_notice");
+    throw new TypeError("buildEmailMessage: expiresAt is given for every type but existing_account_notice and password_disabled");
   }
   const expiresAt = input.expiresAt;
   const context: EmailTemplateContext = Object.freeze({
