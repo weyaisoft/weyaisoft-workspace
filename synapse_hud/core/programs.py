@@ -16,8 +16,9 @@ started twice. Otherwise it starts, in the background or brought to the front (i
 dock's `program.start` setting so the dock decides), and the run reports running with the pid, then done with the
 exit code when it ends.
 
-program.close: the program's own windows are asked to close as their own close button would (WM_CLOSE): it is never
-killed, so unsaved work still asks, and what it started (a launcher's games) is left alone. A script has no window: a
+program.close: the windows of the program's processes and of every process they started (a launcher stub's child's
+too, as Synapse_Overlay's close does) are asked to close as their own close button would (WM_CLOSE): it is never
+killed, so unsaved work still asks. A script has no window: a
 script's processes are its interpreter running that file (not an editor that has it open); its process tree is asked
 to end (taskkill), and only what is still there after `program.end_wait_s` is ended. A script's processes are those
 whose command line runs it: cmd's /c or /k command starts with it, PowerShell's -File names it (or it is the first
@@ -238,9 +239,10 @@ class System:
         return bool(hwnd) and _to_front(hwnd)
 
     def close_windows(self, pids):
-        """WM_CLOSE to each window of pids (not of what they started); returns how many were asked. Never ends a
-        process."""
+        """WM_CLOSE to each window of pids and of every process they started (a launcher stub's child's windows too,
+        as Synapse_Overlay's foreground.close_windows asks); returns how many were asked. Never ends a process."""
         user32 = _user32()
+        pids = set().union(*(self.family(pid) for pid in pids)) if pids else set()
         asked = 0
         for hwnd, pid in self.windows():
             if pid in pids:

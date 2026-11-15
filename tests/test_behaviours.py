@@ -342,26 +342,29 @@ class BehaviourTests(unittest.TestCase):
                 return [(5, r"C:\Windows\System32\notepad.exe", [])]
         self.assertEqual(Programs(Seen()).pids_of(named), {5})
 
-    def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
+    def test_close_asks_the_windows_of_the_programs_whole_process_family(self):
+        """Synapse_Overlay's foreground.close_windows: a launcher stub's child's windows are asked too (win.family),
+        and nothing else's."""
         asked = []
 
         class Launcher(System):
             def processes(self):
-                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", [])]
+                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", []),
+                        (300, r"C:\Apps\other.exe", [])]
 
             def family(self, pid):
                 return {100, 200} if pid == 100 else {pid}
 
             def windows(self):
-                return [(1, 100), (2, 200)]
+                return [(1, 100), (2, 200), (3, 300)]
 
         user32 = mock.Mock()
         user32.PostMessageW.side_effect = lambda hwnd, *_: asked.append(hwnd)
         launcher = Programs(Launcher())
         with mock.patch("synapse_hud.core.programs._user32", return_value=user32):
             self.assertEqual(launcher.system.close_windows(launcher.pids_of({"program": r"C:\Games\launcher.exe"})),
-                             1)
-        self.assertEqual(asked, [1])
+                             2)
+        self.assertEqual(asked, [1, 2])
 
     def test_pressing_a_program_it_started_brings_its_window_forward(self):
         release = threading.Event()
