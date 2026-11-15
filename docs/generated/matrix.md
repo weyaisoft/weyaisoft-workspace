@@ -32,6 +32,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | skin | - | - | - | describe, find, act, create, move, delete | - |
 | status | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | store | - | - | - | describe, find, act, create, move, delete | - |
+| style | - | - | - | describe, find, act, create, move, delete | - |
 | text | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | text_input | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | theme | - | - | - | describe, find, act, create, move, delete | - |
