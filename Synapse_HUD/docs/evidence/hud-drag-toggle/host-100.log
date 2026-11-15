@@ -1,0 +1,27 @@
+07:45:13 hud.ask: window 0x300dc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+07:45:13 hud.notifications: window 0x201ce blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+07:45:13 hud.control: window 0x301aa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+07:45:13 hud.programs: window 0x200a4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+07:45:13 hud.test: window 0x200ec blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+07:45:13 hud.test.ct: window 0x301e4 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+07:45:16 hud.test: shown at [60, 180, 298, 48]; foreground 0x10184
+07:45:16 hud.test.ct: shown at [60, 380, 298, 59]; foreground 0x10184
+07:45:16 hud.notifications: shown at [750, 16, 120, 44]; foreground 0x10184
+07:45:16 hud.programs: shown at [618, 692, 44, 44]; foreground 0x10184
+07:45:16 raw mouse input on
+07:45:16 hud.control: shown at [878, 16, 386, 44]; foreground 0x10184
+07:45:46 hud.control: pressed hud.control.edit: done
+07:45:50 hud.programs: moved by 0,-659; anchor top, offsets now 0,0
+07:45:53 hud.control: pressed hud.control.edit: done
+07:45:57 hud.control: pressed hud.control.edit: done
+07:46:01 hud.programs: moved by 0,683; anchor bottom, offsets now 0,0
+07:46:04 hud.control: pressed hud.control.edit: done
+07:46:08 hud.control: pressed hud.control.edit: done
+07:46:12 hud.programs: moved by -568,0; anchor bottom_left, offsets now 0,0
+07:46:15 hud.control: pressed hud.control.edit: done
+07:46:19 hud.control: pressed hud.control.edit: done
+07:46:23 hud.programs: moved by 1136,0; anchor bottom_right, offsets now 0,0
+07:46:26 hud.control: pressed hud.control.edit: done
+07:46:30 hud.control: pressed hud.control.edit: done
+07:46:34 hud.programs: moved by 0,-683; anchor top_right, offsets now 0,0
+07:46:37 hud.control: pressed hud.control.edit: done

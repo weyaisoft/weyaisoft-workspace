@@ -142,6 +142,12 @@ switch ($Step) {
     Set-ItemProperty 'HKCU:/Control Panel/Desktop' -Name Win8DpiScaling -Value 1 -Type DWord
     'system DPI 144 set; reboot to apply'
   }
+  'textsize' {
+    # Windows' text size (Settings > Accessibility > Text size; the owner's PC: 110), read by WebView2 when it starts.
+    New-Item -Force -Path 'HKCU:/Software/Microsoft/Accessibility' -ErrorAction SilentlyContinue | Out-Null
+    Set-ItemProperty 'HKCU:/Software/Microsoft/Accessibility' -Name TextScaleFactor -Value ([int]$A) -Type DWord
+    "text size $((Get-ItemProperty 'HKCU:/Software/Microsoft/Accessibility').TextScaleFactor)%"
+  }
   'dpi' {
     [K]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
     $x = [uint32]0; $y = [uint32]0; [K]::GetDpiForMonitor([K]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null

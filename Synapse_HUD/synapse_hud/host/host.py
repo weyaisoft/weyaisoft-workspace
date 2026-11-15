@@ -653,7 +653,7 @@ class Host:
             return
         if drawn.get("frame") != frame:
             return  # Drawn for an older frame: the draw for this one is on its way.
-        rect = place.from_page(drawn, work, scale)
+        rect = place.from_page(drawn, work, scale, dock)
         if not window.want:
             return
         if not window.visible and window.shown_before:
@@ -767,7 +767,11 @@ class Host:
         f = entry["fields"]
         if f.get("setting") and f.get("entry_type") == "toggle":
             now = drawing._at(self.settings(node["id"]), f["setting"])
-            self.set_setting(node["id"], f["setting"], not now)
+            values = f.get("values")  # A toggle over a setting that is not true or false: its on and off values.
+            if values:
+                self.set_setting(node["id"], f["setting"], values["off"] if now == values["on"] else values["on"])
+            else:
+                self.set_setting(node["id"], f["setting"], not now)
         elif f.get("behaviour"):
             run = self.behaviours.run(OWNER, entry_id)
             self.log(f"{window.node_id}: chose {entry_id}: {run.get('state')}")
@@ -805,7 +809,8 @@ class Host:
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
         scale = win32.scale(window.hwnd)
-        bounds = place.work(settings.get("placement") or {}, win32.monitors())
+        monitors = win32.monitors()
+        bounds = place.work(settings.get("placement") or {}, monitors)
         dx = dy = 0
         nw, nh = d0[2], d0[3]
         window.dragging = True
@@ -833,11 +838,12 @@ class Host:
             window.dragging = False
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
-            own = (node["settings"].get("placement") or {})
-            moved = place.moved_offsets(settings.get("placement") or {}, dx, dy, scale)
-            self.set_setting(window.node_id, "placement",
-                             {**own, "offset_x": moved["offset_x"], "offset_y": moved["offset_y"]})
-            self.log(f"{window.node_id}: moved by {dx},{dy}; offsets now {moved['offset_x']},{moved['offset_y']}")
+            own, placement = (node["settings"].get("placement") or {}), settings.get("placement") or {}
+            moved = place.dropped(placement, d0, dx, dy, place.area(placement, monitors), bounds, scale)
+            self.set_setting(window.node_id, "placement", {**own, **{k: moved[k] for k in
+                                                                    ("anchor", "offset_x", "offset_y") if k in moved}})
+            self.log(f"{window.node_id}: moved by {dx},{dy}; anchor {moved.get('anchor')}, "
+                     f"offsets now {moved['offset_x']},{moved['offset_y']}")
         elif what == "resize" and (nw, nh) != (d0[2], d0[3]):
             size = {"width": max(1, round(nw / scale)), "height": max(1, round(nh / scale))}
             self.set_setting(window.node_id, "sizing", {"mode": "resizable", "size": size})
