@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Docks",
-  "description": "Opens the docks list to show, hide or add a dock.",
+  "description": "Opens the docks list: each dock that can be closed, with Open or Close.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.docks.press",
-    "does": "Not built yet: opens the docks list to show, hide or add a dock."
+    "does": "Opens the docks list: open a dock you closed, or close one."
   },
   "settings": {},
   "permissions": []

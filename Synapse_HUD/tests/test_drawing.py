@@ -76,7 +76,7 @@ class Drawing(unittest.TestCase):
         menu = drawing.menu(self.store, tree, "hud.programs.t3code")
         self.assertNotIn("menu.button.remove", {e["id"] for s in menu["sections"] for e in s["entries"]})
         self.assertNotIn("remove", [s["id"] for s in menu["sections"]])  # An emptied section is not drawn.
-        self.assertEqual(drawing.menu(self.store, tree, "hud.control.docks")["sections"][0]["id"], "button")
+        self.assertEqual(drawing.menu(self.store, tree, "hud.control.cameras")["sections"][0]["id"], "button")
 
     def test_v1_theme_takes_skin_colours_on_derived_keys(self):
         skin = {"fields": {"parts": {"dock": {"tokens": {"accent": "#123456", "paper": "#abcdef"}, "opacity": 0.8,

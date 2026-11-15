@@ -127,7 +127,8 @@ def menu(store, tree, node_id):
     dock's additions reach the docks inside it), then its own; each layer adds sections and entries and its omit list
     leaves out inherited entries. Entries show the current value of the setting they change; {label} and {dock} in
     titles and labels are the node's label and its parent's; a picker that picks nodes carries its list as options
-    (picks()). None when the node has no menu."""
+    (picks()); an entry marked unlocked_only is left out while the node is a locked dock or in one. None when the node
+    has no menu."""
     node = store.get(node_id)
     kind = store.kinds.by_name.get(node["kind"])
     layers = []
@@ -157,11 +158,14 @@ def menu(store, tree, node_id):
             if e["kind"] == "menu_entry":
                 entries[e["id"]] = e
     values = tree.settings(node_id)["values"]
+    locked = bool((values.get("frame") or {}).get("locked"))
     # The node's own sections come first, then the ones it inherits (REQ-0014's approved menu).
     first = [s["id"] for layer in reversed(layers) for s in layer["fields"].get("sections", [])]
     grouped = {sid: [] for sid in dict.fromkeys(first)}
     for e in entries.values():
         f = dict(e["fields"])
+        if locked and f.get("unlocked_only"):
+            continue  # A locked dock offers only what Synapse_Overlay's lock allows.
         sid = f.get("section") if f.get("section") in sections else None
         item = {"id": e["id"], **{k: v for k, v in f.items() if k != "section"}, "label": fill(f["label"])}
         if f.get("confirm"):
@@ -176,16 +180,32 @@ def menu(store, tree, node_id):
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         if "picks" in f:
-            item["options"] = picks(store, tree, node, item.pop("picks")["kind"])
+            item["options"] = picks(store, tree, node, item.pop("picks"))
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
     return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
 
 
-def picks(store, tree, node, kind):
-    """A picker's list ({"id", "label"}): every node of `kind` in the owner's docks (each top-level dock and what it
-    holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that `node` may move under by
-    its kinds' placement rules, leaving out its own parent and anything inside it, in the order the docks draw."""
+def picks(store, tree, node, spec):
+    """A picker's list ({"id", "label"}) from its picks record: every node of spec.kind in the owner's docks (each
+    top-level dock and what it holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that
+    `node` may move under by its kinds' placement rules, leaving out its own parent and anything inside it, in the
+    order the docks draw. With top_level: every top-level node of the kind instead (the docks list), those whose
+    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off."""
+    kind = spec["kind"]
+    if spec.get("top_level"):
+        rows = []
+        for n in store.children(None):
+            if n["kind"] != kind:
+                continue
+            values = tree.settings(n["id"])["values"]
+            if spec.get("only") and not _at(values, spec["only"]):
+                continue
+            row = {"id": n["id"], "label": n["label"] or n["id"]}
+            if spec.get("state"):
+                row["state"] = spec["state"]["on" if _at(values, spec["state"]["setting"]) else "off"]
+            rows.append(row)
+        return rows
     out = []
     for n in store.nodes(kind):
         if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n):

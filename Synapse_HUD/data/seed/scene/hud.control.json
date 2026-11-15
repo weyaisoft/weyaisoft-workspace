@@ -15,6 +15,9 @@
       "anchor": "top_right",
       "offset_x": -16,
       "offset_y": 16
+    },
+    "show": {
+      "closable": false
     }
   },
   "permissions": []

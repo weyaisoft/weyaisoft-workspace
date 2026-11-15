@@ -3,7 +3,7 @@
   "parent_id": "store.templates",
   "kind": "menu",
   "label": "Dock menu",
-  "description": "Every dock's right-click menu (the dock kind's default menu).",
+  "description": "Every dock's right-click and title-bar menu (the dock kind's default menu), as Synapse_Overlay's menus.json: the dock section, then the window section.",
   "order": 21,
   "owner": "synapse",
   "lifetime": null,
@@ -15,8 +15,8 @@
         "label": "Dock"
       },
       {
-        "id": "size",
-        "label": ""
+        "id": "window",
+        "label": "Window"
       }
     ],
     "omit": []

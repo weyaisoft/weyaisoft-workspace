@@ -1,0 +1,20 @@
+{
+  "id": "behaviour.reset_dock",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Reset",
+  "description": "Undoes the owner's changes to the window of the dock the menu was opened for: its place, size, opacity, lock and clicks pass through go back to how the dock was shipped.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.reset",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

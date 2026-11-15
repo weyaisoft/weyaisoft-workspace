@@ -145,6 +145,7 @@
     "capabilities": [
       "edit",
       "event.send",
+      "feature.not_built",
       "node.remove",
       "node.reorder",
       "open",

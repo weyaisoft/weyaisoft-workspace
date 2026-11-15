@@ -116,6 +116,29 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual(self.store.get("store.principals")["label"], "Who connects")
         self.assertIsNone(self.store.get("store.services"))
 
+    def test_a_record_no_longer_shipped_goes_unless_owner_changed_it(self):
+        """fix/dock-controls: the dock menu's Lock entry left the seed (the lock is on the title bar, as in
+        Synapse_Overlay), but a database loaded before kept it, so the owner's menu would still show it. A record no
+        longer shipped is removed when he has not changed it and it holds nothing; one he changed stays."""
+        mine = self.store.get("icon.reset")
+        self.store.update("icon.reset", {"label": "My reset"}, mine["revision"])
+        self.store.create({"id": "owner.docks.entry", "parent_id": "hud.control.docks.menu", "kind": "menu_entry",
+                           "label": "Mine", "description": "His own entry.", "owner": "owner",
+                           "fields": {"entry_type": "toggle", "label": "Mine", "setting": "keep_above"}})
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        for path in (seed / "menus" / "menu.dock.click_through.json", seed / "menus" / "menu.dock.reset.json",
+                     seed / "assets" / "icon.reset.json", seed / "scene" / "hud.control.docks.menu.json",
+                     seed / "scene" / "hud.control.docks.menu.list.json"):
+            path.unlink()
+        report = self.store.load_seed(seed)
+        self.assertEqual(report["removed"], ["hud.control.docks.menu.list", "menu.dock.click_through",
+                                             "menu.dock.reset"])
+        self.assertIsNone(self.store.get("menu.dock.click_through"))
+        self.assertEqual(self.store.get("icon.reset")["label"], "My reset")  # His change: kept.
+        self.assertIsNotNone(self.store.get("hud.control.docks.menu"))  # Holds his entry: kept.
+        self.assertEqual(self.store.check(), [])
+
     def test_new_kind_is_only_a_new_record(self):
         gauge = json.loads(json.dumps(self.store.kind("status")))
         gauge.update(id="kind.gauge", label="gauge", description="A dial showing a value between limits.")

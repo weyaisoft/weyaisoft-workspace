@@ -46,6 +46,7 @@ import time
 import traceback
 
 from synapse_hud.core import drawing
+from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
@@ -87,6 +88,19 @@ def real_press(events, rect, root, now, at, scale, mark=None):
         if event[1] == "down" and event[6] == root and win32.later(event[7], mark) and _real(event, rect, now, at, scale):
             return (event[0],)
     return None
+
+
+def on_step(value, entry):
+    """A slider entry's value as the page sent it, if it is one of the entry's steps (minimum to maximum by step, as the
+    menu entry record says: Opacity 0.2 to 1 by 0.05), else None."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return None
+    low, high, step = entry["minimum"], entry["maximum"], entry["step"]
+    n = round((value - low) / step)
+    snapped = round(low + n * step, 6)
+    if abs(snapped - value) > 1e-6 or not low - 1e-9 <= snapped <= high + 1e-9:
+        return None
+    return int(snapped) if snapped == int(snapped) else snapped
 
 
 def real_release(events, number, rect, now, at, scale):
@@ -776,7 +790,8 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
-                        self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')}")
+                        self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')} "
+                                 f"{run.get('error') or ''}".rstrip())
                 elif kind == "choose":
                     self.choose(window, message)
                 elif kind == "control":
@@ -805,7 +820,18 @@ class Host:
             return  # A picker runs only for an entry of the list the page was given.
         entry = self.store.get(entry_id)
         f = entry["fields"]
-        if f.get("setting") and f.get("entry_type") == "toggle":
+        if f.get("unlocked_only") and self.tree.locked(node["id"]):
+            self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, the dock is locked")
+            return  # Drawn before the lock: a locked dock allows only what Synapse_Overlay's lock allows.
+        if f.get("setting") and f.get("entry_type") == "slider":
+            value = on_step(message.get("value"), f)
+            if value is None:
+                self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: {message.get('value')!r} is not one of "
+                         "its steps")
+                return
+            self.set_setting(node["id"], f["setting"], value)
+            self.log(f"{window.node_id}: set {f['setting']} on {node['id']} to {value}")
+        elif f.get("setting") and f.get("entry_type") == "toggle":
             now = drawing._at(self.settings(node["id"]), f["setting"])
             values = f.get("values")  # A toggle over a setting that is not true or false: its on and off values.
             if values:
@@ -824,8 +850,12 @@ class Host:
         if control == "lock":
             locked = (self.settings(window.node_id).get("frame") or {}).get("locked")
             self.set_setting(window.node_id, "frame.locked", not locked)
-        elif control == "close":
-            self.view.show([window.node_id], "hide")
+        elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
+            try:
+                set_shown(self.store, self.view, window.node_id, "close")
+                self.log(f"{window.node_id}: closed by its x; Docks opens it again")
+            except CapabilityError as e:
+                self.log(f"{window.node_id}: close refused: {e}")
 
     def set_setting(self, node_id, dotted, value):
         """the owner's change to one setting on node_id (from his click), kept on that node."""

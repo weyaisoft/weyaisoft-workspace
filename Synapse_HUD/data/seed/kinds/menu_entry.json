@@ -83,9 +83,42 @@
           "properties": {
             "kind": {
               "$ref": "urn:synapse-hud:node#/$defs/name"
+            },
+            "top_level": {
+              "type": "boolean",
+              "description": "Every top-level node of the kind (each of the owner's docks, the menu's own included) instead of the places the menu's node may move to."
+            },
+            "only": {
+              "$ref": "urn:synapse-hud:node#/$defs/name",
+              "description": "A setting (dotted) that must be true on a node for it to be listed."
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting",
+                "on",
+                "off"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "urn:synapse-hud:node#/$defs/name"
+                },
+                "on": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "off": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "description": "Each line shows on when the node's setting is true, else off (the docks list's Open or Close)."
             }
           },
-          "description": "For a picker: its list is every node of this kind in the owner's docks (shown, hidden or empty) that the menu's node may move under, its own parent left out; the one picked is what the behaviour's {\"$choice\": \"id\"} reads."
+          "description": "For a picker: its list is every node of this kind in the owner's docks (shown, hidden or empty) that the menu's node may move under, its own parent left out; the one picked is what the behaviour's {\"$choice\": \"id\"} reads; top_level, only and state make it a list of docks instead (the docks list)."
         },
         "values": {
           "type": "object",
@@ -144,6 +177,14 @@
               "label"
             ]
           }
+        },
+        "unlocked_only": {
+          "type": "boolean",
+          "description": "Offered and allowed only while the dock it is used in is unlocked: Synapse_Overlay's lock, under which a dock is not moved, resized, reset, added to, reordered or emptied."
+        },
+        "inline": {
+          "type": "boolean",
+          "description": "For a picker: its list is drawn in the menu itself, one line per node, rather than behind the entry."
         }
       },
       "required": [
@@ -254,7 +295,8 @@
       "delete"
     ],
     "capabilities": [
-      "dock.reset_size",
+      "dock.reset",
+      "dock.set_shown",
       "edit",
       "event.send",
       "node.move",

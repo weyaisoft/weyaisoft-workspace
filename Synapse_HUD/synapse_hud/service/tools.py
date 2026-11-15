@@ -401,6 +401,13 @@ class Tools:
         if problems:
             raise Refused(400, "bad_behaviour", "; ".join(problems)[:2000])
 
+    def unlocked(self, *node_ids):
+        """A locked dock is not added to, reordered or emptied (Synapse_Overlay's agent tools: "the dock is locked:
+        ask to unlock it first")."""
+        for node_id in node_ids:
+            if node_id is not None and self.store.get(node_id) is not None and self.tree.locked(node_id):
+                raise Refused(409, "locked", f"{node_id} is in a locked dock: the owner unlocks it first")
+
     def create(self, call):
         record = normalise({**_copy(call.args["record"]), "owner": self.owner(call.caller)})
         record["lifetime"] = None
@@ -414,6 +421,7 @@ class Tools:
             raise RecordInvalid(errors)
         if record.get("parent_id") is not None:
             self.node(call, record["parent_id"])
+        self.unlocked(record.get("parent_id"))
         self.store.check_write(record, adding=True)  # Placement too, before any ask reaches the owner.
         self.behaviour_problems(record)
         asked = self.permit(call, [record["parent_id"] or BASE], [call.permission, "tool:create"])
@@ -430,6 +438,7 @@ class Tools:
         self.guard(call.caller, node, after)
         if a["parent_id"] is not None:
             self.node(call, a["parent_id"])
+        self.unlocked(node["id"], a["parent_id"])
         self.store.check_write(after)  # A loop or a place its kind may not go: refused before any ask.
         self.behaviour_problems(after)
         asked = self.permit(call, [node["id"], a["parent_id"] or BASE], [call.permission, "tool:move"])
@@ -441,6 +450,7 @@ class Tools:
     def delete(self, call):
         node = self.node(call, call.args["node"])
         self.kind_allows(call, node)
+        self.unlocked(node["id"])
         with self.store.tx():  # The subtree checked is the one removed: nothing moves into it in between.
             nodes = self.tree.subtree(node["id"])
             for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.

@@ -12,7 +12,8 @@
     "entry_type": "action",
     "label": "Move left",
     "icon": "icon.move",
-    "behaviour": "hud.programs.t3code.left"
+    "behaviour": "hud.programs.t3code.left",
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

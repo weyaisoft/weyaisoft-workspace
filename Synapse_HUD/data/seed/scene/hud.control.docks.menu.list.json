@@ -1,0 +1,30 @@
+{
+  "id": "hud.control.docks.menu.list",
+  "parent_id": "hud.control.docks.menu",
+  "kind": "menu_entry",
+  "label": "Your docks",
+  "description": "One line per dock that can be closed; choosing it opens a closed dock or closes an open one.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "docks",
+    "entry_type": "picker",
+    "label": "Your docks",
+    "icon": "icon.dock",
+    "behaviour": "hud.control.docks.set_shown",
+    "inline": true,
+    "picks": {
+      "kind": "dock",
+      "top_level": true,
+      "only": "show.closable",
+      "state": {
+        "setting": "show.held_hidden",
+        "on": "Open",
+        "off": "Close"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

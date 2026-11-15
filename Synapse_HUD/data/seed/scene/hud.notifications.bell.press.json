@@ -8,13 +8,10 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "feature.not_built",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "The attention list",
-        "message": "The attention list is not built yet."
-      }
+      "feature": "The attention list",
+      "message": "The attention list is not built yet."
     }
   },
   "settings": {},

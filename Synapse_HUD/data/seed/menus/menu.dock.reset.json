@@ -2,18 +2,19 @@
   "id": "menu.dock.reset",
   "parent_id": "menu.dock",
   "kind": "menu_entry",
-  "label": "Reset size",
-  "description": "The dock menu's Reset size entry.",
-  "order": 3,
+  "label": "Reset",
+  "description": "The dock menu's Reset entry (Synapse_Overlay's reset).",
+  "order": 2,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "section": "size",
+    "section": "window",
     "entry_type": "action",
-    "label": "Reset size",
-    "icon": "icon.sync",
-    "behaviour": "behaviour.reset_size",
-    "tip": "Back to fitting what it holds: the size you gave it by its corner is cleared."
+    "label": "Reset",
+    "icon": "icon.reset",
+    "behaviour": "behaviour.reset_dock",
+    "tip": "Undo your changes to this window",
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

@@ -1,6 +1,7 @@
 /* The live dock window (IMP-0010 hosts it): the host hands the page a model from synapse_hud/core/drawing.py with
    window.synapseHud.draw(model, seq); the page draws it with SynapseDraw (the render tool draws with the same code) and
-   reports what the user does as messages: press, menu, choose, change, control, and drawn with the box it needs
+   reports what the user does as messages: press, menu, choose (a slider's with its value), change, control (the
+   title bar's ⋯ is the page's own: it opens the dock's menu), and drawn with the box it needs
    (the dock's size, and the box of the dock with its open menu or tooltip). For the window host: down (a mouse-down anywhere, which brings
    the window to the front), drag (the title bar or the corner grip in edit mode), and field, focus and blur for text
    fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
@@ -92,18 +93,22 @@
     clearTimeout(hoverTimer);
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
+  function openMenu(id) {
+    local.menu = id; local.pick = null; local.tooltip = null; redraw();
+    post({type: "menu", node: id});
+  }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
     var id = nodeOf(e);
     if (!id || !model.menus[id]) return;
-    local.menu = id; local.pick = null; local.tooltip = null; redraw();
-    post({type: "menu", node: id});
+    openMenu(id);
   });
   // How a click came: pointer, with the mouse (not a key, not a script), and where (page px). The host acts as the owner
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
     var entry = e.target.closest("[data-entry]");
+    if (entry && entry.dataset.type === "slider") return;  // Its range says what changed, on release (change).
     if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
       local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
     }
@@ -113,12 +118,39 @@
       post(how(e, chose)); local.menu = null; local.pick = null; redraw(); return;
     }
     var control = e.target.closest("[data-control]");
+    // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).
+    if (control && control.dataset.control === "menu") {
+      var id = nodeOf(e);
+      if (local.menu === id) { local.menu = null; local.pick = null; redraw(); } else if (id && model.menus[id]) openMenu(id);
+      return;
+    }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
     if (local.menu && !e.target.closest(".menu")) { local.menu = null; redraw(); }
   });
+  // A menu's slider (a dock's Opacity): the value shows as it moves; on release the page says the value, with where
+  // the mouse button came up, so the host can match the owner's real press (bound to the mouse-down) and release.
+  var up = null;
+  document.addEventListener("pointerup", function (e) {
+    up = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY, t: e.timeStamp};
+  }, true);
+  function release(e) {  // The mouse button's release that made this change, or none (a key moved the slider).
+    var u = up; up = null;
+    return u && e.isTrusted && e.timeStamp - u.t < 1000 ? {pointer: u.pointer, x: u.x, y: u.y} : {pointer: false};
+  }
+  function sliderOf(e) { return e.target.matches("input[type=range]") ? e.target.closest("[data-entry]") : null; }
+  hud.addEventListener("input", function (e) {
+    var r = e.target, out = sliderOf(e) && r.parentNode.querySelector("output");
+    if (out) out.textContent = Math.round(Number(r.value) * Number(r.dataset.scale || 1) * 100) / 100 + (r.dataset.unit || "");
+  });
   hud.addEventListener("change", function (e) {
+    var slider = sliderOf(e);
+    if (slider && local.menu) {
+      post(Object.assign({type: "choose", node: local.menu, entry: slider.dataset.entry, value: Number(e.target.value)},
+                         release(e)));
+      return;
+    }
     var id = nodeOf(e);
     if (id && e.target.matches("input, textarea")) {
       post({type: "change", node: id, value: e.target.type === "number" ? Number(e.target.value) : e.target.value});
