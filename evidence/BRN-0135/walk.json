@@ -1,0 +1,30 @@
+[
+  { "name": "walk", "page": "/?store=http://127.0.0.1:3610&db=capsuleer-dev&profile=owner",
+    "steps": [
+      { "wait": 1500 },
+      { "click": "[data-capsule-id=\"cas.bar.bottom\"]" },
+      { "waitFor": "[data-capsule-id=\"cas.bar.bottom.command\"] input" },
+      { "click": "[data-capsule-id=\"cas.bar.bottom.command\"] input" },
+      { "fill": "[data-capsule-id=\"cas.bar.bottom.command\"] input", "text": "\"Floating note\" move before \"Your apps\" : rename to \"Today\" : \"Raise an u" },
+      { "wait": 1200 },
+      { "shot": "1-mid-typing" },
+      { "fill": "[data-capsule-id=\"cas.bar.bottom.command\"] input", "text": "\"Floating note\" move before \"Your apps\"" },
+      { "wait": 1200 },
+      { "shot": "2-after-deleting-words" },
+      { "fill": "[data-capsule-id=\"cas.bar.bottom.command\"] input", "text": "\"Floating note\" move before \"Your apps\" : rename to \"Today\" : \"Raise an urgent alert\" press : \"Your apps\" focus" },
+      { "wait": 1200 },
+      { "shot": "3-whole-command-previewed" },
+      { "press": "Enter" },
+      { "wait": 7000 },
+      { "shot": "4-after-enter" },
+      { "click": "[data-capsule-id=\"cas.header.history\"]" },
+      { "wait": 2500 },
+      { "shot": "5-history" },
+      { "click": "li button.history-undo" },
+      { "wait": 2500 },
+      { "shot": "6-history-after-undo" },
+      { "click": "[data-capsule-id=\"cas.header.home\"]" },
+      { "wait": 2000 },
+      { "shot": "7-home-after-undo" }
+    ] }
+]
