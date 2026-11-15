@@ -698,7 +698,7 @@ input { caret-color: var(--evo-color-accent); }
 .rules { display: grid; gap: 8px; margin-top: 2px; }
 .ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 4px; }
 .ticks > span { border-radius: 2px; background: var(--evo-color-neutral-200); transition: background-color var(--evo-duration) var(--evo-ease); }
-html[data-evo-theme="dark"] .ticks > span { background: var(--evo-color-neutral-300); }
+html[data-evo-theme="dark"] .ticks > span:not(.on) { background: var(--evo-color-neutral-300); }
 .ticks > span.on { background: var(--evo-color-accent); }
 .rules.is-met .ticks > span.on { background: var(--evo-color-success); }
 .rules.is-short .ticks > span.on { background: var(--evo-color-danger-outline); }
@@ -857,6 +857,8 @@ const STATES = [
   ['B5', 'Sign-up: sending', { ...up, addr: ADDR, pw: PW.ok, sending: true }],
   ['B6', 'Sign-up: the code step (the same answer if the address has an account)', { v: 'code', mode: 'signup', digits: '', at: 0 }],
   ['B7', 'Sign-up: done, signed in', { v: 'home', menu: true }],
+  ['B8', 'Sign-up: an app whose minimum is 12, so the bar has 12 segments', { ...up, addr: ADDR, pw: 'pebble-lan', min: 12 }],
+  ['B9', 'Sign-up: an app with the breach check off, so its line is absent', { ...up, addr: ADDR, pw: PW.typing, breachOff: true }],
   ['C1', 'Reset: ask for the address', { v: 'reset-ask', addr: ADDR }],
   ['C2', 'Reset: sent (the same answer for every address)', { ...reset }],
   ['C3', 'Reset: the code and the new password', { ...reset, digits: '730158', at: -1, pw: PW.ok }],
@@ -868,6 +870,7 @@ const STATES = [
   ['D3', 'Email: reset', { ...mail, sel: 'p3' }],
   ['D4', 'Email: the address already has an account', { ...mail, sel: 'p2' }],
   ['D5', 'Email: password turned off', { ...mail, sel: 'p1' }],
+  ['D6', 'Email: the code to confirm it’s you', { ...mail, sel: 'p0' }],
 ];
 const GROUPS = [['A', 'Password'], ['B', 'Sign-up'], ['C', 'Reset'], ['D', 'Emails']];
 
@@ -955,21 +958,25 @@ function pwField({ id, label, value, forgot, invalid, readonly, describedby, aut
         <button type="button" class="pw-eye" data-act="reveal" aria-label="${S.reveal ? 'Hide password' : 'Show password'}" aria-pressed="${!!S.reveal}">${ic(S.reveal ? 'eye-off' : 'eye')}</button></span>
     </div>`;
 }
-// The rules under a new password. `len` counts code points, as the route does. `checked` is the breach result after a
-// submit: null before one, 'bad' when the password was found.
+// The rules under a new password. `len` counts code points, as the route does. The bar has one segment per character
+// of the app's password.minLength (MIN, 15, is only the default; S.min stands for an app that set another), and the
+// breach line shows only while the app's breachCheck is on (S.breachOff stands for an app that turned it off).
+const minLen = () => S.min || MIN;
 function rules(len, { short, breached } = {}) {
-  const met = len >= MIN;
-  const ticks = Array.from({ length: MIN }, (_, i) => `<span class="${i < len ? 'on' : ''}"></span>`).join('');
+  const min = minLen();
+  const met = len >= min;
+  const ticks = Array.from({ length: min }, (_, i) => `<span class="${i < len ? 'on' : ''}"></span>`).join('');
   const lenRule = short
-    ? `<div class="rule bad">${ic('x-circle')}<span>At least ${MIN} characters</span><span class="n">${len} of ${MIN}</span></div>`
+    ? `<div class="rule bad">${ic('x-circle')}<span>At least ${min} characters</span><span class="n">${len} of ${min}</span></div>`
     : met
-      ? `<div class="rule ok">${ic('check-circle')}<span>At least ${MIN} characters</span><span class="n">${len}</span></div>`
-      : `<div class="rule">${ic('circle')}<span>At least ${MIN} characters</span><span class="n">${len} of ${MIN}</span></div>`;
-  const breachRule = breached
-    ? `<div class="rule bad">${ic('x-circle')}<span>Found in a known data breach</span><span class="n"></span></div>`
-    : `<div class="rule">${ic('shield-check')}<span>Checked for data breaches before it’s saved</span><span class="n"></span></div>`;
+      ? `<div class="rule ok">${ic('check-circle')}<span>At least ${min} characters</span><span class="n">${len}</span></div>`
+      : `<div class="rule">${ic('circle')}<span>At least ${min} characters</span><span class="n">${len} of ${min}</span></div>`;
+  const breachRule = S.breachOff ? ''
+    : breached
+      ? `<div class="rule bad">${ic('x-circle')}<span>Found in a known data breach</span><span class="n"></span></div>`
+      : `<div class="rule">${ic('shield-check')}<span>Checked for data breaches before it’s saved</span><span class="n"></span></div>`;
   return `<div class="rules${short ? ' is-short' : met ? ' is-met' : ''}" id="pw-rules" aria-live="polite">
-      <div class="ticks" style="--n:${MIN}" aria-hidden="true">${ticks}</div>
+      <div class="ticks" style="--n:${min}" aria-hidden="true">${ticks}</div>
       ${lenRule}${breachRule}
     </div>`;
 }
@@ -1026,7 +1033,7 @@ function signUpCard() {
   const len = cp(S.pw);
   const busy = S.sending;
   const err = S.short
-    ? `<p class="field-err" id="pw-err" role="alert">${ic('alert-circle')}<span>Use at least ${MIN} characters. This password has ${len}.</span></p>`
+    ? `<p class="field-err" id="pw-err" role="alert">${ic('alert-circle')}<span>Use at least ${minLen()} characters. This password has ${len}.</span></p>`
     : S.breached ? `<p class="field-err" id="pw-err" role="alert">${ic('alert-circle')}<span>This password has appeared in a data breach on another site, so attackers may try it. Choose a different one.</span></p>` : '';
   return `<section class="evo-card" role="group" aria-labelledby="h-up">
       <h2 class="evo-title tight" id="h-up">Create an account</h2>
@@ -1163,9 +1170,11 @@ const TYPES = {
   reset_password: ['Reset password', 'badge-warning'],
   existing_account_notice: ['Account notice', ''],
   password_disabled: ['Password turned off', 'badge-danger'],
+  reverify: ['Confirm it’s you', 'badge-violet'],
 };
 const SIGN_IN_PAGE = 'https://fernhill.example.com/sign-in';
 const MSGS = {
+  p0: { type: 'reverify', to: ADDR, subject: `Confirm it’s you in ${APP}`, at: '2026-11-15T09:44', exp: '2026-11-15T09:54', code: '481926' },
   p1: { type: 'password_disabled', to: 'ines.okafor@example.com', subject: `Your ${APP} password was turned off`, at: '2026-11-15T09:31', url: SIGN_IN_PAGE },
   p2: { type: 'existing_account_notice', to: 'tobias.lindqvist@example.com', subject: `Your ${APP} account already exists`, at: '2026-11-15T09:12', url: SIGN_IN_PAGE },
   p3: { type: 'reset_password', to: ADDR, subject: `Reset your ${APP} password`, at: '2026-11-15T08:58', exp: '2026-11-15T09:08', code: '730158', url: 'https://fernhill.example.com/sign-in?evo_email_link=Hs2kQ8vNw4XzB7cRt1yLp5mJd9aFg3eUo6iKn0TrWq' },
@@ -1173,7 +1182,7 @@ const MSGS = {
   p5: { type: 'sign_up', to: 'priya.raman@example.com', subject: `Your ${APP} sign-up code`, at: '2026-11-15T08:17', exp: '2026-11-15T08:27', code: '915620', url: 'https://fernhill.example.com/sign-in?evo_email_link=Jw9pT4cLx1NvR6bQz3yKm8sDh2gFa7eUo5iHk0WrBt' },
   p6: { type: 'sign_in', to: ADDR, subject: `Your ${APP} sign-in code`, at: '2026-11-14T18:05', exp: '2026-11-14T18:15', code: '058371', url: 'https://fernhill.example.com/sign-in?evo_email_link=Kx3vB8nQw5ZrT1cYp7mLd4sHf9aJg2eUo6iRn0TkWq' },
 };
-const LIST = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+const LIST = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 
 function content(m) {
   const why = 'If you didn’t ask for this, you can ignore this email.';
@@ -1185,7 +1194,10 @@ function content(m) {
     case 'verify_address': return { h: 'Confirm your email address', lead: `Enter this code in ${APP} to confirm this address is yours.`, code: m.code, or, btn: 'Confirm this address', exp, end: why };
     case 'reset_password': return { h: `Reset your ${APP} password`, lead: `Enter this code on the ${APP} sign-in page to choose a new password.`, code: m.code, or, btn: 'Choose a new password', exp, end: `${why} Your password stays as it is.` };
     case 'existing_account_notice': return { h: 'You already have an account', lead: `Someone tried to create a ${APP} account with this address. There is already an account for it, so nothing was created.`, or: 'To use it, sign in:', btn: `Sign in to ${APP}`, end: 'If this wasn’t you, you can ignore this email. Nothing has changed on your account.' };
-    case 'password_disabled': return { h: 'Your password was turned off', lead: `There were many failed attempts to sign in to ${APP} with your password, so it has been turned off. Nobody can sign in with it now, you included.`, or: 'To use a password again, choose Forgot password? on the sign-in page and set a new one:', btn: 'Open the sign-in page', end: 'If those attempts weren’t yours, someone may have tried to guess your password. Nothing else on your account has changed.' };
+    case 'password_disabled': return { h: 'Your password was turned off', lead: `We turned off your ${APP} password after 100 failed attempts in a row to sign in with it. None of those attempts signed in.`, or: 'To use a password again, reset it from the sign-in page. Resetting it also signs out your other devices.', btn: 'Open the sign-in page' };
+    // Confirming identity in the profile: a code only. It is bound to the session that asked for it and is entered in
+    // the dialog that asked, so the email has no link or button to open it anywhere else.
+    case 'reverify': return { h: 'Confirm it’s you', lead: `Enter this code in ${APP} to confirm it’s you.`, code: m.code, exp: 'The code works once, for 10 minutes after this email was sent.', end: `${why} Nothing on your account changes without the code.` };
   }
 }
 function mailHtml(m) {
@@ -1196,15 +1208,15 @@ function mailHtml(m) {
     <p>${esc(c.lead)}</p>
     ${c.code ? `<div class="code" aria-label="Code ${c.code.split('').join(' ')}">${c.code}</div>` : ''}
     ${c.or ? `<p class="or">${esc(c.or)}</p>` : ''}
-    <a class="mbtn" ${nop}>${esc(c.btn)}</a>
-    <p class="quiet">If the button doesn’t work, copy this into ${c.code ? 'that browser' : 'your browser'}:<a class="url" ${nop}>${esc(m.url)}</a></p>
+    ${c.btn ? `<a class="mbtn" ${nop}>${esc(c.btn)}</a>
+    <p class="quiet">If the button doesn’t work, copy this into ${c.code ? 'that browser' : 'your browser'}:<a class="url" ${nop}>${esc(m.url)}</a></p>` : ''}
     ${c.exp ? `<p class="quiet">${esc(c.exp)}</p>` : ''}
-    <p class="end">${esc(c.end)}</p>
+    ${c.end ? `<p class="end">${esc(c.end)}</p>` : ''}
   </article>`;
 }
 function mailText(m) {
   const c = content(m);
-  return [APP, '', c.h, '', c.lead, ...(c.code ? ['', c.code] : []), '', c.or || `${c.btn}:`, m.url, ...(c.exp ? ['', c.exp] : []), '', c.end].join('\n');
+  return [APP, '', c.h, '', c.lead, ...(c.code ? ['', c.code] : []), ...(c.btn ? ['', c.or || `${c.btn}:`, m.url] : []), ...(c.exp ? ['', c.exp] : []), ...(c.end ? ['', c.end] : [])].join('\n');
 }
 function mailView() {
   const m = MSGS[S.sel];
@@ -1263,7 +1275,7 @@ function onAct(act, t) {
   if (act === 'create') {
     S.addr = (document.getElementById('up-email') || {}).value || '';
     const n = cp(S.pw);
-    if (n < MIN) { S.short = true; S.breached = false; render(); return; }
+    if (n < minLen()) { S.short = true; S.breached = false; render(); return; }
     S.short = false; S.breached = false; S.sending = true; render(); later(() => go('B6')); return;
   }
   if (act === 'check') { S.digits = '915620'; S.at = -1; S.checking = true; render(); later(() => go(S.mode === 'signup' ? 'B7' : 'A6')); return; }
@@ -1271,7 +1283,7 @@ function onAct(act, t) {
   if (act === 'send-reset') { go('C2'); return; }
   if (act === 'resend') { go('C2'); return; }
   if (act === 'save-reset') { S.saving = true; render(); later(() => go('C5')); return; }
-  if (act === 'pick') { S.sel = t.dataset.id; S.n = null; ['D1', 'D2', 'D3', 'D4', 'D5'].forEach(n => { if (STATES.find(s => s[0] === n)[2].sel === S.sel) S.n = n; }); render(); return; }
+  if (act === 'pick') { S.sel = t.dataset.id; S.n = null; ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'].forEach(n => { if (STATES.find(s => s[0] === n)[2].sel === S.sel) S.n = n; }); render(); return; }
   if (act === 'part') { S.text = t.dataset.part === 'text'; render(); }
 }
 // The rules follow the typing, as the built field will.
