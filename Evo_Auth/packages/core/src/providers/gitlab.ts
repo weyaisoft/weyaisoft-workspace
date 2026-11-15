@@ -8,8 +8,9 @@
 // profile comes from the verified id_token, which carries name, preferred_username (the GitLab username), picture,
 // email and email_verified (https://docs.gitlab.com/integration/openid_connect_provider/, read 2026-11-14), so no
 // user-info request is made. The credentials come from EVO_AUTH_GITLAB_CLIENT_ID and EVO_AUTH_GITLAB_CLIENT_SECRET.
-// GitLab's trademark guidelines refuse its logos on sign-in buttons, so it carries no icon (logos.ts).
+// Its button carries GitLab's tanuki (GITLAB_ICON in logos.ts).
 
+import { GITLAB_ICON } from "./logos.js";
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
 import type { OidcProvider } from "./types.js";
@@ -48,5 +49,5 @@ export function gitlab(options?: GitlabOptions): OidcProvider {
   settings["tokenEndpoint"] = issuer + GITLAB_PATHS.tokenPath;
   settings["jwksUri"] = issuer + GITLAB_PATHS.jwksPath;
   settings["scopes"] = ["openid", "profile", "email"];
-  return oidcPreset(checks, settings, { otherIssuers: [], reauthenticate: "login", hostedDomain: null, selectAccount: false, icon: null });
+  return oidcPreset(checks, settings, { otherIssuers: [], reauthenticate: "login", hostedDomain: null, selectAccount: false, icon: GITLAB_ICON });
 }

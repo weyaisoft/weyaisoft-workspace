@@ -20,9 +20,10 @@
 //     documents.
 //   - AVATAR. The profile's images is a list, and a claim path cannot name a list member, so no avatar is mapped.
 // The account is found by account_id alone. The email is display data and is stored as not verified. Credentials are
-// EVO_AUTH_SPOTIFY_CLIENT_ID and EVO_AUTH_SPOTIFY_CLIENT_SECRET. Spotify's design page has no rule for a sign-in button and
-// forbids pairing its logo with other brands, so the button shows the letter tile: see logos.ts.
+// EVO_AUTH_SPOTIFY_CLIENT_ID and EVO_AUTH_SPOTIFY_CLIENT_SECRET. Its button carries Spotify's
+// icon (SPOTIFY_ICON in logos.ts).
 
+import { SPOTIFY_ICON } from "./logos.js";
 import { type OAuth2PresetEndpoints, noPresetOptions, oauth2Preset } from "./oauth2.js";
 import type { OAuth2Provider } from "./types.js";
 
@@ -46,7 +47,7 @@ export function spotifyAt(endpoints: OAuth2PresetEndpoints): OAuth2Provider {
       scopes: ["user-read-email"],
       profile: { providerUserId: "account_id", login: "id", name: "display_name", email: "email" },
     },
-    { userinfoQuery: [], icon: null },
+    { userinfoQuery: [], icon: SPOTIFY_ICON },
   );
 }
 
