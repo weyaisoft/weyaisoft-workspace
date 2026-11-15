@@ -803,7 +803,23 @@
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0033 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "app/spatial-runtime.test.mjs",
+     "check": "npm test -- spatial-runtime.test.mjs -t 'showcase capsule that knows'",
+     "result": "pass"
+    },
+    {
+     "path": "app/gallery-browser.test.mjs",
+     "check": "npm test -- gallery-browser.test.mjs -t 'each Gallery capsule draws'",
+     "result": "pass"
+    },
+    {
+     "path": "packages/cas/frame/pages.showcase.where.json",
+     "check": "python -B scripts/cas_pipeline.py",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0134",

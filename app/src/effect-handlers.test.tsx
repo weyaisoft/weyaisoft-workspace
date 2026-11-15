@@ -116,7 +116,7 @@ test('in the app, a navigate effect shows the page it names and a notice shows o
   hand(effect('navigate', 'open_capsule', { capsule: known('cas.pages.settings') }))
   await waitFor(() => expect(shown()).toEqual(['cas.pages.settings']))
   // Issue 703: a page an open step shows is a page change in the address, so Back returns from it.
-  expect(new URLSearchParams(location.search).get('page')).toBe('cas.pages.settings')
+  expect(new URLSearchParams(location.search).get('page')).toBe('settings')
   hand(effect('notice', 'notify', { to: known('me'), message: known('cas.trace.show') }))
   const root = container.querySelector('[data-capsule-id="cas.app"]')!
   expect(root.querySelector('.effect-notice')).toHaveTextContent('Show trace')

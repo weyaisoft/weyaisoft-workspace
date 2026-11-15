@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot', 'boxes']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -62,6 +62,7 @@ export async function options(argv, cwd = process.cwd()) {
       if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
       if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
       if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
+      if (kind[0] === 'resize') step.resize = size(step.resize)
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
@@ -85,6 +86,7 @@ async function step(page, entry, out, timeout) {
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
   else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
+  else if ('resize' in entry) await page.setViewportSize(entry.resize)
   else return shoot(page, entry.shot, out, entry.fullPage)
 }
 

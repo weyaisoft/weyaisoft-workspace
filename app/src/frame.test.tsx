@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { frameImage, pages } from './fixtures/frame'
-import { arrange, frameProps, lastStop, type Frame } from './frame'
+import { arrange, frameProps, lastStop, pageName, pageNamed, type Frame } from './frame'
 import type { AppImage, Capsule } from './image'
 
 let width = 1440
@@ -314,7 +314,7 @@ test('choosing a page records it in the address, and Back and Forward show the p
   const shown = () => pages.filter(page => at(page))
   const entries = history.length
   fireEvent.click(at('cas.header.tab1')!)
-  expect(new URLSearchParams(location.search).get('page')).toBe('cas.pages.settings')
+  expect(new URLSearchParams(location.search).get('page')).toBe('settings')
   // Choosing the page already shown adds no entry.
   fireEvent.click(at('cas.navigation.tab1')!)
   expect(history.length).toBe(entries + 1)
@@ -324,6 +324,21 @@ test('choosing a page records it in the address, and Back and Forward show the p
   expect(at('cas.header.tab0')!.getAttribute('aria-current')).toBe('page')
   await traverse(() => history.forward())
   expect(shown()).toEqual(['cas.pages.settings'])
+})
+
+// Fernhouse's walkthrough: the address showed its world's ids (?page=blank.today) and the tab said Capsuleer. A page is
+// written by the shortest end of its id no other page shares, an address naming a page by that name or by its id opens
+// it, and the tab takes the app's title.
+test('the address names a page by the end of its id, either opens it, and the tab is named after the app', () => {
+  expect(['blank.today', 'blank.plants'].map(id => pageName(['blank.today', 'blank.plants'], id))).toEqual(['today', 'plants'])
+  const shared = ['shop.pages.home', 'cas.pages.home', 'cas.pages.map']
+  expect(shared.map(id => pageName(shared, id))).toEqual(['shop.pages.home', 'cas.pages.home', 'map'])
+  expect(pageName(['home', 'cas.home'], 'cas.home')).toBe('cas.home')
+  expect([pageNamed(shared, 'map'), pageNamed(shared, 'cas.pages.map'), pageNamed(shared, 'home'), pageNamed(shared, null)])
+    .toEqual(['cas.pages.map', 'cas.pages.map', undefined, undefined])
+  const { at } = draw(undefined, 'settings')
+  expect(pages.filter(page => at(page))).toEqual(['cas.pages.settings'])
+  expect(document.title).toBe('Title cas.app')
 })
 
 // Issue 703: CAS writes ?page= itself now, so an address can outlive its page; it opens on the first page, not an error.
