@@ -61,17 +61,27 @@ OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A release older than this when the page's press arrives was not the click that sent it.
 
 
-def real_click(seen, rect, armed_at, now):
-    """Whether the last mouse press and release (win32.Clicks.seen()) were a real click inside rect: neither injected,
-    both inside, pressed no earlier than armed_at and released at most CLICK_FRESH_S before now."""
+def real_click(seen, rect, armed_at, now, at, scale, press=False):
+    """Whether the mouse input the hook saw last (win32.Clicks.seen()) is the owner's own click where the page got it:
+    the press and the release neither injected, both inside rect (the window, device px), the release where the page
+    says the click was (at: its clientX, clientY in page px, so an injected click the host reads after a real one
+    elsewhere is not passed off as it), pressed no earlier than armed_at, released at most CLICK_FRESH_S before now.
+    press: only the press so far (a drag starting), with the button still down."""
     down, up = seen.get("down"), seen.get("up")
-    if not (down and up and rect) or armed_at is None:
+    if not (down and rect and at) or armed_at is None:
         return False
+    px, py, near = rect[0] + at[0] * scale, rect[1] + at[1] * scale, 2 * scale + 2
 
-    def inside(event):
-        return rect[0] <= event[1] < rect[0] + rect[2] and rect[1] <= event[2] < rect[1] + rect[3]
+    def real(event):
+        return (not event[3] and rect[0] <= event[1] < rect[0] + rect[2] and rect[1] <= event[2] < rect[1] + rect[3]
+                and armed_at <= event[0])
 
-    return (not down[3] and not up[3] and inside(down) and inside(up) and armed_at <= down[0] <= up[0]
+    def here(event):
+        return abs(event[1] - px) <= near and abs(event[2] - py) <= near
+
+    if press:
+        return real(down) and here(down) and (up is None or up[0] < down[0]) and now - down[0] <= CLICK_FRESH_S
+    return (up is not None and real(down) and real(up) and here(up) and down[0] <= up[0]
             and now - up[0] <= CLICK_FRESH_S)
 
 
@@ -96,6 +106,7 @@ class Window:
         self.visible = self.shown_before = self.closed = self.dragging = False
         self.want = False
         self.sent = None  # The model JSON last handed to the page.
+        self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px).
@@ -131,7 +142,7 @@ class Window:
                 if self.closed or not self.ready.wait(60):
                     continue
                 if job[0] == "draw":
-                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({job[1]})")
+                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({job[1]}, {job[2]})")
                 elif job[0] == "js":
                     self.pw.run_js(job[1])
             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
@@ -143,7 +154,9 @@ class Window:
             if text == self.sent:
                 return False
             self.sent, self.model = text, model
-        self.jobs.put(("draw", text))
+            self.seq += 1
+            seq = self.seq
+        self.jobs.put(("draw", text, seq))
         return True
 
     # The window.
@@ -241,8 +254,9 @@ class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.clock = clock
-        self.clicks = win32.Clicks(clock)
-        self.ask_drawn = {}  # ask id -> when the page first drew it, shown, on the surface
+        self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
+        self.hook_on = None
+        self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
         self.view = behaviours.view
         self.tree = Tree(store)
         self.log_line = log
@@ -304,8 +318,35 @@ class Host:
                 if changed:
                     self.sync()
                 self.sync_ask(changed)
+                self.hook()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
+
+    def hook(self):
+        """The mouse hook is on while any HUD window shows, and only then."""
+        if any(w.visible for w in [*list(self.windows.values()), self.ask_window] if w is not None):
+            on = self.clicks.start()
+            if on != self.hook_on:
+                self.log("mouse hook on" if on else "the mouse hook is off, so no click on the HUD counts")
+            self.hook_on = on
+        elif self.hook_on is not None:
+            self.clicks.stop()
+            self.hook_on = None
+
+    def by_owner(self, window, message, armed_at=float("-inf"), press=False):
+        """Whether the page's message came from the owner's own mouse click on this window (real_click): only then does
+        it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
+        and keys (a keyboard hook would see every key he types) act as nobody."""
+        at = (message.get("x"), message.get("y"))
+        if message.get("pointer") is not True or not all(
+                isinstance(v, (int, float)) and not isinstance(v, bool) for v in at):
+            return False
+        seen, now = self.clicks.seen(), self.clock()
+        if not any(now - event[0] <= CLICK_FRESH_S for event in seen.values()):
+            self.log("the mouse hook saw no click for one the page got: Windows may have removed it; hooking again")
+            self.clicks.restart()
+            return False
+        return real_click(seen, win32.rect(window.hwnd), armed_at, now, at, win32.scale(window.hwnd), press)
 
     def _prepare(self, browser):
         window = self.by_title.get(browser.pywebview_window.title)
@@ -493,6 +534,9 @@ class Host:
             elif window.ask:
                 if kind == "press":
                     self.answer(window, message)
+            elif kind in ("press", "choose", "control", "drag") and not self.by_owner(window, message,
+                                                                                       press=kind == "drag"):
+                self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
             elif kind == "press":
                 node = self._own_node(window, message.get("node"))
                 if node and node["kind"] == "button" and node["fields"].get("behaviour"):
@@ -607,15 +651,12 @@ class Host:
             fresh, self.ask_shown = shown != self.ask_shown, shown
             self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
         if shown is None:
-            self.clicks.stop()
             if window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False
             window.want = False
             return
         window.want = True
-        if not self.clicks.start() and fresh:
-            self.log("ask: the mouse hook is off, so no click can answer the ask")
         if fresh or changed:
             self.present(window, self.ask_model(shown, pending[shown], window))
             if fresh:
@@ -623,14 +664,25 @@ class Host:
                          f"on {pending[shown]['node_id']}")
         if fresh and window.visible:
             self.raise_(window)
+        if window.drawn:
+            self.ask_seen(window, window.drawn)  # Catches a move that came with no drawn message.
+
+    def _ask_look(self, window):
+        """What the owner sees of the ask: the model the page was last handed and where the window is."""
+        return window.seq, tuple(win32.rect(window.hwnd) or ())
 
     def ask_seen(self, window, drawn):
-        """The page drew this ask and the window shows it where the page drew it: from now, plus answer_after_s, a
-        real click can answer it."""
+        """The page drew the newest model of this ask and the window shows it where the page drew it: from now, plus
+        answer_after_s, a real click can answer it. Drawn again differently (new wording or layout) or moved, the wait
+        starts again, so a button that moves under the pointer never takes a click meant for something else."""
         with self.lock:
             ask_id = self.ask_shown
-            if ask_id and drawn.get("ask") == ask_id and window.visible and drawn.get("frame") == window.frame:
-                self.ask_drawn.setdefault(ask_id, self.clock())
+            if not (ask_id and drawn.get("ask") == ask_id and drawn.get("seq") == window.seq and window.visible
+                    and drawn.get("frame") == window.frame):
+                return
+            look = self._ask_look(window)
+            if self.ask_drawn.get(ask_id, (None, None))[1] != look:
+                self.ask_drawn[ask_id] = (self.clock(), look)
 
     def ask_model(self, ask_id, ask, window):
         node = self.store.get(ask["node_id"])
@@ -660,9 +712,9 @@ class Host:
                 self.log("ask: a press for an ask that is not the one on the surface was ignored")
                 return
             drawn = self.ask_drawn.get(ask_id)
-            armed = None if drawn is None else drawn + self.permissions._setting("answer_after_s")
-            if message.get("pointer") is not True or not real_click(self.clicks.seen(), win32.rect(window.hwnd),
-                                                                    armed, self.clock()):
+            armed = (drawn[0] + self.permissions._setting("answer_after_s")
+                     if drawn and drawn[1] == self._ask_look(window) else None)  # Not as drawn then: not yet.
+            if not self.by_owner(window, message, armed):
                 self.log("ask: a press that was not the owner's mouse click on the ask was ignored")
                 return
             if node == APPROVE:

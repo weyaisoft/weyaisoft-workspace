@@ -238,12 +238,28 @@ class Clicks:
 
     def __init__(self, clock=time.monotonic):
         self.clock = clock
-        self.lock = threading.Lock()
+        self.lock = threading.Lock()  # Held only to read or write last: the hook never waits on anything slower.
+        self.life = threading.Lock()  # start, stop and restart one at a time, so there is never a second hook.
         self.last = {}  # "down" | "up" -> (at, x, y, injected)
         self.thread, self.thread_id, self.hooked = None, 0, False
 
     def start(self):
         """Watch from now on (a press seen before start() never counts); returns whether the hook is on."""
+        with self.life:
+            return self._start()
+
+    def stop(self):
+        with self.life:
+            self._stop()
+
+    def restart(self):
+        """A new hook. Windows removes a low-level hook that once answers too slowly (LowLevelHooksTimeout) and says
+        nothing, so the host calls this when a click reaches a page that the hook did not see."""
+        with self.life:
+            self._stop()
+            return self._start()
+
+    def _start(self):
         if self.thread is not None and self.thread.is_alive():
             return self.hooked
         with self.lock:
@@ -254,7 +270,7 @@ class Clicks:
         ready.wait(5)
         return self.hooked
 
-    def stop(self):
+    def _stop(self):
         thread, tid = self.thread, self.thread_id
         if thread is not None and thread.is_alive() and tid:
             user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)

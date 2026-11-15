@@ -112,36 +112,77 @@ class AsksAndEdit(unittest.TestCase):
         with self.assertRaises(Refused):
             self.tools.call("agent:alpha", "answer", {"ask_id": "not-an-ask"})
 
-    def test_only_a_real_click_on_the_ask_drawn_answers_it(self):
-        """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
-        surface answer_after_s, or a press for an ask the page did not draw never answers; the owner's real click does."""
+    def _host(self, now, seen, rect):
         from types import SimpleNamespace
         from unittest import mock
 
         from synapse_hud.host.host import Host
-        now = [100.0]
         host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
-        seen = {}
-        host.clicks = SimpleNamespace(seen=lambda: dict(seen), start=lambda: True, stop=lambda: None)
+        restarts = []
+        host.clicks = SimpleNamespace(seen=lambda: dict(seen), start=lambda: True, stop=lambda: None,
+                                      restart=lambda: restarts.append(1))
+        for target, value in (("rect", lambda hwnd: list(rect)), ("scale", lambda hwnd: 1.0)):
+            patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        return host, restarts
+
+    @staticmethod
+    def _click(seen, now, at, x=600, y=350, injected=False):
+        """The hook sees a press and release at device px (x, y); the page's click comes 0.1 s after."""
+        seen.update(down=(at, x, y, injected), up=(at + 0.1, x, y, injected))
+        now[0] = at + 0.2
+
+    def test_only_a_real_click_on_the_ask_drawn_answers_it(self):
+        """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
+        surface answer_after_s as it is now (drawn again or moved since), a press for an ask the page did not draw, or
+        an injected press read after a real click elsewhere never answers; the owner's real click does."""
+        from types import SimpleNamespace
+        now, seen, rect = [100.0], {}, [500, 300, 300, 120]
+        host, _ = self._host(now, seen, rect)
         first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
         ask_id = first["ask_id"]
-        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0})
+        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0}, seq=1)
         host.ask_shown = ask_id
-        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}})  # Drawn and shown at 100.0; counts from 101.0.
-        rect = [500, 300, 300, 120]
+        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 1})  # Drawn at 100.0; counts from 101.0.
 
-        def click(at, injected=False, ask=ask_id):
-            seen.update(down=(at, 600, 350, injected), up=(at + 0.1, 600, 350, injected))
-            now[0] = at + 0.2
-            with mock.patch("synapse_hud.host.host.win32.rect", return_value=rect), \
-                    mock.patch("synapse_hud.host.host.win32.cursor", return_value=(600, 350)):
-                host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask})
+        def press(at, injected=False, ask=ask_id, where=(100, 50)):
+            self._click(seen, now, at, injected=injected)
+            host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask,
+                                 "x": where[0], "y": where[1]})
             return self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"]
 
-        self.assertEqual(click(105.0, injected=True), "waiting")  # Another program's made-up click.
-        self.assertEqual(click(100.5), "waiting")  # It popped up under the pointer as he clicked something else.
-        self.assertEqual(click(105.0, ask="ask-0123456789abcdef"), "waiting")  # The page drew another ask.
-        self.assertEqual(click(106.0), "approved")
+        self.assertEqual(press(105.0, injected=True), "waiting")  # Another program's made-up click.
+        self.assertEqual(press(100.5), "waiting")  # It popped up under the pointer as he clicked something else.
+        self.assertEqual(press(105.0, ask="ask-0123456789abcdef"), "waiting")  # The page drew another ask.
+        self.assertEqual(press(105.0, where=(250, 50)), "waiting")  # The page's click was not where he clicked.
+        window.seq = 2  # Drawn again (new wording or layout): the wait starts again from when the page drew it.
+        self.assertEqual(press(106.0), "waiting")
+        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 2})  # At 106.2.
+        rect[0] = 520  # Moved: the wait starts again.
+        self.assertEqual(press(107.5, where=(80, 50)), "waiting")
+        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 2})  # At 107.7.
+        self.assertEqual(press(108.0, where=(80, 50)), "waiting")
+        self.assertEqual(press(109.0, where=(80, 50)), "approved")
+
+    def test_a_dock_acts_as_owner_only_on_his_real_click(self):
+        """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
+        does. A click the page got that the hook never saw means Windows dropped the hook: it is hooked again."""
+        from types import SimpleNamespace
+        now, seen = [100.0], {}
+        host, restarts = self._host(now, seen, [500, 300, 300, 120])
+        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
+        press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
+        host.on_message(window, press)
+        self.assertEqual((self.hud.view.edit, restarts), (False, [1]))  # The hook saw nothing: hooked again.
+        self._click(seen, now, 105.0, injected=True)
+        host.on_message(window, press)
+        self.assertFalse(self.hud.view.edit)
+        self._click(seen, now, 106.0)
+        host.on_message(window, {**press, "pointer": False})  # A key or a script on the page, not the mouse.
+        self.assertFalse(self.hud.view.edit)
+        host.on_message(window, press)
+        self.assertEqual((self.hud.view.edit, restarts), (True, [1]))
 
     def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
         heard = []
