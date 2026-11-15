@@ -579,3 +579,11 @@ failures:
     status: closed
     fix: 'PR 762: core 22 adds open_folder, list_folder, read_folder_file and save_to_folder and the folder.listed event; capc checks a script declares them and that a folder is a group capsule; the app holds the grant per group capsule while the page is open, reads only plain names in it and previews a save before it writes'
     test: {file: app/src/file-effects.test.tsx, name: 'read_folder_file reads only a file directly in the folder granted to that capsule'}
+  - id: FAIL-0072
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A script could not be read or edited as text: BRN-0111 says a text view shows and edits a script as text, and no renderer, text form or save path existed, so a script could only be changed capsule by capsule.'
+    concerns: {code: app/src/script-text.ts}
+    status: closed
+    fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
+    test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}
