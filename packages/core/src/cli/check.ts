@@ -443,11 +443,13 @@ export function discoveryUrl(issuer: string): string {
  * from the configured value is a problem naming both; userinfo_endpoint only when the config sets one. A
  * token_endpoint_auth_methods_supported list that is present without client_secret_basic is a problem; an absent one
  * means client_secret_basic, the specification's default. For tokenAuth post the list must be present and list
- * client_secret_post. For a provider that exchanges without a secret
+ * client_secret_post, except for a named provider whose tokenAuth was settled from the provider's own documentation
+ * (tokenAuthDocumentedAt, linkedin()): an absent list is accepted for it, and `note` is given a line saying so and
+ * why. For a provider that exchanges without a secret
  * (tokenAuth none, the evoHub() preset, ARC-0054) the list must be present and list none. Returns the problems,
  * empty when the document matches.
  */
-export async function compareDiscovery(providerId: string, settings: OidcSettings): Promise<Problem[]> {
+export async function compareDiscovery(providerId: string, settings: OidcSettings, note: (line: string) => void = () => {}): Promise<Problem[]> {
   const url = discoveryUrl(settings.issuer);
   const subject = `the discovery document of provider ${providerId} (${url})`;
   const document = await requestJsonObject(url, { method: "GET", headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
@@ -476,8 +478,13 @@ export async function compareDiscovery(providerId: string, settings: OidcSetting
       });
     }
   } else if (settings.tokenAuth === "post") {
-    // An absent list means client_secret_basic alone, so a provider that posts its secret needs the list to name it.
-    if (!(Array.isArray(methods) && methods.includes("client_secret_post"))) {
+    // An absent list means client_secret_basic alone, so a provider that posts its secret needs the list to name it,
+    // unless a preset inside the package settled the method from the provider's own documentation.
+    if (methods === undefined && settings.tokenAuthDocumentedAt !== undefined) {
+      note(
+        `The discovery document of provider ${providerId} lists no token_endpoint_auth_methods_supported. Accepted: this provider's client_secret_post was settled from the provider's own documentation (${settings.tokenAuthDocumentedAt}).`,
+      );
+    } else if (!(Array.isArray(methods) && methods.includes("client_secret_post"))) {
       problems.push({
         subject,
         problem: "token_endpoint_auth_methods_supported does not list client_secret_post, the method this provider uses, so sign-in through it cannot work",
@@ -683,7 +690,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
         });
         continue;
       }
-      const problems = await compareDiscovery(id, settings);
+      const problems = await compareDiscovery(id, settings, (line) => report.note(line));
       for (const problem of problems) report.problem(problem);
       if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);
       // These two hold whether or not the hub answered: they come from the config alone (ARC-0054).

@@ -35,9 +35,12 @@
 // credentials and core's clock (Apple's signed secret); response_mode=form_post, whose provider core gives a POST
 // callback that only hands over to the GET one (usesFormPost below); and postedUserName, which reads a display name from
 // the form_post callback's unsigned user field when neither the user-info answer nor the id_token gave one. The six
-// presets of IMP-0106 add three more preset-only rules: acceptClaims, a check on the verified claims that can only
-// refuse (Microsoft's tenant rule); emailNeverVerified (Microsoft's unverified email claim); and secretVariable, which
-// names the variable a computed secret is made from (Apple's EVO_AUTH_APPLE_PRIVATE_KEY, secretVariableOf below).
+// presets of IMP-0106 add four more preset-only rules: acceptClaims, a check on the verified claims that can only
+// refuse (Microsoft's tenant rule); emailNeverVerified (Microsoft's unverified email claim); secretVariable, which
+// names the variable a computed secret is made from (Apple's EVO_AUTH_APPLE_PRIVATE_KEY, secretVariableOf below); and
+// tokenAuthDocumentedAt, the provider's own page that settled its tokenAuth, with which evo-auth check accepts a
+// discovery document that lists no token endpoint auth methods (LinkedIn's). An app's own oidc() keeps the strict
+// reading: an absent list means client_secret_basic only.
 
 import type { ProviderCredentials } from "../secrets/index.js";
 import { type IssuerTemplate, verifyIdToken } from "./id-token.js";
@@ -135,6 +138,11 @@ export interface OidcSettings {
    * place of the claim.
    */
   readonly issuerTemplate?: string;
+  /**
+   * A named provider's own page that settled its tokenAuth (linkedin()); absent for any other provider. evo-auth check
+   * then accepts a discovery document with no token_endpoint_auth_methods_supported, and says so.
+   */
+  readonly tokenAuthDocumentedAt?: string;
 }
 
 const OPTIONS = [
@@ -254,6 +262,11 @@ export interface OidcPresetRules {
    * EVO_AUTH_{ID}_PRIVATE_KEY (apple(), whose secret is computed from that key). Only with clientSecret.
    */
   readonly secretVariable?: "PRIVATE_KEY" | null;
+  /**
+   * The address of the provider's own page that settled its tokenAuth, for a provider whose discovery document lists
+   * no token endpoint auth methods (linkedin()). evo-auth check accepts such a document for this provider only.
+   */
+  readonly tokenAuthDocumentedAt?: string | null;
 }
 
 /** The rules every oidc() and evoHub() provider has. */
@@ -385,6 +398,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
   const acceptClaims = rules.acceptClaims ?? null;
   const emailNeverVerified = rules.emailNeverVerified === true;
   const secretVariable = rules.secretVariable ?? null;
+  const tokenAuthDocumentedAt = rules.tokenAuthDocumentedAt ?? null;
   // Rules a preset can only get wrong in code, never through a request: a public client has no secret to compute, a
   // posted user field exists only with form_post, and a secret variable of its own only feeds a computed secret.
   if (computeSecret !== null && tokenAuth === "none") throw new TypeError("oidcPreset: a computed client secret needs tokenAuth basic or post");
@@ -545,6 +559,7 @@ function buildOidc(checks: OptionChecks, given: Record<string, unknown>, tokenAu
       userinfoEndpoint,
       tokenAuth,
       ...(issuerTemplate === undefined ? {} : { issuerTemplate: issuerTemplate.template }),
+      ...(tokenAuthDocumentedAt === null ? {} : { tokenAuthDocumentedAt }),
     }),
   );
   Object.defineProperty(fetchProfile, OIDC_MARK, { value: true });

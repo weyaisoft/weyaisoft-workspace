@@ -2,12 +2,15 @@
 // as a template (https://login.microsoftonline.com/{tenantid}/v2.0 for common and organizations, one tenant's id for
 // consumers), and check accepts either form against the preset's issuer template while still reporting any other
 // issuer; apple() is asked for EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY, and the key's value is among
-// the secrets check redacts. A provider without a template is compared exactly, as before.
+// the secrets check redacts. A provider without a template is compared exactly, as before. linkedin()'s client_secret_post
+// was settled from LinkedIn's own page, so check accepts its discovery document's missing token auth list and says why;
+// an app's own oidc() with the same document is still told its list does not name client_secret_post.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { compareDiscovery, matchesIssuerTemplate, secretValues } from "../../src/cli/check.js";
 import { apple } from "../../src/providers/apple.js";
+import { LINKEDIN_TOKEN_AUTH_PAGE, linkedinAt } from "../../src/providers/linkedin.js";
 import { microsoft } from "../../src/providers/microsoft.js";
 import { type OidcSettings, oidc, oidcSettingsOf } from "../../src/providers/oidc.js";
 import { providerCredentialIssues, providerCredentialNamesOf } from "../../src/secrets/index.js";
@@ -68,6 +71,41 @@ describe("compareDiscovery with a templated issuer", () => {
     expect(problems.map((each) => each.problem)).toEqual([`issuer differs from the config; the config's issuer is ${urls.issuer}`]);
     fake.setDiscovery({ issuer: `${urls.issuer}/{tenantid}/v2.0` });
     expect(await compareDiscovery("acme", { ...settings, issuerTemplate: undefined })).toHaveLength(1);
+  });
+});
+
+describe("compareDiscovery with no token_endpoint_auth_methods_supported", () => {
+  let fake: FakeOidc;
+  let urls: FakeOidcUrls;
+  beforeAll(async () => {
+    fake = createFakeOidc({ clientAuthMethod: "post" });
+    urls = await fake.start();
+    fake.setDiscovery({ token_endpoint_auth_methods_supported: undefined });
+  });
+  afterAll(async () => {
+    await fake.stop();
+  });
+  const endpoints = () => ({ authorizationEndpoint: urls.authorizationEndpoint, tokenEndpoint: urls.tokenEndpoint, jwksUri: urls.jwksUri, userinfoEndpoint: urls.userinfoEndpoint });
+
+  it("accepts it for linkedin(), whose method LinkedIn's own page settled, and prints a line saying so and why", async () => {
+    // The fake's own address stands in for LinkedIn's issuer, as the templated case above does for Microsoft's.
+    const settings = { ...(oidcSettingsOf(linkedinAt("linkedin", endpoints())) as OidcSettings), issuer: urls.issuer };
+    const notes: string[] = [];
+    expect(await compareDiscovery("linkedin", settings, (line) => notes.push(line))).toEqual([]);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain("lists no token_endpoint_auth_methods_supported");
+    expect(notes[0]).toContain(LINKEDIN_TOKEN_AUTH_PAGE);
+  });
+
+  it("keeps the strict reading for an app's own oidc() posting its secret: the absent list means Basic only", async () => {
+    const settings = oidcSettingsOf(oidc({ id: "acme", label: "Acme", issuer: urls.issuer, ...endpoints(), tokenAuth: "post" })) as OidcSettings;
+    expect(settings.tokenAuthDocumentedAt).toBeUndefined();
+    const notes: string[] = [];
+    const problems = await compareDiscovery("acme", settings, (line) => notes.push(line));
+    expect(problems.map((each) => each.problem)).toEqual([
+      "token_endpoint_auth_methods_supported does not list client_secret_post, the method this provider uses, so sign-in through it cannot work",
+    ]);
+    expect(notes).toEqual([]);
   });
 });
 

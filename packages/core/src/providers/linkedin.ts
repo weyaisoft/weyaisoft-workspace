@@ -8,7 +8,8 @@
 // The document names no token endpoint authentication method, so it was settled from LinkedIn's own page
 // (https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow, step 3, read 2026-11-14):
 // the code is exchanged by a form POST carrying client_id and client_secret in the body, both required, and HTTP Basic
-// is not described. So linkedin() authenticates by client_secret_post. LinkedIn's page on its id_token
+// is not described. So linkedin() authenticates by client_secret_post, and evo-auth check accepts the document's missing
+// list for it, naming that page (tokenAuthDocumentedAt). LinkedIn's page on its id_token
 // (https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2) lists only
 // iss, sub, aud, iat and exp in it and documents name, picture, email and email_verified in the user-info answer, so
 // linkedin() asks the user-info endpoint, whose sub must equal the id_token's. LinkedIn has no username claim, so
@@ -38,6 +39,9 @@ export const LINKEDIN_ENDPOINTS: LinkedinEndpoints = Object.freeze({
   userinfoEndpoint: "https://api.linkedin.com/v2/userinfo",
 });
 
+/** LinkedIn's page that describes its token exchange, from which linkedin()'s client_secret_post was settled. */
+export const LINKEDIN_TOKEN_AUTH_PAGE = "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow";
+
 const ENDPOINTS = ["authorizationEndpoint", "tokenEndpoint", "jwksUri", "userinfoEndpoint"] as const;
 
 /**
@@ -56,7 +60,14 @@ export function linkedinAt(caller: string, endpoints: LinkedinEndpoints): OidcPr
   settings["scopes"] = ["openid", "profile", "email"];
   settings["profile"] = { login: "email" };
   settings["tokenAuth"] = "post";
-  return oidcPreset(checks, settings, { otherIssuers: [], reauthenticate: "login", hostedDomain: null, selectAccount: false, icon: null });
+  return oidcPreset(checks, settings, {
+    otherIssuers: [],
+    reauthenticate: "login",
+    hostedDomain: null,
+    selectAccount: false,
+    icon: null,
+    tokenAuthDocumentedAt: LINKEDIN_TOKEN_AUTH_PAGE,
+  });
 }
 
 /** The provider for LinkedIn. It takes no options: its endpoints are fixed, so a config cannot point it elsewhere. */

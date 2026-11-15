@@ -215,7 +215,7 @@ Signs people in with a Microsoft account. In the Microsoft Entra admin center, u
 
 Signs people in with their Apple Account. It needs a paid Apple Developer membership. In Certificates, Identifiers & Profiles, create a Services ID with Sign in with Apple turned on, and give it your domain and the callback address; Apple accepts only an `https` address on a domain name, not `localhost`. Then create a key with Sign in with Apple turned on and download its `.p8` file, which Apple gives only once. Set `EVO_AUTH_APPLE_CLIENT_ID` to the Services ID and `EVO_AUTH_APPLE_PRIVATE_KEY` to the text of the `.p8` file (its line breaks may be written as `\n`). There is no `EVO_AUTH_APPLE_CLIENT_SECRET`: each sign-in signs a short-lived client secret with that key. Pass your Team ID and the key's Key ID as `teamId` and `keyId`; they are not secret.
 
-Apple sends the user's name only the first time they sign in to your app, so that first sign-in stores it; on later sign-ins the display name is the email, as for any provider that sends no name. The login is the email, which may be a private relay address. Apple answers with a form POST to the callback, which EVO_AUTH hands over to the usual callback (see [What a named provider can add](#what-a-named-provider-can-add)).
+Apple sends the user's name only the first time they sign in to your app, so that first sign-in stores it, and later sign-ins keep it. This holds for every provider: a sign-in that brings no name leaves the stored name as it is, and only a new user with no name gets the login as their name. The login is the email, which may be a private relay address. Apple answers with a form POST to the callback, which EVO_AUTH hands over to the usual callback (see [What a named provider can add](#what-a-named-provider-can-add)).
 
 ### gitlab()
 
@@ -225,13 +225,15 @@ Signs people in with GitLab.com, or with a self-managed GitLab when you pass its
 
 Signs people in with Sign in with Slack. At api.slack.com/apps, create an app; under OAuth & Permissions add the callback address as a redirect URL and add the user token scopes `openid`, `profile` and `email`. Set `EVO_AUTH_SLACK_CLIENT_ID` and `EVO_AUTH_SLACK_CLIENT_SECRET` to the client id and secret under Basic Information. The picture comes from Slack's user-info answer, and the login is the email.
 
+The account is found by Slack's `sub` alone. Slack's [users.identity page](https://docs.slack.dev/reference/methods/users.identity/) says: "User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs." The team id is not part of the key, because Slack says it may change, and a key that changes would cut a user off from their account. In an Enterprise organisation one person keeps the same id across its workspaces, so they have one account.
+
 ### twitch()
 
 Signs people in with Twitch. In the Twitch Developer Console, register an application with the callback address as its OAuth redirect URL and the client type Confidential, then create a new secret. Set `EVO_AUTH_TWITCH_CLIENT_ID` and `EVO_AUTH_TWITCH_CLIENT_SECRET`. The sign-in asks for the `user:read:email` scope and the email, picture and display name in the id_token. Twitch has no separate name, so the display name and the login are both the Twitch display name.
 
 ### linkedin()
 
-Signs people in with Sign In with LinkedIn using OpenID Connect. In the LinkedIn Developer Portal, create an app, add the product Sign In with LinkedIn using OpenID Connect, and on the Auth tab add the callback address as an authorized redirect URL. Set `EVO_AUTH_LINKEDIN_CLIENT_ID` and `EVO_AUTH_LINKEDIN_CLIENT_SECRET`. LinkedIn's discovery document names no token authentication method; its documentation sends the client id and secret in the form body, so `linkedin()` does that. The profile comes from LinkedIn's user-info answer, and the login is the email.
+Signs people in with Sign In with LinkedIn using OpenID Connect. In the LinkedIn Developer Portal, create an app, add the product Sign In with LinkedIn using OpenID Connect, and on the Auth tab add the callback address as an authorized redirect URL. Set `EVO_AUTH_LINKEDIN_CLIENT_ID` and `EVO_AUTH_LINKEDIN_CLIENT_SECRET`. LinkedIn's discovery document names no token authentication method; its documentation sends the client id and secret in the form body, so `linkedin()` does that, and `evo-auth check` accepts the missing list for it with a line saying why. A provider you make with `oidc()` gets no such allowance: a missing list means HTTP Basic only. The profile comes from LinkedIn's user-info answer, and the login is the email.
 
 ## Which account: selectAccount
 

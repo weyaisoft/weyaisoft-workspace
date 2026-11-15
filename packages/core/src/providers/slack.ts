@@ -12,6 +12,13 @@
 // So slack() asks the user-info endpoint, whose sub must equal the id_token's, and reads name, picture, email and
 // email_verified from it first. Slack has no username claim, so login is the email, display data like every login. The
 // credentials come from EVO_AUTH_SLACK_CLIENT_ID and EVO_AUTH_SLACK_CLIENT_SECRET. It carries no icon (logos.ts).
+//
+// The account is found by sub alone, as for every provider. Slack's users.identity page
+// (https://docs.slack.dev/reference/methods/users.identity/, the page about sign-in) says: "User IDs are now globally
+// unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different
+// user IDs." The team id is not part of the key: Slack's user object page says it may change at any time, and a key
+// that changes would orphan the account. In an Enterprise organisation one person keeps one id across its workspaces,
+// so they have one account.
 
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";

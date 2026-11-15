@@ -14,7 +14,7 @@ import { importVerifyKey, verifyEs256 } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, utf8 } from "../../src/crypto/encoding.js";
 import { APPLE_ISSUER, apple, appleAt } from "../../src/providers/apple.js";
 import { GITLAB_ISSUER, gitlab } from "../../src/providers/gitlab.js";
-import { LINKEDIN_ENDPOINTS, LINKEDIN_ISSUER, linkedin, linkedinAt } from "../../src/providers/linkedin.js";
+import { LINKEDIN_ENDPOINTS, LINKEDIN_ISSUER, LINKEDIN_TOKEN_AUTH_PAGE, linkedin, linkedinAt } from "../../src/providers/linkedin.js";
 import { MICROSOFT_CONSUMERS_TENANT, microsoft, microsoftAt } from "../../src/providers/microsoft.js";
 import { oidc, oidcSettingsOf } from "../../src/providers/oidc.js";
 import { SLACK_ENDPOINTS, SLACK_ISSUER, slack, slackAt } from "../../src/providers/slack.js";
@@ -215,7 +215,7 @@ describe("linkedin()", () => {
     const provider = linkedin();
     expect(provider).toMatchObject({ id: "linkedin", kind: "oidc", label: "LinkedIn" });
     expect(provider.icon).toBeUndefined();
-    expect(oidcSettingsOf(provider)).toEqual({ issuer: LINKEDIN_ISSUER, ...LINKEDIN_ENDPOINTS, tokenAuth: "post" });
+    expect(oidcSettingsOf(provider)).toEqual({ issuer: LINKEDIN_ISSUER, ...LINKEDIN_ENDPOINTS, tokenAuth: "post", tokenAuthDocumentedAt: LINKEDIN_TOKEN_AUTH_PAGE });
   });
 
   it("posts its secret and maps the profile from the user-info answer, with the email as the login", async () => {
@@ -422,9 +422,8 @@ describe("apple()", () => {
     expect(world.adapter.dump("accounts")[0]).toMatchObject({ provider: "apple", providerUserId: SUB, login: RELAY });
     expect(world.adapter.dump("users")[0]).toMatchObject({ displayName: "Grace Hopper" });
 
-    // Apple sends no user field after the first time: the same user signs in, with a freshly signed secret. What the
-    // stored name becomes is core's sign-in rule, not the preset's: a sign-in whose provider gives no name stores the
-    // login as the display name (boundedProfile in src/oauth/callback.ts), so it is not asserted here.
+    // Apple sends no user field after the first time: the same user signs in, with a freshly signed secret, and keeps
+    // the stored name, since a sign-in with no name of its own leaves it as it is.
     fake.setFormPostUser(null);
     sharedClock.set(DEFAULT_CLOCK_START + 60_000);
     const later = await formPostTrip(world);
@@ -432,6 +431,7 @@ describe("apple()", () => {
     expect(presented).toHaveLength(2);
     expect(presented[1]).not.toBe(presented[0]);
     expect(world.adapter.dump("users")).toHaveLength(1);
+    expect(world.adapter.dump("users")[0]).toMatchObject({ displayName: "Grace Hopper" });
     const logged = JSON.stringify(world.logLines);
     expect(logged).not.toContain(privateKeyPem.split("\n")[1]);
     expect(logged).not.toContain("Hopper");
