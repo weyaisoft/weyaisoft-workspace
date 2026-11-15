@@ -265,15 +265,16 @@ export function secondFactorCases(test: AnyTest, label: string): void {
         const password = passwordOf("required", browserName);
         await signUpThroughSetUp(page, context, address, password);
         expect(await hasSession(page)).toBe(true);
+        const origin = new URL(page.url()).origin;
 
         await twoStep.removeAsAdmin({ page, address });
 
-        // Their session ended with the removal, and the next sign-in asks for set-up again.
-        // The refresh is refused at once. A page still holding an unexpired access token learns it at its next refresh,
-        // so the page is opened again after it; and the page's own refresh answers 401 with a body that does not finish
-        // on the Convex stack, so the network never goes quiet there: the signed-out header is what is waited for.
-        await page.goto("/");
-        expect(await hasSession(page)).toBe(false);
+        // Their session ended with the removal: the refresh is refused at once, asked here through the context's own
+        // request client (its cookies, and the refusal's cleared cookies, are the browser's). A page still holding an
+        // unexpired access token would learn it only at its next refresh, so the page is opened after this. The page's
+        // own refresh then answers 401 with a body that does not finish on the Convex stack, so the network never goes
+        // quiet there: the signed-out header is what is waited for, and the next sign-in asks for set-up again.
+        expect((await context.request.post(`${origin}/auth/token`, { headers: { Origin: origin } })).status()).toBe(401);
         await page.goto("/");
         await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true })).toBeVisible({ timeout: 30_000 });
         await toPasswordStep(page, address);
