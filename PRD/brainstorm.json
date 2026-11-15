@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 3,
+ "revision": 6,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -417,7 +417,7 @@
   },
   {
    "id": "BRN-0120",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Capsule caches",
    "description": "Archived as BRN-0020 (kind product_idea). owner asked about capsule caches. Decided with WWUD - a cache op in logic that rides out a data blip by keeping the last known value up to a maximum age; caching a capsule's resolved settings in the app, keyed by revisions, never as stored copies in the Fork; and no separate library cache, since reuse by reference (BRN-0010) already gives one.",
@@ -430,9 +430,24 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0020 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added. (1) Wholesale's Roaster probe (packages/cas/frame/pages.wholesale.probe*.json, words in text.en-GB.json) reads the probe's world variable through a cache with max_age_ms 30000; the app steps a program with a cache each second on the wall clock (app/src/capsule-machines.ts), so through a gap in the feed it shows the last reading, marked as such, and after 30 seconds says there is no reading. Seen in CAS at 1440x900. (2) The live store keeps each capsule's settings as the stored values resolve them between updates, keyed by those values' revisions (and values), in the app only (app/src/store.ts resolvedSettings): what it draws equals withStoredValues; one update over 2101 stored values on CAS's 1055 capsules took a median 26.4 ms before and 1.5 ms after. (3) needs nothing new."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "app/capsule-machines.test.mjs",
+     "check": "npm test -- capsule-machines.test.mjs -t 'roaster probe'",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/resolved-settings.test.ts",
+     "check": "npm test -- src/resolved-settings.test.ts",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0121",
@@ -539,7 +554,7 @@
   },
   {
    "id": "BRN-0126",
-   "revision": 1,
+   "revision": 2,
    "kind": "standing_rule",
    "title": "Build CAS fail fast, fix first, and let every failure leave a test",
    "description": "Archived as BRN-0026 (kind process_idea). owner - as we build CAS, find and fix failures in the schemas and recompile as we go, noting failures, fail fast and fix first. Each piece of CAS is built as capsules and compiled; the first failure stops the build; it is classed as a wrong capsule, a schema that can't express the need, or a compiler fault; it is fixed at that level and leaves a valid and a refused example or a regression test; it is logged, and the build recompiles before moving on. The failure log becomes the list of what the platform couldn't do.",
@@ -552,9 +567,24 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0026 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: the failure log (packages/cas/failures.yaml) is back-filled with the platform failures fixed since FAIL-0022: nine in the capsules, schemas and compiler (FAIL-0023 to FAIL-0031, PRs 614 to 717) and a new platform_code class for gaps in the renderer, runtime, store and agent tool (FAIL-0032 to FAIL-0055, PRs 515 to 713), each with its class, fix and regression test or examples, and checked against templates/schemas/failure-log.schema.json. The pre-push hook refuses a fix/ branch, or a commit that says it fixes something, that changes the schemas, catalogue, compiler or that platform code (not its tests) without a log entry; the workflow skill says when an entry is written."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "packages/cas/failures.yaml",
+     "check": "python -B scripts/failure_log.py",
+     "result": "pass"
+    },
+    {
+     "path": "scripts/tests/test_failure_log.py",
+     "check": "python -B -m unittest -f scripts.tests.test_failure_log",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0127",
@@ -844,7 +874,7 @@
   },
   {
    "id": "BRN-0136",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "A capability matrix, generated from the schemas, for discovering what features can do together",
    "description": "Archived as BRN-0036 (kind product_idea). owner - a capabilities matrix for cross-feature discovery and feature combinations. The lead's design - generate it from the schemas, never by hand, in three views. What each capsule type can do (forms, setting groups, events it raises, actions it accepts, and the abilities it can switch on such as spatial awareness, signals and history). What can contain what (which types may live inside which). What can drive what (which events and outputs can feed which inputs and actions), which shows untried combinations and dead ends - an event nothing listens to, an action nothing can trigger. It lists pairs, not every combination, so it stays manageable as types grow.",
@@ -878,9 +908,44 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0036 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: CAS's Map page now shows every view of the generated matrix. Types gives each type's forms, parts, what each host can contain, setting groups, events, actions and the abilities it can switch on; What drives what starts with the dead-end report (events nothing listens to, actions nothing can trigger) before its events, ops, effects and the value types that pair outputs with inputs."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "evidence/BRN-0136/types-panel-contains.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile evidence), Map page, branch feat/capability-matrix-abilities: Types unfolded, the panel row open: renderer, forms, parts, what its children host can hold, setting groups and events.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0136/types-panel-abilities.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile evidence), Map page, branch feat/capability-matrix-abilities: the same panel row scrolled to its abilities, one line per setting group (behaviour shows spatial and the signal_* settings, state shows history), each marked when it starts on.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0136/drives-dead-ends.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile evidence), Map page, branch feat/capability-matrix-abilities: What drives what unfolded: its Dead ends section lists the five events report.json says nothing listens to, two opened to what they are and the capsule types that raise them.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0136/drives-pairs.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (store capsuleer-dev, profile evidence), Map page, branch feat/capability-matrix-abilities: What drives what, Values that join ports: the bool row open to the op ports that give it and the ones that take it.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/map-types.test.tsx",
+     "check": "npx vitest run --configLoader runner --bail 1 src/map-types.test.tsx src/map-drives.test.tsx (from app/): 2 files, 11 tests passed (run with map-types-browser.test.mjs: 3 files, 17 tests); rows carry every type's setting groups and abilities, and the drives view's first section is report.json's dead ends.",
+     "result": "pass"
+    },
+    {
+     "path": "app/map-types-browser.test.mjs",
+     "check": "npx vitest run --configLoader runner --bail 1 map-types-browser.test.mjs (from app/): 6 tests passed; the real image in Chrome at 1440, 375 and 320 px opens a type to its groups and abilities, and What drives what to its dead ends, by keyboard.",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0137",
