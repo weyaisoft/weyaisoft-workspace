@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 112,
+  "revision": 113,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -38886,11 +38886,11 @@
     },
     {
       "id": "TST-0161",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "SignIn's email screens and the development mailbox page look like the approved mockup",
       "description": "Review 15 section 2, React: all new screens need mockups first, and the build is looked at against them, as TST-0139 did for the provider marks. The screenshots are taken from the example in the three engines and looked at; it is not part of the automated suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38990,7 +38990,18 @@
           "review_note": "Read IMP-0102 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "PRD/mockups/REQ-0163.html",
+          "check": "screenshots of both examples in three engines, in a virtual machine on the Ubuntu server, 15 November 2026, compared with the mockup's states",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/email/message.ts",
+          "check": "every built-in email as the examples' mailbox page shows it, looked at against the mockup's E states",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38999,6 +39010,10 @@
         {
           "revision": 2,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (SignIn's steps): the steps name the mockup's new states, B7 and B8, the two emails E4 and E5 and the admin invitation form D3 and D4."
+        },
+        {
+          "revision": 3,
+          "summary": "Looked at on 15 November 2026. The implementor of the email design branch (t3/email-design, head ad16212a, merged) took 68 screenshots at 1440 by 900 in a virtual machine on the Ubuntu server made with the fleet-vm tool, from both examples: in Chromium, the sign-in card, the code step, the link landing and every email as the mailbox page shows it (sign-in with code and link, link only, code only, and on the Convex example the invitation), each as Email and Plain text, on the light and the dark page; in Firefox and WebKit, the card, the code step, the landing and the mailbox on the light page. It compared each with the mockup's states and reports the three engines render the same, nothing overflows, and a long link wraps inside the message. Reviewer A compared the sign-in email in light and the invitation in dark with the mockup's E2. The lead looked at four of them (the Node example's sign-in email with code and button, the Convex example's invitation, the code-only email on the dark page, the link landing titled with the app's name) and, from the earlier build of the screens (IMP-0102), seven Chromium screenshots of the card, the code step, the link-only step, the link landing, the other-browser message, the admin invitation and the mailbox: they follow the mockup. Differences from the mockup, as ruled in review 15 section 5: the email stays light on the dark page (the mockup drew a dark email; the ruling is light only, because mail clients apply their own dark mode); the expiry sentence is relative, not a clock time; the app is named by appName, with the hostname as the fallback. Not checked: real mail clients; classic Outlook for Windows ignores max-width, so there the email stretches to the reading pane (triage, packages/core/src/email/message.ts). The sign-up, verify-address, reset and account-notice emails use the same frame but no example sends them yet; they are looked at with IMP-0103. The screenshots are kept in the lead's scratch (temp/email-design/shots/ and temp/review15-email-react/shots/)."
         }
       ],
       "steps": [
