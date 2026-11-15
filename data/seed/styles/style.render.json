@@ -1,0 +1,207 @@
+{
+  "id": "style.render",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Render look",
+  "description": "How the render tool lays out a sheet and draws its layers (ARC-0012): the desk under each tile, captions, the layer colours and sizes, which view each state name stands for, the problem rules, how before and after finds a change, and the defaults a render starts from.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "render"
+    ],
+    "vars": {
+      "r-font": "\"Segoe UI\", system-ui, sans-serif",
+      "r-mono": "Consolas, \"Cascadia Mono\", monospace",
+      "r-sheet": "#0d1424",
+      "r-ink": "#eef2f9",
+      "r-muted": "#a9b6cc",
+      "r-rule": "#2a3a58",
+      "r-desk-1": "#30496f",
+      "r-desk-2": "#1b2842",
+      "r-desk-3": "#0d1424",
+      "r-desk-light-1": "#e4edf8",
+      "r-desk-light-2": "#c4d5ec",
+      "r-desk-light-3": "#a8bfdf",
+      "r-sheet-pad": {
+        "px": 28
+      },
+      "r-head-gap": {
+        "px": 6
+      },
+      "r-title": {
+        "px": 20
+      },
+      "r-note": {
+        "px": 12.5
+      },
+      "r-gap-x": {
+        "px": 20
+      },
+      "r-gap-y": {
+        "px": 22
+      },
+      "r-tile-pad": {
+        "px": 18
+      },
+      "r-tile-radius": {
+        "px": 10
+      },
+      "r-tile-edge": "#24324d",
+      "r-cap": {
+        "px": 12.5
+      },
+      "r-cap-sub": {
+        "px": 11.5
+      },
+      "r-room": {
+        "px": 34
+      },
+      "r-tag": {
+        "px": 10
+      },
+      "r-tag-pad": "1px 5px",
+      "r-tag-radius": {
+        "px": 4
+      },
+      "r-line": {
+        "px": 1
+      },
+      "r-thick": {
+        "px": 2
+      },
+      "r-leader": {
+        "px": 10
+      },
+      "r-id": "#5ad1e6",
+      "r-id-ink": "#06222a",
+      "r-bounds": "#5ad1e6",
+      "r-size-ink": "#e9fbff",
+      "r-size-bg": "rgb(6 34 42 / .78)",
+      "r-gap": "#ffb547",
+      "r-guide": "#d58cff",
+      "r-wire": "#7ee081",
+      "r-wire-ink": "#0b2a10",
+      "r-problem": "#ff4d6d",
+      "r-problem-ink": "#ffffff",
+      "r-change": "#ffb547",
+      "r-change-fill": "rgb(255 181 71 / .14)",
+      "r-pin": "#ffd23f",
+      "r-pin-ink": "#2a2100",
+      "r-pin-size": {
+        "px": 22
+      },
+      "r-chip-bg": "#22314f",
+      "r-chip-ink": "#dbe6ff",
+      "r-legend": {
+        "px": 11
+      },
+      "r-legend-width": {
+        "px": 380
+      },
+      "r-side": {
+        "px": 360
+      },
+      "r-arrow-gap": {
+        "px": 28
+      }
+    },
+    "looks": {},
+    "options": {
+      "store": "store.renders",
+      "monitor": {
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "columns": 4,
+      "capture_timeout_s": 180,
+      "icon_dock": "template.new_dock",
+      "layers": [
+        "ids",
+        "bounds",
+        "storyboard",
+        "wiring",
+        "sources",
+        "problems"
+      ],
+      "states": {
+        "normal": [],
+        "edit": [
+          {
+            "set": "edit",
+            "to": true
+          }
+        ],
+        "menu": [
+          {
+            "set": "menu",
+            "on": "subject"
+          }
+        ],
+        "tooltip": [
+          {
+            "set": "tooltip",
+            "on": "first_button"
+          }
+        ],
+        "hover": [
+          {
+            "set": "force",
+            "on": "buttons",
+            "to": "hover"
+          }
+        ],
+        "pressed": [
+          {
+            "set": "force",
+            "on": "buttons",
+            "to": "pressed"
+          }
+        ]
+      },
+      "other_state": [
+        {
+          "set": "states",
+          "on": "buttons",
+          "to": "{state}"
+        }
+      ],
+      "caption": {
+        "state": "{state}",
+        "theme": "{theme}"
+      },
+      "problems": {
+        "icon_contrast": 3,
+        "text_contrast": 4.5,
+        "text": ".lb, .ttl, .c-control .lab, .mk-label, .mk-tag, .opts span, .hud-frame kbd, .tip .tl span, .tip .d, .c-heading span, .c-text, .mi .lb, .sh, .mt span"
+      },
+      "diff": {
+        "cell": 6,
+        "threshold": 24,
+        "join": 2,
+        "pad": 3
+      },
+      "words": {
+        "before": "Before",
+        "after": "After",
+        "changes": "{n} changed areas outlined",
+        "no_changes": "No change found",
+        "comments": "Comments",
+        "labels": "Labels",
+        "wiring": "Wiring",
+        "sources": "Where settings come from",
+        "own": "set here",
+        "default": "kind defaults",
+        "gap": "gap",
+        "problems": "Problems",
+        "made": "{by}, {at}",
+        "nothing": "none"
+      },
+      "time_zone": "Europe/London"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

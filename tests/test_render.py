@@ -1,0 +1,160 @@
+"""IMP-0011 render tool (ARC-0012, REQ-0015): what a render draws (subjects, states and themes as tiles from the same
+models the live window draws, without changing the theme in use), and the tool records render, render_save,
+render_label and render_comment answered for the calling agent under its permissions. The WebView2 capture is a
+separate hidden process (core/capture.py), the one boundary substituted here; TST-0009 runs it for real in a Windows VM
+(tests/visual/render_tool_vm.py). Temp databases, real HTTP on a free loopback port."""
+import http.client
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core import drawing
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.renders import Renders
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.service import tokens
+from synapse_hud.service.server import ToolServer
+from synapse_hud.service.tools import Tools
+
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+class FakeCapture:
+    """What capture.py answers, made from the job: each tile at a box, each drawn node inside it."""
+
+    def __init__(self):
+        self.jobs = []
+
+    def __call__(self, job, timeout_s):
+        self.jobs.append(job)
+        if job["mode"] == "compare":
+            return {"png": PNG + b"compare", "width": 40, "height": 20, "report": {"changes": [[1, 2, 3, 4]]}}
+        if job["mode"] == "saved":
+            return {"png": PNG + b"saved", "width": 40, "height": 20, "report": {}}
+        tiles = []
+        for i, t in enumerate(job["sheet"]["tiles"]):
+            nodes = {nid: [10, i * 100 + 10, 34, 34] for f in t["frames"] for nid in f["model"]["nodes"]}
+            tiles.append({"caption": t["caption"], "box": [0, i * 100, 400, 90], "nodes": nodes, "problems": []})
+        return {"png": PNG + json.dumps(len(tiles)).encode(), "width": 400, "height": 100 * len(tiles),
+                "report": {"tiles": tiles, "problems": []}}
+
+
+class RenderTests(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-render-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        perms = Permissions(self.store)
+        self.services = Services(self.store)
+        self.addCleanup(self.services.close)
+        hud = Behaviours(self.store, perms, framework_registry(System(), self.services))
+        self.capture = FakeCapture()
+        self.renders = Renders(self.store, hud, capture=self.capture)
+        self.server = ToolServer(self.store, Tools(self.store, perms, hud, renders=self.renders), port=0).start()
+        self.addCleanup(self.server.close)
+        self.alpha = tokens.issue(self.store, "alpha", "agent")
+        self.beta = tokens.issue(self.store, "beta", "agent")
+
+    def tool(self, name, args, token):
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.port, timeout=30)
+        self.addCleanup(conn.close)
+        conn.request("POST", f"/tools/{name}", body=json.dumps(args).encode(),
+                     headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        reply = conn.getresponse()
+        return reply.status, json.loads(reply.read())
+
+    def test_an_asset_sheet_is_states_by_themes_drawn_from_the_live_models_without_changing_the_theme(self):
+        themes = self.store.get("store.themes")
+        job, subject = self.renders.plan({"nodes": ["hud.control"], "states": ["normal", "edit", "hover"],
+                                          "themes": ["*"], "layers": ["ids", "bounds", "sources", "wiring"]})
+        every = self.store.nodes("theme")
+        self.assertEqual(len(job["sheet"]["tiles"]), 3 * len(every))
+        self.assertEqual(len(every), 21)
+        self.assertEqual(self.store.get("store.themes")["revision"], themes["revision"])  # Nothing written.
+        normal, edit, hover = job["sheet"]["tiles"][:3]
+        self.assertEqual([t["caption"]["state"] for t in (normal, edit, hover)], ["normal", "edit", "hover"])
+        first = sorted(every, key=lambda t: t["label"].lower())[0]
+        live = drawing.model(self.store, "hud.control", normal["frames"][0]["model"]["view"], first["id"])
+        self.assertEqual(normal["frames"][0]["model"], live)  # The live window's model, not a lookalike.
+        self.assertTrue(edit["frames"][0]["model"]["view"]["edit"])
+        buttons = self.store.children("hud.control")
+        self.assertEqual(set(hover["frames"][0]["model"]["view"]["force"]),
+                         {b["id"] for b in buttons if b["kind"] == "button"})
+        self.assertEqual(normal["sources"]["hud.control"]["own"][0].split(".")[0], "placement")
+        self.assertTrue(any(w["from"] == "hud.control.theme" and w["capability"] == "event.send"
+                            for w in normal["wiring"]))
+        self.assertEqual(subject["themes"][0], first["id"])
+        # One element: only its branch of its dock is drawn; a button state from the button's own states.
+        job, _ = self.renders.plan({"nodes": ["hud.notifications.voice"], "states": ["on"]})
+        model = job["sheet"]["tiles"][0]["frames"][0]["model"]
+        self.assertEqual(model["root"], "hud.notifications")
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"], ["hud.notifications.voice"])
+        self.assertEqual(model["view"]["states"], {"hud.notifications.voice": "on"})
+
+    def test_render_save_label_comment_and_compare_for_the_calling_agent(self):
+        status, made = self.tool("render", {"nodes": ["hud.control"], "states": ["normal", "menu"],
+                                            "themes": ["theme.midnight", "theme.daylight"],
+                                            "layers": ["ids", "bounds", "problems"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        self.assertEqual(len(made["tiles"]), 4)
+        self.assertTrue(Path(made["image"]["path"]).is_file())
+        self.assertEqual(self.capture.jobs[-1]["sheet"]["tiles"][1]["frames"][0]["model"]["view"]["menu"],
+                         "hud.control")
+        # Only the agent that made it saves it.
+        status, body = self.tool("render_save", {"render": made["render"]}, self.beta)
+        self.assertEqual(status, 404, body)
+        status, saved = self.tool("render_save", {"render": made["render"], "labels": ["before"],
+                                                  "label": "Control dock"}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        rec = self.store.get(made["render"])
+        self.assertEqual((rec["parent_id"], rec["owner"], rec["fields"]["labels"]),
+                         ("store.renders", "agent:alpha", ["before"]))
+        image = self.store.get(rec["fields"]["image"])
+        self.assertEqual(image["fields"]["source"]["file"], made["image"]["file"])
+        self.assertEqual(rec["fields"]["subject"]["themes"], ["theme.midnight", "theme.daylight"])
+        # Labels: anyone allowed adds one; only the owner removes one.
+        status, body = self.tool("render_label", {"render": rec["id"], "add": ["dock v2"]}, self.beta)
+        self.assertEqual((status, body["labels"]), (200, ["before", "dock v2"]))
+        status, body = self.tool("render_label", {"render": rec["id"], "remove": ["before"]}, self.beta)
+        self.assertEqual((status, body["error"].split(":")[0]), (403, "owner_only"))
+        # A comment pinned to a button drawn in the render; one pinned to an element it does not hold is refused.
+        status, body = self.tool("render_comment", {"render": rec["id"], "text": "Theme icon reads small here.",
+                                                    "pin": {"node": "hud.control.theme", "tile": 1}}, self.beta)
+        self.assertEqual(status, 200, body)
+        comment = self.store.get(body["comment"])
+        self.assertEqual((comment["parent_id"], comment["owner"], comment["fields"]["pin"]),
+                         (rec["id"], "agent:beta", {"node": "hud.control.theme", "tile": 1}))
+        status, body = self.tool("render_comment", {"render": rec["id"], "text": "x",
+                                                    "pin": {"node": "hud.programs.t3code"}}, self.beta)
+        self.assertEqual(status, 400, body)
+        # Before and after against the saved render, then shown with its labels and comments.
+        status, after = self.tool("render", {"nodes": ["hud.control"], "compare": rec["id"]}, self.alpha)
+        self.assertEqual((status, after["changes"]), (200, [[1, 2, 3, 4]]), after)
+        self.assertTrue(self.capture.jobs[-1]["compare"]["before"]["src"].startswith("data:image/png;base64,"))
+        status, shown = self.tool("render", {"saved": rec["id"]}, self.beta)
+        self.assertEqual(status, 200, shown)
+        saved_job = self.capture.jobs[-1]["saved"]
+        self.assertEqual(saved_job["labels"], ["before", "dock v2"])
+        self.assertEqual(saved_job["comments"][0]["pin"], {"box": [10, 110, 34, 34]})
+
+    def test_a_render_is_refused_where_the_agent_may_not_render(self):
+        dock = self.store.get("hud.programs")
+        self.store.update("hud.programs", {"permissions": [{"who": "agent:beta", "what": "tool:render",
+                                                            "answer": "deny"}]}, dock["revision"])
+        status, body = self.tool("render", {"scene": True}, self.beta)
+        self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
+        status, body = self.tool("render", {"nodes": ["tool.describe"]}, self.alpha)
+        self.assertEqual((status, body["error"].split(":")[0]), (400, "not_for_kind"), body)
+        self.assertEqual(len(self.capture.jobs), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

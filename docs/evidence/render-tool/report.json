@@ -1,0 +1,928 @@
+{
+ "calls": [
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "hud.control"
+    ],
+    "states": [
+     "normal",
+     "hover",
+     "edit"
+    ],
+    "themes": [
+     "*"
+    ],
+    "layers": [
+     "ids",
+     "bounds"
+    ],
+    "columns": 6,
+    "title": "TST-0016: the Control dock in three states across every theme"
+   },
+   "status": 200,
+   "seconds": 5.6,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "tst16-sheet.png",
+    "width": 3207,
+    "height": 2568
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074204-90a3d3",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "hud.control"
+     ],
+     "states": [
+      "normal",
+      "hover",
+      "edit"
+     ],
+     "themes": [
+      "theme.acrylic-night",
+      "theme.aurora",
+      "theme.catppuccin",
+      "theme.daylight",
+      "theme.ember",
+      "theme.fluent-mica",
+      "theme.frost",
+      "theme.graphite",
+      "theme.gruvbox",
+      "theme.high-contrast",
+      "theme.contrast",
+      "theme.jarvis-hud",
+      "theme.midnight",
+      "theme.nord",
+      "theme.paper",
+      "theme.rose-pine-dawn",
+      "theme.soft-clay",
+      "theme.synthwave",
+      "theme.terminal",
+      "theme.terminal-crt",
+      "theme.tokyo-night"
+     ],
+     "layers": [
+      "ids",
+      "bounds"
+     ],
+     "scene": false,
+     "compare": null,
+     "width": 3207,
+     "height": 2568
+    },
+    "problems": [],
+    "changes": [],
+    "tiles": 63,
+    "tile_problems": []
+   }
+  },
+  {
+   "tool": "render_save",
+   "args": {
+    "render": "render.20261115-074204-90a3d3",
+    "labels": [
+     "tst-0016",
+     "control dock"
+    ],
+    "label": "Control dock, three states, every theme"
+   },
+   "status": 200,
+   "seconds": 0.1,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "saved": "render.20261115-074204-90a3d3",
+    "store": "store.renders",
+    "labels": [
+     "tst-0016",
+     "control dock"
+    ],
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render_comment",
+   "args": {
+    "render": "render.20261115-074204-90a3d3",
+    "text": "The Theme key: same size and gap in every theme.",
+    "pin": {
+     "node": "hud.control.theme"
+    }
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "comment": "render.20261115-074204-90a3d3.comment.1",
+    "render": "render.20261115-074204-90a3d3",
+    "pin": {
+     "node": "hud.control.theme"
+    },
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "saved": "render.20261115-074204-90a3d3"
+   },
+   "status": 200,
+   "seconds": 2.2,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "tst16-saved-view.png",
+    "width": 3645,
+    "height": 2720
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074204-90a3d3",
+    "saved": true,
+    "subject": {
+     "compare": null,
+     "height": 2568,
+     "layers": [
+      "ids",
+      "bounds"
+     ],
+     "nodes": [
+      "hud.control"
+     ],
+     "scene": false,
+     "states": [
+      "normal",
+      "hover",
+      "edit"
+     ],
+     "themes": [
+      "theme.acrylic-night",
+      "theme.aurora",
+      "theme.catppuccin",
+      "theme.daylight",
+      "theme.ember",
+      "theme.fluent-mica",
+      "theme.frost",
+      "theme.graphite",
+      "theme.gruvbox",
+      "theme.high-contrast",
+      "theme.contrast",
+      "theme.jarvis-hud",
+      "theme.midnight",
+      "theme.nord",
+      "theme.paper",
+      "theme.rose-pine-dawn",
+      "theme.soft-clay",
+      "theme.synthwave",
+      "theme.terminal",
+      "theme.terminal-crt",
+      "theme.tokyo-night"
+     ],
+     "width": 3207
+    },
+    "problems": [],
+    "changes": [],
+    "tiles": 63,
+    "tile_problems": []
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "hud.control",
+     "spec.scripts"
+    ],
+    "states": [
+     "normal",
+     "hover",
+     "edit"
+    ],
+    "themes": [
+     "theme.midnight",
+     "theme.daylight"
+    ],
+    "layers": [
+     "ids",
+     "bounds",
+     "problems",
+     "wiring",
+     "sources"
+    ],
+    "title": "TST-0009: Control and Scripts docks, three states, two themes"
+   },
+   "status": 200,
+   "seconds": 1.8,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "tst9-sheet.png",
+    "width": 1622,
+    "height": 1516
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074208-f2fbc3",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "hud.control",
+      "spec.scripts"
+     ],
+     "states": [
+      "normal",
+      "hover",
+      "edit"
+     ],
+     "themes": [
+      "theme.midnight",
+      "theme.daylight"
+     ],
+     "layers": [
+      "ids",
+      "bounds",
+      "problems",
+      "wiring",
+      "sources"
+     ],
+     "scene": false,
+     "compare": null,
+     "width": 1622,
+     "height": 1516
+    },
+    "problems": [
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown"
+    ],
+    "changes": [],
+    "tiles": 12,
+    "tile_problems": [
+     "icon.recorder: missing or not drawable; its first letter is shown",
+     "no icon: spec.scripts.recorder"
+    ]
+   }
+  },
+  {
+   "tool": "render_save",
+   "args": {
+    "render": "render.20261115-074208-f2fbc3",
+    "labels": [
+     "before"
+    ],
+    "label": "TST-0009 sheet before the change"
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "saved": "render.20261115-074208-f2fbc3",
+    "store": "store.renders",
+    "labels": [
+     "before"
+    ],
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render_comment",
+   "args": {
+    "render": "render.20261115-074208-f2fbc3",
+    "text": "Recorder has no icon: its first letter shows.",
+    "pin": {
+     "node": "spec.scripts.recorder",
+     "tile": 3
+    }
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "comment": "render.20261115-074208-f2fbc3.comment.1",
+    "render": "render.20261115-074208-f2fbc3",
+    "pin": {
+     "node": "spec.scripts.recorder",
+     "tile": 3
+    },
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render_comment",
+   "args": {
+    "render": "render.20261115-074208-f2fbc3",
+    "text": "Theme key, checked in Midnight.",
+    "pin": {
+     "node": "hud.control.theme"
+    }
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "comment": "render.20261115-074208-f2fbc3.comment.2",
+    "render": "render.20261115-074208-f2fbc3",
+    "pin": {
+     "node": "hud.control.theme"
+    },
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "hud.control",
+     "spec.scripts"
+    ],
+    "states": [
+     "normal",
+     "hover",
+     "edit"
+    ],
+    "themes": [
+     "theme.midnight",
+     "theme.daylight"
+    ],
+    "layers": [
+     "ids",
+     "bounds",
+     "problems",
+     "wiring",
+     "sources"
+    ],
+    "title": "TST-0009: after the change",
+    "compare": "render.20261115-074208-f2fbc3"
+   },
+   "status": 200,
+   "seconds": 3.8,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "tst9-after.png",
+    "width": 1622,
+    "height": 1577
+   },
+   "compare_image": {
+    "file": "tst9-after-compare.png",
+    "width": 3324,
+    "height": 1746
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074210-ba6b34",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "hud.control",
+      "spec.scripts"
+     ],
+     "states": [
+      "normal",
+      "hover",
+      "edit"
+     ],
+     "themes": [
+      "theme.midnight",
+      "theme.daylight"
+     ],
+     "layers": [
+      "ids",
+      "bounds",
+      "problems",
+      "wiring",
+      "sources"
+     ],
+     "scene": false,
+     "compare": "render.20261115-074208-f2fbc3",
+     "width": 1622,
+     "height": 1577
+    },
+    "problems": [
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown"
+    ],
+    "changes": [
+     [
+      117,
+      27,
+      474,
+      30
+     ],
+     [
+      171,
+      183,
+      24,
+      24
+     ],
+     [
+      699,
+      183,
+      24,
+      24
+     ],
+     [
+      1227,
+      213,
+      24,
+      30
+     ],
+     [
+      21,
+      351,
+      504,
+      84
+     ],
+     [
+      549,
+      351,
+      504,
+      84
+     ],
+     [
+      0,
+      387,
+      1622,
+      1190
+     ],
+     [
+      21,
+      459,
+      468,
+      324
+     ],
+     [
+      549,
+      459,
+      468,
+      324
+     ]
+    ],
+    "tiles": 12,
+    "tile_problems": [
+     "icon.recorder: missing or not drawable; its first letter is shown",
+     "no icon: spec.scripts.recorder"
+    ]
+   }
+  },
+  {
+   "tool": "render_save",
+   "args": {
+    "render": "render.20261115-074210-ba6b34",
+    "labels": [
+     "after"
+    ],
+    "label": "TST-0009 sheet after"
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "saved": "render.20261115-074210-ba6b34",
+    "store": "store.renders",
+    "labels": [
+     "after"
+    ],
+    "revision": 1
+   }
+  },
+  {
+   "tool": "render_label",
+   "args": {
+    "render": "render.20261115-074208-f2fbc3",
+    "add": [
+     "dock v1"
+    ]
+   },
+   "status": 200,
+   "seconds": 0.0,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074208-f2fbc3",
+    "labels": [
+     "before",
+     "dock v1"
+    ],
+    "revision": 2
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "saved": "render.20261115-074208-f2fbc3"
+   },
+   "status": 200,
+   "seconds": 1.7,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "tst9-saved-view.png",
+    "width": 2060,
+    "height": 1668
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074208-f2fbc3",
+    "saved": true,
+    "subject": {
+     "compare": null,
+     "height": 1516,
+     "layers": [
+      "ids",
+      "bounds",
+      "problems",
+      "wiring",
+      "sources"
+     ],
+     "nodes": [
+      "hud.control",
+      "spec.scripts"
+     ],
+     "scene": false,
+     "states": [
+      "normal",
+      "hover",
+      "edit"
+     ],
+     "themes": [
+      "theme.midnight",
+      "theme.daylight"
+     ],
+     "width": 1622
+    },
+    "problems": [
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 3 (spec.scripts \u00b7 normal \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 4 (spec.scripts \u00b7 hover \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 5 (spec.scripts \u00b7 edit \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 9 (spec.scripts \u00b7 normal \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 10 (spec.scripts \u00b7 hover \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): no icon: spec.scripts.recorder",
+     "tile 11 (spec.scripts \u00b7 edit \u00b7 Daylight): icon.recorder: missing or not drawable; its first letter is shown"
+    ],
+    "changes": [],
+    "tiles": 12,
+    "tile_problems": [
+     "icon.recorder: missing or not drawable; its first letter is shown",
+     "no icon: spec.scripts.recorder"
+    ]
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "hud.programs.t3code"
+    ],
+    "states": [
+     "normal",
+     "hover",
+     "pressed",
+     "open",
+     "menu"
+    ],
+    "layers": [
+     "storyboard",
+     "ids"
+    ],
+    "themes": [
+     "theme.fluent-mica"
+    ],
+    "title": "Storyboard: pressing T3 Code, then its menu"
+   },
+   "status": 200,
+   "seconds": 1.6,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "storyboard.png",
+    "width": 1078,
+    "height": 560
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074216-3c8b04",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "hud.programs.t3code"
+     ],
+     "states": [
+      "normal",
+      "hover",
+      "pressed",
+      "open",
+      "menu"
+     ],
+     "themes": [
+      "theme.fluent-mica"
+     ],
+     "layers": [
+      "storyboard",
+      "ids"
+     ],
+     "scene": false,
+     "compare": null,
+     "width": 1078,
+     "height": 560
+    },
+    "problems": [],
+    "changes": [],
+    "tiles": 5,
+    "tile_problems": []
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "scene": true,
+    "layers": [
+     "ids",
+     "problems"
+    ],
+    "monitor": {
+     "width": 1920,
+     "height": 1080
+    },
+    "themes": [
+     "theme.midnight"
+    ],
+    "title": "The whole scene at 1920 x 1080"
+   },
+   "status": 200,
+   "seconds": 1.8,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "scene.png",
+    "width": 1976,
+    "height": 1404
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074217-07ba69",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "scene"
+     ],
+     "states": [
+      "normal"
+     ],
+     "themes": [
+      "theme.midnight"
+     ],
+     "layers": [
+      "ids",
+      "problems"
+     ],
+     "scene": true,
+     "compare": null,
+     "width": 1976,
+     "height": 1404
+    },
+    "problems": [
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.both / spec.labels",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.both / spec.panel",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.both / hud.control",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.labels / spec.panel",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.labels / hud.control",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): overlap: spec.panel / hud.control",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): no icon: spec.scripts.recorder",
+     "tile 0 (scene \u00b7 normal \u00b7 Midnight glass): icon.recorder: missing or not drawable; its first letter is shown"
+    ],
+    "changes": [],
+    "tiles": 1,
+    "tile_problems": [
+     "icon.recorder: missing or not drawable; its first letter is shown",
+     "no icon: spec.scripts.recorder",
+     "overlap: spec.both / hud.control",
+     "overlap: spec.both / spec.labels",
+     "overlap: spec.both / spec.panel",
+     "overlap: spec.labels / hud.control",
+     "overlap: spec.labels / spec.panel",
+     "overlap: spec.panel / hud.control"
+    ]
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "store.assets"
+    ],
+    "themes": [
+     "theme.midnight"
+    ],
+    "columns": 10,
+    "title": "Every icon in store.assets"
+   },
+   "status": 200,
+   "seconds": 1.6,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "icons.png",
+    "width": 1429,
+    "height": 536
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074219-b6bdcf",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "icon.dock",
+      "icon.move",
+      "icon.layout",
+      "icon.theme",
+      "icon.service",
+      "icon.monitor",
+      "icon.camera",
+      "icon.screen",
+      "icon.light",
+      "icon.cog",
+      "icon.hide",
+      "icon.voice",
+      "icon.mute",
+      "icon.bell",
+      "icon.t3code",
+      "icon.terminal",
+      "icon.notes",
+      "icon.backup",
+      "icon.sync",
+      "icon.script",
+      "icon.trash",
+      "icon.lock",
+      "icon.unlock",
+      "icon.more",
+      "icon.close",
+      "icon.open",
+      "icon.chev",
+      "icon.grip"
+     ],
+     "states": [
+      "normal"
+     ],
+     "themes": [
+      "theme.midnight"
+     ],
+     "layers": [],
+     "scene": false,
+     "compare": null,
+     "width": 1429,
+     "height": 536
+    },
+    "problems": [],
+    "changes": [],
+    "tiles": 28,
+    "tile_problems": []
+   }
+  },
+  {
+   "tool": "render",
+   "args": {
+    "nodes": [
+     "spec.panel",
+     "spec.marks"
+    ],
+    "layers": [
+     "bounds",
+     "problems"
+    ],
+    "themes": [
+     "theme.daylight"
+    ],
+    "title": "Content and marks with bounds"
+   },
+   "status": 200,
+   "seconds": 1.5,
+   "screen": {
+    "new_windows_on_screen": [],
+    "foreground_changed": false,
+    "foreground_taken_by": []
+   },
+   "image": {
+    "file": "content.png",
+    "width": 1004,
+    "height": 770
+   },
+   "reply": {
+    "answer": "allow",
+    "render": "render.20261115-074220-af2257",
+    "saved": false,
+    "subject": {
+     "nodes": [
+      "spec.panel",
+      "spec.marks"
+     ],
+     "states": [
+      "normal"
+     ],
+     "themes": [
+      "theme.daylight"
+     ],
+     "layers": [
+      "bounds",
+      "problems"
+     ],
+     "scene": false,
+     "compare": null,
+     "width": 1004,
+     "height": 770
+    },
+    "problems": [],
+    "changes": [],
+    "tiles": 2,
+    "tile_problems": []
+   }
+  }
+ ],
+ "screen": []
+}
