@@ -36,6 +36,15 @@
 // took, typed or accepted: each token of the text that the field would have suggested where it stands counts once more,
 // in the command capsule's person-lifetime state field suggestion_uses, saved in the command's own change set, so the
 // count is this person's, outlasts a reload and needs no setting. A capsule that doesn't declare the field counts nothing.
+// BRN-0135 (core 24): a command may give a capsule orders, as its capability list allows: focus, hide, show, press,
+// rename and move after, before, next to or into another capsule, chained with ":" and followed up as set and reset are
+// (src/orders.ts turns them into what the menus write). Capsules are suggested by the title the shell shows, quoted when
+// it is more than one word, and a partial quoted title is matched as typed. The preview is the text read again at each
+// change: the setting steps its orders come to draw as saving them would (so a move shows the capsule in its new place
+// and a hide takes it away), and deleting words takes their effect away with them; focus and press show as pending, and
+// a refused order says why under the field and draws nothing. Enter saves the setting steps as one change set (History
+// lists it and its Undo reverses it), then moves focus and presses, in the command's order; a command of only those saves
+// nothing and says Done.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import type { RendererView } from './renderers'
@@ -49,6 +58,8 @@ import { ROLLBACK_WORDS, RollbackPanel, type RollbackState } from './rollback'
 import type { FoldStore } from './fold'
 import { givenImage, object, text as imageText, type AppImage, type Fields } from './image'
 import { hideRefusal } from './shown'
+import { OrderRefused, resolveOrders, type AfterSave, type ParsedStep, type Resolved } from './orders'
+import { capsuleLabel } from './rename'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 // The runtime module is loaded once, on first use; a failed load is tried again on the next.
@@ -64,6 +75,12 @@ const WORDS = {
   on: ['cas.command.on', 'On {capsule}'],
   changed: ['cas.command.changed', 'Not saved: the app changed since the preview, which now shows the command on it. Press Enter again to save it.'],
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
+  then: ['cas.command.then', 'Preview: Enter saves, then {orders}. Escape clears'],
+  only: ['cas.command.only', 'Enter {orders}. Escape clears'],
+  focus: ['cas.command.focus', 'moves focus to {capsule}'], press: ['cas.command.press', 'presses {capsule}'],
+  and: ['cas.command.and', '{first}, then {next}'],
+  blocked: ['cas.command.blocked', 'Enter can\'t save this: {reason}'], done: ['cas.command.done', 'Done'],
+  sofar: ['cas.command.sofar', 'Preview of the steps so far. Finish this one, then Enter saves'],
   pending: ['cas.command.pending', 'Enter saves and asks for your approval to run: {effects}'],
   asked: ['cas.command.asked', 'Saved. It waits for your approval below.'],
   requests: ['cas.command.requests', 'Effects you asked for'],
@@ -93,18 +110,41 @@ export type CommandParse = (text: string, focus?: string) => CommandReply | unde
 // (case-insensitively), or for the next token when the text ends in a space or ":". from is where that token starts, so
 // accepting a suggestion replaces the text from there. Only choices for that very token count: a refusal earlier in the
 // text, or a partial token that runs on from a quote, suggests nothing, and nor does empty text.
-const PARTIAL = /[A-Za-z0-9._-]*$/, TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+|:/g
+const WORD = /[A-Za-z0-9._-]*$/, TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+|:/g
+// The token being typed: quoted text still open (BRN-0135), else the word the text ends in.
+function partialOf(text: string): string {
+  let open: number | undefined
+  for (let at = 0; at < text.length; at++) {
+    if (open !== undefined && text[at] === '\\') at++
+    else if (text[at] === '"') open = open === undefined ? at : undefined
+  }
+  return open !== undefined ? text.slice(open) : WORD.exec(text)![0]
+}
 // uses ranks them, most used first; ties keep the parser's order.
 export interface Suggestions { items: string[]; from: number }
 const noSuggestions: Suggestions = { items: [], from: 0 }
 export function suggestions(text: string, parse: CommandParse | undefined, focus?: string, uses?: ReadonlyMap<string, number>): Suggestions {
-  const partial = PARTIAL.exec(text)![0], from = text.length - partial.length, before = text.slice(0, from)
+  const partial = partialOf(text), from = text.length - partial.length, before = text.slice(0, from)
   if (!parse || !text.trim() || (from > 0 && before[from - 1] !== ' ' && before[from - 1] !== ':')) return noSuggestions
   const reply = parse(before, focus)
   if (!reply || !('refused' in reply) || reply.refused.at !== (before.match(TOKEN) ?? []).length) return noSuggestions
-  const typed = partial.toLowerCase()
-  const items = reply.refused.choices.filter(choice => choice.toLowerCase().startsWith(typed))
+  // A quoted title is matched as typed with or without its opening quote (BRN-0135).
+  const typed = partial.toLowerCase().replace(/^"/, '')
+  const items = reply.refused.choices.filter(choice => choice.toLowerCase().replace(/^"/, '').startsWith(typed))
   return { items: uses?.size ? items.sort((a, b) => (uses.get(b) ?? 0) - (uses.get(a) ?? 0)) : items, from }
+}
+
+// BRN-0135: the reading the shell previews. Text the parser reads whole is its own; text refused at a token after a ":"
+// (the step after it still being typed, or wrong) previews the steps before that ":", as long as they read, so each
+// finished step shows as the next is typed and deleting words takes their effect away. Anything else previews nothing.
+export function finished(text: string, parse: CommandParse, focus?: string): CommandReply | undefined {
+  const reply = parse(text, focus)
+  if (!reply || !('refused' in reply)) return reply
+  const tokens = [...text.matchAll(TOKEN)].slice(0, reply.refused.at)
+  const colon = [...tokens].reverse().find(token => token[0] === ':')
+  if (!colon) return reply
+  const before = parse(text.slice(0, colon.index), focus)
+  return before && 'steps' in before ? before : reply
 }
 
 // BRN-0139: the state field that counts a person's suggestion uses, as packages/cas/frame/bar.bottom.command.json
@@ -170,7 +210,8 @@ export function hiddenRefusal(compiled: AppImage, values: readonly StoredValue[]
   return hideRefusal(word, before ?? drawn(compiled, values, profile), drawn(compiled, after, profile))
 }
 
-export type CommandOutcome = { saved: true; asked?: string[] } | { refused: { reason: string; choices: string[] } } | { changed: true }
+export type CommandOutcome = { saved: true; asked?: string[]; after?: AfterSave[]; nothing?: boolean }
+  | { refused: { reason: string; choices: string[] } } | { changed: true }
 // Runs one command against the store's current image and values: read, resolved by the runtime, then saved as one
 // change set, after which the shell reads the store again. A refusal at any step saves nothing. focus is the capsule
 // that had focus (goal 25a); one the store's image no longer has is left out, so the command names its capsule.
@@ -187,7 +228,7 @@ export type CommandOutcome = { saved: true; asked?: string[] } | { refused: { re
 // world or a row it replaces moved is made again from a fresh read and sent again (decision save-conflicts), at most
 // ATTEMPTS times; then the refusal shows.
 export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime,
-  focus?: string, seen?: readonly CommandStep[] | null, capsule?: string): Promise<CommandOutcome> {
+  focus?: string, seen?: readonly ParsedStep[] | null, capsule?: string): Promise<CommandOutcome> {
   for (let attempt = 1; ; attempt++) {
     const base = (await loadWorldRevision(store.address)).world
     try { return await commandAt(base, text, store, locale, open, focus, seen, capsule) } catch (error) {
@@ -196,7 +237,7 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
   }
 }
 async function commandAt(base: number, text: string, store: FoldStore, locale: string, open: () => Promise<Runtime>,
-  focus?: string, seen?: readonly CommandStep[] | null, capsule?: string): Promise<CommandOutcome> {
+  focus?: string, seen?: readonly ParsedStep[] | null, capsule?: string): Promise<CommandOutcome> {
   const [current, held] = await Promise.all([loadStore(store.address),
     capsule === undefined ? undefined : loadPersonState(store.address).catch(() => undefined)])
   const session = (await open()).open(givenImage(current.image), locale)
@@ -209,21 +250,28 @@ async function commandAt(base: number, text: string, store: FoldStore, locale: s
       used = usedChoices(text, (typed, at) => session.command(typed, rows, at), on)
   } finally { session.close() }
   if ('refused' in reply) return { refused: { reason: reply.refused.reason, choices: reply.refused.choices } }
+  // BRN-0135: its orders as the menus' writes, read on the latest world; one refused saves nothing.
+  let resolved: Resolved
+  try { resolved = resolveOrders(current.image, current.values, store.address.profile, reply.steps as ParsedStep[], locale) }
+  catch (error) { if (error instanceof OrderRefused) return { refused: { reason: error.message, choices: [] } }; throw error }
+  const steps = resolved.steps
   // A command can't hide what Hide can't (src/shown.ts hideRefusal), as the image would draw before and after it.
-  const hidden = reply.steps.length ? hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
+  const hidden = steps.length ? hiddenRefusal(current.image, current.values, steps, store.address.profile,
     key => imageText(current.image, locale, key)) : undefined
   if (hidden) return { refused: { reason: hidden, choices: [] } }
   if (seen !== undefined && base !== store.revision && JSON.stringify(seen) !== JSON.stringify(reply.steps)) {
     await store.refresh?.().catch(() => undefined)
     return { changed: true }
   }
-  const effects = reply.effects ?? []
+  const effects = reply.effects ?? [], after = resolved.after.length ? { after: resolved.after } : {}
+  // Only focus and press: nothing to save, so no change set (History lists none) and no use counted.
+  if (!steps.length && !effects.length) return { saved: true, nothing: true, ...after }
   const row = held?.find(r => r.capsule === capsule && r.field === USES_FIELD)
   const state = used.length ? [{ capsule: capsule!, field: USES_FIELD, value: counted(usesOf(row?.value), used),
     replaces_revision: row?.revision ?? null }] : []
-  await saveCommand(store.address, base, text, reply.steps, current.values, undefined, effects, state)
+  await saveCommand(store.address, base, text, steps, current.values, undefined, effects, state)
   await store.refresh?.().catch(() => undefined)
-  return effects.length ? { saved: true, asked: effects.map(e => e.effect) } : { saved: true }
+  return effects.length ? { saved: true, asked: effects.map(e => e.effect), ...after } : { saved: true, ...after }
 }
 
 // Goal 25c: how long after it ended a request stays listed - its effect's request lifetime, as long as one can wait.
@@ -235,6 +283,12 @@ export function requestedEffect(request: EffectRequest): Effect | undefined {
     needs_approval: effect.needs_approval, compensation_of: null,
     ports: Object.fromEntries(Object.entries(request.ports).map(([port, value]) => [port, { state: 'known', value }])) }
 }
+// BRN-0135: a command's focus, carried out by the navigate handler as open_capsule is (src/effect-handlers.tsx).
+export function focusEffect(capsule: string): Effect | undefined {
+  const effect = core.effects.find(e => e.id === 'open_capsule')
+  return effect && { step: 'command', action: effect.id, handler: effect.handler, moves_money: effect.moves_money,
+    needs_approval: false, compensation_of: null, ports: { capsule: { state: 'known', value: capsule } } }
+}
 // An effect as the command names it: its id, then each port by name and its value, quoted where it isn't one token.
 // A run's file save (goal 28e) carries a file handle, named by its file name.
 const named = ({ effect, ports }: { effect: string; ports: Record<string, unknown> }) =>
@@ -243,7 +297,8 @@ const named = ({ effect, ports }: { effect: string; ports: Record<string, unknow
     return `${port} ${/^[A-Za-z0-9._-]+$/.test(value) ? value : JSON.stringify(value)}`
   })].join(' ')
 
-type Said = { kind: 'running' } | { kind: 'saved'; asked?: boolean } | { kind: 'changed' } | { kind: 'refused'; reason: string; choices: string[] }
+type Said = { kind: 'running' } | { kind: 'saved'; asked?: boolean; nothing?: boolean } | { kind: 'changed' }
+  | { kind: 'refused'; reason: string; choices: string[] }
 // An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
 const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
 // A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, where the
@@ -263,6 +318,10 @@ const blank: Line = { text: '' }
 export interface CommandLines {
   line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
   parse?: CommandParse; preview?: CommandStep[]; focused(section: Element): string | undefined
+  // BRN-0135: a reading's orders as the setting steps and after-save actions they come to, or why they are refused.
+  resolve?(steps: readonly ParsedStep[]): Resolved | { refused: string }
+  // Presses a capsule in the live session, as a click on it would (src/bar-runtime.ts press); false when nothing ran.
+  press?(capsule: string): boolean
   requests?: { list: EffectRequest[]; error?: string }; watch?(): void; reread?(error?: string): void
   hand?(effects: Effect[], capsule: string, files?: Record<string, string>, request?: number): void
   rollback?: RollbackState; setRollback?(patch: (state: RollbackState) => Partial<RollbackState>): void
@@ -285,7 +344,8 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
   return session
 }
 export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB',
-  hand?: (effects: Effect[], capsule: string, files?: Record<string, string>, request?: number) => void): CommandLines {
+  hand?: (effects: Effect[], capsule: string, files?: Record<string, string>, request?: number) => void,
+  press?: (capsule: string) => boolean): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const [requests, setRequests] = useState<{ list: EffectRequest[]; error?: string }>({ list: [] })
   const [watched, setWatched] = useState(false)
@@ -345,27 +405,33 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
     const on = focus !== undefined && compiled && Object.hasOwn(compiled.capsules, focus) ? focus : undefined
     try { return session.command(text, rows, on) } catch { return undefined } // A session closed under it reads nothing.
   }), [session, rows, compiled])
-  // Steps saving would refuse before sending anything (store.ts commandPlan, or Hide's lifecycle refusal) preview nothing,
-  // as Enter would change nothing.
+  // BRN-0135: orders read on the store's values as they are now, as Enter reads them on the latest.
+  const resolve = useMemo(() => compiled && values && profile ? (steps: readonly ParsedStep[]) => {
+    try { return resolveOrders(compiled, values, profile, steps, locale) }
+    catch (error) { return { refused: (error as Error).message } }
+  } : undefined, [compiled, values, profile, locale])
+  // Steps saving would refuse before sending anything (store.ts commandPlan, an order refused, or Hide's lifecycle
+  // refusal) preview nothing, as Enter would change nothing.
   const read = useMemo(() => {
-    if (!parse || !values || !profile) return []
+    if (!parse || !values || !profile || !resolve) return []
     const read = [...lines.values()].flatMap(line => {
-      const reply = line.text.trim() ? parse(line.text, line.focus) : undefined
-      return reply && 'steps' in reply ? reply.steps : []
+      const reply = line.text.trim() ? finished(line.text, parse, line.focus) : undefined
+      const resolved = reply && 'steps' in reply ? resolve(reply.steps as ParsedStep[]) : undefined
+      return resolved && 'steps' in resolved ? resolved.steps : []
     })
     try { commandValues(read, values, profile); return read } catch { return [] }
-  }, [lines, parse, values, profile])
+  }, [lines, parse, values, profile, resolve])
   // The same steps keep the same preview, so a keystroke that doesn't change them neither checks Hide's refusal again nor
   // draws the shell anew; the image as drawn now is made once per store read, not per keystroke.
   const key = JSON.stringify(read)
   const before = useMemo(() => compiled && values && profile ? drawn(compiled, values, profile) : undefined, [compiled, values, profile])
   const preview = useMemo(() => read.length && !(compiled && before && hiddenRefusal(compiled, values!, read, profile!, undefined, before))
     ? read : undefined, [key, before])
-  return useMemo(() => ({ running, parse, preview, focused, line: capsule => lines.get(capsule) ?? blank,
+  return useMemo(() => ({ running, parse, preview, focused, resolve, press, line: capsule => lines.get(capsule) ?? blank,
     set: (capsule, line) => setLines(previous => new Map(previous).set(capsule, { ...previous.get(capsule) ?? blank, ...line })),
     requests, watch: () => setWatched(true), reread: error => setReads(previous => ({ n: previous.n + 1, error })), hand,
     rollback, setRollback: patch => setRollbackState(previous => ({ ...previous, ...patch(previous) })) }),
-  [lines, running, parse, preview, requests, hand, rollback])
+  [lines, running, parse, preview, requests, hand, rollback, resolve, press])
 }
 export const CommandLineContext = createContext<CommandLines | undefined>(undefined)
 
@@ -380,13 +446,26 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   // BRN-0139: this person's suggestion uses, from the command capsule's stored row, rank the suggestions.
   const uses = useMemo(() => usesOf(store?.rows.find(r => r.capsule === capsule && r.field === USES_FIELD)?.value), [store?.rows, capsule])
   const offered = useMemo(() => suggestions(text, lines.parse, focus, uses), [text, lines.parse, focus, uses])
-  const open = !closed && offered.items.length > 0
+  // A list that only repeats the word already typed in full offers nothing (BRN-0135 live walk).
+  const echo = offered.items.length === 1 && offered.items[0].toLowerCase() === text.slice(offered.from).toLowerCase()
+  const open = !closed && offered.items.length > 0 && !echo
   const reading = useMemo(() => text.trim() || focus !== undefined ? lines.parse?.(text, focus) : undefined, [text, lines.parse, focus])
   const reply = text.trim() ? reading : undefined
-  const previewing = !!lines.preview && !!reply && 'steps' in reply
+  // BRN-0135: while a step is still being typed, the steps before it are what the shell previews.
+  const drawnReply = useMemo(() => reply && 'refused' in reply && lines.parse ? finished(text, lines.parse, focus) : reply,
+    [reply, text, lines.parse, focus])
+  const sofar = !!reply && 'refused' in reply && !!drawnReply && 'steps' in drawnReply
+  // What the text's orders come to, or why they can't be saved.
+  const resolved = useMemo(() => drawnReply && 'steps' in drawnReply ? lines.resolve?.(drawnReply.steps as ParsedStep[]) : undefined,
+    [drawnReply, lines.resolve])
+  const blocked = resolved && 'refused' in resolved ? resolved.refused : undefined
+  const after = !sofar && resolved && 'after' in resolved ? resolved.after : []
+  const previewing = !!lines.preview && !!resolved && 'steps' in resolved && resolved.steps.length > 0
   const effects = reply && 'steps' in reply ? reply.effects ?? [] : []
   const on: CommandOn | undefined = reading?.on
   const [inField, setInField] = useState(false)
+  // A capsule as the status names it: its title in the world as drawn, else its id.
+  const titleOf = (capsule: string) => { try { return view.world ? capsuleLabel(view.world.image, view.world.locale, capsule) : capsule } catch { return capsule } }
   // What Enter compares the latest world with: the steps the text previews now, or null. Before the line can read text
   // (its session opens once the person types) it showed nothing to compare, so Enter saves what the text reads to
   // (issue 746: a command entered at once after opening the bottom bar, whose own save moved the world).
@@ -468,8 +547,13 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       if ('refused' in outcome) setShown({ kind: 'refused', ...outcome.refused })
       else if ('changed' in outcome) setShown({ kind: 'changed' })
       else {
-        lines.set(capsule, { text: '', shown: { kind: 'saved', asked: !!outcome.asked }, active: -1, closed: false, caret: 0 })
+        lines.set(capsule, { text: '', shown: { kind: 'saved', asked: !!outcome.asked, nothing: outcome.nothing }, active: -1, closed: false, caret: 0 })
         if (outcome.asked) lines.reread?.()
+        // BRN-0135: then each focus and press, in the command's order, in the live session.
+        for (const { action, capsule: on } of outcome.after ?? []) {
+          if (action === 'press') lines.press?.(on)
+          else { const effect = focusEffect(on); if (effect) lines.hand?.([effect], capsule) }
+        }
       }
     } catch (error) { setShown({ kind: 'refused', reason: (error as Error).message, choices: [] }) }
     finally { lines.running.delete(capsule) }
@@ -479,10 +563,14 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     event.preventDefault(); void run()
   }
   const refused = shown?.kind === 'refused' ? shown : undefined
-  // What the status under the field says: the command running, the preview while the text draws one, or Saved.
+  // What the status under the field says: the command running, why it can't be saved, the preview while the text draws
+  // one (with what Enter then does), or Saved.
+  const orders = after.map(({ action, capsule: on }) => fill(said(view.word, WORDS[action]), { capsule: titleOf(on) }))
+    .reduce<string | undefined>((first, next) => first === undefined ? next : fill(said(view.word, WORDS.and), { first, next }), undefined)
   const status = shown?.kind === 'running' ? WORDS.running : shown?.kind === 'changed' ? WORDS.changed
-    : effects.length ? WORDS.pending : previewing ? WORDS.preview
-    : shown?.kind === 'saved' ? shown.asked ? WORDS.asked : WORDS.saved : undefined
+    : blocked ? WORDS.blocked : sofar && previewing ? WORDS.sofar
+    : effects.length ? WORDS.pending : orders ? previewing ? WORDS.then : WORDS.only : previewing ? WORDS.preview
+    : shown?.kind === 'saved' ? shown.asked ? WORDS.asked : shown.nothing ? WORDS.done : WORDS.saved : undefined
   // Goal 25c: the profile's requests, read once the line is drawn; settling one reads them again.
   useEffect(() => { lines.watch?.() }, [])
   const listed = lines.requests?.list ?? [], problem = lines.requests?.error
@@ -558,7 +646,8 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
         onMouseDown={event => event.preventDefault()} onClick={() => accept(item)}>{item}</li>)}
     </ul>
     {on && <p id={`${id}-on`} className="command-on">{fill(said(view.word, WORDS.on), { capsule: on.title })}</p>}
-    {status && <p id={`${id}-said`} className="command-said" role="status">{fill(said(view.word, status), { effects: effects.map(e => e.effect).join(', ') })}</p>}
+    {status && <p id={`${id}-said`} className="command-said" role="status" data-blocked={status === WORDS.blocked || undefined}>
+      {fill(said(view.word, status), { effects: effects.map(e => e.effect).join(', '), orders: orders ?? '', reason: blocked ?? '' })}</p>}
     {refused && <div id={`${id}-refusal`} className="command-refusal" role="alert" {...view.part('refusal')}>
       <p>{fill(said(view.word, WORDS.refused), { reason: refused.reason })}</p>
       {refused.choices.length > 0 && <p className="command-choices">{fill(said(view.word, WORDS.choices), { choices: refused.choices.join(', ') })}</p>}

@@ -124,8 +124,11 @@ test('only the person\'s own entries of setting values set and reset offer Undo'
   expect(own({ set: 1 }, { kind: 'agent', id: 'owner' })).toBe(false)
   expect(own({}, { kind: 'system', id: 'capsuleer' })).toBe(false)
   expect(own({})).toBe(false)
-  for (const count of ['put', 'delete', 'text', 'state', 'themes', 'catalogues', 'types'] as const)
+  for (const count of ['put', 'delete', 'text', 'themes', 'catalogues', 'types'] as const)
     expect(own({ set: 1, [count]: 1 }), count).toBe(false)
+  // BRN-0135: person state saved beside the values (a command's suggestion uses) stays as it is, so it offers Undo; on its
+  // own it has nothing to undo.
+  expect([own({ set: 1, state: 1 }), own({ state: 1 })]).toEqual([true, false])
 })
 
 test('the page offers Undo on the person\'s own rows alone, by keyboard, and names the revision', async () => {

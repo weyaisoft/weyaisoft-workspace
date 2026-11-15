@@ -4187,9 +4187,12 @@ pub mod core_schema {
         /// The change set the action makes.
         #[serde(rename = "change")]
         pub change: String,
+        /// What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+        #[serde(rename = "needs", default, deserialize_with = "crate::present")]
+        pub needs: Option<ActionNeeds>,
     }
 
-    /// One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+    /// One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ActionArgument {
@@ -4197,6 +4200,8 @@ pub mod core_schema {
         pub name: super::value_types::Token,
         #[serde(rename = "values")]
         pub values: ActionArgumentValues,
+        #[serde(rename = "words", default, deserialize_with = "crate::present")]
+        pub words: Option<Vec<super::value_types::Token>>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -4205,7 +4210,31 @@ pub mod core_schema {
         SettingsOn,
         #[serde(rename = "setting_value")]
         SettingValue,
+        #[serde(rename = "capsule")]
+        Capsule,
+        #[serde(rename = "title")]
+        Title,
     }
+
+    /// What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ActionNeeds {
+        #[serde(rename = "settings_on", default, deserialize_with = "crate::present")]
+        pub settings_on: Option<Vec<super::value_types::DottedId>>,
+        #[serde(rename = "drawn", default, deserialize_with = "crate::present")]
+        pub drawn: Option<ActionNeedsDrawn>,
+        #[serde(rename = "pressable", default, deserialize_with = "crate::present")]
+        pub pressable: Option<ActionNeedsPressable>,
+    }
+
+    json_const!(
+        ActionNeedsDrawn = r#"true"#
+    );
+
+    json_const!(
+        ActionNeedsPressable = r#"true"#
+    );
 }
 
 /// Types from design.schema.json (urn:capsuleer:design:1).

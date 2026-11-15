@@ -103,7 +103,11 @@ export type CommandOn = { capsule: string; title: string }
 // Goal 25c: an effect a command names, one of the core catalogue's with a request lifetime, with each port's value (a
 // capsule's id, or text). Saving the command asks for its approval; nothing runs before then.
 export type CommandEffect = { effect: string; ports: Record<string, string> }
-export type CommandReply = ({ steps: { capsule: string; action: string; setting: string; value?: unknown }[]; effects?: CommandEffect[] }
+// A step sets or resets a setting, or is an order (BRN-0135, core 24: focus, hide, show, press, rename, move) with its
+// arguments by the word each was given.
+export type CommandReplyStep = { capsule: string; action: string; setting: string; value?: unknown }
+  | { capsule: string; action: string; arguments: Record<string, unknown> }
+export type CommandReply = ({ steps: CommandReplyStep[]; effects?: CommandEffect[] }
   | { refused: { at: number; reason: string; choices: string[] } }) & { on?: CommandOn }
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
