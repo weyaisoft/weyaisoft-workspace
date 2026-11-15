@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 53,
+  "revision": 54,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -8328,10 +8328,10 @@
     },
     {
       "id": "ARC-0062",
-      "revision": 3,
+      "revision": 4,
       "kind": "component",
       "title": "Server: the jobs table, the runner and the runner_lease row",
-      "description": "Review 13 section 5. A jobs table holds id, runAt and job, the JSON of core's ScheduledJob (cleanupBatch with its userId, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes; transaction.ts). tx.schedule(delayMs, job) inserts a row with runAt the transaction's now plus delayMs, inside the calling transaction, and returns its id; jobPending(id) is true while the row exists. One runner per database runs each due job as the named storage operation in its own transaction and deletes the row in that same transaction, so a job runs once and survives a restart. A failing job's transaction rolls back and its row stays; it is retried with backoff (the schedule is 1 s, 5 s, 30 s and 2 min, then every 10 min, with no give-up, stated in the server guide) and logged by an event name with the job's operation name, never its arguments. The single runner: a runner_lease row holds the holder and the expiry, renewed every 10 seconds with a 30-second lifetime; a server takes it at start when it is absent or expired, a second server whose attempt fails refuses to start, naming the lease, and close() and SIGTERM release it. Command-line commands write through SQLite normally, never run jobs and never take the lease. In the source, flows call tx.schedule at ten places in five files (storage/flows/audit.ts, hub.ts, purge.ts, ratelimit.ts and revoke.ts) for the five job kinds; review 13 speaks of six places, which does not change the design. As built (IMP-0074, master e154516): the jobs table also holds attempts, the failed runs so far, and runner_lease holds one row. A failing job's transaction rolls back and its row stays; a second transaction counts the failure and moves runAt to the next attempt after 1 s, 5 s, 30 s and 2 min, then every 10 min, and a failing job never blocks the due jobs behind it. The events are job.cleanup_batch.failed, job.sweep_rate_limits.failed, job.sweep_auth_events.failed, job.sweep_sessions.failed and job.sweep_auth_codes.failed (job.unknown.failed for a row that names no known operation), runner.lease_lost when the runner finds its lease is another runner's and stops running jobs, and runner.failed when a transaction of the runner fails outside any job; a line names the event and never the job's arguments. The runner sleeps until the earliest runAt and wakes when an operation of this process commits a job; jobs another process wrote, a command-line write, are found by the lease renewal, which also reads the earliest runAt every 10 seconds. A start refused because another server holds the lease may be tried again. Lost lease: review 13 section 19 rules that the server tries at each renewal interval to take the lease again, resumes the runner and delivery when it does and logs runner.lease_regained; that is the author's ruling and it is not built, by the lead's note under the owner's edge-case rule (a server's own lease cannot be lost while it is the only one on its file, since its renewal rewrites its own row even after the expiry has passed; it is lost only when a second server has taken it, which the guide forbids). As built the runner stops at once and logs runner.lease_lost, createServer's callback stops the delivery loop with it, and the server keeps serving; no runner.lease_regained is written, and the check command's report of a missing live lease belongs to the command-line task (ARC-0067). The author withdrew the retake ruling on 13 November 2026 (review 13 section 20): a single server's renewal matches on the holder only, so a pause of any length does not lose the lease, and restarting the server is the answer to runner.lease_lost.",
+      "description": "Review 13 section 5. A jobs table holds id, runAt and job, the JSON of core's ScheduledJob (cleanupBatch with its userId, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes; transaction.ts). tx.schedule(delayMs, job) inserts a row with runAt the transaction's now plus delayMs, inside the calling transaction, and returns its id; jobPending(id) is true while the row exists. One runner per database runs each due job as the named storage operation in its own transaction and deletes the row in that same transaction, so a job runs once and survives a restart. A failing job's transaction rolls back and its row stays; it is retried with backoff (the schedule is 1 s, 5 s, 30 s and 2 min, then every 10 min, with no give-up, stated in the server guide) and logged by an event name with the job's operation name, never its arguments. The single runner: a runner_lease row holds the holder and the expiry, renewed every 10 seconds with a 30-second lifetime; a server takes it at start when it is absent or expired, a second server whose attempt fails refuses to start, naming the lease, and close() and SIGTERM release it. Command-line commands write through SQLite normally, never run jobs and never take the lease. In the source, flows call tx.schedule at ten places in five files (storage/flows/audit.ts, hub.ts, purge.ts, ratelimit.ts and revoke.ts) for the five job kinds; review 13 speaks of six places, which does not change the design. As built (IMP-0074, master e154516): the jobs table also holds attempts, the failed runs so far, and runner_lease holds one row. A failing job's transaction rolls back and its row stays; a second transaction counts the failure and moves runAt to the next attempt after 1 s, 5 s, 30 s and 2 min, then every 10 min, and a failing job never blocks the due jobs behind it. The events are job.cleanup_batch.failed, job.sweep_rate_limits.failed, job.sweep_auth_events.failed, job.sweep_sessions.failed and job.sweep_auth_codes.failed (job.unknown.failed for a row that names no known operation), runner.lease_lost when the runner finds its lease is another runner's and stops running jobs, and runner.failed when a transaction of the runner fails outside any job; a line names the event and never the job's arguments. The runner sleeps until the earliest runAt and wakes when an operation of this process commits a job; jobs another process wrote, a command-line write, are found by the lease renewal, which also reads the earliest runAt every 10 seconds. A start refused because another server holds the lease may be tried again. Lost lease: review 13 section 19 rules that the server tries at each renewal interval to take the lease again, resumes the runner and delivery when it does and logs runner.lease_regained; that is the author's ruling and it is not built, by the lead's note under the owner's edge-case rule (a server's own lease cannot be lost while it is the only one on its file, since its renewal rewrites its own row even after the expiry has passed; it is lost only when a second server has taken it, which the guide forbids). As built the runner stops at once and logs runner.lease_lost, createServer's callback stops the delivery loop with it, and the server keeps serving; no runner.lease_regained is written, and the check command's report of a missing live lease belongs to the command-line task (ARC-0067). The author withdrew the retake ruling on 13 November 2026 (review 13 section 20): a single server's renewal matches on the holder only, so a pause of any length does not lose the lease, and restarting the server is the answer to runner.lease_lost. Review 15 section 5 (the code route's timing) adds a sixth kind of job, for the email challenge (ARC-0095): its only member is the challenge's id, the runner wakes on the commit that schedules it, and a failure of the sender inside it is logged as email.send_failed and not retried.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8430,6 +8430,10 @@
         {
           "revision": 3,
           "summary": "Lead step from review 13 section 20 (2026-11-13): the author's answers after phase 2 closed; the ruling to retake a lost lease is withdrawn as not needed. No status changed."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': the email challenge job is a sixth kind of job in this runner, holding only the challenge id."
         }
       ]
     },
@@ -8892,10 +8896,10 @@
     },
     {
       "id": "ARC-0067",
-      "revision": 4,
+      "revision": 5,
       "kind": "component",
       "title": "Server: the evo-auth-server command line, and evo-auth init --server",
-      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Accepted by the author in review 13 section 18: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated delivery rows but never delivers them: the running server's runner sends them, so the lease rule stays the only way delivery happens. The server options are one file that evo-auth init --server writes and every command reads: evo-auth.server.mjs, a module whose default export is { config, database: { path }, listen, trustedProxies?, webhooks?, hooks? }, in which config is what core's validateConfig returns, database.path is the SQLite file, listen is { host?, port, public? } as createServer takes it, and trustedProxies, webhooks and hooks are createServer's. A relative database.path is read against the options file's folder, so a command gives the same answer from any working directory. No other member is allowed, a refusal names the member and never its value, and no secret is in the file: secrets come from the environment through core. The file is evo-auth.server.mjs in the working folder, or the file --options <file> names, an option every command takes. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option, which prints the usage. evo-auth init --server writes the file with config imported from the app's evo-auth.config.ts, so the app and the server share one config, and prints an install line naming the core, server and react tarballs in place of the Convex one; an options file that already exists is refused as core's other files are. As built, in two stages (IMP-0078: stage 1 merged as 392f25a, stage 2 as 6e2228d): the command frame, the options file, migrate, backup and init --server; then start, check, users and webhooks. backup, users and webhooks refuse a path with no database file, as migrate does, and only start creates the file. Only words that start with -- are options, so a user id that starts with - is taken as an id. start prints where it listens and closes on SIGTERM or SIGINT. check is read-only: it reports the schema version, the lease, each webhook URL without credentials or query, and each secret by name. users ban, unban and delete run core's operations with the server's own operation context and write their delivery rows without delivering and without the lease; by the lead's ruling they need no webhook secret, because a secret is needed only to sign at sending and an operator at a shell does not have the service's environment. webhooks failed lists failed deliveries and redeliver makes one due again. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project.",
+      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Accepted by the author in review 13 section 18: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated delivery rows but never delivers them: the running server's runner sends them, so the lease rule stays the only way delivery happens. The server options are one file that evo-auth init --server writes and every command reads: evo-auth.server.mjs, a module whose default export is { config, database: { path }, listen, trustedProxies?, webhooks?, hooks? }, in which config is what core's validateConfig returns, database.path is the SQLite file, listen is { host?, port, public? } as createServer takes it, and trustedProxies, webhooks and hooks are createServer's. A relative database.path is read against the options file's folder, so a command gives the same answer from any working directory. No other member is allowed, a refusal names the member and never its value, and no secret is in the file: secrets come from the environment through core. The file is evo-auth.server.mjs in the working folder, or the file --options <file> names, an option every command takes. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option, which prints the usage. evo-auth init --server writes the file with config imported from the app's evo-auth.config.ts, so the app and the server share one config, and prints an install line naming the core, server and react tarballs in place of the Convex one; an options file that already exists is refused as core's other files are. As built, in two stages (IMP-0078: stage 1 merged as 392f25a, stage 2 as 6e2228d): the command frame, the options file, migrate, backup and init --server; then start, check, users and webhooks. backup, users and webhooks refuse a path with no database file, as migrate does, and only start creates the file. Only words that start with -- are options, so a user id that starts with - is taken as an id. start prints where it listens and closes on SIGTERM or SIGINT. check is read-only: it reports the schema version, the lease, each webhook URL without credentials or query, and each secret by name. users ban, unban and delete run core's operations with the server's own operation context and write their delivery rows without delivering and without the lease; by the lead's ruling they need no webhook secret, because a secret is needed only to sign at sending and an operator at a shell does not have the service's environment. webhooks failed lists failed deliveries and redeliver makes one due again. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project. Review 15 section 5 (the server's check and a preset's credential names), built with IMP-0106: check read each provider's credentials by the default names, so a correct Apple setup was reported as missing its client secret. It now calls createAuth(config, secrets), core's public surface, which already checks every provider's credentials at start-up and throws one SecretsError naming each missing variable, preset names included, and reports each variable that SecretsError names once, merged with the lines check already prints so a variable is not reported twice. No new public export is added (ARC-0043). A provider with both of its variables unset is reported, as the server's start does. createAuth touches no storage, so the call is safe in a read-only command, and check applies the rule the server applies when it starts, not a second copy that can drift. Check: a correct Apple setup exits 0; with the private key removed it exits 1 and names EVO_AUTH_APPLE_PRIVATE_KEY; a GitHub setup missing its secret still names EVO_AUTH_GITHUB_CLIENT_SECRET; core's export check shows no new name.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8989,8 +8993,8 @@
         {
           "id": "ARC-0062",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0062 r3: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0062 r4: the email challenge job is a sixth kind of job in this runner, holding only the challenge id, woken on commit, with a send failure logged and not retried. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0064",
@@ -9016,6 +9020,10 @@
         {
           "revision": 4,
           "summary": "Lead step at the merge of records pass 22 (2026-11-13): IMP-0078 stage 2 merged as 6e2228d while the pass was running, so the sentence saying start, check, users and webhooks were not yet built is replaced by what stage 2 built, with the lead's ruling that the users commands need no webhook secret."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The server's check and a preset's credential names': evo-auth-server check calls createAuth(config, secrets) and reports each variable its SecretsError names once, merged with its own lines; no new public export; a provider with both variables unset is reported, as the server's start does. It was built with IMP-0106."
         }
       ]
     },
@@ -9246,8 +9254,8 @@
         {
           "id": "ARC-0067",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0067 r4: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0067 r5: evo-auth-server check calls createAuth(config, secrets) and reports each variable its SecretsError names once, with no new public export; it was built with IMP-0106. This item already agrees; no change needed here."
         }
       ],
       "evidence": [],
@@ -12204,10 +12212,10 @@
     },
     {
       "id": "ARC-0094",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Email sender: the email config, the message, after-commit sending, templates, memorySender and the development mailbox page",
-      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation, and expiresAt present on every type but existing_account_notice, which has no code and no link and so nothing to expire (review 15 section 5). A sign-in message carries only the code or the link that emailAuth.code and emailAuth.link switch on, and the route for the other is not mounted (ARC-0097); those booleans govern sign-in only, so the verify-address and reset messages of gap 1 always carry a code (review 15 section 5). Core builds the message from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The two HTTP create-invitation routes, the member's and the admin's (/admin/organization/invitations/create, ARC-0086), each take an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The app's own server-side createInvitation takes no address, sends no email and runs no hook, as ARC-0084 says: the caller holds the link and delivers it itself, so the delivery address is on the two HTTP routes only (review 15 section 5). The invitation forms' address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, emailDelivery, true when email.sender is configured, which the email sending task (IMP-0101) adds with emailAuth (ARC-0098) and which carries nothing else of the email config; it tells a signed-out visitor only that the app sends email, which is not sensitive, and an older React ignores it (ARC-0070); with no sender the forms have no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
+      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation, and expiresAt present on every type but existing_account_notice, which has no code and no link and so nothing to expire (review 15 section 5). A sign-in message carries only the code or the link that emailAuth.code and emailAuth.link switch on (ARC-0097); those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign_up, verify-address and reset messages of gap 1 always carry a code (review 15 section 5). Core builds the message from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed, and for every message whose sending depends on whether an address has an account it runs in a job, not in the route (review 15 section 5, the code route's timing; the job is ARC-0095). The sign-in code route and gap 1's sign-up, reset-request and verify-address routes schedule one job whose only argument is the challenge's id and answer without waiting for the sender, because a route that waited for the sender only when a message was due would answer later for an address with an account. On Convex the job is a scheduled action, and sender is one of the app's actions that it runs with ctx.runAction; on the server it is a job in the durable jobs runner (ARC-0062), woken on commit, not a promise left unawaited, so mail is not lost on a restart. The message is never a scheduler or job argument, because those keep their arguments and would store a code or a link: the job makes the code, the token and the message in memory and hands the message to the sender. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and nothing is retried; the route's answer is the same either way, so a failure cannot tell which addresses have accounts. The two HTTP create-invitation routes, the member's and the admin's (/admin/organization/invitations/create, ARC-0086), each take an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it in the request, after the commit (the caller is signed in and nothing is looked up, so the answer reveals nothing, and the route makes the link token, which a job could not rebuild into a URL from a hash), and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The app's own server-side createInvitation takes no address, sends no email and runs no hook, as ARC-0084 says: the caller holds the link and delivers it itself, so the delivery address is on the two HTTP routes only (review 15 section 5). The invitation forms' address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, emailDelivery, true when email.sender is configured, which the email sending task (IMP-0101) adds with emailAuth (ARC-0098) and which carries nothing else of the email config; it tells a signed-out visitor only that the app sends email, which is not sensitive, and an older React ignores it (ARC-0070); with no sender the forms have no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12282,8 +12290,8 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0158 r3: a message whose sending depends on whether an address has an account is sent by a job holding only the challenge id, so the route answers without waiting for the sender; the invitation routes keep sending in the request; a send failure is logged with no retry. This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0159",
@@ -12323,15 +12331,19 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": the boolean is named emailDelivery and is added by gap 2 with emailAuth; both HTTP create-invitation routes, the member's and the admin's, take the address, and the server-side createInvitation sends no email; a sign-in message carries only the code or the link that is switched on, and the verify-address and reset messages always carry a code."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': sending for the sign-in code, sign-up, reset-request and verify-address routes runs in a job holding only the challenge id (a scheduled action on Convex, the durable jobs runner on the server), with no retry; the invitation routes keep sending in the request; the sign_up message always carries a code and a link only when emailAuth.link is on; the old line that the route for the other is not mounted is dropped."
         }
       ]
     },
     {
       "id": "ARC-0095",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Email codes and links: the challenge, keyed hashes, the __Host-evo_email cookie, the link page and completing",
-      "description": "Review 15 section 1. A challenge is made in one storage operation with a 6-digit code from the random source and a link token of 32 random bytes in base64url, as an invitation's token is (ARC-0084). The two are made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hashes cross into the component mutation or the storage operation (review 13 section 13 ruling 1). Each hash is HMAC-SHA256 keyed by an HKDF key from EVO_AUTH_SECRET with an info string of its own, named like evo-auth/v1/oauth-flow (for example evo-auth/v1/email-challenge), because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge's id goes into the cookie __Host-evo_email, sealed with seal() under its own name as the passkey challenge cookie is (ARC-0075), named by the cookie module from cookies.prefix like the others (so development mode drops the prefix), and lasting as long as the challenge; it is how the browser that asked is recognised. A code is checked against the challenge that cookie names; a link token is looked up by linkHash and completes only when its challenge's binding equals the cookie's id. Every wrong code adds one to attempts in the same operation, and the fifth wrong code voids the challenge; a used, voided or expired challenge answers the generic refusal. Creating a challenge voids every earlier unused challenge with the same purpose and emailLower in the same operation, whichever browser asked, so there is at most one live challenge per address and purpose and the cookie always names the newest; a replaced code or link answers the same generic refusal as any other dead one, and the recipient limit of 5 an hour (ARC-0097) caps how often someone can void another person's code by asking for a new one (review 15 section 5). The link is {signInUrl}?evo_email_link={token} (the app's page). That page's SignIn reads the parameter and removes it from the address bar, as AcceptInvitation does (ARC-0090), shows a button, and sends the token in a POST body to /email/verify-link only when the button is pressed; a GET never completes anything, so a mail scanner's pre-fetch cannot use the link. When the cookie is missing or names another challenge, the route answers a code that makes the page say to open the link in the browser where the address was asked for, or to type the code there, and nothing is signed in. Completing a sign-in challenge runs completeSignIn as a provider sign-in does (ARC-0009): the account is found or made by (email, normalised address) (ARC-0099), a new session id is issued, the session named in the request's cookies is revoked with reason replaced, and sign_in is recorded. Completing a verify challenge marks the address verified for the flow that asked (ARC-0099). The same code path runs for a known and an unknown address, and the answer is the same, so no assertion about timing is needed or made. For an unknown address, emailAuth.signUp decides what the path ends in: false sends no mail, true is the sign-up (ARC-0099). No table, log line, event or job argument holds a code, a token or a URL.",
+      "description": "Review 15 section 1. A challenge is made in two steps (review 15 section 5, the code route's timing). The route's storage operation inserts the challenge row with its purpose, address, binding and expiry and no hashes, voids the earlier unused challenges for that purpose and address in the same operation, and schedules one job whose only argument is the challenge's id. The job, which on Convex is a scheduled action holding only that id and on the server a job in the durable jobs runner (ARC-0062) woken on commit, looks up the account and decides whether anything is sent (for sign-in, a known address or emailAuth.signUp on; for gap 1's sign-up and reset, the code, the existing_account_notice or nothing, ARC-0099, ARC-0103). If so it makes a 6-digit code from the random source and a link token of 32 random bytes in base64url, as an invitation's token is (ARC-0084), writes their hashes onto the row in a mutation, and then calls the sender. The code and the token exist only in the job's memory and in the message it hands to the sender, so only the hashes cross into the component mutation or the storage operation (review 13 section 13 ruling 1) and the scheduler's table never holds a secret. Only the hash of what was sent is written: a link-only sign-in challenge gets no code hash and a code-only one no link hash. A row the job leaves without hashes, because nothing is sent for that address, refuses every code and link and is swept with the expired ones. A send failure is logged as email.send_failed and is not retried: the person presses \"Send a new code\". Each hash is HMAC-SHA256 keyed by an HKDF key from EVO_AUTH_SECRET with an info string of its own, named like evo-auth/v1/oauth-flow (for example evo-auth/v1/email-challenge), because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge's id goes into the cookie __Host-evo_email, sealed with seal() under its own name as the passkey challenge cookie is (ARC-0075), named by the cookie module from cookies.prefix like the others (so development mode drops the prefix), and lasting as long as the challenge; it is how the browser that asked is recognised. A code is checked against the challenge that cookie names; a link token is looked up by linkHash and completes only when its challenge's binding equals the cookie's id. Every wrong code adds one to attempts in the same operation, and the fifth wrong code voids the challenge; a used, voided or expired challenge answers the generic refusal. /email/verify also checks the challenge's purpose, as a second line behind the missing hash: it accepts only a purpose whose code was sent, and /email/verify-link only one whose link was sent, so with emailAuth.code off a sign-in challenge is refused at /email/verify (ARC-0097). Creating a challenge voids every earlier unused challenge with the same purpose and emailLower in the same operation, whichever browser asked, so there is at most one live challenge per address and purpose and the cookie always names the newest; a replaced code or link answers the same generic refusal as any other dead one, and the recipient limit of 5 an hour (ARC-0097) caps how often someone can void another person's code by asking for a new one (review 15 section 5). The link is {signInUrl}?evo_email_link={token} (the app's page). That page's SignIn reads the parameter and removes it from the address bar, as AcceptInvitation does (ARC-0090), shows a button, and sends the token in a POST body to /email/verify-link only when the button is pressed; a GET never completes anything, so a mail scanner's pre-fetch cannot use the link. When the cookie is missing or names another challenge, the route answers a code that makes the page say to open the link in the browser where the address was asked for, or to type the code there, and nothing is signed in. Completing a sign-in challenge runs completeSignIn as a provider sign-in does (ARC-0009): the account is found or made by (email, normalised address) (ARC-0099), a new session id is issued, the session named in the request's cookies is revoked with reason replaced, and sign_in is recorded. Completing a verify challenge marks the address verified for the flow that asked (ARC-0099). The route does the same work for a known and an unknown address and answers the same, so its timing tells nothing; the check asserts that the route returns before the sender is called, never timings. For an unknown address the row and the job exist all the same, and emailAuth.signUp decides what the job ends in: false sends no mail and leaves the row without hashes, true is the sign-up (ARC-0099). No table, log line, event or job argument holds a code, a token or a URL; the job's only argument is the challenge's id.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12410,20 +12422,20 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Nothing in this item needs to change."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0163 r4: with only the link on the step has no code input and says a link was sent, with the resend and use-a-different-address controls; with only the code on the line about the link is left out; the mockup draws both (B7, B8), the emails E4 and E5 and the admin form D3 and D4. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0094 r3: names publicConfig's boolean emailDelivery and has the email sending task add it, extends the optional address to the admin create-invitation route, says the server-side createInvitation sends no email, and says a sign-in message carries only what is switched on. Read ARC-0094 r3: names emailDelivery, extends the address to the admin route and says a sign-in message carries only what is switched on. The challenge, its keyed hashes and the cookie are not touched by which half the message carries."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0094 r4: sending for the sign-in code, sign-up, reset-request and verify-address routes runs in a job holding only the challenge id (a scheduled action on Convex, the durable jobs runner on the server); the invitation routes keep sending in the request; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0035",
@@ -12453,15 +12465,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): creating a challenge voids every earlier unused one for the same purpose and address in the same operation; and the unknown-address path with signUp false sends nothing and with signUp true is the sign-up. Built behaviour is unchanged until IMP-0101. The HKDF label's style was already stated."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': a challenge is made in two steps, the route inserting the row with no hashes and the job making the code and token, writing their hashes and calling the sender; only the hash of what was sent is written; a row left without hashes refuses everything and is swept; the verify routes check the challenge's purpose; the same-code-path sentence and its no-timing line are replaced by the route-answers-before-the-sender check."
         }
       ]
     },
     {
       "id": "ARC-0096",
-      "revision": 2,
+      "revision": 3,
       "kind": "data_model",
       "title": "Email challenges: the emailChallenges table on all three adapters and SQLite's next schema version",
-      "description": "Review 15 section 2, Storage, for the table that review 15 section 1's codes and links need. records.ts gains the table emailChallenges: purpose (sign_in, sign_up, verify_address or reset_password), emailLower (the normalised address), userId (optional), codeHash, linkHash, attempts, binding (the id the __Host-evo_email cookie holds), pendingPasswordHash (optional, used by sign-up from IMP-0103 on) and expiresAt. INDEXES gains emailChallenges.by_linkHash, unique, and by_emailLower and by_expiresAt; UNIQUE_INDEXES lists by_linkHash. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 3 to 4, the next version, with a step in MIGRATIONS that creates the table and its indexes (ARC-0061); the passwords table of ARC-0102 takes the next version after it, because the two tables are built by two tasks. A guarded sweep built like the others (ARC-0036) deletes rows past expiresAt. Every operation on the table runs in one transaction with the existing session issue and revoke code reused (ARC-0008). The operation that creates a challenge also voids, in the same transaction, every earlier unused row with the same purpose and emailLower, and a voided row is refused like a used or expired one (review 15 section 5). runStorageContract gains cases for the table, so the three adapters stay in step: the unique refusal on a repeated linkHash, reads through all three indexes, the attempts counter, the voiding of earlier unused rows of one purpose and address by a new row, and the sweep. No row holds a code, a link token or a URL, only the two hashes.",
+      "description": "Review 15 section 2, Storage, for the table that review 15 section 1's codes and links need. records.ts gains the table emailChallenges: purpose (sign_in, sign_up, verify_address or reset_password), emailLower (the normalised address), userId (optional), codeHash (optional), linkHash (optional), attempts, binding (the id the __Host-evo_email cookie holds), pendingPasswordHash (optional, used by sign-up from IMP-0103 on) and expiresAt. INDEXES gains emailChallenges.by_linkHash, unique, and by_emailLower and by_expiresAt; UNIQUE_INDEXES lists by_linkHash. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 3 to 4, the next version, with a step in MIGRATIONS that creates the table and its indexes (ARC-0061); the passwords table of ARC-0102 takes the next version after it, because the two tables are built by two tasks. A guarded sweep built like the others (ARC-0036) deletes rows past expiresAt. Every operation on the table runs in one transaction with the existing session issue and revoke code reused (ARC-0008). The operation that creates a challenge also voids, in the same transaction, every earlier unused row with the same purpose and emailLower, and a voided row is refused like a used or expired one (review 15 section 5). runStorageContract gains cases for the table, so the three adapters stay in step: the unique refusal on a repeated linkHash, reads through all three indexes, the attempts counter, the voiding of earlier unused rows of one purpose and address by a new row, the writing of hashes onto a row made without them, a row without hashes that no code or link matches and that the sweep removes, and the sweep. Both hashes are absent when the row is made, because the route inserts it before the job decides what to send (review 15 section 5, the code route's timing). An operation of the job writes the hashes onto the row, and only the hash of what was sent is written: a link-only sign-in row gets no codeHash and a code-only one no linkHash. A row with no hash for a value matches no code or link on any route, and the unique refusal on by_linkHash applies to values that are present, so any number of rows may lack one. No row holds a code, a link token or a URL, only the hashes of what was sent.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12536,14 +12552,14 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. Read REQ-0160 r3: a sign-in message carries only what is switched on. The emailChallenges table's columns are unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The challenge table is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0005",
@@ -12585,15 +12601,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a new challenge voids earlier unused rows of the same purpose and address, with a contract case. Built behaviour is unchanged until IMP-0101. The schema versions 4 and 5 were already stated."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': codeHash and linkHash are optional because the route inserts the row before the job decides; only the hash of what was sent is written; the storage contract gains writing hashes onto a row and rows without hashes."
         }
       ]
     },
     {
       "id": "ARC-0097",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Email code and link routes: sign-in code, verify and verify-link, and the email_send and email_recipient buckets",
-      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code, the link or both, as emailAuth.code and emailAuth.link say: the message carries only what is switched on, and the route for the other is not mounted (the generic 404), so with only emailAuth.code on /email/verify-link is not mounted, and with only emailAuth.link on the route that takes a code is not (review 15 section 5). Those booleans govern sign-in only: the verify-address and reset messages of gap 1 always carry a code. /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. With emailAuth.signUp false, /email/sign-in/code for an address with no account sends no mail and gives the answer a known address gets, so the route cannot be used to mail arbitrary addresses through the app; with signUp true it starts the sign-up (ARC-0099, review 15 section 5). Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The invitation send to an address, by either HTTP create route (ARC-0094), passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
+      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code starts a sign-in by code, by link or by both, as emailAuth.code and emailAuth.link say: the message carries only what is switched on (review 15 section 5). Those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign-up, verify-address and reset messages of gap 1 always carry a code. /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). /email/verify is mounted whenever any flow that sends a code is on, and /email/verify-link whenever any flow that sends a link is on, and each answers the generic 404 otherwise: with only emailAuth.code on, /email/verify-link is not mounted, and with only emailAuth.link on and no gap 1 flow, /email/verify is not. Each accepts a challenge only if its purpose is one whose code or link was sent, so with emailAuth.code off a sign-in challenge is refused at /email/verify (review 15 section 5). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code never looks up the account and does the same work for every address, known, unknown or banned (review 15 section 5, the code route's timing): it checks the two limits below (the recipient bucket counts by address, not account), voids earlier challenges for that purpose and address, inserts a challenge row with its binding and no hashes, schedules one job whose only argument is the challenge's id (ARC-0095), sets the __Host-evo_email cookie and answers { sent: true }. The row and the job are made for an unknown address too: a lookup that skipped the insert or the schedule would differ by a database write, which can be measured. The job decides and sends. Gap 1's /email/sign-up, /email/reset/request and verify-address routes use the same job from the start, and /email/sign-up still runs PBKDF2 for every address before inserting (ARC-0103). The two invitation routes keep sending in the request (ARC-0094). With emailAuth.signUp false, the job sends no mail for an address with no account and the answer is the one a known address gets, so the route cannot be used to mail arbitrary addresses through the app; with signUp true it starts the sign-up (ARC-0099, review 15 section 5). Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The invitation send to an address, by either HTTP create route (ARC-0094), passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12673,8 +12693,8 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0160 r3: now says one email carries a code, a link or both, a sign-in message carrying only what is switched on and the route for the other not mounted. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0160 r4: the code route does the same work for every address and a job decides and sends; only the hash of what was sent is written; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and check the purpose; the sign_up message always carries a code and a link only when emailAuth.link is on. This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0161",
@@ -12685,14 +12705,14 @@
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0095 r3: a challenge is made in two steps, the route inserting the row with no hashes and the job making the code and token, writing their hashes and calling the sender; only the hash of what was sent is written; the verify routes check the challenge's purpose. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0096 r3: codeHash and linkHash are optional, written by the job, and only the hash of what was sent is written; the storage contract covers rows without hashes. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0010",
@@ -12720,6 +12740,10 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\" and \"Four points found by records pass 28\": /email/sign-in/code sends only the code or the link that is switched on and the route for the other is not mounted; the invitation send by either HTTP create route passes the same two buckets."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': /email/sign-in/code never looks up the account and does the same work for every address, then a job decides and sends; gap 1's routes use the same job and sign-up still runs PBKDF2 for every address; the invitation routes keep sending in the request; /email/verify and /email/verify-link are mounted by the flows that send a code or a link and each checks the challenge's purpose; the sign_up message always carries a code and a link only when emailAuth.link is on."
         }
       ]
     },
@@ -12834,8 +12858,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0094 r3: names publicConfig's boolean emailDelivery and has the email sending task add it, extends the optional address to the admin create-invitation route, says the server-side createInvitation sends no email, and says a sign-in message carries only what is switched on. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0094 r4: sending for the sign-in code, sign-up, reset-request and verify-address routes runs in a job holding only the challenge id (a scheduled action on Convex, the durable jobs runner on the server); the invitation routes keep sending in the request; the sign_up message always carries a code and a link only when emailAuth.link is on. This item already agrees; no change needed here."
         }
       ],
       "evidence": [],
@@ -12856,10 +12880,10 @@
     },
     {
       "id": "ARC-0099",
-      "revision": 3,
+      "revision": 4,
       "kind": "component",
       "title": "Email accounts: normalising, the email provider row, sign-up that creates nothing until verified, and adding an address",
-      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up), through /email/sign-up, which exists only when emailAuth.password and emailAuth.signUp are both on (ARC-0103), stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge; the new user's display name is the local part of the address, never empty and never the whole address (REQ-0165, review 15 section 5). A code or link asked for an address with no account depends on emailAuth.signUp (review 15 section 5). With it false nothing is created and no mail is sent, and the answer is the one a known address gets. With it true the request is the sign-up, whether emailAuth.password is on or off: verifying the code or link creates the user, the email account and the session and no password row, and a password can be set from the profile afterwards (ARC-0102). A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
+      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up), through /email/sign-up, which exists only when emailAuth.password and emailAuth.signUp are both on (ARC-0103), stores a pending challenge holding emailLower and pendingPasswordHash, with no code or link hash until the job writes them (ARC-0095), and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge; the new user's display name is the local part of the address as normalised, so in lower case (Ada@Example.com is named ada), never empty and never the whole address (REQ-0165, review 15 section 5); recovering the typed case would mean storing a second form of the address for display only, and the person can change the name (REQ-0177). A code or link asked for an address with no account depends on emailAuth.signUp (review 15 section 5). With it false nothing is created and no mail is sent, and the answer is the one a known address gets. With it true the request is the sign-up, whether emailAuth.password is on or off: verifying the code or link creates the user, the email account and the session and no password row, and a password can be set from the profile afterwards (ARC-0102). A request for an address that already has an account gets the existing_account_notice, sent by the job (ARC-0095) to that address instead of a code, and the route answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12939,20 +12963,20 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0096 r3: codeHash and linkHash are optional, written by the job, and only the hash of what was sent is written; the storage contract covers rows without hashes. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0095 r3: a challenge is made in two steps, the route inserting the row with no hashes and the job making the code and token, writing their hashes and calling the sender; only the hash of what was sent is written; the verify routes check the challenge's purpose. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0048",
@@ -12980,15 +13004,19 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three choices from the build of gap 2\" and \"Four points found by records pass 28\": a new email user's display name is the local part of the address; the password sign-up goes through /email/sign-up, which exists only when emailAuth.password and emailAuth.signUp are both on."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': the sign-up route inserts its pending challenge with no hashes and the job sends the code or the existing_account_notice; a new email user's display name is the lower-case local part as normalised."
         }
       ]
     },
     {
       "id": "ARC-0100",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Password hashing: PBKDF2-HMAC-SHA256, the pepper, the stored format, rehash on sign-in, and the dummy hash",
-      "description": "Review 15 section 2. hashPassword(password, pepper) runs in packages/core/src/ beside the email module, using WebCrypto deriveBits with PBKDF2, SHA-256, 600,000 iterations, a 16-byte random salt and a 32-byte output, then an HMAC-SHA256 over that output keyed by the pepper, the value of EVO_AUTH_PASSWORD_PEPPER read as ARC-0031 reads the other secrets. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>; the task fixes its fields once, the iteration count is in the string, and a different layout would take a new prefix. The count the code writes is a constant of core, 600,000, read from no setting and no variable (the definition table has no row for it), and only a release raises it. verifyPassword reads the count from the string first and refuses a value above 2,000,000 before deriving anything, as it refuses an unknown prefix, because Convex's default runtime refuses a count somewhere between 2 and 3 million and an imported or tampered hash must not make it throw or burn CPU; gap 10's import uses the same bound (review 15 section 5). verifyPassword dispatches on the prefix, compares in constant time, and returns whether the stored value was made with older parameters than the current ones; when it was, the same sign-in operation stores a new hash (rehash on sign-in), so raising the iteration count takes effect as people sign in. A value of an unknown prefix fails the check; a later import of other schemes (gap 10) adds prefixes to this dispatch. Hashing and verifying run only in the HTTP action on Convex and in the server's handler, never in a Convex mutation or inside a storage transaction; only the finished hash crosses into storage. For an address with no account, sign-in verifies the password against a fixed dummy hash of the current parameters, so the work done matches a real account, and answers the same invalid_credentials. The pepper is not derived from EVO_AUTH_SECRET: that secret can be replaced and has no previous value, so a derived pepper would force every password to be reset; if the pepper leaks, replacing it means every user resets their password, and docs/security-model.md says so. This design is subject to the spike IMP-0100: if PBKDF2 at 600,000 iterations is too slow in a Convex HTTP action, or Convex lacks it, the spec's author is told before IMP-0103 starts.",
+      "description": "Review 15 section 2. hashPassword(password, pepper) runs in packages/core/src/ beside the email module, using WebCrypto deriveBits with PBKDF2, SHA-256, 600,000 iterations, a 16-byte random salt and a 32-byte output, then an HMAC-SHA256 over that output keyed by the pepper, the value of EVO_AUTH_PASSWORD_PEPPER read as ARC-0031 reads the other secrets. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>; the task fixes its fields once, the iteration count is in the string, and a different layout would take a new prefix. The count the code writes is a constant of core, 600,000, read from no setting and no variable (the definition table has no row for it), and only a release raises it. verifyPassword reads the count from the string first and refuses a value above 2,000,000 before deriving anything, as it refuses an unknown prefix, because Convex's default runtime refuses a count somewhere between 2 and 3 million and an imported or tampered hash must not make it throw or burn CPU; gap 10's import uses the same bound (review 15 section 5). verifyPassword dispatches on the prefix, compares in constant time, and returns whether the stored value was made with older parameters than the current ones; when it was, the same sign-in operation stores a new hash (rehash on sign-in), so raising the iteration count takes effect as people sign in. A value of an unknown prefix fails the check; a later import of other schemes (gap 10) adds prefixes to this dispatch. Hashing and verifying run only in the HTTP action on Convex and in the server's handler, never in a Convex mutation or inside a storage transaction; only the finished hash crosses into storage. For an address with no account, sign-in verifies the password against a fixed dummy hash of the current parameters, so the work done matches a real account, and answers the same invalid_credentials. The pepper is not derived from EVO_AUTH_SECRET: that secret can be replaced and has no previous value, so a derived pepper would force every password to be reset; if the pepper leaks, replacing it means every user resets their password, and docs/security-model.md says so. This design is subject to the spike IMP-0100: if PBKDF2 at 600,000 iterations is too slow in a Convex HTTP action, or Convex lacks it, the spec's author is told before IMP-0103 starts. Sign-up hashes the submitted password for every address before it inserts the pending challenge, so the work done is the same whether or not the address has an account (review 15 section 5, the code route's timing).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13070,8 +13098,8 @@
         {
           "id": "REQ-0168",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0003",
@@ -13101,6 +13129,10 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the iteration count is a constant of core, never a setting, and verifyPassword refuses a stored hash whose count is above 2,000,000 before deriving anything; the import of gap 10 uses the same bound. Built behaviour is unchanged until IMP-0103."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': the sign-up route runs PBKDF2 for every address before inserting, so the work is equal for an address with an account."
         }
       ]
     },
@@ -13191,14 +13223,14 @@
         {
           "id": "REQ-0168",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item already agrees; no change needed here."
         },
         {
           "id": "ARC-0100",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0100 r2: the iteration count is a constant of core and a stored hash above 2,000,000 is refused before deriving. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0100 r3: sign-up hashes the submitted password for every address before inserting, so its work is equal for an address with an account. This item already agrees; no change needed here."
         },
         {
           "id": "ARC-0011",
@@ -13302,8 +13334,8 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. Read REQ-0165 r3: adds the local-part display name of a new email user. The passwords table is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item already agrees; no change needed here."
         },
         {
           "id": "REQ-0169",
@@ -13314,8 +13346,8 @@
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0096 r3: codeHash and linkHash are optional, written by the job, and only the hash of what was sent is written; the storage contract covers rows without hashes. This item already agrees; no change needed here."
         },
         {
           "id": "ARC-0005",
@@ -13340,10 +13372,10 @@
     },
     {
       "id": "ARC-0103",
-      "revision": 3,
+      "revision": 4,
       "kind": "interface",
       "title": "Email and password routes, other sessions ending on reset and change, and the audit events",
-      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. /email/sign-up belongs to gap 1 and is mounted only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted, answers the generic 404 of a route of a feature that is turned off, and sends nothing (review 15 section 5). publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (ARC-0097, ARC-0099). A signed-in user changes their display name through POST {basePath}/account/name with { name }, a self-service route in the style of POST {basePath}/account/unlink (REQ-0044) with the same Bearer, Origin and self_service rules; it refuses an empty name, because getEvoIdentity refuses an empty name claim (REQ-0177). Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). The verify-address and reset messages these routes send always carry a code, whatever emailAuth.code and emailAuth.link say, because those booleans govern sign-in only (ARC-0094, review 15 section 5). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5; the reason is a parameter of the operation, ARC-0093, and credential_changed is added to the audit writer's list, ARC-0014); a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
+      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. /email/sign-up belongs to gap 1 and is mounted only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted, answers the generic 404 of a route of a feature that is turned off, and sends nothing (review 15 section 5). publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (ARC-0097, ARC-0099). A signed-in user changes their display name through POST {basePath}/account/name with { name }, a self-service route in the style of POST {basePath}/account/unlink (REQ-0044) with the same Bearer, Origin and self_service rules (review 15 section 5). The value is trimmed, then must be 1 to 128 UTF-16 units, the existing maximum, so an empty name is refused, because getEvoIdentity refuses an empty name claim (REQ-0177). Control characters and lone surrogates are refused with a plain message and not removed, the same rule as passkey names: a provider's name is cleaned because nobody typed it here, but a person's own typing is never changed silently. There is no confirm-identity step, since the name is display data. The route fires user.updated through the webhook slot, because the name is in the payload (ARC-0064), records no auth event, as renaming a passkey records none, and uses the existing self_service bucket. Sign-up, reset-request and verify-address use the same job as the sign-in code route from the start (ARC-0095, review 15 section 5, the code route's timing): the route never looks up the account, checks the limits, voids earlier challenges, inserts the challenge row with no hashes (the sign-up row also holds the password's hash), schedules one job whose only argument is the challenge's id, sets the cookie and answers. Sign-up and reset are both enumeration-sensitive, so the job chooses between the code and the existing_account_notice, or sends nothing; verify-address does not strictly need the job, but one sending path is simpler than two. The sign-up route still runs PBKDF2 for every address before inserting, so that work is equal too (ARC-0100). Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and the job sends an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). The sign-up, verify-address and reset messages these routes send always carry a code, whatever emailAuth.code and emailAuth.link say, because those booleans govern sign-in only; the sign_up message carries a link only when emailAuth.link is on (ARC-0094, review 15 section 5). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5; the reason is a parameter of the operation, ARC-0093, and credential_changed is added to the audit writer's list, ARC-0014); a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13430,20 +13462,20 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0165 r3: adds that a new email user's display name is the local part of the address. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0168",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0168 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0099",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0099 r3: adds that a new email user's display name is the local part of the address and that the password sign-up goes through /email/sign-up, which needs both emailAuth.password and emailAuth.signUp. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0099 r4: the sign-up route inserts its pending challenge with no hashes and the job sends the code or the existing_account_notice; a new email user's display name is the lower-case local part as normalised. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0101",
@@ -13460,8 +13492,8 @@
         {
           "id": "ARC-0097",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0097 r3: says /email/sign-in/code sends only the code or the link that is switched on with the route for the other not mounted, and that the invitation send by either HTTP create route passes the same two buckets. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0097 r4: /email/sign-in/code never looks up the account and does the same work for every address; the verify routes are mounted by the flows that send a code or a link and check the purpose; gap 1's routes use the same job. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0093",
@@ -13478,8 +13510,8 @@
         {
           "id": "REQ-0177",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0177 r1: the change-your-name route, POST {basePath}/account/name, is specified in this item and refuses an empty name."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item was brought in line in the same pass."
         }
       ],
       "evidence": [],
@@ -13495,15 +13527,19 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": /email/sign-up is mounted only when emailAuth.password and emailAuth.signUp are both on and otherwise answers the generic 404; the change-your-name route (REQ-0177); the verify-address and reset messages always carry a code."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'A security finding from the review of gap 2: the code route's timing' and 'Six points found by records pass 29': sign-up, reset-request and verify-address use the same job from the start, with sign-up still running PBKDF2 for every address; the sign_up message always carries a code and a link only when emailAuth.link is on; the name route's value rules, no confirm-identity step, user.updated through the webhook slot, no auth event and the self_service bucket."
         }
       ]
     },
     {
       "id": "ARC-0104",
-      "revision": 3,
+      "revision": 4,
       "kind": "component",
       "title": "Email in React and on the admin page: SignIn's steps, SignUp, the profile's sections and the admin block",
-      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. OrganizationProfile's invitation form (ARC-0090) gains an optional address field, shown only when publicConfig's emailDelivery is true (ARC-0094): with an address the create request carries it, and with or without one the link is still shown for copying and nothing in the screen ties acceptance to the address (REQ-0162, review 15 section 5). The admin page's invitation form, on AdminPanel's organisation page (ARC-0090), gets the same optional field under the same rules, and its create request carries the address to the admin create-invitation route (ARC-0086, ARC-0094). A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do, and a Name section (change your name, over the route of ARC-0103; REQ-0177) beside them. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
+      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; with only emailAuth.link on, the step after the address has no code input and says \"we sent you a link\", with the resend and use-a-different-address controls, and with only emailAuth.code on, the line about the link is left out (review 15 section 5; states B7 and B8 of PRD/mockups/REQ-0163.html); it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. OrganizationProfile's invitation form (ARC-0090) gains an optional address field, shown only when publicConfig's emailDelivery is true (ARC-0094): with an address the create request carries it, and with or without one the link is still shown for copying and nothing in the screen ties acceptance to the address (REQ-0162, review 15 section 5). The admin page's invitation form, on AdminPanel's organisation page (ARC-0090), gets the same optional field under the same rules, and its create request carries the address to the admin create-invitation route (ARC-0086, ARC-0094). A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do, and a Name section (change your name, over the route of ARC-0103; REQ-0177) beside them. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13585,8 +13621,8 @@
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0163 r4: with only the link on the step has no code input and says a link was sent, with the resend and use-a-different-address controls; with only the code on the line about the link is left out; the mockup draws both (B7, B8), the emails E4 and E5 and the admin form D3 and D4. This item was brought in line in the same pass."
         },
         {
           "id": "REQ-0170",
@@ -13603,14 +13639,14 @@
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0095 r3: a challenge is made in two steps, the route inserting the row with no hashes and the job making the code and token, writing their hashes and calling the sender; only the hash of what was sent is written; the verify routes check the challenge's purpose. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0103",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0103 r3: adds /email/sign-up's two switches, the change-your-name route POST {basePath}/account/name, and that verify-address and reset messages always carry a code. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0103 r4: sign-up, reset-request and verify-address use the same job from the start; the sign_up message always carries a code; the name route's value rules, no confirm-identity step, user.updated and no auth event. This item was brought in line in the same pass."
         },
         {
           "id": "ARC-0098",
@@ -13645,8 +13681,8 @@
         {
           "id": "REQ-0177",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0177 r1: UserProfile's Name section is specified in this item, over the route of ARC-0103."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0177 r2: the name route trims the value, takes 1 to 128 UTF-16 units, refuses control characters and lone surrogates with a plain message, asks for no confirm-identity step, fires user.updated and records no auth event, and uses the self_service bucket. This item was brought in line in the same pass."
         }
       ],
       "evidence": [],
@@ -13662,6 +13698,10 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\" and \"Three choices from the build of gap 2\": the invitation forms' address field follows emailDelivery, the admin page's invitation form gets it too, and UserProfile gains a Name section (REQ-0177)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (SignIn's steps): with only the link on the step has no code input and says a link was sent, with the resend and use-a-different-address controls; with only the code on the line about the link is left out; the mockup draws both (B7, B8)."
         }
       ]
     },
