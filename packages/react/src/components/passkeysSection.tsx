@@ -3,9 +3,10 @@
 // its name, Synced or This device only, when it was added and when it was last used, with Rename and Remove.
 //
 // Adding: the click asks for the add options first, which tells whether a recent confirmation of identity is needed.
-// When it is, the "Add a passkey" dialog asks for one: "Use a passkey" beside the provider when the user already has a
-// passkey this browser can use, otherwise the provider alone, through the profile's pending-action round trip (the
-// return opens the naming row, and the browser's prompt waits for another click). Then a row names the new passkey,
+// When it is, the "Add a passkey" dialog asks for one with the one confirm-identity dialog (identityConfirm.tsx, review 15
+// section 5): what the person has, a passkey this browser can use, their password, their provider, an emailed code. With
+// only a provider it says so and offers that alone, through the profile's pending-action round trip (the return opens
+// the naming row, and the browser's prompt waits for another click). Then a row names the new passkey,
 // filled with "Passkey on {system}" from the browser's system the way the Sessions list reads it, or "Passkey" when the
 // system cannot be read. Continue runs the browser's prompt and sends the name the person confirmed; the server judges
 // it. Removing opens a confirmation; a reverification_required answer offers the same choices inside it. The person's
@@ -22,9 +23,9 @@ import type { UsePasskeysResult, UserPasskey } from "../hooks/index.js";
 import type { GetToken } from "../hooks/request.js";
 import { type ResolvedLocalization, formatMessage, useLocalization } from "../localization/index.js";
 import { type PasskeyFailure, canAddPasskey } from "../passkeys/api.js";
-import { IdentityChoices } from "./confirmIdentity.js";
 import { Dialog } from "./dialog.js";
 import { Icon, PasskeyTile } from "./icons.js";
+import { type ConfirmedVia, type IdentityMethods, confirmsInPlace, useIdentityConfirm } from "./identityConfirm.js";
 import type { ProfileAction } from "./reverify.js";
 import { Moment } from "./time.js";
 import { describeUserAgent } from "./userAgent.js";
@@ -72,18 +73,20 @@ export interface PasskeysSectionProps {
   readonly onReturnSeen: () => void;
   /** Starts the provider's confirmation for an action; false when there is none to start. */
   readonly startProviderReverification: (action: ProfileAction) => boolean;
+  /** What the person can confirm it is them with, as the profile's other dialogs offer it. */
+  readonly methods: IdentityMethods;
   readonly getToken: GetToken;
   readonly basePath: string;
   /** Called after a passkey is removed, which signs the user's other devices out (review 14 section 16.2). */
   readonly onRemoved?: () => void;
 }
 
-type Naming = { readonly name: string; readonly confirmed: "provider" | "passkey" | null };
+type Naming = { readonly name: string; readonly confirmed: ConfirmedVia | "provider" | null };
 type RemoveDialog = { readonly passkey: UserPasskey; readonly returned: boolean; readonly choose: boolean };
 type Line = "added" | "renamed" | "removed";
 
 export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
-  const { passkeys, supported, accountCount, provider, returned, onReturnSeen, startProviderReverification, getToken, basePath, onRemoved } = props;
+  const { passkeys, supported, accountCount, provider, returned, onReturnSeen, startProviderReverification, methods, getToken, basePath, onRemoved } = props;
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
@@ -99,8 +102,6 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
   const [removal, setRemoval] = useState<RemoveDialog | null>(null);
   const [removing, setRemoving] = useState(false);
   const [removeProblem, setRemoveProblem] = useState<"failed" | "again" | "unavailable" | null>(null);
-  const [waiting, setWaiting] = useState(false);
-  const [confirmFailed, setConfirmFailed] = useState(false);
   const [dialogUnavailable, setDialogUnavailable] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [line, setLine] = useState<Line | null>(null);
@@ -110,7 +111,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
   const cancelRef = useRef<HTMLButtonElement | null>(null);
   const mounted = useRef(true);
   const list = passkeys.passkeys;
-  const offered = supported && list.length > 0;
+  const inPlace = confirmsInPlace(methods);
 
   useEffect(() => {
     mounted.current = true;
@@ -118,6 +119,34 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
       mounted.current = false;
     };
   }, []);
+
+  // The confirmations inside the two dialogs: adding ends on the naming row, removing sends the removal again.
+  const addConfirm = useIdentityConfirm({
+    methods,
+    intro: text.addPasskeyBodyChoices,
+    getToken,
+    basePath,
+    reverifyWithPasskey: passkeys.reverify,
+    onConfirmed: (via) => {
+      setAddDialog(false);
+      setDialogUnavailable(false);
+      setNaming((current) => ({ name: current?.name ?? defaultPasskeyName(navigator.userAgent, text), confirmed: via }));
+    },
+    onProvider: () => confirmAddWithProvider(),
+  });
+  const removeConfirm = useIdentityConfirm({
+    methods,
+    intro: text.confirmIdentityNeeded,
+    getToken,
+    basePath,
+    reverifyWithPasskey: passkeys.reverify,
+    onConfirmed: () => {
+      if (removal === null) return;
+      setRemoval({ ...removal, choose: false });
+      void confirmRemove();
+    },
+    onProvider: () => confirmRemoveWithProvider(),
+  });
 
   // Back from the provider's confirmation: adding opens the naming row; removing reopens the confirmation for that
   // passkey once the list shows it still there. Nothing is sent until the person clicks again.
@@ -137,8 +166,8 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
   const onlyWay = accountCount !== undefined && list.length === 1 && accountCount === 0;
 
   const resetConfirm = (): void => {
-    setWaiting(false);
-    setConfirmFailed(false);
+    addConfirm.reset();
+    removeConfirm.reset();
     setDialogUnavailable(false);
   };
 
@@ -166,26 +195,13 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
   };
 
   const closeAddDialog = (): void => {
-    if (waiting) return;
+    if (addConfirm.busy) return;
     setAddDialog(false);
     resetConfirm();
   };
 
-  const confirmAddWithPasskey = async (): Promise<void> => {
-    if (waiting) return;
-    setWaiting(true);
-    setConfirmFailed(false);
-    const result = await passkeys.reverify();
-    if (!mounted.current) return;
-    setWaiting(false);
-    if (result.ok) {
-      setAddDialog(false);
-      setNaming((current) => ({ name: current?.name ?? defaultPasskeyName(navigator.userAgent, text), confirmed: "passkey" }));
-    } else if (result.error !== "cancelled") setConfirmFailed(true);
-  };
-
   const confirmAddWithProvider = (): void => {
-    if (waiting) return;
+    if (addConfirm.busy) return;
     if (!startProviderReverification({ kind: "passkey-add" })) setDialogUnavailable(true);
   };
 
@@ -251,7 +267,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
   };
 
   const closeRemoval = (): void => {
-    if (waiting) return;
+    if (removeConfirm.busy) return;
     setRemoval(null);
     setRemoveProblem(null);
     resetConfirm();
@@ -275,7 +291,8 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
       setRemoveProblem("failed");
       return;
     }
-    if (offered) {
+    if (inPlace) {
+      removeConfirm.reset();
       setRemoval({ ...removal, choose: true });
       return;
     }
@@ -286,21 +303,8 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
     if (!startProviderReverification({ kind: "passkey-remove", id: removal.passkey.id })) setRemoveProblem("unavailable");
   };
 
-  const confirmRemoveWithPasskey = async (): Promise<void> => {
-    if (waiting || removal === null) return;
-    setWaiting(true);
-    setConfirmFailed(false);
-    const result = await passkeys.reverify();
-    if (!mounted.current) return;
-    setWaiting(false);
-    if (result.ok) {
-      setRemoval({ ...removal, choose: false });
-      await confirmRemove();
-    } else if (result.error !== "cancelled") setConfirmFailed(true);
-  };
-
   const confirmRemoveWithProvider = (): void => {
-    if (waiting || removal === null) return;
+    if (removeConfirm.busy || removal === null) return;
     if (!startProviderReverification({ kind: "passkey-remove", id: removal.passkey.id })) setRemoveProblem("unavailable");
   };
 
@@ -423,7 +427,13 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
             {naming.confirmed === null ? null : (
               <span data-evo-confirmed="">
                 <Icon name="shieldCheck" size={13} />
-                {naming.confirmed === "passkey" ? text.passkeyConfirmedWithPasskey : formatMessage(text.passkeyConfirmedWith, { provider: provider?.label ?? "" })}
+                {naming.confirmed === "passkey"
+                  ? text.passkeyConfirmedWithPasskey
+                  : naming.confirmed === "password"
+                    ? text.confirmedWithPassword
+                    : naming.confirmed === "code"
+                      ? text.confirmedWithCode
+                      : formatMessage(text.passkeyConfirmedWith, { provider: provider?.label ?? "" })}
               </span>
             )}
           </div>
@@ -529,10 +539,12 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
           initialFocus={cancelRef}
           footer={
             <>
+              {inPlace ? addConfirm.footerStart : null}
               <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={closeAddDialog}>
                 {text.cancel}
               </button>
-              {!offered && provider !== null ? (
+              {inPlace ? addConfirm.footerEnd : null}
+              {!inPlace && provider !== null ? (
                 <button type="button" className={part("confirmButton")} data-evo-variant="primary" onClick={confirmAddWithProvider}>
                   {formatMessage(text.reverifyStart, { provider: provider.label })}
                 </button>
@@ -540,19 +552,8 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
             </>
           }
         >
-          {offered ? (
-            <IdentityChoices
-              intro={text.addPasskeyBodyChoices}
-              provider={provider}
-              waiting={waiting}
-              failed={confirmFailed}
-              onPasskey={() => void confirmAddWithPasskey()}
-              onProvider={confirmAddWithProvider}
-            />
-          ) : provider !== null ? (
-            <p>{formatMessage(text.addPasskeyBodyProvider, { provider: provider.label })}</p>
-          ) : null}
-          {dialogUnavailable || (!offered && provider === null) ? (
+          {inPlace ? addConfirm.body : provider !== null ? <p>{formatMessage(text.addPasskeyBodyProvider, { provider: provider.label })}</p> : null}
+          {dialogUnavailable || (!inPlace && provider === null) ? (
             <p role="alert" className={part("message")}>
               {text.accountActionUnavailable}
             </p>
@@ -573,7 +574,8 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
               <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={closeRemoval}>
                 {text.cancel}
               </button>
-              {removal.choose ? null : (
+              {removal.choose ? removeConfirm.footerStart : null}
+              {removal.choose ? removeConfirm.footerEnd : (
                 <button type="button" className={part("confirmButton")} aria-disabled={removing ? true : undefined} aria-busy={removing ? true : undefined} onClick={() => void confirmRemove()}>
                   <Icon name="trash" />
                   {removing ? text.removingPasskey : text.removePasskeyConfirm}
@@ -597,16 +599,7 @@ export function PasskeysSection(props: PasskeysSectionProps): ReactNode {
           {removal.returned && provider !== null && removeProblem === null && !removal.choose ? (
             <p className={part("notice")}>{formatMessage(text.removePasskeyReturned, { provider: provider.label })}</p>
           ) : null}
-          {removal.choose ? (
-            <IdentityChoices
-              intro={text.confirmIdentityNeeded}
-              provider={provider}
-              waiting={waiting}
-              failed={confirmFailed}
-              onPasskey={() => void confirmRemoveWithPasskey()}
-              onProvider={confirmRemoveWithProvider}
-            />
-          ) : null}
+          {removal.choose ? removeConfirm.body : null}
           {removeProblem === "failed" ? (
             <p role="alert" className={part("message")}>
               {text.passkeyRemoveFailed}

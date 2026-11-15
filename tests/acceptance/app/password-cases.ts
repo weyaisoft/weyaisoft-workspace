@@ -1,7 +1,8 @@
 // TST-0168's cases, written once and run on both example stacks (password.spec.ts on Convex, server-password.spec.ts on
 // evo-auth-server): a person signs up with an address and a password and the emailed code, signs out and back in with
 // the password; resets it by email from another browser, which signs the first one out; and changes their name,
-// address and password on the profile, the confirm-identity dialog asking before each of the two changes that need it.
+// address and password on the profile, the confirm-identity dialog asking before each of the two changes that need it,
+// and again before adding a passkey, where it offers the password to a person whose only sign-in is the address.
 // On Convex the admin page then shows whether a password is set. Every address is made up, under example.test; each
 // example's copy has the breach check off, so nothing is sent to Have I Been Pwned.
 
@@ -145,8 +146,10 @@ export function passwordCases(test: AnyTest, label: string): void {
       await other.close();
     });
 
-    test(`${label}: the profile changes the name with no dialog, and the address and the password each after the dialog`, async ({ page, context, browserName }: Fixtures) => {
+    test(`${label}: the profile changes the name with no dialog, and the address, the password and a new passkey each after the dialog`, async ({ page, context, browserName }: Fixtures) => {
       test.setTimeout(240_000);
+      // Playwright's virtual authenticator, as passkeys.spec.ts uses it, so every engine can make the passkey.
+      await context.credentials.install();
       const address = emailOf("profile", browserName);
       const moved = emailOf("moved", browserName);
       const first = passwordOf("profile", browserName);
@@ -183,6 +186,15 @@ export function passwordCases(test: AnyTest, label: string): void {
       await page.getByRole("button", { name: "Save password" }).click();
       await expect(page.getByText("Password changed. Other devices signed in to your account were signed out.")).toBeVisible({ timeout: 30_000 });
       expect(await hasSession(page)).toBe(true);
+
+      // A passkey: that change used the confirmation up, so the dialog asks again and offers the password, since the
+      // person has no provider. Confirmed, the naming row says so and the browser makes the passkey.
+      await clickWhenHydrated(page.getByRole("button", { name: "Add a passkey" }));
+      await expect(page.getByRole("dialog")).toContainText("Use your password");
+      await confirmWithPassword(page, second);
+      await expect(page.getByText("Confirmed with your password")).toBeVisible();
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Passkey added. You can sign in with it now." })).toBeVisible({ timeout: 30_000 });
 
       // Signed out, the new address and the new password sign the person in under the new name.
       await signOut(page, name);

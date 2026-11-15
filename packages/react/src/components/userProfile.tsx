@@ -710,6 +710,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
             navigation.assign(url);
             return true;
           }}
+          methods={methods}
           getToken={getToken}
           basePath={basePath}
           onRemoved={sessions.reload}

@@ -320,6 +320,20 @@ describe("UserProfile's confirm-identity dialog", () => {
     expect(text(dialog())).toContain(en.confirmPasswordRefused);
   });
 
+  it("adding a passkey with only an email address: the dialog offers the password and a code, and the password opens the naming row", async () => {
+    supportPasskeys();
+    const tab = await emailProfile(DATA, { provider: false });
+    api.current.on("POST", "/passkeys/register/options", refused(403, "reverification_required"));
+    await click(buttonByText(section(tab.container, "Passkeys"), "Add a passkey"));
+    expect(choices()).toEqual([en.useYourPassword, en.emailMeCode]);
+    await confirmByPassword(tab, ok({ done: true }));
+    expect(dialog()).toBeNull();
+    expect(postPaths()).toEqual(["/passkeys/register/options", "/email/reverify/password"]);
+    expect(tab.container.querySelector(".evo-passkey-field")).not.toBeNull();
+    expect(text(tab.container.querySelector("[data-evo-confirmed]"))).toBe(en.confirmedWithPassword);
+    expect(kept()).not.toContain(EP_PASSWORD);
+  });
+
   it("completes the emailed code at /email/reverify/verify with the bearer, never at /email/verify", async () => {
     await confirmByCode(await changeAddress(DATA), 2, ok({ done: true }));
     expect(posts()).toEqual([
