@@ -46,7 +46,7 @@ class Placement(unittest.TestCase):
         drawn = {"x": 599, "y": 342, "width": 272, "height": 394}  # Menu above the dock: from 342 down to the dock.
         self.assertEqual(place.from_page(drawn, where, 1.0), [599, 342, 272, 394])
         self.assertEqual(place.from_page({**drawn, "x": 1100}, where, 1.0)[0], 1280 - 272)
-        self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
+        self.assertEqual(place.frame(low, where, 1.0, {"resizable": True, "mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
     def test_the_window_sits_on_the_dock_to_the_device_pixel(self):
@@ -76,15 +76,27 @@ class Placement(unittest.TestCase):
 
     def test_size_fit_kept_and_limits(self):
         self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
-        kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
+        kept = {"sizing": {"resizable": True, "mode": "resizable", "size": {"width": 300, "height": 200}}}
         self.assertEqual(place.size(kept, [120, 44], 1.25), [375, 250])
         self.assertEqual(place.size({"sizing": {"mode": "fit", "size": {"width": 300, "height": 200}}}, [120, 44], 1),
                          [120, 44])  # A kept size counts only while the dock is resizable.
-        self.assertEqual(place.size({"frame": {"min_width": 150, "max_height": 30}}, [120, 44], 1), [150, 30])
+        self.assertEqual(place.size({"sizing": {"resizable": True}, "frame": {"min_width": 150, "max_height": 30}},
+                                    [120, 44], 1), [150, 30])
+
+    def test_a_dock_of_buttons_is_as_big_as_its_buttons_whatever_size_was_kept(self):
+        # the owner's PC: Programs kept a size he dragged before the fill gave it 10 buttons, so they spilled past its
+        # edge and left empty space below. As in Synapse_Overlay, a dock of buttons does not resize at all.
+        stuck = {"sizing": {"mode": "resizable", "size": {"width": 260, "height": 92}},
+                 "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}, "title_bar": "edit_mode"}
+        self.assertFalse(place.resizable(stuck))
+        self.assertEqual(place.size(stuck, [420, 44], 1.5), [630, 66])  # Its buttons' size, not the kept one.
+        self.assertEqual(place.size(stuck, [44, 44], 1.0), [44, 44])  # No 80 px floor: one button, one button wide.
+        self.assertEqual(place.size(stuck, [44, 70], 1.0, bar=True), [200, 70])  # Its title bar still fits.
 
     def test_a_dock_is_never_narrower_than_its_title_bar_needs_while_it_shows(self):
         # the owner resized Programs to 100x59 in edit mode and its title bar's controls covered its name.
-        small = {"title_bar": "edit_mode", "sizing": {"mode": "resizable", "size": {"width": 100, "height": 59}},
+        small = {"title_bar": "edit_mode", "sizing": {"resizable": True, "mode": "resizable",
+                                                      "size": {"width": 100, "height": 59}},
                  "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}}
         self.assertTrue(place.bar_shows(small, True))
         self.assertFalse(place.bar_shows(small, False))
@@ -650,7 +662,7 @@ console.log(draws);
         host.set_setting("hud.programs", "frame.locked", False)
         reset()
         self.assertNotIn("sizing", self.store.get("hud.programs")["settings"])
-        self.assertEqual(host.settings("hud.programs")["sizing"], {"mode": "fit"})
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit"})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
 
     def test_a_press_on_another_window_closes_an_open_menu(self):

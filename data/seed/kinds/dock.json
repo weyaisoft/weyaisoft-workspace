@@ -283,6 +283,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "resizable": {
+            "type": "boolean",
+            "description": "Whether the owner may resize the dock by its corner in edit mode. As in Synapse_Overlay, a dock of buttons is as big as its buttons (false); windows and panels resize (true). While false a kept size is ignored."
+          },
           "mode": {
             "enum": [
               "fit",
@@ -353,6 +357,7 @@
       "keep_above": false,
       "title_bar": "edit_mode",
       "sizing": {
+        "resizable": false,
         "mode": "fit"
       }
     },

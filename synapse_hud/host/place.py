@@ -31,12 +31,21 @@ def work(placement, monitors):
     return area({k: v for k, v in (placement or {}).items() if k != "region"}, monitors)
 
 
+def resizable(settings):
+    """Whether the owner may resize the dock (sizing.resizable): a dock of buttons may not, as in Synapse_Overlay."""
+    return bool((settings.get("sizing") or {}).get("resizable"))
+
+
 def limits(settings, bar):
-    """(min w, min h, max w, max h) in page pixels: the frame's limits, and while the title bar shows (bar) never
-    narrower than its bar_min_width, so the title and its controls fit (as Synapse_Overlay's _corner_limits)."""
+    """(min w, min h, max w, max h) in page pixels. A resizable dock keeps its frame's limits (as Synapse_Overlay's
+    _corner_limits); any dock is never narrower than bar_min_width while its title bar shows (bar), so the title and
+    its controls fit. A dock that is not resizable is otherwise exactly the size it draws at."""
     frame = settings.get("frame") or {}
-    lo_w = max(frame.get("min_width", 1), frame.get("bar_min_width", 1) if bar else 1)
-    return lo_w, frame.get("min_height", 1), frame.get("max_width", 20000), frame.get("max_height", 20000)
+    sized = resizable(settings)
+    lo_w = max(frame.get("min_width", 1) if sized else 1, frame.get("bar_min_width", 1) if bar else 1)
+    lo_h = frame.get("min_height", 1) if sized else 1
+    hi_w, hi_h = (frame.get("max_width", 20000), frame.get("max_height", 20000)) if sized else (20000, 20000)
+    return lo_w, lo_h, hi_w, hi_h
 
 
 def bar_shows(settings, edit):
@@ -47,7 +56,7 @@ def bar_shows(settings, edit):
 def size(settings, drawn, scale, bar=False):
     """The dock's size in device pixels: drawn (page pixels, [w, h]) or the kept size, within its limits."""
     sizing = settings.get("sizing") or {}
-    kept = sizing.get("size") if sizing.get("mode") == "resizable" else None
+    kept = sizing.get("size") if sizing.get("mode") == "resizable" and resizable(settings) else None
     w, h = (kept["width"], kept["height"]) if kept else drawn
     lo_w, lo_h, hi_w, hi_h = limits(settings, bar)
     w, h = min(max(w, lo_w), max(lo_w, hi_w)), min(max(h, lo_h), max(lo_h, hi_h))
@@ -92,7 +101,7 @@ def frame(dock, work, scale, sizing, size, least=None):
     drawn smaller than its limits allow is drawn at them and sits where its placement put it."""
     out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
            "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
-    if sizing.get("mode") == "resizable" and sizing.get("size"):
+    if sizing.get("mode") == "resizable" and sizing.get("size") and sizing.get("resizable"):
         out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
     if least:
         out["min"] = {"width": least[0], "height": least[1]}
