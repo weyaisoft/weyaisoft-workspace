@@ -1,0 +1,98 @@
+{
+  "id": "tool.act",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "act",
+  "description": "Does one of an element's actions (press a button, show a dock, open a menu) or sets one of its inputs (a control's value).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "act",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+        },
+        "value": {},
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "action"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "input"
+                ]
+              },
+              {
+                "required": [
+                  "value"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "input",
+            "value"
+          ],
+          "not": {
+            "required": [
+              "action"
+            ]
+          }
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [
+      "*"
+    ],
+    "permission": "tool:act",
+    "capability": "node.act"
+  },
+  "settings": {},
+  "permissions": []
+}

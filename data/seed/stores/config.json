@@ -1,0 +1,19 @@
+{
+  "id": "store.config",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Config",
+  "description": "The service's config record.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "config"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

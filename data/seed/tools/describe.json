@@ -1,0 +1,43 @@
+{
+  "id": "tool.describe",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "describe",
+  "description": "Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "describe",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        }
+      },
+      "required": [
+        "node"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "node",
+        "where",
+        "holds",
+        "kind",
+        "for_you"
+      ]
+    },
+    "works_on": [
+      "*"
+    ],
+    "permission": "tool:describe",
+    "capability": "node.describe"
+  },
+  "settings": {},
+  "permissions": []
+}

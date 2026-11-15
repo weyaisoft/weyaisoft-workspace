@@ -11,10 +11,10 @@ from pathlib import Path
 from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInvalid, StaleRevision, Store,
                                     seed_errors)
 
-SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service with IMP-0007.
+SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service with IMP-0007, config with IMP-0012.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
-    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service"}
+    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "config"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

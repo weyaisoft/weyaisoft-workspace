@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 7,
+  "revision": 8,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -773,11 +773,11 @@
     },
     {
       "id": "IMP-0012",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Service, tool records, UTCP manual and matrix",
       "description": "The tool server, tokens, generic tools, the generated manual and the generated matrix (ARC-0007, ARC-0014).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -835,9 +835,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0012-service (on feat/imp-0007-behaviours with feat/imp-0006-engine merged): synapse_hud/service (server.py the tool server on 127.0.0.1 at the config record's port, tokens.py one token per agent kept as SHA-256, tools.py the generic tools answered for the caller under the permission engine, matrix.py the generated matrix), scripts/hud_tokens.py, scripts/hud_matrix.py and docs/generated/matrix.md, the service started by scripts/hud_service.py; kind.config, store.config, config.service, store.tools and seven tool records as data."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/service-tools-manual-matrix.md",
+          "check": "unittest tests.test_service -f ran 5 tests OK on temp databases and a free loopback port with real HTTP and the stock UTCP client; unittest discover -s tests -f ran 32 tests OK; each service test failed with its behaviour patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0013",
@@ -1363,11 +1373,11 @@
     },
     {
       "id": "TST-0008",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Tool server",
       "description": "The manual lists exactly the tool records; a call without a valid token, or from a web page, is refused; each answer is for the calling agent.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1407,9 +1417,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 by tests/test_service.py on temp databases and a free loopback port (IMP-0012)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/service-tools-manual-matrix.md",
+          "check": "unittest tests.test_service -f: test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code, test_forged_or_missing_token_and_a_web_page_are_refused, test_describe_answers_for_the_asking_agent, test_agent_cannot_loosen_a_permission_or_approve_its_own_ask and test_matrix_matches_the_data passed, and each failed when its behaviour was patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0009",

@@ -1,1 +1,32 @@
-"""What goes here: the tool server on the port in the config record (default 8850, never 8840) (ARC-0002)."""
+"""The tool server (ARC-0007, ARC-0014): server.py serves the UTCP manual and tools on 127.0.0.1 at the config
+record's port (default 8850, never 8840); tools.py answers the tool records; tokens.py keeps the principals' tokens as
+SHA-256; matrix.py generates the element and tool matrix. run() is what `pythonw -m synapse_hud` serves."""
+from __future__ import annotations
+
+from pathlib import Path
+
+
+def build(runtime, port=None, emit=lambda line: None):
+    """The running parts on a runtime folder: (store, services, server). The seed is loaded first."""
+    from synapse_hud.core.behaviours import Behaviours
+    from synapse_hud.core.capabilities import framework_registry
+    from synapse_hud.core.permissions import Permissions
+    from synapse_hud.core.programs import System
+    from synapse_hud.core.services import Services
+    from synapse_hud.core.store import Store
+
+    from .server import ToolServer
+    from .tools import Tools
+
+    runtime = Path(runtime)
+    store = Store(runtime / "hud.db", assets=runtime / "assets")
+    try:
+        store.load_seed()
+        permissions = Permissions(store)
+        services = Services(store)
+        behaviours = Behaviours(store, permissions, framework_registry(System(), services))
+        server = ToolServer(store, Tools(store, permissions, behaviours), port=port, emit=emit)
+    except BaseException:
+        store.close()
+        raise
+    return store, services, server
