@@ -246,6 +246,9 @@ code { font-family: var(--evo-font-family-mono); }
 .plogo > img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .pmark { background: var(--evo-color-bg); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
 .pmark > img { width: 1em; height: 1em; }
+.psquare { position: relative; overflow: hidden; }
+.psquare > img { position: absolute; top: -13.6364%; left: -13.6364%; width: 127.2727%; height: 127.2727%; max-width: none; }
+.psquare::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
 .plogo > .pdark { display: none; }
 @media (prefers-color-scheme: dark) {
   .plogo > .plight:not(:only-child) { display: none; }
@@ -394,9 +397,10 @@ function providerTile(provider: HubPageProvider, index: number): string {
     return `<span class="ptile t${(index % 3) + 1}" aria-hidden="true">${escapeHtml(tileGlyph(provider.label))}</span>`;
   }
   const dark = icon.dark === undefined ? "" : `<img class="pdark" src="${escapeHtml(icon.dark)}" alt="">`;
-  // Equal weight (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size
-  // on a plain tile. The light picture's type decides.
-  const kind = icon.light.startsWith("data:image/png") ? "plogo" : "plogo pmark";
+  // Equal weight (review 14 section 15.5), drawn from the icon's shape alone (review 15 section 5): "full" is the whole
+  // tile, edge to edge as it is; "square" brings its own square inside a margin, which the tile masks to its corner radius
+  // and outlines; "mark", the default, is drawn at a letter's size on a plain tile.
+  const kind = icon.shape === "full" ? "plogo" : icon.shape === "square" ? "plogo psquare" : "plogo pmark";
   return `<span class="ptile ${kind}" aria-hidden="true"><img class="plight" src="${escapeHtml(icon.light)}" alt="">${dark}</span>`;
 }
 
