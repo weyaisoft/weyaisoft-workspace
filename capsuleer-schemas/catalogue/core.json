@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 22,
+ "version": 23,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -301,6 +301,14 @@
     "full"
    ],
    "purpose": "The history view, read from the store, not the image: its saved change sets, newest first, each with its revision, saved time, maker, intent and counts."
+  },
+  {
+   "id": "script_text",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "A script as text, drawn from the image: the script chosen from the image's scripts, one line per capsule in its steps host, its flow and its wires; an edit is saved as one checked change set that rewrites those capsules."
   },
   {
    "id": "launcher",
@@ -2016,6 +2024,70 @@
     }
    ],
    "locked_reason_key": "type.history.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "script_text",
+   "version": 1,
+   "label_key": "type.script_text",
+   "purpose": "Script as text: any script in the image shown as text, one line per step, and edited, checked and saved as its capsules.",
+   "renderer": "script_text",
+   "forms": [
+    "full"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    }
+   ],
+   "locked_reason_key": "type.script_text.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",

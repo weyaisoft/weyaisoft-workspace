@@ -947,7 +947,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} values={values} select={select} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' ? { image, locale } : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
         act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
