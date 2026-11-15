@@ -27,7 +27,8 @@ ENTRY = """  - id: FAIL-0002
 class ShippedLogTests(unittest.TestCase):
     def test_the_shipped_log_matches_its_schema_and_names_files_and_tests_that_exist(self):
         entries = failure_log.check_log(ROOT, failure_log.working_tree(ROOT))
-        self.assertGreaterEqual(len(entries), 31)
+        self.assertGreaterEqual(len(entries), 55)
+        self.assertIn('platform_code', {entry['kind'] for entry in entries})
 
     def test_a_closed_entry_without_its_fix_or_proof_or_with_a_missing_test_is_refused(self):
         text = (ROOT / failure_log.LOG).read_text(encoding='utf-8')
@@ -37,6 +38,11 @@ class ShippedLogTests(unittest.TestCase):
             'test not declared': ('two_scripts_setting_one_variable_are_refused', 'no_such_test'),
             'file missing': ('crates/capsule-compiler/tests/variable_writers.rs', 'crates/capsule-compiler/tests/gone.rs'),
             'repeated id': ('id: FAIL-0031', 'id: FAIL-0030'),
+            'platform code naming no code file': ('code: app/src/frame.tsx}\n    status: closed\n    fix: \'PR 706',
+                                                  'schema: app/src/frame.tsx}\n    status: closed\n    fix: \'PR 706'),
+            'code file on another class': ("{schema: capsuleer-schemas/schemas/capsule.schema.json}\n    status: closed\n    fix: 'PR 717",
+                                           "{code: app/src/frame.tsx}\n    status: closed\n    fix: 'PR 717"),
+            'code file missing': ('code: app/src/sizes.ts', 'code: app/src/gone.ts'),
         }
         for name, (old, new) in cases.items():
             with self.subTest(name):
@@ -96,10 +102,29 @@ class PushTests(unittest.TestCase):
         with self.assertRaisesRegex(RecordError, 'commit .* adds no entry'):
             self.push('t3/abc123', tip)
 
+    def test_a_fix_in_the_code_that_draws_or_runs_capsules_needs_an_entry_too(self):
+        paths = ['app/src/frame.tsx', 'app/convex/store.ts', 'crates/capsule-runtime/src/script.rs',
+                 'crates/capsule-runtime-wasm/src/lib.rs', 'crates/capsule-store/src/lib.rs',
+                 'scripts/agent-tool/tools.ts', 'scripts/dev_store.py']
+        for number, path in enumerate(paths):
+            with self.subTest(path):
+                branch = f'fix/code-{number}'
+                self.git('checkout', '-q', '-b', branch, 'main')
+                self.write(path, '\n// change\n')
+                with self.assertRaisesRegex(RecordError, f'branch {branch} .*{path}.* adds no entry'):
+                    self.push(branch, self.commit('Choosing a page records it in the address'))
+        self.write(failure_log.LOG, ENTRY.replace('FAIL-0002', 'FAIL-0003').replace(
+            'kind: compiler_fault', 'kind: platform_code').replace(
+            '{schema: capsuleer-schemas/schemas/capsule.schema.json}', '{code: scripts/dev_store.py}'))
+        self.push(branch, self.commit('Log the fault'))
+
     def test_feature_work_a_fix_outside_the_platform_and_a_declared_non_failure_push(self):
         cases = [
             ('feat/new-setting', 'crates/capsule-compiler/src/types.rs', 'Goal 30: a new setting'),
-            ('fix/page-back', 'app/src/frame.tsx', 'Choosing a page records it in the address'),
+            ('feat/new-page', 'app/src/frame.tsx', 'Fix the review findings of the new page'),
+            ('fix/setup-note', 'README.md', 'Setup names the Node it needs'),
+            ('fix/flaky-test', 'app/src/frame.test.tsx', 'Wait for the redraw before the keys'),
+            ('fix/store-fixture', 'crates/capsule-store/tests/undo.rs', 'Fix the undo test'),
             ('fix/typo', 'crates/capsule-compiler/src/types.rs', 'Fix a comment\n\nFailure-log: none, a comment typo'),
         ]
         for branch, path, message in cases:

@@ -9,8 +9,10 @@ it left the default branch.
 The log must match templates/schemas/failure-log.schema.json, with unique ids in order and every named test and
 example file present; a test's name must appear in its file.
 
-A set of commits fixes the platform when it changes the schemas, catalogue or compiler (PLATFORM) and either its
-branch is fix/... or one of its commits says so (a subject starting with Fix, or "fixes #N"). It must then change
+A set of commits fixes the platform when it changes the schemas, catalogue, compiler or the code that draws or runs
+capsules (PLATFORM: the renderer in app/src, the runtime, store and Convex code, the agent tool; not their tests) and
+either its branch is fix/... or one of its commits says so (a subject starting with Fix, or "fixes #N"; on a
+feat/ branch only "fixes #N", since its own Fix commits are review work on the feature). It must then change
 the log too, unless a commit message has a line "Failure-log: none, <why>" for a fix that isn't a platform failure.
 Read-only; requires scripts/requirements.txt.
 """
@@ -23,9 +25,15 @@ import sys
 from validate_planning import RecordError, load_yaml, schema_check
 
 LOG = 'packages/cas/failures.yaml'
-PLATFORM = ('capsuleer-schemas/schemas/', 'capsuleer-schemas/catalogue/', 'crates/capsule-compiler/src/')
+PLATFORM = ('capsuleer-schemas/schemas/', 'capsuleer-schemas/catalogue/', 'crates/capsule-compiler/src/',
+            'app/src/', 'app/convex/', 'crates/capsule-runtime/src/', 'crates/capsule-runtime-wasm/src/',
+            'crates/capsule-store/src/', 'scripts/dev_store.py', 'scripts/agent-tool/')
+# A test or a fixture beside platform code is not the platform changing.
+NOT_PLATFORM = re.compile(r'(?:^|/)(?:tests?|fixtures)/|\.test\.[cm]?[jt]sx?$')
 FIX_BRANCH = re.compile(r'^(?:refs/heads/)?fix/')
-FIX_MESSAGE = re.compile(r'\Afix(?:es|ed)?\b|\bfix(?:es|ed)? #\d+', re.I)
+FIX_SUBJECT = re.compile(r'\Afix(?:es|ed)?\b', re.I)
+FIX_ISSUE = re.compile(r'\bfix(?:es|ed)? #\d+', re.I)
+OWN_WORK = re.compile(r'^(?:refs/heads/)?feat/')
 NOT_A_FAILURE = re.compile(r'^failure-log: none[\s,:;(-]+\S', re.I | re.M)
 ZERO = re.compile(r'^0+$')
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
@@ -71,8 +79,7 @@ def check_log(root, read):
             raise RecordError(f'{LOG}: {entry["id"]} is out of order or repeated')
         previous = number
         files = list(entry.get('examples', []))
-        if 'schema' in entry['concerns']:
-            files.append(entry['concerns']['schema'])
+        files += [entry['concerns'][key] for key in ('schema', 'code') if key in entry['concerns']]
         test = entry.get('test')
         for path in files + ([test['file']] if test else []):
             if '..' in PurePosixPath(path).parts or read(path) is None:
@@ -87,14 +94,16 @@ def check_log(root, read):
 def unlogged_fix(root, base, tip, branch=''):
     """The reason the commits after base up to tip need a log entry they lack, or None."""
     changed = git(root, 'diff', '--name-only', '--no-renames', base, tip).splitlines()
-    platform = sorted(path for path in changed if path.startswith(PLATFORM))
+    platform = sorted(path for path in changed if path.startswith(PLATFORM) and not NOT_PLATFORM.search(path))
     if not platform or LOG in changed:
         return None
     messages = git(root, 'log', '--format=%H%n%B%x00', f'{base}..{tip}').split('\0')
     if any(NOT_A_FAILURE.search(message) for message in messages):
         return None
     fixes = [message.split('\n', 1) for message in (m.strip() for m in messages) if message]
-    fixes = [(sha[:8], body) for sha, body in fixes if FIX_MESSAGE.search(body)]
+    # A feat/ branch's own "Fix ..." commits are review work on the feature; "fixes #N" is a failure found elsewhere.
+    fixes = [(sha[:8], body) for sha, body in fixes
+             if FIX_ISSUE.search(body) or (FIX_SUBJECT.match(body) and not OWN_WORK.match(branch))]
     if not (FIX_BRANCH.match(branch) or fixes):
         return None
     why = f'branch {branch}' if FIX_BRANCH.match(branch) else f'commit {fixes[0][0]} "{fixes[0][1].splitlines()[0]}"'

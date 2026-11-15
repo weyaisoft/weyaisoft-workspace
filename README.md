@@ -152,10 +152,10 @@ screenshot tool do the same with `capsuleer-screen-check-run-<pid>-*` and `capsu
 (`app/temp-runs.mjs`), also when stopped with Ctrl+C. A run killed outright leaves its folder, and the next start of
 any of the three removes it.
 
-A platform fix (a schema, catalogue or compiler change on a `fix/` branch) adds an entry to the failure log,
-`packages/cas/failures.yaml`; the workflow skill's Failure log section says how, and the pre-push hook
-(`.githooks/pre-push`, `scripts/failure_log.py`; Git runs it once `git config core.hooksPath .githooks` is set)
-refuses the push without one.
+A platform fix (a schema, catalogue, compiler, renderer, runtime, store or agent tool change on a `fix/` branch)
+adds an entry to the failure log, `packages/cas/failures.yaml`; the workflow skill's Failure log section says how,
+and the pre-push hook (`.githooks/pre-push`, `scripts/failure_log.py`; Git runs it once
+`git config core.hooksPath .githooks` is set) refuses the push without one.
 
 To prove something on screen, take screenshots with `app/shots.mjs` (see [Screenshots](app/README.md#screenshots)),
 not a script of your own: it builds and serves the app, or uses a running CAS, and cleans up after itself.

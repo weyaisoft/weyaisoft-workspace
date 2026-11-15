@@ -555,7 +555,7 @@
     },
     {
      "revision": 2,
-     "summary": "Evidence added: the failure log (packages/cas/failures.yaml) is back-filled with the nine platform failures fixed since FAIL-0022 (FAIL-0023 to FAIL-0031, PRs 614 to 717), each with its class, fix and regression test or examples, and checked against templates/schemas/failure-log.schema.json, which gains the wrong_capsule class. The pre-push hook refuses a fix/ branch, or a commit that says it fixes something, that changes the schemas, catalogue or compiler without a log entry; the workflow skill says when an entry is written."
+     "summary": "Evidence added: the failure log (packages/cas/failures.yaml) is back-filled with the platform failures fixed since FAIL-0022: nine in the capsules, schemas and compiler (FAIL-0023 to FAIL-0031, PRs 614 to 717) and a new platform_code class for gaps in the renderer, runtime, store and agent tool (FAIL-0032 to FAIL-0055, PRs 515 to 713), each with its class, fix and regression test or examples, and checked against templates/schemas/failure-log.schema.json. The pre-push hook refuses a fix/ branch, or a commit that says it fixes something, that changes the schemas, catalogue, compiler or that platform code (not its tests) without a log entry; the workflow skill says when an entry is written."
     }
    ],
    "evidence": [

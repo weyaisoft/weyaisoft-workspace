@@ -43,14 +43,22 @@ do a step you need, add it to the tool.
 
 ## Failure log
 
-When building on the platform hits something a capsule, schema, catalogue or the compiler couldn't express or got
-wrong, the build stops there and the fix is made at that level (BRN-0126). The fix's branch adds an entry to
-`packages/cas/failures.yaml`: its class (`wrong_capsule`, `schema_gap` or `compiler_fault`), what failed, the fix
-(`PR <n>: how`) and the regression test or valid and refused examples it left. Open entries name no fix yet.
+When building on the platform hits something a capsule, schema, catalogue, the compiler or the code that draws or
+runs capsules couldn't express, do or got wrong, the build stops there and the fix is made at that level (BRN-0126).
+The fix's branch adds an entry to `packages/cas/failures.yaml`: its class, what failed, the fix (`PR <n>: how`) and
+the regression test or valid and refused examples it left. Open entries name no fix yet. The classes:
+
+- `wrong_capsule`: a capsule or shipped document was wrong.
+- `schema_gap`: a schema or catalogue couldn't express the need.
+- `compiler_fault`: capc got it wrong.
+- `platform_code`: the code that draws or runs capsules (the renderer in `app/src`, the runtime, the store and
+  Convex code, the agent tool) couldn't do what a capsule asked. Its `concerns` names the code file.
+
 `python -B scripts/failure_log.py` checks the log against `templates/schemas/failure-log.schema.json`. The pre-push
-hook refuses a `fix/` branch, or a commit whose message says it fixes something, that changes the schemas, catalogue
-or compiler without changing the log; a fix that isn't a platform failure says `Failure-log: none, <why>` in a commit
-message. Renderer, runtime, store and tool faults don't go in the log.
+hook refuses a `fix/` branch, or a commit whose message says it fixes something (a subject starting "Fix", or "fixes
+#N"; on a `feat/` branch only "fixes #N", since its own Fix commits are review work), that changes the schemas,
+catalogue, compiler or that code (not their tests or fixtures) without changing the log. A fix that isn't a platform
+failure says `Failure-log: none, <why>` in a commit message. Test flakes and tooling fixes aren't platform failures.
 
 ## Review loop
 
