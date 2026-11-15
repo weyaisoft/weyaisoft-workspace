@@ -52,7 +52,7 @@ def _copy(value):
 class Events:
     """Events for each owner, newest last, the oldest dropped past `kept`; each has a seq, rising across owners."""
 
-    def __init__(self, kept=1000):
+    def __init__(self, kept):
         self.kept = kept
         self.lock = threading.Lock()
         self.seq = 0
@@ -226,7 +226,7 @@ class Behaviours:
             raise NotFound(f"no node {node_id!r}")
         if node["kind"] == "behaviour":
             element = self.store.get(node["parent_id"]) if node["parent_id"] else None
-            if element is None or element["kind"] in ("store", "dock"):
+            if element is None or not self.is_element(element):
                 raise CapabilityError(f"{node_id} is not under an element; run the element that names it")
             return element, node
         ref = node["fields"].get("behaviour")
@@ -236,6 +236,11 @@ class Behaviours:
         if behaviour is None or behaviour["kind"] != "behaviour":
             raise CapabilityError(f"{node_id} names behaviour {ref}, which is not a behaviour")
         return node, behaviour
+
+    def is_element(self, node):
+        """An element is a node whose kind may use a capability (its kind record's capabilities, data)."""
+        kind = self.store.kinds.by_name.get(node["kind"])
+        return bool(kind and kind["fields"].get("capabilities"))
 
     def controls(self, element):
         if element.get("parent_id") is None:
@@ -308,7 +313,7 @@ class Behaviours:
         when that is an element, else only what can be checked without one). [] when it may be set."""
         if element is None and behaviour.get("parent_id"):
             parent = self.store.get(behaviour["parent_id"])
-            if parent is not None and parent["kind"] not in ("store", "dock", "behaviour"):
+            if parent is not None and self.is_element(parent):
                 element = parent
         try:
             cap = self._capability(behaviour, element)
@@ -389,6 +394,4 @@ class Behaviours:
         return self.permissions.request(caller, action, strictest, inputs, grant=grant)
 
     def _events_kept(self):
-        if self.store.get(EVENTS_NODE) is None:
-            return 1000
-        return self.tree.settings(EVENTS_NODE)["values"].get("events_kept", 1000)
+        return self.tree.settings(EVENTS_NODE)["values"]["events_kept"]
