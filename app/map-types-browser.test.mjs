@@ -1,11 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028 REQ-0050 ARC-0023 IMP-0028 TST-0035
 // @vitest-environment node
 // Goal 23 (decision map_drives): the What drives what capsule (pages.map.drives.json) sits folded between Types and the
-// tree, and opens by keyboard to a section each for the matrix's events, ops, effects and port groups.
+// tree, and opens by keyboard to a section each for the matrix's dead ends (report.json, BRN-0136), events, ops, effects
+// and port groups.
 // Goal 16 (REQ-0050, decision matrix_in_app_map): the Map page's Types capsule (packages/cas/frame/pages.map.types.json)
 // in the real browser with the real image, at 1440, 375 and 320 px. It sits above the capsule tree, folded; unfolding
 // it shows one closed row per type in the capability matrix, and a row opens to the type's renderer, forms, parts, hosts,
-// events and actions as capsuleer-schemas/matrix gives them. All of it by keyboard, with nothing wider than the page.
+// setting groups, events, actions and abilities (BRN-0136) as capsuleer-schemas/matrix gives them. All of it by keyboard, with nothing wider than the page.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -15,13 +16,14 @@ import { tempFolder } from './test-temp.mjs'
 
 const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree', TYPES = 'cas.pages.map.types', DRIVES = 'cas.pages.map.drives'
 const outDir = tempFolder('map-types-browser')
-let cas, types, contains, drives, server, browser, origin
+let cas, types, contains, drives, gaps, server, browser, origin
 
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   types = JSON.parse(await readFile('../capsuleer-schemas/matrix/types.json', 'utf8')).types
   contains = JSON.parse(await readFile('../capsuleer-schemas/matrix/contains.json', 'utf8')).types
   drives = JSON.parse(await readFile('../capsuleer-schemas/matrix/drives.json', 'utf8'))
+  gaps = JSON.parse(await readFile('../capsuleer-schemas/matrix/report.json', 'utf8')).discovery_gaps
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -42,7 +44,18 @@ const linesOf = id => {
   return [list('cas.map.type_renderer', type.renderer ? [type.renderer] : []), list('cas.map.type_forms', type.forms),
     list('cas.map.type_parts', held?.parts.map(part => part.name) ?? []),
     ...(held?.hosts ?? []).map(host => list('cas.map.type_host', host.accepts, { host: host.name })),
-    list('cas.map.type_events', type.events_raised), list('cas.map.type_actions', type.actions_accepted)]
+    list('cas.map.type_groups', type.setting_groups), list('cas.map.type_events', type.events_raised),
+    list('cas.map.type_actions', type.actions_accepted), ...abilitiesOf(type)]
+}
+// A type's ability lines: one per setting group, each ability named within it and marked when it starts on.
+const abilitiesOf = type => {
+  const groups = new Map()
+  for (const each of type.switchable_abilities) {
+    const [group] = each.setting.split('.')
+    const name = each.setting.slice(group.length + 1)
+    groups.set(group, [...groups.get(group) ?? [], each.default === true ? word('cas.map.type_ability_on').replace('{name}', name) : name])
+  }
+  return [...groups].map(([group, names]) => list('cas.map.type_abilities', names, { group }))
 }
 
 for (const width of [1440, 375, 320]) {
@@ -113,22 +126,30 @@ for (const width of [1440, 375, 320]) {
       await page.keyboard.press('Tab')
       expect(await page.evaluate(() => document.activeElement?.dataset.part)).toBe('fold_toggle')
       await page.keyboard.press('Enter')
-      const count = drives.events.length + drives.ops.length + drives.effects.length + drives.port_groups.length
+      const count = gaps.length + drives.events.length + drives.ops.length + drives.effects.length + drives.port_groups.length
       await expect.poll(() => capsule.locator('[data-map-drive]').count()).toBe(count)
       expect(await capsule.locator('[data-map-drives]').evaluateAll(each => each.map(section => section.dataset.mapDrives)))
-        .toEqual(['events', 'ops', 'effects', 'values'])
+        .toEqual(['dead_ends', 'events', 'ops', 'effects', 'values'])
+      expect(await capsule.locator('[data-map-drives="dead_ends"] [data-map-drive]').evaluateAll(rows => rows.map(row => row.dataset.mapDrive)))
+        .toEqual(gaps.map(each => each.id))
       expect(await capsule.locator('[data-map-drives="events"] [data-map-drive]').evaluateAll(rows => rows.map(row => row.dataset.mapDrive)))
         .toEqual(drives.events.map(each => each.id))
       expect(await capsule.locator('details[open]').count(), 'every row starts closed').toBe(0)
-      // Tab reaches the first event; Enter opens it to its lines.
+      // Tab reaches the first dead end; Enter opens it to what it is and the capsule types that raise it.
       await page.keyboard.press('Tab')
-      expect(await page.evaluate(() => document.activeElement?.closest('[data-map-drive]')?.dataset.mapDrive)).toBe(drives.events[0].id)
+      expect(await page.evaluate(() => document.activeElement?.closest('[data-map-drive]')?.dataset.mapDrive)).toBe(gaps[0].id)
       expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'the focused row shows a ring').not.toBe('none')
       await page.keyboard.press('Enter')
+      const gap = capsule.locator('[data-map-drives="dead_ends"] [data-map-drive]').first()
+      await expect.poll(() => gap.locator('details').evaluate(details => details.open)).toBe(true)
+      const list = (key, items) => word(key).replace('{list}', items.length ? items.join(', ') : word('cas.map.type_none'))
+      expect(await gap.locator('p').allTextContents()).toEqual([list('cas.map.drive_gap', [word(`cas.map.drive_gap_${gaps[0].kind}`)]),
+        list('cas.map.drive_producers', drives.events.find(each => each.id === gaps[0].id).producer_types)])
+      // The first event, opened by click, says what raises it, what it starts and what it carries.
       const first = capsule.locator('[data-map-drives="events"] [data-map-drive]').first()
+      await first.locator('summary').click()
       await expect.poll(() => first.locator('details').evaluate(details => details.open)).toBe(true)
       const event = drives.events[0]
-      const list = (key, items) => word(key).replace('{list}', items.length ? items.join(', ') : word('cas.map.type_none'))
       const lines = await first.locator('p').allTextContents()
       expect(lines.slice(0, 4)).toEqual([list('cas.map.drive_raised_by', event.raised_by),
         list('cas.map.drive_producers', event.producer_types), list('cas.map.drive_receivers', event.receivers),
