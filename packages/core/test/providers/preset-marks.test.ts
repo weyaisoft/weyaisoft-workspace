@@ -27,13 +27,12 @@ const repo = join(here, "..", "..", "..", "..");
 
 /**
  * The SHA-256 (base64url) of each official file as downloaded on 2026-11-14, with its type: Microsoft's
- * ms-symbollockup_mssymbol_19.svg, Apple's Logo - SIWA - Logo-only - Black@2x.png and White@2x.png, and Twitch's
- * glitch_flat_purple.svg.
+ * ms-symbollockup_mssymbol_19.svg, Apple's Logo - SIWA - Logo-only - Black.svg (the black logo on its white square, 1,817
+ * bytes, the one file for both themes: review 15 section 5), and Twitch's glitch_flat_purple.svg.
  */
 const OFFICIAL = [
   ["microsoft light", MICROSOFT_ICON.light, "image/svg+xml", "929f48f88c8ca7f3f5d294be47ec4caf51acc28ac25340c19a903125d7ecd84a"],
-  ["apple light", APPLE_ICON.light, "image/png", "93522c8adeef4ad0e4bfaa5ff7ecc3812c390bdf71ffe38fdc8840ce3d90791b"],
-  ["apple dark", APPLE_ICON.dark, "image/png", "8a8355cc5d9a2a0586f136952558953a8d4b6da821c78e57d89a985390f87f7a"],
+  ["apple light", APPLE_ICON.light, "image/svg+xml", "7ee1bc1706bc228f37a937de914e2ebe1605aebba3c35f11c3963087573fc11f"],
   ["twitch light", TWITCH_ICON.light, "image/svg+xml", "7d18ac0c4b836855f913d51e88e97cb3cf2e0deabe8b21ef5c744a5dbe40e078"],
 ] as const;
 
@@ -49,6 +48,7 @@ describe("the marks of the six OpenID Connect presets", () => {
       expect([name, hex(await sha256(bytes))]).toEqual([name, digest]);
     }
     expect(MICROSOFT_ICON.dark).toBeUndefined();
+    expect(APPLE_ICON.dark).toBeUndefined();
     expect(TWITCH_ICON.dark).toBeUndefined();
   });
 

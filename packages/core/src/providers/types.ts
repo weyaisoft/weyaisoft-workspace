@@ -143,12 +143,23 @@ export interface Provider {
  * data:image/svg+xml or data:image/png URI of at most 8192 characters with no space, control or non-ASCII character
  * (percent-encode SVG markup, or use base64). A data URI keeps the image inside the page: the shared sign-in server's
  * page allows images only from data: addresses, and a sign-in page then asks the network for nothing. Every tile weighs
- * the same (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size on a
- * plain tile. The light picture's type decides.
+ * the same (review 14 section 15.5), and `shape` alone says how the picture is drawn, never its image format.
  */
 export interface ProviderIcon {
   readonly light: string;
   readonly dark?: string;
+  /**
+   * How the tile draws the picture (review 15 section 5), one of three values:
+   * - "mark", the default: a small mark drawn at a letter's size, centred on a plain tile with an outline, as GitHub's.
+   * - "square": artwork that brings its own square inside a margin of 6/56 of its width on each side, as Apple's
+   *   logo-only files are made. The picture is drawn at 56/44 of the tile's size, offset by -6/44 on each axis, so the
+   *   square fills the tile exactly and the margin falls outside it; the tile masks it to its corner radius and draws its
+   *   outline over it. apple() sets it.
+   * - "full": the picture is the whole tile, drawn edge to edge exactly as it is, with no mask, inset or outline of the
+   *   tile's own, as Google's sign-in square. google() sets it.
+   * It changes only how the tile is drawn, so an app with its own artwork may set it.
+   */
+  readonly shape?: "mark" | "square" | "full";
 }
 
 /** A provider of kind oauth2, such as the one github() returns. */
