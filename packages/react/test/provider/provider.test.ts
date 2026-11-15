@@ -1069,6 +1069,15 @@ describe("sign-out", () => {
     expect(server.calls).toHaveLength(1);
   });
 
+  it("forgets the address an email sign-in kept for the link's page, so it does not linger on a shared computer", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() });
+    localStorage.setItem("evo-auth:email-address", JSON.stringify({ address: "maren.holloway@example.test", until: Date.now() + 600_000 }));
+    server.reply({ status: 200, body: {} });
+    await inAct(() => tab.value().signOut());
+    expect(localStorage.getItem("evo-auth:email-address")).toBeNull();
+  });
+
   it.each([
     ["the server answers 500", { status: 500 } as const, /answered 500/],
     ["the request fails", "network-error" as const, /did not reach the server/],

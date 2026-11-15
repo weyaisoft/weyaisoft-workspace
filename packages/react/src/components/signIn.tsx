@@ -41,13 +41,13 @@ import { SignInButton } from "../controls/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect, isRelativeRedirect } from "../controls/redirect.js";
 import { signInWithText, useLocalization } from "../localization/index.js";
-import { looksLikeAddress } from "../email/address.js";
+import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
 import { requestEmailSignIn } from "../email/api.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { useAuthContext } from "../provider/index.js";
 import { EmailIcon } from "./emailIcons.js";
-import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, forgetAddress, rememberAddress, takeEmailLinkToken } from "./emailSignIn.js";
+import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, takeEmailLinkToken } from "./emailSignIn.js";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 
 export interface SignInProps {

@@ -3,9 +3,10 @@
 // only in the body of the button's POST.
 
 import { act, createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SignIn } from "../../src/components/index.js";
+import { EMAIL_LIFETIME_MS } from "../../src/email/address.js";
 import { defaultLocalization as en, formatMessage } from "../../src/localization/index.js";
 import { checkPublicConfig } from "../../src/provider/config.js";
 import type { PublicConfig } from "../../src/provider/index.js";
@@ -17,6 +18,7 @@ const BOTH: PublicConfig = { ...CONFIG, emailAuth: { code: true, link: true, sig
 const LINK_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: false, link: true, signUp: true } };
 const CODE_ONLY: PublicConfig = { ...BOTH, emailAuth: { code: true, link: false, signUp: true } };
 const ADDRESS = "maren.holloway@example.test";
+const ADDRESS_KEY = "evo-auth:email-address";
 // A made-up link token in the shape core writes: 43 base64url characters.
 const TOKEN = `${"Vq7n".repeat(10)}R2x`;
 const SIGNED_IN = ok({ accessToken: "a.b.c", expiresAt: 1 });
@@ -186,6 +188,31 @@ describe("the link's page", () => {
     locate(`/sign-in?evo_email_link=${TOKEN}`);
     const page = await signedOut(BOTH);
     expect(q(page.container, "[data-evo-who] b").textContent).toBe(ADDRESS);
+  });
+
+  it("forgets the kept address once the link signs the person in, and once it says the link no longer works", async () => {
+    for (const reply of [SIGNED_IN, REFUSED]) {
+      const tab = await sentTo(BOTH);
+      await tab.unmount();
+      expect(localStorage.getItem(ADDRESS_KEY)).toContain(ADDRESS);
+      locate(`/sign-in?evo_email_link=${TOKEN}`);
+      const page = await signedOut(BOTH);
+      api.current.on("POST", "/email/verify-link", reply);
+      await click(buttonByText(page.container, en.emailLinkFinish));
+      expect(localStorage.getItem(ADDRESS_KEY)).toBeNull();
+      await page.unmount();
+    }
+  });
+
+  it("forgets the kept address when the page reads it after its ten minutes, and does not name it", async () => {
+    const tab = await sentTo(BOTH);
+    await tab.unmount();
+    vi.setSystemTime(Date.now() + EMAIL_LIFETIME_MS + 1);
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const page = await signedOut(BOTH);
+    expect(page.container.querySelector("[data-evo-who]")).toBeNull();
+    expect(page.container.textContent).toContain(en.emailLinkBodyNoAddress);
+    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull();
   });
 
   it("opened in another browser, says to open it where the address was entered, and signs nobody in", async () => {

@@ -16,14 +16,15 @@
 // its own reason, and the page says to open it where the address was entered.
 //
 // The address the person typed is kept in this browser's localStorage for the ten minutes a code or link lives, so the
-// link's page, usually opened in a new tab, can name it; it is removed when a sign-in by email finishes or the person
-// chooses another address. Nothing else of the flow is kept.
+// link's page, usually opened in a new tab, can name it (email/address.ts says when it is removed). Nothing else of the
+// flow is kept.
 
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { ROOT_CLASS, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect } from "../controls/redirect.js";
+import { EMAIL_LIFETIME_MS, forgetAddress, recalledAddress, rememberAddress } from "../email/address.js";
 import { requestEmailSignIn, verifyEmailCode, verifyEmailLink } from "../email/api.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
 import { searchWithoutMarker } from "../provider/browser.js";
@@ -32,11 +33,8 @@ import { Icon } from "./icons.js";
 
 /** The query parameter a sign-in link carries its token in. */
 export const EMAIL_LINK_PARAM = "evo_email_link";
-/** How long a code or a link works, as core's flows set it: ten minutes. */
-export const EMAIL_LIFETIME_MS = 600_000;
 /** The tries the server allows one code before it voids the challenge. */
 const CODE_TRIES = 5;
-const ADDRESS_KEY = "evo-auth:email-address";
 const CODE_LENGTH = 6;
 // The token's shape as core writes it: 32 random bytes in base64url.
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -53,37 +51,6 @@ export function takeEmailLinkToken(): string | null {
   window.history.replaceState(window.history.state, "", `${pathname}${kept ?? ""}${hash}`);
   const token = values.length === 1 ? (values[0] as string) : "";
   return TOKEN.test(token) ? token : null;
-}
-
-/** Keeps the address for the life of the code or link just sent. */
-export function rememberAddress(address: string): void {
-  try {
-    window.localStorage.setItem(ADDRESS_KEY, JSON.stringify({ address, until: Date.now() + EMAIL_LIFETIME_MS }));
-  } catch {
-    // The link's page then simply does not name the address.
-  }
-}
-
-/** The address kept by rememberAddress while it is live, or null. */
-export function recalledAddress(): string | null {
-  try {
-    const raw = window.localStorage.getItem(ADDRESS_KEY);
-    if (raw === null) return null;
-    const entry = JSON.parse(raw) as { address?: unknown; until?: unknown };
-    if (typeof entry.address === "string" && typeof entry.until === "number" && entry.until > Date.now()) return entry.address;
-    window.localStorage.removeItem(ADDRESS_KEY);
-  } catch {
-    // Unreadable storage holds nothing usable.
-  }
-  return null;
-}
-
-export function forgetAddress(): void {
-  try {
-    window.localStorage.removeItem(ADDRESS_KEY);
-  } catch {
-    // Nothing to remove.
-  }
 }
 
 /** Where a finished sign-in goes: the card's own target, else the page the user is on. */
@@ -447,7 +414,11 @@ export function EmailLinkPage({ basePath, token, back, codeOn, mounted, onLeave 
       return;
     }
     if (result.error === "other_browser") setPhase("other");
-    else if (result.error === "refused") setPhase("dead");
+    else if (result.error === "refused") {
+      // The link is used up or expired, and the code with it: the address has nothing left to name.
+      forgetAddress();
+      setPhase("dead");
+    }
     else {
       setPhase("ready");
       setRefusal(text.signInFailed);
