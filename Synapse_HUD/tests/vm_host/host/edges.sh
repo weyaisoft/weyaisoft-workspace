@@ -2,7 +2,7 @@
 # edges.sh PREFIX EDITX EDITY_OFF EDITY_ON EDGE...: for each edge (bottom left right top), Edit on (hardware click),
 # drag Programs by its title bar past that edge (hardware), Edit off; device rects and a QEMU screendump each time.
 set -u
-VM=synhud-imp10; P=$1; EX=$2; EY0=$3; EY1=$4; shift 4
+export VM=${VM:-synhud-imp10}; P=$1; EX=$2; EY0=$3; EY1=$4; shift 4
 export PATH=$HOME/.local/bin:$PATH CUA_TELEMETRY_ENABLED=off
 rects() { timeout 60 cua sb exec -i $VM -- C:/hud/app/.venv/Scripts/python.exe C:/hud/rects.py </dev/null | tail -1; }
 prog() { rects | grep -o 'hud.programs: \[[^]]*\]' | grep -o '[-0-9]*' | tr '\n' ' '; }
