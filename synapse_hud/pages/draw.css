@@ -22,7 +22,8 @@
 .dock.layer { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
 .dock.layer > .row { position: relative; display: block; padding: 0; }
 .tbar { display: flex; align-items: center; gap: var(--d-tbar-gap); padding: var(--d-tbar-pad); min-width: 0;
-  border-bottom: var(--d-hair) solid var(--d-tbar-rule); }
+  border-bottom: var(--d-hair) solid var(--d-tbar-rule); cursor: var(--d-move-cursor); }
+.dock.locked .tbar { cursor: default; }
 .tbar .ttl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--t-title-fg); font: var(--t-heading-weight) var(--d-title-size)/var(--d-title-leading) var(--t-font-head); }
 .tbar .grp { display: inline-flex; flex: none; padding: var(--d-hair); border-radius: var(--d-pill);
@@ -30,7 +31,8 @@
 .ib { display: grid; place-items: center; width: var(--d-control); height: var(--d-control); padding: 0; border: 0;
   font-size: var(--d-control-icon); border-radius: var(--d-pill); background: none; color: var(--t-muted); cursor: pointer; }
 .ib:hover, .ib:focus-visible { color: var(--t-accent-fg); background: var(--d-control-hover); outline: none; }
-.grip { position: absolute; right: var(--d-hair); bottom: var(--d-hair); font-size: var(--d-grip-size); color: var(--t-muted); opacity: var(--d-grip-opacity); }
+.grip { position: absolute; right: var(--d-hair); bottom: var(--d-hair); font-size: var(--d-grip-size); color: var(--t-muted); opacity: var(--d-grip-opacity);
+  cursor: var(--d-resize-cursor); }
 
 /* The button kind: one square size, every look from the button style's looks. A look's values are reset on each
    node so a dock's look never reaches the keys inside it. */

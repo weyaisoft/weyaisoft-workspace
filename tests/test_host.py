@@ -82,6 +82,16 @@ class Placement(unittest.TestCase):
                          [120, 44])  # A kept size counts only while the dock is resizable.
         self.assertEqual(place.size({"frame": {"min_width": 150, "max_height": 30}}, [120, 44], 1), [150, 30])
 
+    def test_a_dock_is_never_narrower_than_its_title_bar_needs_while_it_shows(self):
+        # the owner resized Programs to 100x59 in edit mode and its title bar's controls covered its name.
+        small = {"title_bar": "edit_mode", "sizing": {"mode": "resizable", "size": {"width": 100, "height": 59}},
+                 "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}}
+        self.assertTrue(place.bar_shows(small, True))
+        self.assertFalse(place.bar_shows(small, False))
+        self.assertEqual(place.size(small, [60, 40], 1.5, bar=True), [300, 88])
+        self.assertEqual(place.size(small, [60, 40], 1.5, bar=False), [150, 88])
+        self.assertEqual(place.limits(small, True), (200, 40, 20000, 20000))
+
 
 class Patch(unittest.TestCase):
     def test_no_activation_patch_matches_the_installed_pywebview(self):

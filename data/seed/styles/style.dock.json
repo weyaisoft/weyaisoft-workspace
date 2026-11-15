@@ -85,7 +85,9 @@
       "d-grip-size": {
         "px": 12
       },
-      "d-grip-opacity": 0.7
+      "d-grip-opacity": 0.7,
+      "d-move-cursor": "move",
+      "d-resize-cursor": "nwse-resize"
     },
     "looks": {
       "normal": {
