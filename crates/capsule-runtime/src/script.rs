@@ -661,7 +661,7 @@ impl<'a> Session<'a> {
             Err(Stop::Expired(_)) => (None,Some("timeout")),
         };
         self.test_outcome(id,exit,code);
-        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].finish(self.image, f, mark, exit, code); }
+        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].finish(self.image, f, mark, exit, code); traced[slot].at = w.now; }
         result
     }
 
@@ -773,6 +773,9 @@ impl<'a> Session<'a> {
                 }
                 Err(Stop::Return)
             }
+            // O2: a log step writes only to the run's trace (its level, message key and the values wired into it,
+            // recorded as any step's are); it changes nothing and goes on.
+            "log" => Ok("next"),
             "fail" => {
                 let key = s(&op["reason_key"]);
                 Err(fail(s(&op["code"]), image.text(&self.locale, key).unwrap_or(key)))

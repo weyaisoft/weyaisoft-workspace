@@ -10,12 +10,15 @@ function ended(step: TraceStep) {
   return typeof step.exit === 'string' ? step.exit : 'done'
 }
 const shown = (record: TraceValue) => record.secret ? 'hidden' : JSON.stringify(record.value)
+// The run's recorded time the step was taken at, as UK time of day (BRN-0130 D5).
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 const ports = (records: Record<string, TraceValue>) => Object.entries(records).map(([port, record]) => `${port} = ${shown(record)}`).join(', ')
 
 // A failed machine run's trace under its capsule's alert (goal 13): a small toggle lists the steps in the order they ran,
 // each with its capsule, operation, how it ended and the values it read and gave. The step that failed says so in words,
 // not colour. What a secret decided stays hidden, as the trace leaves it. The toggle's words come from the image's text.
-export function MachineTrace({ trace, show = 'Show trace', hide = 'Hide trace' }: { trace: Trace; show?: string; hide?: string }) {
+export function MachineTrace({ trace, show = 'Show trace', hide = 'Hide trace', words = key => key }:
+  { trace: Trace; show?: string; hide?: string; words?: (key: string) => string }) {
   const [open, setOpen] = useState(false)
   const list = useId()
   // The click is the toggle's own: the capsule it sits in (a bar opens on a click) leaves it alone. A Tab stop of its own
@@ -27,7 +30,8 @@ export function MachineTrace({ trace, show = 'Show trace', hide = 'Hide trace' }
       {trace.steps.map((step, index) => {
         const inputs = ports(step.inputs), outputs = ports(step.outputs)
         return <li key={index} data-failed={typeof step.error_code === 'string' ? 'true' : undefined}>
-          <span>{step.capsule} · {step.op} · {ended(step)}</span>
+          <span>{typeof step.at === 'number' && `${clock.format(step.at)} · `}{step.capsule} · {step.op} · {ended(step)}</span>
+          {step.log && <span className="machine-trace-ports">logged {step.log.level}: {words(step.log.message_key)}</span>}
           {inputs && <span className="machine-trace-ports">read {inputs}</span>}
           {outputs && <span className="machine-trace-ports">gave {outputs}</span>}
         </li>
