@@ -34,8 +34,24 @@
         "answer"
       ]
     },
-    "declares_settings": {},
-    "default_settings": {},
+    "declares_settings": {
+      "grant_lapse_s": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600,
+        "description": "Seconds an approved grant lasts before it lapses unused; read from the permission defaults (store.permissions) only."
+      },
+      "ask_timeout_s": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400,
+        "description": "Seconds an ask waits for the owner before it ends unanswered; read from the permission defaults (store.permissions) only."
+      }
+    },
+    "default_settings": {
+      "grant_lapse_s": 300,
+      "ask_timeout_s": 600
+    },
     "sits_under": [
       "*"
     ],

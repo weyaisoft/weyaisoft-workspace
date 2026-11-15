@@ -1,0 +1,145 @@
+"""The node tree and the settings cascade (ARC-0005, REQ-0002, BRN-0007, BRN-0008), on the store; no window code.
+
+Records are stored flat with parent IDs (store.py) and the tree is read from them. Where a node may sit (its kind's
+sits_under and top_level, its parent's holds) and the refusal of a parent inside the node itself are checked by the
+store on every write, so a move through any path is held to the same rules; this module adds the operations:
+
+- create(record), and create_from_template(): a copy of a template node and everything under it, with new ids.
+- move(): changing the parent ID (and, if given, the order). The node keeps everything set on itself and inherits the
+  rest from its new parent, because settings are only ever stored on the node that sets them.
+- delete(): the node and everything under it, in one transaction.
+- path(), subtree() and settings(): every declared setting resolved by cascade, with where each value came from.
+
+The cascade: a setting's value is the nearest one set on the node or above it; where none is, the default of the kind
+that declares the setting. Object values merge key by key (a dock that sets frame.opacity keeps the frame's other keys
+from above), so each leaf has its own source: a node id, or the declaring kind's id for a default.
+"""
+from __future__ import annotations
+
+import json
+
+from .kinds import KIND_PREFIX
+from .store import NotFound, StoreError
+
+
+def _copy(value):
+    return json.loads(json.dumps(value))
+
+
+class Tree:
+    def __init__(self, store):
+        self.store = store
+
+    # Reading.
+
+    def path(self, node_id):
+        """The node and its parents, from the top down."""
+        out, seen, up = [], set(), node_id
+        while up is not None:
+            node = self.store.get(up)
+            if node is None:
+                raise NotFound(f"no node {up!r}")
+            if up in seen:  # The store refuses loops; a damaged database still must not hang a read.
+                raise StoreError(f"{up} is inside itself")
+            seen.add(up)
+            out.append(node)
+            up = node["parent_id"]
+        return out[::-1]
+
+    def subtree(self, node_id):
+        """The node and everything under it, parents before children."""
+        root = self.store.get(node_id)
+        if root is None:
+            raise NotFound(f"no node {node_id!r}")
+        out, queue = [], [root]
+        while queue:
+            node = queue.pop(0)
+            out.append(node)
+            queue += self.store.children(node["id"])
+        return out
+
+    def settings(self, node_id):
+        """Every declared setting for the node: {"values": {setting: value}, "sources": {"setting[.key...]": from}}.
+        from is the id of the node that set the value, or 'kind.<name>' for the declaring kind's default."""
+        kinds = self.store.kinds
+        flat = {}
+        for setting, kind in kinds.settings.items():
+            defaults = kinds.by_name[kind]["fields"].get("default_settings") or {}
+            if setting in defaults:
+                _layer(flat, setting, defaults[setting], KIND_PREFIX + kind)
+        for node in self.path(node_id):
+            for setting, value in node["settings"].items():
+                _layer(flat, setting, value, node["id"])
+        return {"values": _unflatten(flat), "sources": {".".join(k): src for k, (_, src) in sorted(flat.items())}}
+
+    # Writing.
+
+    def create(self, record):
+        return self.store.create(record)
+
+    def create_from_template(self, template_id, new_id, parent_id, owner, label=None):
+        """Copy a template (a node in the templates store) and everything under it. The copy's root gets new_id and
+        sits under parent_id; each node under it gets new_id plus the part of its id after the template's id (or
+        new_id.<its id> when its id does not start with the template's). Returns the new root."""
+        if not any(n["id"] == "store.templates" for n in self.path(template_id)[:-1]):
+            raise StoreError(f"{template_id} is not a template (templates sit in store.templates)")
+        nodes = self.subtree(template_id)
+        ids = {}
+        for node in nodes:
+            tail = node["id"][len(template_id):]
+            ids[node["id"]] = new_id + tail if node["id"] == template_id or tail.startswith(".") \
+                else f"{new_id}.{node['id']}"
+        with self.store.tx():
+            for node in nodes:
+                copy = {k: _copy(v) for k, v in node.items() if k != "revision"}
+                copy.update(id=ids[node["id"]], owner=owner,
+                            parent_id=parent_id if node["id"] == template_id else ids[node["parent_id"]])
+                if node["id"] == template_id and label is not None:
+                    copy["label"] = label
+                self.store.create(copy)
+        return self.store.get(new_id)
+
+    def move(self, node_id, parent_id, revision, order=None):
+        """Put the node under parent_id (None: the top). Refused, with nothing changed, when parent_id is the node
+        itself or inside it, or when the kinds do not allow the node there."""
+        changes = {"parent_id": parent_id}
+        if order is not None:
+            changes["order"] = order
+        return self.store.update(node_id, changes, revision)
+
+    def delete(self, node_id, revision):
+        """Remove the node read at `revision` and everything under it."""
+        with self.store.tx():
+            nodes = self.subtree(node_id)
+            if nodes[0]["revision"] != revision:
+                self.store.delete(node_id, revision)  # Raises StaleRevision with the current record.
+            for node in reversed(nodes):  # Children before parents.
+                self.store.delete(node["id"], node["revision"])
+
+
+def _leaves(value, path=()):
+    """A setting value as (path, leaf) pairs: objects are opened key by key, anything else (an empty object too) is
+    one leaf."""
+    if isinstance(value, dict) and value:
+        for key, sub in value.items():
+            yield from _leaves(sub, path + (key,))
+    else:
+        yield path, value
+
+
+def _layer(flat, setting, value, source):
+    """Lay one level of the cascade over the flat {path: (leaf, source)} map."""
+    for path, leaf in _leaves(value, (setting,)):
+        for known in [k for k in flat if k[:len(path)] == path or path[:len(k)] == k]:
+            del flat[known]  # Replaces what was set at this path, below it, or as a whole above it.
+        flat[path] = (_copy(leaf), source)
+
+
+def _unflatten(flat):
+    values = {}
+    for path, (leaf, _) in sorted(flat.items()):
+        here = values
+        for key in path[:-1]:
+            here = here.setdefault(key, {})
+        here[path[-1]] = leaf
+    return values

@@ -4,8 +4,10 @@ Every node is one row of the nodes table: the envelope as columns (id, parent_id
 owner, revision, lifetime) and a JSON body with its fields, setting overrides and permissions. Kinds, stores, assets,
 tools, providers, principals, renders and comments are nodes too, so adding to the HUD is adding records.
 
-- Every write is checked against the kinds (kinds.py) in the same transaction; a refused write changes nothing. A
-  write to a kind record re-checks every node, so a kind can never be changed under nodes it would break.
+- Every write is checked against the kinds (kinds.py) in the same transaction, where it sits included (its kind's
+  sits_under and top_level, its parent's holds) and a parent inside the node itself refused in plain words (ARC-0005);
+  a refused write changes nothing. A write to a kind record re-checks every node, so a kind can never be changed under
+  nodes it would break.
 - Edits carry the revision they read; a stale one is refused with the current record (StaleRevision).
 - MIGRATIONS only move forward; a database written by a later build is refused (NewerDatabase), left as it was.
 - load_seed() loads data/seed (one record per file) on first start and whenever the shipped set changes. A shipped
@@ -270,13 +272,39 @@ class Store:
             others = [r for r in self._kind_records(db) if r["id"] != rec.get("id")]
             kinds = Kinds(others + [rec])
         errors = kinds.errors(rec)
-        parent = rec.get("parent_id")
-        if not errors and parent is not None and not db.execute("SELECT 1 FROM nodes WHERE id = ?",
-                                                                 (parent,)).fetchone():
-            errors.append(f"parent_id: no node {parent!r}")
+        if errors:
+            raise RecordInvalid(errors)
+        parent = None
+        if rec["parent_id"] is not None:
+            row = db.execute("SELECT * FROM nodes WHERE id = ?", (rec["parent_id"],)).fetchone()
+            if row is None:
+                raise RecordInvalid([f"parent_id: no node {rec['parent_id']!r}"])
+            parent = _row_record(row)
+            loop = self._loop(db, rec["id"], parent["id"])
+            if loop:
+                raise RecordInvalid([loop])
+        errors = kinds.placement_errors(rec, parent)
+        if not adding:
+            was = db.execute("SELECT kind FROM nodes WHERE id = ?", (rec["id"],)).fetchone()
+            if was is not None and was["kind"] != rec["kind"]:  # Its children must still fit under its new kind.
+                for row in db.execute("SELECT * FROM nodes WHERE parent_id = ?", (rec["id"],)):
+                    child = _row_record(row)
+                    errors += [f"{child['id']}: {e}" for e in kinds.placement_errors(child, rec)]
         if errors:
             raise RecordInvalid(errors)
         return kinds
+
+    @staticmethod
+    def _loop(db, node_id, parent_id):
+        """Why putting node_id under parent_id would make a loop, in plain words; '' when it would not."""
+        if parent_id == node_id:
+            return f"{node_id} cannot go inside itself; nothing was changed"
+        inside = db.execute("WITH RECURSIVE up (id, parent_id) AS (SELECT id, parent_id FROM nodes WHERE id = ? "
+                            "UNION SELECT n.id, n.parent_id FROM nodes n JOIN up ON n.id = up.parent_id) "
+                            "SELECT 1 FROM up WHERE id = ?", (parent_id, node_id)).fetchone()
+        if inside:
+            return f"{node_id} cannot go inside {parent_id}, which is inside {node_id}; nothing was changed"
+        return ""
 
     def _recheck_kinds(self, db, rec, kinds, was_kind=False):
         """After a kind record changes, every node must still fit; otherwise the write is refused."""

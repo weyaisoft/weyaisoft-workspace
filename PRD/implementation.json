@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 6,
+  "revision": 7,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -353,11 +353,11 @@
     },
     {
       "id": "IMP-0006",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Tree, cascade and permission engine",
       "description": "Create, move, delete, loop refusal, cascade with provenance, permissions, asks, grants and approval modes (ARC-0005).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -409,9 +409,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0006-engine (on feat/imp-0005-store): placement from the kind records and loop refusal checked by the store on every write; synapse_hud/core/tree.py (create, create from a template, move, delete with the subtree, settings cascade with a source per value); synapse_hud/core/permissions.py (rules cascade and only tighten, asks, single-use grants kept as SHA-256 and bound to caller, action and inputs digest, lapse and ask timeout as settings, approval modes); the permission defaults as data in data/seed/stores/permissions.json."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/tree-cascade-permissions.md",
+          "check": "unittest tests.test_tree -f ran 6 tests OK on temp databases with an injected clock; unittest discover -s tests -f ran 18 tests OK; each TST-0003 test was shown to fail when the behaviour it guards was patched out (loop check, strictest-wins, single spend, lapse, cascade, placement).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0007",
@@ -1027,11 +1037,11 @@
     },
     {
       "id": "TST-0003",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Tree, cascade and permissions",
       "description": "A moved node keeps its own settings and inherits the rest; a loop move is refused; a child cannot loosen a permission; a grant works once, lapses after 5 minutes and is not spent by a mismatched call.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1077,9 +1087,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 by tests/test_tree.py on temp databases with an injected clock (IMP-0006)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/tree-cascade-permissions.md",
+          "check": "unittest tests.test_tree -f: test_moved_node_keeps_its_own_settings_and_inherits_the_rest, test_loop_move_is_refused, test_child_cannot_loosen_a_permission and test_grant_works_once_lapses_and_is_not_spent_by_a_mismatch passed, and each failed when its behaviour was patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0004",

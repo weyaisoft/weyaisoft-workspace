@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "dock",
-  "description": "Every dock and window-like surface: control and program docks, panels, toasts, the launcher and the marks layer, told apart by settings (BRN-0016).",
+  "description": "Every dock and window-like surface: control and program docks, panels, toasts, the launcher and the marks layer, told apart by settings (BRN-0016). Holds any kind whose own sits_under names dock.",
   "order": 3,
   "owner": "synapse",
   "lifetime": null,
@@ -299,23 +299,7 @@
     ],
     "top_level": true,
     "holds": [
-      "dock",
-      "button",
-      "menu",
-      "behaviour",
-      "heading",
-      "text",
-      "list",
-      "code",
-      "status",
-      "toggle",
-      "choice",
-      "text_input",
-      "number_input",
-      "mark_box",
-      "mark_arrow",
-      "mark_label",
-      "mark_spot"
+      "*"
     ],
     "default_menu": null,
     "actions": [

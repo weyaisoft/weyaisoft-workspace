@@ -7,8 +7,10 @@ capabilities. Each kind's schema is registered as urn:synapse-hud:kind:<name>, s
 $defs (the content kinds share the button's face); the node envelope is urn:synapse-hud:node (data/schemas). Nothing
 is ever fetched from outside.
 
-Kinds is built from a set of kind records and answers errors() for one record and check_all() for a whole store.
-Errors are 'path: message' strings. Placement (sits_under, holds), loops and cascade are the tree engine's (ARC-0005).
+Kinds is built from a set of kind records and answers errors() for one record, placement_errors() for where it sits
+(ARC-0005: its kind must list the parent's kind in sits_under, the parent's kind must list its kind in holds, and a
+node with no parent must be of a top_level kind; * is any) and check_all() for a whole store, loops included. Errors
+are 'path: message' strings.
 """
 from __future__ import annotations
 
@@ -130,12 +132,53 @@ class Kinds:
                     out.append(f"fields/{key}/{i}: unknown kind {name!r}")
         return out
 
+    def placement_errors(self, rec, parent):
+        """Whether a node of rec's kind may sit where rec puts it: under parent (a record, or None for the top)."""
+        kind = self.by_name.get(rec.get("kind"))
+        if kind is None:
+            return []  # errors() reports the unknown kind.
+        fields, name = kind["fields"], rec["kind"]
+        if parent is None:
+            return [] if fields.get("top_level") else [f"parent_id: a {name} cannot sit at the top; it goes under "
+                                                       f"{_names(fields.get('sits_under'))}"]
+        out = []
+        under = fields.get("sits_under") or []
+        if ANY not in under and parent["kind"] not in under:
+            out.append(f"parent_id: a {name} cannot sit under {parent['id']} (a {parent['kind']}); it goes under "
+                       f"{_names(under)}")
+        holder = self.by_name.get(parent["kind"])
+        holds = (holder["fields"].get("holds") or []) if holder else []
+        if ANY not in holds and name not in holds:
+            out.append(f"parent_id: {parent['id']} (a {parent['kind']}) cannot hold a {name}; it holds "
+                       f"{_names(holds)}")
+        return out
+
     def check_all(self, records):
-        """Every error in a whole set of records: the kind set's own problems, each record, and missing parents."""
-        ids = {r.get("id") for r in records}
+        """Every error in a whole set of records: the kind set's own problems, each record, missing parents,
+        placement and loops."""
+        by_id = {r.get("id"): r for r in records}
         out = list(self.problems)
         for rec in records:
             out += [f"{rec.get('id')}: {e}" for e in self.errors(rec)]
-            if rec.get("parent_id") is not None and rec["parent_id"] not in ids:
-                out.append(f"{rec.get('id')}: parent_id: no node {rec['parent_id']!r}")
+            parent_id = rec.get("parent_id")
+            if parent_id is not None and parent_id not in by_id:
+                out.append(f"{rec.get('id')}: parent_id: no node {parent_id!r}")
+                continue
+            out += [f"{rec.get('id')}: {e}" for e in self.placement_errors(rec, by_id.get(parent_id))]
+            seen, up = {rec.get("id")}, parent_id
+            while up is not None and up in by_id:
+                if up in seen:
+                    out.append(f"{rec.get('id')}: parent_id: {up} is inside itself")
+                    break
+                seen.add(up)
+                up = by_id[up].get("parent_id")
         return out
+
+
+def _names(kinds):
+    kinds = list(kinds or [])
+    if not kinds:
+        return "nothing"
+    if ANY in kinds:
+        return "anything"
+    return kinds[0] if len(kinds) == 1 else ", ".join(kinds[:-1]) + " or " + kinds[-1]
