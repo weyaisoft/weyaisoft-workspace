@@ -53,13 +53,20 @@ function isTarget(value: unknown): value is string {
 
 const isIconUri = (value: unknown): value is string => typeof value === "string" && value.length <= ICON_MAX_LENGTH && ICON_URI.test(value) && value.includes(",");
 
-/** A provider entry's icon: absent stays absent; anything but { light, dark? } of icon URIs is refused. */
+/**
+ * A provider entry's icon: absent stays absent; light, and dark when given, must be icon URIs or the entry is refused.
+ * shape is kept when it is "mark", "square" or "full" and dropped otherwise (read as "mark"), and other members are
+ * ignored, so an older browser bundle accepts a newer server's icon.
+ */
 function checkIcon(field: string, value: unknown): PublicProviderIcon | undefined {
   if (value === undefined) return undefined;
   if (!isRecord(value) || !isIconUri(value.light) || (value.dark !== undefined && !isIconUri(value.dark))) {
     refuse(`${field}.icon`, "must be { light, dark? }, each a data:image/svg+xml or data:image/png URI of at most 8192 characters");
   }
-  return Object.freeze(value.dark === undefined ? { light: value.light } : { light: value.light, dark: value.dark as string });
+  const icon: { light: string; dark?: string; shape?: "mark" | "square" | "full" } = { light: value.light };
+  if (value.dark !== undefined) icon.dark = value.dark as string;
+  if (value.shape === "mark" || value.shape === "square" || value.shape === "full") icon.shape = value.shape;
+  return Object.freeze(icon);
 }
 
 function checkProviders(value: unknown): readonly PublicProvider[] {

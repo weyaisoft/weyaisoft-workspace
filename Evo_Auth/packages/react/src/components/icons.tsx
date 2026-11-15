@@ -61,16 +61,19 @@ export function tileGlyph(label: string): string {
  * sign-in card, in the profile, in the confirm-identity dialog and in the admin panel. A provider whose config entry has
  * an icon (review 14 section 15.1) shows it: one <img> per theme with an empty alt, since the text beside the tile names
  * the provider, and the stylesheet shows the one the page's theme picks. Every provider weighs the same (review 14
- * section 15.5): a PNG icon is a whole tile, such as Google's button square, and fills the box ("icon"); an SVG icon is
- * a mark, such as GitHub's, drawn at the size of a letter on a plain tile ("mark"). The light picture's type decides.
+ * section 15.5), and the icon's shape alone decides how it is drawn (review 15 section 5): "full", such as Google's
+ * button square, is the whole tile and fills the box as it is; "square", such as Apple's, brings its own square, which
+ * the tile masks to its corner radius and outlines; "mark", the default, such as GitHub's, is drawn at the size of a
+ * letter on a plain tile.
  * The icon is only ever an image source. Any other provider shows its glyph on one of three colours, drawn by the
  * stylesheet from the data attribute, so it adds nothing to the button's or row's text.
  */
 export function ProviderTile({ index, label }: { readonly index: number; readonly label: string }): ReactNode {
   const icon = useContext(AuthContext)?.publicConfig.providers[index]?.icon;
   if (icon !== undefined) {
+    const kind = icon.shape ?? "mark";
     return (
-      <span data-evo-tile={icon.light.startsWith("data:image/png") ? "icon" : "mark"} aria-hidden="true">
+      <span data-evo-tile={kind} aria-hidden="true">
         <img src={icon.light} alt="" data-evo-tile-image={icon.dark === undefined ? "any" : "light"} />
         {icon.dark === undefined ? null : <img src={icon.dark} alt="" data-evo-tile-image="dark" />}
       </span>

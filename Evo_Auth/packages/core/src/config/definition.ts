@@ -599,7 +599,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "a list of plain provider objects whose own data members are a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), the functions authorizationUrl, exchangeCode and fetchProfile, and optionally endpoints, a list of absolute https URLs with no user name, password, query or fragment (http on a loopback host needs cookies.devMode), and icon, { light, dark? }, each a data:image/svg+xml or data:image/png URI of at most 8192 characters",
+      "a list of plain provider objects whose own data members are a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), the functions authorizationUrl, exchangeCode and fetchProfile, and optionally endpoints, a list of absolute https URLs with no user name, password, query or fragment (http on a loopback host needs cookies.devMode), and icon, { light, dark?, shape? }, light and dark each a data:image/svg+xml or data:image/png URI of at most 8192 characters and shape mark, square or full",
     doc: "The enabled sign-in providers, for example `[github()]`, or a provider object the app writes itself. Each provider's client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with its id in upper case.",
     sources: ["ARC-0004", "ARC-0009", "ARC-0040", "ARC-0043", "REQ-0055", "REQ-0092", "REQ-0094"],
   },

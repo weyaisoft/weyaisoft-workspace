@@ -33,25 +33,32 @@ export type IconCheck =
 
 /**
  * Checks a provider's icon member: a plain object whose own data members are light and, optionally, dark, each passing
- * the value rule. Returns a new frozen copy, or the first fault with the member it is on (".icon", ".icon.light" or
- * ".icon.dark").
+ * the value rule, and shape, "mark", "square" or "full". Returns a new frozen copy, or the first fault with the member it is on
+ * (".icon", ".icon.light", ".icon.dark" or ".icon.shape"). A member given as undefined counts as absent.
  */
 export function checkIcon(value: unknown): IconCheck {
-  const shape = { ok: false, member: ".icon", problem: "must be an object with light and, optionally, dark" } as const;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return shape;
+  const form = { ok: false, member: ".icon", problem: "must be an object with light and, optionally, dark and shape" } as const;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return form;
   const proto: unknown = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return shape;
+  if (proto !== Object.prototype && proto !== null) return form;
   const read: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const key of Object.keys(value)) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
-    if ((key !== "light" && key !== "dark") || descriptor === undefined || !("value" in descriptor)) return shape;
+    if ((key !== "light" && key !== "dark" && key !== "shape") || descriptor === undefined || !("value" in descriptor)) return form;
     read[key] = descriptor.value;
   }
   const lightProblem = iconValueProblem(read["light"]);
   if (lightProblem !== undefined) return { ok: false, member: ".icon.light", problem: lightProblem };
-  const light = read["light"] as string;
-  if (read["dark"] === undefined) return { ok: true, icon: Object.freeze({ light }) };
-  const darkProblem = iconValueProblem(read["dark"]);
-  if (darkProblem !== undefined) return { ok: false, member: ".icon.dark", problem: darkProblem };
-  return { ok: true, icon: Object.freeze({ light, dark: read["dark"] as string }) };
+  const icon: { light: string; dark?: string; shape?: "mark" | "square" | "full" } = { light: read["light"] as string };
+  if (read["dark"] !== undefined) {
+    const darkProblem = iconValueProblem(read["dark"]);
+    if (darkProblem !== undefined) return { ok: false, member: ".icon.dark", problem: darkProblem };
+    icon.dark = read["dark"] as string;
+  }
+  const shape = read["shape"];
+  if (shape !== undefined) {
+    if (shape !== "mark" && shape !== "square" && shape !== "full") return { ok: false, member: ".icon.shape", problem: 'must be "mark", "square" or "full"' };
+    icon.shape = shape;
+  }
+  return { ok: true, icon: Object.freeze(icon) };
 }

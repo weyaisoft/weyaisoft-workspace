@@ -15,7 +15,7 @@ Each one is the unchanged bytes of a file from its owner's official download:
 - GitHub: `GitHub_Logos.zip` from brand.github.com, used under GitHub's logo guidelines.
 - Google: `signin-assets.zip` from Google's Sign in with Google branding guidelines (developers.google.com/identity/branding-guidelines).
 - Microsoft: `ms-symbollockup_mssymbol_19.svg` from the Sign in with Microsoft branding guidelines (learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps), downloaded on 14 November 2026. The guidelines give this logo for sign-in buttons and say not to alter it.
-- Apple: the logo-only PNG files of `Logo-Sign-in-with-Apple.dmg` from developer.apple.com/design/resources, downloaded on 14 November 2026, used as Apple's Human Interface Guidelines for Sign in with Apple describe a custom logo-only button: Apple's own artwork, uncropped, black or white, filling the button's height.
+- Apple: `Logo - SIWA - Logo-only - Black.svg` (the black Apple logo on its white square) from `Logo-Sign-in-with-Apple.dmg` on developer.apple.com/design/resources, downloaded on 14 November 2026, used as Apple's Human Interface Guidelines for Sign in with Apple describe a custom logo-only button: Apple's own SVG artwork, the white style in light and dark, masked to the sign-in tile's rounded corners and never cropped, padded or recoloured.
 - Twitch: `glitch_flat_purple.svg` from `Twitch-Brand.zip` on brand.twitch.com, downloaded on 14 November 2026, used within the zip's Logo Usage Guidelines (no stretching, effects or colours outside the core palette).
 
 ## Providers without a mark
