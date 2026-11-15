@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 2,
+  "revision": 3,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -117,10 +117,10 @@
     },
     {
       "id": "IMP-0003",
-      "revision": 1,
+      "revision": 2,
       "kind": "spike",
       "title": "Prove the window host in the VM",
-      "description": "In the Windows VM, an Electron 45 window with the Win32 flags set through koffi: proves together that it never takes focus, is missing from a screen capture, passes clicks through, and has no Alt+Tab tile (the electron 47834 risk).",
+      "description": "In the Windows VM, a pywebview/WebView2 window with the Win32 flags of ARC-0011 set through ctypes proves together that it never takes focus, is missing from a screen capture, passes clicks through, has no Alt+Tab tile, and focuses a text field only on click and gives the foreground back. An Electron spike already confirmed the affinity order and the click-through toggle on Chromium; this re-proves them on WebView2, the stack the owner wants.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -168,16 +168,20 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0004",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Scaffold the project",
-      "description": "package.json, TypeScript, vitest with --bail 1, lint, Electron pinned, the folder layout of ARC-0002, scripts/hud_service start, stop and status (hidden), and the build, test and run line in CLAUDE.md.",
+      "description": "The .venv with exact pins, the package layout of ARC-0002, unittest run fail-fast, scripts/hud_service start, stop and status (hidden), and the build, test and run line in CLAUDE.md.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -219,6 +223,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []

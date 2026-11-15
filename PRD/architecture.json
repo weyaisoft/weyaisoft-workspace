@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 3,
+  "revision": 4,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -34,10 +34,10 @@
     },
     {
       "id": "ARC-0002",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
-      "title": "Stack: Electron, TypeScript, Win32 flags through FFI",
-      "description": "Electron 45 with TypeScript; vitest for tests (fail-fast); koffi for the Win32 calls; no UI framework in the drawing engine. Folders: src/core (store, kinds, tree, cascade, permissions; no Electron), src/service (tool server), src/renderer (drawing engine), src/host (Electron windows), data/seed (records shipped in the repo), scripts (maintained tools). Every child process starts hidden. Decision BRN-0021.",
+      "title": "Stack: Python, pywebview and WebView2, as Synapse_Overlay",
+      "description": "CPython 3.12 in a repo .venv with exact pins (as Synapse_Overlay's requirements.txt); pywebview with WebView2 through pythonnet, including the old overlay's source patch so its windows never take focus; ctypes for the Win32 calls; jsonschema; unittest run fail-fast. Folders: synapse_hud/core (store, kinds, tree, cascade, permissions; no window code), synapse_hud/service (tool server), synapse_hud/pages (drawing engine: JavaScript and CSS), synapse_hud/host (windows), data/seed (records shipped in the repo), scripts (maintained tools), tests. Every child process starts hidden. Decision BRN-0021.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -69,16 +69,20 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0003",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "Node and record store",
-      "description": "One SQLite database (runtime/hud.db, WAL, outside Git) through Node's sqlite module holds every node as a record: id, parent_id, kind, label, description, order, owner, revision, lifetime, and a JSON body with its own fields, setting overrides and permissions. Stores, assets, themes, tools, providers, principals, renders and comments are nodes too. Shipped records live in data/seed as JSON and are validated, then loaded on first start and on upgrade without overwriting the owner's own changes. Edits carry the revision they read and a stale one is refused. Migrations only move forward and a newer database is refused. Asset files sit in runtime/assets named by the SHA-256 of their content.",
+      "description": "One SQLite database (runtime/hud.db, WAL, outside Git) through Python's sqlite3 holds every node as a record: id, parent_id, kind, label, description, order, owner, revision, lifetime, and a JSON body with its own fields, setting overrides and permissions. Stores, assets, themes, tools, providers, principals, renders and comments are nodes too. Shipped records live in data/seed as JSON and are validated, then loaded on first start and on upgrade without overwriting the owner's own changes. Edits carry the revision they read and a stale one is refused. Migrations only move forward and a newer database is refused. Asset files sit in runtime/assets named by the SHA-256 of their content.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -111,6 +115,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
@@ -165,10 +173,10 @@
     },
     {
       "id": "ARC-0005",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Tree, cascade and permission engine",
-      "description": "A pure TypeScript library (no Electron) for: create from a template, move by parent ID, delete, with a move into the node's own subtree refused in plain words; resolving every setting by cascade with where each value came from; resolving permissions (allow, ask, deny) for a caller with children only able to tighten; asks on the trusted surface; grants that are random tokens stored only as SHA-256, bound to caller, tool and the canonical-JSON SHA-256 of the inputs, single use, lapsing after 5 minutes, never echoed; approval modes ask and bypass, bypass only from the owner with a standing warning; and the permission defaults REQ-0008 lists, as data.",
+      "description": "A pure Python library (no window code) for: create from a template, move by parent ID, delete, with a move into the node's own subtree refused in plain words; resolving every setting by cascade with where each value came from; resolving permissions (allow, ask, deny) for a caller with children only able to tighten; asks on the trusted surface; grants that are random tokens stored only as SHA-256, bound to caller, tool and the canonical-JSON SHA-256 of the inputs, single use, lapsing after 5 minutes, never echoed; approval modes ask and bypass, bypass only from the owner with a standing warning; and the permission defaults REQ-0008 lists, as data.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -204,6 +212,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
@@ -242,10 +254,10 @@
     },
     {
       "id": "ARC-0007",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Service and tool server",
-      "description": "The Electron main process serves HTTP on 127.0.0.1 only, on the port in the config record (default 8850; never 8840, which Synapse_Overlay holds). Every call needs a bearer token looked up by SHA-256 in the principals store with a constant-time compare; a request with an Origin header is refused unless the config lists it; inputs are checked against the tool's schema; errors and logs never carry tokens or inputs. Tool records become POST /tools/<name>. Generic tools: describe, find, act, create, move, delete, render, render_save, render_label, render_comment, matrix; each answers for the calling agent. scripts/hud_tokens issues, lists and revokes tokens.",
+      "description": "A hidden Python service (one per Windows session) serves HTTP with the standard library server on 127.0.0.1 only, on the port in the config record (default 8850; never 8840, which Synapse_Overlay holds). Every call needs a bearer token looked up by SHA-256 in the principals store with a constant-time compare; a request with an Origin header is refused unless the config lists it; inputs are checked against the tool's schema; errors and logs never carry tokens or inputs. Tool records become POST /tools/<name>. Generic tools: describe, find, act, create, move, delete, render, render_save, render_label, render_comment, matrix; each answers for the calling agent. scripts/hud_tokens issues, lists and revokes tokens.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -275,6 +287,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
@@ -355,10 +371,10 @@
     },
     {
       "id": "ARC-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Drawing engine",
-      "description": "One web page bundle draws every node: a render function per kind, named in the kind record; theme tokens turned into CSS custom properties from the theme record; the approved REQ-0014 look held as style records, with each button state a look that points at tokens. The page is given a scene, node, state, theme and size, and draws the same way in a live window and in the render tool. No HTML or script from clients is ever drawn.",
+      "description": "One set of web pages (plain JavaScript and CSS, no build step) draws every node: a render function per kind, named in the kind record; theme tokens turned into CSS custom properties from the theme record; the approved REQ-0014 look held as style records, with each button state a look that points at tokens. A page is given a scene, node, state, theme and size, and draws the same way in a live WebView2 window and in the render tool. No HTML or script from clients is ever drawn.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -415,16 +431,20 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0011",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Window host on Windows",
-      "description": "Each dock is its own frameless, transparent Electron window. Each window is created with Electron's focusable off. Through koffi on its native handle, in this order (proven in the IMP-0003 spike): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE first, while the window is not yet layered, set once and never re-applied (it cannot change once the window is layered, and it survives layering and click-through toggles); then WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile), WS_EX_LAYERED and, for click-through, WS_EX_TRANSPARENT, with no whole-window alpha; then topmost and shown without activation. Turning click-through off removes only WS_EX_TRANSPARENT. A window takes focus only while the owner's pointer is over a text field (focusable switched on and WS_EX_NOACTIVATE removed for that time); when the field loses focus the previous foreground window is given back and focusable and WS_EX_NOACTIVATE return. The spike proved this with software rendering; the GPU path (DirectComposition) is checked on a PC with a GPU before IMP-0010 builds on it. Only a first show, his mouse-down or an agent's raise brings a window to the front. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
+      "description": "Each dock is its own frameless WinForms form hosting WebView2 through pywebview, with a see-through page (WebView2's background transparent, per-pixel DWM blending on a black back colour, never a whole-window alpha). Through ctypes on the form's handle, in this order (the old overlay's proven set, and confirmed in the IMP-0003 VM spike for the affinity order): SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE set once while the window is not layered; WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW (no taskbar button or Alt+Tab tile) and topmost; click-through by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_TRANSPARENT. pywebview carries the old overlay's patch so it never takes focus. A window takes focus only while the owner's pointer is over a text field, and gives the previous foreground back after. Only a first show, his mouse-down or an agent's raise brings a window to the front; redraws keep their place. Edit mode shows the title bar; the trusted ask surface stays above every other window and only his click answers it. One running copy per Windows session; started and stopped hidden by scripts/hud_service; no global hotkeys while Synapse_Overlay holds them.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -460,16 +480,20 @@
         {
           "revision": 2,
           "summary": "Window flag sequence corrected from the IMP-0003 spike in a Windows VM (15 November 2026): affinity set once before layering, click-through off removes only WS_EX_TRANSPARENT, focus controlled by Electron's focusable; GPU path still to check."
+        },
+        {
+          "revision": 3,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Render tool",
-      "description": "Renders in off-screen Electron windows that load the drawing engine, so the image is what the live window draws: any node, dock or scene in any state, theme and size, as PNG. Asset sheets are pages of captioned tiles. Layers are drawn over the page from the records and the page's own measurements: node IDs, bounds and spacing, storyboards, wiring, where each setting came from, problem highlights (overflow, clipping, cut-off text, overlap, missing icon, low contrast) and before and after with changed areas outlined. A saved render is a render record with its image as an asset, plus labels and comments pinned to a point or an element.",
+      "description": "Renders with WebView2 itself, as the old overlay's scene_snapshot did: each page is loaded in an off-screen WebView2 window and captured with WebView2's own capture, so the image is drawn by the same engine as the live window, with nothing changing on screen: any node, dock or scene in any state, theme and size, as PNG. Asset sheets are pages of captioned tiles. Layers are drawn over the page from the records and the page's own measurements: node IDs, bounds and spacing, storyboards, wiring, where each setting came from, problem highlights (overflow, clipping, cut-off text, overlap, missing icon, low contrast) and before and after with changed areas outlined. A saved render is a render record with its image as an asset, plus labels and comments pinned to a point or an element.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -498,6 +522,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         }
       ],
       "evidence": []
