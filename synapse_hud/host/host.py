@@ -152,6 +152,7 @@ class Window:
         self.ratio_off = None  # The page's device pixel ratio last logged as not the window's scale.
         self.form = self.controller = None  # pywebview's form and its WebView2 controller (pin_scale).
         self.pinned = None  # The scale the page was last set to draw at.
+        self.scale_seen = None  # The window's scale at the host's last look at the display (Host.watch_display).
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
         self.click_through = False
         self.hover = self.focused = False
@@ -267,6 +268,13 @@ class Window:
             from System import Action
             self.form.BeginInvoke(Action(self.keep_scale))
 
+    def rescale(self, scale):
+        """The display changed: the page is set to the window's scale now and handed its model again at the next sync
+        even if it is the same, so it draws at that scale and its drawn message places the dock at its new size."""
+        self.follow_scale(scale)
+        with self.lock:
+            self.sent = None
+
     def set_click_through(self, on):
         if not self.hwnd or on == self.click_through:
             return
@@ -354,6 +362,7 @@ class Host:
         self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
         self.clicks.on_press = self.outside_press
         self.webview = None
+        self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
 
@@ -400,12 +409,37 @@ class Host:
             if self.stopping.is_set():
                 return
             try:
+                if self.watch_display():
+                    changed = True
                 if changed:
                     self.sync()
                 self.sync_ask(changed)
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
+
+    def watch_display(self):
+        """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
+        dock's window now on a monitor of another scale): every dock is drawn again at its window's scale and placed
+        again for it, at once, as a fresh start would. Synapse_Overlay's service does the same: it reads its monitors
+        every tick and on a change draws everything again for each monitor's new work area and DPI (main.py run
+        loop, Hub.monitors_changed). Windows sends nothing the page sees: its scale is pinned (pin_scale). Returns
+        whether anything changed."""
+        monitors = win32.monitors()
+        moved, self.monitors_seen = self.monitors_seen is not None and monitors != self.monitors_seen, monitors
+        changed = []
+        for window in [*list(self.windows.values()), self.ask_window]:
+            if window is None or not window.hwnd:
+                continue
+            scale = win32.scale(window.hwnd)
+            if window.scale_seen is not None and (moved or scale != window.scale_seen):
+                window.rescale(scale)
+                changed.append(f"{window.node_id} {window.scale_seen} -> {scale}")
+            window.scale_seen = scale
+        if changed:
+            self.log(f"display changed{' (monitors)' if moved else ''}; drawn again at the window's scale: "
+                     + ", ".join(changed))
+        return bool(changed)
 
     def watch_clicks(self):
         """Raw mouse input is watched while any HUD window shows, and only then."""
